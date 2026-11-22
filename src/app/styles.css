@@ -113,3 +113,14 @@ button, input, select { font: inherit; }
 @media (max-width: 520px) { .backup-controls { grid-template-columns: 1fr; } }
 
 .secondary-button { min-height: 42px; border: 1px solid #d9c6c6; border-radius: 11px; padding: 0 14px; color: #8a3c3c; background: #fffafa; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #0B7777;
+  outline-offset: 3px;
+}
+button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
+.nav-item { min-height: 44px; }
+@media (prefers-contrast: more) {
+  :root { --muted: #425563; --line: #9aabb5; }
+  .feature-card, .panel { border-width: 2px; }
+}
