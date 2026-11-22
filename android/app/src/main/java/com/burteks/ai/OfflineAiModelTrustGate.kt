@@ -1,8 +1,8 @@
 package com.burteks.ai
 
-import android.util.Base64
 import org.json.JSONObject
 import java.io.File
+import java.net.URI
 import java.security.MessageDigest
 
 /**
@@ -10,7 +10,7 @@ import java.security.MessageDigest
  * pinned in the application. Never trust a key delivered by the model package.
  */
 internal fun interface PublisherSignatureVerifier {
-    fun verify(keyId: String, signedPayload: ByteArray, signature: ByteArray): Boolean
+    fun verify(keyId: String, signedPayload: ByteArray, signatureBase64: String): Boolean
 }
 
 /**
@@ -40,7 +40,6 @@ internal class OfflineAiModelTrustGate(
             if (keyId.isBlank() || payloadText.isBlank() || signatureText.isBlank()) return false
 
             val payloadBytes = payloadText.toByteArray(Charsets.UTF_8)
-            val signatureBytes = Base64.decode(signatureText, Base64.NO_WRAP)
             val payload = JSONObject(payloadText)
             val payloadSchemaVersion = payload.optInt("schemaVersion", -1)
             val payloadSignerId = payload.optString("signerId")
@@ -48,7 +47,7 @@ internal class OfflineAiModelTrustGate(
             val expectedSha256 = payload.optString("sha256")
             val expectedBytes = payload.optLong("bytes", -1L)
             val version = payload.optString("version")
-            val sourceUrl = android.net.Uri.parse(payload.optString("sourceUrl"))
+            val sourceUrl = URI(payload.optString("sourceUrl"))
             if (payloadSchemaVersion != 1 ||
                 payloadSignerId != keyId ||
                 manifestFilename != expectedFilename ||
@@ -57,7 +56,7 @@ internal class OfflineAiModelTrustGate(
                 expectedBytes != modelFile.length() ||
                 version.isBlank() || version.length > 80 ||
                 sourceUrl.scheme != "https" || sourceUrl.host.isNullOrBlank() ||
-                !sourceUrl.userInfo.isNullOrBlank()
+                sourceUrl.userInfo != null
             ) return false
 
             val digest = MessageDigest.getInstance("SHA-256")
@@ -71,7 +70,7 @@ internal class OfflineAiModelTrustGate(
             }
             val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
             actualSha256 == expectedSha256 &&
-                signatureVerifier.verify(keyId, payloadBytes, signatureBytes)
+                signatureVerifier.verify(keyId, payloadBytes, signatureText)
         } catch (_: Exception) {
             false
         }
