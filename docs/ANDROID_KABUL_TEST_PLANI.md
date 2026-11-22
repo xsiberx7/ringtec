@@ -215,3 +215,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 104. Android launcher icon kaynağı AndroidManifest.xml içinde tanımlı olmalı ve mevcut vector drawable dosyasına çözülmelidir. PWA manifestindeki her ikon yolu uygulama içindeki geçerli SVG dosyasına çözülmeli ve service worker önbellek listesinde bulunmalıdır.
+
+
+105. PWA manifest açık bir `scope` tanımlamalı; `start_url` aynı origin ve scope içinde kalmalı, uygulama giriş HTML dosyasına çözülmeli. HTML manifest bağlantısı ve theme-color değeri manifest ile eşleşmelidir.
