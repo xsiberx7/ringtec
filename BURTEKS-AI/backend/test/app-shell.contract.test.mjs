@@ -285,3 +285,10 @@ test('textile glossary announces filtered result count accessibly', async () => 
   assert.match(main, /count\.textContent = entries\.length \+ ' terim bulundu/);
   assert.match(main, /count\.textContent = 'Arama tamamlanamadı\.'/);
 });
+
+
+test('textile glossary results use Turkish locale alphabetical sorting', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /left\.term\.localeCompare\(right\.term, 'tr'\)/);
+  assert.match(main, /Alfabetik sıralı/);
+});
