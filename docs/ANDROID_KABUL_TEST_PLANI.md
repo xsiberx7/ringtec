@@ -230,3 +230,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 109. Uygulama kabuğunun Content Security Policy tanımı `default-src`, `script-src` ve `connect-src` için yalnızca `'self'` kullanmalı; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` zorunlu olmalıdır. `unsafe-eval` veya uzak HTTPS kaynak izni eklenmesi CI testini düşürmelidir.
+
+
+110. Uygulama kabuğunda satır içi stil gereksinimi bulunmadığı sürece `style-src` yalnızca `'self'` olmalıdır. CSP içinde `unsafe-inline` veya `unsafe-eval` bulunmamalı; uygulamanın stilleri yerel CSS dosyasından yüklenmelidir.
