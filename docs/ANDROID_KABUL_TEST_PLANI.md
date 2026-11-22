@@ -472,3 +472,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 111. App giriş HTML dosyası yalnızca yerel `main.js` modül betiğini kullanmalı; satır içi script içeriği, satır içi olay işleyicileri veya uzak script/link kaynakları bulunmamalıdır. Bu koşul sıkı `script-src 'self'` CSP ile uyumu korur.
+
+
+112. Uygulama kabuğunun önbelleğe alınan HTML/CSS/JS kaynakları değiştiğinde service worker cache sürümü artırılmalı; yeni worker v7 önbelleğini kurduktan sonra yalnızca eski `burteks-ai-shell-*` sürümleri silmeli, yeni v7 ve diğer uygulamaların cache alanlarını korumalıdır.
