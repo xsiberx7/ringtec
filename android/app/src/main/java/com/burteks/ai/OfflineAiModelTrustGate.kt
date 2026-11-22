@@ -1,0 +1,61 @@
+package com.burteks.ai
+
+import android.util.Base64
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * App-provided verifier must resolve keyId only against publisher public keys
+ * pinned in the application. Never trust a key delivered by the model package.
+ */
+internal fun interface PublisherSignatureVerifier {
+    fun verify(keyId: String, signedPayload: ByteArray, signature: ByteArray): Boolean
+}
+
+/**
+ * Fail-closed verification of the model bytes and publisher-signed manifest.
+ * The current import flow writes no signature fields, so imported models remain
+ * ineligible until a real publisher key and signed manifest are configured.
+ */
+internal class OfflineAiModelTrustGate(
+    private val signatureVerifier: PublisherSignatureVerifier? = null
+) {
+    fun verify(modelFile: File, metadataFile: File): Boolean {
+        if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
+        return try {
+            val metadata = JSONObject(metadataFile.readText(Charsets.UTF_8))
+            val keyId = metadata.optString("publisherKeyId")
+            val payloadText = metadata.optString("signedManifestPayload")
+            val signatureText = metadata.optString("publisherSignatureBase64")
+            if (keyId.isBlank() || payloadText.isBlank() || signatureText.isBlank()) return false
+
+            val payloadBytes = payloadText.toByteArray(Charsets.UTF_8)
+            val signatureBytes = Base64.decode(signatureText, Base64.NO_WRAP)
+            val payload = JSONObject(payloadText)
+            val expectedFilename = payload.optString("filename")
+            val expectedSha256 = payload.optString("sha256")
+            val expectedBytes = payload.optLong("bytes", -1L)
+            if (expectedFilename != modelFile.name ||
+                !expectedSha256.matches(Regex("[a-f0-9]{64}")) ||
+                expectedBytes <= 0L ||
+                expectedBytes != modelFile.length()
+            ) return false
+
+            val digest = MessageDigest.getInstance("SHA-256")
+            modelFile.inputStream().buffered().use { input ->
+                val buffer = ByteArray(1024 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
+            actualSha256 == expectedSha256 &&
+                signatureVerifier.verify(keyId, payloadBytes, signatureBytes)
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
