@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 432 (geliştirme)
+Stage 433 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1128,3 +1128,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 96 numaralı JSON-only yedek içe aktarma kontrolü eklendi.
 - Stage 431 backend CI #759–#761 ve Android CI #647–#649 başarılıdır. Stage 432 CI sonuçları beklenmektedir.
 - Fiziksel cihazda gerçek dosya seçici ve yedek içe aktarma testi henüz yapılmadı; ara APK/ZIP sunulmaz.
+
+
+## Stage 433
+- Android dışa aktarma köprüsündeki sınırın karakter sayısına göre değil UTF-8 bayt sayısına göre uygulanması için düzeltme yapıldı. Türkçe karakter ve emoji içeren yedeklerde karakter sayısı ile gerçek dosya boyutu farklı olabileceğinden, bu fark içe aktarma sınırını aşan dosyalar üretebilirdi.
+- Köprü artık metni UTF-8 bayt dizisine bir kez dönüştürür, 2.000.000 bayt sınırını uygular ve doğrulanan aynı bayt dizisini kullanıcı seçtiği dosyaya yazar. Böylece dışa aktarma sınırı uygulamadaki dosya içe aktarma sınırıyla eşleşir.
+- Android sözleşme testine UTF-8 bayt sınırı ve aynı baytların yazılması kontrolü; kabul planına 97 numaralı kontrol eklendi.
+- Stage 432 backend CI #762–#764 ve Android CI #650–#652 başarılıdır. Stage 433 CI sonuçları beklenmektedir.
+- Gerçek Android dosya seçici ve Türkçe içerikli yedek dosyası fiziksel cihazda henüz test edilmedi; ara APK/ZIP teslim edilmez.
