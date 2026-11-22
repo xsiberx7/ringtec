@@ -31,6 +31,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 16. Sözlükte Türkçe terim ve İngilizce diğer ad araması yapılır; kategori değiştirildiğinde sonuçlar güncellenir.
 17. Textile Academy değer zinciri kursunun dört dersinde ilişkili sözlük terimleri görünür; tüm terimler açıldığında DRAFT uyarısı korunur.
 18. Academy dersindeki bir sözlük terimine dokunulduğunda Teknik Bilgi Merkezi açılır ve seçilen terim/kategori araması otomatik doldurulur.
+19. Ders tamamlandı işareti cihazda kalıcıdır; uygulama yeniden açıldığında korunur ve kullanıcı tarafından geri alınabilir.
+20. Yerel öğrenme ilerlemesi sıfırlanabilir; hiçbir ilerleme sunucuya veya çalışan performans kaydına gönderilmez.
 
 ## Yayın öncesi kapatma koşulları
 
