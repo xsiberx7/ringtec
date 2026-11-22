@@ -936,3 +936,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Harici yedeklerde kaynak, iddia ve makine referansı koleksiyonlarının yanlış tipte olması ya da null kayıt içermesi hem merge hem replace modunda reddedilir; önceki yedek birebir korunur.
 - Android kabul planına kontroller 60–62 eklendi. Kapsam yalnızca eğitim amaçlı yerel teknik taslakların güvenli yüklenmesi ve içe aktarılmasıdır.
 - Stage 408 backend #665, #666 ve #667 başarılıdır. Stage 408 Android #550 ve #551 başarılı; #552–#555 sonuçları son kontrol anında tamamlanmamıştı. Stage 409 CI commitleri için sonuç bekleniyor; fiziksel Android cihaz kabulü ayrıca gereklidir.
+
+
+## Stage 410
+- Akademi ilerlemesi ile eğitim amaçlı teknik taslak deposunun aynı cihaz depolamasında birlikte bulunduğu senaryo için veri alanı izolasyon regresyon testi eklendi.
+- Uygulama/store yeniden oluşturulduğunda iki veri kümesinin kendi depolama anahtarlarından geri yüklendiği doğrulanır.
+- Teknik taslak deposunu temizlemek, Akademi ilerlemesinin depolama içeriğini değiştirmez; Akademi ders ilerlemesi korunur.
+- Android kabul planına kontrol 63 eklendi. Test kapsamı yalnızca cihaz içindeki eğitim verilerinin ayrımıdır; fabrika operasyon kaydı veya canlı bağlantı eklenmedi.
+- Stage 409 backend CI #668, #669 ve #670 başarılıdır. Stage 409 Android CI #556–#558 son kontrol anında sürüyordu. Stage 410 CI doğrulaması yeni commitler için bekleniyor; fiziksel Android cihaz kabulü ayrıca gereklidir.
