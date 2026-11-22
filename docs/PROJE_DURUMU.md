@@ -276,4 +276,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - POST /knowledge/machines/validate uç noktası eklendi.
 - HTTP entegrasyon testleri geçerli makine aile/bileşen özetini ve kontrol komutu alanlarının reddedilmesini kapsar.
 - Bu uç yalnızca eğitim amaçlı referansı doğrular; makine kontrolü veya çalışma talimatı yürütmez.
-- İlk backend derlemesinde TypeScript bildirimi giriş türü uyuşmazlığı verdi; doğrulama fonksiyonu unknown sınırına çekildi. Düzeltme sonrası run #194–#196 CI doğrulaması bekleniyor.
+- İlk backend derlemesinde TypeScript bildirimi giriş türü uyuşmazlığı verdi; doğrulama fonksiyonu unknown sınırına çekildi. Düzeltme ve makine referans HTTP entegrasyon testleri run #194–#195 üzerinde başarılı; Android derlemesi ayrıca takip ediliyor.
