@@ -330,3 +330,19 @@ test('glossary result summary distinguishes draft and reviewed terms', async () 
   assert.match(main, /reviewedCount = entries\.length - draftCount/);
   assert.match(main, /' taslak · ' \+ reviewedCount/);
 });
+
+
+test('Textile Academy lessons resolve all linked glossary term IDs', async () => {
+  const { ACADEMY_COURSES } = await import('../../../src/app/academy-catalog.js');
+  const { TEXTILE_GLOSSARY } = await import('../../../src/app/glossary-catalog.js');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const glossaryIds = new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId));
+  const lessons = ACADEMY_COURSES.flatMap((course) => course.modules.flatMap((module) => module.lessons));
+  const linkedLessons = lessons.filter((lesson) => lesson.relatedTermIds?.length);
+  assert.ok(linkedLessons.length >= 4);
+  for (const lesson of linkedLessons) {
+    for (const termId of lesson.relatedTermIds) assert.ok(glossaryIds.has(termId));
+  }
+  assert.match(screens, /İlgili sözlük terimleri/);
+  assert.match(screens, /TEXTILE_GLOSSARY\.entries\.find/);
+});
