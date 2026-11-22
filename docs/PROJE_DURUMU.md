@@ -1072,3 +1072,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android sözleşme testine JavaScript modülü, web manifest ve JSON MIME eşlemesi kontrolleri eklendi; Android kabul planına 88–89 numaralı kontroller eklendi.
 - Stage 424 backend CI #733–#735 ve Android CI #621–#623 başarılıdır. Stage 425 CI sonuçları yeni commitler için beklenmektedir.
 - Fiziksel Android WebView üzerinde modül yükleme ve manifest algılama testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 426
+- Android yerel asset yanıtlarında JavaScript modülleri (.js/.mjs), web manifest ve JSON içerikleri için UTF-8 encoding açıkça atanır; MIME türü ile karakter kodlaması birlikte sabitlenir.
+- Türkçe karakter içeren eğitim kataloğu ve tr-TR manifest üzerinden UTF-8 modül/metadata sözleşme testi eklendi; WebViewAssetLoader ve servis çalışanı isteklerinin aynı MIME-aware loader'ı kullandığı kontrol edilir.
+- Android kabul planına 90 numaralı UTF-8 içerik bütünlüğü kontrolü eklendi.
+- Stage 425 düzeltme commitinde backend CI #740 ve Android CI #628 başarılıdır. Önceki #736–#739 backend denemeleri eski testte AssetPathHandler değişikliğine uyarlanmamış bir assertion nedeniyle başarısız oldu; test beklentisi güncellendi ve sonraki CI başarılıdır.
+- Stage 426 CI sonuçları beklenmektedir; gerçek Android WebView karakter/çalıştırma testi fiziksel cihazda ayrıca yapılmalıdır.
