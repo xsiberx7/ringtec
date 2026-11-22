@@ -805,3 +805,29 @@ test('service worker leaves non-GET requests untouched', async () => {
   assert.equal(respondWithCalled, false);
   assert.equal(networkCalls, 0);
 });
+
+
+test('service worker falls back to network when opening the app cache fails', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  const networkResponse = { source: 'network-after-cache-error' };
+  const request = { method: 'GET', url: 'https://app.example.test/app/fallback.js' };
+  let networkCalls = 0;
+  const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
+  const caches = {
+    open: async () => { throw new Error('simulated cache storage failure'); }
+  };
+  runInNewContext(source, {
+    self, caches, URL, Promise,
+    fetch: async (received) => {
+      networkCalls += 1;
+      assert.equal(received.url, request.url);
+      return networkResponse;
+    }
+  });
+  let responsePromise;
+  listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
+  assert.equal(await responsePromise, networkResponse);
+  assert.equal(networkCalls, 1);
+});
