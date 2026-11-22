@@ -62,6 +62,12 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 42. Akademi yedeği geri yüklenirken depolama yazma hatası oluşursa önceki ders ilerlemesi korunur; hata mesajı gösterilir ve uygulama yeniden açıldığında önceki ilerleme okunabilir.
 43. Bozuk Akademi ilerleme verisi otomatik olarak boş veriyle üzerine yazılmaz; kullanıcı geçerli yedekle onarım yapabilir.
 
+
+44. Akademi ilerleme yedeği teknik bilgi taslakları içe aktarma alanına verildiğinde biçim/sürüm kontrolüyle reddedilir; mevcut teknik taslaklar korunur.
+45. Teknik bilgi taslak yedeği Akademi ilerleme geri yükleme alanına verildiğinde reddedilir; mevcut ders ilerlemesi korunur.
+46. Uygulama güncellemesinden sonra aynı uygulama verisi korunarak teknik taslaklar ve Akademi ilerlemesi ayrı ayrı yeniden açılır; her iki veri kümesinin biçimi ve içerik bütünlüğü doğrulanır. Bu kontrol fiziksel Android cihazda yapılmadan tamamlandı sayılmaz.
+47. Uygulama yeniden başlatıldıktan sonra yerel teknik taslaklar kaynak bağlantılarıyla, doğrulanmamış statüsü korunarak yüklenir; Akademi ders ilerlemesi yalnızca bilinen ders kimlikleriyle yüklenir.
+
 ## Yayın öncesi kapatma koşulları
 
 - Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
