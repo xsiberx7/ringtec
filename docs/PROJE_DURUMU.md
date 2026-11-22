@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 485 (geliştirme — son kaynak aşaması)
-v0.3.37-dev
+Stage 486 (geliştirme — son kaynak aşaması)
+v0.3.38-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1525,3 +1525,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Release APK imzalı çıkarsa `apksigner verify --verbose` ile imza doğrulaması yapılıyor. Gerekli release secrets yoksa CI unsigned APK'yı açıkça işaretliyor; kısmi credential yapılandırması build'i durduruyor.
 - Backend sözleşme testi keystore secret, publisher public key variables, geçici dosya aktarımı ve apksigner adımını kontrol ediyor.
 - Uygulama sürümü `0.3.37-dev`, Android versionCode 31. Gerçek release keystore veya publisher key henüz GitHub'a eklenmedi; bu nedenle nihai dağıtım APK'sı henüz üretilemez.
+
+
+## Stage 486 — Güvenlik kapılı çevrimdışı AI öğretmen arayüzü
+- AI Teknik Öğretmen ekranına model yükleme/kapatma, soru girişi, çevrimdışı yanıt ve durum alanları eklendi. Model yükleme düğmesi yayıncı imzası doğrulanmadan etkinleşmez; prompt ve yanıt üretimi yalnızca model yüklü ve imza durumu doğrulanmışken açılır.
+- `AndroidOfflineModelBridge` artık `loadModel`, `generate`, `unloadModel` ve runtime status çağrılarını destekler. Tüm LiteRT-LM işlemleri tek bir native arka plan executor'ında sıralanır; UI thread bloklanmaz.
+- Native `OfflineAiEngine.load()` cihaz ön koşulu, yerel dosya hash'i ve uygulamaya sabitlenmiş P-256 yayıncı imzasını tekrar denetler. JS düğme kilidi tek güvenlik katmanı değildir; native engine de doğrulamayı zorunlu tutar.
+- Model içe aktarma veya silme öncesi açık engine kapatılır. Activity kapanırken engine kaynakları arka plan executor'ında serbest bırakılır.
+- Model yanıtı DOM'a yalnızca `textContent` ile yazılır; model çıktısı HTML olarak çalıştırılmaz. Üretim, yükleme ve kapatma işlemlerinde UI tekrar tıklama durumları kilitlenir.
+- Service worker cache v12'ye çıkarıldı; UI ve native bridge sözleşme testleri eklendi.
+- Uygulama sürümü `0.3.38-dev`, Android versionCode 32. Gerçek publisher key henüz tanımlı olmadığından normal CI ve kurulumlarda model yükleme düğmesi kapalı kalır. Fiziksel cihaz inference testi yapılmış değildir.
