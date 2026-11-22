@@ -243,3 +243,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Seçilen seviyelerden hedefe göre öğrenme önerisi oluşturulur; kullanıcı/çalışan performans verisi kaydedilmez.
 - Yetkinlik katalog dosyası offline cache'e eklendi.
 - Yetkinlik matrisi ve geçici öğrenme önerisi arayüzü, Academy quiz'iyle birlikte GitHub Actions run #166 üzerinde derleme/testlerden geçti.
+
+
+## Stage 312
+- Teknik Bilgi Merkezi ekranına cihaz içi kaynak ve teknik iddia taslak alanları eklendi.
+- Kaynak kimliği, başlık, yayıncı, kaynak türü ve isteğe bağlı HTTP(S) bağlantısı doğrulanır.
+- Teknik iddialar en az bir kayıtlı kaynağa bağlanır ve varsayılan olarak UNVERIFIED kalır.
+- Yerel arama varsayılan olarak yalnızca REVIEWED kayıtları gösterir; taslaklar ayrıca istenirse görünür.
+- Veriler yalnızca cihazın yerel depolamasında tutulur; sunucu senkronizasyonu veya fabrika operasyon kaydı yoktur.
+- Stage 312 CI doğrulaması bekleniyor.
