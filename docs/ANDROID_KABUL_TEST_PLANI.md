@@ -1073,3 +1073,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 150. Native offline inference kabulü: model yükleme yalnızca native cihaz ön koşulu, yerel SHA-256 ve uygulamaya pinlenmiş yayıncı imzası geçerse yapılmalıdır. `loadModel/generate/unloadModel` çağrıları tek arka plan executor'ında sıralanmalı; UI thread bloklanmamalıdır. JS arayüzü publisher doğrulanmadan yükleme/üretim kontrollerini kapalı tutmalıdır. Model çıktısı `textContent` ile gösterilmeli, HTML olarak yorumlanmamalıdır. Import/remove öncesi açık engine kapatılmalı; Activity kapanışında Conversation ve Engine kaynakları serbest bırakılmalıdır. Gerçek cihaz testi ayrıca zorunludur.
+
+
+151. Kaynaklı offline AI kabulü: sorgu en fazla 120 karakter olmalıdır. `buildTechnicalTeacherContext` yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları sağlayabilir. `buildGroundedTeacherRequest` `NO_GENERATION` döndürürse native `generate` çağrısı yapılmamalıdır. Kanıt varsa yalnızca bu kanıt ve izin verilen citation ID listesi modele aktarılmalı; çıktı JSON `answer/citationIds` biçiminde parse edilmeli ve `validateGroundedTeacherAnswer` doğrulamasından geçmelidir. Bilinmeyen veya eksik atıflar reddedilmeli; yanıt düz metin olarak gösterilmelidir.
