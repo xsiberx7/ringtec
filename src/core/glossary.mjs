@@ -35,12 +35,19 @@ function identifier(value, label) {
   return result;
 }
 
-export function validateGlossaryCatalog(input) {
+export function validateGlossaryCatalog(input, sourceCatalog = []) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new TypeError('Sözlük kataloğu bir nesne olmalıdır.');
   }
   if (!Array.isArray(input.entries) || input.entries.length === 0 || input.entries.length > 500) {
     throw new TypeError('Sözlük 1 ile 500 arasında terim içermelidir.');
+  }
+  if (!Array.isArray(sourceCatalog) || sourceCatalog.length > 1000) {
+    throw new TypeError('sourceCatalog en fazla 1000 kaynak kimliği içermelidir.');
+  }
+  const knownSourceIds = new Set(sourceCatalog.map((sourceId) => identifier(sourceId, 'sourceCatalogId')));
+  if (knownSourceIds.size !== sourceCatalog.length) {
+    throw new TypeError('sourceCatalog kimlikleri benzersiz olmalıdır.');
   }
 
   const ids = new Set();
@@ -95,6 +102,10 @@ export function validateGlossaryCatalog(input) {
     if (entry.reviewStatus === 'REVIEWED') {
       if (normalizedSourceIds.length === 0) {
         throw new TypeError('İncelenmiş sözlük terimi en az bir kaynak içermelidir.');
+      }
+      const missingSources = normalizedSourceIds.filter((sourceId) => !knownSourceIds.has(sourceId));
+      if (missingSources.length) {
+        throw new TypeError(`İncelenmiş sözlük terimi kaynak kataloğunda bulunmayan kimlik içeriyor: ${missingSources.join(', ')}`);
       }
       reviewedBy = text(entry.reviewedBy, 'reviewedBy', 120);
       reviewedAt = calendarDate(entry.reviewedAt, 'reviewedAt');
