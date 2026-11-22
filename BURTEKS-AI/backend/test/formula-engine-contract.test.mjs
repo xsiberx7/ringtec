@@ -35,3 +35,22 @@ test('elastane feasibility rejects invalid percent', () => {
     availableElastaneKg: 10, elastanePercent: 100
   }));
 });
+
+
+test('ring production candidate provides deterministic theoretical and net estimate', () => {
+  const r = evaluateFormula('ring_production_candidate', {
+    spindles: 1000, deliveryMMin: 20, totalTex: 20, hours: 8, efficiencyPct: 75
+  });
+  assert.equal(r.outputs.theoreticalKg, 192);
+  assert.equal(r.outputs.estimatedNetKg, 144);
+  assert.equal(r.status, 'engineering_candidate');
+  assert.ok(r.warnings.length > 0);
+});
+
+test('zero available elastane is handled without producing feasible yarn mass', () => {
+  const r = evaluateFormula('inventory_feasibility_candidate', {
+    availableElastaneKg: 0, elastanePercent: 2
+  });
+  assert.equal(r.outputs.theoreticalYarnKg, 0);
+  assert.equal(r.outputs.elastaneKgPer1000KgYarn, 20);
+});
