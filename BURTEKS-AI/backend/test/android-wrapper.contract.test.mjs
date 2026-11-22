@@ -599,6 +599,10 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /systemInstruction = Contents\.of\(SYSTEM_INSTRUCTION\)/);
   assert.match(engine, /ThinkingConfig\(enableThinking = false, thinkingTokenBudget = 0\)/);
   assert.match(engine, /canlı stok, sipariş, üretim, kalite/);
+  assert.match(engine, /Sağlanan öğretmen bağlamında yalnızca REVIEWED ve geçerliliği uygun kanıtları kullan/);
+  assert.match(engine, /Yalnızca sağlanan kanıtlara atıf yap/);
+  assert.match(engine, /Kanıt bağlamı yoksa veya yetersizse teknik yanıt üretme/);
+  assert.match(engine, /yalnızca JSON answer ve citationIds alanlarını döndür/);
   assert.match(engine, /makine kontrolü/);
   assert.match(engine, /ConversationConfig\([\s\S]*maxOutputToken = MAX_OUTPUT_TOKENS/);
   assert.match(engine, /MAX_OUTPUT_TOKENS = 512/);
