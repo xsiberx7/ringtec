@@ -447,3 +447,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Terimler kaynak incelemesi tamamlanana kadar DRAFT kalır; varsayılan AI öğretmen kanıt havuzuna dahil edilmez.
 - Sözlük çekirdeği benzersiz kimlik/terim, kategori, inceleme ve kaynak zorunluluklarını doğrular; arama varsayılan olarak taslakları gizler.
 - Sözlük UI, Türkçe arama, çevrimdışı cache ve Android asset doğrulama testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 339
+- Android gerçek cihaz kabul planına teknik terimler sözlüğü doğrulaması eklendi.
+- Manuel kontrolde sözlük araması, DRAFT etiketleri ve AI öğretmen kanıt havuzundan dışlanma davranışı doğrulanacak.
+- Bu kontrol CI sözleşme testlerinden ayrı gerçek cihaz kabul maddesi olarak izlenir.
