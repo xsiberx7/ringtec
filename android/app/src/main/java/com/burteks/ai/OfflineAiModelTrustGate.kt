@@ -27,10 +27,13 @@ internal class OfflineAiModelTrustGate(
         }
     }
 
-    fun verify(modelFile: File, metadataFile: File): Boolean {
+    fun verify(modelFile: File, metadataFile: File, expectedFilename: String = modelFile.name): Boolean {
         if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
         return try {
             val metadata = JSONObject(metadataFile.readText(Charsets.UTF_8))
+            if (metadata.optInt("schemaVersion", -1) != 1 ||
+                metadata.optString("signatureAlgorithm") != "SHA256withECDSA"
+            ) return false
             val keyId = metadata.optString("publisherKeyId")
             val payloadText = metadata.optString("signedManifestPayload")
             val signatureText = metadata.optString("publisherSignatureBase64")
@@ -39,13 +42,22 @@ internal class OfflineAiModelTrustGate(
             val payloadBytes = payloadText.toByteArray(Charsets.UTF_8)
             val signatureBytes = Base64.decode(signatureText, Base64.NO_WRAP)
             val payload = JSONObject(payloadText)
-            val expectedFilename = payload.optString("filename")
+            val payloadSchemaVersion = payload.optInt("schemaVersion", -1)
+            val payloadSignerId = payload.optString("signerId")
+            val manifestFilename = payload.optString("filename")
             val expectedSha256 = payload.optString("sha256")
             val expectedBytes = payload.optLong("bytes", -1L)
-            if (expectedFilename != modelFile.name ||
+            val version = payload.optString("version")
+            val sourceUrl = android.net.Uri.parse(payload.optString("sourceUrl"))
+            if (payloadSchemaVersion != 1 ||
+                payloadSignerId != keyId ||
+                manifestFilename != expectedFilename ||
                 !expectedSha256.matches(Regex("[a-f0-9]{64}")) ||
                 expectedBytes <= 0L ||
-                expectedBytes != modelFile.length()
+                expectedBytes != modelFile.length() ||
+                version.isBlank() || version.length > 80 ||
+                sourceUrl.scheme != "https" || sourceUrl.host.isNullOrBlank() ||
+                !sourceUrl.userInfo.isNullOrBlank()
             ) return false
 
             val digest = MessageDigest.getInstance("SHA-256")
