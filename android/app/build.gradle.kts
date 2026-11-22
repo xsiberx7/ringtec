@@ -97,6 +97,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     // Pinned official LiteRT-LM Android runtime; CPU-first integration gate.
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
 
 val syncWebAssets by tasks.registering(Sync::class) {
