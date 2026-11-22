@@ -484,4 +484,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android gerçek cihaz kabul planı, 25 terimli sözlük ve kategori filtresi davranışını kapsayacak şekilde güncellendi.
 - Türkçe terim/İngilizce diğer ad araması ve kategori değişiminde sonuç yenilenmesi manuel cihaz kontrol listesine eklendi.
 - Bu maddeler henüz gerçek cihazda çalıştırılmış kabul edilmez; son cihaz kabul aşamasında doğrulanacaktır.
-- CI doğrulaması bekleniyor.
+- Kabul planı Node CI run #247 ve Android CI run #359 üzerinde başarılı.
+
+
+## Stage 345
+- Sözlük arama ve kategori filtresi sonucunda eşleşen terim sayısı erişilebilir canlı durum metniyle duyurulur.
+- Arama hatasında sonuç sayacı da anlaşılır hata durumuna geçer.
+- Erişilebilir sonuç sayacı davranışı için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
