@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateAcademyCourse } from '../../../src/core/academy.mjs';
+import { validateAcademyCourse, validateAcademyAssessment, evaluateAcademyAssessment } from '../../../src/core/academy.mjs';
 
 function course(overrides = {}) {
   return {
@@ -76,4 +76,61 @@ test('academy course rejects duplicate module and lesson identifiers', () => {
   const duplicate = course();
   duplicate.modules.push(duplicate.modules[0]);
   assert.throws(() => validateAcademyCourse(duplicate));
+});
+
+
+function assessment(overrides = {}) {
+  return {
+    assessmentId: 'ASSESS-01',
+    lessonId: 'LESSON-01',
+    passMarkPct: 50,
+    questions: [
+      {
+        questionId: 'Q-01',
+        type: 'SINGLE_CHOICE',
+        prompt: 'Which option is correct?',
+        options: [
+          { optionId: 'A', text: 'Option A' },
+          { optionId: 'B', text: 'Option B' }
+        ],
+        correctOptionIds: ['B'],
+        explanation: 'Option B is the correct educational answer.'
+      },
+      {
+        questionId: 'Q-02',
+        type: 'MULTIPLE_CHOICE',
+        prompt: 'Select both correct options.',
+        options: [
+          { optionId: 'A', text: 'Option A' },
+          { optionId: 'B', text: 'Option B' },
+          { optionId: 'C', text: 'Option C' }
+        ],
+        correctOptionIds: ['A', 'C'],
+        explanation: 'A and C are correct.'
+      }
+    ],
+    ...overrides
+  };
+}
+
+test('academy assessment validates and scores answers without persisting learner records', () => {
+  const validated = validateAcademyAssessment(assessment());
+  const result = evaluateAcademyAssessment(validated, {
+    'Q-01': 'B',
+    'Q-02': ['A', 'C']
+  });
+  assert.equal(result.scorePct, 100);
+  assert.equal(result.passed, true);
+  assert.equal(result.usageScope, 'EPHEMERAL_EDUCATIONAL_FEEDBACK');
+  assert.equal(result.questionResults.length, 2);
+});
+
+test('academy assessment rejects malformed answer keys and unknown answer options', () => {
+  const valid = validateAcademyAssessment(assessment());
+  assert.throws(() => validateAcademyAssessment(assessment({
+    questions: [{ ...assessment().questions[0], correctOptionIds: ['A', 'B'] }]
+  })));
+  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': 'UNKNOWN' }));
+  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-99': 'A' }));
+  assert.equal(evaluateAcademyAssessment(valid, { 'Q-01': 'A' }).passed, false);
 });
