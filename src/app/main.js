@@ -29,35 +29,48 @@ function render() {
 }
 
 function bindAcademyAssessment() {
-  const form = document.querySelector('#academy-assessment-form');
-  const output = document.querySelector('#academy-assessment-result');
-  if (!form || !output) return;
+  const forms = document.querySelectorAll('.academy-assessment-form');
+  for (const form of forms) {
+    const assessment = ACADEMY_ASSESSMENTS.find(
+      (item) => item.assessmentId === form.dataset.assessmentId
+    );
+    const output = document.querySelector(
+      `[data-assessment-result="${form.dataset.assessmentId}"]`
+    );
+    if (!assessment || !output) continue;
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const answers = {};
-    for (const question of ACADEMY_ASSESSMENTS[0].questions) {
-      const selected = form.querySelector(`input[name="${question.questionId}"]:checked`);
-      if (selected) answers[question.questionId] = selected.value;
-    }
-
-    try {
-      const result = evaluateAcademyAssessment(ACADEMY_ASSESSMENTS[0], answers);
-      output.replaceChildren();
-      const heading = document.createElement('strong');
-      heading.textContent = `Sonuç: %${result.scorePct} · ${result.passed ? 'Başarılı' : 'Tekrar inceleyin'}`;
-      output.append(heading);
-      const list = document.createElement('ul');
-      for (const item of result.questionResults) {
-        const line = document.createElement('li');
-        line.textContent = `${item.correct ? 'Doğru' : 'Tekrar çalışın'}: ${item.explanation}`;
-        list.append(line);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const answers = {};
+      for (const question of assessment.questions) {
+        const selected = [...form.querySelectorAll(
+          `input[name="${question.questionId}"]:checked`
+        )].map((input) => input.value);
+        if (selected.length) {
+          answers[question.questionId] = question.type === 'MULTIPLE_CHOICE'
+            ? selected
+            : selected[0];
+        }
       }
-      output.append(list);
-    } catch (error) {
-      output.textContent = error instanceof Error ? error.message : 'Değerlendirme yapılamadı.';
-    }
-  });
+
+      try {
+        const result = evaluateAcademyAssessment(assessment, answers);
+        output.replaceChildren();
+        const heading = document.createElement('strong');
+        heading.textContent = `Sonuç: %${result.scorePct} · ${result.passed ? 'Başarılı' : 'Tekrar inceleyin'}`;
+        output.append(heading);
+        const list = document.createElement('ul');
+        for (const item of result.questionResults) {
+          const line = document.createElement('li');
+          line.textContent = `${item.correct ? 'Doğru' : 'Tekrar çalışın'}: ${item.explanation}`;
+          list.append(line);
+        }
+        output.append(list);
+      } catch (error) {
+        output.textContent = error instanceof Error ? error.message : 'Değerlendirme yapılamadı.';
+      }
+    });
+  }
 }
 
 function getKnowledgeStore() {
