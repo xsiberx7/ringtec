@@ -521,4 +521,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük terimleri arasında ilişkili kavram bağlantıları tanımlandı; çözgü/atkı-dokuma, ilmek-örme, iplik-numaralandırma ve terbiye/boyama gibi öğrenme yolları kuruldu.
 - Çekirdek, ilgili terim kimliklerinin katalogda var olmasını, tekrar etmemesini ve terimin kendisine bağlanmamasını doğrular.
 - Teknik Bilgi Merkezi ilişkili terim adlarını gösterir; bağlantılar salt eğitim amaçlıdır ve DRAFT durumunu değiştirmez.
-- Katalog grafiği bütünlük ve arayüz bağlantı testleri eklendi; CI doğrulaması bekleniyor.
+- Katalog grafiği bütünlük testi Node CI run #280, Android UI/paket doğrulaması run #393 üzerinde başarılı. İlk iki ara commit'te bağlantı hedefi henüz kataloğa eklenmediği için eski CI denemeleri başarısız oldu; tam katalogla güncel run'lar başarılı.
