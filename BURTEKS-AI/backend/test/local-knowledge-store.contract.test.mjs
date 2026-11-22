@@ -584,3 +584,63 @@ test('educational draft imports never promote review metadata from an external b
   assert.equal(restored.machineReferences[0].components[0].reviewedBy, undefined);
   assert.equal(restored.machineReferences[0].components[0].reviewedAt, undefined);
 });
+
+
+test('malformed local snapshot shapes are rejected without rewriting the original bytes', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const malformedSnapshots = [
+    'null',
+    '[]',
+    '42',
+    JSON.stringify({ schemaVersion: 1, sources: {}, claims: [], machineReferences: [] }),
+    JSON.stringify({ schemaVersion: 1, sources: [], claims: {}, machineReferences: [] }),
+    JSON.stringify({ schemaVersion: 1, sources: [], claims: [], machineReferences: {} }),
+    JSON.stringify({ schemaVersion: 1, sources: [null], claims: [], machineReferences: [] }),
+    JSON.stringify({ schemaVersion: 1, sources: [], claims: [null], machineReferences: [] }),
+    JSON.stringify({ schemaVersion: 1, sources: [], claims: [], machineReferences: [null] })
+  ];
+
+  for (const raw of malformedSnapshots) {
+    const values = new Map([[key, raw]]);
+    const storage = {
+      getItem(name) { return values.has(name) ? values.get(name) : null; },
+      setItem(name, value) { values.set(name, value); }
+    };
+    const store = createLocalKnowledgeStore(storage);
+
+    assert.throws(() => store.load());
+    assert.equal(values.get(key), raw);
+    assert.throws(() => store.exportData());
+    assert.equal(values.get(key), raw);
+  }
+});
+
+test('malformed educational backup collections and records are rejected atomically in both import modes', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  const before = store.exportData();
+  const valid = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [source],
+    claims: [claim],
+    machineReferences: []
+  };
+  const malformed = [
+    { ...valid, sources: {} },
+    { ...valid, claims: {} },
+    { ...valid, machineReferences: {} },
+    { ...valid, sources: [null] },
+    { ...valid, claims: [null] },
+    { ...valid, machineReferences: [null] }
+  ];
+
+  for (const payload of malformed) {
+    for (const mode of ['merge', 'replace']) {
+      assert.throws(() => store.importData(JSON.stringify(payload), mode));
+      assert.equal(store.exportData(), before);
+    }
+  }
+});
