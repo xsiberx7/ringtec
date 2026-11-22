@@ -762,3 +762,19 @@ test('signed model trust gate is JVM-testable and covered by cryptographic unit 
   assert.match(tests, /rejectsNonHttpsManifestSource/);
   assert.match(tests, /rejectsManifestSourceWithEmbeddedCredentials/);
 });
+
+
+test('pinned publisher adapter delegates to the JVM-tested P-256 signature core', async () => {
+  const adapter = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedEcdsaPublisherSignatureVerifier.kt', import.meta.url), 'utf8');
+  const core = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/EcdsaP256SignatureVerifier.kt', import.meta.url), 'utf8');
+  const tests = await readFile(new URL('../../../android/app/src/test/java/com/burteks/ai/EcdsaP256SignatureVerifierTest.kt', import.meta.url), 'utf8');
+  assert.match(adapter, /EcdsaP256SignatureVerifier\(pinnedKeyId, publicKeyBytes\)/);
+  assert.match(adapter, /Base64\.decode\(signatureBase64, Base64\.NO_WRAP\)/);
+  assert.match(core, /order\.bitLength\(\) != 256/);
+  assert.match(core, /Signature\.getInstance\("SHA256withECDSA"\)/);
+  assert.match(tests, /acceptsValidP256PublisherSignature/);
+  assert.match(tests, /rejectsDifferentPublisherKeyId/);
+  assert.match(tests, /rejectsTamperedSignature/);
+  assert.match(tests, /rejectsNonP256Curve/);
+  assert.match(tests, /rejectsMalformedPublicKeyBytes/);
+});
