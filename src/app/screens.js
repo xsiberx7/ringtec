@@ -429,6 +429,8 @@ export function renderTeacher() {
     </section>
     <section class="panel">
       <div class="teacher-mark">✳</div>
+      <h2>Çevrimdışı model cihaz kontrolü</h2>
+      <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
       <h2>Kanıta dayalı öğretmen altyapısı</h2>
       <p>Bu ekranda yalnızca REVIEWED durumundaki ve geçerlilik tarihi uygun teknik iddialar kanıt olarak aranır. Yerel taslaklar doğrulanmış bilgi kabul edilmez.</p>
       <form id="teacher-query-form" class="knowledge-form">
