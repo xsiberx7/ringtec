@@ -57,6 +57,7 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('teacher'), /İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest/);
   assert.match(renderScreen('teacher'), /uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz/);
   assert.match(renderScreen('teacher'), /Model ve imzalı manifesti içe aktar/);
+  assert.doesNotMatch(renderScreen('teacher'), /offline-model-sha256/);
   assert.match(renderScreen('teacher'), /offline-ai-load/);
   assert.match(renderScreen('teacher'), /offline-ai-unload/);
   assert.match(renderScreen('teacher'), /offline-ai-prompt/);
@@ -1010,6 +1011,8 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /INSUFFICIENT_VERIFIED_EVIDENCE/);
   assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified/);
   assert.match(main, /bridge\.loadModel\(\)/);
+  assert.match(main, /bridge\.importModel\(\)/);
+  assert.doesNotMatch(main, /modelHashInput/);
   assert.match(main, /AndroidOfflineModel\.generate\(prompt\)/);
   assert.match(main, /AndroidOfflineModel\.unloadModel\(\)/);
   assert.match(main, /burteks-ai-runtime/);
