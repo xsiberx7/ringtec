@@ -384,7 +384,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Beş seviyeli rubrik; elyaf/iplik/kumaş kavramları, süreç çeşitliliği, dokuma/örme farkı ve kaynakla değerlendirme becerilerini kapsar.
 - Yetkinlik-kurs ilişkilerinin mevcut katalogdaki kurs kimliklerine referans verdiğini doğrulayan bütünlük testi eklendi.
 - Yetkinlik seviyeleri geçici öz değerlendirme girdisidir; kişisel veya çalışan performans kaydı oluşturulmaz.
-- Stage 329 CI doğrulaması bekleniyor.
+- Kurs-yetkinlik bağlantı bütünlüğü Node CI run #300 ve Android debug/release paket derlemesi run #189 üzerinde başarılı.
 
 
 ## Stage 330
@@ -405,20 +405,20 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Her iki APK'de paket adı, versionCode, uygulama HTML'i, Formula Engine ve service worker varlığı doğrulanır.
 - İmzasız release APK yalnızca derleme doğrulamasıdır; dağıtılabilir nihai paket değildir.
 - İmzalama anahtarı, versionCode son artışı ve gerçek cihaz kabul testleri yayın öncesi kapatma koşulu olarak korunur.
-- Stage 332 CI doğrulaması bekleniyor.
+- Debug ve imzasız release APK derleme/içerik kontrolleri Node sözleşme run #312 ve Android CI run #200 üzerinde başarılı.
 
 
 ## Stage 333
 - Android CI APK denetimi sürüm adı, versionCode, minimum SDK ve hedef SDK metadata alanlarını da doğrular.
 - Debug ve imzasız release APK'lerin aynı uygulama kimliği ve platform hedefleriyle üretildiği denetlenir.
 - Bu metadata kontrolleri cihaz kabulü veya release imzası yerine geçmez.
-- Stage 333 CI doğrulaması bekleniyor.
+- APK sürüm adı, versionCode, minSdk ve targetSdk denetimleri Node CI run #315 ve Android CI run #203 üzerinde başarılı.
 
 
 ## Stage 334
 - Klavye kullanıcıları için sayfanın başına görünür olduğunda açılan "İçeriğe geç" bağlantısı eklendi.
 - Bağlantı ana içerik alanına odaklanır; klavye erişilebilirliği ve responsive görünüm sözleşme testleri genişletildi.
-- Stage 334 CI doğrulaması bekleniyor.
+- Klavye atlama bağlantısı ve erişilebilirlik sözleşmeleri Node CI run #319 üzerinde başarılı; Android CI run #207 sonucu bekleniyor.
 
 
 ## Stage 335
@@ -426,4 +426,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak başlığı, yayıncı ve kaynak kimliği birlikte gösterilir; teknik bilginin izlenebilirliği artırılır.
 - Kaynaklı kanıt görünümü için UI sözleşme testi eklendi.
 - Bu ekran hâlâ yerel kanıt aramasıdır; canlı üretken AI sağlayıcısı bağlı değildir.
-- Stage 335 CI doğrulaması bekleniyor.
+- Kanıt kimliği, güven seviyesi ve yayıncı gösterimi Node CI run #321 üzerinde başarılı; Android CI run #210 sonucu bekleniyor.
