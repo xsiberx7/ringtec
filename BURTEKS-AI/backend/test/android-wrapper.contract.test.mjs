@@ -533,6 +533,15 @@ test('Android file chooser cancels stale callbacks, returns null on cancellation
 });
 
 
+test('Android diagnostics bridge serializes device values as valid JSON', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /org\.json\.JSONObject\(\)/);
+  for (const key of ['sdk', 'abi', 'arm64', 'totalRamBytes', 'lowMemory', 'freeAppStorageBytes', 'totalAppStorageBytes']) {
+    assert.ok(activity.includes(`.put("${key}"`), `missing diagnostics field: ${key}`);
+  }
+  assert.match(activity, /\.toString\(\)/);
+});
+
 test('LiteRT-LM candidate toolchain pins Kotlin 2.3.10 with the compatible Gradle 8.9 and AGP 8.7.3 pair', async () => {
   const rootGradle = await readFile(new URL('../../../android/build.gradle.kts', import.meta.url), 'utf8');
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
