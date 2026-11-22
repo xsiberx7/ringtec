@@ -637,10 +637,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Textile Academy derslerindeki sözlük terimleri artık etkileşimli düğmelerdir.
 - Terim seçildiğinde Teknik Bilgi Merkezi açılır; ilgili terim ve kategorisi arama alanına önceden yerleştirilir.
 - Navigasyon, terim kimliğini sözlük kataloğunda doğrular; DRAFT durumu korunur.
-- Academy-sözlük gezinme sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- Academy-sözlük gezinme sözleşme testi Android CI run #465 üzerinde başarılı; Node CI run #353 sonucu bekleniyor.
 
 
 ## Stage 369
 - Android kabul planına Academy dersinden sözlük terimine dokunarak filtrelenmiş arama ekranına geçiş kontrolü eklendi.
 - Manuel kontrolde seçilen terimin ve kategorinin otomatik doldurulması doğrulanacak; gerçek cihaz testi henüz yapılmış değildir.
-- CI dokümantasyon doğrulaması bekleniyor.
+- Android CI run #467 üzerinde başarılı; Node CI run #355 sonucu bekleniyor.
