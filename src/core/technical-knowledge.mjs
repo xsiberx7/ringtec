@@ -152,3 +152,71 @@ export function validateTechnicalClaim(input) {
 
   return Object.freeze({ ...claim, usageScope: 'EDUCATIONAL_REFERENCE' });
 }
+
+
+export function buildKnowledgeSnapshot(input) {
+  requireObject(input, 'Bilgi anlık görüntüsü');
+  if (!Array.isArray(input.sources) || !Array.isArray(input.claims)) {
+    throw new TypeError('sources ve claims dizileri zorunludur.');
+  }
+
+  const sources = input.sources.map(validateKnowledgeSource);
+  const sourceIds = new Set();
+  for (const source of sources) {
+    if (sourceIds.has(source.sourceId)) {
+      throw new TypeError('Kaynak kimlikleri benzersiz olmalıdır.');
+    }
+    sourceIds.add(source.sourceId);
+  }
+
+  const claims = input.claims.map(validateTechnicalClaim);
+  const claimIds = new Set();
+  for (const claim of claims) {
+    if (claimIds.has(claim.claimId)) {
+      throw new TypeError('Teknik iddia kimlikleri benzersiz olmalıdır.');
+    }
+    claimIds.add(claim.claimId);
+    for (const sourceId of claim.sourceIds) {
+      if (!sourceIds.has(sourceId)) {
+        throw new TypeError(`Teknik iddia kaynağı bulunamadı: ${sourceId}`);
+      }
+    }
+  }
+
+  return Object.freeze({
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: Object.freeze(sources),
+    claims: Object.freeze(claims)
+  });
+}
+
+export function searchKnowledgeSnapshot(snapshot, filters = {}) {
+  requireObject(snapshot, 'Bilgi anlık görüntüsü');
+  requireObject(filters, 'Arama filtreleri');
+  if (snapshot.usageScope !== 'EDUCATIONAL_REFERENCE' ||
+      !Array.isArray(snapshot.sources) || !Array.isArray(snapshot.claims)) {
+    throw new TypeError('Geçerli eğitim amaçlı bilgi anlık görüntüsü gereklidir.');
+  }
+  if (filters.includeUnverified !== undefined && typeof filters.includeUnverified !== 'boolean') {
+    throw new TypeError('includeUnverified boolean olmalıdır.');
+  }
+
+  const query = filters.query === undefined ? '' : requiredText(filters.query, 'query', 120).toLocaleLowerCase('tr-TR');
+  const includeUnverified = filters.includeUnverified === true;
+  const sourceMap = new Map(snapshot.sources.map((source) => [source.sourceId, source]));
+
+  return snapshot.claims
+    .filter((claim) => claim.reviewStatus !== 'REJECTED')
+    .filter((claim) => claim.reviewStatus === 'REVIEWED' || (includeUnverified && claim.reviewStatus === 'UNVERIFIED'))
+    .filter((claim) => !filters.subjectType || claim.subjectType === filters.subjectType)
+    .filter((claim) => !filters.claimType || claim.claimType === filters.claimType)
+    .filter((claim) => !filters.subjectId || claim.subjectId === filters.subjectId)
+    .filter((claim) => !query ||
+      claim.statement.toLocaleLowerCase('tr-TR').includes(query) ||
+      claim.subjectId.toLocaleLowerCase('tr-TR').includes(query))
+    .map((claim) => Object.freeze({
+      claim,
+      sources: Object.freeze(claim.sourceIds.map((sourceId) => sourceMap.get(sourceId)))
+    }));
+}
