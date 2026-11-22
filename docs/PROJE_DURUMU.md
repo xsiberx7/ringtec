@@ -322,3 +322,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Mobil uygulama kabuğuna görünür klavye odağı, yüksek kontrast tercihi ve 44 px gezinme dokunma alanı eklendi.
 - Türkçe belge dili, responsive görünüm ve azaltılmış hareket desteği için sözleşme testleri genişletildi.
 - Klavye odağı, yüksek kontrast, Türkçe belge dili ve dokunma alanı sözleşme testleri GitHub Actions run #243–#245 üzerinde başarılı; Android derlemesi run #133 ile sürüyor.
+
+
+## Stage 322
+- Android Activity yaşam döngüsü güçlendirildi.
+- WebView gezinme durumu Activity yeniden oluşturulurken geri yüklenir; pause/resume olayları WebView'e iletilir.
+- Yaşam döngüsü davranışı Android sözleşme testlerine eklendi.
+- Stage 322 CI doğrulaması bekleniyor.
