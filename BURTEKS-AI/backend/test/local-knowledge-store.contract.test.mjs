@@ -684,4 +684,11 @@ test('technical draft restore and clear remain isolated from Academy progress ac
   assert.equal(values.get('burteks-ai:academy-progress:v1'), academyBefore);
   assert.deepEqual(reopenedAcademy.load().completedLessonIds, ['LESSON-02']);
   assert.equal(reopenedDrafts.load().machineReferences.length, 0);
+
+  const restored = reopenedDrafts.importData(backup, 'replace');
+  assert.equal(restored.sources.length, 1);
+  assert.equal(restored.claims[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(restored.machineReferences.length, 1);
+  assert.equal(restored.machineReferences[0].reviewStatus, 'UNVERIFIED');
+  assert.deepEqual(reopenedAcademy.load().completedLessonIds, ['LESSON-02']);
 });
