@@ -21,3 +21,5 @@ export function searchGlossary(
   query?: string,
   includeDrafts?: boolean
 ): ReadonlyArray<Readonly<GlossaryEntryInput>>;
+
+export function sortGlossaryEntries<T extends { term: string }>(entries: ReadonlyArray<T>): T[];
