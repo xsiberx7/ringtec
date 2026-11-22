@@ -1277,7 +1277,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 454
 - App shell üst güvenli alanı artık `env(safe-area-inset-top)` ile hesaba katıyor. Çentikli ekranlarda üst başlık alanının sistem alanıyla çakışması önlenir; alt gezinmenin mevcut `safe-area-inset-bottom` desteği korunur.
 - Responsive sözleşme testine üst safe-area padding kontrolü; Android kabul planına 118 numaralı üst/alt güvenli alan kontrolü eklendi.
-- Stage 452 backend CI #858 ve Android CI #746 başarılıdır. Stage 453 backend CI #861 başarılıdır; Android CI #749 son kontrol anında sürmektedir. Stage 454 CI sonuçları beklenmektedir.
+- Stage 452 backend CI #858 ve Android CI #746 başarılıdır. Stage 453 backend CI #861 ve Android CI #749 başarılıdır.
 - Farklı çentik/ekran biçimlerinde gerçek cihaz doğrulaması henüz yapılmadı; ara APK/ZIP teslim edilmez.
 
 
