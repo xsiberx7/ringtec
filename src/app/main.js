@@ -369,12 +369,15 @@ function bindTeacherScreen() {
       for (const item of context.evidence) {
         const entry = document.createElement('article');
         entry.className = 'knowledge-item';
+        const metadata = document.createElement('p');
+        metadata.className = 'field-help';
+        metadata.textContent = `${item.claimId} · ${item.subjectType}/${item.subjectId} · ${item.claimType} · Güven: ${item.confidence ?? 'Belirtilmemiş'}`;
         const statement = document.createElement('p');
         statement.textContent = item.statement;
         const sources = document.createElement('p');
         sources.className = 'field-help';
-        sources.textContent = item.sources.map((source) => `${source.title} (${source.sourceId})`).join(', ');
-        entry.append(statement, sources);
+        sources.textContent = item.sources.map((source) => `${source.title} · ${source.publisher} (${source.sourceId})`).join(', ');
+        entry.append(metadata, statement, sources);
         output.append(entry);
       }
     } catch (error) {
