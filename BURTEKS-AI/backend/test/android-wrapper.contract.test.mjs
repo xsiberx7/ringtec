@@ -130,3 +130,21 @@ test('Android WebView keeps local learning storage enabled across normal activit
   assert.match(app, /createAcademyProgressStore\(window\.localStorage/);
   assert.match(app, /createLocalKnowledgeStore\(window\.localStorage/);
 });
+
+
+test('Android WebView intercepts service-worker asset requests through the trusted asset loader', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+
+  assert.match(activity, /import androidx\.webkit\.ServiceWorkerClientCompat/);
+  assert.match(activity, /import androidx\.webkit\.ServiceWorkerControllerCompat/);
+  assert.match(activity, /import androidx\.webkit\.WebViewFeature/);
+  assert.match(activity, /SERVICE_WORKER_BASIC_USAGE/);
+  assert.match(activity, /SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST/);
+  assert.match(activity, /setServiceWorkerClient\([\s\S]*?shouldInterceptRequest\(request: WebResourceRequest\): WebResourceResponse\?/);
+  assert.match(activity, /if \(!isTrustedWebAssetUri\(request\.url\)\) return null[\s\S]*?assetLoader\.shouldInterceptRequest\(request\.url\)/);
+  assert.match(activity, /private fun isTrustedWebAssetUri\(uri: Uri\): Boolean[\s\S]*?segments\[2\] == "app"[\s\S]*?segments\[2\] == "core"[\s\S]*?segments\[2\] == "service-worker\.js"/);
+  assert.match(activity, /private fun isTrustedAppUri\(uri: Uri\): Boolean[\s\S]*?isTrustedWebAssetUri\(uri\)[\s\S]*?segments\[2\] == "app"/);
+  assert.ok(activity.indexOf('setServiceWorkerClient(') < activity.indexOf('webView = WebView(this)'));
+  assert.match(gradle, /androidx\.webkit:webkit:1\.12\.1/);
+});
