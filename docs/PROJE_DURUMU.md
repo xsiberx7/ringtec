@@ -377,3 +377,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Çoklu seçim sorusunda boş yanıt UI katmanında engellenir; sonuçlar yalnızca geçici oturum geri bildirimi olarak kalır.
 - Tekstil değer zinciri kursu için üç soruluk ders bağlantılı değerlendirme eklendi.
 - Birden fazla değerlendirme formu, kimlik eşleşmesi ve çoklu seçim davranışı için sözleşme testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 329
+- Tekstil değer zinciri taslak kursu, yetkinlik çerçevesine TEXTILE-FLOW yetkinliği üzerinden bağlandı.
+- Beş seviyeli rubrik; elyaf/iplik/kumaş kavramları, süreç çeşitliliği, dokuma/örme farkı ve kaynakla değerlendirme becerilerini kapsar.
+- Yetkinlik-kurs ilişkilerinin mevcut katalogdaki kurs kimliklerine referans verdiğini doğrulayan bütünlük testi eklendi.
+- Yetkinlik seviyeleri geçici öz değerlendirme girdisidir; kişisel veya çalışan performans kaydı oluşturulmaz.
+- Stage 329 CI doğrulaması bekleniyor.
