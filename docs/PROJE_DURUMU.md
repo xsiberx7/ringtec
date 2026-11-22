@@ -1258,3 +1258,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Manifest sözleşme testine klavye yeniden boyutlandırma ve donanım hızlandırma kontrolü; Android kabul planına 115 numaralı kontrol eklendi.
 - Stage 449 backend CI #844 ve Android CI #732 başarılıdır. Stage 450 backend CI #847 ve Android CI #735 sonuçları beklenmektedir. Stage 451 backend CI #852 ve Android CI #740 başarılıdır. İlk sözleşme testi dosya değişkenini yanlış adlandırdığı için başarısız oldu; test manifest dosyasını doğru değişkenle okur hâle getirildi ve son CI başarılıdır.
 - Fiziksel cihazda klavye aç/kapat ve form görünürlüğü testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 452
+- Teknik Bilgi Merkezi durum mesajı, Akademi öğrenme ilerlemesi ve sözlük terim sayacı ekran okuyucular için `role="status"`, `aria-live="polite"`, `aria-atomic="true"` nitelikleriyle işaretlendi.
+- Sözleşme testine üç durum alanının da bu erişilebilir duyuru semantiğini koruduğu kontrolü; Android kabul planına 116 numaralı kontrol eklendi.
+- Stage 450 backend CI #847 ve Android CI #735 başarılıdır. Stage 451 backend CI #852 ve Android CI #740 başarılıdır. Stage 452 CI sonuçları beklenmektedir.
+- Ekran okuyucu ile gerçek cihaz kabul testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
