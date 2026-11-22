@@ -3,6 +3,8 @@
     "module": "commonjs",
     "target": "ES2022",
     "strict": true,
+    "allowJs": true,
+    "checkJs": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "outDir": "./dist",
