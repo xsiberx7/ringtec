@@ -380,7 +380,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v8/);
+  assert.match(worker, /burteks-ai-shell-v9/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
@@ -616,7 +616,7 @@ test('service worker install precaches the complete shell before activating the 
     open: async (name) => ({
       addAll: async (assets) => { cachedAssets = [...assets]; }
     }),
-    keys: async () => ['burteks-ai-shell-v4', 'burteks-ai-shell-v5', 'burteks-ai-shell-v6', 'burteks-ai-shell-v8', 'other-app-cache'],
+    keys: async () => ['burteks-ai-shell-v4', 'burteks-ai-shell-v5', 'burteks-ai-shell-v6', 'burteks-ai-shell-v8', 'burteks-ai-shell-v9', 'other-app-cache'],
     delete: async () => true
   };
   runInNewContext(source, { self, caches, URL, Promise, fetch: async () => ({}) });
@@ -759,7 +759,7 @@ test('service worker serves cached GET assets without a network request', async 
   });
   assert.equal(await responsePromise, cachedResponse);
   assert.equal(networkCalls, 0);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v8']);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v9']);
 });
 
 test('service worker falls back to network when a GET asset is not cached', async () => {
@@ -786,7 +786,7 @@ test('service worker falls back to network when a GET asset is not cached', asyn
   listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
   assert.equal(await responsePromise, networkResponse);
   assert.equal(requestedUrl, request.url);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v8']);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v9']);
 });
 
 test('service worker leaves non-GET requests untouched', async () => {
@@ -974,4 +974,19 @@ test('Responsive app shell preserves safe-area layout in portrait and landscape 
   assert.match(css, /@media \(min-width: 760px\)[\s\S]*?\.bottom-nav \{ position: static/);
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.feature-grid, \.form-grid \{ grid-template-columns: 1fr/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+
+test('offline AI trust, compatibility, model repository and runtime modules are precached together', async () => {
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  assert.match(worker, /burteks-ai-shell-v9/);
+  for (const modulePath of [
+    './core/offline-ai-device.mjs',
+    './core/offline-ai-runtime.mjs',
+    './core/offline-ai-runtime-compatibility.mjs',
+    './core/offline-ai-model-manifest.mjs',
+    './core/offline-ai-model-repository.mjs'
+  ]) {
+    assert.ok(worker.includes("'" + modulePath + "'"), 'offline AI module missing from cache: ' + modulePath);
+  }
 });
