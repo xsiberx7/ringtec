@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 490 (geliştirme — son kaynak aşaması)
-v0.3.42-dev
+Stage 493 (geliştirme — son kaynak aşaması)
+v0.3.45-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1587,3 +1587,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android CI artık `testDebugUnitTest` adımını debug/release APK derlemesinden önce çalıştırır. Backend sözleşme testi bu test adımını ve temel senaryoları denetler.
 - Sürüm `0.3.44-dev`, Android versionCode 38. Stage 492 CI sonucu gelmeden native unit testleri veya APK derlemesi başarılı sayılmaz.
 - Gerçek model/yayıncı anahtarı, imzalı model paketi, release imza sırları, fiziksel cihazda inference ve Türkçe tekstil cevap kalitesi hâlâ nihai kabul kapılarıdır. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 491–493 — Native kanıt isteği doğrulaması
+- WebView'den native AI motoruna giden istek artık serbest metin değildir. `GroundedTeacherRequestValidator` yalnızca `GROUNDED_GENERATION` / `GROUNDED_TEACHER_REQUEST` kapsamındaki JSON öğretmen isteğini kabul eder.
+- İstek 7.600 karakter, sorgu 120 karakter, kanıt 32 kayıt, kaynak başına 8 kayıt ve izin verilen atıf kimliği 128 adetle sınırlıdır. Atıf kimlikleri, kanıt kayıtlarındaki iddia/kaynak kimlikleriyle birebir aynı küme olmalıdır.
+- Kaynak URL'leri HTTPS, host içeren ve kullanıcı bilgisi taşımayan URI olmalıdır. Serbest prompt, eksik kaynak, boş atıf, fazla kaynak ve izin verilmeyen ID native tarafta reddedilir.
+- Validator Android bağımlılığı olmayan `java.net.URI` kullanacak şekilde ayrıldı; gerçek JVM unit testleri `testDebugUnitTest` göreviyle Android CI'a eklendi. JUnit ve JSON test bağımlılıkları eklendi.
+- Unit testler geçerli kanıt isteğini kabul eder; serbest prompt, eşleşmeyen/tekrarlanan ID, HTTP/kullanıcı bilgili URL, kaynak eksikliği, fazla kaynak ve limit aşımını reddeder.
+- Uygulama sürümü `0.3.45-dev`, Android versionCode 39. Bu doğrulama payload biçimini ve atıf kimliklerini kontrol eder; modelin içerik doğruluğu için kaynaklı yanıt denetimi ve insan incelemesi gerekliliğini ortadan kaldırmaz.
