@@ -227,3 +227,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 108. Teknik bilgi yedeği içe aktarma alanı yalnızca JSON dosyalarını seçmeye yönlendirmeli; 2.000.000 bayttan büyük dosyalar `file.text()` çağrısından önce reddedilmeli ve input değeri temizlenmelidir. Başarılı veya başarısız deneme sonrasında dosya input'u yeniden kullanılabilir kalmalıdır.
+
+
+109. Uygulama kabuğunun Content Security Policy tanımı `default-src`, `script-src` ve `connect-src` için yalnızca `'self'` kullanmalı; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` zorunlu olmalıdır. `unsafe-eval` veya uzak HTTPS kaynak izni eklenmesi CI testini düşürmelidir.
