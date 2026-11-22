@@ -146,7 +146,19 @@ function bindAcademyProgress() {
       }
     });
   }
-  renderProgress();
+  try {
+    renderProgress();
+  } catch (error) {
+    if (status) {
+      status.textContent = error instanceof Error
+        ? `${error.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
+        : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.';
+    }
+    for (const button of lessonButtons) button.disabled = true;
+    if (clearButton) clearButton.disabled = true;
+    if (exportButton) exportButton.disabled = true;
+    // Keep import available so a valid backup can repair a corrupt local snapshot.
+  }
 }
 
 function bindAcademyAssessment() {
