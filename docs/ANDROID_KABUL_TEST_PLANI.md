@@ -1007,3 +1007,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 129. Stage 466 offline-AI ön değerlendirme sınıflandırıcısı: temel uygulama ABI nedeniyle kısıtlanmaz; offline AI adaylık değerlendirmesi yalnızca ayrı durum olarak gösterilir. ARM64, RAM, boş depolama ve low-memory koşulları geçici eşiklerdir; runtime/model/cihaz inference testleri olmadan uyumluluk onaylanmaz. ABI-32, x86 ve x86_64 cihazlarda temel uygulama işlevleri ayrıca kabul testine tabi tutulur.
+
+
+130. Stage 467 model repository sözleşmesi: model metadata (güvenli filename, SHA-256, byte sınırı) doğrulanır; yeterli alan kontrolü indirme öncesinde yapılır; indirme iptal/ilerleme callback'i destekler; SHA-256 doğrulanmadan atomik kurulum yapılmaz; checksum/alan hataları kurulum yapmadan durur. Adapter implementasyonu, gerçek dosya I/O, Android testleri ve offline inference ayrıca doğrulanmalıdır.
