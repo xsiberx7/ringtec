@@ -537,3 +537,50 @@ test('machine reference imports reject duplicate component IDs atomically', () =
     assert.equal(store.exportData(), before);
   }
 });
+
+
+test('educational draft imports never promote review metadata from an external backup', () => {
+  const backup = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [source],
+    claims: [{
+      ...claim,
+      reviewStatus: 'REVIEWED',
+      reviewedBy: 'Untrusted backup author',
+      reviewedAt: '2026-11-22'
+    }],
+    machineReferences: [{
+      machineRefId: 'MACHINE-REVIEW-DOWNGRADE-01',
+      machineFamily: 'WEAVING',
+      title: 'Educational weaving reference',
+      overview: 'A non-operational educational summary.',
+      sourceIds: ['SRC-LOCAL-01'],
+      reviewStatus: 'REVIEWED',
+      reviewedBy: 'Untrusted backup author',
+      reviewedAt: '2026-11-22',
+      components: [{
+        componentId: 'COMPONENT-REVIEW-DOWNGRADE-01',
+        title: 'Weaving component',
+        educationalRole: 'Conceptual component description.',
+        sourceIds: ['SRC-LOCAL-01'],
+        reviewStatus: 'REVIEWED',
+        reviewedBy: 'Untrusted backup author',
+        reviewedAt: '2026-11-22'
+      }]
+    }]
+  };
+  const store = createLocalKnowledgeStore(memoryStorage());
+  const restored = store.importData(JSON.stringify(backup), 'replace');
+
+  assert.equal(restored.claims[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(restored.claims[0].reviewedBy, undefined);
+  assert.equal(restored.claims[0].reviewedAt, undefined);
+  assert.equal(restored.machineReferences[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(restored.machineReferences[0].reviewedBy, undefined);
+  assert.equal(restored.machineReferences[0].reviewedAt, undefined);
+  assert.equal(restored.machineReferences[0].components[0].reviewStatus, undefined);
+  assert.equal(restored.machineReferences[0].components[0].reviewedBy, undefined);
+  assert.equal(restored.machineReferences[0].components[0].reviewedAt, undefined);
+});
