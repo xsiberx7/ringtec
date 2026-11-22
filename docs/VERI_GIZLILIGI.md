@@ -14,7 +14,7 @@
 ## Güvenlik sınırları
 
 - Android uygulamasında INTERNET izni tanımlı değildir.
-- WebView yalnızca yerel HTTPS appassets origin'ini açar; harici URL yönlendirmesi ve cleartext trafik engellenir.
+- WebView yalnızca yerel HTTPS appassets origin'inde gezinir; harici URL yönlendirmesi ve cleartext trafik engellenir. File access kapalıdır; content URI erişimi yalnızca kullanıcı tarafından Android dosya seçicisinden seçilen JSON dosyasının içe aktarımı için açılır.
 - Kaynak bağlantıları metin olarak saklanır; uygulama bu adreslere otomatik bağlanmaz.
 - Yerel taslak deposuna gizli, kişisel veya paylaşılmaması gereken kurumsal belge içeriği eklenmemelidir.
 - Bu belge mevcut uygulama davranışını açıklar; gelecekte sunucu, hesap veya AI sağlayıcısı bağlanırsa veri akışı ayrıca tasarlanıp güncellenmelidir.
