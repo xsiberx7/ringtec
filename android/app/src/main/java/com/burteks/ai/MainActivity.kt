@@ -31,6 +31,7 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExportContent: ByteArray? = null
+    @Volatile private var modelImportInProgress = false
     private var pendingModelSha256: String? = null
     private var pendingModelStaging: File? = null
     private var pendingModelBytes: Long? = null
@@ -350,21 +351,18 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun importModel(expectedSha256: String) {
-            if (!expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) {
-                runOnUiThread { notifyModelImportResult("error", "Geçerli SHA-256 özeti gerekli.") }
-                return
-            }
+        fun importModel() {
+            if (!isTrustedAppOrigin()) return
             runOnUiThread {
-                if (!isTrustedAppOrigin() || pendingModelSha256 != null) return@runOnUiThread
-                pendingModelSha256 = expectedSha256.lowercase()
+                if (!isTrustedAppOrigin() || modelImportInProgress) return@runOnUiThread
+                modelImportInProgress = true
                 offlineAiExecutor.execute {
                     try {
                         offlineAiEngine?.unload()
                         offlineAiEngine = null
                         runOnUiThread {
                             if (!isTrustedAppOrigin()) {
-                                pendingModelSha256 = null
+                                modelImportInProgress = false
                                 notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
                                 return@runOnUiThread
                             }
@@ -374,12 +372,12 @@ class MainActivity : Activity() {
                             }
                             try { startActivityForResult(intent, MODEL_IMPORT_REQUEST_CODE) }
                             catch (_: Exception) {
-                                pendingModelSha256 = null
+                                modelImportInProgress = false
                                 notifyModelImportResult("error", "Dosya seçicisi açılamadı.")
                             }
                         }
                     } catch (error: Exception) {
-                        pendingModelSha256 = null
+                        modelImportInProgress = false
                         runOnUiThread { notifyModelImportResult("error", error.message ?: "Model kapatılamadı.") }
                     }
                 }
