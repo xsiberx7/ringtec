@@ -1398,3 +1398,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - LiteRT-LM build gate artık Kotlin, Gradle, AGP ve minSdk koşullarını birlikte kontrol eder. Mevcut eşleşme yalnızca BUILD_CANDIDATE'dir; gerçek bağımlılık çözümleme ve assembleDebug/assembleRelease CI sonucu gelmeden build başarılı kabul edilmez.
 - Android wrapper sözleşme testine Kotlin/AGP/Gradle sürüm eşleşmesi kontrolü eklendi.
 - Kaynak değişiklikleri GitHub'a kaydedildi. Bu çalışma oturumunda test komutu, Android derlemesi veya CI çalıştırılmadı; gerçek cihazda model yükleme/inference yapılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 472 — Android CI hata düzeltmeleri ve çevrimdışı varlık bütünlüğü
+- Stage 471 son commit'inin GitHub Actions sonuçları incelendi: Android derlemesi Kotlin 2.3.10 ile artık hata olarak değerlendirilen eski `kotlinOptions.jvmTarget` DSL kullanımı nedeniyle durdu.
+- Backend CI'da 209 testten 206'sı geçti; üç başarısızlık iki gerçek eksikliği ve bir test beklentisi uyuşmazlığını gösterdi: `offline-ai-device.mjs` service worker önbellek listesinde yoktu (iki ayrı test), dosya seçici sözleşme testi Kotlin catch bloğunda açık `return false` bekliyordu ancak Kotlin'in geçerli son-ifade biçimi kullanılmıştı.
+- Stage 472 düzeltmesi: Kotlin JVM hedefi yeni `compilerOptions` DSL'ine taşındı; eksik offline AI cihaz modülü önbellek listesine eklendi ve değişen precache için cache sürümü v8'e yükseltildi; sözleşme testi Kotlin'in iki geçerli false dönüş biçimini kabul edecek şekilde düzeltildi.
+- Bu kaynak güncellemeleri CI'a gönderildikten sonra yeni Actions sonuçları incelenecek. Bu kayıt tek başına derleme veya test başarısı değildir; LiteRT-LM dependency/API entegrasyonu hâlâ kapalıdır.
