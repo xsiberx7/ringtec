@@ -49,7 +49,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /app-release-unsigned\.apk/);
   assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
-  assert.match(workflow, /versionName='0\.3\.24-dev'/);
+  assert.match(workflow, /versionName='0\.3\.25-dev'/);
   assert.match(workflow, /sdkVersion:'24'/);
   assert.match(workflow, /targetSdkVersion:'35'/);
   assert.ok(workflow.includes("assets/www/app/icon.svg"));
