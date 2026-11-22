@@ -1,0 +1,131 @@
+
+const CONSTANTS = Object.freeze({
+  COTTON_TEX: 590.5,
+  NE_TO_NM: 1.693,
+  DENIER_TO_TEX_FACTOR: 9
+});
+
+function positive(value, name) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error(`${name} pozitif bir sayı olmalıdır.`);
+  }
+  return n;
+}
+
+function nonNegative(value, name) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) {
+    throw new Error(`${name} sıfır veya pozitif olmalıdır.`);
+  }
+  return n;
+}
+
+function result(formulaId, outputs, assumptions) {
+  return Object.freeze({
+    formulaId,
+    status: "engineering_candidate",
+    outputs: Object.freeze(outputs),
+    assumptions: Object.freeze(assumptions),
+    warnings: Object.freeze([
+      "Sonuçlar mühendislik adayıdır.",
+      "Üretim kullanımı öncesinde teknik uzman doğrulaması gerekir."
+    ])
+  });
+}
+
+export function evaluateFormula(formulaId, input = {}) {
+  switch (formulaId) {
+    case "count_conversion": {
+      const ne = positive(input.ne, "Ne");
+
+      return result(formulaId, {
+        Ne: ne,
+        Nm: ne * CONSTANTS.NE_TO_NM,
+        Tex: CONSTANTS.COTTON_TEX / ne
+      }, [
+        "Pamuk Ne dönüşümünde 590,5 sabiti kullanılmıştır."
+      ]);
+    }
+
+    case "elastane_core_candidate": {
+      const ne = positive(input.ne, "Ne");
+      const denier = positive(input.elastaneDenier, "Elastan denyesi");
+      const draft = positive(input.draft, "Çekim oranı");
+
+      const mantleTex = CONSTANTS.COTTON_TEX / ne;
+      const elastaneTex =
+        denier / (CONSTANTS.DENIER_TO_TEX_FACTOR * draft);
+      const totalTex = mantleTex + elastaneTex;
+
+      return result(formulaId, {
+        mantleTex,
+        elastaneTex,
+        totalTex,
+        elastanePercent: 100 * elastaneTex / totalTex,
+        mantlePercent: 100 * mantleTex / totalTex
+      }, [
+        "Elastan tex hesabı denye / (9 × çekim) varsayımına dayanır.",
+        "Gerçek ürün ve makine koşullarıyla doğrulanmalıdır."
+      ]);
+    }
+
+    case "ring_production_candidate": {
+      const spindles = positive(input.spindles, "İğ sayısı");
+      const delivery = positive(input.deliveryMMin, "Çıkış hızı");
+      const tex = positive(input.totalTex, "Toplam tex");
+      const hours = positive(input.hours, "Süre");
+      const efficiency = positive(input.efficiencyPct, "Randıman");
+
+      if (efficiency > 100) {
+        throw new Error("Randıman yüzde 100 değerini aşamaz.");
+      }
+
+      const theoreticalKg =
+        spindles * delivery * 60 * hours * tex / 1_000_000;
+
+      return result(formulaId, {
+        theoreticalKg,
+        estimatedNetKg: theoreticalKg * efficiency / 100
+      }, [
+        "Çıkış hızı ve toplam tex üzerinden teorik tahmindir.",
+        "Duruş, kopuş, fire ve kalite kayıpları ayrıca modellenmemiştir."
+      ]);
+    }
+
+    case "inventory_feasibility_candidate": {
+      const stock = nonNegative(
+        input.availableElastaneKg,
+        "Elastan stoku"
+      );
+      const percent = positive(
+        input.elastanePercent,
+        "Elastan oranı"
+      );
+
+      if (percent >= 100) {
+        throw new Error("Elastan oranı yüzde 100'den küçük olmalıdır.");
+      }
+
+      return result(formulaId, {
+        theoreticalYarnKg: stock / (percent / 100),
+        elastaneKgPer1000KgYarn: percent * 10
+      }, [
+        "Oran, nihai iplik kütlesindeki elastan payıdır.",
+        "Fire ve stok rezervi hesaba katılmamıştır."
+      ]);
+    }
+
+    default:
+      throw new Error(`Bilinmeyen formül: ${formulaId}`);
+  }
+}
+
+export function listFormulaIds() {
+  return [
+    "count_conversion",
+    "elastane_core_candidate",
+    "ring_production_candidate",
+    "inventory_feasibility_candidate"
+  ];
+}
