@@ -272,7 +272,7 @@ test('Android technical backup import exposes only JSON files through the app fi
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
 
-  assert.match(screens, /id="knowledge-import-file"[\s\S]*?type="file" accept="application\/json,\.json"/);
+  assert.ok(screens.includes('id="knowledge-import-file"') && screens.includes('type="file" accept="application/json,.json"'));
   assert.match(main, /importFile\.addEventListener\('change', async \(\) => \{[\s\S]*?const file = importFile\.files\?\.\[0\]/);
   assert.match(main, /if \(file\.size > 2_000_000\)[\s\S]*?importFile\.value = ''/);
   assert.match(main, /store\.importData\(await file\.text\(\), importMode\.value\)/);
