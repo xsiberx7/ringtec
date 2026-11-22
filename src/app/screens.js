@@ -63,11 +63,11 @@ const FORMULAS = Object.freeze({
     title: 'Ring teorik üretim senaryosu',
     description: 'İğ sayısı, çıkış hızı, süre ve randıman varsayımlarından teorik tahmin; operasyon planı değildir.',
     fields: [
-      { name: 'spindles', label: 'Varsayımsal iğ sayısı', min: '0.0001', step: 'any' },
+      { name: 'spindles', label: 'Varsayımsal iğ sayısı', min: '1', step: '1' },
       { name: 'deliveryMMin', label: 'Varsayımsal çıkış hızı (m/dk)', min: '0.0001', step: 'any' },
       { name: 'totalTex', label: 'Toplam Tex', min: '0.0001', step: 'any' },
       { name: 'hours', label: 'Senaryo süresi (saat)', min: '0.0001', step: 'any' },
-      { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0.0001', max: '100', step: 'any' }
+      { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0', max: '100', step: 'any' }
     ]
   },
   inventory_feasibility_candidate: {
