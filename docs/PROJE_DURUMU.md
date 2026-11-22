@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 284
-v0.2.84-dev
+Stage 285
+v0.2.85-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -40,6 +40,11 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 284
 - Formula Engine'e teorik iplik uzunluğu hesaplama adayı eklendi (kg + Tex -> km/m).
 - Sözleşme testi ve katalog kontrolü güncellendi.
+- CI doğrulaması bekleniyor.
+
+## Stage 285
+- Kumaş gramajı (g/m²) hesaplama adayı eklendi: numune kütlesi (g) / alan (m²).
+- Katalog ve sözleşme testlerine hesaplama ve sıfır alan doğrulaması eklendi.
 - CI doğrulaması bekleniyor.
 
 ## Teslim hedefi
