@@ -697,3 +697,14 @@ test('signed model import calculates its own digest instead of trusting manually
   assert.match(main, /bridge\.importModel\(\)/);
   assert.doesNotMatch(main, /modelHashInput/);
 });
+
+
+test('Android memory pressure releases the optional offline AI engine on its background executor', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /override fun onTrimMemory\(level: Int\)/);
+  assert.match(activity, /TRIM_MEMORY_RUNNING_CRITICAL/);
+  assert.match(activity, /override fun onLowMemory\(\)/);
+  assert.match(activity, /releaseOfflineAiForMemoryPressure\(\)/);
+  assert.match(activity, /offlineAiExecutor\.execute/);
+  assert.match(activity, /engine\?\.unload\(\)/);
+});
