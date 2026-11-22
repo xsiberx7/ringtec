@@ -600,6 +600,22 @@ function bindGlossarySearch() {
 }
 
 function bindTeacherScreen() {
+  const deviceStatus = document.querySelector("#ai-device-status");
+  if (deviceStatus) {
+    try {
+      const bridge = window.AndroidAiDiagnostics;
+      if (!bridge || typeof bridge.getDeviceDiagnostics !== "function") {
+        deviceStatus.textContent = "Native Android tanılama köprüsü bulunamadı; cihaz uyumluluğu kontrol edilemiyor.";
+      } else {
+        const data = JSON.parse(bridge.getDeviceDiagnostics());
+        const ramGiB = (data.totalRamBytes / (1024 ** 3)).toFixed(1);
+        const freeGiB = (data.freeAppStorageBytes / (1024 ** 3)).toFixed(1);
+        deviceStatus.textContent = `Android ${data.sdk} · ${data.abi} · RAM ${ramGiB} GB · boş uygulama depolaması ${freeGiB} GB · düşük RAM bildirimi: ${data.lowMemory ? "evet" : "hayır"}. Bu bilgiler yalnızca ön kontrol; model çalışabilirliği garantisi değildir.`;
+      }
+    } catch {
+      deviceStatus.textContent = "Cihaz tanılama bilgileri okunamadı.";
+    }
+  }
   const form = document.querySelector('#teacher-query-form');
   const output = document.querySelector('#teacher-evidence-result');
   if (!form || !output) return;
