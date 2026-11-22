@@ -36,6 +36,16 @@ function result(formulaId, outputs, assumptions) {
 
 export function evaluateFormula(formulaId, input = {}) {
   switch (formulaId) {
+    case "fabric_area_candidate": {
+      const massKg = positive(input.massKg, "Kütle");
+      const gsm = positive(input.gsm, "Gramaj");
+      const areaM2 = massKg * 1000 / gsm;
+      return result(formulaId, { massKg, gsm, theoreticalAreaM2: areaM2 }, [
+        "Kumaş alanı, kütlenin gramaja bölünmesiyle hesaplanır.",
+        "Gramajın ve kütlenin temsil edici ve sabit olduğu varsayılır."
+      ]);
+    }
+
     case "fabric_roll_length_candidate": {
       const massKg = positive(input.massKg, "Kütle");
       const gsm = positive(input.gsm, "Gramaj");
@@ -162,6 +172,7 @@ export function evaluateFormula(formulaId, input = {}) {
 
 export function listFormulaIds() {
   return [
+    "fabric_area_candidate",
     "fabric_roll_length_candidate",
     "fabric_width_conversion_candidate",
     "fabric_gsm_candidate",
