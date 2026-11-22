@@ -459,3 +459,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik terimler sözlüğüne kategori filtresi eklendi: malzeme/elyaf, iplik, kumaş, süreç, hesaplama ve test kavramları.
 - Sonuç satırlarında kategori adları Türkçe gösterilir; arama metni ve kategori filtresi birlikte çalışır.
 - Sözlük kategori filtresi için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 341
+- AI Teknik Öğretmen sözleşme testlerine sözlük/kanıt sınırı entegrasyon kontrolü eklendi.
+- 13 terimlik DRAFT sözlükte bulunan "İplik" terimi, kaynaklı REVIEWED teknik iddia bulunmayan boş bilgi anlık görüntüsünde öğretmen kanıtına dönüşmez.
+- Sözlük ve öğretmen kanıt havuzlarının ayrı veri modelleriyle çalıştığı regresyon testiyle güvence altına alındı; CI doğrulaması bekleniyor.
