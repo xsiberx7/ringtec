@@ -915,7 +915,7 @@ test('local HTML entry assets are included in the service worker precache manife
     .map((match) => match[1])
     .filter((value) => !value.startsWith('#') && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('//'));
   for (const reference of localReferences) {
-    const normalized = reference.startsWith('./') ? reference : `./app/${reference.replace(/^\.\//, '')}`;
+    const normalized = `./app/${reference.replace(/^\.\//, '')}`;
     assert.ok(assets.has(normalized), `local HTML asset missing from APP_FILES: ${normalized}`);
   }
 });
