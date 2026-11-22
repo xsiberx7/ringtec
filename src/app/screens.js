@@ -192,6 +192,7 @@ export function renderAcademy() {
         <span class="status-pill muted">TASLAK · ${course.level}</span>
         <span class="course-count">${course.lessonCount} ders</span>
       </div>
+      <p class="course-progress" data-course-progress="${course.courseId}" aria-live="polite">Yerel ilerleme yükleniyor…</p>
       <h2>${course.title}</h2>
       <p>${course.summary}</p>
       ${course.modules.map((module) => `
@@ -201,6 +202,7 @@ export function renderAcademy() {
             <div class="lesson-preview">
               <h3>${lesson.title}</h3>
               <p class="lesson-time">${lesson.estimatedMinutes} dakika · öğrenme hedefleri</p>
+              <button type="button" class="academy-lesson-progress" data-academy-lesson-id="${lesson.lessonId}" data-academy-course-id="${course.courseId}" aria-pressed="false">Tamamlandı olarak işaretle</button>
               ${lesson.relatedTermIds?.length ? `<div class="field-help academy-glossary-links">İlgili sözlük terimleri (DRAFT): ${lesson.relatedTermIds.map((termId) => {
                 const term = TEXTILE_GLOSSARY.entries.find((entry) => entry.termId === termId);
                 return term ? `<button type="button" class="glossary-related-button academy-glossary-link" data-glossary-term-id="${term.termId}">${term.term}</button>` : termId;
@@ -221,6 +223,11 @@ export function renderAcademy() {
     </section>
     <section class="academy-list">
       ${courseCards}
+    </section>
+    <section class="panel academy-progress-panel">
+      <h2>Öğrenme ilerlemesi</h2>
+      <p id="academy-progress-status" aria-live="polite">Ders tamamlama işaretleri yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.</p>
+      <button type="button" id="academy-progress-clear" class="secondary-button">Yerel ilerlemeyi sıfırla</button>
     </section>
     ${assessmentForms}
     ${competencyWidget}
