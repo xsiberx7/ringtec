@@ -1230,3 +1230,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 111 numaralı CSP uyumlu HTML giriş kontrolü eklendi.
 - Stage 445 backend CI #829 başarılıdır. Stage 446 backend CI #830 başarılıdır; Android CI #718 halen çalışmaktadır. Stage 447 CI sonuçları beklenmektedir.
 - Fiziksel cihazda WebView CSP davranışı henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 448
+- App shell HTML/CSS kaynaklarında yapılan son güvenlik güncellemelerinin mevcut kurulumlara da ulaşması için service worker cache anahtarı `burteks-ai-shell-v6` sürümünden `v7` sürümüne yükseltildi.
+- Aktivasyon testleri eski v4/v5/v6 cache alanlarının temizlenmesini, yeni v7 alanının korunmasını ve başka uygulamaların cache alanlarına dokunulmamasını doğrulayacak şekilde güncellendi. Android kabul planına 112 numaralı cache rollover kontrolü eklendi.
+- Stage 446 backend CI #830 ve Android CI #718 başarılıdır. Stage 447 backend CI #834 başarılıdır; Android CI #722 ve Stage 448 CI sonuçları beklenmektedir.
+- Fiziksel cihazda mevcut PWA'nın güncel cache'e geçişi henüz test edilmedi; ara APK/ZIP teslim edilmez.
