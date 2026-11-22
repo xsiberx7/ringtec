@@ -92,6 +92,7 @@ const textileOverviewCourse = validateAcademyCourse({
       lessons: [
         {
           lessonId: 'LESSON-TEXTILE-FLOW-01',
+          relatedTermIds: ['GLOSSARY-FIBER', 'GLOSSARY-YARN', 'GLOSSARY-WOVEN', 'GLOSSARY-KNIT'],
           title: 'Tekstil değer zincirine giriş',
           learningObjectives: [
             'Elyaf, iplik, kumaş ve nihai tekstil ürünü kavramlarını birbirinden ayırmak.',
@@ -111,6 +112,7 @@ const textileOverviewCourse = validateAcademyCourse({
         },
         {
           lessonId: 'LESSON-TEXTILE-FLOW-02',
+          relatedTermIds: ['GLOSSARY-FIBER', 'GLOSSARY-FILAMENT', 'GLOSSARY-YARN', 'GLOSSARY-PLY-YARN', 'GLOSSARY-TWIST', 'GLOSSARY-TEX', 'GLOSSARY-NE', 'GLOSSARY-NM'],
           title: 'Elyaf ve iplik kavramları',
           learningObjectives: [
             'Elyafın tekstil yapısındaki rolünü açıklamak.',
@@ -131,6 +133,7 @@ const textileOverviewCourse = validateAcademyCourse({
         },
         {
           lessonId: 'LESSON-TEXTILE-FLOW-03',
+          relatedTermIds: ['GLOSSARY-WOVEN', 'GLOSSARY-WARP', 'GLOSSARY-WEFT', 'GLOSSARY-KNIT', 'GLOSSARY-LOOP'],
           title: 'Kumaş oluşum yöntemlerine genel bakış',
           learningObjectives: [
             'Dokuma ve örme kumaş yapılarını kavramsal olarak ayırt etmek.',
@@ -151,6 +154,7 @@ const textileOverviewCourse = validateAcademyCourse({
         },
         {
           lessonId: 'LESSON-TEXTILE-FLOW-04',
+          relatedTermIds: ['GLOSSARY-FINISHING', 'GLOSSARY-DYEING', 'GLOSSARY-BLEACHING', 'GLOSSARY-FASTNESS', 'GLOSSARY-TESTING', 'GLOSSARY-SHRINKAGE', 'GLOSSARY-PILLING', 'GLOSSARY-TENSILE'],
           title: 'Terbiye, bitim ve ürün değerlendirme',
           learningObjectives: [
             'Terbiye ve bitim işlemlerinin tekstil ürünündeki genel amacını tanımak.',
