@@ -39,6 +39,9 @@ val syncWebAssets by tasks.registering(Sync::class) {
     from(rootProject.projectDir.parentFile.resolve("src/core")) {
         into("core")
     }
+    from(rootProject.projectDir.parentFile.resolve("src/service-worker.js")) {
+        into(".")
+    }
     into(layout.projectDirectory.dir("src/main/assets/www"))
 }
 
