@@ -4,6 +4,7 @@ import { buildKnowledgeSnapshot } from '../../../src/core/technical-knowledge.mj
 import { TEXTILE_GLOSSARY } from '../../../src/app/glossary-catalog.js';
 import {
   buildTechnicalTeacherContext,
+  buildGroundedTeacherRequest,
   validateTeacherCitations
 } from '../../../src/core/technical-teacher.mjs';
 
@@ -97,4 +98,26 @@ test('draft textile glossary entries are not eligible as technical teacher evide
   assert.ok(TEXTILE_GLOSSARY.entries.some((entry) => entry.term === 'İplik' && entry.reviewStatus === 'DRAFT'));
   assert.equal(context.status, 'INSUFFICIENT_VERIFIED_EVIDENCE');
   assert.deepEqual(context.evidence, []);
+});
+
+
+test('grounded teacher request contains only reviewed evidence and explicit citation policy', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), { query: 'cotton', asOf: '2026-06-01' });
+  const request = buildGroundedTeacherRequest(context);
+  assert.equal(request.mode, 'GROUNDED_GENERATION');
+  assert.equal(request.evidence.length, 1);
+  assert.equal(request.evidence[0].claimId, 'CLM-TEACH-01');
+  assert.deepEqual(request.citationPolicy.allowedIds.sort(), ['CLM-TEACH-01', 'SRC-TEACH-01']);
+  assert.equal(request.citationPolicy.required, true);
+  assert.equal(request.citationPolicy.unsupportedClaims, 'DO_NOT_INVENT');
+  assert.equal(request.usageScope, 'GROUNDED_TEACHER_REQUEST');
+});
+
+test('grounded teacher request blocks generation when verified evidence is insufficient', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), { query: 'unavailable topic', asOf: '2026-06-01' });
+  const request = buildGroundedTeacherRequest(context);
+  assert.equal(request.mode, 'NO_GENERATION');
+  assert.equal(request.evidence.length, 0);
+  assert.equal(request.reason, 'INSUFFICIENT_VERIFIED_EVIDENCE');
+  assert.ok(request.userMessage.includes('yanıt üretilmedi'));
 });
