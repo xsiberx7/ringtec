@@ -722,7 +722,7 @@ test('worker update and restart preserve Academy and technical draft storage sna
   listeners.get('activate')({ waitUntil: (promise) => { activatePromise = promise; } });
   await activatePromise;
 
-  assert.deepEqual(deleted, ['burteks-ai-shell-v5']);
+  assert.deepEqual(deleted, ['burteks-ai-shell-v6']);
   assert.deepEqual([...storage.entries()], before);
   assert.deepEqual(JSON.parse(storage.get('burteks-ai:academy-progress:v1')).completedLessonIds, ['LESSON-01']);
   assert.deepEqual(JSON.parse(storage.get('burteks-ai.knowledge.drafts.v1')).claims[0].sourceIds, ['SRC-01']);
