@@ -15,6 +15,7 @@ const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
 document.querySelector('#app-version').textContent = `v${APP_CONFIG.version}`;
 let knowledgeStore;
+let pendingGlossaryTermId = null;
 
 function render() {
   const route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
@@ -30,6 +31,7 @@ function render() {
   if (route === 'academy') {
     bindAcademyAssessment();
     bindCompetencyPath();
+    bindAcademyGlossaryLinks();
   }
 }
 
@@ -348,12 +350,36 @@ function bindKnowledgeScreen() {
   renderKnowledgeLists();
 }
 
+function bindAcademyGlossaryLinks() {
+  for (const button of document.querySelectorAll('.academy-glossary-link')) {
+    button.addEventListener('click', () => {
+      const termId = button.dataset.glossaryTermId;
+      if (!TEXTILE_GLOSSARY.entries.some((entry) => entry.termId === termId)) return;
+      pendingGlossaryTermId = termId;
+      if (normalizeRoute(location.hash) === 'knowledge') {
+        render();
+      } else {
+        location.hash = '#knowledge';
+      }
+    });
+  }
+}
+
 function bindGlossarySearch() {
   const searchInput = document.querySelector('#glossary-search');
   const results = document.querySelector('#glossary-results');
   const count = document.querySelector('#glossary-count');
   const categoryInput = document.querySelector('#glossary-category');
   if (!searchInput || !categoryInput || !results || !count) return;
+
+  if (pendingGlossaryTermId) {
+    const selectedTerm = TEXTILE_GLOSSARY.entries.find((entry) => entry.termId === pendingGlossaryTermId);
+    if (selectedTerm) {
+      searchInput.value = selectedTerm.term;
+      categoryInput.value = selectedTerm.category;
+    }
+    pendingGlossaryTermId = null;
+  }
 
   function renderResults() {
     results.replaceChildren();
