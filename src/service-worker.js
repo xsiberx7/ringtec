@@ -1,0 +1,37 @@
+const CACHE_NAME = 'burteks-ai-shell-v2';
+const APP_FILES = [
+  './app/index.html',
+  './app/styles.css',
+  './app/main.js',
+  './app/navigation.js',
+  './app/screens.js',
+  './app/configuration.js',
+  './app/manifest.webmanifest',
+  './core/formula-engine.mjs',
+  './core/technical-knowledge.mjs',
+  './core/technical-teacher.mjs',
+  './core/academy.mjs',
+  './core/competency.mjs'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((key) => key.startsWith('burteks-ai-shell-') && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    ))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
