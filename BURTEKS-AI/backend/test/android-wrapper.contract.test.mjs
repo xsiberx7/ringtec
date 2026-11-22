@@ -777,4 +777,6 @@ test('pinned publisher adapter delegates to the JVM-tested P-256 signature core'
   assert.match(tests, /rejectsTamperedSignature/);
   assert.match(tests, /rejectsNonP256Curve/);
   assert.match(tests, /rejectsMalformedPublicKeyBytes/);
+  assert.match(tests, /rejectsChangedSignedPayload/);
+  assert.match(tests, /rejectsSignatureFromDifferentP256Key/);
 });
