@@ -54,7 +54,9 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('teacher'), /teacher-query-form/);
   assert.match(renderScreen('teacher'), /Canlı yapay zekâ modeli bağlı değil/i);
   assert.match(renderScreen('teacher'), /SHA-256 eşleşmesi yalnızca dosya bütünlüğünü doğrular/);
-  assert.match(renderScreen('teacher'), /Güvenilir yayıncı anahtarı ve imzalı manifest kurulana kadar model çalıştırılmaz/);
+  assert.match(renderScreen('teacher'), /İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest/);
+  assert.match(renderScreen('teacher'), /uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz/);
+  assert.match(renderScreen('teacher'), /Model ve imzalı manifesti içe aktar/);
   assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
   assert.equal(getFormulaSchema('unknown_formula'), null);
   assert.equal(getFormulaSchema('fabric_width_conversion_candidate').fields[0].name, 'widthCm');
