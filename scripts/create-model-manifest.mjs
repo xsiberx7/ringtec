@@ -69,6 +69,13 @@ export async function createSignedAndroidModelManifest({
 
   return Object.freeze({
     schemaVersion: 1,
+    signerId: publisherKeyId,
+    filename,
+    sha256: signedPayload.sha256,
+    bytes: signedPayload.bytes,
+    version,
+    sourceUrl: parsedSource.href,
+    signature,
     signatureAlgorithm: 'SHA256withECDSA',
     publisherKeyId,
     signedManifestPayload: signedPayloadText,
