@@ -799,4 +799,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 390
 - Android WebView üst seviye gezinmesi yalnızca güvenilir uygulama ekranı yoluna sınırlandı; aynı appassets origin'indeki uygulama dışı yollar açılmaz.
 - Android dosya seçici çağrısı da yalnızca doğrulanmış uygulama ekranı origin'inden kabul edilir.
-- Android wrapper sözleşme testleri ve fiziksel cihaz kabul planı güncellendi; CI doğrulaması bekleniyor.
+- Android wrapper sözleşme testleri ve fiziksel cihaz kabul planı güncellendi. İlk test koşusu, çok satırlı Kotlin origin koşuluna göre eski regex kullandığı için başarısız oldu; test ifadesi düzeltildi. Backend CI run #579 başarılı, Android CI run #467 sürüyor.
