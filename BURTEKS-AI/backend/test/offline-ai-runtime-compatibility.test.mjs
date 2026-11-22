@@ -6,13 +6,13 @@ import { createOfflineAiRuntime } from '../../../src/core/offline-ai-runtime.mjs
 test('current Kotlin 2.0.21 toolchain is blocked for LiteRT-LM Kotlin 2.3 minimum', () => {
   const result = assessLiteRtLmBuildCompatibility({ kotlinPluginVersion: '2.0.21', runtimeVersion: '0.18.0', requiredKotlinVersion: '2.3.0', minSdk: 24 });
   assert.equal(result.status, 'BLOCKED');
-  assert.match(result.reasons.join(' '), /2\\.3\\.0/);
+  assert.match(result.reasons.join(' '), /2\.3\.0/);
 });
 
 test('compatible Kotlin floor and Android minSdk produce only a build candidate', () => {
   const result = assessLiteRtLmBuildCompatibility({ kotlinPluginVersion: '2.3.10', runtimeVersion: '0.18.0', requiredKotlinVersion: '2.3.0', minSdk: 24 });
   assert.equal(result.status, 'BUILD_CANDIDATE');
-  assert.match(result.reasons.join(' '), /Gradle\\/AGP/);
+  assert.match(result.reasons.join(' '), /Gradle\/AGP/);
 });
 
 test('minSdk below 24 blocks LiteRT-LM', () => {
