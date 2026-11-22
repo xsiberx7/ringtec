@@ -285,3 +285,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik Bilgi ekranına makine referansı ekleme, listeleme ve taslak arama arayüzü eklendi.
 - Tüm makine kayıtları UNVERIFIED kalır; kontrol komutları ve operasyonel alanlar reddedilir.
 - Yerel makine referans taslak depolama ve ekran sözleşme testleri run #203–#205 üzerinde başarılı; Android debug derlemesi run #94 ile takip ediliyor.
+
+
+## Stage 317
+- Teknik kaynak, iddia ve makine referansı taslakları için JSON yedek dışa/içe aktarma eklendi.
+- İçe aktarma birleştirme veya mevcut yerel taslakların yerine koyma modunu destekler.
+- İçe alınan iddialar ve makine referansları güvenlik için UNVERIFIED durumuna düşürülür; dışa aktarılan dosya kod çalıştırmaz.
+- Dosya boyutu 2 MB ile sınırlandırılır; biçim, kaynak bağlantıları ve kimlik çakışmaları doğrulanır.
+- Stage 317 CI doğrulaması bekleniyor.
