@@ -831,3 +831,28 @@ test('service worker falls back to network when opening the app cache fails', as
   assert.equal(await responsePromise, networkResponse);
   assert.equal(networkCalls, 1);
 });
+
+
+test('service worker falls back to network when matching the app cache fails', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  const networkResponse = { source: 'network-after-cache-match-error' };
+  const request = { method: 'GET', url: 'https://app.example.test/app/match-fallback.js' };
+  const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
+  const caches = {
+    open: async () => ({
+      match: async () => { throw new Error('simulated cache match failure'); }
+    })
+  };
+  runInNewContext(source, {
+    self, caches, URL, Promise,
+    fetch: async (received) => {
+      assert.equal(received.url, request.url);
+      return networkResponse;
+    }
+  });
+  let responsePromise;
+  listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
+  assert.equal(await responsePromise, networkResponse);
+});
