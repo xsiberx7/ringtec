@@ -116,7 +116,7 @@ export function renderCalculations() {
     </section>
     <section class="panel calculator-panel">
       <label class="field-label" for="formula-select">Hesaplama türü</label>
-      <select id="formula-select" class="control">
+      <select id="formula-select" class="control" aria-describedby="formula-description">
         ${Object.entries(FORMULAS).map(([id, formula]) => `<option value="${id}" ${id === first ? 'selected' : ''}>${formula.title}</option>`).join('')}
       </select>
       <p id="formula-description" class="field-help">${FORMULAS[first].description}</p>
@@ -127,7 +127,7 @@ export function renderCalculations() {
           </label>`).join('')}
         <button class="primary-button" type="submit">Hesapla</button>
       </form>
-      <div id="formula-result" class="result-panel" aria-live="polite">Sonuç burada görüntülenecek.</div>
+      <div id="formula-result" class="result-panel" role="status" aria-live="polite" aria-atomic="true">Sonuç burada görüntülenecek.</div>
     </section>
     <p class="small-note">Tüm çıktılar engineering_candidate niteliğindedir; varsayımlar ve uyarılar sonuçla birlikte gösterilir.</p>
   `;
@@ -399,6 +399,10 @@ export function renderTeacher() {
       <div class="notice"><strong>Yanıt güvenliği</strong><p>Yeterli kaynak bulunmadığında sistem tahmin yürütmek yerine bilgi yetersizliğini bildirir. Operasyonel fabrika ve makine kontrol talimatları kapsam dışıdır.</p></div>
     </section>
   `;
+}
+
+export function getFormulaIds() {
+  return Object.freeze(Object.keys(FORMULAS));
 }
 
 export function renderScreen(route) {
