@@ -142,3 +142,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 78. Service worker `APP_FILES` listesinde yer alan tüm uygulama kabuğu yolları birbirinden farklı, uygulama köküne göreli ve mevcut dosyalara karşılık gelmelidir; eksik veya yinelenen yol uygulama güncellemesi öncesi testte yakalanmalıdır.
+
+
+79. Ana uygulama giriş modülünden başlayan yerel JavaScript/ESM import zincirindeki tüm dosyalar service worker `APP_FILES` önbellek listesinde bulunmalıdır; yeni bir yerel modül eklenip precache listesine eklenmezse otomatik test başarısız olmalıdır.
