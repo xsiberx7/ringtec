@@ -46,7 +46,9 @@ Ayrıca ortak JavaScript doğrulayıcısıyla aynı imzayı denetleyebilmek içi
 Örnek kullanım:
 
 ```sh
-BURTEKS_MODEL_SIGNING_PRIVATE_KEY_PEM="<private-key-pem>" node scripts/create-model-manifest.mjs ./Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm ./model-manifest.json burteks-model-release-v1 1.0.0 https://trusted.example/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm
+export BURTEKS_MODEL_SIGNING_PRIVATE_KEY_PEM="$(cat /secure/path/model-signing-private-key.pem)"
+node scripts/create-model-manifest.mjs ./Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm ./model-manifest.json burteks-model-release-v1 1.0.0 https://trusted.example/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm
+unset BURTEKS_MODEL_SIGNING_PRIVATE_KEY_PEM
 ```
 
 Komut satırı örneğindeki placeholder gerçek anahtar değildir. Gerçek private key:
