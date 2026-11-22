@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 486 (geliştirme — son kaynak aşaması)
-v0.3.38-dev
+Stage 487 (geliştirme — son kaynak aşaması)
+v0.3.39-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1535,3 +1535,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Model yanıtı DOM'a yalnızca `textContent` ile yazılır; model çıktısı HTML olarak çalıştırılmaz. Üretim, yükleme ve kapatma işlemlerinde UI tekrar tıklama durumları kilitlenir.
 - Service worker cache v12'ye çıkarıldı; UI ve native bridge sözleşme testleri eklendi.
 - Uygulama sürümü `0.3.38-dev`, Android versionCode 32. Gerçek publisher key henüz tanımlı olmadığından normal CI ve kurulumlarda model yükleme düğmesi kapalı kalır. Fiziksel cihaz inference testi yapılmış değildir.
+
+
+## Stage 487 — Kanıta dayalı çevrimdışı model yanıtı
+- Çevrimdışı AI soru alanı, teknik öğretmen çekirdeğinin 120 karakterlik sorgu sınırıyla eşitlendi.
+- Model çağrısından önce yerel bilgi deposundan yalnızca REVIEWED ve geçerlilik tarihi uygun teknik iddialar alınır. `buildGroundedTeacherRequest()` INSUFFICIENT_VERIFIED_EVIDENCE döndürürse model çağrısı hiç yapılmaz.
+- Model prompt'u doğrulanmış kanıtları, izin verilen claim/source kimliklerini ve JSON yanıt şemasını taşır. Yanıt `validateGroundedTeacherAnswer()` ile parse edilir; bilinmeyen/eksik/tekrarlı atıflar veya geçersiz JSON reddedilir.
+- Native sistem talimatı da yalnızca sağlanan incelenmiş kanıtları kullanmayı, kaynak uydurmamayı ve kanıt yetersizse yanıt üretmemeyi zorunlu kılar.
+- Bu tasarım genel model bilgisini kaynaklı teknik gerçek gibi göstermemek için AI üretimini kanıt tabanına bağlar. Eğitim açıklaması ve kaynak atıfları kullanıcıya ayrı ayrı gösterilir.
+- Service worker cache v13. Uygulama sürümü `0.3.39-dev`, Android versionCode 33. Gerçek cihaz testi ve publisher key konfigürasyonu hâlâ beklenmektedir.
