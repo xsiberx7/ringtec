@@ -365,3 +365,11 @@ test('Android launcher and PWA identity match the configured app name and Turkis
   assert.equal(pwa.lang, locale);
   assert.match(androidManifest, /android:supportsRtl="true"/);
 });
+
+
+test('Android backup export reports document picker launch failures and clears pending content', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
+  assert.match(bridge, /startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)[\s\S]*?catch \(_:\s*Exception\) \{\s*pendingExportContent = null\s*notifyExportResult\("error"\)\s*\}/);
+  assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)/);
+});
