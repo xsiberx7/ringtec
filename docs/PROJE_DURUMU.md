@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 433 (geliştirme)
+Stage 434 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1136,3 +1136,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android sözleşme testine UTF-8 bayt sınırı ve aynı baytların yazılması kontrolü; kabul planına 97 numaralı kontrol eklendi.
 - Stage 432 backend CI #762–#764 ve Android CI #650–#652 başarılıdır. Stage 433 CI sonuçları beklenmektedir.
 - Gerçek Android dosya seçici ve Türkçe içerikli yedek dosyası fiziksel cihazda henüz test edilmedi; ara APK/ZIP teslim edilmez.
+
+
+## Stage 434
+- Android teknik yedek dışa aktarma köprüsünde aynı anda birden fazla dosya seçici açılması engellendi; bekleyen yedek içeriği varsa yeni istek UI thread üzerinde güvenli biçimde reddedilir.
+- Kullanıcı seçimi/iptali, dosya oluşturma başlatma hatası ve Activity kapanışı durumlarında bekleyen içeriğin temizlenmesi sözleşme testiyle doğrulanır.
+- Android kabul planına 98 numaralı tek bekleyen dışa aktarma kontrolü eklendi.
+- Stage 433 backend CI #770–#771 ve Android CI #658–#659 başarılıdır. Stage 434 CI sonuçları beklenmektedir.
+- Fiziksel Android dosya seçicisiyle eşzamanlı tıklama testi henüz yapılmadı; ara APK/ZIP sunulmaz.
