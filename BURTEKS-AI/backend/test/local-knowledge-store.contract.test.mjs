@@ -692,3 +692,37 @@ test('technical draft restore and clear remain isolated from Academy progress ac
   assert.equal(restored.machineReferences[0].reviewStatus, 'UNVERIFIED');
   assert.deepEqual(reopenedAcademy.load().completedLessonIds, ['LESSON-02']);
 });
+
+
+test('legacy v0 local snapshot migrates to v1 on the first successful write without losing records', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const legacy = { sources: [source], claims: [claim] };
+  const rawLegacy = JSON.stringify(legacy);
+  const values = new Map([[key, rawLegacy]]);
+  const storage = { getItem(name) { return values.has(name) ? values.get(name) : null; }, setItem(name, value) { values.set(name, value); } };
+  const store = createLocalKnowledgeStore(storage);
+  const loaded = store.load();
+  assert.equal(loaded.sources.length, 1);
+  assert.equal(loaded.claims.length, 1);
+  assert.equal(loaded.machineReferences.length, 0);
+  assert.equal(values.get(key), rawLegacy);
+  store.addMachineReference({ machineRefId: 'MACHINE-V0-MIGRATION-01', machineFamily: 'WEAVING', title: 'Legacy migration educational reference', overview: 'A non-operational educational overview.', sourceIds: ['SRC-LOCAL-01'], components: [{ componentId: 'COMPONENT-V0-MIGRATION-01', title: 'Loom frame', educationalRole: 'Conceptual component description.', sourceIds: ['SRC-LOCAL-01'] }] });
+  const persisted = JSON.parse(values.get(key));
+  assert.equal(persisted.schemaVersion, 1);
+  assert.deepEqual(persisted.sources, loaded.sources);
+  assert.deepEqual(persisted.claims, loaded.claims);
+  assert.equal(persisted.machineReferences.length, 1);
+  assert.equal(persisted.claims[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(store.load().claims[0].claimId, 'CLM-LOCAL-01');
+});
+
+test('future local knowledge schema is rejected without migration or overwrite', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const raw = JSON.stringify({ schemaVersion: 99, sources: [], claims: [], machineReferences: [] });
+  const values = new Map([[key, raw]]);
+  const store = createLocalKnowledgeStore({ getItem(name) { return values.get(name) ?? null; }, setItem(name, value) { values.set(name, value); } });
+  assert.throws(() => store.load(), /şema sürümü desteklenmiyor/);
+  assert.throws(() => store.addSource(source), /şema sürümü desteklenmiyor/);
+  assert.throws(() => store.exportData(), /şema sürümü desteklenmiyor/);
+  assert.equal(values.get(key), raw);
+});
