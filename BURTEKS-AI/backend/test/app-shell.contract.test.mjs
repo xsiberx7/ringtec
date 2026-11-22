@@ -736,8 +736,13 @@ test('service worker serves cached GET assets without a network request', async 
   const cachedResponse = { source: 'precache' };
   let networkCalls = 0;
   const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
+  const openedCaches = [];
   const caches = {
-    match: async (request) => request.url.endsWith('/app/index.html') ? cachedResponse : undefined
+    match: async () => { throw new Error('global cache lookup must not be used'); },
+    open: async (name) => {
+      openedCaches.push(name);
+      return { match: async (request) => request.url.endsWith('/app/index.html') ? cachedResponse : undefined };
+    }
   };
   runInNewContext(source, {
     self, caches, URL, Promise,
@@ -750,6 +755,7 @@ test('service worker serves cached GET assets without a network request', async 
   });
   assert.equal(await responsePromise, cachedResponse);
   assert.equal(networkCalls, 0);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v5']);
 });
 
 test('service worker falls back to network when a GET asset is not cached', async () => {
@@ -759,7 +765,14 @@ test('service worker falls back to network when a GET asset is not cached', asyn
   const networkResponse = { source: 'network-fallback' };
   let requestedUrl = '';
   const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
-  const caches = { match: async () => undefined };
+  const openedCaches = [];
+  const caches = {
+    match: async () => { throw new Error('global cache lookup must not be used'); },
+    open: async (name) => {
+      openedCaches.push(name);
+      return { match: async () => undefined };
+    }
+  };
   runInNewContext(source, {
     self, caches, URL, Promise,
     fetch: async (request) => { requestedUrl = request.url; return networkResponse; }
@@ -769,6 +782,7 @@ test('service worker falls back to network when a GET asset is not cached', asyn
   listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
   assert.equal(await responsePromise, networkResponse);
   assert.equal(requestedUrl, request.url);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v5']);
 });
 
 test('service worker leaves non-GET requests untouched', async () => {
