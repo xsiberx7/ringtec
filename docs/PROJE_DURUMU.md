@@ -1578,3 +1578,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `OfflineAiEngine.generate()` bu doğrulamayı zorunlu kılar; MainActivity native bridge de istek sınırını 7.600 karakterle eşitler. Böylece yalnızca WebView düğmelerinin kapalı olması güvenlik şartı olmaktan çıkar.
 - Android wrapper sözleşme testleri yeni native doğrulama kapısını kontrol eder. Sürüm `0.3.43-dev`, Android versionCode 37.
 - Bu katman JSON yapısını ve atıf kimliklerini doğrular; teknik yanıtın anlamsal doğruluğu yine kaynak uzmanı incelemesi ve gerçek cihaz kabul testleri gerektirir. Gerçek publisher key/model paketi, release imza sırları ve fiziksel cihaz testi hâlâ bekleyen kapılardır. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 492 — Native öğretmen isteklerinin birim testi
+- `GroundedTeacherRequestValidator` JVM üzerinde test edilebilir hâle getirildi; kaynak adresi doğrulaması Android Uri yerine `java.net.URI` kullanır.
+- Android modülüne JUnit 4.13.2 ve test ortamı için org.json 20240303 bağımlılıkları eklendi.
+- `GroundedTeacherRequestValidatorTest.kt` geçerli kaynaklı isteği kabul etme; serbest prompt, eşleşmeyen atıf kimlikleri, HTTP kaynak adresi, kaynak içermeyen kanıt ve 7.600 karakter sınırı ihlallerini reddetme senaryolarını kapsar.
+- Android CI artık `testDebugUnitTest` adımını debug/release APK derlemesinden önce çalıştırır. Backend sözleşme testi bu test adımını ve temel senaryoları denetler.
+- Sürüm `0.3.44-dev`, Android versionCode 38. Stage 492 CI sonucu gelmeden native unit testleri veya APK derlemesi başarılı sayılmaz.
+- Gerçek model/yayıncı anahtarı, imzalı model paketi, release imza sırları, fiziksel cihazda inference ve Türkçe tekstil cevap kalitesi hâlâ nihai kabul kapılarıdır. Ara APK/ZIP teslim edilmez.
