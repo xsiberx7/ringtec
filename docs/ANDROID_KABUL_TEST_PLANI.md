@@ -121,3 +121,10 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 69. Service worker yeni uygulama sürümünü kurarken zorunlu dosyalardan biri indirilemez/önbelleğe alınamazsa install işlemi başarısız olur; yeni worker `skipWaiting` çağrısıyla etkinleşmez ve önceki çalışan sürüm kullanılabilir kalır. Bu davranış çevrimdışı/hatalı ağ koşulunu taklit eden testle ve fiziksel Android cihazda ayrıca doğrulanır.
 
 70. Uygulama güncellemesi ve yeniden başlatma sonrasında `burteks-ai:academy-progress:v1` ile `burteks-ai.knowledge.drafts.v1` anahtarları ve içerikleri korunur; Akademi tamamlanan ders kimlikleri, teknik taslak kaynak bağlantıları ve UNVERIFIED durumu değişmez. Test aynı uygulama verisi korunarak fiziksel Android cihazda yapılır; uygulama verisini temizleme veya kaldırıp yeniden kurma bu testin parçası değildir.
+
+
+71. Çevrimdışı uygulama kabuğu dosyası GET isteğiyle istendiğinde service worker önbellekteki yanıtı kullanır; aynı istek için ağ isteği başlatılmaz. Bu davranış çevrimdışı modül yükleme senaryosunda doğrulanır.
+
+72. GET isteği önbellekte bulunmuyorsa service worker ağ yanıtına geri döner; istek URL'si değiştirilmeden iletilir ve uygulamanın önbellek dışı kaynakları normal ağ akışını kullanır.
+
+73. POST ve diğer GET dışı istekler service worker tarafından yakalanıp önbellek yanıtına dönüştürülmez; istek uygulamanın normal ağ davranışına bırakılır. Bu kontrol API/gelecekteki entegrasyon isteklerinin cache-first akışına karışmadığını doğrular.
