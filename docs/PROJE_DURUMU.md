@@ -942,5 +942,6 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Akademi ilerlemesi ile eğitim amaçlı teknik taslak deposunun aynı cihaz depolamasında birlikte bulunduğu senaryo için veri alanı izolasyon regresyon testi eklendi.
 - Uygulama/store yeniden oluşturulduğunda iki veri kümesinin kendi depolama anahtarlarından geri yüklendiği doğrulanır.
 - Teknik taslak deposunu temizlemek, Akademi ilerlemesinin depolama içeriğini değiştirmez; Akademi ders ilerlemesi korunur.
+- Teknik taslak yedeğini replace modunda geri yüklemek de Akademi ilerlemesini değiştirmez; geri yüklenen iddia ve makine referanslarının UNVERIFIED niteliği korunur.
 - Android kabul planına kontrol 63 eklendi. Test kapsamı yalnızca cihaz içindeki eğitim verilerinin ayrımıdır; fabrika operasyon kaydı veya canlı bağlantı eklenmedi.
 - Stage 409 backend CI #668, #669 ve #670 başarılıdır. Stage 409 Android CI #556–#558 son kontrol anında sürüyordu. Stage 410 CI doğrulaması yeni commitler için bekleniyor; fiziksel Android cihaz kabulü ayrıca gereklidir.
