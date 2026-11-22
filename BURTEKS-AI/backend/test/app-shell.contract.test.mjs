@@ -293,3 +293,13 @@ test('textile glossary results use Turkish locale alphabetical sorting', async (
   assert.match(main, /sortGlossaryEntries } from '..\/core\/glossary\.mjs'/);
   assert.match(main, /Alfabetik sıralı/);
 });
+
+
+test('textile glossary renders review provenance only for reviewed entries', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /entry\.reviewStatus === 'REVIEWED'/);
+  assert.match(main, /entry\.reviewedBy/);
+  assert.match(main, /entry\.reviewedAt/);
+  assert.match(main, /entry\.sourceIds\.join\(', '\)/);
+  assert.match(main, /Kaynak incelemesi bekleniyor/);
+});
