@@ -64,9 +64,7 @@ class MainActivity : Activity() {
                     request: WebResourceRequest
                 ): Boolean {
                     val uri: Uri = request.url
-                    return uri.scheme != "https" ||
-                        uri.host != "appassets.androidplatform.net" ||
-                        uri.path?.startsWith("/assets/www/app/") != true
+                    return !isTrustedAppUri(uri)
                 }
 
                 override fun shouldInterceptRequest(
@@ -133,11 +131,21 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun isTrustedAppOrigin(): Boolean {
-        val uri = Uri.parse(webView.url ?: return false)
+    private fun isTrustedAppUri(uri: Uri): Boolean {
+        val segments = uri.pathSegments
         return uri.scheme == "https" &&
             uri.host == "appassets.androidplatform.net" &&
-            uri.path?.startsWith("/assets/www/app/") == true
+            (uri.port == -1 || uri.port == 443) &&
+            segments.size >= 4 &&
+            segments[0] == "assets" &&
+            segments[1] == "www" &&
+            segments[2] == "app" &&
+            segments.none { it == "." || it == ".." }
+    }
+
+    private fun isTrustedAppOrigin(): Boolean {
+        val currentUrl = webView.url ?: return false
+        return isTrustedAppUri(Uri.parse(currentUrl))
     }
 
     private inner class AndroidFileBridge {
