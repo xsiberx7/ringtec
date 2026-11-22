@@ -986,3 +986,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 123. Android dosya seçicisi açılışında eski callback güvenli biçimde iptal edilir; seçim iptalinde null döndürülür, Activity başlatma hatasında callback temizlenir ve sonraki seçim isteği çalışır. Bu davranış otomatik sözleşme testiyle ve gerçek cihazda ayrıca doğrulanır.
+
+
+124. Offline AI model candidate acceptance: Qwen3 1.7B LiteRT-LM INT4 artifact and compatible runtime version are identified, but actual integration is not considered complete until artifact integrity, runtime/build compatibility, memory/storage budgets, load/unload lifecycle, Turkish textile-domain test prompts, grounded-source behavior, calculation delegation and offline inference are verified. Device testing must report measured results; no claim of successful inference before testing.
