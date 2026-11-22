@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Post } from '@nestjs/common';
 import { FormulaEngineService } from '../services/formula-engine.service';
 
 interface EvaluateFormulaBody {
@@ -21,12 +21,12 @@ export class FormulaController {
   @Post('evaluate')
   evaluate(@Body() body: EvaluateFormulaBody) {
     if (!body || typeof body !== 'object' || typeof body.formulaId !== 'string' || !body.formulaId.trim()) {
-      return this.formulaEngine.evaluate('', {});
+      throw new BadRequestException('formulaId alanı zorunlu bir metin olmalıdır.');
     }
 
     const input = body.input === undefined ? {} : body.input;
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
-      return this.formulaEngine.evaluate(body.formulaId, null as never);
+      throw new BadRequestException('input alanı bir nesne olmalıdır.');
     }
 
     return this.formulaEngine.evaluate(body.formulaId, input as Record<string, unknown>);
