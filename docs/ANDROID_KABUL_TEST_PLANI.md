@@ -224,3 +224,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 107. AndroidManifest.xml uygulama yedeklemesini `allowBackup=false` ile kapalı tutmalı, cleartext trafiği reddetmeli, RTL desteğini korumalı ve dışa açık bileşen yüzeyini yalnızca launcher Activity ile sınırlamalıdır. Gereksiz internet izni, service, receiver veya provider eklenmesi sözleşme testini düşürmelidir.
+
+
+108. Teknik bilgi yedeği içe aktarma alanı yalnızca JSON dosyalarını seçmeye yönlendirmeli; 2.000.000 bayttan büyük dosyalar `file.text()` çağrısından önce reddedilmeli ve input değeri temizlenmelidir. Başarılı veya başarısız deneme sonrasında dosya input'u yeniden kullanılabilir kalmalıdır.
