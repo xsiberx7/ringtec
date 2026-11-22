@@ -4,6 +4,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
   entries: [
     {
       termId: 'GLOSSARY-FIBER',
+      relatedTermIds: ['GLOSSARY-FILAMENT', 'GLOSSARY-YARN'],
       term: 'Elyaf',
       aliases: ['Lif'],
       category: 'MATERIALS',
@@ -13,6 +14,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-FILAMENT',
+      relatedTermIds: ['GLOSSARY-FIBER', 'GLOSSARY-YARN'],
       term: 'Filament',
       aliases: ['Sürekli lif'],
       category: 'MATERIALS',
@@ -22,6 +24,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-YARN',
+      relatedTermIds: ['GLOSSARY-PLY-YARN', 'GLOSSARY-TWIST', 'GLOSSARY-TEX', 'GLOSSARY-NE', 'GLOSSARY-NM'],
       term: 'İplik',
       aliases: ['Yarn'],
       category: 'YARN',
@@ -40,6 +43,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-WOVEN',
+      relatedTermIds: ['GLOSSARY-WARP', 'GLOSSARY-WEFT'],
       term: 'Dokuma kumaş',
       aliases: ['Woven fabric'],
       category: 'FABRIC',
@@ -49,6 +53,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-KNIT',
+      relatedTermIds: ['GLOSSARY-LOOP', 'GLOSSARY-YARN'],
       term: 'Örme kumaş',
       aliases: ['Knitted fabric'],
       category: 'FABRIC',
@@ -67,6 +72,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-GSM',
+      relatedTermIds: ['GLOSSARY-WARP-DENSITY', 'GLOSSARY-WEFT-DENSITY'],
       term: 'Kumaş gramajı',
       aliases: ['GSM', 'Birim alan kütlesi'],
       category: 'CALCULATION',
@@ -76,6 +82,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-TEX',
+      relatedTermIds: ['GLOSSARY-NM', 'GLOSSARY-NE', 'GLOSSARY-YARN-COUNT'],
       term: 'Tex',
       aliases: ['Doğrusal yoğunluk'],
       category: 'CALCULATION',
@@ -85,6 +92,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-NM',
+      relatedTermIds: ['GLOSSARY-TEX', 'GLOSSARY-NE', 'GLOSSARY-YARN-COUNT'],
       term: 'Nm',
       aliases: ['Metrik numara'],
       category: 'CALCULATION',
@@ -94,6 +102,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-NE',
+      relatedTermIds: ['GLOSSARY-TEX', 'GLOSSARY-NM', 'GLOSSARY-YARN-COUNT'],
       term: 'Ne',
       aliases: ['Pamuk numarası', 'Cotton count'],
       category: 'CALCULATION',
@@ -103,6 +112,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-FINISHING',
+      relatedTermIds: ['GLOSSARY-DYEING', 'GLOSSARY-BLEACHING', 'GLOSSARY-FASTNESS'],
       term: 'Terbiye',
       aliases: ['Finishing'],
       category: 'PROCESS',
@@ -112,6 +122,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-FASTNESS',
+      relatedTermIds: ['GLOSSARY-DYEING', 'GLOSSARY-FINISHING'],
       term: 'Renk haslığı',
       aliases: ['Color fastness'],
       category: 'TESTING',
@@ -166,6 +177,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-WARP-DENSITY',
+      relatedTermIds: ['GLOSSARY-WARP', 'GLOSSARY-WOVEN'],
       term: 'Çözgü sıklığı',
       aliases: ['Ends per unit length'],
       category: 'CALCULATION',
@@ -175,6 +187,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-WEFT-DENSITY',
+      relatedTermIds: ['GLOSSARY-WEFT', 'GLOSSARY-WOVEN'],
       term: 'Atkı sıklığı',
       aliases: ['Picks per unit length'],
       category: 'CALCULATION',
@@ -202,6 +215,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-SHRINKAGE',
+      relatedTermIds: ['GLOSSARY-TESTING'],
       term: 'Çekmezlik',
       aliases: ['Dimensional stability'],
       category: 'TESTING',
@@ -211,6 +225,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-PILLING',
+      relatedTermIds: ['GLOSSARY-TESTING'],
       term: 'Boncuklanma',
       aliases: ['Pilling'],
       category: 'TESTING',
@@ -220,6 +235,7 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
     },
     {
       termId: 'GLOSSARY-TENSILE',
+      relatedTermIds: ['GLOSSARY-TESTING'],
       term: 'Çekme mukavemeti',
       aliases: ['Tensile strength'],
       category: 'TESTING',
