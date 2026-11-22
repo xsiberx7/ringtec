@@ -1251,3 +1251,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 114 numaralı klavye gezinmesi/aktif rota erişilebilirlik kontrolü eklendi.
 - Stage 449 backend CI #844 başarılıdır; Android CI #732 son kontrol anında sürmektedir. Stage 450 CI sonuçları beklenmektedir.
 - Gerçek cihazda ekran okuyucu ve fiziksel klavye kabul testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 451
+- Android ana Activity için `windowSoftInputMode="adjustResize"` eklendi. Böylece teknik hesaplama, arama ve bilgi girişi alanlarında yazılım klavyesi açıldığında WebView görünür alanının yeniden boyutlandırılması istenir.
+- Manifest sözleşme testine klavye yeniden boyutlandırma ve donanım hızlandırma kontrolü; Android kabul planına 115 numaralı kontrol eklendi.
+- Stage 449 backend CI #844 ve Android CI #732 başarılıdır. Stage 450 backend CI #847 ve Android CI #735 sonuçları beklenmektedir. Stage 451 CI sonuçları beklenmektedir.
+- Fiziksel cihazda klavye aç/kapat ve form görünürlüğü testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
