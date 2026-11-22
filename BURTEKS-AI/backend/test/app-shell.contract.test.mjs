@@ -384,7 +384,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v9/);
+  assert.match(worker, /burteks-ai-shell-v10/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
@@ -763,7 +763,7 @@ test('service worker serves cached GET assets without a network request', async 
   });
   assert.equal(await responsePromise, cachedResponse);
   assert.equal(networkCalls, 0);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v9']);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v10']);
 });
 
 test('service worker falls back to network when a GET asset is not cached', async () => {
