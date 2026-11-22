@@ -15,7 +15,7 @@ import { TEXTILE_GLOSSARY_SOURCES } from './glossary-sources.js';
 const STORAGE_KEY = 'burteks-ai.knowledge.drafts.v1';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
-export function createLocalKnowledgeStore(storage) {
+export function createLocalKnowledgeStore(storage, { seedDefaults = false } = {}) {
   if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') {
     throw new TypeError('Yerel bilgi deposu getItem ve setItem desteklemelidir.');
   }
@@ -49,8 +49,8 @@ export function createLocalKnowledgeStore(storage) {
 
   function load() {
     const raw = storage.getItem(STORAGE_KEY);
-    let parsed;
-    if (raw === null) {
+    let parsed = { schemaVersion: 1, sources: [], claims: [], machineReferences: [] };
+    if (raw === null && seedDefaults) {
       const subjectTypes = {
         MATERIALS: 'MATERIAL',
         YARN: 'MATERIAL',
@@ -80,7 +80,7 @@ export function createLocalKnowledgeStore(storage) {
         machineReferences: []
       };
       storage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    } else {
+    } else if (raw !== null) {
       try {
         parsed = migrateStoredSnapshot(JSON.parse(raw));
       } catch (error) {
