@@ -1012,3 +1012,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 78 numaralı precache manifest bütünlüğü kontrolü eklendi.
 - Stage 416 backend CI #703–#706 başarılıdır; Android #591–#594 sonuçları son kontrol anında tamamlanmamıştı. Stage 417 backend #707–#708 ve Android #595–#596 devam etmektedir. Stage 418 CI sonuçları beklenmektedir.
 - Fiziksel Android cihaz testi henüz yapılmadı; canlı fabrika operasyonu veya veri bağlantısı eklenmedi.
+
+
+## Stage 419
+- Ana uygulama giriş dosyası `src/app/main.js` üzerinden yerel JavaScript/ESM import grafiği dolaşılır; her yerel modülün service worker `APP_FILES` listesinde bulunduğu doğrulanır.
+- Böylece uygulamaya yeni modül eklenip çevrimdışı önbellek listesine eklenmemesi CI aşamasında yakalanır.
+- Android kabul planına 79 numaralı uygulama modül bağımlılık grafiği kontrolü eklendi.
+- Stage 416 backend #703–#706 ve Android #591–#594 başarılıdır. Stage 417 backend #707–#709 başarılı, Android #595–#597 başarılıdır. Stage 418 backend #710–#712 başarılı; Android #598–#600 son kontrol anında sürmektedir. Stage 419 CI sonuçları beklenmektedir.
+- Fiziksel Android cihaz kabulü yapılmış sayılmaz; proje eğitim ve teknik referans kapsamındadır.
