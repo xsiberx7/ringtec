@@ -658,16 +658,78 @@ function bindTeacherScreen() {
       }
       window.AndroidOfflineModel.removeModel();
     });
+    const aiLoadButton = document.querySelector('#offline-ai-load');
+    const aiUnloadButton = document.querySelector('#offline-ai-unload');
+    const aiPrompt = document.querySelector('#offline-ai-prompt');
+    const aiGenerateButton = document.querySelector('#offline-ai-generate');
+    const aiRuntimeStatus = document.querySelector('#offline-ai-runtime-status');
+    const aiOutput = document.querySelector('#offline-ai-output');
+    let publisherVerified = false;
+    let runtimeLoaded = false;
+    const updateRuntimeControls = () => {
+      if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded;
+      if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded;
+      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded;
+      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded;
+    };
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
+      publisherVerified = info.publisherAuthenticityVerified === true;
       if (!info.installed) {
         modelStatus.textContent = 'Kurulu model bulunamadı.';
+      } else if (info.integrity === 'VERIFIED_LOCAL' && publisherVerified) {
+        modelStatus.textContent = `Model dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), SHA-256 ve yayıncı imzası doğrulandı.`;
       } else if (info.integrity === 'VERIFIED_LOCAL') {
-        modelStatus.textContent = `Model dosyası mevcut ve yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB). Yayıncı kimliği doğrulanmış değildir.`;
+        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); yayıncı imzası doğrulanmadığı için model yüklenemez.`;
       } else {
         modelStatus.textContent = 'Model dosyası bulundu ancak yerel bütünlük kaydı doğrulanamadı. Model kullanılmamalıdır.';
       }
+      updateRuntimeControls();
     });
+
+    aiLoadButton?.addEventListener('click', () => {
+      const bridge = window.AndroidOfflineModel;
+      if (!publisherVerified || typeof bridge?.loadModel !== 'function') {
+        aiRuntimeStatus.textContent = 'Önce yayıncı imzası doğrulanmış bir model kurulmalıdır.';
+        return;
+      }
+      aiRuntimeStatus.textContent = 'Model arka planda belleğe yükleniyor; bu işlem zaman alabilir…';
+      bridge.loadModel();
+    });
+    aiUnloadButton?.addEventListener('click', () => {
+      if (typeof window.AndroidOfflineModel?.unloadModel !== 'function') return;
+      aiRuntimeStatus.textContent = 'Model bellekten kapatılıyor…';
+      window.AndroidOfflineModel.unloadModel();
+    });
+    aiGenerateButton?.addEventListener('click', () => {
+      const prompt = aiPrompt?.value.trim() || '';
+      if (!prompt || prompt.length > 8000) {
+        aiRuntimeStatus.textContent = 'Soru boş olmamalı ve 8000 karakteri aşmamalıdır.';
+        return;
+      }
+      if (typeof window.AndroidOfflineModel?.generate !== 'function') {
+        aiRuntimeStatus.textContent = 'Çevrimdışı model köprüsü Android uygulamasında kullanılabilir.';
+        return;
+      }
+      aiGenerateButton.disabled = true;
+      aiOutput.textContent = 'Çevrimdışı yanıt hazırlanıyor…';
+      aiRuntimeStatus.textContent = 'Yanıt cihaz üzerinde üretiliyor…';
+      window.AndroidOfflineModel.generate(prompt);
+    });
+    window.addEventListener('burteks-ai-runtime', (event) => {
+      const detail = event.detail || {};
+      if (detail.status === 'loaded') runtimeLoaded = true;
+      if (detail.status === 'unloaded') runtimeLoaded = false;
+      if (detail.status === 'generated') {
+        runtimeLoaded = true;
+        aiOutput.textContent = detail.output || 'Model boş yanıt döndürdü.';
+      } else if (detail.status === 'error') {
+        aiOutput.textContent = detail.message || 'Çevrimdışı işlem başarısız.';
+      }
+      if (aiRuntimeStatus) aiRuntimeStatus.textContent = detail.message || 'Çevrimdışı model durumu güncellendi.';
+      updateRuntimeControls();
+    });
+    window.AndroidOfflineModel?.getRuntimeStatus?.();
     refreshStatus();
   }
 
