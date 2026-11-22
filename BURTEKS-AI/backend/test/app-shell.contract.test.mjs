@@ -380,3 +380,20 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(worker, /academy-progress\.mjs/);
   assert.match(worker, /burteks-ai-shell-v3/);
 });
+
+
+test('every Academy lesson exposes exactly one local completion control', async () => {
+  const { ACADEMY_COURSES } = await import('../../../src/app/academy-catalog.js');
+  const screen = renderScreen('academy');
+  const lessonIds = ACADEMY_COURSES.flatMap((course) =>
+    course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.lessonId))
+  );
+  assert.ok(lessonIds.length > 0);
+  assert.equal(new Set(lessonIds).size, lessonIds.length);
+  for (const id of lessonIds) {
+    assert.equal(screen.split('data-academy-lesson-id="' + id + '"').length - 1, 1);
+  }
+  for (const course of ACADEMY_COURSES) {
+    assert.match(screen, new RegExp('data-course-progress="' + course.courseId + '"'));
+  }
+});
