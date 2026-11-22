@@ -456,3 +456,22 @@ test('Knowledge backup import constrains JSON file selection and rejects oversiz
   assert.ok(importHandler.indexOf("file.size > 2_000_000") < importHandler.indexOf("await file.text()"));
   assert.match(importHandler, /finally \{\s*importFile\.value = ''\s*\}/);
 });
+
+
+test('App shell Content Security Policy restricts scripts connections objects and navigation bases to the local app', async () => {
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+  assert.ok(policy, 'app shell must declare a Content Security Policy');
+  const directives = Object.fromEntries(policy.split(';').map((part) => {
+    const [name, ...values] = part.trim().split(/\s+/);
+    return [name, values];
+  }));
+  assert.deepEqual(directives['default-src'], ["'self'"]);
+  assert.deepEqual(directives['script-src'], ["'self'"]);
+  assert.deepEqual(directives['connect-src'], ["'self'"]);
+  assert.deepEqual(directives['object-src'], ["'none'"]);
+  assert.deepEqual(directives['base-uri'], ["'self'"]);
+  assert.deepEqual(directives['form-action'], ["'self'"]);
+  assert.ok(!policy.includes("'unsafe-eval'"));
+  assert.ok(!policy.includes("https:"));
+});
