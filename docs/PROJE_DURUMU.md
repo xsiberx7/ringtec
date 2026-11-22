@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 476 (geliştirme — son kaynak aşaması)
-v0.3.28-dev
+Stage 477 (geliştirme — son kaynak aşaması)
+v0.3.29-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1442,3 +1442,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Stage 475'in sabitlenmiş LiteRT-LM 0.18.1 artifact'i için dependency çözümleme ve Android debug/release CI sonucu bekleniyor. Kotlin Engine/Conversation API'si henüz bağlanmadı; publisher public key ve resmi imzalı manifest bulunmadığından inference bilinçli olarak kapalı.
 - Yerel model dosyasının bütünlüğü ve yayıncı özgünlüğü iki ayrı güvenlik özelliğidir. Güvenilir imza doğrulaması kurulmadan model çalıştırılmayacak.
 - Fiziksel Android cihaz testi, gerçek model yükleme ve Türkçe tekstil inference henüz yapılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 477 — LiteRT-LM CPU-first motor yaşam döngüsü
+- `android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt` eklendi. Resmî LiteRT-LM Kotlin API'siyle `EngineConfig`, `Backend.CPU()`, `Engine.initialize()`, `createConversation()`, `sendMessage()` ve kaynak kapatma akışını kapsıyor.
+- Motor başlatma/üretim işlemlerinin ana UI thread'i dışında çağrılması gerektiği sınıf sözleşmesinde belirtildi. Başlatma başarısız olursa kısmi Conversation/Engine kaynakları kapatılır; normal kapatmada Conversation ardından Engine kapatılır.
+- Motor sınıfı henüz WebView köprüsüne bağlanmadı ve hiçbir model yüklenmiyor. Bu kasıtlıdır: yayıncı public key ve imzalı manifest doğrulama zinciri mevcut değil; `publisherAuthenticityVerified=false` olan model inference'a açılamaz.
+- Android wrapper testine CPU-first API/lifecycle sözleşmesi eklendi. Gerçek Android derlemesi API uyumluluğunu ayrıca doğrulamalıdır.
+- Uygulama sürümü `0.3.29-dev`, Android versionCode 23 olarak güncellendi.
+- Stage 476'nın aynı kaynak tabanındaki Android CI #876, `assembleDebug`, `assembleRelease` ve APK içerik denetimlerini geçti; backend CI #991 de başarılıdır. Stage 477 yeni commit'inin CI sonuçları ayrıca bekleniyor.
+- Fiziksel cihazda model yükleme, bellek/ısı/performans ölçümü ve Türkçe tekstil inference henüz yapılmadı. Ara APK/ZIP teslim edilmez.
