@@ -17,20 +17,50 @@ export function createLocalKnowledgeStore(storage) {
     throw new TypeError('Yerel bilgi deposu getItem ve setItem desteklemelidir.');
   }
 
+  function migrateStoredSnapshot(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new TypeError('Yerel teknik bilgi anlık görüntüsü geçersiz.');
+    }
+    // Earlier installations stored sources/claims without an explicit schemaVersion
+    // and before machineReferences existed. Treat that exact shape as legacy v0.
+    const version = input.schemaVersion === undefined ? 0 : input.schemaVersion;
+    if (![0, 1].includes(version)) {
+      throw new TypeError('Yerel teknik bilgi şema sürümü desteklenmiyor.');
+    }
+    if (!Array.isArray(input.sources) || !Array.isArray(input.claims)) {
+      throw new TypeError('Yerel teknik bilgi kaynak ve iddia listeleri geçersiz.');
+    }
+    const machineReferences = input.machineReferences === undefined && version === 0
+      ? []
+      : input.machineReferences;
+    if (!Array.isArray(machineReferences)) {
+      throw new TypeError('Yerel makine referans listesi geçersiz.');
+    }
+    return {
+      schemaVersion: 1,
+      sources: input.sources,
+      claims: input.claims,
+      machineReferences
+    };
+  }
+
   function load() {
     const raw = storage.getItem(STORAGE_KEY);
-    let parsed = { sources: [], claims: [], machineReferences: [] };
+    let parsed = { schemaVersion: 1, sources: [], claims: [], machineReferences: [] };
     if (raw) {
       try {
-        parsed = JSON.parse(raw);
-      } catch {
-        throw new Error('Yerel teknik bilgi taslakları okunamadı; veri biçimi geçersiz.');
+        parsed = migrateStoredSnapshot(JSON.parse(raw));
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          throw new Error('Yerel teknik bilgi taslakları okunamadı; veri biçimi geçersiz.');
+        }
+        throw error;
       }
     }
     const knowledge = buildKnowledgeSnapshot(parsed);
     const machines = buildMachineReferenceSnapshot(
       knowledge.sources,
-      Array.isArray(parsed.machineReferences) ? parsed.machineReferences : []
+      parsed.machineReferences
     );
     return Object.freeze({
       ...knowledge,
@@ -46,6 +76,7 @@ export function createLocalKnowledgeStore(storage) {
       machineReferences: machines.machineReferences
     });
     storage.setItem(STORAGE_KEY, JSON.stringify({
+      schemaVersion: 1,
       sources: combined.sources,
       claims: combined.claims,
       machineReferences: combined.machineReferences
