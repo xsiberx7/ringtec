@@ -101,4 +101,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 293
 - CI'da FormulaController dekoratör derleme hatası tespit edildi.
 - NestJS için experimentalDecorators ve emitDecoratorMetadata TypeScript ayarları etkinleştirildi.
-- Stage 291 ilk controller commitinde CI başarısızdı; düzeltme sonrası yeniden doğrulama bekleniyor.
+- İlk controller denemesinde dekoratör derleme hatası görüldü; Stage 293 ayarlarıyla güncel CI derleme ve testleri başarılı.
+
+
+## Stage 294
+- Formula API için gerçek NestJS uygulamasını başlatan HTTP entegrasyon testi eklendi.
+- Test; formül kataloğunu, geçerli hesaplamayı, hatalı formulaId/input alanlarını ve bilinmeyen formülü HTTP üzerinden doğrular.
+- Entegrasyon testi CI derleme adımından sonra çalışır; sonuç CI ile doğrulanacaktır.
