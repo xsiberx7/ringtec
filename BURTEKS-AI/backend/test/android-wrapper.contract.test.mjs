@@ -566,6 +566,7 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /candidate\.initialize\(\)/);
   assert.match(engine, /candidate\.createConversation\(\)/);
   assert.match(engine, /activeConversation\.sendMessage\(prompt\)/);
+  assert.match(engine, /response\.contents\.toString\(\)/);
   assert.match(engine, /activeConversation\?\.close\(\)/);
   assert.match(engine, /activeEngine\?\.close\(\)/);
   assert.match(engine, /Call all methods from a background executor/);
