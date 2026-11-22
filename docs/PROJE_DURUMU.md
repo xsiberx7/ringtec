@@ -345,3 +345,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android versionName ve uygulama başlığı aynı 0.3.24-dev sürümüne bağlandı; versionCode 19 olarak korundu.
 - Web ve Android sürüm eşleşmesi sözleşme testlerine eklendi.
 - Merkezi app sürüm gösterimi ve Android versionName eşleşme testleri GitHub Actions run #265–#271 üzerinde başarılı; Android debug APK ve paket içeriği doğrulaması run #159 üzerinde başarılı.
+
+
+## Stage 325
+- Android kabul test planı hazırlandı.
+- CI tarafından otomatik doğrulanan derleme/paket/test adımları ile gerçek cihazda henüz yapılmamış manuel kontroller açıkça ayrıldı.
+- Yayın öncesi gerçek cihaz testleri, kaynak/ders teknik incelemesi, AI sağlayıcısı ve veri deposu güvenlik incelemesi, imzalama ve versionCode artışı kapatma koşulu olarak tanımlandı.
+- Stage 325 CI doğrulaması bekleniyor.
