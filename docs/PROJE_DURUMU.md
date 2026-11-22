@@ -568,3 +568,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük araması Türkçe yerel ayarına ek olarak genel Unicode küçük harf eşleştirmesi de uygular.
 - Böylece İngilizce alias aramalarında büyük I karakterinin Türkçe noktasız ı dönüşümü nedeniyle oluşan eşleşme kaybı giderilir.
 - Türkçe terim araması ve İngilizce alias araması aynı test kümesinde doğrulanır. Genel 'ÖRME' araması tanımlarda da eşleştiği için test tekil sonuç varsayımı yerine hedef terimin sonuçlarda bulunmasını doğrular; CI doğrulaması bekleniyor.
+
+
+## Stage 358
+- Textile Academy değer zinciri kursunun dört dersi, sözlükteki ilişkili kavram kimlikleriyle eşleştirildi.
+- Ders önizlemelerinde ilgili sözlük terimleri gösterilir; elyaf/iplik, dokuma/örme, çözgü/atkı ve terbiye/test konuları arasında kavramsal bağ kurulur.
+- Kurs-sözlük bağlantılarının katalogdaki gerçek terim kimliklerine çözüldüğünü doğrulayan sözleşme testi eklendi; CI doğrulaması bekleniyor.
