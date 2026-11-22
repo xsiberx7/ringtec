@@ -27,7 +27,7 @@ BURTEKS-AI is an Android-oriented textile learning and technical reference appli
 - No real stock, order, production, quality, maintenance or personnel record management.
 - Factory-related topics are educational examples, technical references or simulations only.
 - Glossary terms remain DRAFT until an authorised technical reviewer checks the full sources.
-- The live LLM provider is not connected yet. The AI teacher accepts only grounded, source-attributed evidence contracts.
+- No offline LLM is bundled or connected yet. Qwen3 1.7B LiteRT-LM INT4 is the current integration candidate; AI teacher integration remains gated by compatibility, memory, source-grounding and device acceptance tests.
 - Academy progress and technical drafts remain on the device unless the user explicitly exports a backup. No cloud sync is implemented.
 
 ## Android build
