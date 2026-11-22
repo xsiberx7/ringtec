@@ -70,15 +70,15 @@ test('unknown lesson IDs and non-boolean completion values are rejected', () => 
   assert.throws(() => store.setCompleted('LESSON-ONE', 1), /boolean olmalıdır/);
 });
 
-test('invalid persisted JSON or schema safely loads as empty progress', () => {
+test('corrupt persisted JSON or schema is reported instead of appearing as empty progress', () => {
   const malformedJson = createAcademyProgressStore(memoryStorage('{'), knownLessons);
-  assert.deepEqual(malformedJson.load().completedLessonIds, []);
+  assert.throws(() => malformedJson.load(), /bozuk veya uyumsuz/);
 
   const malformedSchema = createAcademyProgressStore(
     memoryStorage(JSON.stringify({ schemaVersion: 2, completedLessonIds: ['LESSON-ONE'] })),
     knownLessons
   );
-  assert.deepEqual(malformedSchema.load().completedLessonIds, []);
+  assert.throws(() => malformedSchema.load(), /bozuk veya uyumsuz/);
 });
 
 test('progress validation rejects duplicate, unknown, malformed, and excessive lesson IDs', () => {
@@ -219,4 +219,58 @@ test('restored backup remains available after the destination store is recreated
   destination.importBackup(source.exportBackup());
   const afterRestart = createAcademyProgressStore(storage, knownLessons);
   assert.deepEqual(afterRestart.load().completedLessonIds, ['LESSON-THREE', 'LESSON-TWO']);
+});
+
+
+test('temporary storage read failure is reported and never overwritten by a later completion', () => {
+  const values = new Map();
+  let rejectReads = false;
+  let writes = 0;
+  const storage = {
+    getItem(key) {
+      if (rejectReads) throw new Error('storage temporarily unavailable');
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      writes += 1;
+      values.set(key, value);
+    },
+    removeItem(key) { values.delete(key); }
+  };
+  const first = createAcademyProgressStore(storage, knownLessons);
+  first.setCompleted('LESSON-ONE', true);
+  const saved = values.get('burteks-ai:academy-progress:v1');
+  const beforeFailureWrites = writes;
+  rejectReads = true;
+
+  assert.throws(() => first.setCompleted('LESSON-TWO', true), /yerel depodan okunamadı/);
+  assert.throws(() => first.load(), /yerel depodan okunamadı/);
+  assert.equal(writes, beforeFailureWrites);
+  assert.equal(values.get('burteks-ai:academy-progress:v1'), saved);
+  rejectReads = false;
+  const recovered = createAcademyProgressStore(storage, knownLessons);
+  assert.deepEqual(recovered.load().completedLessonIds, ['LESSON-ONE']);
+});
+
+test('failed Academy backup restore preserves the previous saved progress', () => {
+  const values = new Map();
+  let rejectWrites = false;
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (rejectWrites) throw new Error('storage quota exceeded');
+      values.set(key, value);
+    },
+    removeItem(key) { values.delete(key); }
+  };
+  const destination = createAcademyProgressStore(storage, knownLessons);
+  destination.setCompleted('LESSON-ONE', true);
+  const before = values.get('burteks-ai:academy-progress:v1');
+  const source = createAcademyProgressStore(memoryStorage(), knownLessons);
+  source.setCompleted('LESSON-TWO', true);
+  rejectWrites = true;
+
+  assert.throws(() => destination.importBackup(source.exportBackup()), /storage quota exceeded/);
+  assert.equal(values.get('burteks-ai:academy-progress:v1'), before);
+  assert.deepEqual(destination.load().completedLessonIds, ['LESSON-ONE']);
 });
