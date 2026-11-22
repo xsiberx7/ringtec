@@ -196,17 +196,18 @@ test('Academy progress rejects duplicate, unknown and malformed lesson identifie
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key)
   }, ['LESSON-01']);
-  assert.deepEqual(store.load().completedLessonIds, []);
+  assert.throws(() => store.load(), /bozuk veya uyumsuz/);
+  assert.equal(values.get('burteks-ai:academy-progress:v1'), '{bad json');
 });
 
 
-test('Academy progress reads safely when device storage is unavailable', () => {
+test('Academy progress reports when device storage is unavailable without overwriting it', () => {
   const store = createAcademyProgressStore({
     getItem: () => { throw new Error('storage unavailable'); },
     setItem: () => { throw new Error('storage unavailable'); },
     removeItem: () => { throw new Error('storage unavailable'); }
   }, ['LESSON-01']);
-  assert.deepEqual(store.load().completedLessonIds, []);
-  assert.throws(() => store.setCompleted('LESSON-01', true));
+  assert.throws(() => store.load(), /yerel depodan okunamadı/);
+  assert.throws(() => store.setCompleted('LESSON-01', true), /yerel depodan okunamadı/);
   assert.throws(() => store.clear());
 });
