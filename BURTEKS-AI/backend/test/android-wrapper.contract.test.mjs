@@ -43,9 +43,9 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
-  assert.match(gradle, /versionCode = 42/);
-  assert.ok(gradle.includes('versionName = "0.3.48-dev"'));
-  assert.ok(appConfig.includes("version: '0.3.48-dev'"));
+  assert.match(gradle, /versionCode = 43/);
+  assert.ok(gradle.includes('versionName = "0.3.49-dev"'));
+  assert.ok(appConfig.includes("version: '0.3.49-dev'"));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
@@ -83,7 +83,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /RELEASE_SIGNING_STATUS/);
   assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
-  assert.ok(workflow.includes("versionCode='42' versionName='0.3.48-dev'"));
+  assert.ok(workflow.includes("versionCode='42' versionName='0.3.49-dev'"));
   assert.match(workflow, /sdkVersion:'24'/);
   assert.match(workflow, /targetSdkVersion:'35'/);
   assert.ok(workflow.includes("assets/www/app/icon.svg"));
