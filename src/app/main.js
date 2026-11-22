@@ -73,14 +73,16 @@ function bindKnowledgeScreen() {
   const store = getKnowledgeStore();
   const sourceForm = document.querySelector('#knowledge-source-form');
   const claimForm = document.querySelector('#knowledge-claim-form');
+  const machineForm = document.querySelector('#machine-reference-form');
   const status = document.querySelector('#knowledge-status');
   const sourceList = document.querySelector('#knowledge-source-list');
   const claimList = document.querySelector('#knowledge-claim-list');
+  const machineList = document.querySelector('#machine-reference-list');
   const searchInput = document.querySelector('#knowledge-search');
   const includeDrafts = document.querySelector('#knowledge-include-drafts');
   const searchResults = document.querySelector('#knowledge-search-results');
 
-  if (!store || !sourceForm || !claimForm) {
+  if (!store || !sourceForm || !claimForm || !machineForm) {
     if (status) status.textContent = 'Bu cihazda yerel depolama kullanılamıyor.';
     return;
   }
@@ -90,6 +92,7 @@ function bindKnowledgeScreen() {
       const snapshot = store.load();
       sourceList.replaceChildren();
       claimList.replaceChildren();
+      machineList.replaceChildren();
 
       if (snapshot.sources.length === 0) {
         sourceList.textContent = 'Henüz kaynak eklenmedi.';
@@ -120,6 +123,21 @@ function bindKnowledgeScreen() {
           claimList.append(item);
         }
       }
+
+      if (snapshot.machineReferences.length === 0) {
+        machineList.textContent = 'Henüz makine teknik referansı taslağı eklenmedi.';
+      } else {
+        for (const machine of snapshot.machineReferences) {
+          const item = document.createElement('article');
+          item.className = 'knowledge-item';
+          const heading = document.createElement('strong');
+          heading.textContent = `${machine.title} · ${machine.reviewStatus}`;
+          const detail = document.createElement('p');
+          detail.textContent = `${machine.machineFamily} · ${machine.components.length} bileşen özeti`;
+          item.append(heading, detail);
+          machineList.append(item);
+        }
+      }
       renderKnowledgeSearch();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Yerel kayıtlar okunamadı.';
@@ -148,6 +166,23 @@ function bindKnowledgeScreen() {
         sourceNames.textContent = result.sources.map((source) => `${source.title} (${source.sourceId})`).join(', ');
         item.append(heading, statement, sourceNames);
         searchResults.append(item);
+      }
+
+      const machineResults = store.searchMachineReferences(searchInput.value, includeDrafts.checked);
+      for (const machine of machineResults) {
+        const item = document.createElement('article');
+        item.className = 'knowledge-item';
+        const heading = document.createElement('strong');
+        heading.textContent = `${machine.title} · ${machine.reviewStatus}`;
+        const detail = document.createElement('p');
+        detail.textContent = `${machine.machineFamily}: ${machine.overview}`;
+        item.append(heading, detail);
+        searchResults.append(item);
+      }
+      if (searchResults.childElementCount === 0) {
+        searchResults.textContent = includeDrafts.checked
+          ? 'Bu aramayla eşleşen kayıt bulunamadı.'
+          : 'İncelenmiş eşleşme yok. Taslakları görmek için kutuyu işaretleyebilirsiniz.';
       }
     } catch (error) {
       searchResults.textContent = error instanceof Error ? error.message : 'Arama yapılamadı.';
@@ -191,6 +226,33 @@ function bindKnowledgeScreen() {
       renderKnowledgeLists();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Teknik iddia kaydedilemedi.';
+    }
+  });
+
+
+  machineForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = new FormData(machineForm);
+    try {
+      const sourceIds = String(form.get('sourceIds')).split(',').map((value) => value.trim()).filter(Boolean);
+      store.addMachineReference({
+        machineRefId: form.get('machineRefId'),
+        machineFamily: form.get('machineFamily'),
+        title: form.get('title'),
+        overview: form.get('overview'),
+        sourceIds,
+        components: [{
+          componentId: form.get('componentId'),
+          title: form.get('componentTitle'),
+          educationalRole: form.get('educationalRole'),
+          sourceIds
+        }]
+      });
+      machineForm.reset();
+      status.textContent = 'Makine teknik referansı UNVERIFIED taslak olarak kaydedildi.';
+      renderKnowledgeLists();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Makine referansı kaydedilemedi.';
     }
   });
 
