@@ -3,7 +3,7 @@ import { assessOfflineAiDevice } from '../core/offline-ai-device.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { createAcademyProgressStore } from '../core/academy-progress.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
-import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
+import { buildTechnicalTeacherContext, buildGroundedTeacherRequest, validateGroundedTeacherAnswer } from '../core/technical-teacher.mjs';
 import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
@@ -669,6 +669,7 @@ function bindTeacherScreen() {
     let runtimeLoading = false;
     let runtimeGenerating = false;
     let runtimeUnloading = false;
+    let pendingTeacherContext = null;
     const updateRuntimeControls = () => {
       if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
@@ -714,15 +715,51 @@ function bindTeacherScreen() {
         aiRuntimeStatus.textContent = 'Soru boş olmamalı ve 8000 karakteri aşmamalıdır.';
         return;
       }
+      if (!prompt || prompt.length > 120) {
+        aiRuntimeStatus.textContent = 'Soru boş olmamalı ve 120 karakteri aşmamalıdır.';
+        return;
+      }
       if (typeof window.AndroidOfflineModel?.generate !== 'function') {
         aiRuntimeStatus.textContent = 'Çevrimdışı model köprüsü Android uygulamasında kullanılabilir.';
         return;
       }
-      runtimeGenerating = true;
-      updateRuntimeControls();
-      aiOutput.textContent = 'Çevrimdışı yanıt hazırlanıyor…';
-      aiRuntimeStatus.textContent = 'Yanıt cihaz üzerinde üretiliyor…';
-      window.AndroidOfflineModel.generate(prompt);
+      const store = getKnowledgeStore();
+      if (!store) {
+        aiRuntimeStatus.textContent = 'Kaynaklı öğretmen için yerel teknik bilgi deposu kullanılamıyor.';
+        return;
+      }
+      try {
+        const context = buildTechnicalTeacherContext(store.load(), { query: prompt });
+        const request = buildGroundedTeacherRequest(context);
+        if (request.mode !== 'GROUNDED_GENERATION') {
+          pendingTeacherContext = null;
+          aiRuntimeStatus.textContent = request.userMessage;
+          aiOutput.textContent = request.userMessage;
+          return;
+        }
+        const groundedPayload = JSON.stringify({
+          ...request,
+          outputFormat: {
+            type: 'JSON',
+            schema: { answer: 'string', citationIds: 'string[]' },
+            instruction: 'Yalnızca JSON nesnesi döndür; Markdown veya kod bloğu kullanma.'
+          }
+        });
+        if (groundedPayload.length > 7600) {
+          pendingTeacherContext = null;
+          aiRuntimeStatus.textContent = 'Kaynak bağlamı güvenli istek sınırını aşıyor. Daha dar bir soru sorun.';
+          return;
+        }
+        pendingTeacherContext = context;
+        runtimeGenerating = true;
+        updateRuntimeControls();
+        aiOutput.textContent = 'İncelenmiş kaynaklar bağlama ekleniyor; yanıt hazırlanıyor…';
+        aiRuntimeStatus.textContent = 'Yanıt yalnızca geçerli, incelenmiş teknik kanıt üzerinden üretiliyor…';
+        window.AndroidOfflineModel.generate(groundedPayload);
+      } catch (error) {
+        pendingTeacherContext = null;
+        aiRuntimeStatus.textContent = error instanceof Error ? error.message : 'Kaynaklı öğretmen bağlamı hazırlanamadı.';
+      }
     });
     window.addEventListener('burteks-ai-runtime', (event) => {
       const detail = event.detail || {};
@@ -739,11 +776,23 @@ function bindTeacherScreen() {
       if (detail.status === 'generated') {
         runtimeLoaded = true;
         runtimeGenerating = false;
-        aiOutput.textContent = detail.output || 'Model boş yanıt döndürdü.';
+        try {
+          if (!pendingTeacherContext) throw new Error('Doğrulanmış öğretmen bağlamı bulunamadı; yanıt kabul edilmedi.');
+          const parsed = JSON.parse(detail.output || '');
+          const validated = validateGroundedTeacherAnswer(pendingTeacherContext, parsed);
+          aiOutput.textContent = validated.answer + '\\n\\nKaynak/iddia atıfları: ' + validated.citations.join(', ');
+        } catch (error) {
+          aiOutput.textContent = error instanceof Error
+            ? 'Yanıt güvenli kaynak/atıf denetiminden geçmedi: ' + error.message
+            : 'Model yanıtı geçerli kaynaklı JSON biçiminde değil; kabul edilmedi.';
+        } finally {
+          pendingTeacherContext = null;
+        }
       } else if (detail.status === 'error') {
         runtimeLoading = false;
         runtimeGenerating = false;
         runtimeUnloading = false;
+        pendingTeacherContext = null;
         aiOutput.textContent = detail.message || 'Çevrimdışı işlem başarısız.';
       }
       if (aiRuntimeStatus) aiRuntimeStatus.textContent = detail.message || 'Çevrimdışı model durumu güncellendi.';
