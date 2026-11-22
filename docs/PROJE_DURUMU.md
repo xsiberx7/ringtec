@@ -638,3 +638,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Terim seçildiğinde Teknik Bilgi Merkezi açılır; ilgili terim ve kategorisi arama alanına önceden yerleştirilir.
 - Navigasyon, terim kimliğini sözlük kataloğunda doğrular; DRAFT durumu korunur.
 - Academy-sözlük gezinme sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 369
+- Android kabul planına Academy dersinden sözlük terimine dokunarak filtrelenmiş arama ekranına geçiş kontrolü eklendi.
+- Manuel kontrolde seçilen terimin ve kategorinin otomatik doldurulması doğrulanacak; gerçek cihaz testi henüz yapılmış değildir.
+- CI dokümantasyon doğrulaması bekleniyor.
