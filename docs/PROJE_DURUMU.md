@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 389
+Stage 390
 v0.3.25-dev
 
 ## Proje amacı
@@ -794,3 +794,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - WebView dış bağlantı yönlendirme kısıtının yaşam döngüsü regresyon testinde de korunduğu doğrulanır.
 - Android kabul planına arka plan/ön plan, Activity yeniden oluşturma, dosya seçici iptali ve güvenli kapanış için gerçek cihaz kontrolleri eklendi.
 - Otomatik kaynak sözleşme testleri fiziksel cihazda test yapılmış olduğu anlamına gelmez; cihaz kabul maddeleri yayın öncesi beklemededir.
+
+
+## Stage 390
+- Android WebView üst seviye gezinmesi yalnızca güvenilir uygulama ekranı yoluna sınırlandı; aynı appassets origin'indeki uygulama dışı yollar açılmaz.
+- Android dosya seçici çağrısı da yalnızca doğrulanmış uygulama ekranı origin'inden kabul edilir.
+- Android wrapper sözleşme testleri ve fiziksel cihaz kabul planı güncellendi; CI doğrulaması bekleniyor.
