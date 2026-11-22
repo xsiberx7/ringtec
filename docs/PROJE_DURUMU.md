@@ -998,3 +998,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 76 numaralı cache altyapısı hata toleransı kontrolü eklendi; çevrimdışı durumda ağın da erişilememesi ayrı ve beklenen bir durumdur.
 - Stage 415 backend CI #700–#702 başarılıdır. Android CI #588–#590 son kontrol anında sürmektedir; Stage 416 CI sonuçları beklenmektedir.
 - Fiziksel Android cihaz testi henüz yapılmadı. Eğitim amaçlı uygulama kapsamı korunmuştur.
+
+
+## Stage 417
+- BURTEKS-AI v6 cache alanı açıldıktan sonra `cache.match()` işleminin hata vermesi durumunda da aynı URL için ağ yedeğine geçildiği ayrı çalışma zamanı testiyle doğrulanacak.
+- Android kabul planına 77 numaralı cache eşleşme hatası toleransı kontrolü eklendi.
+- Stage 415 backend CI #700–#702 başarılı, Android CI #588–#590 başarılıdır. Stage 416 backend #703–#705 başarılı; #706 ve Android #591–#594 son kontrol anında devam etmektedir. Stage 417 CI sonuçları beklenmektedir.
+- Fiziksel Android cihaz testi henüz yapılmadı; eğitim amaçlı sınırlar korunuyor.
