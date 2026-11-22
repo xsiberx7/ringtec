@@ -1,32 +1,16 @@
-const CACHE_NAME = 'burteks-ai-shell-v1';
-const APP_FILES = [
-  './',
-  './index.html',
-  './styles.css',
-  './main.js',
-  './navigation.js',
-  './screens.js',
-  './configuration.js',
-  './manifest.webmanifest'
-];
+const LEGACY_CACHE_NAME = 'burteks-ai-shell-v1';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)));
-  self.skipWaiting();
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.delete(LEGACY_CACHE_NAME)
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+      .then((clients) => Promise.all(
+        clients.map((client) => client.navigate(client.url).catch(() => null))
+      ))
   );
 });
