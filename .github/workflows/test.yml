@@ -1,26 +1,45 @@
-      - name: Test dosyalarını doğrula
+name: BURTEKS-AI CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Dosya yapısını kontrol et
         working-directory: .
-        shell: bash
         run: |
-          echo "=== Depo konumu ==="
           pwd
-
-          echo "=== Ana klasör ==="
           ls -la
-
-          echo "=== Beklenen dosyalar ==="
-          for path in \
-            backend/package.json \
-            backend/tsconfig.json \
-            backend/test
-          do
-            if [ -e "$path" ]; then
-              echo "OK: $path"
-            else
-              echo "EKSIK: $path"
-            fi
-          done
-
-          echo "=== Bulunan test dosyalari ==="
           find . -maxdepth 5 -type f \
-            \( -name 'package.json' -o -name '*.test.mjs' \) -print
+            \( -name "package.json" -o -name "*.test.mjs" \) -print
+
+      - name: Bağımlılıkları yükle
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript derle
+        run: npm run build
+
+      - name: Testleri çalıştır
+        run: npm test
