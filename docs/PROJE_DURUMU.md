@@ -834,3 +834,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Depo README'si güncel sürüm, uygulama yetenekleri, yerel veri ilkeleri, kapsam dışı fabrika operasyonları ve Android derleme koşullarıyla yenilendi.
 - README, canlı LLM sağlayıcısının henüz bağlı olmadığını, sözlük terimlerinin DRAFT kaldığını ve CI release APK'sının imzasız olduğunu açıkça belirtir.
 - README ve durum belgesi için CI doğrulaması bekleniyor.
+
+
+## Stage 395
+- Yerel teknik taslak deposu için depolama yazma hatası sözleşme testi eklendi: kota/erişim hatasında önceki kayıtların değişmeden kaldığı doğrulanır.
+- Geçersiz replace yedeğinin içe aktarımı başarısız olduğunda mevcut kaynak ve iddiaların korunması test edilir.
+- Android kabul planına depolama alanı hatası ve bozuk yedekle güvenli geri dönüş kontrolleri eklendi.
+- Bu testler yalnızca yerel eğitim taslaklarını kapsar; gerçek fabrika operasyon verisi veya sunucu senkronizasyonu eklenmedi.
+- Stage 394 Node CI run #597 başarılı; Android CI run #485 başarılı. Stage 395 için yeni CI doğrulaması bekleniyor.
