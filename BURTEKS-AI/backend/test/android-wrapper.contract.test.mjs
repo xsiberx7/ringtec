@@ -563,10 +563,19 @@ test('LiteRT-LM candidate toolchain pins Kotlin 2.3.10 with the compatible Gradl
 test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes conversation resources', async () => {
   const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
   const deviceGate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiDeviceEligibility.kt', import.meta.url), 'utf8');
+  const trustGate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const pinnedVerifier = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedEcdsaPublisherSignatureVerifier.kt', import.meta.url), 'utf8');
   assert.match(engine, /com\.google\.ai\.edge\.litertlm\.Engine/);
   assert.match(engine, /EngineConfig\(/);
   assert.match(engine, /Backend\.CPU\(\)/);
   assert.match(engine, /OfflineAiDeviceEligibility\.assess\(appContext\)/);
+  assert.match(trustGate, /fromPinnedPublisherConfig\(\)/);
+  assert.match(trustGate, /configuredPublisherSignatureVerifierOrNull\(\)/);
+  assert.match(pinnedVerifier, /BuildConfig\.BURTEKS_MODEL_PUBLISHER_KEY_ID/);
+  assert.match(pinnedVerifier, /KeyFactory\.getInstance\("EC"\)/);
+  assert.match(pinnedVerifier, /Signature\.getInstance\("SHA256withECDSA"\)/);
+  assert.match(pinnedVerifier, /order\.bitLength\(\) != 256/);
+  assert.match(pinnedVerifier, /pinnedKeyId\.isBlank\(\)/);
   assert.match(deviceGate, /arm64-v8a/);
   assert.match(deviceGate, /MIN_RAM_BYTES = 6L \* 1024L \* 1024L \* 1024L/);
   assert.match(deviceGate, /MIN_FREE_STORAGE_BYTES = 3L \* 1024L \* 1024L \* 1024L/);
