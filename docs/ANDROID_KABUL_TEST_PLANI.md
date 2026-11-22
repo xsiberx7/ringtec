@@ -89,3 +89,5 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 54. Akademi ilerlemesi temizlenirken yerel depolama kaldırma hatası oluşturulur; önceki ders ilerlemesi yeniden açılışta korunur.
 
 55. Eğitim amaçlı teknik taslak yedeği UTF-8 bayt cinsinden 2 MB sınırını aşarsa içe aktarma reddedilir; mevcut kayıtlar korunur. Çok baytlı karakterler sınır hesabında doğru sayılır.
+
+56. Teknik taslak yedeğinde kaynak, iddia veya makine referansı kimliği yineleniyorsa hem merge hem replace içe aktarma reddedilir; yinelenen kayıtlar sessizce birleştirilmez ve mevcut tüm taslaklar korunur.
