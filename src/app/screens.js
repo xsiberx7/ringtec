@@ -438,12 +438,12 @@ export function renderTeacher() {
       <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Model dosyası APK dışında tutulur. İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest. SHA-256 yalnızca dosya bütünlüğünü kontrol eder; uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz.</p>
       <button id="offline-ai-load" class="secondary-button" type="button" disabled>Doğrulanmış modeli belleğe yükle</button>
       <button id="offline-ai-unload" class="secondary-button" type="button" disabled>Modeli bellekten kapat</button>
-      <label class="field-label">Çevrimdışı teknik öğretmen sorusu
-        <textarea id="offline-ai-prompt" class="control" rows="3" maxlength="8000" disabled placeholder="Örn. Ne 30 ipliğin teorik uzunluğu nasıl hesaplanır?"></textarea>
+      <label class="field-label">Çevrimdışı teknik öğretmen sorusu (en fazla 120 karakter; yalnızca incelenmiş kanıtla)
+        <textarea id="offline-ai-prompt" class="control" rows="3" maxlength="120" disabled placeholder="Örn. Pamuk lifinin temel özellikleri nelerdir?"></textarea>
       </label>
       <button id="offline-ai-generate" class="primary-button" type="button" disabled>Çevrimdışı yanıt üret</button>
       <p id="offline-ai-runtime-status" class="field-help" role="status" aria-live="polite">Model doğrulanıp belleğe yüklenene kadar çevrimdışı yanıt üretimi kapalıdır.</p>
-      <div id="offline-ai-output" class="result-panel" role="status" aria-live="polite">Model yanıtları eğitim amaçlıdır; teknik kanıt ve uzman incelemesinin yerine geçmez.</div>
+      <div id="offline-ai-output" class="result-panel" role="status" aria-live="polite">Çevrimdışı AI yalnızca incelenmiş ve geçerli yerel teknik iddialar bağlama eklendiğinde çalışır. Yanıt JSON/atıf denetiminden geçmezse gösterilmez. Yine de teknik kanıt ve uzman incelemesinin yerine geçmez.</div>
       <h2>Kanıta dayalı öğretmen altyapısı</h2>
       <p>Bu ekranda yalnızca REVIEWED durumundaki ve geçerlilik tarihi uygun teknik iddialar kanıt olarak aranır. Yerel taslaklar doğrulanmış bilgi kabul edilmez.</p>
       <form id="teacher-query-form" class="knowledge-form">
