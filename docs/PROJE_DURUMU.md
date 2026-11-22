@@ -954,3 +954,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 64–66 numaralı güncelleme, şema geçişi ve cache namespace izolasyonu kontrolleri eklendi. Bu kontrollerin fiziksel cihazda yapılması ayrıca gereklidir.
 - İlk Stage 411 backend CI #678, servis çalışanı testindeki regex ifadesi gereğinden fazla kaçış karakteri içerdiği için 139/140 testle başarısız oldu; uygulama servis çalışanı kuralı doğruydu. Test ifadesi düzeltildi (commit `495b8dcaffba7417147f5e283887f7484e9211b5`). Düzeltme sonrası backend CI #679 başarılıdır. Android CI #564–#566 başarılı; #567–#569 son kontrol anında sürmektedir. Dokümantasyon commitleri için backend CI #680 ve #681 başarılıdır. Android CI #568 ve #569 tamamlanmadan Stage 411 Android doğrulaması kesinleşmiş sayılmaz.
 - Kapsam eğitim ve teknik referansla sınırlıdır; canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi. Fiziksel Android cihaz kabulü henüz yapılmış sayılmaz.
+
+
+## Stage 412
+- Service worker yaşam döngüsü için çalışma zamanı sözleşme testleri eklendi; install aşamasında gerekli uygulama kabuğu dosyaları cache'e eklenmeden yeni worker'ın etkinleşmediği doğrulanır.
+- Activate aşamasında yalnızca önceki `burteks-ai-shell-` cache sürümünün silindiği; başka uygulama cache'lerinin ve kullanıcıya ait cache alanlarının korunup istemcilerin yeni worker tarafından devralındığı test edilir.
+- Android kabul planına 67 ve 68 numaralı gerçek cihaz kontrolleri eklendi: yeni worker kurulumu, çevrimdışı uygulama kabuğu ve güncelleme sonrası Akademi/teknik taslak verilerinin korunması.
+- Testler GitHub Actions backend CI üzerinde çalıştırılacaktır; fiziksel Android cihaz doğrulaması yapılmış sayılmaz. Bu aşamada uygulama kullanıcı verisi anahtarları veya gerçek fabrika operasyon kapsamı değiştirilmedi.
