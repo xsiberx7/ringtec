@@ -307,4 +307,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Harici URL, cleartext trafik, file/content erişimi, file-origin universal access ve JavaScript ile yeni pencere açma kapalıdır.
 - Safe Browsing, mixed-content engeli ve kullanıcı etkileşimi gerektiren medya ayarları eklendi.
 - Android güvenlik sözleşme testleri genişletildi.
-- Stage 319 CI doğrulaması bekleniyor.
+- WebView güvenlik sözleşme testleri GitHub Actions run #229 üzerinde başarılı; güncel Android debug derlemesi run #118 ile takip ediliyor.
