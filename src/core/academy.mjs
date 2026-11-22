@@ -102,6 +102,13 @@ export function validateAcademyCourse(input) {
       const normalizedPrerequisites = prerequisiteLessonIds.map((value) => id(value, 'prerequisiteLessonId'));
       unique(normalizedPrerequisites, 'Ön koşul kimlikleri');
 
+      const relatedTermIds = lesson.relatedTermIds ?? [];
+      if (!Array.isArray(relatedTermIds) || relatedTermIds.length > 20) {
+        throw new TypeError('relatedTermIds en fazla 20 sözlük terimi içermelidir.');
+      }
+      const normalizedRelatedTermIds = relatedTermIds.map((value) => id(value, 'relatedTermId'));
+      unique(normalizedRelatedTermIds, 'İlgili sözlük terimi kimlikleri');
+
       const contentBlocks = lesson.contentBlocks.map((block) => {
         object(block, 'contentBlock');
         if (!BLOCK_TYPES.has(block.type)) throw new TypeError('İçerik bloğu türü desteklenmiyor.');
@@ -117,7 +124,8 @@ export function validateAcademyCourse(input) {
         learningObjectives: Object.freeze(lesson.learningObjectives.map((item) => text(item, 'learningObjective', 300))),
         contentBlocks: Object.freeze(contentBlocks),
         estimatedMinutes: lesson.estimatedMinutes,
-        prerequisiteLessonIds: Object.freeze(normalizedPrerequisites)
+        prerequisiteLessonIds: Object.freeze(normalizedPrerequisites),
+        relatedTermIds: Object.freeze(normalizedRelatedTermIds)
       });
       lessons.push(normalized);
       return normalized;
