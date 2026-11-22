@@ -134,18 +134,17 @@ export function renderCalculations() {
 }
 
 export function renderAcademy() {
-  const assessment = ACADEMY_ASSESSMENTS[0];
-  const assessmentForm = `
+  const assessmentForms = ACADEMY_ASSESSMENTS.map((assessment) => `
     <section class="panel assessment-panel">
       <span class="eyebrow">BİLGİ KONTROLÜ</span>
-      <h2>Kısa değerlendirme</h2>
-      <form id="academy-assessment-form">
+      <h2>${assessment.lessonId === 'LESSON-FORMULA-01' ? 'Hesaplama temelleri değerlendirmesi' : 'Tekstil değer zinciri değerlendirmesi'}</h2>
+      <form class="academy-assessment-form" data-assessment-id="${assessment.assessmentId}">
         ${assessment.questions.map((question) => `
           <fieldset class="assessment-question">
             <legend>${question.prompt}</legend>
             ${question.options.map((option) => `
               <label class="assessment-option">
-                <input type="radio" name="${question.questionId}" value="${option.optionId}" required>
+                <input type="${question.type === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'}" name="${question.questionId}" value="${option.optionId}" required>
                 <span>${option.text}</span>
               </label>
             `).join('')}
@@ -153,9 +152,9 @@ export function renderAcademy() {
         `).join('')}
         <button class="primary-button" type="submit">Yanıtları değerlendir</button>
       </form>
-      <div id="academy-assessment-result" class="result-panel" aria-live="polite">Yanıtlar yalnızca bu oturumda değerlendirilir; kalıcı öğrenci kaydı tutulmaz.</div>
+      <div class="result-panel academy-assessment-result" data-assessment-result="${assessment.assessmentId}" aria-live="polite">Yanıtlar yalnızca bu oturumda değerlendirilir; kalıcı öğrenci kaydı tutulmaz.</div>
     </section>
-  `;
+  `).join('');
 
   const competencyWidget = `
     <section class="panel competency-panel">
@@ -218,7 +217,7 @@ export function renderAcademy() {
     <section class="academy-list">
       ${courseCards}
     </section>
-    ${assessmentForm}
+    ${assessmentForms}
     ${competencyWidget}
     <p class="small-note">Bu katalogdaki ders planları taslaktır. Kaynak incelemesi tamamlanmadan doğrulanmış teknik eğitim olarak yayımlanmaz.</p>
   `;
