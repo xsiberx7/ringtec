@@ -96,8 +96,12 @@ function bindAcademyProgress() {
   if (clearButton) {
     clearButton.addEventListener('click', () => {
       if (!window.confirm('Bu cihazda saklanan ders ilerlemesi sıfırlansın mı?')) return;
-      store.clear();
-      renderProgress();
+      try {
+        store.clear();
+        renderProgress();
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'Öğrenme ilerlemesi sıfırlanamadı.';
+      }
     });
   }
   renderProgress();
