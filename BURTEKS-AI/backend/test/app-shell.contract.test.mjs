@@ -32,6 +32,8 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('academy'), /YETKİNLİK MATRİSİ/);
   assert.match(renderScreen('knowledge'), /knowledge-source-form/);
   assert.match(renderScreen('knowledge'), /knowledge-claim-form/);
+  assert.match(renderScreen('knowledge'), /machine-reference-form/);
+  assert.match(renderScreen('knowledge'), /Makine teknik referans taslağı/);
   assert.match(renderScreen('knowledge'), /Yerel taslak deposu/i);
   assert.match(renderScreen('teacher'), /teacher-query-form/);
   assert.match(renderScreen('teacher'), /Canlı yapay zekâ modeli bağlı değil/i);
@@ -64,6 +66,9 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(main, /bindTeacherScreen/);
   assert.match(main, /buildTechnicalTeacherContext/);
   assert.match(localKnowledgeStore, /validateTechnicalClaim/);
+  assert.match(localKnowledgeStore, /validateMachineReference/);
+  assert.match(main, /addMachineReference/);
+  assert.match(main, /searchMachineReferences/);
   assert.match(serviceWorker, /\.\/core\/formula-engine\.mjs/);
   assert.match(serviceWorker, /\.\/core\/technical-teacher\.mjs/);
   assert.match(serviceWorker, /cache\.addAll\(APP_FILES\)/);
