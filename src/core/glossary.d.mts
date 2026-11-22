@@ -1,0 +1,23 @@
+export interface GlossaryEntryInput {
+  termId: string;
+  term: string;
+  aliases?: string[];
+  category: 'MATERIALS' | 'YARN' | 'FABRIC' | 'PROCESS' | 'CALCULATION' | 'TESTING';
+  definition: string;
+  reviewStatus: 'DRAFT' | 'REVIEWED';
+  sourceIds?: string[];
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+export interface GlossaryCatalogInput {
+  entries: GlossaryEntryInput[];
+}
+
+export function validateGlossaryCatalog(input: GlossaryCatalogInput): Readonly<Record<string, unknown>>;
+
+export function searchGlossary(
+  catalog: Readonly<Record<string, unknown>>,
+  query?: string,
+  includeDrafts?: boolean
+): ReadonlyArray<Readonly<GlossaryEntryInput>>;
