@@ -38,6 +38,8 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
   assert.match(gradle, /buildConfig = true/);
+  assert.match(gradle, /testImplementation\("junit:junit:4\.13\.2"\)/);
+  assert.match(gradle, /testImplementation\("org\.json:json:20240303"\)/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
@@ -62,6 +64,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(workflow, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(workflow, /apksigner.*verify --verbose/);
+  assert.match(workflow, /testDebugUnitTest assembleDebug assembleRelease/);
   assert.match(workflow, /BURTEKS_RELEASE_STORE_FILE=\$KEYSTORE_PATH/);
   assert.match(backendWorkflow, /cancel-in-progress: true/);
   assert.match(gradle, /minSdk = 24/);
