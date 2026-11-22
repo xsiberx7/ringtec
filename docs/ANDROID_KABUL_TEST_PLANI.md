@@ -1091,3 +1091,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 156. Tarih doğrulama kabulü: native öğretmen isteği `asOf` alanı yalnızca `YYYY-MM-DD` biçiminde değil, gerçek takvim tarihi olarak da geçerli olmalıdır. Lenient olmayan UTC doğrulaması `2026-02-30` değerini reddetmeli ve `2024-02-29` değerini kabul etmelidir. Bu kontroller JVM unit testleriyle çalıştırılmalıdır.
+
+
+157. Kanıt talimatı güvenliği kabulü: kullanıcı sorgusu ve kaynak kanıt metinleri güvenilmeyen veri olarak ele alınmalıdır. Bu içeriklerdeki rol değiştirme, sistem talimatını yok sayma veya proje kapsamını genişletme istekleri izlenmemelidir. Kaynak metinleri yalnızca teknik veri kabul edilmeli; model yanıtı yalnızca izin verilen kanıt ve atıf kimlikleriyle doğrulanmalıdır. Sistem prompt test sözleşmesi ve gerçek model red-team değerlendirmesi ayrı ayrı yürütülmelidir.
