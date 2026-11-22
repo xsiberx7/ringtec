@@ -155,5 +155,5 @@ test('technical glossary review protocol documents evidence and publication gate
   assert.match(protocol, /REVIEWED durumuna geçiş koşulları/);
   assert.match(protocol, /kaynak kataloğunda bulunmalıdır/);
   assert.match(protocol, /DRAFT kalır/);
-  assert.match(protocol, /operasyonel fabrika talimatları/);
+  assert.match(protocol, /operasyon talimatı/);
 });
