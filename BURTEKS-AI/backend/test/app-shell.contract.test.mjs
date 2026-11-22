@@ -6,6 +6,7 @@ import { renderScreen, getFormulaSchema } from '../../../src/app/screens.js';
 
 test('mobile app shell exposes the five core educational sections', async () => {
   const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<html lang="tr">/);
   assert.match(html, /name="viewport"/);
   assert.match(html, /id="app-main"/);
   assert.match(html, /type="module"/);
@@ -60,6 +61,9 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.equal(manifest.lang, 'tr-TR');
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /focus-visible/);
+  assert.match(css, /prefers-contrast: more/);
+  assert.match(css, /min-height: 44px/);
   assert.match(main, /register\('\.\.\/service-worker\.js'\)/);
   assert.match(main, /evaluateAcademyAssessment/);
   assert.match(academyCatalog, /validateAcademyAssessment/);
