@@ -240,10 +240,6 @@ export function renderKnowledge() {
       <div id="glossary-results" class="knowledge-list" aria-live="polite"></div>
     </section>
 
-    <section class="page-heading compact">
-      <p class="eyebrow">TECHNICAL KNOWLEDGE</p><h1>Teknik Bilgi Merkezi</h1>
-      <p class="lead">Kaynağı, inceleme durumu ve geçerliliği izlenebilen teknik referanslar.</p>
-    </section>
     <section class="panel">
       <span class="status-pill muted">YEREL TASLAK DEPOSU</span>
       <h2>Teknik kaynak ekle</h2>
