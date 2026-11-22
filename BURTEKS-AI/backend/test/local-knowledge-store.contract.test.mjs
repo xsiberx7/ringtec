@@ -241,7 +241,7 @@ test('educational draft backup survives store recreation without promoting unver
   const afterRestart = createLocalKnowledgeStore(storage);
   assert.equal(afterRestart.exportData(), backup);
   assert.equal(afterRestart.search('cotton').length, 0);
-  assert.equal(afterRestart.search('cotton', true)[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(afterRestart.load().claims[0].reviewStatus, 'UNVERIFIED');
 });
 
 test('Academy progress backup cannot be imported as an educational draft backup', () => {
