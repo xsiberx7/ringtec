@@ -659,3 +659,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Testler; yerel depolama, ders tamamlama/geri alma, idempotent güncelleme, sıfırlama, bozuk JSON/schema geri dönüşü, bilinmeyen/tekrarlı kimlik reddi ve değişmez çıktı kontrollerini kapsar.
 - Testler cihazdaki öğrenme ilerlemesinin sunucuya veya çalışan performans kaydına dönüşmediği mevcut yerel mimariyi korur.
 - GitHub Actions doğrulaması bekleniyor.
+
+
+## Stage 371
+- Academy ilerleme deposu, cihazın yerel depolamasına erişilemediğinde ekranı çökertmeden boş ilerleme durumuna döner.
+- Yazma ve sıfırlama hataları kullanıcıya açık durum mesajıyla bildirilir.
+- İlerleme nesnesi ve tamamlanan ders listesi değiştirilemez olarak döndürülür.
+- Depolama erişim hataları, değiştirilemez çıktı ve UI hata geri bildirimi için regresyon testleri eklendi; CI doğrulaması bekleniyor.
