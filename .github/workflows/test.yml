@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: BURTEKS-AI/backend
 
     steps:
       - name: Depoyu indir
@@ -32,7 +32,7 @@ jobs:
         run: |
           pwd
           ls -la
-          find . -maxdepth 5 -type f \
+          find . -maxdepth 6 -type f \
             \( -name "package.json" -o -name "*.test.mjs" \) -print
 
       - name: Bağımlılıkları yükle
