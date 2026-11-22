@@ -124,7 +124,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - POST /knowledge/sources/validate ve POST /knowledge/claims/validate uçları eklendi.
 - Uçlar yalnızca gelen eğitim/referans kayıtlarını doğrular ve normalize eder; kalıcı kayıt veya fabrika operasyonu oluşturmaz.
 - HTTP entegrasyon testlerine kaynak, teknik iddia ve hatalı iddia senaryoları eklendi.
-- Stage 295 çekirdek testleri CI'da başarılı; Stage 296 API doğrulaması bekleniyor.
+- Stage 295 çekirdek testleri CI'da başarılı; Stage 296 TypeScript derleme ve API entegrasyon testleri Stage 64 çalışmasında başarılı.
 
 
 ## Stage 297
