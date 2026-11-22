@@ -118,6 +118,114 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
       definition: 'Renkli tekstil malzemesinin yıkama, sürtme veya ışık gibi belirli etkilere karşı renk değişimi ve renk bulaştırma davranışını tanımlayan özellik grubu.',
       reviewStatus: 'DRAFT',
       sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-WARP',
+      term: 'Çözgü',
+      aliases: ['Warp'],
+      category: 'FABRIC',
+      definition: 'Dokuma kumaşta kumaş uzunluğu yönünde uzanan iplik sistemidir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-WEFT',
+      term: 'Atkı',
+      aliases: ['Weft'],
+      category: 'FABRIC',
+      definition: 'Dokuma kumaşta çözgü iplikleri arasından en yönünde geçen iplik sistemidir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-LOOP',
+      term: 'İlmek',
+      aliases: ['Loop'],
+      category: 'FABRIC',
+      definition: 'Örme yapıda ipliğin ilmek oluşturacak şekilde bükülüp birbirine bağlanan temel yapı birimidir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-TWIST',
+      term: 'Büküm',
+      aliases: ['Twist'],
+      category: 'YARN',
+      definition: 'İplik yapısındaki lif veya iplik bileşenlerine belirli bir yönde dönme verilmesiyle oluşan yapısal özelliktir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-YARN-COUNT',
+      term: 'İplik numarası',
+      aliases: ['Yarn count'],
+      category: 'CALCULATION',
+      definition: 'İpliğin doğrusal yoğunluğunu veya inceliğini tanımlamak için kullanılan numaralandırma değeridir; sistem doğrudan ve dolaylı olabilir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-WARP-DENSITY',
+      term: 'Çözgü sıklığı',
+      aliases: ['Ends per unit length'],
+      category: 'CALCULATION',
+      definition: 'Dokuma kumaşta belirli bir uzunluk biriminde bulunan çözgü ipliği sayısını ifade eden yapısal ölçüdür.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-WEFT-DENSITY',
+      term: 'Atkı sıklığı',
+      aliases: ['Picks per unit length'],
+      category: 'CALCULATION',
+      definition: 'Dokuma kumaşta belirli bir uzunluk biriminde bulunan atkı ipliği sayısını ifade eden yapısal ölçüdür.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-DYEING',
+      term: 'Boyama',
+      aliases: ['Dyeing'],
+      category: 'PROCESS',
+      definition: 'Tekstil malzemesine uygun bir renklendiricinin belirli bir yöntemle uygulanarak renk kazandırılması işlemidir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-BLEACHING',
+      term: 'Ağartma',
+      aliases: ['Bleaching'],
+      category: 'PROCESS',
+      definition: 'Tekstil malzemesindeki doğal veya önceki işlemlerden kalan renkli bileşenleri azaltmayı amaçlayan terbiye işlemidir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-SHRINKAGE',
+      term: 'Çekmezlik',
+      aliases: ['Dimensional stability'],
+      category: 'TESTING',
+      definition: 'Tekstil malzemesinin belirli bakım veya işlem koşullarından sonra boyutsal değişime karşı gösterdiği davranışın değerlendirilmesidir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-PILLING',
+      term: 'Boncuklanma',
+      aliases: ['Pilling'],
+      category: 'TESTING',
+      definition: 'Kumaş yüzeyinde sürtünme ve kullanım etkileriyle lif uçlarının düğümlenerek küçük lif topakları oluşturması olayıdır.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-TENSILE',
+      term: 'Çekme mukavemeti',
+      aliases: ['Tensile strength'],
+      category: 'TESTING',
+      definition: 'Tekstil numunesinin çekme yükü altında kopmaya karşı gösterdiği dayanımı ifade eden mekanik özelliktir.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
     }
   ]
 });
