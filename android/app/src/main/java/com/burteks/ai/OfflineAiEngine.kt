@@ -46,6 +46,10 @@ internal class OfflineAiEngine(
 
     fun load(modelFile: File) = synchronized(lock) {
         if (engine != null && conversation != null) return@synchronized
+        val deviceAssessment = OfflineAiDeviceEligibility.assess(appContext)
+        require(deviceAssessment.eligible) {
+            deviceAssessment.reasons.joinToString(" ")
+        }
         require(modelFile.isFile && modelFile.length() > 0L) {
             "LiteRT-LM model dosyası bulunamadı."
         }
