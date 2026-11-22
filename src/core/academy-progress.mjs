@@ -52,7 +52,12 @@ export function createAcademyProgressStore(storage, knownLessonIds) {
   }
 
   function load() {
-    const raw = storage.getItem(STORAGE_KEY);
+    let raw;
+    try {
+      raw = storage.getItem(STORAGE_KEY);
+    } catch {
+      return emptyProgress();
+    }
     if (raw === null) return emptyProgress();
     try {
       return validateAcademyProgress(JSON.parse(raw), known);
