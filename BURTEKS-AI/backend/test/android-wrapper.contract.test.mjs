@@ -28,6 +28,7 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
   assert.match(gradle, /versionCode = 19/);
+  assert.ok(gradle.includes('versionName = "0.3.24-dev"'));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
