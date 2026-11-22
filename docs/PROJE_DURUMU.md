@@ -863,5 +863,6 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bozuk JSON/şema da sessizce boş ilerlemeye dönüşmez; yedekle onarım yolu korunur.
 - Akademi ekranında ilerleme okunamadığında ders işaretleme, temizleme ve dışa aktarma kontrolleri devre dışı kalır; geçerli yedek içe aktarma açık tutulur.
 - Geçici okuma hatası, başarısız yedek geri yükleme ve uygulama ekranındaki kurtarma yolu için testler eklendi.
+- Geçerli yedek başarıyla yüklendiğinde devre dışı bırakılmış ders, temizleme ve dışa aktarma kontrolleri yeniden etkinleştirilir; bu kurtarma sonrası UI durumu da sözleşme testine bağlandı.
 - Android kabul planına üç gerçek cihaz veri kurtarma senaryosu eklendi. Fiziksel cihaz testi henüz yapılmış sayılmaz.
 - CI doğrulaması bekleniyor.
