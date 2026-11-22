@@ -625,3 +625,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük kaynak kataloğundaki kimlikler de benzersiz ve geçerli teknik kimlik biçiminde olmak zorundadır.
 - Tekrarlanan veya hatalı kaynak kataloğu kimlikleri için ek regresyon testi eklendi.
 - CI doğrulaması bekleniyor.
+
+
+## Stage 367
+- Android kabul planındaki sözlük terim sayısı, yeni Tekstil testi kavramı eklendikten sonraki güncel 26 terimle eşitlendi.
+- Gerçek cihaz kontrolü güncel katalog boyutuna göre tanımlandı; henüz cihazda çalıştırılmış değildir.
+- CI doğrulaması bekleniyor.
