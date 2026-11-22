@@ -168,12 +168,16 @@ export function createLocalKnowledgeStore(storage) {
       } catch {
         throw new TypeError('İçe aktarma dosyası geçerli JSON değil.');
       }
+      const backupVersion = parsed?.schemaVersion === undefined ? 0 : parsed.schemaVersion;
       if (!parsed || parsed.format !== 'BURTEKS_AI_EDUCATIONAL_DRAFTS' ||
-          parsed.schemaVersion !== 1 || parsed.usageScope !== 'EDUCATIONAL_REFERENCE') {
+          ![0, 1].includes(backupVersion) || parsed.usageScope !== 'EDUCATIONAL_REFERENCE') {
         throw new TypeError('Dosya BURTEKS-AI eğitim taslak yedeği biçiminde değil.');
       }
+      const backupMachineReferences = parsed.machineReferences === undefined && backupVersion === 0
+        ? []
+        : parsed.machineReferences;
       if (!Array.isArray(parsed.sources) || !Array.isArray(parsed.claims) ||
-          !Array.isArray(parsed.machineReferences)) {
+          !Array.isArray(backupMachineReferences)) {
         throw new TypeError('Yedek kaynak, iddia ve makine referansı dizilerini içermelidir.');
       }
 
@@ -184,7 +188,7 @@ export function createLocalKnowledgeStore(storage) {
         const { reviewedBy, reviewedAt, ...rest } = claim;
         return { ...rest, reviewStatus: 'UNVERIFIED' };
       });
-      const importedMachines = (Array.isArray(parsed.machineReferences) ? parsed.machineReferences : []).map((machine) => {
+      const importedMachines = backupMachineReferences.map((machine) => {
         const { reviewedBy, reviewedAt, ...rest } = machine;
         return { ...rest, reviewStatus: 'UNVERIFIED' };
       });
