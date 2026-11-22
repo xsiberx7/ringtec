@@ -448,3 +448,14 @@ test('glossary draft entries display candidate source scope and access limits', 
   assert.match(sources, /Yalnızca dokuma kumaşlar için/);
   assert.match(sources, /abonelik gerektirebilir/);
 });
+
+
+test('Academy backup input is bounded, announced and selected for copying', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  assert.match(screens, /id="academy-progress-backup"[^>]*maxlength="65536"/);
+  assert.match(screens, /aria-describedby="academy-progress-status"/);
+  assert.match(main, /backupField\.focus\(\)/);
+  assert.match(main, /backupField\.select\(\)/);
+  assert.match(main, /Yedek hazır ve seçildi/);
+});
