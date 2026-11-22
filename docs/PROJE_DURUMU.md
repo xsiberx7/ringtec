@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 434 (geliştirme)
+Stage 435 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1144,3 +1144,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 98 numaralı tek bekleyen dışa aktarma kontrolü eklendi.
 - Stage 433 backend CI #770–#771 ve Android CI #658–#659 başarılıdır. Stage 434 CI sonuçları beklenmektedir.
 - Fiziksel Android dosya seçicisiyle eşzamanlı tıklama testi henüz yapılmadı; ara APK/ZIP sunulmaz.
+
+
+## Stage 435
+- Android yedek dışa aktarma sonucu artık kullanıcıya üç ayrı durumda bildirilir: dosya başarıyla yazıldı, kullanıcı dosya seçiciyi iptal etti veya hedefe yazma başarısız oldu.
+- Native katman yalnızca sabit `success` / `cancelled` / `error` kodlarını, güvenilir uygulama origin'i doğrulandıktan sonra CustomEvent ile yayınlar. Web katmanı mesajları `textContent` ile gösterir; dinamik metin JavaScript koduna eklenmez.
+- Hedef URI için `openOutputStream` null döndürürse sessiz başarı sayılmaz; hata durumu kullanıcıya bildirilir. Android sözleşme testi ve kabul planı 99 numaralı kontrolle güncellendi.
+- Stage 434 backend CI #772–#776 ve Android CI #660–#664 başarılıdır. Stage 435 CI sonuçları beklenmektedir.
+- Fiziksel cihazda başarı/iptal/yazma hatası kullanıcı akışı henüz test edilmedi; ara APK/ZIP sunulmaz.
