@@ -1035,3 +1035,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 137. Stage 474 CI kabulü: aynı commit üzerinde backend CI ve Android CI başarılı olmalı; Android pipeline Java 17/SDK/Gradle 8.9 ile debug ve release varyantlarını derlemeli, APK kimliği/versionCode/versionName/minSdk/targetSdk ve service-worker precache varlıklarını her iki pakette doğrulamalıdır. `src/app/configuration.js`, `android/app/build.gradle.kts` ve workflow APK denetimindeki versionName aynı olmalıdır. Unsigned release APK nihai dağıtım paketi sayılmaz; CI başarısı fiziksel cihaz, imzalı release veya offline AI inference kabulinin yerine geçmez.
+
+
+138. Stage 475 LiteRT-LM artifact kabulü: Android app Gradle dosyası `com.google.ai.edge.litertlm:litertlm-android:0.18.1` sürümünü açıkça sabitlemelidir; `latest.release` gibi dinamik sürüm kabul edilmez. Kotlin 2.3.10+, AGP 8.7.3, Gradle 8.9, Java 17 ve minSdk 24 eşleşmesi korunur. CI dependency çözümleme ve debug/release derlemesini doğrulamalıdır. Dependency'nin eklenmesi Engine/Conversation entegrasyonu, modelin güvenilirliği veya cihazda inference başarısı anlamına gelmez. İlk inference aşaması CPU-first olmalı; GPU/NPU ancak ayrı cihaz testlerinden sonra açılmalıdır.
