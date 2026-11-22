@@ -8,6 +8,8 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
 
   assert.match(activity, /WebViewAssetLoader/);
+  assert.match(activity, /WindowInsetsCompat.Type.systemBars/);
+  assert.match(activity, /setPadding\(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom\)/);
   assert.match(activity, /allowFileAccess = false/);
   assert.match(activity, /allowContentAccess = false/);
   assert.match(activity, /MIXED_CONTENT_NEVER_ALLOW/);
