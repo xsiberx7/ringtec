@@ -962,3 +962,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 115. Android MainActivity penceresi yazılım klavyesi açıldığında WebView görünür alanını yeniden boyutlandırmalıdır (`windowSoftInputMode="adjustResize"`); form alanları klavye arkasında kalmamalı ve donanım hızlandırma korunmalıdır.
+
+
+116. Teknik Bilgi Merkezi, Akademi ilerlemesi ve sözlük sonuç sayısı gibi dinamik durum mesajları `role="status"`, `aria-live="polite"` ve `aria-atomic="true"` niteliklerini taşımalıdır; ekran okuyucular güncellenen sonucu tutarlı biçimde duyurmalıdır.
