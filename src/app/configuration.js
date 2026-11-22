@@ -1,6 +1,6 @@
 export const APP_CONFIG = Object.freeze({
   name: 'BURTEKS-AI',
-  version: '0.3.50-dev',
+  version: '0.3.51-dev',
   locale: 'tr-TR',
   defaultRoute: 'home',
   scope: 'TEXTILE_EDUCATION_AND_TECHNICAL_REFERENCE'
