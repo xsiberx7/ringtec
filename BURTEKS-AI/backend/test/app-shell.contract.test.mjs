@@ -174,13 +174,14 @@ test('textile academy catalog contains a prerequisite-linked textile value-chain
 test('academy assessment forms bind to their own lesson and support multi-select', async () => {
   const { ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const screenSource = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const screen = renderScreen('academy');
   assert.equal(ACADEMY_ASSESSMENTS.length, 2);
   for (const assessment of ACADEMY_ASSESSMENTS) {
     assert.ok(screen.includes('data-assessment-id="' + assessment.assessmentId + '"'));
     assert.ok(screen.includes('data-assessment-result="' + assessment.assessmentId + '"'));
   }
-  assert.match(screen, /question\.type === 'MULTIPLE_CHOICE' \? 'checkbox' : 'radio'/);
+  assert.match(screenSource, /question\.type === 'MULTIPLE_CHOICE' \? 'checkbox' : 'radio'/);
   assert.match(main, /ACADEMY_ASSESSMENTS\.find/);
   assert.match(main, /selected\.length === 0/);
   assert.match(main, /question\.type === 'MULTIPLE_CHOICE'/);
