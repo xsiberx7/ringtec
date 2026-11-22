@@ -1619,3 +1619,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak içerikleri teknik veri olarak yorumlanır; sistem rolü ve proje kapsamı kullanıcı/kanıt metinleriyle değiştirilemez.
 - Native request validator geçerli kaynak/atıf şemasını zorunlu kılmaya devam eder; model yanıtı JS tarafında doğrulanmış claim/source ID'leriyle kontrol edilir.
 - Uygulama sürümü `0.3.47-dev`, Android versionCode 41. Model davranışı yalnızca sistem talimatıyla garanti edilemez; gerçek model değerlendirme testleri ve insan incelemesi gereklidir.
+
+
+## Stage 496 — Kaynak kapsamı ve erişim notlarının korunması
+- Teknik kaynak doğrulayıcısı `scopeNote` ve `accessNote` alanlarını artık saklar; ilk kurulum seed'i ve yerel bilgi deposu bu notları kaybetmez.
+- Kaynaklı öğretmen bağlamına kaynak kapsamı ve erişim kısıtları eklenir. Model, kaynak başlığını tek başına tam standart metni veya tüm test koşulları varmış gibi sunmamalıdır.
+- ISO 105-X12:2016 resmi ISO sayfasında 2026-07 sistematik inceleme ve geri çekme önerisi aşamasında göründüğü için kaynak notuna güncel normatif statünün yeniden doğrulanması uyarısı eklendi. Diğer kaynakların başlık/URL eşleşmeleri de resmi yayıncı sayfalarına göre kontrol edildi.
+- UI kaynak listesi kapsam ve erişim notlarını gösterir; kullanıcı bir iddiayı incelemeden önce kaynağın kapsamını ve tam metin erişimini görebilir.
+- Service worker cache v16; sürüm `0.3.49-dev`, Android versionCode 43. Kaynak kayıtları ve 26 başlangıç tanımı hâlâ UNVERIFIED taslaktır; otomatik olarak AI kanıtı yapılmaz.
+- Gerçek uzman incelemesi, model/publisher anahtarlarının release konfigürasyonu ve fiziksel cihaz kabul testleri tamamlanmadan uygulama nihai sürüm sayılmaz.
