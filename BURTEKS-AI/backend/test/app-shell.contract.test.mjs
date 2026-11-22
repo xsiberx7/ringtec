@@ -391,7 +391,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v13/);
+  assert.match(worker, /burteks-ai-shell-v14/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
