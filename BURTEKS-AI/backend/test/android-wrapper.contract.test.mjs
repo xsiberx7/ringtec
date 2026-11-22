@@ -302,7 +302,7 @@ test('Android backup export prevents overlapping document picker requests', asyn
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
   assert.match(bridge, /if \(pendingExportContent != null\) return@runOnUiThread[\s\S]*?pendingExportContent = contentBytes[\s\S]*?startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)/);
-  assert.match(activity, /if \(requestCode == EXPORT_FILE_REQUEST_CODE\)[\s\S]*?val content = pendingExportContent[\s\S]*?pendingExportContent = null[\s\S]*?if \(content != null && destination != null\)/);
+  assert.match(activity, /if \(requestCode == EXPORT_FILE_REQUEST_CODE\)[\s\S]*?val content = pendingExportContent[\s\S]*?pendingExportContent = null[\s\S]*?val exportResult = when/);
   assert.match(activity, /catch \(_:\s*Exception\) \{\s*pendingExportContent = null\s*\}/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?pendingExportContent = null/);
 });
