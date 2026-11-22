@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 469 (geliştirme — en son kayıtlı aşama)
+Stage 470 (geliştirme — en son kayıtlı aşama)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1381,3 +1381,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android içe aktarma yerel bütünlük metadata kaydı oluşturur. Kurulu model durum denetimi dosya boyutu ve SHA-256 değerini yeniden hesaplar; yerel bütünlük kontrolünü yayıncı kimlik doğrulamasından ayrı gösterir.
 - Kullanıcı onayıyla model ve yerel metadata kaydını kaldırma işlemi eklendi. Model değiştirme sırasında metadata yazımı başarısız olursa önceki modelin geri yüklenmesi için rollback akışı güçlendirildi.
 - AI Teknik Öğretmen ekranına kurulu model durumunu yenileme ve modeli kaldırma kontrolleri bağlandı. Sözleşme testleri eklendi; test çalıştırma, Kotlin/Android derlemesi, APK ve fiziksel cihaz doğrulaması henüz yapılmadı.
+
+
+## Stage 470 — LiteRT-LM Kotlin sürüm kapısı
+- Resmî LiteRT-LM Android rehberinin güncel sürüm notları, 0.17.x ve 0.18.x Android paketlerinin Kotlin metadata 2.4.0 taşıdığını ve tüketici Kotlin derleyicisinin 2.3 veya daha yeni olmasını gerektirdiğini belirtiyor. Android minSdk gereksinimi 24.
+- Mevcut BURTEKS-AI Android yapılandırması Kotlin Android plugin 2.0.21 ve minSdk 24 kullanıyor. Bu nedenle LiteRT-LM 0.18.x entegrasyonu şu an BLOCKED olarak sınıflandırıldı; bağımlılık eklenmedi ve native API import edilmedi.
+- src/core/offline-ai-runtime-compatibility.mjs eklendi: Kotlin sürümü, LiteRT-LM sürümü ve minSdk için açık build-gate değerlendirmesi. BUILD_CANDIDATE sonucu yalnızca asgari metadata/minSdk koşullarının karşılandığını belirtir; Gradle/AGP uyumluluğu veya gerçek cihaz desteği garantisi değildir.
+- src/core/offline-ai-runtime.mjs uyumluluk sonucu BLOCKED olduğunda verilmiş olsa bile native adapter'ı devre dışı bırakır; model yükleme ve inference çağrılarını reddeder.
+- LiteRT-LM bağımlılığına geçmeden önce Kotlin/AGP/Gradle wrapper sürümleri birlikte yükseltilmeli ve CI'da assembleDebug doğrulaması yapılmalıdır. Bu aşamada toolchain yükseltmesi yapılmadı; Gradle wrapper dosyası mevcut konumda bulunamadığı için sürüm zinciri eksik kabul edildi.
+- Test sözleşmeleri eklendi; bu ortamda test komutları, Android derlemesi veya CI çalıştırılmadı. Gerçek cihaz inference yoktur. Ara APK/ZIP teslim edilmez.
