@@ -360,6 +360,7 @@ export function renderKnowledge() {
         <label class="field-label">Yedek JSON dosyası
           <input id="knowledge-import-file" class="control" type="file" accept="application/json,.json">
         </label>
+        <button id="knowledge-clear-button" class="secondary-button" type="button">Tüm yerel taslakları sil</button>
       </div>
     </section>
     <section class="panel">
