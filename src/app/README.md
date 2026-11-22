@@ -12,6 +12,7 @@ navigasyon ve ekran yönetimini içerir.
 ## Textile Academy
 - Ders, modül, değerlendirme ve yetkinlik katalogları eğitim amaçlıdır.
 - Ders tamamlama işaretleri `src/core/academy-progress.mjs` üzerinden yerel depolamaya yazılır.
+- Academy ilerlemesi, teknik taslak yedeğinden ayrı bir JSON biçimiyle dışa aktarılıp geri yüklenebilir; geri yükleme mevcut ders kataloğuna göre yeniden doğrulanır.
 - Öğrenme ilerlemesi cihaz dışına gönderilmez ve çalışan performans kaydı değildir.
 - İlerleme ekranından işaretler geri alınabilir veya tüm yerel ilerleme sıfırlanabilir.
 
