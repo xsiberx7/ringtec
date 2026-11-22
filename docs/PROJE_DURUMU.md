@@ -1265,3 +1265,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözleşme testine üç durum alanının da bu erişilebilir duyuru semantiğini koruduğu kontrolü; Android kabul planına 116 numaralı kontrol eklendi.
 - Stage 450 backend CI #847 ve Android CI #735 başarılıdır. Stage 451 backend CI #852 ve Android CI #740 başarılıdır. Stage 452 CI sonuçları beklenmektedir.
 - Ekran okuyucu ile gerçek cihaz kabul testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 453
+- Mobil app shell için ekran kesikleri/güvenli alan desteği sözleşme testi eklendi: viewport `viewport-fit=cover`, alt gezinme `env(safe-area-inset-bottom)` ve 520/760 px responsive kırılımları doğrulanır.
+- Android kabul planına 117 numaralı safe-area ve responsive viewport kontrolü eklendi.
+- Stage 451 backend CI #852 ve Android CI #740 başarılıdır. Stage 452 backend CI #858 başarılıdır; Android CI #746 son kontrol anında sürmektedir. Stage 453 CI sonuçları beklenmektedir.
+- Farklı ekran kesikleri ve fiziksel ekran boyutlarında gerçek cihaz doğrulaması henüz yapılmadı; ara APK/ZIP teslim edilmez.
