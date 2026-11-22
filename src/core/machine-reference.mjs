@@ -1,3 +1,5 @@
+import { validateKnowledgeSource } from './technical-knowledge.mjs';
+
 const MACHINE_FAMILIES = new Set([
   'RING_SPINNING',
   'ROTOR_SPINNING',
@@ -65,6 +67,11 @@ function rejectOperationalFields(input) {
     'operatingInstructions',
     'operationalParameters',
     'machineSetpoints',
+    'setpoints',
+    'speedSettings',
+    'controlParameters',
+    'startStopCommands',
+    'operationalSteps',
     'liveTelemetry'
   ];
   if (forbidden.some((key) => Object.hasOwn(input, key))) {
@@ -113,7 +120,8 @@ export function buildMachineReferenceSnapshot(sources, machineReferences) {
   if (!Array.isArray(sources) || !Array.isArray(machineReferences)) {
     throw new TypeError('sources ve machineReferences dizileri zorunludur.');
   }
-  const sourceIds = new Set(sources.map((source) => identifier(source.sourceId, 'sourceId')));
+  const normalizedSources = sources.map(validateKnowledgeSource);
+  const sourceIds = new Set(normalizedSources.map((source) => source.sourceId));
   if (sourceIds.size !== sources.length) throw new TypeError('Kaynak kimlikleri benzersiz olmalıdır.');
 
   const references = machineReferences.map(validateMachineReference);
@@ -133,7 +141,7 @@ export function buildMachineReferenceSnapshot(sources, machineReferences) {
   return Object.freeze({
     schemaVersion: 1,
     usageScope: 'EDUCATIONAL_MACHINE_REFERENCE',
-    sources: Object.freeze(sources.map((source) => Object.freeze({ ...source }))),
+    sources: Object.freeze(normalizedSources),
     machineReferences: Object.freeze(references)
   });
 }
