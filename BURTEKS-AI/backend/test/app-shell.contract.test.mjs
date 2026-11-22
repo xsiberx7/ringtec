@@ -418,3 +418,20 @@ test('Academy course progress bars expose lesson totals and update accessibly', 
   assert.match(main, /progressBar\.setAttribute\('aria-label'/);
   assert.match(css, /\.academy-course-progress/);
 });
+
+
+test('Academy progress backup controls expose validated local export and restore', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const rendered = renderScreen('academy');
+  assert.match(screens, /id="academy-progress-backup"/);
+  assert.match(screens, /id="academy-progress-export"/);
+  assert.match(screens, /id="academy-progress-import"/);
+  assert.match(rendered, /İlerleme yedeği \(JSON\)/);
+  assert.match(rendered, /Yedeği oluştur/);
+  assert.match(rendered, /Yedeği geri yükle/);
+  assert.match(main, /store\.exportBackup\(\)/);
+  assert.match(main, /store\.importBackup\(backupField\.value\)/);
+  assert.match(main, /Yedek doğrulandı ve bu cihazdaki öğrenme ilerlemesi geri yüklendi/);
+  assert.match(main, /Yedek geri yüklenemedi; mevcut ilerleme korundu/);
+});
