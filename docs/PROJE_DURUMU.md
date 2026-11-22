@@ -1569,3 +1569,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak kimliği yerel bağlamda bulunamazsa modelin uydurduğu açıklama gösterilmez; yalnızca doğrulanmış kimlik bırakılır. Model çıktısı hâlâ `textContent` ile yazılır.
 - Service worker cache v15'e çıkarıldı; app-shell testi kaynak başlığı/yayıncı/URL gösterimini kontrol eder.
 - Uygulama sürümü `0.3.42-dev`, Android versionCode 36. Kaynaklı yanıt kalitesi ve model performansı fiziksel cihazda ayrıca test edilmelidir.
+
+
+## Stage 491 — Native kanıtlı istek doğrulaması
+- WebView tarafındaki kanıt arama ve atıf kontrolü tek başına yeterli güvenlik sınırı değildi; native bridge doğrudan çağrıldığında serbest metin prompt'u LiteRT-LM'e ulaşabilirdi.
+- `GroundedTeacherRequestValidator.kt` eklendi. Native motor artık yalnızca `GROUNDED_GENERATION` / `GROUNDED_TEACHER_REQUEST` kapsamlı, 7.600 karakterle sınırlı, JSON şeması geçerli ve kaynak/iddia kimlikleri `allowedIds` listesiyle birebir eşleşen kanıtlı istekleri kabul eder.
+- Sorgu uzunluğu, tarih biçimi, kanıt adedi, kaynak listeleri, kaynak kimlikleri, HTTPS adresleri ve atıf politikası native tarafta tekrar denetlenir. Boş, serbest biçimli, eksik veya yapısal olarak bozuk prompt reddedilir.
+- `OfflineAiEngine.generate()` bu doğrulamayı zorunlu kılar; MainActivity native bridge de istek sınırını 7.600 karakterle eşitler. Böylece yalnızca WebView düğmelerinin kapalı olması güvenlik şartı olmaktan çıkar.
+- Android wrapper sözleşme testleri yeni native doğrulama kapısını kontrol eder. Sürüm `0.3.43-dev`, Android versionCode 37.
+- Bu katman JSON yapısını ve atıf kimliklerini doğrular; teknik yanıtın anlamsal doğruluğu yine kaynak uzmanı incelemesi ve gerçek cihaz kabul testleri gerektirir. Gerçek publisher key/model paketi, release imza sırları ve fiziksel cihaz testi hâlâ bekleyen kapılardır. Ara APK/ZIP teslim edilmez.
