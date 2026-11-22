@@ -535,3 +535,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük araması İngilizce eş anlamlı/karşılık adlarla da doğrulanır; örneğin WEFT araması Atkı terimini bulur.
 - Türkçe büyük/küçük harf dönüşümü tr-TR yerel ayarıyla test edilir; "ÖRME" araması "Örme kumaş" sonucunu verir.
 - İngilizce alias ve Türkçe büyük/küçük harf arama regresyon testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 353
+- Sözlük sonuç sayacı taslak ve incelenmiş terim sayılarını ayrı gösterir.
+- İleride bazı terimler teknik incelemeden geçse bile genel sonuç özeti yanlış biçimde tüm kataloğu taslak olarak nitelemez.
+- Durum sayaçları için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
