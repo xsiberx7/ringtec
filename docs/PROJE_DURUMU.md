@@ -293,3 +293,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İçe alınan iddialar ve makine referansları güvenlik için UNVERIFIED durumuna düşürülür; dışa aktarılan dosya kod çalıştırmaz.
 - Dosya boyutu 2 MB ile sınırlandırılır; biçim, kaynak bağlantıları ve kimlik çakışmaları doğrulanır.
 - Yerel JSON yedekleme, geri yükleme, çakışma kontrolü ve REVIEWED statüsünü düşürme testleri GitHub Actions run #217 üzerinde başarılı; güncel Android debug derlemesi run #105 üzerinde başarılı.
+
+
+## Stage 318
+- Android CI, APK üretiminin yanında paket içeriğini de doğrular.
+- APK kimliği ve versionCode, uygulama giriş HTML'i, Formula Engine modülü ve offline service worker APK içinde aranır.
+- APK doğrulaması yalnızca CI içinde yapılır; kullanıcıya ara APK veya indirilebilir paket sunulmaz.
+- Stage 318 CI doğrulaması bekleniyor.
