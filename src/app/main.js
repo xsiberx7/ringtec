@@ -11,6 +11,7 @@ import { getFormulaSchema, renderScreen } from './screens.js';
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
+document.querySelector('#app-version').textContent = `v${APP_CONFIG.version}`;
 let knowledgeStore;
 
 function render() {
