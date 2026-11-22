@@ -1023,3 +1023,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 133. LiteRT-LM toolchain gate: Kotlin plugin 2.0.21, LiteRT-LM 0.18.x için gereken Kotlin 2.3+ koşulunu karşılamadığı için runtime BLOCKED kalmalıdır; dependency/API import eklenmemelidir. Kotlin/AGP/Gradle wrapper yükseltmesi birlikte doğrulanmalı, assembleDebug CI'da başarılı olmalı ve yalnızca bundan sonra native adapter entegrasyonu açılmalıdır. BUILD_CANDIDATE sonucu gerçek inference/cihaz uyumluluğu kabulü değildir.
+
+
+134. Stage 471 toolchain gate: Kotlin Android plugin 2.3.10, AGP 8.7.3, Gradle 8.9, Java 17, compileSdk 35 ve minSdk 24 birlikte doğrulanmalıdır. Kotlin/AGP/Gradle uyumluluk aralıkları resmî tablolarla eşleşmelidir. CI'da assembleDebug ve assembleRelease başarılı olmadan LiteRT-LM dependency/API entegrasyonu kabul edilmez. BUILD_CANDIDATE tek başına derleme veya inference başarısı değildir.
