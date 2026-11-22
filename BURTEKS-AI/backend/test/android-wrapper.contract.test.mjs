@@ -264,3 +264,19 @@ test('Android backup bridge restricts export size, filename, origin and user-sel
   assert.match(main, /if \(file\.size > 2_000_000\)/);
   assert.match(main, /store\.importData\(await file\.text\(\), importMode\.value\)/);
 });
+
+
+test('Android technical backup import exposes only JSON files through the app file chooser', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+
+  assert.match(screens, /id="knowledge-import-file"[^>]*type="file"[^>]*accept="application\/json,\.json"/);
+  assert.match(main, /importFile\.addEventListener\('change', async \(\) => \{[\s\S]*?const file = importFile\.files\?\.\[0\]/);
+  assert.match(main, /if \(file\.size > 2_000_000\)[\s\S]*?importFile\.value = ''/);
+  assert.match(main, /store\.importData\(await file\.text\(\), importMode\.value\)/);
+  assert.match(activity, /onShowFileChooser\([\s\S]*?if \(!isTrustedAppOrigin\(\)\)[\s\S]*?fileChooserParams\.createIntent\(\)/);
+  assert.match(activity, /callback\?\.onReceiveValue\(selectedFiles\)/);
+  assert.doesNotMatch(manifest, /READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO/);
+});
