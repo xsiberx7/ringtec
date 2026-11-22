@@ -246,6 +246,7 @@ class MainActivity : Activity() {
                     startActivityForResult(intent, EXPORT_FILE_REQUEST_CODE)
                 } catch (_: Exception) {
                     pendingExportContent = null
+                    notifyExportResult("error")
                 }
             }
         }
