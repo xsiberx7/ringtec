@@ -43,9 +43,18 @@ class MainActivity : Activity() {
                 override fun handle(path: String): WebResourceResponse? {
                     val response = assetsPathHandler.handle(path) ?: return null
                     when (path.substringAfterLast('.', "").lowercase()) {
-                        "js", "mjs" -> response.mimeType = "text/javascript"
-                        "webmanifest" -> response.mimeType = "application/manifest+json"
-                        "json" -> response.mimeType = "application/json"
+                        "js", "mjs" -> {
+                            response.mimeType = "text/javascript"
+                            response.encoding = "utf-8"
+                        }
+                        "webmanifest" -> {
+                            response.mimeType = "application/manifest+json"
+                            response.encoding = "utf-8"
+                        }
+                        "json" -> {
+                            response.mimeType = "application/json"
+                            response.encoding = "utf-8"
+                        }
                     }
                     return response
                 }
