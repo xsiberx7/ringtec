@@ -1337,3 +1337,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Runtime sözleşme testi eklendi: adapter yok durumu, adapter lifecycle ve prompt kontrolü senaryoları.
 - LiteRT-LM Android native adapter, artifact indirme/kurulum, hash kontrolünün gerçek uygulaması ve cihaz inference henüz yok. Testlerin CI'da çalıştırılması ayrıca doğrulanmalı.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 464 — Android stable runtime component baseline
+- LiteRT-LM Android Kotlin API resmi dokümantasyonuna göre entegrasyon bileşenleri ve sürüm uyumluluk kapıları belirlendi: Android Gradle bağımlılığı, Kotlin compiler uyumluluğu, GPU optional native-library manifest bildirimi, modelin APK dışı app-private dosya alanında saklanması, tek-thread engine/conversation sahipliği, background initialize, streaming, cancellation ve close-once yaşam döngüsü.
+- Önerilen uygulama bileşenleri: ModelRepository (download/import + checksum + atomik dosya yerleşimi), DeviceEligibility, LiteRtLmEngineOwner (tek worker thread), TeacherConversation (stream + cancel), WebView bridge, lifecycle/error-state UI ve test adapter.
+- Model runtime Gradle bağımlılığı ve Kotlin sürüm gereksinimleri mevcut Android build ayarlarıyla eşleştirilmeden source import eklenmeyecek. Dependency compatibility build gate olarak belirlendi.
+- Resmi LiteRT-LM Android örnekleri doğrultusunda engine.initialize arka plan thread'inde; engine/conversation tek sahibi olan executor üzerinden; model dosyası APK/assets dışında. GPU optional native library deklarasyonları cihaz desteği kontrolüyle değerlendirilir.
+- Stage 464 bileşen mimarisi ve bağımlılık kabul kapısı dokümantasyonudur; dependency eklenmedi, APK build/test/device inference yapılmadı. Ara APK/ZIP teslim edilmez.
