@@ -678,3 +678,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yerel öğrenme ilerlemesinin yeniden yükleme sonrası korunması ve bütün Academy derslerine birer kontrol bağlanması için ek sözleşme testleri eklendi.
 - Testler tüm kurs/ders kimliklerinin benzersiz olduğunu ve her dersin tek bir tamamlanma kontrolü ürettiğini doğrular.
 - Depolama erişim hatası ve yeniden başlatma senaryoları da kapsama alındı; CI doğrulaması bekleniyor.
+
+## Stage 372
+- Textile Academy kurs kartlarına yerel ders ilerlemesini gösteren erişilebilir HTML progress göstergesi eklendi.
+- Gösterge her kursun gerçek ders sayısını üst sınır olarak kullanır; tamamlanan ders işaretleri değiştikçe mevcut değer güncellenir.
+- Ekran okuyucular için kurs adı ve tamamlanan/toplam ders sayısı dinamik aria-label ile duyurulur.
+- Kurs katalog sayıları, başlangıç değeri, erişilebilir etiket ve UI güncelleme bağlantısı için sözleşme testi eklendi.
+- Node.js CI ve Android debug/release paket doğrulaması bekleniyor; gerçek cihaz kabulü yapılmış sayılmaz.
