@@ -903,3 +903,19 @@ test('service worker precache covers the local module dependency graph of the ap
   }
   assert.ok(visited.size > 1, 'entry point dependency graph must be traversed');
 });
+
+
+test('local HTML entry assets are included in the service worker precache manifest', async () => {
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const declaration = worker.match(/const APP_FILES = \[([\s\S]*?)\];/);
+  assert.ok(declaration, 'APP_FILES declaration must exist');
+  const assets = new Set([...declaration[1].matchAll(/'([^']+)'/g)].map((match) => match[1]));
+  const localReferences = [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((value) => !value.startsWith('#') && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('//'));
+  for (const reference of localReferences) {
+    const normalized = reference.startsWith('./') ? reference : `./app/${reference.replace(/^\.\//, '')}`;
+    assert.ok(assets.has(normalized), `local HTML asset missing from APP_FILES: ${normalized}`);
+  }
+});
