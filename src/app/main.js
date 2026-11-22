@@ -1,4 +1,5 @@
 import { evaluateFormula } from '../core/formula-engine.mjs';
+import { assessOfflineAiDevice } from '../core/offline-ai-device.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { createAcademyProgressStore } from '../core/academy-progress.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
@@ -610,7 +611,8 @@ function bindTeacherScreen() {
         const data = JSON.parse(bridge.getDeviceDiagnostics());
         const ramGiB = (data.totalRamBytes / (1024 ** 3)).toFixed(1);
         const freeGiB = (data.freeAppStorageBytes / (1024 ** 3)).toFixed(1);
-        deviceStatus.textContent = `Android ${data.sdk} · ${data.abi} · RAM ${ramGiB} GB · boş uygulama depolaması ${freeGiB} GB · düşük RAM bildirimi: ${data.lowMemory ? "evet" : "hayır"}. Bu bilgiler yalnızca ön kontrol; model çalışabilirliği garantisi değildir.`;
+        const assessment = assessOfflineAiDevice(data);
+        deviceStatus.textContent = `Android ${data.sdk} · ${data.abi} · RAM ${ramGiB} GB · boş uygulama depolaması ${freeGiB} GB · düşük RAM bildirimi: ${data.lowMemory ? "evet" : "hayır"}. ${assessment.aiStatus === "CANDIDATE" ? "Offline AI ön koşulları aday olarak karşılandı." : "Offline AI uyumluluğu doğrulanmadı."} ${assessment.reasons.join(" ")} ${assessment.note} BURTEKS-AI eğitim ve hesaplama modülleri ABI nedeniyle kısıtlanmaz.`;
       }
     } catch {
       deviceStatus.textContent = "Cihaz tanılama bilgileri okunamadı.";
