@@ -561,3 +561,16 @@ test('core learning screens retain keyboard and reduced-motion accessibility', a
   assert.match(screens, /aria-live="polite"/);
   assert.match(screens, /data-course-progress-bar=/);
 });
+
+
+test('Academy progress read failures do not silently reset data and keep backup recovery available', async () => {
+  const progress = await readFile(new URL('../../../src/core/academy-progress.mjs', import.meta.url), 'utf8');
+  const progressTests = await readFile(new URL('../../../src/core/academy-progress.test.mjs', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(progress, /Öğrenme ilerlemesi yerel depodan okunamadı; mevcut veri korunuyor/);
+  assert.match(progress, /Öğrenme ilerlemesi bozuk veya uyumsuz; mevcut veri korunuyor/);
+  assert.match(progressTests, /temporary storage read failure is reported and never overwritten/);
+  assert.match(progressTests, /failed Academy backup restore preserves the previous saved progress/);
+  assert.match(app, /Geçerli bir yedek dosyasından geri yükleyebilirsiniz/);
+  assert.match(app, /Keep import available so a valid backup can repair a corrupt local snapshot/);
+});
