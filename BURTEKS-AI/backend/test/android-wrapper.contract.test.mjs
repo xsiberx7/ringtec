@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+test('Android wrapper serves bundled web assets through a secure app origin', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+
+  assert.match(activity, /WebViewAssetLoader/);
+  assert.match(activity, /allowFileAccess = false/);
+  assert.match(activity, /allowContentAccess = false/);
+  assert.match(activity, /MIXED_CONTENT_NEVER_ALLOW/);
+  assert.match(activity, /assets\/www\/app\/index\.html/);
+  assert.match(manifest, /android:usesCleartextTraffic="false"/);
+  assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
+  assert.match(gradle, /versionCode = 19/);
+  assert.match(gradle, /src\/app/);
+  assert.match(gradle, /src\/core/);
+});
+
+test('Android build configuration targets supported SDK and Java 17', async () => {
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  assert.match(gradle, /compileSdk = 35/);
+  assert.match(gradle, /minSdk = 24/);
+  assert.match(gradle, /jvmTarget = "17"/);
+  assert.match(workflow, /gradle-version: '8\.9'/);
+  assert.match(workflow, /assembleDebug/);
+});
