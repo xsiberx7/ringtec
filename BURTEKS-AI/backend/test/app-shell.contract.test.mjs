@@ -11,7 +11,7 @@ test('mobile app shell exposes the five core educational sections', async () => 
   assert.match(html, /name="viewport"/);
   assert.match(html, /id="app-main"/);
   assert.match(html, /id="app-version"/);
-  assert.match(config, /0\\.3\\.24-dev/);
+  assert.ok(config.includes("0.3.24-dev"));
   assert.match(html, /type="module"/);
   assert.deepEqual(NAV_ITEMS.map((item) => item.id), [
     'home', 'calculations', 'academy', 'knowledge', 'teacher'
