@@ -206,3 +206,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Ring senaryosunda iğ sayısı tam sayı olmalıdır; yüzde 0 randıman geçerli senaryodur ve net tahmin 0 döner.
 - Mobil hesaplama formu bu sınırlarla eşitlendi.
 - Yeni çekirdek testleri ve Android derlemesi CI ile doğrulanacaktır.
+
+
+## Stage 307
+- Formula API HTTP entegrasyon testlerine sıkı sayısal doğrulama senaryoları eklendi.
+- Boolean girdilerin sayı gibi kabul edilmediği, küsuratlı iğ sayısının reddedildiği ve yüzde 0 randımanın geçerli teorik senaryo olduğu API üzerinden doğrulanır.
+- Stage 307 CI doğrulaması bekleniyor.
