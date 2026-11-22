@@ -1,0 +1,85 @@
+const STORAGE_KEY = 'burteks-ai:academy-progress:v1';
+
+function lessonId(value) {
+  if (typeof value !== 'string' || !/^[A-Z0-9][A-Z0-9._-]{1,79}$/.test(value)) {
+    throw new TypeError('Ders kimliği geçersiz.');
+  }
+  return value;
+}
+
+function emptyProgress() {
+  return Object.freeze({ schemaVersion: 1, completedLessonIds: Object.freeze([]) });
+}
+
+export function validateAcademyProgress(input, knownLessonIds) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new TypeError('Öğrenme ilerlemesi bir nesne olmalıdır.');
+  }
+  if (input.schemaVersion !== 1 || !Array.isArray(input.completedLessonIds)) {
+    throw new TypeError('Öğrenme ilerlemesi sürümü veya ders listesi geçersiz.');
+  }
+  if (!Array.isArray(knownLessonIds) || knownLessonIds.length > 2000) {
+    throw new TypeError('Bilinen ders kimlikleri geçersiz.');
+  }
+  const known = new Set(knownLessonIds.map(lessonId));
+  if (known.size !== knownLessonIds.length) {
+    throw new TypeError('Bilinen ders kimlikleri benzersiz olmalıdır.');
+  }
+  const completed = input.completedLessonIds.map(lessonId);
+  if (completed.length > known.size || new Set(completed).size !== completed.length) {
+    throw new TypeError('Tamamlanan ders listesi yinelenen veya fazla kimlik içeriyor.');
+  }
+  if (completed.some((id) => !known.has(id))) {
+    throw new TypeError('Tamamlanmış ders kataloğunda bulunamadı.');
+  }
+  return Object.freeze({
+    schemaVersion: 1,
+    completedLessonIds: Object.freeze([...completed].sort())
+  });
+}
+
+export function createAcademyProgressStore(storage, knownLessonIds) {
+  if (!storage || typeof storage.getItem !== 'function' ||
+      typeof storage.setItem !== 'function' || typeof storage.removeItem !== 'function') {
+    throw new TypeError('Öğrenme ilerlemesi için uyumlu yerel depolama gereklidir.');
+  }
+  if (!Array.isArray(knownLessonIds)) {
+    throw new TypeError('Ders kataloğu bir dizi olmalıdır.');
+  }
+  const known = [...new Set(knownLessonIds.map(lessonId))];
+  if (known.length !== knownLessonIds.length) {
+    throw new TypeError('Ders kataloğunda yinelenen kimlik bulunuyor.');
+  }
+
+  function load() {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (raw === null) return emptyProgress();
+    try {
+      return validateAcademyProgress(JSON.parse(raw), known);
+    } catch {
+      return emptyProgress();
+    }
+  }
+
+  function setCompleted(id, completed) {
+    const target = lessonId(id);
+    if (!known.includes(target)) throw new TypeError('Ders katalogda bulunamadı.');
+    if (typeof completed !== 'boolean') throw new TypeError('Tamamlanma durumu boolean olmalıdır.');
+    const current = new Set(load().completedLessonIds);
+    if (completed) current.add(target);
+    else current.delete(target);
+    const next = validateAcademyProgress({
+      schemaVersion: 1,
+      completedLessonIds: [...current]
+    }, known);
+    storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return next;
+  }
+
+  function clear() {
+    storage.removeItem(STORAGE_KEY);
+    return emptyProgress();
+  }
+
+  return Object.freeze({ load, setCompleted, clear });
+}
