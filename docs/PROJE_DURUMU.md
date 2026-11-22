@@ -1039,3 +1039,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 81–83 numaralı paketleme, depolama ve fiziksel doğrulama maddeleri eklendi.
 - Stage 420 backend CI #719–#720 ve Android CI #606–#608 başarılıdır. Stage 421 otomatik CI sonuçları bu commitler için beklenmektedir.
 - Bu aşamadaki sözleşme testleri gerçek cihazda uygulama yeniden başlatma/güncelleme testi değildir. Fiziksel Android kabulü ayrıca yapılmalıdır; ara APK/ZIP teslim edilmez.
+
+
+## Stage 422
+- Android WebView service worker isteklerinin WebViewClient callback'inden ayrı bir API ile yakalandığı dikkate alınarak ServiceWorkerControllerCompat / ServiceWorkerClientCompat entegrasyonu eklendi.
+- İstemci, WebView oluşturulmadan önce ve ilgili WebView özellikleri destekleniyorsa kaydedilir; worker'ın uygulama kabuğu, core modülleri ve kök service-worker dosyası WebViewAssetLoader üzerinden sunulur.
+- Service worker istekleri için izin verilen URI alanı yalnızca HTTPS appassets.androidplatform.net/assets/www/ altında app/core dosyaları ve kök service-worker.js ile sınırlandırıldı; sayfa navigasyonu için mevcut app yolu kontrolü ayrıca korunur.
+- Android sözleşme testine API özelliği kontrolü, istemcinin zamanlaması, güvenilir URI kapsamı ve asset-loader yönlendirmesi eklendi; Android kabul planına 84–85 numaralı kontroller eklendi.
+- Resmî AndroidX belgeleri istemcinin worker etkinleşmeden önce kurulmasını ve SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST desteğinin kontrol edilmesini belirtir.
+- Stage 421 backend CI #724 ve Android CI #612 başarılıdır. Stage 422 CI sonuçları yeni commitler için beklenmektedir; fiziksel Android cihazda çevrimdışı ilk kurulum testi henüz yapılmadı.
