@@ -1052,3 +1052,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 143. LiteRT-LM Kotlin API uyumu: `Engine.initialize()` arka plan thread/coroutine üzerinde çağrılmalı; `ConversationConfig(maxOutputToken = 512)` Conversation oluşturulurken uygulanmalı; mesaj gönderimi `conversation.sendMessage(prompt)` şeklinde olmalı ve son kullanıcı metni `Message.text` alanından okunmalıdır. Bilinmeyen parametreli `sendMessage` overload'u kullanılmamalıdır. Derleme CI bu API imzalarını doğrulamalıdır.
+
+
+144. BURTEKS-AI yerel model Conversation yapılandırması: sistem talimatı Türkçe tekstil teknik öğretmeni rolünü, formül/birim/varsayım açıklamasını ve belirsizlik yönetimini içermelidir. Gerçek stok/sipariş/üretim/kalite/bakım/personel kayıtları ve makine kontrolü kapsam dışı kalmalıdır. `ThinkingConfig(enableThinking=false, thinkingTokenBudget=0)` ve `ConversationConfig(maxOutputToken=512)` uygulanmalıdır. Bu sözleşme model cevap kalitesini veya cihaz performansını kanıtlamaz.
