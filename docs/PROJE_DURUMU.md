@@ -338,3 +338,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Native JavaScript köprüsü yalnızca yerel appassets içeriği için kullanılır; dış origin navigasyonu engellenir.
 - Android bridge ve app export bağlantısı sözleşme testlerine eklendi.
 - Android native dosya seçici ve onay köprüsü sözleşme testleri run #250–#258 üzerinde başarılı; native bridge ve SAF content URI içe aktarma ayarı dahil Android debug APK derlemesi ve APK içeriği doğrulaması run #146 üzerinde başarılı.
+
+
+## Stage 324
+- Uygulama geliştirme sürümü merkezi APP_CONFIG üzerinden gösterilir.
+- Android versionName ve uygulama başlığı aynı 0.3.24-dev sürümüne bağlandı; versionCode 19 olarak korundu.
+- Web ve Android sürüm eşleşmesi sözleşme testlerine eklendi.
+- Stage 324 CI doğrulaması bekleniyor.
