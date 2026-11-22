@@ -120,3 +120,13 @@ export function searchGlossary(catalog, query = '', includeDrafts = false) {
     return haystack.includes(needle);
   });
 }
+
+
+export function sortGlossaryEntries(entries) {
+  if (!Array.isArray(entries) || entries.some((entry) =>
+    !entry || typeof entry !== 'object' || typeof entry.term !== 'string'
+  )) {
+    throw new TypeError('Sıralama için terim dizisi gereklidir.');
+  }
+  return [...entries].sort((left, right) => left.term.localeCompare(right.term, 'tr'));
+}
