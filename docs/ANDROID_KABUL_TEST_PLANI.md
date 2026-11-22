@@ -997,3 +997,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 126. Offline AI runtime sınırı: native adapter yokken UNAVAILABLE olmalı ve inference yapmamalıdır; adapter varsa model doğrulama/yükleme/generation/unload state akışı ve prompt/output doğrulaması sözleşme testleriyle kontrol edilir. Bu testler gerçek Android LiteRT-LM inference kabulünün yerine geçmez.
+
+
+
+127. Android LiteRT-LM component acceptance: Gradle dependency/Kotlin metadata compatibility verified; model is outside APK in app-private storage; model file SHA-256 integrity and atomic placement verified; initialization occurs off main thread; single owner serializes engine/conversation calls; streaming/cancellation/error cleanup and close-once behavior verified; GPU is optional and CPU fallback is evaluated; low-memory and storage failure states handled; offline inference measured on supported physical devices. Static documentation alone does not satisfy these checks.
