@@ -30,7 +30,7 @@ export function validateAcademyProgress(input, knownLessonIds) {
     throw new TypeError('Tamamlanan ders listesi yinelenen veya fazla kimlik içeriyor.');
   }
   if (completed.some((id) => !known.has(id))) {
-    throw new TypeError('Tamamlanmış ders kataloğunda bulunamadı.');
+    throw new TypeError('Ders katalogda bulunamadı.');
   }
   return Object.freeze({
     schemaVersion: 1,
