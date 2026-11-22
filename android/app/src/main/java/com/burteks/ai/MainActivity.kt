@@ -127,11 +127,19 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun isTrustedAppOrigin(): Boolean {
+        val uri = Uri.parse(webView.url ?: return false)
+        return uri.scheme == "https" &&
+            uri.host == "appassets.androidplatform.net" &&
+            uri.path?.startsWith("/assets/www/app/") == true
+    }
+
     private inner class AndroidFileBridge {
         @JavascriptInterface
         fun saveTextFile(filename: String, content: String) {
             if (content.length > MAX_EXPORT_CHARS) return
             runOnUiThread {
+                if (!isTrustedAppOrigin()) return@runOnUiThread
                 val safeName = if (filename.matches(Regex("[A-Za-z0-9._-]{1,80}"))) {
                     filename
                 } else {
