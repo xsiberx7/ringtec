@@ -108,6 +108,10 @@ export function createLocalKnowledgeStore(storage) {
       );
     },
 
+    clear() {
+      return save({ sources: [], claims: [] }, []);
+    },
+
     exportData() {
       const snapshot = load();
       return JSON.stringify({
