@@ -121,3 +121,16 @@ test('theoretical fabric mass uses area and GSM', () => {
 test('fabric mass candidate rejects zero area', () => {
   assert.throws(() => evaluateFormula('fabric_mass_candidate', { areaM2: 0, gsm: 200 }));
 });
+
+
+test('numeric inputs reject coercion and ring scenario accepts zero efficiency only with integer spindles', () => {
+  assert.throws(() => evaluateFormula('count_conversion', { ne: '20' }));
+  assert.throws(() => evaluateFormula('count_conversion', { ne: true }));
+  assert.throws(() => evaluateFormula('ring_production_candidate', {
+    spindles: 1000.5, deliveryMMin: 20, totalTex: 20, hours: 8, efficiencyPct: 75
+  }));
+  const stoppedScenario = evaluateFormula('ring_production_candidate', {
+    spindles: 1000, deliveryMMin: 20, totalTex: 20, hours: 8, efficiencyPct: 0
+  });
+  assert.equal(stoppedScenario.outputs.estimatedNetKg, 0);
+});
