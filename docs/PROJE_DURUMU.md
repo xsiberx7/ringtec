@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 282
-v0.2.82-dev
+Stage 283
+v0.2.83-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -32,6 +32,10 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 282
 - Sözleşme test import yolu düzeltildi.
 - TypeScript derlemesi önceki koşuda başarılıydı; testlerin düzeltme sonrası CI sonucu doğrulanacak.
+
+## Stage 283
+- Formula Engine testlerine ring teorik/net üretim tahmini ve sıfır elastan stok senaryosu eklendi.
+- Hesap çıktılarının engineering_candidate uyarıları ile döndüğü doğrulanacak.
 
 ## Teslim hedefi
 Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya teslimi yapılmaz.
