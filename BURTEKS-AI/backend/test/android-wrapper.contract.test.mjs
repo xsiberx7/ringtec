@@ -45,7 +45,9 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(gradle, /minSdk = 24/);
   assert.match(gradle, /jvmTarget = "17"/);
   assert.match(workflow, /gradle-version: '8\.9'/);
-  assert.match(workflow, /assembleDebug/);
+  assert.match(workflow, /assembleDebug assembleRelease/);
+  assert.match(workflow, /app-release-unsigned\.apk/);
+  assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
   assert.ok(workflow.includes("assets/www/core/formula-engine.mjs"));
   assert.ok(workflow.includes("assets/www/service-worker.js"));
