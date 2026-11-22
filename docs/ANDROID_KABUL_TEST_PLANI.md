@@ -206,3 +206,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 101. Uygulama kabuğundaki APP_CONFIG.version, Android Gradle versionName ve APK CI aapt denetimindeki versionName/versionCode aynı sürümü tanımlamalıdır; sürüm yükseltmesinde bu alanlardan biri geride kalırsa CI başarısız olmalıdır.
+
+
+102. Android launcher adı, Android string resource, APP_CONFIG.name ve PWA name/short_name aynı BURTEKS-AI kimliğini göstermelidir. APP_CONFIG.locale ile PWA manifest lang eşleşmeli; Android RTL desteği etkin kalmalıdır.
