@@ -918,4 +918,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak listesinde bulunmayan kimliklere bağlanan kayıtlar hem merge hem replace modunda reddedilir; başarısız her içe aktarma denemesinden sonra önceki yedek birebir korunur.
 - Makine referansı içindeki yinelenen componentId değerleri hem merge hem replace modunda reddedilir; mevcut taslakların değişmediği doğrulanır.
 - Android kabul planına kontroller 57 ve 58 eklendi. Bunlar yalnızca eğitim amaçlı yerel teknik referanslardır; canlı fabrika verisi, makine kontrolü veya operasyonel kayıt kapsamı eklenmedi.
-- Backend ve Android CI doğrulaması Stage 407 commitleri için bekleniyor; fiziksel Android cihaz kabulü ayrıca yapılmalıdır.
+- İlk backend CI run #660, test fikstüründe mevcut makine referansı kimliği de çakıştığı için nested component doğrulamasına ulaşmadan başarısız oldu; test fikstüründe yeni makine referansı kimliği kullanılarak düzeltildi. Düzeltme commitinin backend ve Android CI doğrulaması bekleniyor; fiziksel Android cihaz kabulü ayrıca yapılmalıdır.
