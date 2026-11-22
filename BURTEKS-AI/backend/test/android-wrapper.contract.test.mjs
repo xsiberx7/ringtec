@@ -445,3 +445,14 @@ test('Android manifest keeps application backup and cleartext transport disabled
   assert.doesNotMatch(manifest, /<service\b|<receiver\b|<provider\b/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
 });
+
+
+test('Knowledge backup import constrains JSON file selection and rejects oversized files before reading', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(screens, /id="knowledge-import-file"[\\s\\S]*?type="file" accept="application\/json,\.json"/);
+  const importHandler = main.slice(main.indexOf("importFile.addEventListener('change'"), main.indexOf("searchInput.addEventListener('input'", main.indexOf("importFile.addEventListener('change'")));
+  assert.match(importHandler, /if \(file\.size > 2_000_000\)[\s\S]*?importFile\.value = ''[\s\S]*?return/);
+  assert.ok(importHandler.indexOf("file.size > 2_000_000") < importHandler.indexOf("await file.text()"));
+  assert.match(importHandler, /finally \{\s*importFile\.value = ''\s*\}/);
+});
