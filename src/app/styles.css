@@ -14,7 +14,7 @@
 body { margin: 0; background: var(--paper); color: var(--ink); }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
-.app-shell { max-width: 1080px; min-height: 100vh; margin: 0 auto; padding: 0 20px 96px; }
+.app-shell { max-width: 1080px; min-height: 100vh; margin: 0 auto; padding: env(safe-area-inset-top) 20px 96px; }
 .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: white; background: var(--navy); font-size: 22px; font-weight: 800; }
