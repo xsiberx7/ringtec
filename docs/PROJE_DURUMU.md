@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 482 (geliştirme — son kaynak aşaması)
-v0.3.34-dev
+Stage 483 (geliştirme — son kaynak aşaması)
+v0.3.35-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1499,3 +1499,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `OfflineAiModelTrustGate.fromPinnedPublisherConfig()` doğrulayıcıyı release konfigürasyonundan üretir. Varsayılan CI'da anahtar değerleri boş olduğundan gate fail-closed kalır; henüz gerçek yayıncı anahtarı veya imzalı manifest yoktur.
 - Android wrapper sözleşme testleri BuildConfig alanları, kısmi yapılandırma engeli, ECDSA algoritması ve P-256 kısıtını denetler.
 - Uygulama sürümü `0.3.34-dev`, Android versionCode 28. Public key konfigürasyonu yapılmadan model inference kesinlikle etkinleştirilmez.
+
+
+## Stage 483 — İmzalı manifest ile iki aşamalı model içe aktarma
+- Android model içe aktarma artık iki ayrı SAF seçimi yapar: önce model dosyası kopyalanıp SHA-256 doğrulanır; ardından 64 KB ile sınırlı yayıncı imzalı JSON manifest seçilir.
+- Manifest şeması `schemaVersion=1`, `signatureAlgorithm=SHA256withECDSA`, `publisherKeyId`, `signedManifestPayload` ve `publisherSignatureBase64` alanlarını ister. İmzalı payload içindeki `signerId`, sabitlenmiş key ID ile; model dosya adı, SHA-256, byte boyutu, sürüm ve HTTPS kaynak adresi ile eşleşmelidir.
+- Pinned public key yapılandırması yoksa veya imza doğrulanmazsa model hedef konuma taşınmaz. Doğrulama başarılıysa model ve metadata aynı uygulama klasöründe yedekleme/geri alma korumalı yerleşir.
+- Kurulu model durumu artık yalnızca yerel SHA-256 kontrolü yapmaz; yayıncı imzasını da uygulamaya gömülü anahtarla yeniden doğrular. `publisherAuthenticityVerified` değeri eski metadata bayrağından değil, güncel kriptografik kontrolden hesaplanır.
+- Ekran iki dosyalı akışı açıklar; service worker cache v10'a çıkarıldı. Test sözleşmeleri manifest seçimini, şema, imza, hash, rollback ve durum doğrulamasını denetler.
+- Uygulama sürümü `0.3.35-dev`, Android versionCode 29. Gerçek yayıncı key ID/public key ve imzalı model manifesti henüz tanımlı değildir; dolayısıyla normal CI'da içe aktarma imza aşamasında fail-closed davranır ve inference etkinleşmez.
