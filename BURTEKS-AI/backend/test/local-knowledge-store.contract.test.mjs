@@ -280,3 +280,44 @@ test('educational draft backup cannot be imported as Academy progress backup', (
   assert.equal(values.get('burteks-ai:academy-progress:v1'), before);
   assert.deepEqual(academy.load().completedLessonIds, ['LESSON-01']);
 });
+
+
+test('legacy local draft snapshot without schemaVersion or machineReferences migrates to schema v1', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const values = new Map([[key, JSON.stringify({ sources: [source], claims: [claim] })]]);
+  const storage = {
+    getItem(name) { return values.has(name) ? values.get(name) : null; },
+    setItem(name, value) { values.set(name, value); }
+  };
+
+  const migrated = createLocalKnowledgeStore(storage);
+  const snapshot = migrated.load();
+  assert.equal(snapshot.sources[0].sourceId, source.sourceId);
+  assert.equal(snapshot.claims[0].claimId, claim.claimId);
+  assert.deepEqual(snapshot.machineReferences, []);
+
+  migrated.clear();
+  const persisted = JSON.parse(values.get(key));
+  assert.equal(persisted.schemaVersion, 1);
+  assert.deepEqual(persisted.machineReferences, []);
+});
+
+test('unknown future local draft schema is rejected without replacing the stored snapshot', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const raw = JSON.stringify({
+    schemaVersion: 99,
+    sources: [source],
+    claims: [claim],
+    machineReferences: []
+  });
+  const values = new Map([[key, raw]]);
+  const storage = {
+    getItem(name) { return values.has(name) ? values.get(name) : null; },
+    setItem(name, value) { values.set(name, value); }
+  };
+  const store = createLocalKnowledgeStore(storage);
+
+  assert.throws(() => store.load(), /şema sürümü desteklenmiyor/);
+  assert.throws(() => store.addSource({ ...source, sourceId: 'SRC-LOCAL-02' }), /şema sürümü desteklenmiyor/);
+  assert.equal(values.get(key), raw);
+});
