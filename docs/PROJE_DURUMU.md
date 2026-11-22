@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 414
+Stage 427 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1080,3 +1080,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 90 numaralı UTF-8 içerik bütünlüğü kontrolü eklendi.
 - Stage 425 düzeltme commitinde backend CI #740 ve Android CI #628 başarılıdır. Önceki #736–#739 backend denemeleri eski testte AssetPathHandler değişikliğine uyarlanmamış bir assertion nedeniyle başarısız oldu; test beklentisi güncellendi ve sonraki CI başarılıdır.
 - Stage 426 CI sonuçları beklenmektedir; gerçek Android WebView karakter/çalıştırma testi fiziksel cihazda ayrıca yapılmalıdır.
+
+
+## Stage 427
+- Stage 426 MIME/UTF-8 testlerinde Kotlin `when` bloklarının çok satırlı biçimi için eski tek satır regex beklentisi bulundu; uygulama MIME eşlemesi mevcutken test bu nedenle başarısız oldu.
+- JavaScript, webmanifest ve JSON MIME dalları artık blok biçimini kabul eden, ancak ilgili uzantı ve MIME atamasını açıkça doğrulayan sözleşme ifadeleriyle test edilir.
+- Android kabul planına 91 numaralı test dayanıklılığı kontrolü eklendi; proje durum başlığındaki aşama numarası güncellendi.
+- Stage 425 düzeltme sonrası backend CI #740 ve Android CI #628 başarılıdır. Stage 426 backend #741–#744 eski MIME test regex'i nedeniyle başarısız; yeni düzeltme CI ile doğrulanacak. Android #629–#632 sonuçları ayrıca izlenmektedir.
+- Fiziksel Android cihazda gerçek WebView modül yükleme/manifest algılama ve çevrimdışı testler henüz yapılmadı. Ara APK/ZIP teslim edilmez.
