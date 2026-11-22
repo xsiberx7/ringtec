@@ -26,12 +26,12 @@ import androidx.webkit.WebViewFeature
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private var pendingExportContent: String? = null
+    private var pendingExportContent: ByteArray? = null
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
         private const val EXPORT_FILE_REQUEST_CODE = 4102
-        private const val MAX_EXPORT_CHARS = 2_000_000
+        private const val MAX_EXPORT_BYTES = 2_000_000
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -210,7 +210,8 @@ class MainActivity : Activity() {
     private inner class AndroidFileBridge {
         @JavascriptInterface
         fun saveTextFile(filename: String, content: String) {
-            if (content.length > MAX_EXPORT_CHARS) return
+            val contentBytes = content.toByteArray(Charsets.UTF_8)
+            if (contentBytes.size > MAX_EXPORT_BYTES) return
             runOnUiThread {
                 if (!isTrustedAppOrigin()) return@runOnUiThread
                 val safeName = if (filename.matches(Regex("[A-Za-z0-9._-]{1,80}"))) {
@@ -218,7 +219,7 @@ class MainActivity : Activity() {
                 } else {
                     "burteks-ai-technical-drafts.json"
                 }
-                pendingExportContent = content
+                pendingExportContent = contentBytes
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/json"
@@ -254,7 +255,7 @@ class MainActivity : Activity() {
             if (content != null && destination != null) {
                 try {
                     contentResolver.openOutputStream(destination)?.use { stream ->
-                        stream.write(content.toByteArray(Charsets.UTF_8))
+                        stream.write(content)
                     }
                 } catch (_: Exception) {
                     // The user can retry the export from the app.
