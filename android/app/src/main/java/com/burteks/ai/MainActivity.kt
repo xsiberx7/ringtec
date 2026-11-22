@@ -8,6 +8,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
@@ -39,6 +41,14 @@ class MainActivity : Activity() {
                     return assetLoader.shouldInterceptRequest(request.url)
                 }
             }
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+            val safeInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
+            insets
         }
 
         setContentView(webView)
