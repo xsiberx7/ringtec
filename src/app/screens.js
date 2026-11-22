@@ -248,6 +248,7 @@ export function renderKnowledge() {
           <option value="TESTING">Test ve kalite kavramları</option>
         </select>
       </label>
+      <p id="glossary-count" class="field-help" aria-live="polite">Terim sayısı aranıyor.</p>
       <div id="glossary-results" class="knowledge-list" aria-live="polite"></div>
     </section>
 
