@@ -548,7 +548,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İstek yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları, ilişkili kaynak metaverisini ve izin verilen atıf kimliklerini taşır.
 - Kanıt yoksa mod NO_GENERATION olur; sağlayıcıya üretim isteği hazırlanmaz ve kullanıcıya tahmin yürütülmeyeceği bildirilir.
 - Bu aşama canlı LLM bağlantısı değildir; sağlayıcı, kimlik doğrulama ve gizlilik incelemesi ayrı kapatma koşullarıdır.
-- Kanıt kapsamı, atıf politikası ve kanıtsız üretimi durdurma testleri eklendi; CI doğrulaması bekleniyor.
+- Kanıt kapsamı, atıf politikası ve kanıtsız üretimi durdurma testleri Node CI run #295 üzerinde başarılı; Android CI güncel düzeltme sonrası yeniden doğrulanıyor.
 
 
 ## Stage 355
@@ -563,3 +563,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yanıt metni boş olamaz ve 8.000 karakteri aşamaz; en az bir atıf zorunludur.
 - Atıf kimlikleri yalnızca aynı sorgu bağlamındaki incelenmiş iddia ve kaynaklardan seçilebilir; kanıtsız bağlamda yanıt kabul edilmez.
 - Atıf, uzunluk ve boş kanıt reddi testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 357
+- Sözlük araması Türkçe yerel ayarına ek olarak genel Unicode küçük harf eşleştirmesi de uygular.
+- Böylece İngilizce alias aramalarında büyük I karakterinin Türkçe noktasız ı dönüşümü nedeniyle oluşan eşleşme kaybı giderilir.
+- Türkçe terim araması ve İngilizce alias araması aynı test kümesinde doğrulanır; CI doğrulaması bekleniyor.
