@@ -928,3 +928,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına kontrol 59 eklendi. Kapsam eğitim amaçlı yerel teknik referanslarla sınırlıdır.
 - Stage 407 backend CI #662 ve #663 başarılıdır. #664, test fikstürü düzeltmesinden önceki commit üzerinde eski test sürümünü çalıştırdığı için başarısızdır; düzeltme commitinin #663 backend doğrulaması başarılıdır. Stage 407 Android CI #550 ve #551 sonuçları henüz kesinleşmemiştir.
 - Stage 408 backend ve Android CI doğrulaması bekleniyor; fiziksel Android cihaz kabulü ayrıca yapılmalıdır.
+
+
+## Stage 409
+- Yerel teknik taslak deposu için JSON olarak parse edilebilen ancak kök tipi yanlış olan (null/dizi/sayı), koleksiyon alanları dizi olmayan veya kayıt listelerinde null öğe bulunan bozuk snapshot biçimleri için regresyon testleri eklendi.
+- Bozuk yerel snapshot yükleme ve dışa aktarma sırasında hata üretir; depodaki ham veri otomatik boş veriyle değiştirilmez veya üzerine yazılmaz.
+- Harici yedeklerde kaynak, iddia ve makine referansı koleksiyonlarının yanlış tipte olması ya da null kayıt içermesi hem merge hem replace modunda reddedilir; önceki yedek birebir korunur.
+- Android kabul planına kontroller 60–62 eklendi. Kapsam yalnızca eğitim amaçlı yerel teknik taslakların güvenli yüklenmesi ve içe aktarılmasıdır.
+- Stage 408 backend #665, #666 ve #667 başarılıdır. Stage 408 Android #550 ve #551 başarılı; #552–#555 sonuçları son kontrol anında tamamlanmamıştı. Stage 409 CI commitleri için sonuç bekleniyor; fiziksel Android cihaz kabulü ayrıca gereklidir.
