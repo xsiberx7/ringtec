@@ -72,6 +72,35 @@ test('Formula API exposes catalog, evaluates candidates and rejects invalid requ
     });
     assert.equal(invalidClaimResponse.status, 400);
 
+
+    const coercedNumber = await fetch(`${baseUrl}/formula/evaluate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ formulaId: 'count_conversion', input: { ne: true } })
+    });
+    assert.equal(coercedNumber.status, 400);
+
+    const invalidSpindleCount = await fetch(`${baseUrl}/formula/evaluate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        formulaId: 'ring_production_candidate',
+        input: { spindles: 1000.5, deliveryMMin: 20, totalTex: 20, hours: 8, efficiencyPct: 75 }
+      })
+    });
+    assert.equal(invalidSpindleCount.status, 400);
+
+    const zeroEfficiency = await fetch(`${baseUrl}/formula/evaluate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        formulaId: 'ring_production_candidate',
+        input: { spindles: 1000, deliveryMMin: 20, totalTex: 20, hours: 8, efficiencyPct: 0 }
+      })
+    });
+    assert.equal(zeroEfficiency.status, 201);
+    assert.equal((await zeroEfficiency.json()).outputs.estimatedNetKg, 0);
+
     const invalidFormulaId = await fetch(`${baseUrl}/formula/evaluate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
