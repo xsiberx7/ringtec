@@ -904,3 +904,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Karakter sayısı 2.000.000 altında olsa bile UTF-8 boyutu 2 MiB sınırını aşan yedeklerin replace modunda reddedildiği ve mevcut taslakların değişmediği regresyon testi eklendi.
 - Bu değişiklik yalnızca eğitim amaçlı yerel yedek doğrulamasıdır; fabrika operasyon verisi veya canlı bağlantı eklenmedi.
 - Backend ve Android CI doğrulaması yeni commitler için bekleniyor; Android gerçek cihaz kabulü ayrıca yapılmalıdır.
+
+## Stage 406
+- Teknik taslak yedeği içe aktarılırken kaynak, iddia ve makine referansı listelerindeki yinelenen kimlikler artık açıkça reddedilir.
+- Aynı içerikli yinelenen kayıtlar dahi Map tabanlı birleştirme sırasında sessizce tekilleştirilmez.
+- Merge ve replace modlarının her ikisinde üç kayıt türü için yinelenen kimlik regresyon testleri eklendi; her başarısız denemeden sonra mevcut kaynak, iddia ve makine referansı yedeğinin birebir aynı kaldığı doğrulanır.
+- Android kabul planına kontrol 56 eklendi. Kapsam yalnızca yerel eğitim taslaklarıdır; operasyonel fabrika verisi veya canlı bağlantı eklenmedi.
+- Backend ve Android CI doğrulaması bu commitler için bekleniyor.
