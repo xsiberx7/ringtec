@@ -200,9 +200,9 @@ test('Android asset loader assigns strict MIME types to JavaScript modules and w
   assert.match(activity, /WebViewAssetLoader\.AssetsPathHandler\(this\)/);
   assert.match(activity, /object : WebViewAssetLoader\.PathHandler/);
   assert.match(activity, /assetsPathHandler\.handle\(path\)/);
-  assert.match(activity, /"js", "mjs"\s*-> response\.mimeType = "text\/javascript"/);
-  assert.match(activity, /"webmanifest"\s*-> response\.mimeType = "application\/manifest\+json"/);
-  assert.match(activity, /"json"\s*-> response\.mimeType = "application\/json"/);
+  assert.match(activity, /"js", "mjs"\s*->\s*\{\s*response\.mimeType = "text\/javascript"/);
+  assert.match(activity, /"webmanifest"\s*->\s*\{\s*response\.mimeType = "application\/manifest\+json"/);
+  assert.match(activity, /"json"\s*->\s*\{\s*response\.mimeType = "application\/json"/);
   assert.match(html, /type="module"/);
   assert.match(html, /rel="manifest"/);
   assert.match(worker, /self\.addEventListener\('install'/);
