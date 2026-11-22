@@ -762,3 +762,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Eski uygulama-alt-dizin worker'ının yenilediği istemciler yalnızca kendi eski kapsamı içindeki sayfalarla sınırlandırıldı.
 - Aynı origin üzerindeki uygulama dışı sayfaların yanlışlıkla yeniden yüklenmesi önlenir.
 - Academy ilerlemesinin yeniden başlatma/geri yükleme testleri ve worker geçiş sözleşmesi aynı güncel Android CI run #552 üzerinde başarılı; Node CI run #440 bekleniyor.
+
+
+## Stage 386
+- PWA worker kaydı, ServiceWorkerContainer kayıt listeleme API'si bulunmayan veya hata veren tarayıcılarda da yeni üst dizin worker'ını kaydetmeyi dener.
+- Eski kayıt temizleme adımı başarısız olsa bile güncel worker kayıt girişimi yapılır; uygulamanın çevrimdışı kabuk güncellemesi sessizce atlanmaz.
+- Fallback davranışı için uygulama sözleşme testi eklendi; CI doğrulaması bekleniyor.
