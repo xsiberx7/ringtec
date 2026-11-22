@@ -193,3 +193,30 @@ test('backup import validates before a storage write is attempted', () => {
   assert.throws(() => store.importBackup(invalid), /Ders katalogda bulunamadı/);
   assert.equal(writes, 0);
 });
+
+
+test('completed lessons survive creating a fresh store after an application restart', () => {
+  const storage = memoryStorage();
+  const firstSession = createAcademyProgressStore(storage, knownLessons);
+  firstSession.setCompleted('LESSON-THREE', true);
+  firstSession.setCompleted('LESSON-ONE', true);
+
+  const reopenedSession = createAcademyProgressStore(storage, knownLessons);
+  assert.deepEqual(reopenedSession.load().completedLessonIds, ['LESSON-ONE', 'LESSON-THREE']);
+  reopenedSession.setCompleted('LESSON-THREE', false);
+
+  const nextReopen = createAcademyProgressStore(storage, knownLessons);
+  assert.deepEqual(nextReopen.load().completedLessonIds, ['LESSON-ONE']);
+});
+
+test('restored backup remains available after the destination store is recreated', () => {
+  const storage = memoryStorage();
+  const destination = createAcademyProgressStore(storage, knownLessons);
+  const source = createAcademyProgressStore(memoryStorage(), knownLessons);
+  source.setCompleted('LESSON-TWO', true);
+  source.setCompleted('LESSON-THREE', true);
+
+  destination.importBackup(source.exportBackup());
+  const afterRestart = createAcademyProgressStore(storage, knownLessons);
+  assert.deepEqual(afterRestart.load().completedLessonIds, ['LESSON-THREE', 'LESSON-TWO']);
+});
