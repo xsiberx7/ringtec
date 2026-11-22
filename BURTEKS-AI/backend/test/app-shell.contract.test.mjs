@@ -10,6 +10,7 @@ test('mobile app shell exposes the five core educational sections', async () => 
   assert.match(html, /<html lang="tr">/);
   assert.match(html, /name="viewport"/);
   assert.match(html, /id="app-main"/);
+  assert.match(html, /class="skip-link" href="#app-main"/);
   assert.match(html, /id="app-version"/);
   assert.ok(config.includes("0.3.24-dev"));
   assert.match(html, /type="module"/);
@@ -68,6 +69,7 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /focus-visible/);
+  assert.match(css, /\.skip-link:focus/);
   assert.match(css, /prefers-contrast: more/);
   assert.match(css, /min-height: 44px/);
   assert.match(main, /register\('\.\.\/service-worker\.js'\)/);
