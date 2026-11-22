@@ -2,6 +2,7 @@ package com.burteks.ai
 
 import android.content.Context
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import java.io.File
@@ -45,7 +46,9 @@ internal class OfflineAiEngine(
         var candidateConversation: com.google.ai.edge.litertlm.Conversation? = null
         try {
             candidate.initialize()
-            candidateConversation = candidate.createConversation()
+            candidateConversation = candidate.createConversation(
+                ConversationConfig(maxOutputToken = MAX_OUTPUT_TOKENS)
+            )
             engine = candidate
             conversation = candidateConversation
         } catch (error: Exception) {
@@ -69,8 +72,8 @@ internal class OfflineAiEngine(
         }
         val activeConversation = conversation
             ?: throw IllegalStateException("LiteRT-LM konuşması yüklenmedi.")
-        val response = activeConversation.sendMessage(prompt, maxOutputToken = MAX_OUTPUT_TOKENS)
-        response.contents.toString()
+        val response = activeConversation.sendMessage(prompt)
+        response.text
     }
 
     fun unload() = synchronized(lock) {
