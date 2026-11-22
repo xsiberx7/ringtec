@@ -139,3 +139,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 77. BURTEKS-AI v6 cache alanı başarıyla açılsa bile ilgili GET isteği için `cache.match()` hata verirse service worker aynı URL ile ağ yedeğine geçer; cache eşleşme hatası çevrimiçi isteği kesmemelidir.
+
+
+78. Service worker `APP_FILES` listesinde yer alan tüm uygulama kabuğu yolları birbirinden farklı, uygulama köküne göreli ve mevcut dosyalara karşılık gelmelidir; eksik veya yinelenen yol uygulama güncellemesi öncesi testte yakalanmalıdır.
