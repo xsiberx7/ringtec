@@ -1,4 +1,5 @@
 import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from './academy-catalog.js';
+import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -153,6 +154,35 @@ export function renderAcademy() {
         <button class="primary-button" type="submit">Yanıtları değerlendir</button>
       </form>
       <div id="academy-assessment-result" class="result-panel" aria-live="polite">Yanıtlar yalnızca bu oturumda değerlendirilir; kalıcı öğrenci kaydı tutulmaz.</div>
+    </section>
+  `;
+
+  const competencyWidget = `
+    <section class="panel competency-panel">
+      <span class="eyebrow">YETKİNLİK MATRİSİ</span>
+      <h2>Öğrenme gelişim yolu</h2>
+      <p>Seviyeler öz değerlendirme amaçlı örnek rubriklerdir. Bu seçimler kaydedilmez ve çalışan performans kaydı oluşturmaz.</p>
+      <form id="competency-path-form">
+        ${COMPETENCY_FRAMEWORK.competencies.map((competency) => `
+          <label class="field-label competency-level-field">
+            ${competency.title}
+            <select class="control" name="${competency.competencyId}">
+              <option value="0">Henüz değerlendirilmedi</option>
+              ${competency.levels.map((level) => `<option value="${level.level}">Seviye ${level.level}</option>`).join('')}
+            </select>
+          </label>
+        `).join('')}
+        <label class="field-label competency-level-field">Hedef seviye
+          <select class="control" name="targetLevel">
+            <option value="2">Seviye 2</option>
+            <option value="3" selected>Seviye 3</option>
+            <option value="4">Seviye 4</option>
+            <option value="5">Seviye 5</option>
+          </select>
+        </label>
+        <button class="primary-button" type="submit">Öğrenme önerisi oluştur</button>
+      </form>
+      <div id="competency-path-result" class="result-panel" aria-live="polite">Seviyelerinizi seçerek geçici öğrenme önerisi oluşturabilirsiniz.</div>
     </section>
   `;
 
