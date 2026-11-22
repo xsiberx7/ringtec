@@ -580,3 +580,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Academy ders doğrulayıcısı relatedTermIds alanını tanır, biçim ve benzersizlik kontrollerinden geçirir ve değiştirilemez çıktı modeline taşır.
 - Sözlük kimliklerinin gerçekten var olup olmadığını doğrulayan çapraz katalog kontrolü UI sözleşme testinde yapılır.
 - Ders modeli, tip bildirimi ve çapraz katalog testi güncellendi; CI doğrulaması bekleniyor.
+
+
+## Stage 360
+- Teknik mimari belgesi güncellendi: 26 terimli taslak sözlük, öğrenme grafiği, Academy-sözlük bağlantıları ve kaynak temelli öğretmen akışı mimariye işlendi.
+- Canlı LLM sağlayıcısının henüz bağlı olmadığı ve yalnızca REVIEWED/aktif kanıtların gelecekteki sağlayıcı isteğine girebileceği açıkça belgelendi.
+- Mimari dokümantasyon güncellemesi CI doğrulaması bekliyor.
