@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 394
+Stage 395
 v0.3.25-dev
 
 ## Proje amacı
@@ -828,3 +828,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android gerçek cihaz kabul planına TalkBack, ders tamamlama düğmeleri ve kurs ilerleme çubukları için erişilebilirlik kontrolü eklendi.
 - Bu maddeler otomatik sözleşme kontrolü ve manuel cihaz kabulü olarak ayrı tutulur; fiziksel TalkBack testi yapılmış sayılmaz.
 - CI doğrulaması bekleniyor.
+
+
+## Stage 395
+- Depo README'si güncel sürüm, uygulama yetenekleri, yerel veri ilkeleri, kapsam dışı fabrika operasyonları ve Android derleme koşullarıyla yenilendi.
+- README, canlı LLM sağlayıcısının henüz bağlı olmadığını, sözlük terimlerinin DRAFT kaldığını ve CI release APK'sının imzasız olduğunu açıkça belirtir.
+- README ve durum belgesi için CI doğrulaması bekleniyor.
