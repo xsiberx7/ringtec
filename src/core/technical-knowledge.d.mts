@@ -23,5 +23,5 @@ export interface TechnicalClaimInput {
   validTo?: string;
 }
 
-export function validateKnowledgeSource(input: KnowledgeSourceInput): Readonly<Record<string, unknown>>;
-export function validateTechnicalClaim(input: TechnicalClaimInput): Readonly<Record<string, unknown>>;
+export function validateKnowledgeSource(input: unknown): Readonly<Record<string, unknown>>;
+export function validateTechnicalClaim(input: unknown): Readonly<Record<string, unknown>>;
