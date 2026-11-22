@@ -1103,3 +1103,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 161. İmza değiştirme kabulü: geçerli bir P-256 imzası yalnızca aynı key ID, aynı payload ve eşleşen public key ile kabul edilmelidir. Payload byte'ları, imza byte'ları veya P-256 public key değiştirildiğinde doğrulama başarısız olmalıdır. Testler `testDebugUnitTest` içinde çalışmalıdır.
+
+
+162. Public key belleği kabulü: P-256 doğrulayıcı kurucuya verilen DER byte dizisini savunmacı biçimde kopyalamalıdır. Doğrulayıcı oluşturulduktan sonra çağıranın orijinal byte dizisini değiştirmesi doğrulama davranışını değiştirmemelidir. Bu davranış JVM unit testiyle doğrulanmalıdır.
