@@ -1464,3 +1464,5 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Uygulama sürümü `0.3.30-dev`, Android versionCode 24 olarak güncellendi. Android/Backend sürüm sözleşmeleri güncellendi.
 - Stage 477 düzeltmesinden sonra backend CI #1004 başarılıdır. Android CI #892 ve ardından açılan Stage 477/478 doğrulama koşuları sonuçlanmadan derleme başarısı ilan edilmez.
 - Henüz yayıncı anahtarı/gerçek imzalı manifest, WebView inference bağlantısı, fiziksel cihazda model çalıştırma ve Türkçe tekstil cevap kalitesi kabulü yoktur. Ara APK/ZIP teslim edilmez.
+
+- GitHub Actions iş akışlarına aynı branch/workflow için `cancel-in-progress: true` eklendi. Hızlı ardışık kaynak commitleri eski Android derlemelerini yığmayacak; yalnızca en güncel commit'in doğrulaması kaynak tüketmeye devam edecek. Android ve backend sözleşme testleri bu CI davranışını kontrol ediyor.
