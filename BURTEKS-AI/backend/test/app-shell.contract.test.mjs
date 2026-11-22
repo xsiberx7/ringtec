@@ -30,8 +30,11 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('academy'), /Tekstil Akademisi/);
   assert.match(renderScreen('academy'), /TASLAK/);
   assert.match(renderScreen('academy'), /Tekstil Hesaplamalarına Giriş/);
-  assert.match(renderScreen('academy'), /academy-assessment-form/);
+  assert.match(renderScreen('academy'), /class="academy-assessment-form"/);
   assert.match(renderScreen('academy'), /BİLGİ KONTROLÜ/);
+  assert.match(renderScreen('academy'), /ASSESS-TEXTILE-FLOW-01/);
+  assert.match(renderScreen('academy'), /data-assessment-result=/);
+  assert.match(renderScreen('academy'), /Tekstil değer zinciri değerlendirmesi/);
   assert.match(renderScreen('academy'), /competency-path-form/);
   assert.match(renderScreen('academy'), /YETKİNLİK MATRİSİ/);
   assert.match(renderScreen('knowledge'), /knowledge-source-form/);
@@ -165,4 +168,20 @@ test('textile academy catalog contains a prerequisite-linked textile value-chain
   assert.ok(lessons.flatMap((lesson) => lesson.contentBlocks)
     .some((block) => block.type === 'CAUTION'));
   assert.match(renderScreen('academy'), /Tekstil Üretim Zincirine Genel Bakış/);
+});
+
+
+test('academy assessment forms bind to their own lesson and support multi-select', async () => {
+  const { ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const screen = renderScreen('academy');
+  assert.equal(ACADEMY_ASSESSMENTS.length, 2);
+  for (const assessment of ACADEMY_ASSESSMENTS) {
+    assert.ok(screen.includes('data-assessment-id="' + assessment.assessmentId + '"'));
+    assert.ok(screen.includes('data-assessment-result="' + assessment.assessmentId + '"'));
+  }
+  assert.match(screen, /question\.type === 'MULTIPLE_CHOICE' \? 'checkbox' : 'radio'/);
+  assert.match(main, /ACADEMY_ASSESSMENTS\.find/);
+  assert.match(main, /selected\.length === 0/);
+  assert.match(main, /question\.type === 'MULTIPLE_CHOICE'/);
 });
