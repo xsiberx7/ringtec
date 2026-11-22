@@ -224,7 +224,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun saveTextFile(filename: String, content: String) {
             val contentBytes = content.toByteArray(Charsets.UTF_8)
-            if (contentBytes.size > MAX_EXPORT_BYTES) return
+            if (contentBytes.size > MAX_EXPORT_BYTES) {
+                runOnUiThread { notifyExportResult("error") }
+                return
+            }
             runOnUiThread {
                 if (!isTrustedAppOrigin()) return@runOnUiThread
                 val safeName = if (filename.matches(Regex("[A-Za-z0-9._-]{1,80}"))) {
