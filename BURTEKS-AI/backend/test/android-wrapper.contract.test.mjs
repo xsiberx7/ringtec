@@ -18,9 +18,12 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(activity, /shouldOverrideUrlLoading/);
   assert.match(activity, /onShowFileChooser[\s\S]*?if \(!isTrustedAppOrigin\(\)\)[\s\S]*?callback\.onReceiveValue\(null\)/);
   assert.match(activity, /isTrustedAppOrigin\(\)/);
+  assert.match(activity, /private fun isTrustedAppUri\(uri: Uri\): Boolean/);
   assert.match(activity, /uri\.host == "appassets\.androidplatform\.net"/);
-  assert.match(activity, /uri\.path\?\.startsWith\("\/assets\/www\/app\/"\) != true/);
-  assert.match(activity, /uri\.path\?\.startsWith\("\/assets\/www\/app\/"\)/);
+  assert.match(activity, /uri\.port == -1 \|\| uri\.port == 443/);
+  assert.match(activity, /segments\[0\] == "assets"[\s\S]*?segments\[1\] == "www"[\s\S]*?segments\[2\] == "app"/);
+  assert.match(activity, /segments\.none \{ it == "\." \|\| it == "\.\." \}/);
+  assert.match(activity, /return !isTrustedAppUri\(uri\)/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\) return@runOnUiThread/);
   assert.ok(activity.includes("appassets.androidplatform.net"));
   assert.match(activity, /javaScriptCanOpenWindowsAutomatically = false/);
@@ -70,5 +73,6 @@ test('Android WebView lifecycle releases pending UI callbacks and handles naviga
   assert.match(activity, /override fun onBackPressed\(\)[\s\S]*?webView\.canGoBack\(\)[\s\S]*?webView\.goBack\(\)/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
   assert.match(activity, /onActivityResult[\s\S]*?filePathCallback = null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
-  assert.match(activity, /uri\.scheme != "https" \|\|[\s\S]*?uri\.host != "appassets\.androidplatform\.net"/);
+  assert.match(activity, /return !isTrustedAppUri\(uri\)/);
+  assert.match(activity, /private fun isTrustedAppOrigin\(\): Boolean[\s\S]*?isTrustedAppUri\(Uri\.parse\(currentUrl\)\)/);
 });
