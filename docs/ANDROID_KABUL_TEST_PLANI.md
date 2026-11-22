@@ -29,6 +29,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 14. Harici URL gezinmesi engellenir; uygulama yalnızca yerel appassets origin'ini kullanır.
 15. Teknik terimler sözlüğünde arama ve kategori filtresi birlikte kullanılır; 25 taslak terim DRAFT gösterilir ve AI öğretmen kanıtı olarak kullanılmaz.
 16. Sözlükte Türkçe terim ve İngilizce diğer ad araması yapılır; kategori değiştirildiğinde sonuçlar güncellenir.
+17. Textile Academy değer zinciri kursunun dört dersinde ilişkili sözlük terimleri görünür; tüm terimler açıldığında DRAFT uyarısı korunur.
 
 ## Yayın öncesi kapatma koşulları
 
