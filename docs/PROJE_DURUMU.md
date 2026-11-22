@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 481 (geliştirme — son kaynak aşaması)
-v0.3.33-dev
+Stage 482 (geliştirme — son kaynak aşaması)
+v0.3.34-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1491,3 +1491,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Denetim bir performans garantisi değildir. Uygun cihaz sınıfı, gerçek model yükleme/yanıt testiyle ayrıca doğrulanmalıdır.
 - `OfflineAiEngine.load()` imzalı yayıncı manifesti kontrolünden önce native cihaz ön koşulunu da uygular. Test sözleşmesi mimari, RAM, depolama ve low-memory kontrollerini doğrular.
 - Uygulama sürümü `0.3.33-dev`, Android versionCode 27. Yayıncı anahtarı hâlâ yapılandırılmadığından model çalıştırma kapalıdır.
+
+
+## Stage 482 — Uygulama sürümüne sabitlenmiş yayıncı anahtarı
+- Android Gradle yapılandırması `BURTEKS_MODEL_PUBLISHER_KEY_ID` ve `BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64` değerlerini alabiliyor. İki değer birlikte tanımlanmalı; tek başına bir değer verilirse build durur. Public key yalnızca uygulama BuildConfig içine gömülür; private signing key kesinlikle uygulamaya veya depoya konmaz.
+- `PinnedEcdsaPublisherSignatureVerifier.kt` eklendi: key ID eşleşmesini, X.509 DER EC public key biçimini, P-256 eğrisini ve `SHA256withECDSA` imzasını doğrular. Hatalı/eksik yapılandırma false döndürür.
+- `OfflineAiModelTrustGate.fromPinnedPublisherConfig()` doğrulayıcıyı release konfigürasyonundan üretir. Varsayılan CI'da anahtar değerleri boş olduğundan gate fail-closed kalır; henüz gerçek yayıncı anahtarı veya imzalı manifest yoktur.
+- Android wrapper sözleşme testleri BuildConfig alanları, kısmi yapılandırma engeli, ECDSA algoritması ve P-256 kısıtını denetler.
+- Uygulama sürümü `0.3.34-dev`, Android versionCode 28. Public key konfigürasyonu yapılmadan model inference kesinlikle etkinleştirilmez.
