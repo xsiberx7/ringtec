@@ -114,3 +114,38 @@ test('all exposed calculator schemas have accessible, bounded field definitions'
   assert.match(calculationScreen, /aria-describedby="formula-description"/);
   assert.match(calculationScreen, /role="status" aria-live="polite" aria-atomic="true"/);
 });
+
+
+test('offline cache includes every local module imported by the app entry point', async () => {
+  const { readdir, access } = await import('node:fs/promises');
+  const { resolve, relative, sep } = await import('node:path');
+  const srcRoot = new URL('../../../src/', import.meta.url);
+  const rootPath = new URL('../../../src/', import.meta.url).pathname;
+  const serviceWorker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const cachedPaths = new Set(
+    [...serviceWorker.matchAll(/'\.\/(app|core)\/[^']+'/g)].map((match) => match[0].slice(2, -1))
+  );
+  const visited = new Set();
+
+  async function visit(relativePath) {
+    if (visited.has(relativePath)) return;
+    visited.add(relativePath);
+    const absolutePath = resolve(rootPath, relativePath);
+    const source = await readFile(absolutePath, 'utf8');
+    for (const match of source.matchAll(/(?:from\s*|import\s*)['"]([^'"]+)['"]/g)) {
+      const specifier = match[1];
+      if (!specifier.startsWith('.')) continue;
+      const target = resolve(absolutePath, '..', specifier);
+      await access(target);
+      const targetRelative = relative(rootPath, target).split(sep).join('/');
+      assert.ok(cachedPaths.has(targetRelative), `Offline cache missing ${targetRelative}`);
+      if (/\.(?:js|mjs)$/.test(targetRelative)) await visit(targetRelative);
+    }
+  }
+
+  await visit('app/main.js');
+  assert.ok(visited.has('core/formula-engine.mjs'));
+  assert.ok(visited.has('core/technical-teacher.mjs'));
+  assert.ok(cachedPaths.has('app/index.html'));
+  assert.ok(cachedPaths.has('app/styles.css'));
+});
