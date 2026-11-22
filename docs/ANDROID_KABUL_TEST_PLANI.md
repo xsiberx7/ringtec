@@ -1049,3 +1049,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 142. Stage 478 yayıncı güven zinciri: model yükleme öncesi metadata içindeki `publisherKeyId`, `signedManifestPayload` ve `publisherSignatureBase64` zorunlu olmalıdır. İmzalı payload dosya adı, boyut ve SHA-256 ile birebir eşleşmelidir. `PublisherSignatureVerifier` yalnızca uygulamaya sabitlenmiş güvenilir yayıncı açık anahtarlarıyla doğrulama yapmalıdır; model paketinin kendi sunduğu anahtar kabul edilmez. Doğrulayıcı yoksa veya imza geçersizse `OfflineAiEngine.load()` Engine başlatmamalıdır. Mevcut import akışının imza alanı üretmemesi nedeniyle model inference kapalı kalmalıdır. Node sözleşme testleri gerçek kriptografik doğrulama veya cihaz kabulü yerine geçmez.
+
+
+143. LiteRT-LM Kotlin API uyumu: `Engine.initialize()` arka plan thread/coroutine üzerinde çağrılmalı; `ConversationConfig(maxOutputToken = 512)` Conversation oluşturulurken uygulanmalı; mesaj gönderimi `conversation.sendMessage(prompt)` şeklinde olmalı ve son kullanıcı metni `Message.text` alanından okunmalıdır. Bilinmeyen parametreli `sendMessage` overload'u kullanılmamalıdır. Derleme CI bu API imzalarını doğrulamalıdır.
