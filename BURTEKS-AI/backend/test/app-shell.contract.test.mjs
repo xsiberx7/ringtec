@@ -182,6 +182,8 @@ test('academy assessment forms bind to their own lesson and support multi-select
     assert.ok(screen.includes('data-assessment-result="' + assessment.assessmentId + '"'));
   }
   assert.match(screenSource, /question\.type === 'MULTIPLE_CHOICE' \? 'checkbox' : 'radio'/);
+  assert.match(screen, /type="checkbox"/);
+  assert.match(screen, /type="radio"/);
   assert.match(main, /ACADEMY_ASSESSMENTS\.find/);
   assert.match(main, /selected\.length === 0/);
   assert.match(main, /question\.type === 'MULTIPLE_CHOICE'/);
@@ -213,4 +215,21 @@ test('academy course and competency recommendations share valid course identifie
       assert.ok(courseIds.has(courseId), 'Competency course missing: ' + courseId);
     }
   }
+});
+
+
+test('textile fundamentals assessment includes a multi-select item with a valid answer key', async () => {
+  const { ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
+  const { evaluateAcademyAssessment } = await import('../../../src/core/academy.mjs');
+  const assessment = ACADEMY_ASSESSMENTS.find((item) => item.assessmentId === 'ASSESS-TEXTILE-FLOW-01');
+  const multi = assessment.questions.find((question) => question.type === 'MULTIPLE_CHOICE');
+  assert.ok(multi);
+  const answers = Object.fromEntries(assessment.questions.map((question) => [
+    question.questionId,
+    question.type === 'MULTIPLE_CHOICE' ? [...question.correctOptionIds] : question.correctOptionIds[0]
+  ]));
+  const result = evaluateAcademyAssessment(assessment, answers);
+  assert.equal(result.passed, true);
+  assert.equal(result.scorePct, 100);
+  assert.equal(result.usageScope, 'EPHEMERAL_EDUCATIONAL_FEEDBACK');
 });
