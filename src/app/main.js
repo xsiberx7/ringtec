@@ -525,7 +525,7 @@ function bindGlossarySearch() {
           : entry.sourceIds.length
             ? 'Kaynak adayları (henüz incelenmedi): ' + entry.sourceIds.map((sourceId) => {
               const source = TEXTILE_GLOSSARY_SOURCES.find((candidate) => candidate.sourceId === sourceId);
-              return source ? source.title + ' — ' + source.publisher : sourceId;
+              return source ? source.title + ' — ' + source.publisher + (source.scopeNote ? ' · Kapsam: ' + source.scopeNote : '') + (source.accessNote ? ' · Erişim: ' + source.accessNote : '') : sourceId;
             }).join('; ') + '. Bu terim doğrulanmış teknik kanıt değildir.'
             : 'Kaynak incelemesi bekleniyor; bu terim doğrulanmış teknik kanıt değildir.';
         const related = document.createElement('div');
