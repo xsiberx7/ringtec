@@ -18,6 +18,7 @@ function render() {
   nav.innerHTML = renderNavigation(route);
   main.focus({ preventScroll: true });
   if (route === 'calculations') bindCalculator();
+  if (route === 'knowledge') bindKnowledgeScreen();
   if (route === 'academy') {
     bindAcademyAssessment();
     bindCompetencyPath();
