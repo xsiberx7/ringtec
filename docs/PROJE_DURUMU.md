@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 399
+Stage 400
 v0.3.25-dev
 
 ## Proje amacı
@@ -61,7 +61,7 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 288
 - Teorik kumaş alanı hesaplama adayı eklendi (kütle + gramaj -> m²).
 - Formül kataloğu ve sözleşme testlerine normal hesaplama ile sıfır gramaj doğrulaması eklendi.
-- CI doğrulaması bekleniyor.
+- Backend CI run #620 başarılı; Android CI run #508 sürüyor.
 
 ## Teslim hedefi
 Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya teslimi yapılmaz.
@@ -855,10 +855,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yerel teknik taslak deposunda getItem/read hatası boş depo olarak yorumlanmaz; mevcut veri üzerine yazma riski önlenir.
 - Okuma hatasının açıkça yüzeye çıkarıldığını ve kaynak ekleme işleminin başarısız kaldığını doğrulayan test eklendi.
 - Android kabul planına yerel taslak okuma hatasında veri koruma kontrolü eklendi.
-- CI doğrulaması bekleniyor.
+- Backend CI run #620 başarılı; Android CI run #508 sürüyor.
 
 
-## Stage 399
+## Stage 400
 - Akademi ilerleme deposunda localStorage okuma hatası artık boş ilerleme gibi sunulmaz; açık hata iletisi döndürülür ve mevcut veri üzerine yazılmaz.
 - Bozuk JSON/şema da sessizce boş ilerlemeye dönüşmez; yedekle onarım yolu korunur.
 - Akademi ekranında ilerleme okunamadığında ders işaretleme, temizleme ve dışa aktarma kontrolleri devre dışı kalır; geçerli yedek içe aktarma açık tutulur.
