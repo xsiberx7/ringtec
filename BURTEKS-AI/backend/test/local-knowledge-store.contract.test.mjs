@@ -213,3 +213,14 @@ test('failed local clear preserves the existing educational snapshot', () => {
   assert.equal(store.load().sources.length, 1);
   assert.equal(store.load().claims.length, 1);
 });
+
+
+test('storage read failures are surfaced instead of being treated as an empty draft store', () => {
+  const storage = {
+    getItem() { throw new Error('storage read unavailable'); },
+    setItem() {}
+  };
+  const store = createLocalKnowledgeStore(storage);
+  assert.throws(() => store.load(), /storage read unavailable/);
+  assert.throws(() => store.addSource(source), /storage read unavailable/);
+});
