@@ -733,3 +733,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android CI run #529 ve Node CI run #417 başarılı.
 
 
+
+
+## Stage 382
+- Academy yedeği geri yüklenirken mevcut cihaz ilerlemesinin üzerine yazılacağı açık bir onay penceresiyle bildirilir.
+- Kullanıcı iptal ederse içe aktarma hiç başlatılmaz ve mevcut ilerlemenin korunduğu durum mesajında belirtilir.
+- Geçerli yedek onaydan sonra; geçersiz yedek ise çekirdek doğrulamasından geçemediği için depoya yazılmaz.
+- Onay/iptal davranışı için uygulama sözleşme testi eklendi. Güncel Node ve Android CI sonuçları takip ediliyor.
