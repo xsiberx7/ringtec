@@ -337,4 +337,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - JSON içe aktarma için WebChromeClient dosya seçici bağlantısı eklendi.
 - Native JavaScript köprüsü yalnızca yerel appassets içeriği için kullanılır; dış origin navigasyonu engellenir.
 - Android bridge ve app export bağlantısı sözleşme testlerine eklendi.
-- Android native dosya seçici ve onay köprüsü sözleşme testleri GitHub Actions run #250–#258 üzerinde başarılı; Android debug derlemesi run #142–#146 ile takip ediliyor.
+- Android native dosya seçici ve onay köprüsü sözleşme testleri run #250–#258 üzerinde başarılı; native bridge Android derlemeleri run #138–#142 üzerinde başarılı. SAF içe aktarma için content URI izni ayarı sonrası güncel Android run #146 sürüyor.
