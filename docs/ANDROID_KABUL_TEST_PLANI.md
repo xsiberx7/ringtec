@@ -980,3 +980,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 121. Portre ve yatay yönelimde safe-area üst/alt/sol/sağ inset değerleri; dar ekran 520 px, ara/geniş 760 px kırılımları, desktop nav davranışı ve azaltılmış hareket tercihi birlikte kontrol edilir. Bu sözleşme CI'da statik olarak doğrulanır; fiziksel cihaz testi ayrı kayıtlanır.
+
+
+122. Activity yeniden oluşturulduğunda WebView kaydedilmiş navigasyon durumunu geri yükler; yalnızca geri yükleme başarısız/boş olduğunda başlangıç ekranı yüklenir. Callback temizliği ve destroy sırasında kaynak bırakma otomatik sözleşme testiyle denetlenir; gerçek cihazda arka plan/geri dönüş ve sistem tarafından Activity yeniden oluşturma ayrıca doğrulanmalıdır.
