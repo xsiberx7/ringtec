@@ -227,7 +227,7 @@ export function renderAcademy() {
     </section>
     <section class="panel academy-progress-panel">
       <h2>Öğrenme ilerlemesi</h2>
-      <p id="academy-progress-status" aria-live="polite">Ders tamamlama işaretleri yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.</p>
+      <p id="academy-progress-status" role="status" aria-live="polite" aria-atomic="true">Ders tamamlama işaretleri yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.</p>
       <div class="academy-backup-controls">
         <label class="field-label" for="academy-progress-backup">İlerleme yedeği (JSON)</label>
         <textarea id="academy-progress-backup" class="control" rows="5" maxlength="65536" spellcheck="false" aria-describedby="academy-progress-status" placeholder="Yedek oluşturduktan sonra bu metni kopyalayabilir veya mevcut yedeği buraya yapıştırabilirsiniz."></textarea>
@@ -268,7 +268,7 @@ export function renderKnowledge() {
           <option value="TESTING">Test ve kalite kavramları</option>
         </select>
       </label>
-      <p id="glossary-count" class="field-help" aria-live="polite">Terim sayısı aranıyor.</p>
+      <p id="glossary-count" class="field-help" role="status" aria-live="polite" aria-atomic="true">Terim sayısı aranıyor.</p>
       <div id="glossary-results" class="knowledge-list" aria-live="polite"></div>
     </section>
 
@@ -301,7 +301,7 @@ export function renderKnowledge() {
         </label>
         <button class="primary-button" type="submit">Kaynağı taslak olarak kaydet</button>
       </form>
-      <div id="knowledge-status" class="result-panel" aria-live="polite">Kaynak ve iddialar yalnızca bu cihazda saklanır.</div>
+      <div id="knowledge-status" class="result-panel" role="status" aria-live="polite" aria-atomic="true">Kaynak ve iddialar yalnızca bu cihazda saklanır.</div>
     </section>
     <section class="panel knowledge-claims-panel">
       <h2>Makine teknik referans taslağı</h2>
