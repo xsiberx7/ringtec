@@ -1352,3 +1352,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - AI öğretmen ekranında tanılama bilgileri gösterilir; sonuç uyumluluk garantisi olarak sunulmaz.
 - Tanılama köprüsü yalnızca okuma bilgileri döndürür; model yükleme, dosya indirme veya inference yetkisi içermez.
 - Kotlin kaynak değişikliği GitHub'a kaydedildi; Android derlemesi/cihaz testi bu ortamda doğrulanmadı.
+
+
+## Stage 466 — ABI bağımsız uygulama ve AI ön uygunluk sınıflandırması
+- Ana uygulama kullanılabilirliği offline AI ABI uygunluğundan ayrıştırıldı; ARM64 olmayan cihazlar uygulamanın temel modüllerinden dışlanmaz.
+- `src/core/offline-ai-device.mjs` ön sınıflandırma katmanı: model adaylığı için ARM64, 6 GB RAM, 3 GB boş depolama ve Android low-memory bildirimi değerlendirilir; koşullar gerçek inference garantisi değildir.
+- AI uygunluğu doğrulanmamış cihazlarda AI kapalı/aday değil olarak değerlendirilir, ancak Akademi, sözlük, teknik referans ve hesaplama modülleri devam eder.
+- Sözleşme testleri eklendi; GitHub kaynak commitleri yapıldı. Test çalıştırma, APK build ve gerçek cihaz doğrulaması henüz yapılmadı.
