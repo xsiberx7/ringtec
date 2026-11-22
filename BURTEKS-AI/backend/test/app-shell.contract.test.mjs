@@ -311,3 +311,14 @@ test('textile glossary renders related concept names from validated term IDs', a
   assert.match(main, /candidate\.termId === relatedId/);
   assert.match(main, /İlgili terimler:/);
 });
+
+
+test('related glossary terms are actionable keyboard-operable buttons', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  assert.match(main, /relatedButton\.type = 'button'/);
+  assert.match(main, /relatedButton\.addEventListener\('click'/);
+  assert.match(main, /categoryInput\.value = relatedEntry\.category/);
+  assert.match(css, /\.glossary-related-button/);
+  assert.match(css, /:where\(a, button, input, select, textarea, summary\):focus-visible/);
+});
