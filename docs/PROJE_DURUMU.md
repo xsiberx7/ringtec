@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 388
+Stage 389
 v0.3.25-dev
 
 ## Proje amacı
@@ -780,3 +780,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android wrapper sözleşme testindeki workflow versionName regex'i 0.3.25-dev ile hizalandı.
 - versionCode 20, versionName 0.3.25-dev, uygulama config sürümü ve CI APK metadata kontrolü aynı sürümü bekler.
 - Backend sözleşme testleri CI run #566; Android debug ve release APK derlemeleri ile iki paketin versionCode/versionName, SDK ve asset içerik doğrulaması CI run #454 üzerinde başarılı. Release APK imzasızdır; dağıtılabilir nihai paket değildir.
+
+
+## Stage 389
+- Android gerçek cihaz kabul planına uygulama sürüm etiketi 0.3.25-dev ve versionCode 20 kontrolü eklendi.
+- CI'da debug/release APK metadata kontrolü otomatik doğrulanır; fiziksel cihazdaki Ayarlar/Uygulama bilgisi kontrolü manuel kabul adımıdır.
+- Gerçek cihaz kabulü henüz yapılmış sayılmaz.
