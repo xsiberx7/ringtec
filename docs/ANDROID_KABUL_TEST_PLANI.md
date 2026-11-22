@@ -1085,3 +1085,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 154. Atıf gösterimi kabulü: model yanıtı `validateGroundedTeacherAnswer` kontrolünden geçtikten sonra her claim ID için doğrulanmış iddia metni; her source ID için kaynak başlığı, yayıncı, sürüm ve kaynak adresi yerel kanıt bağlamından gösterilmelidir. Bağlamda bulunmayan atıf açıklaması üretilmemeli; model metni HTML olarak çalıştırılmamalıdır.
+
+
+155. Native öğretmen isteği JVM kabulü: `GroundedTeacherRequestValidator` Android framework sınıflarına bağlı olmadan test edilebilir olmalıdır. `testDebugUnitTest` geçerli kanıt/atıf payload'unu kabul etmeli; serbest metni, eşleşmeyen veya tekrarlanan ID'leri, HTTP ya da kimlik bilgili URL'leri, kaynak içermeyen kanıtı, 8'den fazla kaynağı, 120 karakterden uzun sorguyu ve 7.600 karakterden büyük payload'u reddetmelidir. Android CI bu unit test görevini APK derlemelerinden önce çalıştırmalıdır.
