@@ -292,4 +292,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İçe aktarma birleştirme veya mevcut yerel taslakların yerine koyma modunu destekler.
 - İçe alınan iddialar ve makine referansları güvenlik için UNVERIFIED durumuna düşürülür; dışa aktarılan dosya kod çalıştırmaz.
 - Dosya boyutu 2 MB ile sınırlandırılır; biçim, kaynak bağlantıları ve kimlik çakışmaları doğrulanır.
-- Yerel JSON yedekleme, geri yükleme, çakışma kontrolü ve REVIEWED statüsünü düşürme testleri GitHub Actions run #217 üzerinde başarılı; Android debug derlemesi run #105 ile takip ediliyor.
+- Yerel JSON yedekleme, geri yükleme, çakışma kontrolü ve REVIEWED statüsünü düşürme testleri GitHub Actions run #217 üzerinde başarılı; güncel Android debug derlemesi run #105 üzerinde başarılı.
