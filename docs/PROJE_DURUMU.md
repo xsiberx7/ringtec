@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 383
+Stage 385
 v0.3.24-dev
 
 ## Proje amacı
@@ -747,12 +747,18 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yeni uygulama açılışında eski dar kapsamlı kayıt bulunursa unregister edilir; yeni sürüm üst dizindeki güncel worker'ı kaydeder.
 - Eski worker güncellendiğinde v1 cache'ini temizler, kaydını kaldırır ve açık uygulama istemcilerini yeniler.
 - Android kabul planına eski sürümden yükseltme/çevrimdışı açılış kontrolü eklendi.
-- Worker geçişi ve istemci yenileme davranışı için sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- Worker geçişi ve istemci yenileme davranışı için sözleşme testi eklendi; Android CI run #552 başarılı, Node CI run #440 sonucu bekleniyor.
 
 
-## Stage 383
+## Stage 384
 - Academy yerel ilerlemesinin uygulama yeniden açıldığında korunması için depo yeniden oluşturma regresyon testleri eklendi.
 - Testler ders işaretlerinin yeni uygulama oturumunda yüklenmesini, geri alma işleminden sonra tekrar açılışta güncel durumun korunmasını ve geri yüklenen JSON yedeğinin yeni depoda okunmasını doğrular.
 - Uygulama sözleşme testi, yedek geri yüklemesinin ardından ders tamamlama kontrolleri ve kurs ilerleme çubuklarının aynı oturumda yeniden çizildiğini doğrular.
 - Android kabul planına uygulama yeniden açılış kalıcılığı ve geri yükleme sonrası ekran güncelleme kontrolleri eklendi; numaralandırma düzeltildi.
 - Bu testler otomatik depo/arayüz sözleşme testleridir; fiziksel Android cihazda kabul testi yapılmış olduğu anlamına gelmez.
+
+
+## Stage 385
+- Eski uygulama-alt-dizin worker'ının yenilediği istemciler yalnızca kendi eski kapsamı içindeki sayfalarla sınırlandırıldı.
+- Aynı origin üzerindeki uygulama dışı sayfaların yanlışlıkla yeniden yüklenmesi önlenir.
+- Academy ilerlemesinin yeniden başlatma/geri yükleme testleri ve worker geçiş sözleşmesi aynı güncel Android CI run #552 üzerinde başarılı; Node CI run #440 bekleniyor.
