@@ -30,7 +30,9 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('academy'), /BİLGİ KONTROLÜ/);
   assert.match(renderScreen('academy'), /competency-path-form/);
   assert.match(renderScreen('academy'), /YETKİNLİK MATRİSİ/);
-  assert.match(renderScreen('knowledge'), /Kaynak kataloğu/);
+  assert.match(renderScreen('knowledge'), /knowledge-source-form/);
+  assert.match(renderScreen('knowledge'), /knowledge-claim-form/);
+  assert.match(renderScreen('knowledge'), /Yerel taslak deposu/i);
   assert.match(renderScreen('teacher'), /Henüz canlı model bağlantısı/);
   assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
   assert.equal(getFormulaSchema('unknown_formula'), null);
@@ -47,6 +49,7 @@ test('PWA metadata and responsive styles are present', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   const academyCatalog = await readFile(new URL('../../../src/app/academy-catalog.js', import.meta.url), 'utf8');
   const competencyCatalog = await readFile(new URL('../../../src/app/competency-catalog.js', import.meta.url), 'utf8');
+  const localKnowledgeStore = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
   assert.equal(manifest.short_name, 'BURTEKS-AI');
   assert.equal(manifest.lang, 'tr-TR');
   assert.match(css, /@media \(max-width: 520px\)/);
@@ -56,6 +59,8 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(academyCatalog, /validateAcademyAssessment/);
   assert.match(main, /recommendCompetencyLearningPath/);
   assert.match(competencyCatalog, /validateCompetencyFramework/);
+  assert.match(main, /bindKnowledgeScreen/);
+  assert.match(localKnowledgeStore, /validateTechnicalClaim/);
   assert.match(serviceWorker, /\.\/core\/formula-engine\.mjs/);
   assert.match(serviceWorker, /\.\/core\/technical-teacher\.mjs/);
   assert.match(serviceWorker, /cache\.addAll\(APP_FILES\)/);
