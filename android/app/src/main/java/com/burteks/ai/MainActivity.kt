@@ -18,7 +18,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.ServiceWorkerClientCompat
+import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewFeature
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -37,6 +40,20 @@ class MainActivity : Activity() {
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
+
+        // Install the service-worker client before creating/loading the WebView.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)
+        ) {
+            ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(
+                object : ServiceWorkerClientCompat() {
+                    override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
+                        if (!isTrustedWebAssetUri(request.url)) return null
+                        return assetLoader.shouldInterceptRequest(request.url)
+                    }
+                }
+            )
+        }
 
         webView = WebView(this).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -131,16 +148,26 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun isTrustedAppUri(uri: Uri): Boolean {
+    private fun isTrustedWebAssetUri(uri: Uri): Boolean {
         val segments = uri.pathSegments
+        val isAppOrCoreAsset = segments.size >= 4 &&
+            (segments[2] == "app" || segments[2] == "core")
+        val isServiceWorker = segments.size == 3 && segments[2] == "service-worker.js"
         return uri.scheme == "https" &&
             uri.host == "appassets.androidplatform.net" &&
             (uri.port == -1 || uri.port == 443) &&
-            segments.size >= 4 &&
+            segments.size >= 3 &&
             segments[0] == "assets" &&
             segments[1] == "www" &&
-            segments[2] == "app" &&
+            (isAppOrCoreAsset || isServiceWorker) &&
             segments.none { it == "." || it == ".." }
+    }
+
+    private fun isTrustedAppUri(uri: Uri): Boolean {
+        val segments = uri.pathSegments
+        return isTrustedWebAssetUri(uri) &&
+            segments.size >= 4 &&
+            segments[2] == "app"
     }
 
     private fun isTrustedAppOrigin(): Boolean {
