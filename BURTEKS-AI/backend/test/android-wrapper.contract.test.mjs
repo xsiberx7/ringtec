@@ -568,7 +568,11 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /cacheDir = appContext\.cacheDir\.absolutePath/);
   assert.match(engine, /candidate\.initialize\(\)/);
   assert.match(engine, /candidate\.createConversation\(/);
-  assert.match(engine, /ConversationConfig\(maxOutputToken = MAX_OUTPUT_TOKENS\)/);
+  assert.match(engine, /systemInstruction = Contents\.of\(SYSTEM_INSTRUCTION\)/);
+  assert.match(engine, /ThinkingConfig\(enableThinking = false, thinkingTokenBudget = 0\)/);
+  assert.match(engine, /canlı stok, sipariş, üretim, kalite/);
+  assert.match(engine, /makine kontrolü/);
+  assert.match(engine, /ConversationConfig\([\s\S]*maxOutputToken = MAX_OUTPUT_TOKENS/);
   assert.match(engine, /MAX_OUTPUT_TOKENS = 512/);
   assert.match(engine, /activeConversation\.sendMessage\(prompt\)/);
   assert.match(engine, /response\.text/);
