@@ -37,7 +37,7 @@ test('reviewed glossary terms require reviewer, date and source metadata', () =>
       reviewedBy: 'Technical reviewer',
       reviewedAt: '2026-05-12'
     }]
-  });
+  }, ['SRC-GLOSSARY-01']);
   assert.equal(searchGlossary(reviewed).length, 1);
   assert.throws(() => validateGlossaryCatalog({
     entries: [{
@@ -51,6 +51,18 @@ test('reviewed glossary terms require reviewer, date and source metadata', () =>
       reviewedAt: '2026-05-12'
     }]
   }));
+  assert.throws(() => validateGlossaryCatalog({
+    entries: [{
+      termId: 'TERM-REVIEWED-03',
+      term: 'Unknown source',
+      category: 'MATERIALS',
+      definition: 'Definition with unknown source.',
+      reviewStatus: 'REVIEWED',
+      sourceIds: ['SRC-NOT-IN-CATALOG'],
+      reviewedBy: 'Reviewer',
+      reviewedAt: '2026-05-12'
+    }]
+  }, ['SRC-OTHER-01']));
 });
 
 test('glossary rejects duplicate terms, unsupported categories and malformed search requests', () => {
