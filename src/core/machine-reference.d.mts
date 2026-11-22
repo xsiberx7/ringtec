@@ -34,7 +34,7 @@ export interface MachineReferenceInput {
   liveTelemetry?: never;
 }
 
-export function validateMachineReference(input: MachineReferenceInput): Readonly<Record<string, unknown>>;
+export function validateMachineReference(input: unknown): Readonly<Record<string, unknown>>;
 
 export function buildMachineReferenceSnapshot(
   sources: KnowledgeSourceInput[],
