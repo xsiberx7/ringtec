@@ -197,3 +197,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 98. Android yedek dışa aktarma dosya seçicisi için aynı anda yalnızca bir bekleyen istek bulunmalıdır; önceki kullanıcı seçimi/iptali veya başlatma hatası bekleyen durumu temizlemeden ikinci dışa aktarma başlatılmamalıdır. Activity kapanırken bekleyen yedek içeriği temizlenmelidir.
+
+
+99. Android yedek dışa aktarma tamamlandığında uygulama başarı, kullanıcı iptali ve dosyaya yazma hatasını birbirinden ayırarak göstermelidir. Yerel JavaScript olayı yalnızca sabit durum kodları taşımalı; dinamik içerik script içine eklenmemeli ve sonuç yalnızca güvenilir uygulama origin'inde yayınlanmalıdır.
