@@ -247,7 +247,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun importModel(expectedSha256: String) {
             if (!expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) {
-                notifyModelImportResult("error", "Geçerli SHA-256 özeti gerekli.")
+                runOnUiThread { notifyModelImportResult("error", "Geçerli SHA-256 özeti gerekli.") }
                 return
             }
             runOnUiThread {
@@ -276,11 +276,12 @@ class MainActivity : Activity() {
             try {
                 val dir = File(filesDir, "offline-models")
                 if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
-                staging = File(dir, ".model-" + System.nanoTime() + ".part")
+                val tempFile = File(dir, ".model-" + System.nanoTime() + ".part")
+                staging = tempFile
                 val digest = MessageDigest.getInstance("SHA-256")
                 var total = 0L
                 val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Dosya okunamadı.")
-                source.use { input -> staging.outputStream().buffered().use { output ->
+                source.use { input -> tempFile.outputStream().buffered().use { output ->
                     val buffer = ByteArray(1024 * 1024)
                     while (true) {
                         val count = input.read(buffer)
@@ -299,7 +300,7 @@ class MainActivity : Activity() {
                 val backup = File(dir, ".previous-model.bak")
                 if (backup.exists() && !backup.delete()) throw IllegalStateException("Geçici yedek temizlenemedi.")
                 if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
-                if (!staging.renameTo(target)) {
+                if (!tempFile.renameTo(target)) {
                     if (backup.exists()) backup.renameTo(target)
                     throw IllegalStateException("Atomik dosya yerleşimi başarısız.")
                 }
