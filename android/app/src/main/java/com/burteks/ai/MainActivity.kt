@@ -40,6 +40,7 @@ class MainActivity : Activity() {
         private const val MODEL_IMPORT_REQUEST_CODE = 4103
         private const val MAX_MODEL_BYTES = 1_500_000_000L
         private const val MODEL_FILENAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
+        private const val MODEL_METADATA_FILENAME = "model-integrity.json"
         private const val MAX_EXPORT_BYTES = 2_000_000
     }
 
@@ -245,6 +246,25 @@ class MainActivity : Activity() {
     }
     private inner class AndroidOfflineModelBridge {
         @JavascriptInterface
+        fun getModelStatus() {
+            if (!isTrustedAppOrigin()) return
+            modelImportExecutor.execute { inspectInstalledModel() }
+        }
+
+        @JavascriptInterface
+        fun removeModel() {
+            runOnUiThread {
+                if (!isTrustedAppOrigin()) return@runOnUiThread
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Çevrimdışı modeli kaldır")
+                    .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
+                    .setPositiveButton("Kaldır") { _, _ -> modelImportExecutor.execute { deleteInstalledModel() } }
+                    .setNegativeButton("Vazgeç", null)
+                    .show()
+            }
+        }
+
+        @JavascriptInterface
         fun importModel(expectedSha256: String) {
             if (!expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) {
                 runOnUiThread { notifyModelImportResult("error", "Geçerli SHA-256 özeti gerekli.") }
@@ -305,13 +325,61 @@ class MainActivity : Activity() {
                     throw IllegalStateException("Atomik dosya yerleşimi başarısız.")
                 }
                 if (backup.exists()) backup.delete()
+                val metadata = org.json.JSONObject().put("filename", MODEL_FILENAME).put("sha256", actual).put("bytes", total).put("verifiedAtImport", true).put("publisherAuthenticityVerified", false).put("importedAtEpochMs", System.currentTimeMillis())
+                val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
+                metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
+                val metadataFile = File(dir, MODEL_METADATA_FILENAME)
+                if (metadataFile.exists() && !metadataFile.delete()) throw IllegalStateException("Önceki bütünlük kaydı güncellenemedi.")
+                if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("Bütünlük kaydı yerleştirilemedi.")
                 staging = null
-                runOnUiThread { notifyModelImportResult("success", "SHA-256 doğrulandı; model özel uygulama depolamasına kuruldu.") }
+                runOnUiThread { notifyModelImportResult("success", "SHA-256 doğrulandı ve model yerleştirildi. Yayıncı kimliği ayrıca doğrulanmış değildir.") }
             } catch (error: Exception) {
                 staging?.delete()
                 runOnUiThread { notifyModelImportResult("error", error.message ?: "Model içe aktarılamadı.") }
             }
         }
+    }
+
+
+    private fun inspectInstalledModel() {
+        val dir = File(filesDir, "offline-models")
+        val model = File(dir, MODEL_FILENAME)
+        val metadataFile = File(dir, MODEL_METADATA_FILENAME)
+        val result = try {
+            if (!model.isFile || !metadataFile.isFile) {
+                org.json.JSONObject().put("installed", false).put("integrity", "MISSING")
+            } else {
+                val metadata = org.json.JSONObject(metadataFile.readText(Charsets.UTF_8))
+                val expected = metadata.optString("sha256")
+                val expectedBytes = metadata.optLong("bytes", -1L)
+                val digest = MessageDigest.getInstance("SHA-256")
+                model.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
+                }
+                val actual = digest.digest().joinToString("") { "%02x".format(it) }
+                val valid = expected.matches(Regex("[a-f0-9]{64}")) && actual == expected && model.length() == expectedBytes
+                org.json.JSONObject().put("installed", true)
+                    .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
+                    .put("bytes", model.length()).put("sha256", actual)
+                    .put("publisherAuthenticityVerified", metadata.optBoolean("publisherAuthenticityVerified", false))
+            }
+        } catch (_: Exception) {
+            org.json.JSONObject().put("installed", model.exists()).put("integrity", "ERROR")
+        }
+        runOnUiThread {
+            if (::webView.isInitialized && isTrustedAppOrigin()) {
+                webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-status',{detail:" + result.toString() + "}))", null)
+            }
+        }
+    }
+
+    private fun deleteInstalledModel() {
+        val dir = File(filesDir, "offline-models")
+        val model = File(dir, MODEL_FILENAME)
+        val metadata = File(dir, MODEL_METADATA_FILENAME)
+        val deleted = (!model.exists() || model.delete()) && (!metadata.exists() || metadata.delete())
+        runOnUiThread { notifyModelImportResult(if (deleted) "success" else "error", if (deleted) "Model dosyası ve yerel bütünlük kaydı kaldırıldı." else "Model dosyası tamamen kaldırılamadı.") }
     }
 
     private inner class AndroidFileBridge {
