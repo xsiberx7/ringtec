@@ -753,8 +753,10 @@ function bindTeacherScreen() {
         modelStatus.textContent = 'Kurulu model bulunamadı.';
       } else if (info.integrity === 'VERIFIED_LOCAL' && publisherVerified) {
         modelStatus.textContent = `Model dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), SHA-256 ve yayıncı imzası doğrulandı.`;
+      } else if (info.integrity === 'VERIFIED_LOCAL' && info.publisherKeyConfigured !== true) {
+        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); bu uygulama sürümünde yayıncı public key tanımlı değil, model yüklenemez.`;
       } else if (info.integrity === 'VERIFIED_LOCAL') {
-        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); yayıncı imzası doğrulanmadığı için model yüklenemez.`;
+        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); yayıncı imzası doğrulanamadığı için model yüklenemez.`;
       } else {
         modelStatus.textContent = 'Model dosyası bulundu ancak yerel bütünlük kaydı doğrulanamadı. Model kullanılmamalıdır.';
       }
