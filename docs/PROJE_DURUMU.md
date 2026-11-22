@@ -458,7 +458,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 340
 - Teknik terimler sözlüğüne kategori filtresi eklendi: malzeme/elyaf, iplik, kumaş, süreç, hesaplama ve test kavramları.
 - Sonuç satırlarında kategori adları Türkçe gösterilir; arama metni ve kategori filtresi birlikte çalışır.
-- Sözlük kategori filtresi için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- Sözlük kategori filtresi UI sözleşme testi ve Node CI run #348 başarılı.
 
 
 ## Stage 341
@@ -477,7 +477,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Tekstil terimleri sözlüğü 13'ten 25 terime genişletildi.
 - Dokuma/örme yapıları (çözgü, atkı, ilmek), iplik özellikleri (büküm, numara), dokuma sıklıkları, boyama/ağartma ve çekmezlik/boncuklanma/çekme mukavemeti kavramları eklendi.
 - Yeni terimlerin tamamı kaynak incelemesi yapılana kadar DRAFT durumundadır ve AI öğretmen kanıt havuzuna dahil değildir.
-- Terim kapsamı ve katalog bütünlüğü testleri güncellendi; CI doğrulaması bekleniyor.
+- Terim kapsamı ve katalog bütünlüğü testleri Android CI run #356 üzerinde başarılı. Önceki run #355, katalog genişletme commit'iyle birlikte eski 13-terim beklentisini kullandığından başarısız oldu; güncel test commit'i run #356 ile doğrulandı.
 
 
 ## Stage 344
