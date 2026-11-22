@@ -230,12 +230,94 @@ export function renderKnowledge() {
       <p class="eyebrow">TECHNICAL KNOWLEDGE</p><h1>Teknik Bilgi Merkezi</h1>
       <p class="lead">Kaynağı, inceleme durumu ve geçerliliği izlenebilen teknik referanslar.</p>
     </section>
-    <section class="panel empty-state">
-      <span class="empty-icon">◈</span>
-      <h2>Kaynak kataloğu bekleniyor</h2>
-      <p>Kaynak doğrulama, teknik iddia-kaynak bağlantısı ve yalnızca incelenmiş bilgileri gösteren arama altyapısı hazır. Onaylı kaynak kayıtları bağlandığında sonuçlar burada görünecek.</p>
-      <span class="status-pill muted">DOĞRULANMIŞ KAYIT YOK</span>
+    <section class="panel">
+      <span class="status-pill muted">YEREL TASLAK DEPOSU</span>
+      <h2>Teknik kaynak ekle</h2>
+      <p>Kaynak bilgileri bu cihazda taslak olarak saklanır. Eklenen kayıtlar otomatik olarak doğrulanmış sayılmaz.</p>
+      <form id="knowledge-source-form" class="knowledge-form">
+        <label class="field-label">Kaynak kimliği
+          <input class="control" name="sourceId" maxlength="64" required placeholder="SRC-001">
+        </label>
+        <label class="field-label">Kaynak başlığı
+          <input class="control" name="title" maxlength="240" required>
+        </label>
+        <label class="field-label">Yayıncı
+          <input class="control" name="publisher" maxlength="160" required>
+        </label>
+        <label class="field-label">Kaynak türü
+          <select class="control" name="sourceType">
+            <option value="STANDARD">Standart</option>
+            <option value="MANUFACTURER_DOCUMENT">Üretici dokümanı</option>
+            <option value="TEXTBOOK">Ders kitabı</option>
+            <option value="RESEARCH">Araştırma</option>
+            <option value="INTERNAL_TRAINING">Eğitim dokümanı</option>
+            <option value="OTHER">Diğer</option>
+          </select>
+        </label>
+        <label class="field-label">Kaynak bağlantısı (isteğe bağlı)
+          <input class="control" type="url" name="sourceUrl" placeholder="https://...">
+        </label>
+        <button class="primary-button" type="submit">Kaynağı taslak olarak kaydet</button>
+      </form>
+      <div id="knowledge-status" class="result-panel" aria-live="polite">Kaynak ve iddialar yalnızca bu cihazda saklanır.</div>
     </section>
+    <section class="panel knowledge-claims-panel">
+      <h2>Teknik iddia taslağı ekle</h2>
+      <p>Her iddia en az bir kaynak kimliğine bağlanır ve UNVERIFIED durumunda kalır.</p>
+      <form id="knowledge-claim-form" class="knowledge-form">
+        <label class="field-label">İddia kimliği
+          <input class="control" name="claimId" maxlength="64" required placeholder="CLM-001">
+        </label>
+        <label class="field-label">Konu türü
+          <select class="control" name="subjectType">
+            <option value="TEXTILE_PROCESS">Tekstil süreci</option>
+            <option value="MATERIAL">Malzeme</option>
+            <option value="MACHINE_FAMILY">Makine ailesi</option>
+            <option value="MACHINE_COMPONENT">Makine bileşeni</option>
+            <option value="FORMULA">Formül</option>
+            <option value="TEST_METHOD">Test yöntemi</option>
+          </select>
+        </label>
+        <label class="field-label">Konu kimliği
+          <input class="control" name="subjectId" maxlength="64" required placeholder="COTTON">
+        </label>
+        <label class="field-label">İddia türü
+          <select class="control" name="claimType">
+            <option value="DEFINITION">Tanım</option>
+            <option value="PROPERTY">Özellik</option>
+            <option value="PARAMETER">Parametre</option>
+            <option value="PROCESS_EXPLANATION">Süreç açıklaması</option>
+            <option value="SAFETY_NOTE">Güvenlik notu</option>
+            <option value="MAINTENANCE_REFERENCE">Bakım referansı</option>
+          </select>
+        </label>
+        <label class="field-label">Teknik açıklama
+          <textarea class="control" name="statement" rows="3" maxlength="2000" required></textarea>
+        </label>
+        <label class="field-label">Kaynak kimlikleri (virgülle ayırın)
+          <input class="control" name="sourceIds" required placeholder="SRC-001">
+        </label>
+        <button class="primary-button" type="submit">İddiayı doğrulanmamış taslak olarak kaydet</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Yerel kaynak ve iddia listesi</h2>
+      <div id="knowledge-source-list" class="knowledge-list"></div>
+      <div id="knowledge-claim-list" class="knowledge-list"></div>
+    </section>
+    <section class="panel">
+      <h2>Teknik bilgi araması</h2>
+      <label class="field-label">Arama metni
+        <input id="knowledge-search" class="control" placeholder="Konu veya teknik açıklama">
+      </label>
+      <label class="assessment-option">
+        <input id="knowledge-include-drafts" type="checkbox">
+        <span>Doğrulanmamış taslakları da göster</span>
+      </label>
+      <div id="knowledge-search-results" class="knowledge-list" aria-live="polite"></div>
+      <p class="field-help">Varsayılan arama yalnızca incelenmiş kayıtları gösterir. Taslakları görmek için kutuyu işaretleyin.</p>
+    </section>
+    <p class="small-note">Bu alan teknik referans içindir; stok, sipariş, üretim, kalite veya bakım operasyon kaydı tutmaz.</p>
   `;
 }
 
