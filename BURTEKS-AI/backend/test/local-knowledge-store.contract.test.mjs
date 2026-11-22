@@ -522,6 +522,7 @@ test('machine reference imports reject duplicate component IDs atomically', () =
   });
   const before = store.exportData();
   const payload = JSON.parse(before);
+  payload.machineReferences[0].machineRefId = 'MACHINE-COMPONENT-DUPLICATE-NEW';
   const component = payload.machineReferences[0].components[0];
   payload.machineReferences[0].components = [
     component,
