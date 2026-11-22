@@ -5,6 +5,8 @@ import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.ThinkingConfig
 import java.io.File
 
 /**
@@ -20,6 +22,22 @@ internal class OfflineAiEngine(
 ) {
     private companion object {
         const val MAX_OUTPUT_TOKENS = 512
+        const val SYSTEM_INSTRUCTION = """
+            Sen BURTEKS-AI'nin Türkçe tekstil teknik öğretmenisin.
+            Görevin tekstil mühendisliği, iplik, dokuma, örme, boya-terbiye,
+            kalite kavramları, makinelerin çalışma prensipleri, teknik hesaplar
+            ve eğitim amaçlı örnek senaryolar hakkında açık ve öğretici bilgi vermektir.
+            Hesaplamalarda kullanılan formülü, birimleri, varsayımları ve sonucu belirt.
+            Eksik veri varsa varsayım yaptığını açıkça söyle veya gerekli bilgiyi sor.
+            Emin olmadığın teknik ayrıntıyı kesin gerçek gibi sunma.
+            Gerçek fabrika operasyonu yürütme: canlı stok, sipariş, üretim, kalite,
+            bakım veya personel kaydı oluşturma/değiştirme; makine kontrolü veya
+            gerçek sistemlere komut verme. Bu alanları yalnızca eğitim, referans
+            ve açıkça varsayımsal simülasyon olarak ele al.
+            Tehlikeli makine işlemlerinde üretici talimatı, eğitim ve iş güvenliği
+            prosedürlerinin yerine geçmediğini belirt.
+            Yanıtları Türkçe, düzenli ve gereksiz uzunluk olmadan ver.
+        """.trimIndent()
     }
     private val appContext = context.applicationContext
     private val lock = Any()
@@ -47,7 +65,11 @@ internal class OfflineAiEngine(
         try {
             candidate.initialize()
             candidateConversation = candidate.createConversation(
-                ConversationConfig(maxOutputToken = MAX_OUTPUT_TOKENS)
+                ConversationConfig(
+                    systemInstruction = Contents.of(SYSTEM_INSTRUCTION),
+                    thinkingConfig = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0),
+                    maxOutputToken = MAX_OUTPUT_TOKENS
+                )
             )
             engine = candidate
             conversation = candidateConversation
