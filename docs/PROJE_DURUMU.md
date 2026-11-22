@@ -710,9 +710,16 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Erişilebilir ekran sözleşme testi ve mobil yedek kontrol düzenleri eklendi. Node ve Android CI sonuçları takip ediliyor.
 
 
-## Stage 377
+## Stage 379
 - Tekstil sözlüğündeki 26 taslak terim, kapsamı tanımlanmış aday kaynak kayıtlarıyla ilişkilendirildi.
 - CottonWorks eğitim sayfaları; dokuma, örme ve iplik numaralandırma konularına; ISO katalog sayfaları ise kendi test kapsamlarına bağlandı.
 - Kaynak kapsamı ve erişim sınırlamaları UI'da gösterilir. Örneğin ISO 3801'in dokuma kumaş kapsamı açıkça belirtilir.
 - Kaynak adayı ilişkilendirmesi REVIEWED statüsü vermez; 26 terimin tamamı DRAFT kalır. Yetkili insan incelemesi olmadan doğrulanmış sayılmaz.
-- Kaynak kataloğu, UI ve çevrimdışı cache sözleşme testleri eklendi; CI doğrulaması bekleniyor.
+- Kaynak kataloğu, UI ve çevrimdışı cache sözleşme testleri Node CI run #410 ve Android CI run #522 üzerinde başarılı.
+
+
+## Stage 380
+- Gizlilik notu, Academy ilerleme yedeğinin teknik taslak yedeğinden ayrı olduğunu açıklayacak şekilde güncellendi.
+- Android kabul planına Academy ilerleme yedeği oluşturma, geri yükleme ve bozuk yedekte mevcut ilerlemeyi koruma kontrolleri eklendi.
+- Uygulama README'sinde ayrı yedek biçimi ve katalog doğrulaması belgelendi.
+- Android CI run #529 başarılı; Node CI run #417 sonucu bekleniyor.
