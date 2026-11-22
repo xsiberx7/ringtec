@@ -344,4 +344,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Uygulama geliştirme sürümü merkezi APP_CONFIG üzerinden gösterilir.
 - Android versionName ve uygulama başlığı aynı 0.3.24-dev sürümüne bağlandı; versionCode 19 olarak korundu.
 - Web ve Android sürüm eşleşmesi sözleşme testlerine eklendi.
-- Stage 324 CI doğrulaması bekleniyor.
+- Merkezi app sürüm gösterimi ve Android versionName eşleşme testleri GitHub Actions run #265–#271 üzerinde başarılı; Android debug derlemesi run #159 ile sürüyor.
