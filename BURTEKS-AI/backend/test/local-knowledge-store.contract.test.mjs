@@ -65,3 +65,28 @@ test('technical teacher never treats locally saved unverified drafts as evidence
   assert.equal(context.status, 'INSUFFICIENT_VERIFIED_EVIDENCE');
   assert.equal(context.evidence.length, 0);
 });
+
+
+test('local knowledge store keeps source-linked machine references as unverified educational drafts', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  const machine = {
+    machineRefId: 'MACHINE-LOCAL-01',
+    machineFamily: 'RING_SPINNING',
+    title: 'Ring spinning overview',
+    overview: 'Educational overview draft.',
+    sourceIds: ['SRC-LOCAL-01'],
+    components: [{
+      componentId: 'COMPONENT-LOCAL-01',
+      title: 'Drafting system',
+      educationalRole: 'Component overview pending review.',
+      sourceIds: ['SRC-LOCAL-01']
+    }]
+  };
+  const snapshot = store.addMachineReference(machine);
+  assert.equal(snapshot.machineReferences.length, 1);
+  assert.equal(snapshot.machineReferences[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(store.searchMachineReferences('ring').length, 0);
+  assert.equal(store.searchMachineReferences('ring', true).length, 1);
+  assert.throws(() => store.addMachineReference({ ...machine, controlCommands: ['start'] }));
+});
