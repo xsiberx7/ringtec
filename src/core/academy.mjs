@@ -153,3 +153,121 @@ export function validateAcademyCourse(input) {
     lessonCount: lessons.length
   });
 }
+
+
+const QUESTION_TYPES = new Set(['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE']);
+
+export function validateAcademyAssessment(input) {
+  object(input, 'Değerlendirme');
+  const assessmentId = id(input.assessmentId, 'assessmentId');
+  const lessonId = id(input.lessonId, 'lessonId');
+  const passMarkPct = input.passMarkPct ?? 70;
+  if (!Number.isInteger(passMarkPct) || passMarkPct < 0 || passMarkPct > 100) {
+    throw new TypeError('passMarkPct 0 ile 100 arasında tam sayı olmalıdır.');
+  }
+  if (!Array.isArray(input.questions) || input.questions.length === 0 || input.questions.length > 50) {
+    throw new TypeError('Değerlendirme 1 ile 50 arasında soru içermelidir.');
+  }
+
+  const questionIds = [];
+  const questions = input.questions.map((question) => {
+    object(question, 'Soru');
+    const questionId = id(question.questionId, 'questionId');
+    questionIds.push(questionId);
+    if (!QUESTION_TYPES.has(question.type)) throw new TypeError('Soru türü desteklenmiyor.');
+    const prompt = text(question.prompt, 'prompt', 800);
+    if (!Array.isArray(question.options) || question.options.length < 2 || question.options.length > 6) {
+      throw new TypeError('Her soru 2 ile 6 arasında seçenek içermelidir.');
+    }
+    const options = question.options.map((option) => {
+      object(option, 'option');
+      return Object.freeze({
+        optionId: id(option.optionId, 'optionId'),
+        text: text(option.text, 'option.text', 400)
+      });
+    });
+    unique(options.map((option) => option.optionId), 'Seçenek kimlikleri');
+
+    if (!Array.isArray(question.correctOptionIds) || question.correctOptionIds.length === 0) {
+      throw new TypeError('correctOptionIds en az bir doğru seçenek içermelidir.');
+    }
+    const correctOptionIds = question.correctOptionIds.map((optionId) => id(optionId, 'correctOptionId'));
+    unique(correctOptionIds, 'Doğru seçenek kimlikleri');
+    const optionIds = new Set(options.map((option) => option.optionId));
+    if (correctOptionIds.some((optionId) => !optionIds.has(optionId))) {
+      throw new TypeError('Doğru seçenekler, soru seçenekleri içinde bulunmalıdır.');
+    }
+    if (question.type === 'SINGLE_CHOICE' && correctOptionIds.length !== 1) {
+      throw new TypeError('SINGLE_CHOICE soruda yalnızca bir doğru seçenek olabilir.');
+    }
+    if (question.type === 'TRUE_FALSE' &&
+        (options.length !== 2 || !optionIds.has('TRUE') || !optionIds.has('FALSE') || correctOptionIds.length !== 1)) {
+      throw new TypeError('TRUE_FALSE sorusu TRUE ve FALSE seçeneklerini içermelidir.');
+    }
+
+    return Object.freeze({
+      questionId,
+      type: question.type,
+      prompt,
+      options: Object.freeze(options),
+      correctOptionIds: Object.freeze(correctOptionIds),
+      explanation: text(question.explanation, 'explanation', 1200)
+    });
+  });
+
+  unique(questionIds, 'Soru kimlikleri');
+  return Object.freeze({
+    assessmentId,
+    lessonId,
+    passMarkPct,
+    questions: Object.freeze(questions),
+    usageScope: 'EDUCATIONAL_ASSESSMENT'
+  });
+}
+
+export function evaluateAcademyAssessment(assessment, answers) {
+  object(assessment, 'Değerlendirme');
+  object(answers, 'Yanıtlar');
+  if (!Array.isArray(assessment.questions) || assessment.usageScope !== 'EDUCATIONAL_ASSESSMENT') {
+    throw new TypeError('Geçerli eğitim değerlendirmesi gereklidir.');
+  }
+
+  const questionIds = new Set(assessment.questions.map((question) => question.questionId));
+  for (const answerId of Object.keys(answers)) {
+    if (!questionIds.has(answerId)) throw new TypeError(`Bilinmeyen soru yanıtı: ${answerId}`);
+  }
+
+  let correctCount = 0;
+  const questionResults = assessment.questions.map((question) => {
+    const raw = answers[question.questionId];
+    const selected = raw === undefined ? [] : (Array.isArray(raw) ? raw : [raw]);
+    if (selected.some((item) => typeof item !== 'string')) {
+      throw new TypeError('Yanıt seçenekleri metin kimlikleri olmalıdır.');
+    }
+    unique(selected, 'Yanıt seçenekleri');
+    const optionIds = new Set(question.options.map((option) => option.optionId));
+    if (selected.some((item) => !optionIds.has(item))) {
+      throw new TypeError('Yanıtta bu soruya ait olmayan seçenek bulunuyor.');
+    }
+    const expected = [...question.correctOptionIds].sort();
+    const actual = [...selected].sort();
+    const correct = expected.length === actual.length && expected.every((item, index) => item === actual[index]);
+    if (correct) correctCount += 1;
+    return Object.freeze({
+      questionId: question.questionId,
+      correct,
+      explanation: question.explanation
+    });
+  });
+
+  const scorePct = Math.round((correctCount / assessment.questions.length) * 10000) / 100;
+  return Object.freeze({
+    assessmentId: assessment.assessmentId,
+    scorePct,
+    correctCount,
+    questionCount: assessment.questions.length,
+    passed: scorePct >= assessment.passMarkPct,
+    questionResults: Object.freeze(questionResults),
+    usageScope: 'EPHEMERAL_EDUCATIONAL_FEEDBACK'
+  });
+}
