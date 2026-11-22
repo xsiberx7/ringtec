@@ -7,6 +7,7 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
   const appMain = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const appConfig = await readFile(new URL('../../../src/app/configuration.js', import.meta.url), 'utf8');
 
   assert.match(activity, /WebViewAssetLoader/);
   assert.match(activity, /WindowInsetsCompat.Type.systemBars/);
@@ -37,7 +38,8 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
   assert.match(gradle, /versionCode = 20/);
-  assert.ok(gradle.includes('versionName = "0.3.25-dev"'));
+  assert.ok(gradle.includes('versionName = "0.3.26-dev"'));
+  assert.ok(appConfig.includes("version: '0.3.26-dev'"));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
@@ -62,7 +64,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /RELEASE_SIGNING_STATUS/);
   assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
-  assert.match(workflow, /versionName='0\.3\.25-dev'/);
+  assert.match(workflow, /versionName='0\.3\.26-dev'/);
   assert.match(workflow, /sdkVersion:'24'/);
   assert.match(workflow, /targetSdkVersion:'35'/);
   assert.ok(workflow.includes("assets/www/app/icon.svg"));
