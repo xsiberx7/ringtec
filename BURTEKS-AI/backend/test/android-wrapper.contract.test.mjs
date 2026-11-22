@@ -243,3 +243,24 @@ test('Android web asset synchronization removes stale generated files before pac
   assert.match(gradle, /into\(layout\.projectDirectory\.dir\("src\/main\/assets\/www"\)\)/);
   assert.match(gradle, /tasks\.named\("preBuild"\)\.configure\s*\{\s*dependsOn\(syncWebAssets\)\s*\}/);
 });
+
+
+test('Android backup bridge restricts export size, filename, origin and user-selected destination', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+
+  assert.match(activity, /private const val MAX_EXPORT_CHARS = 2_000_000/);
+  assert.match(activity, /@JavascriptInterface\s*fun saveTextFile\(filename: String, content: String\)/);
+  assert.match(activity, /if \(content\.length > MAX_EXPORT_CHARS\) return[\s\S]*?runOnUiThread/);
+  assert.match(activity, /if \(!isTrustedAppOrigin\(\)\) return@runOnUiThread/);
+  assert.match(activity, /filename\.matches\(Regex\("\[A-Za-z0-9\._-\]\{1,80\}"\)\)/);
+  assert.match(activity, /Intent\(Intent\.ACTION_CREATE_DOCUMENT\)/);
+  assert.match(activity, /addCategory\(Intent\.CATEGORY_OPENABLE\)/);
+  assert.match(activity, /type = "application\/json"/);
+  assert.match(activity, /contentResolver\.openOutputStream\(destination\)[\s\S]*?stream\.write\(content\.toByteArray\(Charsets\.UTF_8\)\)/);
+  assert.match(activity, /pendingExportContent = null/);
+  assert.match(activity, /if \(!isTrustedAppOrigin\(\)\)[\s\S]*?callback\.onReceiveValue\(null\)/);
+  assert.match(main, /AndroidFileBridge\.saveTextFile\('burteks-ai-technical-drafts\.json', payload\)/);
+  assert.match(main, /if \(file\.size > 2_000_000\)/);
+  assert.match(main, /store\.importData\(await file\.text\(\), importMode\.value\)/);
+});
