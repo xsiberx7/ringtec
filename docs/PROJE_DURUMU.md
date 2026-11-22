@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 478 (geliştirme — son kaynak aşaması)
-v0.3.30-dev
+Stage 479 (geliştirme — son kaynak aşaması)
+v0.3.31-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1466,3 +1466,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Henüz yayıncı anahtarı/gerçek imzalı manifest, WebView inference bağlantısı, fiziksel cihazda model çalıştırma ve Türkçe tekstil cevap kalitesi kabulü yoktur. Ara APK/ZIP teslim edilmez.
 
 - GitHub Actions iş akışlarına aynı branch/workflow için `cancel-in-progress: true` eklendi. Hızlı ardışık kaynak commitleri eski Android derlemelerini yığmayacak; yalnızca en güncel commit'in doğrulaması kaynak tüketmeye devam edecek. Android ve backend sözleşme testleri bu CI davranışını kontrol ediyor.
+
+
+## Stage 479 — LiteRT-LM Kotlin API doğruluğu
+- Google AI Edge'in güncel Android/Kotlin API belgesi yeniden incelendi. `Conversation.sendMessage(contents)` çağrısı tek içerik parametresiyle kullanılıyor; `Message.text` nihai metin alanı. Önceki deneme kodundaki `sendMessage(prompt, maxOutputToken=...)` imzası resmî API örneğiyle uyuşmadığı için kaldırıldı.
+- 512 token üretim sınırı artık `ConversationConfig(maxOutputToken = 512)` içine taşındı; Conversation oluşturulurken yapılandırılıyor.
+- `OfflineAiEngine.kt` ve Android wrapper sözleşme testi güncellendi. Bu düzenleme API'nin belgelenmiş kullanımına hizalar; gerçek derleme sonucu CI tarafından ayrıca doğrulanmalıdır.
+- Uygulama sürümü `0.3.31-dev`, Android versionCode 25. Web uygulaması, Gradle ve APK doğrulama adımları eşitlendi.
+- Modelin yaklaşık 932 MB olması RAM ihtiyacını ifade etmez; gerçek cihaz RAM/ısı/yanıt hızı testi zorunludur. Model yayıncı imzası ve anahtar pinleme tamamlanmadığından inference hâlâ kapalıdır.
