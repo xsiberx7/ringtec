@@ -515,3 +515,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük sonuçları DRAFT terimlerde kaynak incelemesinin beklediğini ve terimin doğrulanmış teknik kanıt olmadığını açıkça belirtir.
 - REVIEWED terimlerde inceleyen, inceleme tarihi ve kaynak kimlikleri birlikte gösterilir.
 - Kaynak izlenebilirliği görünümü için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 350
+- Sözlük terimleri arasında ilişkili kavram bağlantıları tanımlandı; çözgü/atkı-dokuma, ilmek-örme, iplik-numaralandırma ve terbiye/boyama gibi öğrenme yolları kuruldu.
+- Çekirdek, ilgili terim kimliklerinin katalogda var olmasını, tekrar etmemesini ve terimin kendisine bağlanmamasını doğrular.
+- Teknik Bilgi Merkezi ilişkili terim adlarını gösterir; bağlantılar salt eğitim amaçlıdır ve DRAFT durumunu değiştirmez.
+- Katalog grafiği bütünlük ve arayüz bağlantı testleri eklendi; CI doğrulaması bekleniyor.
