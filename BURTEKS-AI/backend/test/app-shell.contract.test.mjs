@@ -479,6 +479,7 @@ test('legacy app-scoped service worker is retired before the parent-scope worker
   assert.match(legacyWorker, /LEGACY_CACHE_NAME/);
   assert.match(legacyWorker, /self\.registration\.unregister\(\)/);
   assert.match(legacyWorker, /client\.navigate\(client\.url\)/);
+  assert.match(legacyWorker, /pathname\.startsWith\(legacyScopePath\)/);
 });
 
 
