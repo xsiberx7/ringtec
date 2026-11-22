@@ -669,8 +669,8 @@ function bindTeacherScreen() {
     const updateRuntimeControls = () => {
       if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded;
-      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded;
-      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded;
+      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !publisherVerified;
+      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !publisherVerified;
     };
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
