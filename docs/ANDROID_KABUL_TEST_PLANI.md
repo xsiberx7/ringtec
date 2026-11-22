@@ -116,3 +116,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 67. Yeni service worker kurulumu sırasında uygulama kabuğunun tüm zorunlu dosyaları önbelleğe alınmadan yeni worker etkinleşmez; çevrimdışı açılış için ana HTML, Akademi ilerleme modülü ve teknik taslak deposu dosyaları yeni cache içinde bulunur.
 
 68. Yeni service worker etkinleştiğinde yalnızca eski `burteks-ai-shell-` cache sürümleri silinir; geçerli sürüm, başka uygulamaların cache alanları ve cihazdaki localStorage eğitim verileri korunur. Güncelleme sonrası çevrimdışı açılış ve mevcut ders/taslak verileri fiziksel Android cihazda ayrıca doğrulanır.
+
+
+69. Service worker yeni uygulama sürümünü kurarken zorunlu dosyalardan biri indirilemez/önbelleğe alınamazsa install işlemi başarısız olur; yeni worker `skipWaiting` çağrısıyla etkinleşmez ve önceki çalışan sürüm kullanılabilir kalır. Bu davranış çevrimdışı/hatalı ağ koşulunu taklit eden testle ve fiziksel Android cihazda ayrıca doğrulanır.
+
+70. Uygulama güncellemesi ve yeniden başlatma sonrasında `burteks-ai:academy-progress:v1` ile `burteks-ai.knowledge.drafts.v1` anahtarları ve içerikleri korunur; Akademi tamamlanan ders kimlikleri, teknik taslak kaynak bağlantıları ve UNVERIFIED durumu değişmez. Test aynı uygulama verisi korunarak fiziksel Android cihazda yapılır; uygulama verisini temizleme veya kaldırıp yeniden kurma bu testin parçası değildir.
