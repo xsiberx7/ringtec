@@ -1359,3 +1359,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `src/core/offline-ai-device.mjs` ön sınıflandırma katmanı: model adaylığı için ARM64, 6 GB RAM, 3 GB boş depolama ve Android low-memory bildirimi değerlendirilir; koşullar gerçek inference garantisi değildir.
 - AI uygunluğu doğrulanmamış cihazlarda AI kapalı/aday değil olarak değerlendirilir, ancak Akademi, sözlük, teknik referans ve hesaplama modülleri devam eder.
 - Sözleşme testleri eklendi; GitHub kaynak commitleri yapıldı. Test çalıştırma, APK build ve gerçek cihaz doğrulaması henüz yapılmadı.
+
+
+## Stage 467 — Offline model repository ve bütünlük kontrolü
+- `src/core/offline-ai-model-repository.mjs` adapter tabanlı model hazırlama sınırı eklendi: metadata doğrulama, boş alan kontrolü, indirme progress callback'i, iptal talebi, SHA-256 doğrulama ve doğrulama sonrası atomik kurulum.
+- Güvenli dosya adı, SHA-256 formatı ve 1.5 GB üst dosya sınırı uygulanır. Model depolaması ve ağ erişimi adapter tarafından sağlanır; bu aşamada Android gerçek depolama/indirme adapter'ı bağlanmış değildir.
+- Checksum başarısızlığı, alan yetersizliği ve metadata hataları atomik kurulumdan önce durdurulur. Sözleşme testleri eklendi; test çalıştırma/build/device doğrulaması yapılmadı.
