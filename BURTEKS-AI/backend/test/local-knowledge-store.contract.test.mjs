@@ -276,7 +276,7 @@ test('educational draft backup cannot be imported as Academy progress backup', (
   const drafts = createLocalKnowledgeStore(memoryStorage());
   drafts.addSource(source);
   const draftBackup = drafts.exportData();
-  assert.throws(() => academy.importBackup(draftBackup), /Yedek biçimi veya sürümü geçersiz/);
+  assert.throws(() => academy.importBackup(draftBackup), /Yedek biçimi veya sürümü desteklenmiyor/);
   assert.equal(values.get('burteks-ai:academy-progress:v1'), before);
   assert.deepEqual(academy.load().completedLessonIds, ['LESSON-01']);
 });
