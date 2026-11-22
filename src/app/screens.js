@@ -330,8 +330,15 @@ export function renderTeacher() {
     <section class="panel">
       <div class="teacher-mark">✳</div>
       <h2>Kanıta dayalı öğretmen altyapısı</h2>
-      <p>Öğretmen çekirdeği yalnızca incelenmiş ve geçerliliği uygun teknik iddiaları kullanacak şekilde hazırlandı. Henüz canlı model bağlantısı veya onaylı kaynak kataloğu bağlı değil.</p>
-      <div class="notice"><strong>Yanıt güvenliği</strong><p>Yeterli kaynak bulunmadığında sistem tahmin yürütmek yerine bilgi yetersizliğini bildirecek. Operasyonel fabrika ve makine kontrol talimatları kapsam dışıdır.</p></div>
+      <p>Bu ekranda yalnızca REVIEWED durumundaki ve geçerlilik tarihi uygun teknik iddialar kanıt olarak aranır. Yerel taslaklar doğrulanmış bilgi kabul edilmez.</p>
+      <form id="teacher-query-form" class="knowledge-form">
+        <label class="field-label">Teknik sorun veya öğrenme konusu
+          <input class="control" name="query" maxlength="120" required placeholder="Örn. kumaş gramajı">
+        </label>
+        <button class="primary-button" type="submit">Kaynaklı kanıt ara</button>
+      </form>
+      <div id="teacher-evidence-result" class="result-panel" aria-live="polite">Canlı yapay zekâ modeli bağlı değil. Önce incelenmiş kaynaklarda kanıt aranır; kanıt yoksa yanıt üretilmez.</div>
+      <div class="notice"><strong>Yanıt güvenliği</strong><p>Yeterli kaynak bulunmadığında sistem tahmin yürütmek yerine bilgi yetersizliğini bildirir. Operasyonel fabrika ve makine kontrol talimatları kapsam dışıdır.</p></div>
     </section>
   `;
 }
