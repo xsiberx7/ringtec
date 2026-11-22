@@ -219,6 +219,7 @@ class MainActivity : Activity() {
                 } else {
                     "burteks-ai-technical-drafts.json"
                 }
+                if (pendingExportContent != null) return@runOnUiThread
                 pendingExportContent = contentBytes
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
