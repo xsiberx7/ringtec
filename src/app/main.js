@@ -1,6 +1,8 @@
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
+import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { ACADEMY_ASSESSMENTS } from './academy-catalog.js';
+import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { APP_CONFIG } from './configuration.js';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
 import { getFormulaSchema, renderScreen } from './screens.js';
@@ -14,7 +16,10 @@ function render() {
   nav.innerHTML = renderNavigation(route);
   main.focus({ preventScroll: true });
   if (route === 'calculations') bindCalculator();
-  if (route === 'academy') bindAcademyAssessment();
+  if (route === 'academy') {
+    bindAcademyAssessment();
+    bindCompetencyPath();
+  }
 }
 
 function bindAcademyAssessment() {
@@ -45,6 +50,44 @@ function bindAcademyAssessment() {
       output.append(list);
     } catch (error) {
       output.textContent = error instanceof Error ? error.message : 'Değerlendirme yapılamadı.';
+    }
+  });
+}
+
+function bindCompetencyPath() {
+  const form = document.querySelector('#competency-path-form');
+  const output = document.querySelector('#competency-path-result');
+  if (!form || !output) return;
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const currentLevels = {};
+    for (const competency of COMPETENCY_FRAMEWORK.competencies) {
+      const field = form.querySelector(`[name="${competency.competencyId}"]`);
+      currentLevels[competency.competencyId] = Number(field.value);
+    }
+    const targetLevel = Number(form.querySelector('[name="targetLevel"]').value);
+
+    try {
+      const recommendations = recommendCompetencyLearningPath(
+        COMPETENCY_FRAMEWORK,
+        currentLevels,
+        targetLevel
+      );
+      output.replaceChildren();
+      if (recommendations.length === 0) {
+        output.textContent = 'Seçilen hedef seviyeye göre ek öğrenme önerisi bulunmuyor.';
+        return;
+      }
+      const list = document.createElement('ul');
+      for (const item of recommendations) {
+        const line = document.createElement('li');
+        line.textContent = `${item.title}: seviye ${item.currentLevel} → ${item.targetLevel}. ${item.targetDescriptor}`;
+        list.append(line);
+      }
+      output.append(list);
+    } catch (error) {
+      output.textContent = error instanceof Error ? error.message : 'Öğrenme önerisi oluşturulamadı.';
     }
   });
 }
