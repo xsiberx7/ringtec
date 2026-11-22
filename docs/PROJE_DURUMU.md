@@ -142,3 +142,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bilgi araması varsayılan olarak yalnızca REVIEWED iddiaları gösterir; UNVERIFIED kayıtlar ancak açık filtreyle dahil edilir, REJECTED kayıtlar hiçbir zaman gösterilmez.
 - Konu, iddia türü, konu kimliği ve metin araması filtreleri eklendi.
 - Stage 298 CI doğrulaması bekleniyor.
+
+
+## Stage 299
+- Textile Academy için kurs, modül, ders, öğrenme hedefi ve içerik bloğu doğrulama çekirdeği eklendi.
+- Ders ön koşulları için varlık kontrolü ve döngü tespiti eklendi.
+- Eğitim seviyeleri, konu kategorileri, içerik türleri ve tahmini süre sınırları doğrulanır.
+- Eğitim içeriği EDUCATIONAL_CONTENT kapsamındadır; uygulama/operasyon komutu veya canlı fabrika iş akışı değildir.
+- Stage 299 CI doğrulaması bekleniyor.
