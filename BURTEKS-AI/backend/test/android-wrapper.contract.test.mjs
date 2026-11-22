@@ -496,3 +496,14 @@ test('Android activity resizes its WebView viewport for the soft keyboard', asyn
   assert.ok(manifest.includes('android:windowSoftInputMode="adjustResize"'));
   assert.ok(manifest.includes('android:hardwareAccelerated="true"'));
 });
+
+
+test('Android system bar colors and icon contrast match the web app shell theme', async () => {
+  const styles = await readFile(new URL('../../../android/app/src/main/res/values/styles.xml', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const themeColor = html.match(/<meta name="theme-color" content="([^"]+)"/)?.[1]?.toLowerCase();
+  assert.ok(themeColor, 'web theme-color must be declared');
+  assert.ok(styles.toLowerCase().includes(`<item name="android:statusbarcolor">${themeColor}</item>`));
+  assert.ok(styles.toLowerCase().includes(`<item name="android:navigationbarcolor">${themeColor}</item>`));
+  assert.ok(styles.includes('<item name="android:windowLightStatusBar">false</item>'));
+});
