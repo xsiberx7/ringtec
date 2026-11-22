@@ -30,6 +30,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 15. Teknik terimler sözlüğünde arama ve kategori filtresi birlikte kullanılır; 26 taslak terim DRAFT gösterilir ve AI öğretmen kanıtı olarak kullanılmaz.
 16. Sözlükte Türkçe terim ve İngilizce diğer ad araması yapılır; kategori değiştirildiğinde sonuçlar güncellenir.
 17. Textile Academy değer zinciri kursunun dört dersinde ilişkili sözlük terimleri görünür; tüm terimler açıldığında DRAFT uyarısı korunur.
+18. Academy dersindeki bir sözlük terimine dokunulduğunda Teknik Bilgi Merkezi açılır ve seçilen terim/kategori araması otomatik doldurulur.
 
 ## Yayın öncesi kapatma koşulları
 
