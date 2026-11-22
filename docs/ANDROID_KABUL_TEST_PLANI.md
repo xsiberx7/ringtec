@@ -1015,3 +1015,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 131. Stage 468 Android model içe aktarma: yalnızca uygulama origin'inden başlatılabilmeli; Android SAF ile seçilen içerik uygulama özel `filesDir/offline-models` alanına kopyalanmalı; 1,5 GB sınırı ve kopyalama esnasında depolama kontrolü uygulanmalı; SHA-256 eşleşmezse geçici dosya temizlenmeli ve mevcut model değişmemeli; eşleşirse geçici dosya aynı dizinde hedefe yerleştirilmeli. Dosya seçimi iptali, depolama yetersizliği, okunamayan URI, bozuk hash ve Activity yaşam döngüsü gerçek cihazda ayrıca test edilmelidir. Resmi hash kaynağı, Kotlin derlemesi ve fiziksel cihaz doğrulaması olmadan model kurulumu/inference kabul edilmiş sayılmaz.
+
+
+
+
+132. Stage 469 model manifest and lifecycle: manifest is rejected without a configured trusted signer and signature verifier; wrong signer, invalid SHA-256, unsafe filename, non-HTTPS source, unsupported schema and oversized artifact are rejected. Installed model status recomputes SHA-256 and byte count and distinguishes local file integrity from publisher authenticity. User-confirmed removal deletes model and metadata. Replacement failure must restore the previous model and metadata. Test Activity recreation, process death during import, rollback failures and low-storage behavior on physical Android devices.
