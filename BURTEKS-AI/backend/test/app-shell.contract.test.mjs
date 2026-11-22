@@ -366,3 +366,17 @@ test('Academy glossary links navigate to the matching filtered glossary entry', 
   assert.match(main, /location\.hash = '#knowledge'/);
   assert.match(main, /searchInput\.value = selectedTerm\.term/);
 });
+
+
+test('Academy lesson progress is device-local, reversible and never a performance record', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  assert.match(main, /createAcademyProgressStore\(window\.localStorage, lessonIds\)/);
+  assert.match(main, /store\.setCompleted\(id, !current\.has\(id\)\)/);
+  assert.match(main, /store\.clear\(\)/);
+  assert.match(screens, /data-academy-lesson-id=/);
+  assert.match(screens, /çalışan performans kaydı oluşturmaz/);
+  assert.match(worker, /academy-progress\.mjs/);
+  assert.match(worker, /burteks-ai-shell-v3/);
+});
