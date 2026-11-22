@@ -161,6 +161,7 @@ button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-all
 
 .academy-progress-panel { margin-top: 18px; }
 .course-progress { margin: 8px 0 12px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.academy-course-progress { display: block; width: 100%; height: 8px; margin: -6px 0 14px; accent-color: var(--teal); }
 .academy-lesson-progress {
   min-height: 36px;
   margin: 8px 0 4px;
