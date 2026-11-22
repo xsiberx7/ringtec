@@ -351,4 +351,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul test planı hazırlandı.
 - CI tarafından otomatik doğrulanan derleme/paket/test adımları ile gerçek cihazda henüz yapılmamış manuel kontroller açıkça ayrıldı.
 - Yayın öncesi gerçek cihaz testleri, kaynak/ders teknik incelemesi, AI sağlayıcısı ve veri deposu güvenlik incelemesi, imzalama ve versionCode artışı kapatma koşulu olarak tanımlandı.
-- Android kabul test planı ve kapsam kontrolü GitHub Actions run #274 üzerinde başarılı; Android debug APK derlemesi run #163 ile sürüyor.
+- Android kabul test planı ve kapsam kontrolü GitHub Actions run #274 üzerinde başarılı; Android debug APK derlemesi ve APK içeriği doğrulaması run #163 üzerinde başarılı.
