@@ -1061,3 +1061,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 146. Yayıncı anahtarı kabulü: BuildConfig içine yalnızca yayıncı public key'i ve key ID alınmalıdır. İkisi birlikte verilmelidir; eksik/bozuk yapılandırma derlemeyi durdurmalı veya trust gate'i kapalı tutmalıdır. `PinnedEcdsaPublisherSignatureVerifier` yalnızca X.509 DER EC P-256 anahtarını ve SHA256withECDSA imzasını kabul etmelidir. Private key hiçbir APK, kaynak kodu veya GitHub deposunda bulunmamalıdır. Gerçek key ve imzalı manifest tanımlanana kadar model yükleme kapalı kalmalıdır.
+
+
+147. İmzalı model içe aktarma kabulü: kullanıcı model dosyasını seçtikten sonra 64 KB sınırını aşmayan JSON manifest seçmelidir. Manifest şeması 1 ve SHA256withECDSA algoritması dışında dosya reddedilmelidir. İmzalı payload `signerId`, sabitlenmiş key ID, sabit model dosya adı, SHA-256, byte boyutu, sürüm ve HTTPS kaynak URL'siyle eşleşmelidir. İmza doğrulaması olmadan mevcut model değiştirilmemeli; başarısız atomik yerleşimde önceki model/metadata geri yüklenmelidir. Model durum ekranı yayıncı imzasını her kontrolde yeniden doğrulamalıdır.
