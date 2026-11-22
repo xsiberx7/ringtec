@@ -7,6 +7,7 @@ const APP_FILES = [
   './app/screens.js',
   './app/academy-catalog.js',
   './app/competency-catalog.js',
+  './app/local-knowledge-store.js',
   './app/configuration.js',
   './app/manifest.webmanifest',
   './core/formula-engine.mjs',
