@@ -644,3 +644,44 @@ test('malformed educational backup collections and records are rejected atomical
     }
   }
 });
+
+
+test('technical draft restore and clear remain isolated from Academy progress across store recreation', () => {
+  const values = new Map();
+  const sharedStorage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); },
+    removeItem(key) { values.delete(key); }
+  };
+  const academy = createAcademyProgressStore(sharedStorage, ['LESSON-01', 'LESSON-02']);
+  academy.setCompleted('LESSON-02', true);
+
+  const drafts = createLocalKnowledgeStore(sharedStorage);
+  drafts.addSource(source);
+  drafts.addClaim(claim);
+  drafts.addMachineReference({
+    machineRefId: 'MACHINE-ISOLATION-01',
+    machineFamily: 'WEAVING',
+    title: 'Educational weaving reference',
+    overview: 'A non-operational educational overview.',
+    sourceIds: ['SRC-LOCAL-01'],
+    components: [{
+      componentId: 'COMPONENT-ISOLATION-01',
+      title: 'Loom frame',
+      educationalRole: 'Explains the frame as an educational component.',
+      sourceIds: ['SRC-LOCAL-01']
+    }]
+  });
+  const backup = drafts.exportData();
+  const academyBefore = values.get('burteks-ai:academy-progress:v1');
+
+  const reopenedDrafts = createLocalKnowledgeStore(sharedStorage);
+  const reopenedAcademy = createAcademyProgressStore(sharedStorage, ['LESSON-01', 'LESSON-02']);
+  assert.equal(reopenedDrafts.exportData(), backup);
+  assert.deepEqual(reopenedAcademy.load().completedLessonIds, ['LESSON-02']);
+
+  reopenedDrafts.clear();
+  assert.equal(values.get('burteks-ai:academy-progress:v1'), academyBefore);
+  assert.deepEqual(reopenedAcademy.load().completedLessonIds, ['LESSON-02']);
+  assert.equal(reopenedDrafts.load().machineReferences.length, 0);
+});
