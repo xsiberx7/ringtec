@@ -1048,3 +1048,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android sözleşme testine API özelliği kontrolü, istemcinin zamanlaması, güvenilir URI kapsamı ve asset-loader yönlendirmesi eklendi; Android kabul planına 84–85 numaralı kontroller eklendi.
 - Resmî AndroidX belgeleri istemcinin worker etkinleşmeden önce kurulmasını ve SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST desteğinin kontrol edilmesini belirtir.
 - Stage 421 backend CI #724 ve Android CI #612 başarılıdır. Stage 422 CI sonuçları yeni commitler için beklenmektedir; fiziksel Android cihazda çevrimdışı ilk kurulum testi henüz yapılmadı.
+
+
+## Stage 423
+- Android CI APK içerik denetimi örnek dosyalarla sınırlı kalmayacak şekilde genişletildi; debug ve release APK'larının her ikisinde service worker APP_FILES listesindeki bütün app/core varlıkları ve kök service-worker.js aranır.
+- Paket içeriği Python zipfile ile gerçek APK ZIP girdilerinden kontrol edilir; eksik tek bir dosya CI adımını başarısız kılar ve bulunan dosya sayısı raporlanır.
+- Android sözleşme testine APK manifestinin tam dosya envanterini denetlediğini doğrulayan kontrol eklendi; Android kabul planına 86 numaralı kontrol eklendi.
+- Stage 422 backend CI #725–#728 ve Android CI #613–#616 başarılıdır. Stage 423 CI sonuçları beklenmektedir.
+- Bu aşamada APK yalnızca CI ortamında derlenip içeriği doğrulanır; kullanıcıya ara APK/ZIP sunulmaz ve fiziksel cihaz testi yapılmış sayılmaz.
