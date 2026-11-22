@@ -2,7 +2,7 @@ import { evaluateFormula } from '../core/formula-engine.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
-import { ACADEMY_ASSESSMENTS } from './academy-catalog.js';
+import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { createLocalKnowledgeStore } from './local-knowledge-store.js';
 import { APP_CONFIG } from './configuration.js';
@@ -411,7 +411,9 @@ function bindCompetencyPath() {
       const list = document.createElement('ul');
       for (const item of recommendations) {
         const line = document.createElement('li');
-        line.textContent = `${item.title}: seviye ${item.currentLevel} → ${item.targetLevel}. ${item.targetDescriptor}`;
+        const courseTitles = item.suggestedCourseIds
+          .map((courseId) => ACADEMY_COURSES.find((course) => course.courseId === courseId)?.title ?? courseId);
+        line.textContent = `${item.title}: seviye ${item.currentLevel} → ${item.targetLevel}. ${item.targetDescriptor} Önerilen eğitim: ${courseTitles.length ? courseTitles.join(', ') : 'Henüz eşleştirilmiş kurs yok.'}`;
         list.append(line);
       }
       output.append(list);
