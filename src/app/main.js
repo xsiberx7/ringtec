@@ -46,6 +46,10 @@ function bindAcademyAssessment() {
         const selected = [...form.querySelectorAll(
           `input[name="${question.questionId}"]:checked`
         )].map((input) => input.value);
+        if (question.type === 'MULTIPLE_CHOICE' && selected.length === 0) {
+          output.textContent = 'Bu soru için en az bir seçenek işaretleyin.';
+          return;
+        }
         if (selected.length) {
           answers[question.questionId] = question.type === 'MULTIPLE_CHOICE'
             ? selected
