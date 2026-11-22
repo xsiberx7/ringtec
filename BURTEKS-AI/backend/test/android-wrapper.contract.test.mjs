@@ -573,3 +573,20 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /Call all methods from a background executor/);
   assert.match(engine, /not connected to the WebView bridge yet/);
 });
+
+
+test('offline model engine requires signed publisher manifest and local digest gate', async () => {
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+  assert.match(gate, /PublisherSignatureVerifier/);
+  assert.match(gate, /signatureVerifier: PublisherSignatureVerifier\? = null/);
+  assert.match(gate, /if \(!modelFile\.isFile \|\| !metadataFile\.isFile \|\| signatureVerifier == null\) return false/);
+  assert.match(gate, /publisherKeyId/);
+  assert.match(gate, /signedManifestPayload/);
+  assert.match(gate, /publisherSignatureBase64/);
+  assert.match(gate, /MessageDigest\.getInstance\("SHA-256"\)/);
+  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureBytes\)/);
+  assert.match(engine, /private val trustGate: OfflineAiModelTrustGate/);
+  assert.match(engine, /trustGate\.verify\(modelFile, metadataFile\)/);
+  assert.match(engine, /Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı/);
+});
