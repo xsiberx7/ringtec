@@ -52,7 +52,7 @@ export function assessLiteRtLmBuildCompatibility({
   }
 
   if (compareVersions(kotlin, requiredKotlin) < 0) reasons.push('Kotlin Android plugin ' + kotlinPluginVersion + ', gerekli ' + requiredKotlinVersion + ' sürümünden eski.');
-  if (compareVersions(gradle, requiredGradle) < 0) reasons.push('Gradle ' + gradleVersion + ', AGP ' + agpVersion + ' için gereken ' + requiredGradleVersion + sürümünden eski.');
+  if (compareVersions(gradle, requiredGradle) < 0) reasons.push('Gradle ' + gradleVersion + ', AGP ' + agpVersion + ' için gereken ' + requiredGradleVersion + ' sürümünden eski.'');
   if (!within(agp, minimumAgp, maximumAgp)) reasons.push('AGP ' + agpVersion + ', Kotlin plugin için desteklenen ' + minAgpVersion + '–' + maxAgpVersion + ' aralığının dışında.');
   if (minSdk < 24) reasons.push('LiteRT-LM Android için minSdk 24 veya üzeri gereklidir.');
 
