@@ -99,3 +99,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 59. Harici teknik taslak yedeği içinde iddia veya makine referansı REVIEWED ve reviewer bilgileriyle işaretlenmiş olsa bile içe aktarma bunları UNVERIFIED durumuna indirir; inceleyen kişi/tarih alanları ve bileşenlere eklenmiş sahte inceleme metadata'sı korunmaz.
+
+
+60. Yerel teknik taslak depolamasında JSON biçimi geçerli olsa bile kök değer null/dizi/sayı ise veya kaynak, iddia ya da makine referansı listeleri dizi değilse yükleme reddedilir; depodaki ham veri otomatik olarak boş veriyle değiştirilmez.
+61. Yerel teknik taslak kayıt listelerinde null kayıt bulunursa yükleme reddedilir; uygulama mevcut ham veriyi üzerine yazmaz ve yedek dışa aktarma hatayı görünür kılar.
+62. Harici teknik taslak yedeğinde kaynak, iddia veya makine referansı listeleri bozuksa ya da listelerde null kayıt varsa hem merge hem replace reddedilir; önceki teknik taslak yedeği birebir korunur.
