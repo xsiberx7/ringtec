@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 475 (geliştirme — son kaynak aşaması)
-v0.3.27-dev
+Stage 476 (geliştirme — son kaynak aşaması)
+v0.3.28-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1432,3 +1432,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bu aşama yalnızca artifact çözümleme/derleme kapısıdır. Gerçek modelin yayıncı imzası, güvenilir manifest anahtarı, modelin lisansı ve dosya hash'i doğrulanmadan model güvenilir kabul edilmez; fiziksel cihaz inference yoktur.
 - Stage 474 düzeltmesinden sonra backend CI #965 başarılı oldu; Android CI #853 derleme aşamasında takip ediliyor. Stage 475 için yeni CI sonuçları ayrıca doğrulanacak.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 476 — Model yayıncı doğrulaması ve çevrimdışı güvenlik kapısı
+- `src/core/offline-ai-runtime.mjs` artık native adapter kabulünde `verifyArtifact` fonksiyonunu zorunlu tutuyor. Fonksiyonun açıkça `true` döndürmediği durumda model yükleme yapılmıyor; yalnızca yerel SHA-256 eşleşmesi yayıncı kimliği doğrulaması yerine geçmiyor.
+- Testler, doğrulayıcı sağlamayan adapter'ın ve `false` döndüren doğrulayıcının model yüklemesini engellediğini doğruluyor.
+- Offline AI runtime, compatibility, manifest ve model repository modülleri service-worker precache listesine eklendi; cache v8'den v9'a yükseltildi. Testler cache migration ve modül varlığını kontrol ediyor.
+- Uygulama sürümü `0.3.28-dev`, Android versionCode 22 olarak yükseltildi; workflow APK kontrolü ve sürüm sözleşmeleri güncellendi.
+- Stage 475'in sabitlenmiş LiteRT-LM 0.18.1 artifact'i için dependency çözümleme ve Android debug/release CI sonucu bekleniyor. Kotlin Engine/Conversation API'si henüz bağlanmadı; publisher public key ve resmi imzalı manifest bulunmadığından inference bilinçli olarak kapalı.
+- Yerel model dosyasının bütünlüğü ve yayıncı özgünlüğü iki ayrı güvenlik özelliğidir. Güvenilir imza doğrulaması kurulmadan model çalıştırılmayacak.
+- Fiziksel Android cihaz testi, gerçek model yükleme ve Türkçe tekstil inference henüz yapılmadı. Ara APK/ZIP teslim edilmez.
