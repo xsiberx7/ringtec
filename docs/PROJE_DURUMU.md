@@ -117,3 +117,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İncelenmemiş kayıtlar varsayılan olarak UNVERIFIED; doğrulanmış kayıtlar inceleyen kişi ve tarih bilgisi olmadan kabul edilmez.
 - Tüm kayıtların kullanım kapsamı EDUCATIONAL_REFERENCE olarak sabitlenir; operasyonel fabrika kaydı oluşturulmaz.
 - Stage 295 CI doğrulaması bekleniyor.
+
+
+## Stage 296
+- Teknik Bilgi Merkezi doğrulama çekirdeği NestJS servis katmanına bağlandı.
+- POST /knowledge/sources/validate ve POST /knowledge/claims/validate uçları eklendi.
+- Uçlar yalnızca gelen eğitim/referans kayıtlarını doğrular ve normalize eder; kalıcı kayıt veya fabrika operasyonu oluşturmaz.
+- HTTP entegrasyon testlerine kaynak, teknik iddia ve hatalı iddia senaryoları eklendi.
+- Stage 295 çekirdek testleri CI'da başarılı; Stage 296 API doğrulaması bekleniyor.
