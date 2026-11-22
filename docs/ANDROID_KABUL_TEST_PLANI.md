@@ -1079,3 +1079,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 152. Model içe aktarma hash kabulü: UI kullanıcıdan manuel SHA-256 istememelidir. Android, seçilen model dosyasını geçici alana kopyalarken SHA-256 ve byte boyutunu hesaplamalı; imzalı manifestteki değerlerle eşleşmeden dosyayı hedef konuma taşımamalıdır. Model seçimi veya manifest seçimi iptalinde geçici dosyalar ve import kilidi temizlenmelidir. İmzalı manifest doğrulaması zorunlu kalmalıdır.
+
+
+153. Bellek baskısı kabulü: Android `onTrimMemory` kritik seviyeye geldiğinde ve `onLowMemory` çağrıldığında offline AI engine'i ana UI thread dışında kapatılmalıdır. Conversation ve Engine kaynakları bırakılmalı, runtime durumu `unloaded` olmalı ve AI prompt/yanıt kontrolleri devre dışı kalmalıdır. Temel eğitim/hesaplama ekranları etkilenmemelidir. Fiziksel cihazda gerçek bellek baskısı testi zorunludur.
