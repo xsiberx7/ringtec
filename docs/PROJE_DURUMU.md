@@ -166,3 +166,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Geçici mevcut seviye girdilerinden hedef seviyeye göre öğrenme açığı ve kurs önerisi üretilir.
 - Kişi/çalışan performans kaydı veya fabrika operasyon değerlendirmesi tutulmaz.
 - Yetkinlik çerçevesi, öğrenme yolu ve Stage 300 düzeltmeleri GitHub Actions run #87 üzerinde derleme/testlerden başarıyla geçti.
+
+
+## Stage 302
+- Yapay zekâ teknik öğretmeni için kanıta dayalı bağlam hazırlama çekirdeği eklendi.
+- Öğretmen bağlamı yalnızca REVIEWED ve geçerlilik tarihi uygun teknik iddiaları kullanır.
+- Kaynak ve iddia atıfları doğrulanır; kanıt yoksa INSUFFICIENT_VERIFIED_EVIDENCE döner.
+- Yanıt kuralları bilgi uydurmayı, operasyonel fabrika yönetimini ve makine kontrol talimatlarını açıkça dışlar.
+- Bu aşama model yanıtı üretmez; doğrulanabilir kanıt bağlamını ve atıf kontrolünü sağlar.
+- Stage 302 CI doğrulaması bekleniyor.
