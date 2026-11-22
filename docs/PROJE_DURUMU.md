@@ -1598,6 +1598,14 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Uygulama sürümü `0.3.45-dev`, Android versionCode 39. Bu doğrulama payload biçimini ve atıf kimliklerini kontrol eder; modelin içerik doğruluğu için kaynaklı yanıt denetimi ve insan incelemesi gerekliliğini ortadan kaldırmaz.
 
 
+## Stage 493 — Başlangıç tekstil verisi ve yerel inceleme akışı
+- İlk kurulumda 10 kaynak kaydı ve 26 tekstil sözlüğü tanımı yerel teknik bilgi deposuna otomatik başlangıç taslağı olarak yüklenir. Mevcut kullanıcının kayıtları üzerine otomatik birleştirme yapılmaz; boşaltma ve yedek geri yükleme davranışı korunur.
+- Başlangıç iddialarının tamamı `UNVERIFIED` ve düşük güven düzeyindedir. Bu kayıtlar AI öğretmen kanıtı olarak kullanılmaz; yalnızca kaynak ve iddia listesinde görünür.
+- Kaynak adresleri bilgi ekranında gösterilir. Kullanıcı, kaynağı gerçekten karşılaştırdıktan sonra inceleyen adı, tarih ve açık onay kutusuyla yerel inceleme kaydı oluşturabilir; bu kayıt bağımsız uzman sertifikası değildir.
+- İncelenmiş kayıt için inceleyen/tarih bilgisi görünür; hatalı işaretleme `İncelemeyi geri al` eylemiyle yeniden `UNVERIFIED` yapılabilir. Yedekten içe aktarılan inceleme bilgileri yine güvenlik için sıfırlanır.
+- İlk kurulum seed'i yalnızca uygulama tarafından etkinleştirilir. Testler ve boş depo kullanan entegrasyonlar için varsayılan store davranışı seed kapalıdır. Kullanıcı tüm kayıtları temizlediğinde boş depo korunur ve seed tekrar yüklenmez.
+
+
 ## Stage 494 — Öğretmen isteğinde gerçek takvim tarihi kontrolü
 - Native `GroundedTeacherRequestValidator` artık `asOf` alanını yalnızca biçimsel regex ile değil, `SimpleDateFormat` lenient=false ve UTC kullanarak gerçek takvim tarihi olarak doğrular.
 - 2026-02-30 gibi imkânsız tarihler reddedilir; 2024-02-29 gibi geçerli artık gün kabul edilir. Bu kontrol Android framework'e bağlı değildir ve JVM unit testlerinde çalışır.
