@@ -431,7 +431,6 @@ export function renderTeacher() {
       <div class="teacher-mark">✳</div>
       <h2>Çevrimdışı model cihaz kontrolü</h2>
       <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
-      <label class="field-label">Model dosyasının SHA-256 özeti (yerel bütünlük kontrolü)<input id="offline-model-sha256" class="control" maxlength="64" inputmode="text" autocomplete="off" placeholder="64 karakterlik SHA-256"></label>
       <button id="offline-model-import" class="secondary-button" type="button">Model ve imzalı manifesti içe aktar</button>
       <button id="offline-model-refresh" class="secondary-button" type="button">Kurulu model durumunu denetle</button>
       <button id="offline-model-remove" class="secondary-button" type="button">Kurulu modeli kaldır</button>
