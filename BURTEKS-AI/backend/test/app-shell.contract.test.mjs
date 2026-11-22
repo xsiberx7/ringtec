@@ -538,7 +538,8 @@ test('offline shell precaches every required Academy and technical learning modu
   for (const asset of cachedAssets) {
     await readFile(new URL('../../../src/' + asset.slice(2), import.meta.url));
   }
-  assert.match(worker, /caches\.open\(CACHE_NAME\)\.then\(\(cache\) => cache\.addAll\(APP_FILES\)\)/);
+  assert.match(worker, /self\\.addEventListener\\('install'[\\s\\S]*?event\\.waitUntil\\([\\s\\S]*?cache\\.addAll\\(APP_FILES\\)[\\s\\S]*?self\\.skipWaiting\\(\\)/);
+  assert.match(worker, /self\\.addEventListener\\('activate'[\\s\\S]*?event\\.waitUntil\\([\\s\\S]*?self\\.clients\\.claim\\(\\)/);
   assert.match(worker, /cached \|\| fetch\(event\.request\)/);
   assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/app"\)\)/);
   assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/core"\)\)/);
