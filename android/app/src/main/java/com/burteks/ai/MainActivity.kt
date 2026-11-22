@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.StatFs
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -107,6 +108,7 @@ class MainActivity : Activity() {
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             isVerticalScrollBarEnabled = false
             addJavascriptInterface(AndroidFileBridge(), "AndroidFileBridge")
+            addJavascriptInterface(AndroidAiDiagnosticsBridge(), "AndroidAiDiagnostics")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
@@ -220,6 +222,18 @@ class MainActivity : Activity() {
         return isTrustedAppUri(Uri.parse(currentUrl))
     }
 
+    private inner class AndroidAiDiagnosticsBridge {
+        @JavascriptInterface
+        fun getDeviceDiagnostics(): String {
+            val memory = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            val info = android.app.ActivityManager.MemoryInfo()
+            memory.getMemoryInfo(info)
+            val stat = StatFs(filesDir.absolutePath)
+            val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"
+            val arm64 = abi.startsWith("arm64-v8a")
+            return "{\\"sdk\\":${Build.VERSION.SDK_INT},\\"abi\\":\\"$abi\\",\\"arm64\\":$arm64,\\"totalRamBytes\\":${info.totalMem},\\"lowMemory\\":${info.lowMemory},\\"freeAppStorageBytes\\":${stat.availableBytes},\\"totalAppStorageBytes\\":${stat.totalBytes}}"
+        }
+    }
     private inner class AndroidFileBridge {
         @JavascriptInterface
         fun saveTextFile(filename: String, content: String) {
