@@ -136,3 +136,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 76. Uygulama cache alanı açılamaz veya cache okuma işlemi hata verirse service worker çevrimiçi GET isteğini aynı URL ile ağa yönlendirir; cache altyapısındaki hata uygulamanın çevrimiçi erişimini tek başına kesmemelidir. Ağ bağlantısı yoksa ağ isteğinin başarısız olması normaldir; bu test çevrimiçi hata toleransını doğrular.
+
+
+77. BURTEKS-AI v6 cache alanı başarıyla açılsa bile ilgili GET isteği için `cache.match()` hata verirse service worker aynı URL ile ağ yedeğine geçer; cache eşleşme hatası çevrimiçi isteği kesmemelidir.
