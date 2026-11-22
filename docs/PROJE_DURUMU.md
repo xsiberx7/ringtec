@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 470 (geliştirme — en son kayıtlı aşama)
+Stage 471 (geliştirme — en son kayıtlı aşama)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1390,3 +1390,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - src/core/offline-ai-runtime.mjs uyumluluk sonucu BLOCKED olduğunda verilmiş olsa bile native adapter'ı devre dışı bırakır; model yükleme ve inference çağrılarını reddeder.
 - LiteRT-LM bağımlılığına geçmeden önce Kotlin/AGP/Gradle wrapper sürümleri birlikte yükseltilmeli ve CI'da assembleDebug doğrulaması yapılmalıdır. Bu aşamada toolchain yükseltmesi yapılmadı; Gradle wrapper dosyası mevcut konumda bulunamadığı için sürüm zinciri eksik kabul edildi.
 - Test sözleşmeleri eklendi; bu ortamda test komutları, Android derlemesi veya CI çalıştırılmadı. Gerçek cihaz inference yoktur. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 471 — Kotlin ve Android build zinciri eşleştirmesi
+- Resmî Kotlin Gradle Plugin uyumluluk tablosuna göre Kotlin 2.3.10; Gradle 7.6.3–9.0.0 ve AGP 8.2.2–9.0.0 aralıklarını destekler. Android'in AGP tablosuna göre AGP 8.7 için gereken Gradle 8.9'dur.
+- Android root build plugin sürümü Kotlin 2.0.21'den 2.3.10'a yükseltildi. AGP 8.7.3, CI Gradle 8.9, Java 17, compileSdk 35 ve minSdk 24 korundu. Gradle wrapper dosyası depoda bulunmadığından CI'daki sabit Gradle 8.9 kurulumu kaynak olarak kullanılıyor; eksik wrapper üretilmedi.
+- LiteRT-LM build gate artık Kotlin, Gradle, AGP ve minSdk koşullarını birlikte kontrol eder. Mevcut eşleşme yalnızca BUILD_CANDIDATE'dir; gerçek bağımlılık çözümleme ve assembleDebug/assembleRelease CI sonucu gelmeden build başarılı kabul edilmez.
+- Android wrapper sözleşme testine Kotlin/AGP/Gradle sürüm eşleşmesi kontrolü eklendi.
+- Kaynak değişiklikleri GitHub'a kaydedildi. Bu çalışma oturumunda test komutu, Android derlemesi veya CI çalıştırılmadı; gerçek cihazda model yükleme/inference yapılmadı. Ara APK/ZIP teslim edilmez.
