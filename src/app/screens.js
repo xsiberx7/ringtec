@@ -35,6 +35,48 @@ const FORMULAS = Object.freeze({
       { name: 'massKg', label: 'Kütle (kg)', min: '0.0001', step: 'any' },
       { name: 'tex', label: 'Tex', min: '0.0001', step: 'any' }
     ]
+  },
+  fabric_width_conversion_candidate: {
+    title: 'Kumaş eni birim dönüşümü',
+    description: 'Santimetre cinsinden eni metre ve inç olarak dönüştürür.',
+    fields: [{ name: 'widthCm', label: 'En (cm)', min: '0.0001', step: 'any' }]
+  },
+  fabric_roll_length_candidate: {
+    title: 'Teorik top uzunluğu',
+    description: 'Kütle, gramaj ve en varsayımlarıyla teorik uzunluk.',
+    fields: [
+      { name: 'massKg', label: 'Varsayımsal kütle (kg)', min: '0.0001', step: 'any' },
+      { name: 'gsm', label: 'Gramaj (g/m²)', min: '0.0001', step: 'any' },
+      { name: 'widthM', label: 'En (m)', min: '0.0001', step: 'any' }
+    ]
+  },
+  elastane_core_candidate: {
+    title: 'Elastan özlü iplik senaryosu',
+    description: 'Ne, elastan denyesi ve çekim varsayımlarından teorik bileşen hesabı.',
+    fields: [
+      { name: 'ne', label: 'Pamuk Ne', min: '0.0001', step: 'any' },
+      { name: 'elastaneDenier', label: 'Elastan denyesi', min: '0.0001', step: 'any' },
+      { name: 'draft', label: 'Varsayımsal çekim oranı', min: '0.0001', step: 'any' }
+    ]
+  },
+  ring_production_candidate: {
+    title: 'Ring teorik üretim senaryosu',
+    description: 'İğ sayısı, çıkış hızı, süre ve randıman varsayımlarından teorik tahmin; operasyon planı değildir.',
+    fields: [
+      { name: 'spindles', label: 'Varsayımsal iğ sayısı', min: '0.0001', step: 'any' },
+      { name: 'deliveryMMin', label: 'Varsayımsal çıkış hızı (m/dk)', min: '0.0001', step: 'any' },
+      { name: 'totalTex', label: 'Toplam Tex', min: '0.0001', step: 'any' },
+      { name: 'hours', label: 'Senaryo süresi (saat)', min: '0.0001', step: 'any' },
+      { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0.0001', max: '100', step: 'any' }
+    ]
+  },
+  inventory_feasibility_candidate: {
+    title: 'Elastan oranı senaryosu',
+    description: 'Varsayımsal elastan miktarı ve oranından teorik iplik kütlesi tahmini; stok takibi yapmaz.',
+    fields: [
+      { name: 'availableElastaneKg', label: 'Varsayımsal elastan miktarı (kg)', min: '0', step: 'any' },
+      { name: 'elastanePercent', label: 'Elastan oranı (%)', min: '0.0001', max: '99.9999', step: 'any' }
+    ]
   }
 });
 
