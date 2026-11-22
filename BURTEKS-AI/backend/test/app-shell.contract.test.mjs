@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { NAV_ITEMS, normalizeRoute, renderNavigation } from '../../../src/app/navigation.js';
+import { renderScreen, getFormulaSchema } from '../../../src/app/screens.js';
+
+test('mobile app shell exposes the five core educational sections', async () => {
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  assert.match(html, /name="viewport"/);
+  assert.match(html, /id="app-main"/);
+  assert.match(html, /type="module"/);
+  assert.deepEqual(NAV_ITEMS.map((item) => item.id), [
+    'home', 'calculations', 'academy', 'knowledge', 'teacher'
+  ]);
+});
+
+test('navigation normalizes known and unknown routes safely', () => {
+  assert.equal(normalizeRoute('#calculations'), 'calculations');
+  assert.equal(normalizeRoute('#/teacher'), 'teacher');
+  assert.equal(normalizeRoute('#not-a-page'), 'home');
+  assert.match(renderNavigation('home'), /aria-current="page"/);
+});
+
+test('screen templates include scope notices and calculator schemas', () => {
+  assert.match(renderScreen('home'), /canlı fabrika yönetimi/i);
+  assert.match(renderScreen('academy'), /Textile Akademisi/);
+  assert.match(renderScreen('knowledge'), /Kaynak kataloğu/);
+  assert.match(renderScreen('teacher'), /Henüz canlı model bağlantısı/);
+  assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
+  assert.equal(getFormulaSchema('unknown_formula'), null);
+});
+
+test('PWA metadata and responsive styles are present', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8'));
+  const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  assert.equal(manifest.short_name, 'BURTEKS-AI');
+  assert.equal(manifest.lang, 'tr-TR');
+  assert.match(css, /@media \(max-width: 520px\)/);
+  assert.match(css, /prefers-reduced-motion/);
+});
