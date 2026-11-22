@@ -959,3 +959,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 114. App kabuğu klavye kullanıcıları için atlama bağlantısı sağlamalı; bağlantı `#app-main` hedefine gitmeli, ana içerik programatik odak alabilmeli ve her ana rotada gezinme yalnızca bir `aria-current="page"` işaretçisi üretmelidir.
+
+
+115. Android MainActivity penceresi yazılım klavyesi açıldığında WebView görünür alanını yeniden boyutlandırmalıdır (`windowSoftInputMode="adjustResize"`); form alanları klavye arkasında kalmamalı ve donanım hızlandırma korunmalıdır.
