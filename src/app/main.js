@@ -6,6 +6,7 @@ import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
 import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
+import { TEXTILE_GLOSSARY_SOURCES } from './glossary-sources.js';
 import { searchGlossary, sortGlossaryEntries } from '../core/glossary.mjs';
 import { createLocalKnowledgeStore } from './local-knowledge-store.js';
 import { APP_CONFIG } from './configuration.js';
@@ -492,7 +493,12 @@ function bindGlossarySearch() {
         provenance.className = 'field-help';
         provenance.textContent = entry.reviewStatus === 'REVIEWED'
           ? 'İnceleyen: ' + entry.reviewedBy + ' · Tarih: ' + entry.reviewedAt + ' · Kaynaklar: ' + entry.sourceIds.join(', ')
-          : 'Kaynak incelemesi bekleniyor; bu terim doğrulanmış teknik kanıt değildir.';
+          : entry.sourceIds.length
+            ? 'Kaynak adayları (henüz incelenmedi): ' + entry.sourceIds.map((sourceId) => {
+              const source = TEXTILE_GLOSSARY_SOURCES.find((candidate) => candidate.sourceId === sourceId);
+              return source ? source.title + ' — ' + source.publisher : sourceId;
+            }).join('; ') + '. Bu terim doğrulanmış teknik kanıt değildir.'
+            : 'Kaynak incelemesi bekleniyor; bu terim doğrulanmış teknik kanıt değildir.';
         const related = document.createElement('div');
         related.className = 'glossary-related';
         const relatedEntries = entry.relatedTermIds
