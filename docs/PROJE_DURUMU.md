@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 474 (geliştirme — son kaynak aşaması)
-v0.3.26-dev
+Stage 475 (geliştirme — son kaynak aşaması)
+v0.3.27-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1422,3 +1422,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Uygulama, Android Gradle ve CI APK denetimindeki sürüm `0.3.26-dev` olarak eşitlendi; Android versionCode 20 korundu. Sürüm eşitliği sözleşme testine bağlandı.
 - Sonraki teknik kapı: LiteRT-LM gerçek bağımlılık/API entegrasyonu öncesi uyumlu artifact/sürüm doğrulaması; runtime ancak debug/release CI ve model imza/özgünlük koşulları sağlandığında ilerletilecek. Fiziksel cihazda Türkçe tekstil soruları, bellek kullanımı, CPU/GPU davranışı ve çevrimdışı inference henüz doğrulanmadı.
 - Ara APK/ZIP teslim edilmez; nihai teslim yalnızca kararlı Android sürümü ve kabul testleri tamamlandığında yapılır.
+
+
+## Stage 475 — LiteRT-LM Android artifact sabitleme
+- Resmî LiteRT-LM Kotlin Android kılavuzu, Gradle için `com.google.ai.edge.litertlm:litertlm-android` Maven artifact'ini ve 0.17.0/0.17.1/0.18.0/0.18.1 sürümlerinin Kotlin metadata 2.4.0 taşıdığını; tüketen Kotlin kodu için Kotlin 2.3 veya üzeri gerektiğini belirtiyor. `latest.release` yerine tekrarlanabilir derleme için `0.18.1` sabitlendi. Kaynak: https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
+- Android Kotlin plugin 2.3.10, AGP 8.7.3, Gradle 8.9 ve minSdk 24 mevcut toolchain olarak korundu. LiteRT-LM dependency eklendi; henüz `Engine`/`Conversation` çağrısı veya native inference adapter etkinleştirilmedi.
+- İlk entegrasyon CPU-first olarak tutuluyor. GPU/NPU izinleri ve native library gereksinimleri cihaz/ABI kabul testleri yapılmadan açılmıyor.
+- App version `0.3.27-dev`, Android versionCode 21 olarak yükseltildi. CI APK denetimi ve sözleşme testleri sürüm değerleriyle eşitlenecek.
+- Bu aşama yalnızca artifact çözümleme/derleme kapısıdır. Gerçek modelin yayıncı imzası, güvenilir manifest anahtarı, modelin lisansı ve dosya hash'i doğrulanmadan model güvenilir kabul edilmez; fiziksel cihaz inference yoktur.
+- Stage 474 düzeltmesinden sonra backend CI #965 başarılı oldu; Android CI #853 derleme aşamasında takip ediliyor. Stage 475 için yeni CI sonuçları ayrıca doğrulanacak.
+- Ara APK/ZIP teslim edilmez.
