@@ -592,3 +592,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android gerçek cihaz kabul planına Academy derslerinde sözlük terimi bağlantılarının görünmesi eklendi.
 - Dört dersin ilgili kavramları göstermesi ve sözlüğe geçildiğinde DRAFT uyarısının korunması manuel kontrol maddesidir.
 - Bu kontrol gerçek cihazda henüz yapılmış sayılmaz; CI dokümantasyon doğrulaması bekleniyor.
+
+
+## Stage 362
+- Textile Academy derslerindeki sözlük bağlantıları açıkça "(DRAFT)" etiketiyle gösterilir.
+- Taslak terimlerin ders içindeki referans olarak görünmesi, doğrulanmış teknik kaynak oldukları izlenimini oluşturmaz.
+- DRAFT uyarısı için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
