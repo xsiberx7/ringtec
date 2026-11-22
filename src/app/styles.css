@@ -72,3 +72,17 @@ button, input, select { font: inherit; }
   .page-heading { padding-top: 38px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+
+.academy-list { display: grid; gap: 16px; }
+.course-card { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.course-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.course-count, .lesson-time { color: var(--muted); font-size: 11px; }
+.course-card h2 { margin: 14px 0 6px; font-size: 21px; }
+.module-details { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+.module-details summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: 13px; font-weight: 750; }
+.module-details summary span { color: var(--muted); font-size: 11px; font-weight: 500; }
+.lesson-preview { padding: 14px 0 4px; border-top: 1px solid var(--line); margin-top: 12px; }
+.lesson-preview h3 { margin: 0; font-size: 15px; }
+.lesson-preview ul { padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.lesson-block { border-radius: 9px; padding: 11px 12px; background: #f1f5f6; font-size: 12px !important; }
+.lesson-block.caution { background: #fff5e8; color: #79521e; }
