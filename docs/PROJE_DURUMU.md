@@ -1237,3 +1237,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Aktivasyon testleri eski v4/v5/v6 cache alanlarının temizlenmesini, yeni v7 alanının korunmasını ve başka uygulamaların cache alanlarına dokunulmamasını doğrulayacak şekilde güncellendi. Android kabul planına 112 numaralı cache rollover kontrolü eklendi.
 - Stage 446 backend CI #830 ve Android CI #718 başarılıdır. Stage 447 backend CI #834 ve Android CI #722 başarılıdır.
 - Fiziksel cihazda mevcut PWA'nın güncel cache'e geçişi henüz test edilmedi; ara APK/ZIP teslim edilmez.
+
+
+## Stage 449
+- Beş ana uygulama ekranı (ana sayfa, hesaplamalar, Textile Academy, Teknik Bilgi Merkezi, AI Teknik Öğretmen) ve gezinme bileşenleri render edilerek satır içi `on...` olay işleyicisi veya `style` niteliği üretmedikleri otomatik testle doğrulanır.
+- Bu kontrol, sıkı CSP altında tüm etkileşimlerin yerel JavaScript olay dinleyicileri üzerinden çalışmasını korur. Android kabul planına 113 numaralı kontrol eklendi.
+- Stage 447 backend CI #834 ve Android CI #722 başarılıdır. Stage 448 backend CI #835 ilk v7 geçişinde eski cache beklentileri nedeniyle başarısız oldu; güncel testlerle #836–#838 ve Android #723–#726 başarılıdır. Stage 449 CI sonuçları beklenmektedir.
+- Fiziksel cihazda CSP ve ekran etkileşimleri henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
