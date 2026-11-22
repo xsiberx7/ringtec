@@ -77,7 +77,104 @@ const draftCourse = validateAcademyCourse({
   ]
 });
 
-export const ACADEMY_COURSES = Object.freeze([draftCourse]);
+
+const textileOverviewCourse = validateAcademyCourse({
+  courseId: 'COURSE-TEXTILE-FLOW-01',
+  title: 'Tekstil Üretim Zincirine Genel Bakış',
+  summary: 'Elyaftan ipliğe, kumaş oluşumundan terbiye ve test aşamalarına uzanan tekstil değer zincirini kavramsal düzeyde tanıtan taslak ders programı.',
+  category: 'TEXTILE_FUNDAMENTALS',
+  level: 'BEGINNER',
+  status: 'DRAFT',
+  modules: [
+    {
+      moduleId: 'MODULE-TEXTILE-FLOW-01',
+      title: 'Tekstil ürününün oluşum aşamaları',
+      lessons: [
+        {
+          lessonId: 'LESSON-TEXTILE-FLOW-01',
+          title: 'Tekstil değer zincirine giriş',
+          learningObjectives: [
+            'Elyaf, iplik, kumaş ve nihai tekstil ürünü kavramlarını birbirinden ayırmak.',
+            'Tekstil ürünlerinin farklı üretim yolları izleyebileceğini açıklamak.'
+          ],
+          contentBlocks: [
+            {
+              type: 'TEXT',
+              body: 'Tekstil ürünleri çoğunlukla lifsi ham maddelerden başlayan ve farklı ara ürünlerden geçebilen bir değer zincirinde ele alınır. Ürüne göre bazı aşamalar değişebilir, birleşebilir veya hiç kullanılmayabilir.'
+            },
+            {
+              type: 'CAUTION',
+              body: 'Bu genel akış tek bir fabrikanın zorunlu üretim sırası değildir. Ürün türü, malzeme ve üretim teknolojisi süreç akışını değiştirir.'
+            }
+          ],
+          estimatedMinutes: 15
+        },
+        {
+          lessonId: 'LESSON-TEXTILE-FLOW-02',
+          title: 'Elyaf ve iplik kavramları',
+          learningObjectives: [
+            'Elyafın tekstil yapısındaki rolünü açıklamak.',
+            'İplik yapısının sonraki kumaş oluşum aşamasına nasıl ara ürün sağladığını kavramak.'
+          ],
+          contentBlocks: [
+            {
+              type: 'TEXT',
+              body: 'Elyaf, iplik ve filament terimleri tekstil malzemesinin farklı yapı düzeylerini anlatır. İplik; kesikli liflerden, sürekli filamentlerden veya bunların farklı birleşimlerinden oluşabilir.'
+            },
+            {
+              type: 'KNOWLEDGE_REFERENCE',
+              body: 'Lif sınıflandırmaları ve iplik yapıları ayrı kaynak incelemesi tamamlanacak derslerde ayrıntılandırılacaktır.'
+            }
+          ],
+          estimatedMinutes: 20,
+          prerequisiteLessonIds: ['LESSON-TEXTILE-FLOW-01']
+        },
+        {
+          lessonId: 'LESSON-TEXTILE-FLOW-03',
+          title: 'Kumaş oluşum yöntemlerine genel bakış',
+          learningObjectives: [
+            'Dokuma ve örme kumaş yapılarını kavramsal olarak ayırt etmek.',
+            'Kumaş yapısının kullanım amacına göre değişebileceğini açıklamak.'
+          ],
+          contentBlocks: [
+            {
+              type: 'TEXT',
+              body: 'Dokuma kumaşlarda iplik sistemleri kesişerek yapı oluşturur. Örme kumaşlarda ilmek yapıları temel rol oynar. Her iki ana yaklaşımın da farklı alt türleri ve ürün uygulamaları vardır.'
+            },
+            {
+              type: 'CAUTION',
+              body: 'Bu ders yalnızca yapıların kavramsal farkını ele alır; makine ayarı, üretim parametresi veya operasyon talimatı içermez.'
+            }
+          ],
+          estimatedMinutes: 20,
+          prerequisiteLessonIds: ['LESSON-TEXTILE-FLOW-02']
+        },
+        {
+          lessonId: 'LESSON-TEXTILE-FLOW-04',
+          title: 'Terbiye, bitim ve ürün değerlendirme',
+          learningObjectives: [
+            'Terbiye ve bitim işlemlerinin tekstil ürünündeki genel amacını tanımak.',
+            'Ürün değerlendirmesinde test yöntemi ve kabul kriterinin kaynakla doğrulanması gerektiğini açıklamak.'
+          ],
+          contentBlocks: [
+            {
+              type: 'TEXT',
+              body: 'Terbiye ve bitim aşamaları tekstil malzemesinin görünümünü, tutumunu veya kullanım özelliklerini değiştirmek için uygulanabilir. Ürünün uygunluğu ise amaca ve ilgili test standardına göre değerlendirilir.'
+            },
+            {
+              type: 'CAUTION',
+              body: 'Kimyasal reçete, makine çalışma talimatı, proses setpoint veya test kabul limiti bu taslak ders kapsamında verilmez.'
+            }
+          ],
+          estimatedMinutes: 20,
+          prerequisiteLessonIds: ['LESSON-TEXTILE-FLOW-03']
+        }
+      ]
+    }
+  ]
+});
+
+export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse]);
 
 
 import { validateAcademyAssessment } from '../core/academy.mjs';
