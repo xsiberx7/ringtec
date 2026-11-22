@@ -919,3 +919,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Makine referansı içindeki yinelenen componentId değerleri hem merge hem replace modunda reddedilir; mevcut taslakların değişmediği doğrulanır.
 - Android kabul planına kontroller 57 ve 58 eklendi. Bunlar yalnızca eğitim amaçlı yerel teknik referanslardır; canlı fabrika verisi, makine kontrolü veya operasyonel kayıt kapsamı eklenmedi.
 - İlk backend CI run #660, test fikstüründe mevcut makine referansı kimliği de çakıştığı için nested component doğrulamasına ulaşmadan başarısız oldu; test fikstüründe yeni makine referansı kimliği kullanılarak düzeltildi. Düzeltme commitinin backend ve Android CI doğrulaması bekleniyor; fiziksel Android cihaz kabulü ayrıca yapılmalıdır.
+
+
+## Stage 408
+- Harici eğitim amaçlı teknik taslak yedeklerinin kendi başına inceleme/kanıt statüsü yükseltemediğini doğrulayan regresyon testi eklendi.
+- İçe aktarılan iddialar ve makine referansları REVIEWED ve reviewer metadata ile işaretlenmiş olsa bile UNVERIFIED olarak saklanır; reviewedBy/reviewedAt alanları atılır.
+- Makine bileşenlerine iliştirilmiş sahte reviewStatus, reviewedBy ve reviewedAt alanlarının da normalize edilmiş bileşen modeline taşınmadığı doğrulandı.
+- Android kabul planına kontrol 59 eklendi. Kapsam eğitim amaçlı yerel teknik referanslarla sınırlıdır.
+- Stage 407 backend CI #662 ve #663 başarılıdır. #664, test fikstürü düzeltmesinden önceki commit üzerinde eski test sürümünü çalıştırdığı için başarısızdır; düzeltme commitinin #663 backend doğrulaması başarılıdır. Stage 407 Android CI #550 ve #551 sonuçları henüz kesinleşmemiştir.
+- Stage 408 backend ve Android CI doğrulaması bekleniyor; fiziksel Android cihaz kabulü ayrıca yapılmalıdır.
