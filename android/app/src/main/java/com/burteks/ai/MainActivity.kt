@@ -546,6 +546,9 @@ class MainActivity : Activity() {
                     .put("importedAtEpochMs", System.currentTimeMillis())
                 metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
 
+                if (configuredPublisherSignatureVerifierOrNull() == null) {
+                    throw IllegalStateException("Bu Android sürümünde yayıncı public key tanımlı değil; model kurulumu kapalı.")
+                }
                 val trustGate = OfflineAiModelTrustGate.fromPinnedPublisherConfig()
                 if (!trustGate.verify(staging, metadataTemp, MODEL_FILENAME)) {
                     throw IllegalStateException("Yayıncı imzası veya imzalı manifest doğrulanamadı. Model kurulmadı.")
@@ -605,9 +608,11 @@ class MainActivity : Activity() {
         val dir = File(filesDir, "offline-models")
         val model = File(dir, MODEL_FILENAME)
         val metadataFile = File(dir, MODEL_METADATA_FILENAME)
+        val publisherKeyConfigured = configuredPublisherSignatureVerifierOrNull() != null
         val result = try {
             if (!model.isFile || !metadataFile.isFile) {
                 org.json.JSONObject().put("installed", false).put("integrity", "MISSING")
+                    .put("publisherKeyConfigured", publisherKeyConfigured)
             } else {
                 val metadata = org.json.JSONObject(metadataFile.readText(Charsets.UTF_8))
                 val expected = metadata.optString("sha256")
@@ -624,9 +629,11 @@ class MainActivity : Activity() {
                     .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
                     .put("bytes", model.length()).put("sha256", actual)
                     .put("publisherAuthenticityVerified", publisherVerified)
+                    .put("publisherKeyConfigured", publisherKeyConfigured)
             }
         } catch (_: Exception) {
             org.json.JSONObject().put("installed", model.exists()).put("integrity", "ERROR")
+                .put("publisherKeyConfigured", publisherKeyConfigured)
         }
         runOnUiThread {
             if (::webView.isInitialized && isTrustedAppOrigin()) {
