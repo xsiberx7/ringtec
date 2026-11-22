@@ -210,3 +210,53 @@ export const ACADEMY_ASSESSMENTS = Object.freeze([
     ]
   })
 ]);
+
+
+const textileOverviewAssessment = validateAcademyAssessment({
+  assessmentId: 'ASSESS-TEXTILE-FLOW-01',
+  lessonId: 'LESSON-TEXTILE-FLOW-01',
+  passMarkPct: 67,
+  questions: [
+    {
+      questionId: 'QUESTION-FLOW-01',
+      type: 'SINGLE_CHOICE',
+      prompt: 'Tekstil değer zincirindeki ara ürün sıralaması için en doğru genel ifade hangisidir?',
+      options: [
+        { optionId: 'OPT-A', text: 'Her tekstil ürünü aynı ve değişmez üretim sırasını izler.' },
+        { optionId: 'OPT-B', text: 'Ürün ve teknolojiye göre aşamalar değişebilir.' },
+        { optionId: 'OPT-C', text: 'Her tekstil ürünü doğrudan bitim işleminden başlar.' }
+      ],
+      correctOptionIds: ['OPT-B'],
+      explanation: 'Tekstil ürünlerinin üretim yolları ürün türüne ve kullanılan teknolojiye göre değişebilir.'
+    },
+    {
+      questionId: 'QUESTION-FLOW-02',
+      type: 'SINGLE_CHOICE',
+      prompt: 'Dokuma ve örme yapılarının temel kavramsal farkı hangi seçenekte doğru açıklanmıştır?',
+      options: [
+        { optionId: 'OPT-A', text: 'Dokuma iplik sistemlerinin kesişmesine, örme ilmek yapılarına dayanır.' },
+        { optionId: 'OPT-B', text: 'İkisi de yalnızca aynı ilmek yapısından oluşur.' },
+        { optionId: 'OPT-C', text: 'Dokuma ve örme yalnızca boya rengiyle ayrılır.' }
+      ],
+      correctOptionIds: ['OPT-A'],
+      explanation: 'Dokumada iplik sistemleri kesişir; örmede ilmek yapıları temel rol oynar.'
+    },
+    {
+      questionId: 'QUESTION-FLOW-03',
+      type: 'SINGLE_CHOICE',
+      prompt: 'Bir tekstil testinin kabul kriteri nasıl belirlenmelidir?',
+      options: [
+        { optionId: 'OPT-A', text: 'Her ürün için aynı kabul limiti varsayılmalıdır.' },
+        { optionId: 'OPT-B', text: 'Kaynak ve ürün amacına uygun yöntem/standart üzerinden doğrulanmalıdır.' },
+        { optionId: 'OPT-C', text: 'Sadece görsel tahminle belirlenmelidir.' }
+      ],
+      correctOptionIds: ['OPT-B'],
+      explanation: 'Test yöntemi ve kabul kriteri ilgili ürün amacı ve geçerli kaynak/standartla doğrulanmalıdır.'
+    }
+  ]
+});
+
+export const ACADEMY_ASSESSMENTS = Object.freeze([
+  ...ACADEMY_ASSESSMENTS,
+  textileOverviewAssessment
+]);
