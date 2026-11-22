@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 411
+Stage 413
 v0.3.25-dev
 
 ## Proje amacı
@@ -961,3 +961,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Activate aşamasında yalnızca önceki `burteks-ai-shell-` cache sürümünün silindiği; başka uygulama cache'lerinin ve kullanıcıya ait cache alanlarının korunup istemcilerin yeni worker tarafından devralındığı test edilir.
 - Android kabul planına 67 ve 68 numaralı gerçek cihaz kontrolleri eklendi: yeni worker kurulumu, çevrimdışı uygulama kabuğu ve güncelleme sonrası Akademi/teknik taslak verilerinin korunması.
 - Testler GitHub Actions backend CI üzerinde çalıştırılacaktır; fiziksel Android cihaz doğrulaması yapılmış sayılmaz. Bu aşamada uygulama kullanıcı verisi anahtarları veya gerçek fabrika operasyon kapsamı değiştirilmedi.
+
+
+## Stage 413
+- Service worker kurulumunda zorunlu uygulama dosyalarının önbelleğe alınması başarısız olursa install işleminin reddedildiği ve `skipWaiting` çağrısının yapılmadığı regresyon testi eklendi; böylece eksik kabukla yeni worker'ın erken etkinleşmesi engellenir.
+- Güncelleme/yeniden başlatma yaşam döngüsü simülasyonunda Akademi ilerleme ve teknik bilgi taslaklarının iki ayrı localStorage anahtarıyla aynen korunduğu; yalnızca eski BURTEKS-AI kabuk cache'inin silindiği test edilir.
+- Android kabul planına 69 ve 70 numaralı testler eklendi: başarısız çevrimdışı güncellemede eski worker'ın korunması ve güncelleme/yeniden başlatma sonrası eğitim verilerinin saklanması.
+- Bunlar otomatik çalışma zamanı/sözleşme testleridir; fiziksel Android cihazda güncelleme, çevrimdışı açılış ve veri kalıcılığı henüz doğrulanmış değildir.
+- Proje kapsamı değişmedi: canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi.
