@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 436 (geliştirme)
+Stage 437 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1152,3 +1152,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Hedef URI için `openOutputStream` null döndürürse sessiz başarı sayılmaz; hata durumu kullanıcıya bildirilir. Android sözleşme testi ve kabul planı 99 numaralı kontrolle güncellendi.
 - Stage 434 backend CI #772–#776 ve Android CI #660–#664 başarılıdır. Stage 435 CI sonuçları beklenmektedir.
 - Fiziksel cihazda başarı/iptal/yazma hatası kullanıcı akışı henüz test edilmedi; ara APK/ZIP sunulmaz.
+
+
+## Stage 437
+- Web uygulama kabuğundaki APP_CONFIG.version, Android Gradle versionName ve Android CI APK aapt kontrolündeki versionName/versionCode değerlerinin aynı sürüm tanımını kullandığını doğrulayan sözleşme testi eklendi.
+- versionCode değerinin pozitif tam sayı olması ve sürüm adı/kodunun APK doğrulama adımına taşınması denetlenir; sürüm yükseltmelerinde Android/web sürüm uyuşmazlığı CI'da yakalanır.
+- Android kabul planına 101 numaralı sürüm metadata tutarlılığı kontrolü eklendi.
+- Stage 436 backend CI #788 ve Android CI #676 başarılıdır. Stage 437 CI sonuçları beklenmektedir.
+- Bu aşama yalnızca sürüm tutarlılığı denetimidir; nihai imzalama ve gerçek cihaz kabulü tamamlanmış değildir. Ara APK/ZIP teslim edilmez.
