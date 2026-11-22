@@ -1604,6 +1604,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak adresleri bilgi ekranında gösterilir. Kullanıcı, kaynağı gerçekten karşılaştırdıktan sonra inceleyen adı, tarih ve açık onay kutusuyla yerel inceleme kaydı oluşturabilir; bu kayıt bağımsız uzman sertifikası değildir.
 - İncelenmiş kayıt için inceleyen/tarih bilgisi görünür; hatalı işaretleme `İncelemeyi geri al` eylemiyle yeniden `UNVERIFIED` yapılabilir. Yedekten içe aktarılan inceleme bilgileri yine güvenlik için sıfırlanır.
 - İlk kurulum seed'i yalnızca uygulama tarafından etkinleştirilir. Testler ve boş depo kullanan entegrasyonlar için varsayılan store davranışı seed kapalıdır. Kullanıcı tüm kayıtları temizlediğinde boş depo korunur ve seed tekrar yüklenmez.
+- Sürüm `0.3.48-dev`, Android versionCode 42 ile ilk kurulum veri paketi, yerel inceleme formu, kaynak URL görünümü ve geri alma eylemi birlikte sürümlendi.
 
 
 ## Stage 494 — Öğretmen isteğinde gerçek takvim tarihi kontrolü
