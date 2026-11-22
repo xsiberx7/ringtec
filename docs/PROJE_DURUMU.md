@@ -1056,3 +1056,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android sözleşme testine APK manifestinin tam dosya envanterini denetlediğini doğrulayan kontrol eklendi; Android kabul planına 86 numaralı kontrol eklendi.
 - Stage 422 backend CI #725–#728 ve Android CI #613–#616 başarılıdır. Stage 423 CI sonuçları beklenmektedir.
 - Bu aşamada APK yalnızca CI ortamında derlenip içeriği doğrulanır; kullanıcıya ara APK/ZIP sunulmaz ve fiziksel cihaz testi yapılmış sayılmaz.
+
+
+## Stage 424
+- Android uygulamasının WebView başlangıç URL'si, main.js içindeki göreli service-worker kayıt adresi ve worker'ın varsayılan scope'u URL çözümlemesiyle birlikte doğrulanır.
+- APP_FILES içindeki her uygulama/çekirdek dosyasının appassets.androidplatform.net origin'i ve /assets/www/ worker scope'u içinde kaldığını denetleyen regresyon testi eklendi; scope dışına çıkan veya farklı origin'e çözülen kaynaklar reddedilir.
+- Android kabul planına 87 numaralı native origin ve service-worker scope bütünlüğü kontrolü eklendi.
+- Stage 423 backend CI #729–#730 ve Android CI #617–#620 başarılıdır; dokümantasyon commitinin backend CI #731 çalışması son kontrol anında bağımlılık kurulumundaydı. Stage 424 CI sonuçları beklenmektedir.
+- Fiziksel Android cihazda çevrimdışı ilk açılış ve güncelleme kabulü henüz yapılmadı; ara APK/ZIP teslim edilmez.
