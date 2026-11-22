@@ -378,7 +378,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v5/);
+  assert.match(worker, /burteks-ai-shell-v6/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
@@ -614,7 +614,7 @@ test('service worker install precaches the complete shell before activating the 
     open: async (name) => ({
       addAll: async (assets) => { cachedAssets = [...assets]; }
     }),
-    keys: async () => ['burteks-ai-shell-v4', 'burteks-ai-shell-v5', 'other-app-cache'],
+    keys: async () => ['burteks-ai-shell-v4', 'burteks-ai-shell-v5', 'burteks-ai-shell-v6', 'other-app-cache'],
     delete: async () => true
   };
   runInNewContext(source, { self, caches, URL, Promise, fetch: async () => ({}) });
@@ -642,6 +642,7 @@ test('service worker activation deletes only prior BURTEKS-AI shell caches and c
     keys: async () => [
       'burteks-ai-shell-v4',
       'burteks-ai-shell-v5',
+      'burteks-ai-shell-v6',
       'other-app-cache',
       'user-generated-cache'
     ],
@@ -651,7 +652,7 @@ test('service worker activation deletes only prior BURTEKS-AI shell caches and c
   let activatePromise;
   listeners.get('activate')({ waitUntil: (promise) => { activatePromise = promise; } });
   await activatePromise;
-  assert.deepEqual(deleted, ['burteks-ai-shell-v4']);
+  assert.deepEqual(deleted, ['burteks-ai-shell-v4', 'burteks-ai-shell-v5']);
   assert.equal(claimCalled, true);
 });
 
@@ -699,7 +700,7 @@ test('worker update and restart preserve Academy and technical draft storage sna
   };
   const caches = {
     open: async () => ({ addAll: async () => {} }),
-    keys: async () => ['burteks-ai-shell-v5', 'burteks-ai-shell-v6', 'unrelated-cache'],
+    keys: async () => ['burteks-ai-shell-v6', 'burteks-ai-shell-v6', 'unrelated-cache'],
     delete: async (key) => { deleted.push(key); return true; }
   };
   runInNewContext(source, {
@@ -755,7 +756,7 @@ test('service worker serves cached GET assets without a network request', async 
   });
   assert.equal(await responsePromise, cachedResponse);
   assert.equal(networkCalls, 0);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v5']);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v6']);
 });
 
 test('service worker falls back to network when a GET asset is not cached', async () => {
@@ -782,7 +783,7 @@ test('service worker falls back to network when a GET asset is not cached', asyn
   listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
   assert.equal(await responsePromise, networkResponse);
   assert.equal(requestedUrl, request.url);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v5']);
+  assert.deepEqual(openedCaches, ['burteks-ai-shell-v6']);
 });
 
 test('service worker leaves non-GET requests untouched', async () => {
