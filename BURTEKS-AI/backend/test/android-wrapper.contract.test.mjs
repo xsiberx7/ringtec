@@ -518,3 +518,16 @@ test('Android WebView recreation restores saved navigation state before loading 
   assert.match(activity, /override fun onSaveInstanceState\(outState: Bundle\)[\s\S]*?webView\.saveState\(outState\)/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
 });
+
+
+test('Android file chooser cancels stale callbacks, returns null on cancellation and clears launch failures', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const chooser = activity.slice(activity.indexOf('override fun onShowFileChooser'), activity.indexOf('ViewCompat.setOnApplyWindowInsetsListener'));
+  const resultHandler = activity.slice(activity.indexOf('override fun onActivityResult'), activity.indexOf('override fun onSaveInstanceState'));
+
+  assert.match(chooser, /if \(!isTrustedAppOrigin\(\)\)\s*\{\s*callback\.onReceiveValue\(null\)[\s\S]*?return false/);
+  assert.match(chooser, /filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = callback[\s\S]*?startActivityForResult/);
+  assert.match(chooser, /catch \(_:\s*Exception\) \{\s*filePathCallback\?\.onReceiveValue\(null\)\s*filePathCallback = null\s*return false\s*\}/);
+  assert.match(resultHandler, /if \(requestCode == FILE_CHOOSER_REQUEST_CODE\)\s*\{\s*val callback = filePathCallback\s*filePathCallback = null[\s\S]*?resultCode == RESULT_OK && data != null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null/);
+});
