@@ -219,7 +219,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Service worker artık app ekranlarını, Formula Engine'i, teknik bilgi/öğretmen, Academy ve yetkinlik modüllerini aynı kök kapsamda önbelleğe alır.
 - Android Gradle assets görevi service worker dosyasını da yerel appassets köküne kopyalar.
 - Offline cache ve Android paketleme sözleşme testleri eklendi.
-- Stage 308 CI doğrulaması bekleniyor.
+- Offline app/core cache, service worker kapsamı ve Android asset kopyalama sözleşmeleri GitHub Actions run #143–#145 üzerinde başarılı; Android debug derlemesi run #15 ile doğrulandı.
 
 
 ## Stage 309
