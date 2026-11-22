@@ -395,3 +395,22 @@ test('Android and PWA launcher icons resolve to valid packaged vector assets', a
   assert.match(androidIcon, /<vector[\s\S]*?android:width="48dp"[\s\S]*?android:height="48dp"/);
   assert.match(androidIcon, /android:pathData=/);
 });
+
+
+test('PWA start URL and explicit scope stay inside the app shell and match HTML theme metadata', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8'));
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const startUrl = new URL(manifest.start_url, 'https://burteks.invalid/app/');
+  const scopeUrl = new URL(manifest.scope, 'https://burteks.invalid/app/');
+  const htmlTheme = html.match(/<meta name="theme-color" content="([^"]+)"/)?.[1];
+  const htmlManifest = html.match(/<link rel="manifest" href="([^"]+)"/)?.[1];
+
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(scopeUrl.pathname, '/app/');
+  assert.equal(startUrl.origin, scopeUrl.origin);
+  assert.ok(startUrl.pathname.startsWith(scopeUrl.pathname));
+  assert.equal(startUrl.pathname, '/app/index.html');
+  assert.ok(!manifest.start_url.includes('..'));
+  assert.equal(htmlTheme, manifest.theme_color);
+  assert.equal(htmlManifest, './manifest.webmanifest');
+});
