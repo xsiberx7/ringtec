@@ -691,7 +691,15 @@ render();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('../service-worker.js').catch(() => {});
+    const legacyAppScope = new URL('./', location.href).href;
+    navigator.serviceWorker.getRegistrations()
+      .then((registrations) => Promise.all(
+        registrations
+          .filter((registration) => registration.scope === legacyAppScope)
+          .map((registration) => registration.unregister())
+      ))
+      .then(() => navigator.serviceWorker.register('../service-worker.js'))
+      .catch(() => {});
   });
 }
 
