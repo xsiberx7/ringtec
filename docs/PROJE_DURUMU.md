@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 429 (geliştirme)
+Stage 430 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1104,3 +1104,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android sözleşme testine benzersiz APK girdisi kontrolü eklendi; kabul planına 93 numaralı kontrol eklendi.
 - Stage 427 backend CI #745–#747 ve Android CI #633–#635 başarılıdır. Stage 428 backend CI #748–#751 başarılı; Android CI #636, #637, #638 ve #639 sonuçları son kontrol anında devam etmektedir. Stage 429 CI sonuçları beklenmektedir.
 - Gerçek Android cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 430
+- Android Gradle web asset kopyalama görevinin `Sync` türünde olduğu ve `preBuild` öncesinde çalıştığı otomatik sözleşme testiyle doğrulanır.
+- App, core ve kök service-worker kaynak/hedef eşlemesi birlikte kontrol edilir; Gradle Sync semantiği sayesinde artık kaynakta bulunmayan eski varlıkların hedef APK varlık ağacında kalmaması güvence altına alınır.
+- Android kabul planına 94 numaralı eski/kalıntı asset temizliği kontrolü eklendi.
+- Stage 429 backend CI #753–#755 başarılıdır; ilk #752 koşusu test dosyası güncellemesinden önceki committe eski assertion nedeniyle başarısız oldu. Android CI #640–#643 başarıyla tamamlandı. Stage 430 CI sonuçları beklenmektedir.
+- Gerçek Android cihaz kabulü henüz yapılmadı; ara APK/ZIP teslim edilmez.
