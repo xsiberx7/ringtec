@@ -1286,3 +1286,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Safe-area testine sol/sağ padding kontrolü ve Android kabul planına 119 numaralı yatay güvenli alan kontrolü eklendi.
 - Stage 453 backend CI #861 ve Android CI #749 başarılıdır. Stage 454 backend CI #862–#865 ve Android CI #750–#753 sonuçları son kontrol anında çalışmaktadır. Stage 455 CI sonuçları beklenmektedir.
 - Yatay yönelim ve farklı ekran kesiklerinde fiziksel cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 456
+- Android status bar ve navigation bar renklerinin HTML/PWA `theme-color` değeriyle aynı olması için sözleşme testi eklendi; koyu sistem çubuğunda açık status bar ikonları da doğrulanır.
+- Android kabul planına 120 numaralı native/web sistem çubuğu tema tutarlılığı kontrolü eklendi.
+- Stage 453 backend CI #861 ve Android CI #749 başarılıdır. Stage 454 backend CI #862–#865 başarılı; Android CI #750–#753 son kontrol anında sürmektedir. Stage 455/456 CI sonuçları beklenmektedir.
+- Gerçek cihazda status/navigation bar görünümü ve ikon kontrastı henüz gözle test edilmedi; ara APK/ZIP teslim edilmez.
