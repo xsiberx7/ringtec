@@ -159,7 +159,10 @@ test('Android CI verifies every service-worker precache asset in both packaged A
   assert.match(workflow, /assets\/www\/\s*" \+ asset\[2:\]/);
   assert.match(workflow, /assets\/www\/service-worker\.js/);
   assert.match(workflow, /zipfile\.ZipFile\(sys\.argv\[1\]\)/);
-  assert.match(workflow, /missing = sorted\(expected - packaged\)/);
+  assert.match(workflow, /from collections import Counter/);
+  assert.match(workflow, /entry_counts = Counter\(apk\.namelist\(\)\)/);
+  assert.match(workflow, /missing = sorted\(path for path in expected if entry_counts\[path\] == 0\)/);
+  assert.match(workflow, /duplicated = sorted\(path for path in expected if entry_counts\[path\] > 1\)/);
   assert.match(workflow, /for APK in "\$DEBUG_APK" "\$RELEASE_APK"; do[\s\S]*?done/);
 });
 
