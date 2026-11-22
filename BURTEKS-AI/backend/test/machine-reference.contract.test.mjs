@@ -75,3 +75,13 @@ test('reviewed machine references require reviewer identity and date', () => {
   });
   assert.equal(reviewed.reviewStatus, 'REVIEWED');
 });
+
+
+test('machine reference snapshot validates source metadata, not only source ids', () => {
+  assert.throws(() => buildMachineReferenceSnapshot([{
+    sourceId: 'SRC-MACHINE-02',
+    title: '',
+    publisher: 'Publisher',
+    sourceType: 'TEXTBOOK'
+  }], []));
+});
