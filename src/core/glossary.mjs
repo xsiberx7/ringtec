@@ -15,6 +15,18 @@ function text(value, label, max = 1000) {
   return value.trim();
 }
 
+function calendarDate(value, label) {
+  const candidate = text(value, label, 10);
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(candidate)) {
+    throw new TypeError(`${label} geçerli YYYY-AA-GG tarihi olmalıdır.`);
+  }
+  const parsed = new Date(`${candidate}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== candidate) {
+    throw new TypeError(`${label} geçerli bir takvim tarihi olmalıdır.`);
+  }
+  return candidate;
+}
+
 function identifier(value, label) {
   const result = text(value, label, 64);
   if (!/^[A-Z0-9][A-Z0-9._-]{1,63}$/.test(result)) {
@@ -75,11 +87,7 @@ export function validateGlossaryCatalog(input) {
         throw new TypeError('İncelenmiş sözlük terimi en az bir kaynak içermelidir.');
       }
       reviewedBy = text(entry.reviewedBy, 'reviewedBy', 120);
-      reviewedAt = text(entry.reviewedAt, 'reviewedAt', 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewedAt) ||
-          new Date(`${reviewedAt}T00:00:00.000Z`).toISOString().slice(0, 10) !== reviewedAt) {
-        throw new TypeError('reviewedAt geçerli YYYY-AA-GG tarihi olmalıdır.');
-      }
+      reviewedAt = calendarDate(entry.reviewedAt, 'reviewedAt');
     }
 
     return Object.freeze({
