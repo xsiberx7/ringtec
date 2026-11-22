@@ -1,12 +1,11 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 279
-v0.2.79-dev
+Stage 280
+v0.2.80-dev
 
 ## Proje amacı
-Tekstil eğitimi, teknik bilgi,
-hesaplama ve yapay zekâ teknik öğretmeni.
+Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
 
 ## Ana modüller
 - Formula Engine
@@ -18,15 +17,15 @@ hesaplama ve yapay zekâ teknik öğretmeni.
 
 ## Güvenlik ve kapsam
 - Canlı fabrika operasyonu yönetimi yoktur.
-- Gerçek stok ve sipariş yönetimi yoktur.
+- Gerçek stok, sipariş, üretim, kalite veya bakım kaydı/operasyonu yoktur.
 - Makine kontrol komutları yoktur.
-- Teknik bilgiler doğrulanmadan
-  üretim talimatı olarak sunulmaz.
+- Teknik bilgiler doğrulanmadan üretim talimatı olarak sunulmaz.
 
-## Geliştirme durumu
-Android uygulama altyapısı ve teknik modüller geliştirilmektedir.
-Stage 279 kapsamında CI backend çalışma dizini düzeltildi.
-CI sonucu henüz doğrulanmadı; GitHub Actions çalışması bekleniyor.
+## Stage 280
+- CI derleme hatasının nedeni tespit edildi: Nest backend içinde tsconfig.json ve kaynak bootstrap/module dosyaları bulunmuyordu.
+- TypeScript yapılandırması, Nest CLI yapılandırması ve minimal AppModule/main bootstrap eklendi.
+- Backend temel kontrat testleri eklendi.
+- GitHub Actions'ın yeni commitlerle çalışması bekleniyor; sonuç henüz doğrulanmadı.
 
 ## Teslim hedefi
-Kararlı ve kurulabilir Android uygulaması.
+Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara APK/ZIP/dosya teslimi yapılmaz.
