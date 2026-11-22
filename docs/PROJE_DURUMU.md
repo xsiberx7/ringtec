@@ -360,7 +360,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Her hesaplama şeması için benzersiz alan adları, etiketler ve sayısal alt/üst sınırları test ediliyor.
 - Android dosya köprüsünün dışa aktarma çağrısı yalnızca güvenilir yerel appassets uygulama yolu etkin olduğunda kabul edilir.
 - Android wrapper güvenlik sözleşme testleri trusted origin kontrolünü kapsayacak şekilde genişletildi.
-- Formula şeması ve erişilebilirlik testleri run #167 başarılı. Trusted origin, Android paket derlemesi ve çevrimdışı modül grafiği testleri son CI koşusunda doğrulanıyor.
+- Formula şeması ve erişilebilirlik testleri run #167 başarılı. Offline cache testi ilk denemede yol ayrıştırma hatası verdi; düzeltme sonrası run #176 başarılı. Trusted origin kontrolü run #169, Android debug APK derlemesi ve paket içeriği run #186 üzerinde başarılı.
 
 
 ## Stage 327
