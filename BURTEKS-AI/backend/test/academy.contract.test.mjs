@@ -165,6 +165,8 @@ test('Academy progress stores only known completed lesson IDs locally', () => {
   assert.deepEqual(store.load().completedLessonIds, []);
   const one = store.setCompleted('LESSON-01', true);
   assert.deepEqual(one.completedLessonIds, ['LESSON-01']);
+  assert.ok(Object.isFrozen(one));
+  assert.ok(Object.isFrozen(one.completedLessonIds));
   assert.deepEqual(store.load().completedLessonIds, ['LESSON-01']);
   const two = store.setCompleted('LESSON-02', true);
   assert.deepEqual(two.completedLessonIds, ['LESSON-01', 'LESSON-02']);
@@ -193,4 +195,16 @@ test('Academy progress rejects duplicate, unknown and malformed lesson identifie
     removeItem: (key) => values.delete(key)
   }, ['LESSON-01']);
   assert.deepEqual(store.load().completedLessonIds, []);
+});
+
+
+test('Academy progress reads safely when device storage is unavailable', () => {
+  const store = createAcademyProgressStore({
+    getItem: () => { throw new Error('storage unavailable'); },
+    setItem: () => { throw new Error('storage unavailable'); },
+    removeItem: () => { throw new Error('storage unavailable'); }
+  }, ['LESSON-01']);
+  assert.deepEqual(store.load().completedLessonIds, []);
+  assert.throws(() => store.setCompleted('LESSON-01', true));
+  assert.throws(() => store.clear());
 });
