@@ -59,13 +59,13 @@ export function createAcademyProgressStore(storage, knownLessonIds) {
     try {
       raw = storage.getItem(STORAGE_KEY);
     } catch {
-      return emptyProgress();
+      throw new Error('Öğrenme ilerlemesi yerel depodan okunamadı; mevcut veri korunuyor.');
     }
     if (raw === null) return emptyProgress();
     try {
       return validateAcademyProgress(JSON.parse(raw), known);
     } catch {
-      return emptyProgress();
+      throw new Error('Öğrenme ilerlemesi bozuk veya uyumsuz; mevcut veri korunuyor.');
     }
   }
 
