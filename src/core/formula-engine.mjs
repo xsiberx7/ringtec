@@ -36,6 +36,14 @@ function result(formulaId, outputs, assumptions) {
 
 export function evaluateFormula(formulaId, input = {}) {
   switch (formulaId) {
+    case "fabric_width_conversion_candidate": {
+      const widthCm = positive(input.widthCm, "Genişlik");
+      return result(formulaId, { widthCm, widthM: widthCm / 100, widthInches: widthCm / 2.54 }, [
+        "Genişlik santimetre olarak girilir; metre ve inç karşılıkları hesaplanır.",
+        "Bu dönüşüm geometrik ölçü birimi dönüşümüdür."
+      ]);
+    }
+
     case "fabric_gsm_candidate": {
       const massGrams = positive(input.massGrams, "Numune kütlesi");
       const areaM2 = positive(input.areaM2, "Numune alanı");
@@ -143,6 +151,7 @@ export function evaluateFormula(formulaId, input = {}) {
 
 export function listFormulaIds() {
   return [
+    "fabric_width_conversion_candidate",
     "fabric_gsm_candidate",
     "yarn_length_candidate",
     "count_conversion",
