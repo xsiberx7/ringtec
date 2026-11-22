@@ -110,7 +110,9 @@ function bindAcademyProgress() {
     exportButton.addEventListener('click', () => {
       try {
         backupField.value = store.exportBackup();
-        if (status) status.textContent = 'Yedek hazır. JSON metnini kopyalayıp güvenli bir yerde saklayın.';
+        backupField.focus();
+        backupField.select();
+        if (status) status.textContent = 'Yedek hazır ve seçildi. Metni kopyalayıp güvenli bir yerde saklayın.';
       } catch (error) {
         if (status) status.textContent = error instanceof Error ? error.message : 'Yedek oluşturulamadı.';
       }
