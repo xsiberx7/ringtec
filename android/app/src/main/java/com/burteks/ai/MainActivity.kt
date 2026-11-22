@@ -35,6 +35,8 @@ class MainActivity : Activity() {
     private var pendingModelStaging: File? = null
     private var pendingModelBytes: Long? = null
     private val modelImportExecutor = Executors.newSingleThreadExecutor()
+    private val offlineAiExecutor = Executors.newSingleThreadExecutor()
+    private var offlineAiEngine: OfflineAiEngine? = null
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
@@ -264,13 +266,79 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun getRuntimeStatus() {
+            if (!isTrustedAppOrigin()) return
+            offlineAiExecutor.execute {
+                val loaded = offlineAiEngine?.isLoaded() == true
+                notifyOfflineAiRuntime(if (loaded) "loaded" else "unloaded",
+                    if (loaded) "Çevrimdışı model bellekte hazır." else "Çevrimdışı model belleğe yüklenmedi.")
+            }
+        }
+
+        @JavascriptInterface
+        fun loadModel() {
+            if (!isTrustedAppOrigin()) return
+            offlineAiExecutor.execute {
+                try {
+                    val engine = offlineAiEngine ?: OfflineAiEngine(
+                        this@MainActivity,
+                        OfflineAiModelTrustGate.fromPinnedPublisherConfig()
+                    )
+                    engine.load(File(filesDir, "offline-models/" + MODEL_FILENAME))
+                    offlineAiEngine = engine
+                    notifyOfflineAiRuntime("loaded", "Yayıncı imzası doğrulandı; çevrimdışı model belleğe yüklendi.")
+                } catch (error: Exception) {
+                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı model yüklenemedi.")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun generate(prompt: String) {
+            if (!isTrustedAppOrigin()) return
+            if (prompt.isBlank() || prompt.length > 8000) {
+                notifyOfflineAiRuntime("error", "Soru boş olmamalı ve 8000 karakteri aşmamalıdır.")
+                return
+            }
+            offlineAiExecutor.execute {
+                try {
+                    val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
+                    val response = engine.generate(prompt)
+                    notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response)
+                } catch (error: Exception) {
+                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun unloadModel() {
+            if (!isTrustedAppOrigin()) return
+            offlineAiExecutor.execute {
+                try {
+                    offlineAiEngine?.unload()
+                    offlineAiEngine = null
+                    notifyOfflineAiRuntime("unloaded", "Model bellekten kapatıldı.")
+                } catch (error: Exception) {
+                    notifyOfflineAiRuntime("error", error.message ?: "Model kapatılamadı.")
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun removeModel() {
             runOnUiThread {
                 if (!isTrustedAppOrigin()) return@runOnUiThread
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("Çevrimdışı modeli kaldır")
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
-                    .setPositiveButton("Kaldır") { _, _ -> modelImportExecutor.execute { deleteInstalledModel() } }
+                    .setPositiveButton("Kaldır") { _, _ ->
+                        offlineAiExecutor.execute {
+                            offlineAiEngine?.unload()
+                            offlineAiEngine = null
+                            modelImportExecutor.execute { deleteInstalledModel() }
+                        }
+                    }
                     .setNegativeButton("Vazgeç", null)
                     .show()
             }
@@ -285,12 +353,31 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (!isTrustedAppOrigin() || pendingModelSha256 != null) return@runOnUiThread
                 pendingModelSha256 = expectedSha256.lowercase()
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "*/*"
+                offlineAiExecutor.execute {
+                    try {
+                        offlineAiEngine?.unload()
+                        offlineAiEngine = null
+                        runOnUiThread {
+                            if (!isTrustedAppOrigin()) {
+                                pendingModelSha256 = null
+                                notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
+                                return@runOnUiThread
+                            }
+                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                                type = "*/*"
+                            }
+                            try { startActivityForResult(intent, MODEL_IMPORT_REQUEST_CODE) }
+                            catch (_: Exception) {
+                                pendingModelSha256 = null
+                                notifyModelImportResult("error", "Dosya seçicisi açılamadı.")
+                            }
+                        }
+                    } catch (error: Exception) {
+                        pendingModelSha256 = null
+                        runOnUiThread { notifyModelImportResult("error", error.message ?: "Model kapatılamadı.") }
+                    }
                 }
-                try { startActivityForResult(intent, MODEL_IMPORT_REQUEST_CODE) }
-                catch (_: Exception) { pendingModelSha256 = null; notifyModelImportResult("error", "Dosya seçicisi açılamadı.") }
             }
         }
     }
