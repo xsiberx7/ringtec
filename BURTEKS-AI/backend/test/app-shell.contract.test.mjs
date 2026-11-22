@@ -37,8 +37,14 @@ test('screen templates include scope notices and calculator schemas', () => {
 test('PWA metadata and responsive styles are present', async () => {
   const manifest = JSON.parse(await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8'));
   const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  const serviceWorker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.equal(manifest.short_name, 'BURTEKS-AI');
   assert.equal(manifest.lang, 'tr-TR');
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(main, /register\('\.\.\/service-worker\.js'\)/);
+  assert.match(serviceWorker, /\.\/core\/formula-engine\.mjs/);
+  assert.match(serviceWorker, /\.\/core\/technical-teacher\.mjs/);
+  assert.match(serviceWorker, /cache\.addAll\(APP_FILES\)/);
 });
