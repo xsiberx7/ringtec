@@ -588,3 +588,11 @@ test('local educational draft storage explicitly migrates legacy schema and reje
   assert.match(tests, /legacy local draft snapshot without schemaVersion or machineReferences migrates to schema v1/);
   assert.match(tests, /unknown future local draft schema is rejected without replacing the stored snapshot/);
 });
+
+
+test('service worker update cleanup is restricted to the BURTEKS-AI shell cache namespace', async () => {
+  const serviceWorker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  assert.match(serviceWorker, /keys\\.filter\\(\\(key\\) => key\\.startsWith\\('burteks-ai-shell-'\\) && key !== CACHE_NAME\\)/);
+  assert.match(serviceWorker, /\\.map\\(\\(key\\) => caches\\.delete\\(key\\)\\)/);
+  assert.match(serviceWorker, /const CACHE_NAME = 'burteks-ai-shell-v[0-9]+'/);
+});
