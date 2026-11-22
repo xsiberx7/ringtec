@@ -496,13 +496,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 346
 - Sözlük arama ve kategori filtreleme sonuçları Türkçe yerel ayarına göre alfabetik sıralanır.
 - Sonuç sayacı alfabetik sıralama durumunu da açıkça bildirir.
-- Türkçe alfabetik sıralama için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- Türkçe alfabetik sıralama UI sözleşmesi Android CI run #367 üzerinde başarılı.
 
 
 ## Stage 347
 - Türkçe alfabetik sıralama, arayüzden ayrılarak yeniden kullanılabilir çekirdek fonksiyona taşındı.
 - Sıralama fonksiyonu girdiyi değiştirmez; Türkçe karakterlerin sırası için tr yerel ayarı kullanılır.
-- Çekirdek sıralama birim testi ve ekran entegrasyon sözleşmesi eklendi; CI doğrulaması bekleniyor.
+- Çekirdek sıralama birim testi Node CI run #262, ekran entegrasyon sözleşmesi Node CI run #261 ve Android debug/release paketi run #375 üzerinde başarılı. Önceki Android run #371–#374, test beklentisinin helper taşıma değişikliğine yetişmediği ara commit'lerde başarısız oldu; düzeltilmiş test ile son paket doğrulaması başarılı.
 
 
 ## Stage 348
