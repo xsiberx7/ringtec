@@ -414,3 +414,19 @@ test('PWA start URL and explicit scope stay inside the app shell and match HTML 
   assert.equal(htmlTheme, manifest.theme_color);
   assert.equal(htmlManifest, './manifest.webmanifest');
 });
+
+
+test('PWA manifest declares a stable application identity within its scope', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8'));
+  const base = 'https://burteks.invalid/app/';
+  const appId = new URL(manifest.id, base);
+  const scope = new URL(manifest.scope, base);
+  const startUrl = new URL(manifest.start_url, base);
+
+  assert.ok(manifest.id, 'PWA id must be explicit and stable');
+  assert.equal(appId.origin, scope.origin);
+  assert.ok(appId.pathname.startsWith(scope.pathname));
+  assert.equal(appId.pathname, '/app/');
+  assert.equal(startUrl.origin, appId.origin);
+  assert.ok(startUrl.pathname.startsWith(scope.pathname));
+});
