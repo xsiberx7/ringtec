@@ -433,6 +433,8 @@ export function renderTeacher() {
       <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
       <label class="field-label">Modelin doğrulanmış SHA-256 özeti<input id="offline-model-sha256" class="control" maxlength="64" inputmode="text" autocomplete="off" placeholder="64 karakterlik SHA-256"></label>
       <button id="offline-model-import" class="secondary-button" type="button">Model dosyasını içe aktar</button>
+      <button id="offline-model-refresh" class="secondary-button" type="button">Kurulu model durumunu denetle</button>
+      <button id="offline-model-remove" class="secondary-button" type="button">Kurulu modeli kaldır</button>
       <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Model dosyası APK dışında tutulur. Yalnızca güvenilir kaynaktan alınmış SHA-256 özetiyle eşleşen dosya kurulur; henüz doğrulanmış model özeti tanımlı değildir.</p>
       <h2>Kanıta dayalı öğretmen altyapısı</h2>
       <p>Bu ekranda yalnızca REVIEWED durumundaki ve geçerlilik tarihi uygun teknik iddialar kanıt olarak aranır. Yerel taslaklar doğrulanmış bilgi kabul edilmez.</p>
