@@ -1321,3 +1321,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Model artifact references: LiteRT Community Qwen3-1.7B model card and Qwen project documentation. Community device measurements are not treated as BURTEKS-AI verification.
 - No model download, native runtime code, APK build, CI or physical-device inference was executed in this stage; integration remains pending.
 - No interim ZIP/APK/file delivery.
+
+
+## Stage 462 — AI offline model device eligibility screen design
+- AI Teknik Öğretmen için cihaz uygunluğu/kurulum öncesi bilgilendirme ekranı tasarlandı: RAM, boş depolama, Android sürümü, 64-bit işlemci uyumluluğu ve isteğe bağlı GPU hızlandırma durumlarını açıklayan kontrol listesi.
+- Tasarım eşikleri (henüz cihazda ölçülüp doğrulanmış gereksinimler değil): 6 GB RAM kontrollü uyumluluk adayı; 8 GB RAM rahat kullanım hedefi; Android 10+ ön değerlendirme; ARM64; model ve runtime için en az 3 GB boş alan, 5 GB önerilen alan. GPU hızlandırma opsiyonel; destek durumuna bağlı.
+- Ekran kararları: “Uygun / sınırlı / uygun değil / kontrol edilemiyor” durumları, RAM ve depolama ölçümleri izin/Android API kısıtlarına bağlı gösterilir; ölçülemeyen değerler tahmin edilmez. Kullanıcıya modelin ~932 MB dosya boyutunun toplam RAM ihtiyacı olmadığı açıklanır.
+- Model indirme başlamadan önce boyut, checksum doğrulaması, iptal, düşük depolama uyarısı ve model silme seçenekleri tasarım kapsamına alınır. Varsayılan otomatik indirme yok; kullanıcı onayı gerekir.
+- Bu aşama UX/teknik tasarım ve kabul ölçütlerini kayda alır; ekran ve native ölçüm kodu henüz uygulanmadı. CI ve gerçek cihaz doğrulaması yapılmadı. Ara APK/ZIP teslim edilmez.
