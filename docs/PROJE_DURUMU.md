@@ -132,5 +132,5 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Şema; kaynak izlenebilirliği, inceleme durumu, güven düzeyi, geçerlilik tarihleri ve EDUCATIONAL_REFERENCE kapsamını kısıtlarla korur.
 - İncelenmiş iddialarda inceleyen kişi/tarih zorunludur; kaynak silme davranışı iddia izlenebilirliğini koruyacak şekilde RESTRICT olarak tanımlanır.
 - Bu migration yalnızca eğitim/teknik referans kayıtlarını kapsar; stok, sipariş, üretim, kalite veya bakım operasyon tabloları içermez.
-- Migration sözleşme testi eklendi; SQL motorunda gerçek migration çalıştırması henüz yapılmadı.
-- Stage 297 CI doğrulaması bekleniyor.
+- Migration sözleşme testi eklendi ve GitHub Actions run #66 derleme/test adımları başarılı.
+- SQL motorunda gerçek PostgreSQL migration çalıştırması henüz yapılmadı.
