@@ -45,7 +45,10 @@ jobs:
           test -s "$DEBUG_APK"
           test -s "$RELEASE_APK"
           for APK in "$DEBUG_APK" "$RELEASE_APK"; do
-            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.burteks.ai' versionCode='19'"
+            BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
+            grep -F "package: name='com.burteks.ai' versionCode='19' versionName='0.3.24-dev'" <<< "$BADGING"
+            grep -F "sdkVersion:'24'" <<< "$BADGING"
+            grep -F "targetSdkVersion:'35'" <<< "$BADGING"
             unzip -l "$APK" | grep -F "assets/www/app/index.html"
             unzip -l "$APK" | grep -F "assets/www/core/formula-engine.mjs"
             unzip -l "$APK" | grep -F "assets/www/service-worker.js"
