@@ -1038,3 +1038,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 138. Stage 475 LiteRT-LM artifact kabulü: Android app Gradle dosyası `com.google.ai.edge.litertlm:litertlm-android:0.18.1` sürümünü açıkça sabitlemelidir; `latest.release` gibi dinamik sürüm kabul edilmez. Kotlin 2.3.10+, AGP 8.7.3, Gradle 8.9, Java 17 ve minSdk 24 eşleşmesi korunur. CI dependency çözümleme ve debug/release derlemesini doğrulamalıdır. Dependency'nin eklenmesi Engine/Conversation entegrasyonu, modelin güvenilirliği veya cihazda inference başarısı anlamına gelmez. İlk inference aşaması CPU-first olmalı; GPU/NPU ancak ayrı cihaz testlerinden sonra açılmalıdır.
+
+
+139. Stage 476 model güven zinciri: native adapter yalnızca zorunlu `verifyArtifact` doğrulayıcısına sahip olduğunda kullanılabilir; doğrulayıcı tam olarak `true` döndürmeden `loadModel` çağrılmamalıdır. Yerel SHA-256 eşleşmesi yayıncı imza doğrulamasından ayrı raporlanmalıdır. Doğrulayıcı yoksa veya başarısızsa inference kapalı kalmalıdır. Service worker offline AI runtime, compatibility, manifest, repository ve device modüllerini cache v9 altında içermelidir; eski cache v8 temizlenmelidir. Bu sözleşmelerin Node CI'da geçmesi gerçek yayıncı anahtarı, model imzası veya fiziksel cihaz inference kabulinin yerine geçmez.
