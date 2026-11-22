@@ -1076,3 +1076,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 151. Kaynaklı offline AI kabulü: sorgu en fazla 120 karakter olmalıdır. `buildTechnicalTeacherContext` yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları sağlayabilir. `buildGroundedTeacherRequest` `NO_GENERATION` döndürürse native `generate` çağrısı yapılmamalıdır. Kanıt varsa yalnızca bu kanıt ve izin verilen citation ID listesi modele aktarılmalı; çıktı JSON `answer/citationIds` biçiminde parse edilmeli ve `validateGroundedTeacherAnswer` doğrulamasından geçmelidir. Bilinmeyen veya eksik atıflar reddedilmeli; yanıt düz metin olarak gösterilmelidir.
+
+
+152. Model içe aktarma hash kabulü: UI kullanıcıdan manuel SHA-256 istememelidir. Android, seçilen model dosyasını geçici alana kopyalarken SHA-256 ve byte boyutunu hesaplamalı; imzalı manifestteki değerlerle eşleşmeden dosyayı hedef konuma taşımamalıdır. Model seçimi veya manifest seçimi iptalinde geçici dosyalar ve import kilidi temizlenmelidir. İmzalı manifest doğrulaması zorunlu kalmalıdır.
