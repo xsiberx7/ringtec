@@ -369,3 +369,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Ürün türüne göre süreç akışının değişebileceği açıkça belirtilir; kurs DRAFT durumundadır.
 - Makine ayarı, proses setpoint, kimyasal reçete ve operasyon talimatı içermez.
 - Kurs yapısı, ön koşul zinciri ve taslak durumunu doğrulayan sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 328
+- Textile Academy değerlendirme arayüzü tek kursa sabit olmaktan çıkarıldı; her sınav kendi ders kimliği ve değerlendirme kimliğiyle eşleşir.
+- Tek seçimli sorular radio, çoklu seçimli sorular checkbox bileşeniyle gösterilir.
+- Çoklu seçim sorusunda boş yanıt UI katmanında engellenir; sonuçlar yalnızca geçici oturum geri bildirimi olarak kalır.
+- Tekstil değer zinciri kursu için üç soruluk ders bağlantılı değerlendirme eklendi.
+- Birden fazla değerlendirme formu, kimlik eşleşmesi ve çoklu seçim davranışı için sözleşme testleri eklendi; CI doğrulaması bekleniyor.
