@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 488 (geliştirme — son kaynak aşaması)
-v0.3.40-dev
+Stage 489 (geliştirme — son kaynak aşaması)
+v0.3.41-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1553,3 +1553,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kullanıcı kaynak hash'ini elle kopyalamak zorunda kalmadığı için yanlış hash kaynaklı hatalar azaltıldı; güven kökü hâlâ uygulamaya sabitlenmiş yayıncı imzasıdır.
 - Service worker cache v14. Android ve app-shell sözleşme testleri manuel hash alanının bulunmadığını ve hash'in yerel hesaplandığını kontrol eder.
 - Uygulama sürümü `0.3.40-dev`, Android versionCode 34. Gerçek publisher key/manifest ve fiziksel cihaz kabulü henüz tamamlanmadı.
+
+
+## Stage 489 — Android bellek baskısında model kaynaklarını kapatma
+- `MainActivity.onTrimMemory()` kritik Android bellek baskısında, `onLowMemory()` ise sistem düşük bellek bildirimi verdiğinde çevrimdışı AI engine'ini tek arka plan executor'ında kapatır.
+- Conversation ve Engine kaynakları `OfflineAiEngine.unload()` üzerinden serbest bırakılır; UI'ya `unloaded` runtime olayı gönderilir ve soru/yanıt kontrolleri kapanır.
+- Activity teardown sırasında executor kapanmışsa bellek temizleme callback'i uygulamayı çökertmez.
+- Bu koruma yalnızca isteğe bağlı AI modelini etkiler; BURTEKS-AI'nin temel eğitim, teknik referans ve hesaplama modüllerini kapatmaz.
+- Android wrapper testine bellek callback'i ve engine kapatma sözleşmesi eklendi.
+- Uygulama sürümü `0.3.41-dev`, Android versionCode 35. Fiziksel cihazda bellek baskısı ve model unload davranışı ayrıca test edilmelidir.
