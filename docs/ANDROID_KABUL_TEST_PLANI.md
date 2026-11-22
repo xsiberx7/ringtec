@@ -82,3 +82,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 - AI model sağlayıcısı ve sunucu veri deposu bağlanacaksa ayrı güvenlik, gizlilik ve kimlik doğrulama incelemesi.
 - Nihai sürüm numarası, versionCode artışı ve imzalama stratejisi.
 - Nihai paket dışında ara APK/ZIP teslim edilmemesi.
+
+
+52. Geçerli teknik taslak yedeği içe aktarılırken yerel depolama yazma hatası oluşturulur; mevcut teknik kaynak ve iddialar değişmeden kalır.
+53. Geçerli Akademi yedeği geri yüklenirken yerel depolama yazma hatası oluşturulur; mevcut ders ilerlemesi korunur.
+54. Akademi ilerlemesi temizlenirken yerel depolama kaldırma hatası oluşturulur; önceki ders ilerlemesi yeniden açılışta korunur.
