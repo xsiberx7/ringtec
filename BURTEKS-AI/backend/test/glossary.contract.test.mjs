@@ -126,3 +126,13 @@ test('glossary related-term links resolve to existing unique entries', () => {
     reviewStatus: 'DRAFT', relatedTermIds: ['TERM-RELATED-02']
   }] }));
 });
+
+
+test('glossary search matches English aliases and Turkish case-insensitive terms', () => {
+  const weft = searchGlossary(TEXTILE_GLOSSARY, 'WEFT', true);
+  assert.equal(weft.length, 1);
+  assert.equal(weft[0].term, 'Atkı');
+  const knit = searchGlossary(TEXTILE_GLOSSARY, 'ÖRME', true);
+  assert.equal(knit.length, 1);
+  assert.equal(knit[0].term, 'Örme kumaş');
+});
