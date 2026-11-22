@@ -149,3 +149,21 @@ test('offline cache includes every local module imported by the app entry point'
   assert.ok(cachedPaths.has('app/index.html'));
   assert.ok(cachedPaths.has('app/styles.css'));
 });
+
+
+test('textile academy catalog contains a prerequisite-linked textile value-chain draft', async () => {
+  const { ACADEMY_COURSES } = await import('../../../src/app/academy-catalog.js');
+  const course = ACADEMY_COURSES.find((item) => item.courseId === 'COURSE-TEXTILE-FLOW-01');
+  assert.ok(course);
+  assert.equal(course.status, 'DRAFT');
+  assert.equal(course.category, 'TEXTILE_FUNDAMENTALS');
+  assert.equal(course.lessonCount, 4);
+  const lessons = course.modules.flatMap((module) => module.lessons);
+  assert.equal(new Set(lessons.map((lesson) => lesson.lessonId)).size, lessons.length);
+  assert.deepEqual(lessons[3].prerequisiteLessonIds, ['LESSON-TEXTILE-FLOW-03']);
+  assert.ok(lessons.every((lesson) => lesson.learningObjectives.length > 0));
+  assert.ok(lessons.every((lesson) => lesson.contentBlocks.length > 0));
+  assert.ok(lessons.flatMap((lesson) => lesson.contentBlocks)
+    .some((block) => block.type === 'CAUTION'));
+  assert.match(renderScreen('academy'), /Tekstil Üretim Zincirine Genel Bakış/);
+});
