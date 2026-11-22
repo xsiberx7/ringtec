@@ -24,6 +24,8 @@ test('navigation normalizes known and unknown routes safely', () => {
 test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('home'), /canlı fabrika yönetimi/i);
   assert.match(renderScreen('academy'), /Tekstil Akademisi/);
+  assert.match(renderScreen('academy'), /TASLAK/);
+  assert.match(renderScreen('academy'), /Tekstil Hesaplamalarına Giriş/);
   assert.match(renderScreen('knowledge'), /Kaynak kataloğu/);
   assert.match(renderScreen('teacher'), /Henüz canlı model bağlantısı/);
   assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
