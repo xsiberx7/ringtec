@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 397
+Stage 398
 v0.3.25-dev
 
 ## Proje amacı
@@ -842,3 +842,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına depolama alanı hatası ve bozuk yedekle güvenli geri dönüş kontrolleri eklendi.
 - Bu testler yalnızca yerel eğitim taslaklarını kapsar; gerçek fabrika operasyon verisi veya sunucu senkronizasyonu eklenmedi.
 - Backend CI run #601 başarılı; Android CI run #489 sürüyor.
+
+
+## Stage 398
+- Yerel teknik taslak deposunda temizleme işlemi depolama hatasıyla başarısız olduğunda mevcut snapshot'ın korunması için regresyon testi eklendi.
+- Android kabul planına temizleme hatası, veri koruma ve kullanıcıya hata bildirimi kontrolü eklendi.
+- Bu güvence yalnızca cihazdaki eğitim amaçlı teknik taslaklara ilişkindir; operasyonel fabrika kayıtları kapsam dışıdır.
+- CI doğrulaması bekleniyor.
