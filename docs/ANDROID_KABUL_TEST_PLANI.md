@@ -212,3 +212,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 103. Android yedek dışa aktarma dosya seçicisi başlatılamazsa bekleyen yedek içeriği temizlenmeli ve uygulama güvenli sabit hata durumu göstermelidir; başlatma hatası sessiz başarısızlık olarak kalmamalıdır.
+
+
+104. Android launcher icon kaynağı AndroidManifest.xml içinde tanımlı olmalı ve mevcut vector drawable dosyasına çözülmelidir. PWA manifestindeki her ikon yolu uygulama içindeki geçerli SVG dosyasına çözülmeli ve service worker önbellek listesinde bulunmalıdır.
