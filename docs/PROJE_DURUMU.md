@@ -352,3 +352,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - CI tarafından otomatik doğrulanan derleme/paket/test adımları ile gerçek cihazda henüz yapılmamış manuel kontroller açıkça ayrıldı.
 - Yayın öncesi gerçek cihaz testleri, kaynak/ders teknik incelemesi, AI sağlayıcısı ve veri deposu güvenlik incelemesi, imzalama ve versionCode artışı kapatma koşulu olarak tanımlandı.
 - Android kabul test planı ve kapsam kontrolü GitHub Actions run #274 üzerinde başarılı; Android debug APK derlemesi ve APK içeriği doğrulaması run #163 üzerinde başarılı.
+
+
+## Stage 326
+- Formula Engine ekranı artık mevcut tüm hesaplama şemalarını dışarı açan katalog fonksiyonuna sahip.
+- Hesaplama seçicisi açıklama metnine bağlandı; sonuç alanı erişilebilir durum bildirimi olarak işaretlendi.
+- Her hesaplama şeması için benzersiz alan adları, etiketler ve sayısal alt/üst sınırları test ediliyor.
+- Android dosya köprüsünün dışa aktarma çağrısı yalnızca güvenilir yerel appassets uygulama yolu etkin olduğunda kabul edilir.
+- Android wrapper güvenlik sözleşme testleri trusted origin kontrolünü kapsayacak şekilde genişletildi.
+- Stage 326 GitHub Actions doğrulaması bekleniyor.
