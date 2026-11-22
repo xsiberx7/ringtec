@@ -96,3 +96,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 57. Teknik taslak yedeği içe aktarılırken bir iddianın, makine referansının veya makine bileşeninin kaynak listesinde bulunmayan kaynak kimliği varsa hem merge hem replace reddedilir; mevcut taslakların tamamı değişmeden kalır.
 
 58. Bir makine referansında aynı componentId iki kez kullanılmışsa yedek içe aktarma hem merge hem replace modunda reddedilir; kayıtlar sessizce birleştirilmez ve mevcut taslaklar korunur.
+
+
+59. Harici teknik taslak yedeği içinde iddia veya makine referansı REVIEWED ve reviewer bilgileriyle işaretlenmiş olsa bile içe aktarma bunları UNVERIFIED durumuna indirir; inceleyen kişi/tarih alanları ve bileşenlere eklenmiş sahte inceleme metadata'sı korunmaz.
