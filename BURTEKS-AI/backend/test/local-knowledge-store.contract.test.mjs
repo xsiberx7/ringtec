@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalKnowledgeStore } from '../../../src/app/local-knowledge-store.js';
+import { createAcademyProgressStore } from '../../../src/core/academy-progress.mjs';
 import { buildTechnicalTeacherContext } from '../../../src/core/technical-teacher.mjs';
 
 function memoryStorage() {
@@ -223,4 +224,59 @@ test('storage read failures are surfaced instead of being treated as an empty dr
   const store = createLocalKnowledgeStore(storage);
   assert.throws(() => store.load(), /storage read unavailable/);
   assert.throws(() => store.addSource(source), /storage read unavailable/);
+});
+
+
+test('educational draft backup survives store recreation without promoting unverified claims', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const firstSession = createLocalKnowledgeStore(storage);
+  firstSession.addSource(source);
+  firstSession.addClaim(claim);
+  const backup = firstSession.exportData();
+
+  const afterRestart = createLocalKnowledgeStore(storage);
+  assert.equal(afterRestart.exportData(), backup);
+  assert.equal(afterRestart.search('cotton').length, 0);
+  assert.equal(afterRestart.search('cotton', true)[0].reviewStatus, 'UNVERIFIED');
+});
+
+test('Academy progress backup cannot be imported as an educational draft backup', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); },
+    removeItem(key) { values.delete(key); }
+  };
+  const academy = createAcademyProgressStore(storage, ['LESSON-01']);
+  academy.setCompleted('LESSON-01', true);
+  const academyBackup = academy.exportBackup();
+
+  const drafts = createLocalKnowledgeStore(memoryStorage());
+  drafts.addSource(source);
+  const before = drafts.exportData();
+  assert.throws(() => drafts.importData(academyBackup, 'replace'), /eğitim taslak yedeği biçiminde değil/);
+  assert.equal(drafts.exportData(), before);
+});
+
+test('educational draft backup cannot be imported as Academy progress backup', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); },
+    removeItem(key) { values.delete(key); }
+  };
+  const academy = createAcademyProgressStore(storage, ['LESSON-01']);
+  academy.setCompleted('LESSON-01', true);
+  const before = values.get('burteks-ai:academy-progress:v1');
+
+  const drafts = createLocalKnowledgeStore(memoryStorage());
+  drafts.addSource(source);
+  const draftBackup = drafts.exportData();
+  assert.throws(() => academy.importBackup(draftBackup), /Yedek biçimi veya sürümü geçersiz/);
+  assert.equal(values.get('burteks-ai:academy-progress:v1'), before);
+  assert.deepEqual(academy.load().completedLessonIds, ['LESSON-01']);
 });
