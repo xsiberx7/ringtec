@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 493 (geliştirme — son kaynak aşaması)
-v0.3.45-dev
+Stage 494 (geliştirme — son kaynak aşaması)
+v0.3.46-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1596,3 +1596,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Validator Android bağımlılığı olmayan `java.net.URI` kullanacak şekilde ayrıldı; gerçek JVM unit testleri `testDebugUnitTest` göreviyle Android CI'a eklendi. JUnit ve JSON test bağımlılıkları eklendi.
 - Unit testler geçerli kanıt isteğini kabul eder; serbest prompt, eşleşmeyen/tekrarlanan ID, HTTP/kullanıcı bilgili URL, kaynak eksikliği, fazla kaynak ve limit aşımını reddeder.
 - Uygulama sürümü `0.3.45-dev`, Android versionCode 39. Bu doğrulama payload biçimini ve atıf kimliklerini kontrol eder; modelin içerik doğruluğu için kaynaklı yanıt denetimi ve insan incelemesi gerekliliğini ortadan kaldırmaz.
+
+
+## Stage 494 — Öğretmen isteğinde gerçek takvim tarihi kontrolü
+- Native `GroundedTeacherRequestValidator` artık `asOf` alanını yalnızca biçimsel regex ile değil, `SimpleDateFormat` lenient=false ve UTC kullanarak gerçek takvim tarihi olarak doğrular.
+- 2026-02-30 gibi imkânsız tarihler reddedilir; 2024-02-29 gibi geçerli artık gün kabul edilir. Bu kontrol Android framework'e bağlı değildir ve JVM unit testlerinde çalışır.
+- Android unit testlerine imkânsız tarih reddi ve geçerli artık gün kabulü eklendi.
+- Uygulama sürümü `0.3.46-dev`, Android versionCode 40. Stage 493 native request validator JVM testleri Android CI'da `testDebugUnitTest` ile çalıştırılacak.
