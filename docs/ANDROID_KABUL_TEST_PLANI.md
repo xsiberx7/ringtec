@@ -68,6 +68,12 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 46. Uygulama güncellemesinden sonra aynı uygulama verisi korunarak teknik taslaklar ve Akademi ilerlemesi ayrı ayrı yeniden açılır; her iki veri kümesinin biçimi ve içerik bütünlüğü doğrulanır. Bu kontrol fiziksel Android cihazda yapılmadan tamamlandı sayılmaz.
 47. Uygulama yeniden başlatıldıktan sonra yerel teknik taslaklar kaynak bağlantılarıyla, doğrulanmamış statüsü korunarak yüklenir; Akademi ders ilerlemesi yalnızca bilinen ders kimlikleriyle yüklenir.
 
+
+48. Önceki uygulama sürümünden kalan `schemaVersion` alanı bulunmayan yerel teknik taslak verisi açılır; kaynak ve iddialar kaybolmadan yüklenir.
+49. Eski yerel taslakta `machineReferences` alanı bulunmuyorsa güvenli boş listeye geçirilir; ilk başarılı kayıt sonrasında veri `schemaVersion: 1` ile saklanır.
+50. Tanınmayan ileri şema sürümüne sahip yerel taslak verisi açılırken hata bildirilir; uygulama veriyi boş veriyle veya yeni şemayla üzerine yazmaz.
+51. Şema geçişi sonrasında teknik iddialar `UNVERIFIED` kalır; geçiş işlemi doğrulama statüsü veya kaynak bağlantılarını yükseltmez/değiştirmez.
+
 ## Yayın öncesi kapatma koşulları
 
 - Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
