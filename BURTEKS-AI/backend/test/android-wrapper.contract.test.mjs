@@ -17,6 +17,10 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.ok(activity.includes("appassets.androidplatform.net"));
   assert.match(activity, /javaScriptCanOpenWindowsAutomatically = false/);
   assert.match(activity, /safeBrowsingEnabled = true/);
+  assert.match(activity, /onSaveInstanceState/);
+  assert.match(activity, /restoreState\(savedInstanceState\)/);
+  assert.match(activity, /webView\.onPause\(\)/);
+  assert.match(activity, /webView\.onResume\(\)/);
   assert.match(activity, /assets\/www\/app\/index\.html/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
   assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
