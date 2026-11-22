@@ -1186,5 +1186,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 441
 - PWA manifestine açık `scope: "./"` tanımı eklendi; uygulama başlangıç URL'sinin kendi uygulama dizininde kalması tarayıcı varsayılanlarına bırakılmıyor.
 - Otomatik sözleşme testi `start_url`, `scope`, `display`, HTML manifest bağlantısı ve tema renginin birbiriyle tutarlı olduğunu denetler. Android kabul planına 105 numaralı kontrol eklendi.
-- Stage 440 backend CI #803 ve Android CI #691 başarılıdır. Stage 441 CI sonuçları beklenmektedir.
+- Stage 440 backend CI #803 ve Android CI #691 başarılıdır. Stage 441 backend CI #804–#806 ve Android CI #692–#694 başarılıdır.
 - PWA yükleme/ana ekrana ekleme davranışı fiziksel Android cihazda henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 442
+- PWA manifestine açık `id: "./"` alanı eklendi. Böylece kurulu PWA'nın kimliği yalnızca başlangıç URL'sinin biçimine veya fragment bölümüne bağlı kalmaz.
+- Otomatik test, PWA kimliğinin aynı origin'de ve tanımlı uygulama scope'u içinde kaldığını; başlangıç URL'sinin de scope dışına çıkmadığını doğrular. Android kabul planına 106 numaralı kontrol eklendi.
+- Stage 441 backend CI #804–#806 ve Android CI #692–#694 başarılıdır. Stage 442 CI sonuçları beklenmektedir.
+- Gerçek Android tarayıcıda mevcut PWA kurulumunun yeni kimlikle güncellenme davranışı fiziksel cihazda henüz test edilmedi; ara APK/ZIP teslim edilmez.
