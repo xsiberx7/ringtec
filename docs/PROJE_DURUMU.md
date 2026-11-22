@@ -1345,3 +1345,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Model runtime Gradle bağımlılığı ve Kotlin sürüm gereksinimleri mevcut Android build ayarlarıyla eşleştirilmeden source import eklenmeyecek. Dependency compatibility build gate olarak belirlendi.
 - Resmi LiteRT-LM Android örnekleri doğrultusunda engine.initialize arka plan thread'inde; engine/conversation tek sahibi olan executor üzerinden; model dosyası APK/assets dışında. GPU optional native library deklarasyonları cihaz desteği kontrolüyle değerlendirilir.
 - Stage 464 bileşen mimarisi ve bağımlılık kabul kapısı dokümantasyonudur; dependency eklenmedi, APK build/test/device inference yapılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 465 — Native cihaz tanılama köprüsü
+- Android tarafında WebView için sınırlı tanılama arayüzü eklendi: SDK seviyesi, ABI/ARM64 bilgisi, toplam RAM, düşük RAM işareti ve uygulama alanı boş/toplam depolaması.
+- AI öğretmen ekranında tanılama bilgileri gösterilir; sonuç uyumluluk garantisi olarak sunulmaz.
+- Tanılama köprüsü yalnızca okuma bilgileri döndürür; model yükleme, dosya indirme veya inference yetkisi içermez.
+- Kotlin kaynak değişikliği GitHub'a kaydedildi; Android derlemesi/cihaz testi bu ortamda doğrulanmadı.
