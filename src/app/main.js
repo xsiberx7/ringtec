@@ -1,6 +1,7 @@
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
+import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
 import { ACADEMY_ASSESSMENTS } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { createLocalKnowledgeStore } from './local-knowledge-store.js';
@@ -19,6 +20,7 @@ function render() {
   main.focus({ preventScroll: true });
   if (route === 'calculations') bindCalculator();
   if (route === 'knowledge') bindKnowledgeScreen();
+  if (route === 'teacher') bindTeacherScreen();
   if (route === 'academy') {
     bindAcademyAssessment();
     bindCompetencyPath();
@@ -195,6 +197,46 @@ function bindKnowledgeScreen() {
   searchInput.addEventListener('input', renderKnowledgeSearch);
   includeDrafts.addEventListener('change', renderKnowledgeSearch);
   renderKnowledgeLists();
+}
+
+function bindTeacherScreen() {
+  const form = document.querySelector('#teacher-query-form');
+  const output = document.querySelector('#teacher-evidence-result');
+  if (!form || !output) return;
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const store = getKnowledgeStore();
+    if (!store) {
+      output.textContent = 'Bu cihazda yerel teknik bilgi deposu kullanılamıyor.';
+      return;
+    }
+    try {
+      const query = new FormData(form).get('query');
+      const context = buildTechnicalTeacherContext(store.load(), { query });
+      output.replaceChildren();
+      if (context.status === 'INSUFFICIENT_VERIFIED_EVIDENCE') {
+        output.textContent = 'İncelenmiş ve geçerliliği uygun kaynaklı kanıt bulunamadı. Bu nedenle yanıt üretilmedi.';
+        return;
+      }
+      const heading = document.createElement('strong');
+      heading.textContent = 'İncelenmiş kanıtlar';
+      output.append(heading);
+      for (const item of context.evidence) {
+        const entry = document.createElement('article');
+        entry.className = 'knowledge-item';
+        const statement = document.createElement('p');
+        statement.textContent = item.statement;
+        const sources = document.createElement('p');
+        sources.className = 'field-help';
+        sources.textContent = item.sources.map((source) => `${source.title} (${source.sourceId})`).join(', ');
+        entry.append(statement, sources);
+        output.append(entry);
+      }
+    } catch (error) {
+      output.textContent = error instanceof Error ? error.message : 'Kanıt araması yapılamadı.';
+    }
+  });
 }
 
 function bindCompetencyPath() {
