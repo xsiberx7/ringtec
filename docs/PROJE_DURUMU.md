@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 456 (geliştirme — en son kayıtlı aşama)
+Stage 468 (geliştirme — en son kayıtlı aşama)
 v0.3.25-dev
 
 ## Proje amacı
