@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 487 (geliştirme — son kaynak aşaması)
-v0.3.39-dev
+Stage 488 (geliştirme — son kaynak aşaması)
+v0.3.40-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1544,3 +1544,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Native sistem talimatı da yalnızca sağlanan incelenmiş kanıtları kullanmayı, kaynak uydurmamayı ve kanıt yetersizse yanıt üretmemeyi zorunlu kılar.
 - Bu tasarım genel model bilgisini kaynaklı teknik gerçek gibi göstermemek için AI üretimini kanıt tabanına bağlar. Eğitim açıklaması ve kaynak atıfları kullanıcıya ayrı ayrı gösterilir.
 - Service worker cache v13. Uygulama sürümü `0.3.39-dev`, Android versionCode 33. Gerçek cihaz testi ve publisher key konfigürasyonu hâlâ beklenmektedir.
+
+
+## Stage 488 — SHA-256 girişini otomatikleştirme
+- Model içe aktarma ekranından elle SHA-256 girme alanı kaldırıldı. Kullanıcı yalnızca model dosyasını ve imzalı JSON manifesti seçer.
+- Android uygulaması model dosyasını geçici alana kopyalarken SHA-256 ve byte boyutunu kendisi hesaplar. Bu değerler imzalı manifest payload'ıyla karşılaştırılır; manifest doğrulaması olmadan dosya hedef konuma yerleştirilmez.
+- Import oturumu için ayrı `modelImportInProgress` kilidi eklendi; model seçimi, manifest seçimi, iptal, hata ve Activity kapanışında durum temizlenir.
+- Kullanıcı kaynak hash'ini elle kopyalamak zorunda kalmadığı için yanlış hash kaynaklı hatalar azaltıldı; güven kökü hâlâ uygulamaya sabitlenmiş yayıncı imzasıdır.
+- Service worker cache v14. Android ve app-shell sözleşme testleri manuel hash alanının bulunmadığını ve hash'in yerel hesaplandığını kontrol eder.
+- Uygulama sürümü `0.3.40-dev`, Android versionCode 34. Gerçek publisher key/manifest ve fiziksel cihaz kabulü henüz tamamlanmadı.
