@@ -770,7 +770,17 @@ function bindTeacherScreen() {
           if (!pendingTeacherContext) throw new Error('Doğrulanmış öğretmen bağlamı bulunamadı; yanıt kabul edilmedi.');
           const parsed = JSON.parse(detail.output || '');
           const validated = validateGroundedTeacherAnswer(pendingTeacherContext, parsed);
-          aiOutput.textContent = validated.answer + '\\n\\nKaynak/iddia atıfları: ' + validated.citations.join(', ');
+          const citationDetails = validated.citations.map((citationId) => {
+            const claim = pendingTeacherContext.evidence.find((item) => item.claimId === citationId);
+            if (claim) return 'İddia ' + citationId + ': ' + claim.statement;
+            const source = pendingTeacherContext.evidence
+              .flatMap((item) => item.sources)
+              .find((item) => item.sourceId === citationId);
+            return source
+              ? 'Kaynak ' + citationId + ': ' + source.title + ' · ' + source.publisher + ' · ' + (source.version || 'Sürüm belirtilmemiş') + ' · ' + source.sourceUrl
+              : citationId;
+          });
+          aiOutput.textContent = validated.answer + '\\n\\nKaynak ve iddia izleri:\\n' + citationDetails.join('\\n');
         } catch (error) {
           aiOutput.textContent = error instanceof Error
             ? 'Yanıt güvenli kaynak/atıf denetiminden geçmedi: ' + error.message
