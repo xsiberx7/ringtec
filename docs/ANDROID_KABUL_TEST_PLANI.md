@@ -111,3 +111,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 64. Eski sürümden kalan `schemaVersion` alanı olmayan teknik taslak verisi ilk başarılı kayıtta v1 şemasına yükseltilir; kaynaklar, iddialar, makine referansları ve kaynak bağlantıları korunur.
 65. Akademi ilerleme verisi bilinmeyen ileri bir şema sürümündeyse yükleme ve yeni tamamlama kaydı reddedilir; orijinal depolama içeriği değiştirilmez ve geçerli yedekle onarım yolu açık kalır.
 66. Service worker güncellemesi yalnızca `burteks-ai-shell-` önbellek alanındaki eski uygulama kabuklarını siler; aynı CacheStorage içindeki başka uygulama önbellekleri ve localStorage içindeki Akademi/teknik taslak verileri korunur. Bu davranışın cihaz kabulü fiziksel Android testinde ayrıca doğrulanır.
+
+
+67. Yeni service worker kurulumu sırasında uygulama kabuğunun tüm zorunlu dosyaları önbelleğe alınmadan yeni worker etkinleşmez; çevrimdışı açılış için ana HTML, Akademi ilerleme modülü ve teknik taslak deposu dosyaları yeni cache içinde bulunur.
+
+68. Yeni service worker etkinleştiğinde yalnızca eski `burteks-ai-shell-` cache sürümleri silinir; geçerli sürüm, başka uygulamaların cache alanları ve cihazdaki localStorage eğitim verileri korunur. Güncelleme sonrası çevrimdışı açılış ve mevcut ders/taslak verileri fiziksel Android cihazda ayrıca doğrulanır.
