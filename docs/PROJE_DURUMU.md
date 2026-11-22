@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 393
+Stage 394
 v0.3.25-dev
 
 ## Proje amacı
@@ -821,3 +821,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Install/activate olayları, önbellek asset ekleme, skipWaiting ve clients.claim davranışları doğrudan kaynak sözleşmesi kontrolleriyle doğrulanır.
 - Bu düzeltme yalnızca test ifadesini etkiler; service worker çalışma kodu değiştirilmedi.
 - Backend CI run #592 başarılı; Android CI run #480 devam ediyor.
+
+
+## Stage 394
+- Temel öğrenme ekranları için klavye odak göstergesi, skip-link, azaltılmış hareket tercihi ve canlı ilerleme duyurusu sözleşme testleri eklendi.
+- Android gerçek cihaz kabul planına TalkBack, ders tamamlama düğmeleri ve kurs ilerleme çubukları için erişilebilirlik kontrolü eklendi.
+- Bu maddeler otomatik sözleşme kontrolü ve manuel cihaz kabulü olarak ayrı tutulur; fiziksel TalkBack testi yapılmış sayılmaz.
+- CI doğrulaması bekleniyor.
