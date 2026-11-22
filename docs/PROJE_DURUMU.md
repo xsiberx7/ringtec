@@ -573,4 +573,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 358
 - Textile Academy değer zinciri kursunun dört dersi, sözlükteki ilişkili kavram kimlikleriyle eşleştirildi.
 - Ders önizlemelerinde ilgili sözlük terimleri gösterilir; elyaf/iplik, dokuma/örme, çözgü/atkı ve terbiye/test konuları arasında kavramsal bağ kurulur.
-- Kurs-sözlük bağlantılarının katalogdaki gerçek terim kimliklerine çözüldüğünü doğrulayan sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- İlk genel katalog testi tüm kursları birlikte sayarken beklenen ders kümesini izole edemedi; test artık doğrudan COURSE-TEXTILE-FLOW-01 kursunun dört dersini ve her bir sözlük bağlantısını doğrular. CI doğrulaması bekleniyor.
