@@ -55,6 +55,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 37. Yerel teknik taslak kaydı sırasında depolama alanı dolu/erişilemez olduğunda önceki kayıtlar korunur; hata kullanıcıya gösterilir.
 38. Bozuk veya şema dışı bir `replace` yedeği içe aktarıldığında mevcut teknik taslaklar silinmez.
+39. Yerel taslakları temizleme işlemi depolama hatası nedeniyle başarısız olursa önceki taslaklar korunur ve hata kullanıcıya bildirilir.
 
 ## Yayın öncesi kapatma koşulları
 
