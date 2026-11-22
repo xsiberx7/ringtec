@@ -672,3 +672,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Backend testlerinden ayrı bir adımda `node --test src/core/academy-progress.test.mjs` çalıştırılır; böylece Academy çekirdek testi artık CI dışında kalmaz.
 - Android CI'daki debug/release APK derleme ve paket içeriği denetimleri korunur.
 - Bu commit sonrasındaki GitHub Actions sonucu bekleniyor.
+
+
+## Stage 372
+- Yerel öğrenme ilerlemesinin yeniden yükleme sonrası korunması ve bütün Academy derslerine birer kontrol bağlanması için ek sözleşme testleri eklendi.
+- Testler tüm kurs/ders kimliklerinin benzersiz olduğunu ve her dersin tek bir tamamlanma kontrolü ürettiğini doğrular.
+- Depolama erişim hatası ve yeniden başlatma senaryoları da kapsama alındı; CI doğrulaması bekleniyor.
