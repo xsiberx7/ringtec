@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 280
-v0.2.80-dev
+Stage 281
+v0.2.81-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -16,16 +16,18 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 - Yapay Zekâ Teknik Öğretmeni
 
 ## Güvenlik ve kapsam
-- Canlı fabrika operasyonu yönetimi yoktur.
-- Gerçek stok, sipariş, üretim, kalite veya bakım kaydı/operasyonu yoktur.
+- Canlı fabrika operasyon yönetimi yoktur.
+- Gerçek stok, sipariş, üretim, kalite veya bakım operasyon/kayıt sistemi yoktur.
 - Makine kontrol komutları yoktur.
 - Teknik bilgiler doğrulanmadan üretim talimatı olarak sunulmaz.
 
-## Stage 280
-- CI derleme hatasının nedeni tespit edildi: Nest backend içinde tsconfig.json ve kaynak bootstrap/module dosyaları bulunmuyordu.
-- TypeScript yapılandırması, Nest CLI yapılandırması ve minimal AppModule/main bootstrap eklendi.
-- Backend temel kontrat testleri eklendi.
-- GitHub Actions'ın yeni commitlerle çalışması bekleniyor; sonuç henüz doğrulanmadı.
+## Stage 280 doğrulama
+- Backend TypeScript derlemesi GitHub Actions üzerinde başarılı.
+- Backend temel test adımı başarılı.
+
+## Stage 281
+- Formula Engine sözleşme testleri eklendi: katalog, Ne dönüşümü, geçersiz giriş, bilinmeyen formül ve yüzde sınırları.
+- CI yeni commit üzerinde tekrar çalışacak; sonuç bekleniyor.
 
 ## Teslim hedefi
-Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara APK/ZIP/dosya teslimi yapılmaz.
+Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya teslimi yapılmaz.
