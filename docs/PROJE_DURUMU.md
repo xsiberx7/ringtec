@@ -234,7 +234,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Textile Academy taslak kursuna iki soruluk etkileşimli bilgi kontrolü eklendi.
 - Sınav yanıtları yalnızca ekranda, geçici olarak değerlendirilir; kalıcı öğrenci/çalışan performans kaydı tutulmaz.
 - Doğru yanıt açıklamaları ve puan sonucu ekranda gösterilir.
-- Stage 310 CI doğrulaması bekleniyor.
+- İlk UI testinde quiz ve yetkinlik şablonları oluşturulmuş ancak ana ekrana eklenmemişti; ekleme düzeltmesi sonrası GitHub Actions run #166 başarılı.
 
 
 ## Stage 311
@@ -242,4 +242,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Üç eğitim yetkinliği için beş seviyeli rubrik açıklamaları gösterilir.
 - Seçilen seviyelerden hedefe göre öğrenme önerisi oluşturulur; kullanıcı/çalışan performans verisi kaydedilmez.
 - Yetkinlik katalog dosyası offline cache'e eklendi.
-- Stage 311 CI doğrulaması bekleniyor.
+- Yetkinlik matrisi ve geçici öğrenme önerisi arayüzü, Academy quiz'iyle birlikte GitHub Actions run #166 üzerinde derleme/testlerden geçti.
