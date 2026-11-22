@@ -70,7 +70,25 @@ class MainActivity : Activity() {
         }
 
         setContentView(webView)
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/app/index.html")
+        val restoredState = if (savedInstanceState != null) webView.restoreState(savedInstanceState) else null
+        if (restoredState == null) {
+            webView.loadUrl("https://appassets.androidplatform.net/assets/www/app/index.html")
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::webView.isInitialized) webView.saveState(outState)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onPause() {
+        if (::webView.isInitialized) webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) webView.onResume()
     }
 
     @Deprecated("Deprecated by Android; retained for compatibility with older devices.")
