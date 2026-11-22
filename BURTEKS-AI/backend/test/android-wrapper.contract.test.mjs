@@ -477,3 +477,15 @@ test('App shell Content Security Policy restricts scripts connections objects an
   assert.ok(!policy.includes("'unsafe-inline'"));
   assert.ok(!policy.includes("https:"));
 });
+
+
+test('App shell entry HTML uses only the local module script and contains no inline executable handlers', async () => {
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0][1], /type="module"/);
+  assert.match(scripts[0][1], /src="\.\/main\.js"/);
+  assert.equal(scripts[0][2].trim(), '');
+  assert.doesNotMatch(html, /\\son[a-z]+\\s*=/i);
+  assert.doesNotMatch(html, /<(?:script|link)[^>]+https?:\\/\\//i);
+});
