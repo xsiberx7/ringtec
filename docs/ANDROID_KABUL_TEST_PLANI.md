@@ -191,3 +191,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 96. Teknik bilgi yedeği içe aktarma alanı yalnızca application/json ve .json dosyalarını seçime sunmalı; Android dosya seçicisi güvenilir uygulama origin'inden açılmalı, 2 MB sınırı dosya okunmadan önce uygulanmalı ve gereksiz geniş depolama/medya izinleri istenmemelidir.
+
+
+97. Android yedek dışa aktarma sınırı karakter sayısıyla değil UTF-8 bayt sayısıyla uygulanmalıdır; dışa aktarma ve uygulama içe aktarma dosya sınırı aynı 2.000.000 bayt olmalı ve boyut kontrolünden geçen UTF-8 bayt dizisi dosyaya aynen yazılmalıdır.
