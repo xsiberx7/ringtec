@@ -14,6 +14,9 @@ import java.io.File
  * model can be passed to load(). Call all methods from a background executor.
  */
 internal class OfflineAiEngine(context: Context) {
+    private companion object {
+        const val MAX_OUTPUT_TOKENS = 512
+    }
     private val appContext = context.applicationContext
     private val lock = Any()
     private var engine: Engine? = null
@@ -59,7 +62,7 @@ internal class OfflineAiEngine(context: Context) {
         }
         val activeConversation = conversation
             ?: throw IllegalStateException("LiteRT-LM konuşması yüklenmedi.")
-        val response = activeConversation.sendMessage(prompt)
+        val response = activeConversation.sendMessage(prompt, maxOutputToken = MAX_OUTPUT_TOKENS)
         response.contents.toString()
     }
 
