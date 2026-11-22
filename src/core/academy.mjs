@@ -1,0 +1,155 @@
+const COURSE_LEVELS = new Set(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']);
+const COURSE_CATEGORIES = new Set([
+  'TEXTILE_FUNDAMENTALS',
+  'FIBERS_AND_MATERIALS',
+  'SPINNING',
+  'WEAVING',
+  'KNITTING',
+  'DYEING_FINISHING',
+  'QUALITY_TESTING',
+  'TEXTILE_CALCULATIONS',
+  'MACHINERY_REFERENCE'
+]);
+const COURSE_STATES = new Set(['DRAFT', 'PUBLISHED', 'ARCHIVED']);
+const BLOCK_TYPES = new Set(['TEXT', 'FORMULA_REFERENCE', 'EXAMPLE', 'CAUTION', 'KNOWLEDGE_REFERENCE']);
+
+function object(value, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError(`${label} bir nesne olmalıdır.`);
+  }
+}
+
+function text(value, label, max = 500) {
+  if (typeof value !== 'string' || !value.trim() || value.trim().length > max) {
+    throw new TypeError(`${label} boş olmayan ve en fazla ${max} karakterlik metin olmalıdır.`);
+  }
+  return value.trim();
+}
+
+function id(value, label) {
+  const result = text(value, label, 64);
+  if (!/^[A-Z0-9][A-Z0-9._-]{1,63}$/.test(result)) {
+    throw new TypeError(`${label} geçerli bir kimlik biçiminde olmalıdır.`);
+  }
+  return result;
+}
+
+function unique(values, label) {
+  if (new Set(values).size !== values.length) {
+    throw new TypeError(`${label} benzersiz olmalıdır.`);
+  }
+}
+
+function detectPrerequisiteCycles(lessons) {
+  const byId = new Map(lessons.map((lesson) => [lesson.lessonId, lesson]));
+  const visiting = new Set();
+  const visited = new Set();
+
+  function visit(lessonId) {
+    if (visiting.has(lessonId)) throw new TypeError('Ders ön koşullarında döngü bulunamaz.');
+    if (visited.has(lessonId)) return;
+    visiting.add(lessonId);
+    for (const prerequisite of byId.get(lessonId).prerequisiteLessonIds) visit(prerequisite);
+    visiting.delete(lessonId);
+    visited.add(lessonId);
+  }
+
+  for (const lesson of lessons) visit(lesson.lessonId);
+}
+
+export function validateAcademyCourse(input) {
+  object(input, 'Eğitim');
+  const courseId = id(input.courseId, 'courseId');
+  const title = text(input.title, 'title', 180);
+  const summary = text(input.summary, 'summary', 800);
+  const category = input.category;
+  const level = input.level;
+  const status = input.status ?? 'DRAFT';
+
+  if (!COURSE_CATEGORIES.has(category)) throw new TypeError('category desteklenen eğitim alanlarından biri olmalıdır.');
+  if (!COURSE_LEVELS.has(level)) throw new TypeError('level BEGINNER, INTERMEDIATE veya ADVANCED olmalıdır.');
+  if (!COURSE_STATES.has(status)) throw new TypeError('status desteklenen eğitim durumlarından biri olmalıdır.');
+  if (!Array.isArray(input.modules) || input.modules.length === 0 || input.modules.length > 50) {
+    throw new TypeError('Eğitim en az bir ve en fazla 50 modül içermelidir.');
+  }
+
+  const moduleIds = [];
+  const lessons = [];
+  const modules = input.modules.map((module, moduleIndex) => {
+    object(module, `modules[${moduleIndex}]`);
+    const moduleId = id(module.moduleId, 'moduleId');
+    moduleIds.push(moduleId);
+    const moduleTitle = text(module.title, 'module.title', 180);
+    if (!Array.isArray(module.lessons) || module.lessons.length === 0 || module.lessons.length > 100) {
+      throw new TypeError('Her eğitim modülü en az bir ve en fazla 100 ders içermelidir.');
+    }
+
+    const normalizedLessons = module.lessons.map((lesson, lessonIndex) => {
+      object(lesson, `lessons[${lessonIndex}]`);
+      const lessonId = id(lesson.lessonId, 'lessonId');
+      if (!Array.isArray(lesson.learningObjectives) || lesson.learningObjectives.length === 0 || lesson.learningObjectives.length > 12) {
+        throw new TypeError('Her ders en az bir ve en fazla 12 öğrenme hedefi içermelidir.');
+      }
+      if (!Array.isArray(lesson.contentBlocks) || lesson.contentBlocks.length === 0 || lesson.contentBlocks.length > 40) {
+        throw new TypeError('Her ders en az bir ve en fazla 40 içerik bloğu içermelidir.');
+      }
+      if (!Number.isInteger(lesson.estimatedMinutes) || lesson.estimatedMinutes < 1 || lesson.estimatedMinutes > 240) {
+        throw new TypeError('estimatedMinutes 1 ile 240 arasında tam sayı olmalıdır.');
+      }
+
+      const prerequisiteLessonIds = lesson.prerequisiteLessonIds ?? [];
+      if (!Array.isArray(prerequisiteLessonIds)) throw new TypeError('prerequisiteLessonIds bir dizi olmalıdır.');
+      const normalizedPrerequisites = prerequisiteLessonIds.map((value) => id(value, 'prerequisiteLessonId'));
+      unique(normalizedPrerequisites, 'Ön koşul kimlikleri');
+
+      const contentBlocks = lesson.contentBlocks.map((block) => {
+        object(block, 'contentBlock');
+        if (!BLOCK_TYPES.has(block.type)) throw new TypeError('İçerik bloğu türü desteklenmiyor.');
+        return Object.freeze({
+          type: block.type,
+          body: text(block.body, 'contentBlock.body', 4000)
+        });
+      });
+
+      const normalized = Object.freeze({
+        lessonId,
+        title: text(lesson.title, 'lesson.title', 180),
+        learningObjectives: Object.freeze(lesson.learningObjectives.map((item) => text(item, 'learningObjective', 300))),
+        contentBlocks: Object.freeze(contentBlocks),
+        estimatedMinutes: lesson.estimatedMinutes,
+        prerequisiteLessonIds: Object.freeze(normalizedPrerequisites)
+      });
+      lessons.push(normalized);
+      return normalized;
+    });
+
+    return Object.freeze({
+      moduleId,
+      title: moduleTitle,
+      lessons: Object.freeze(normalizedLessons)
+    });
+  });
+
+  unique(moduleIds, 'Modül kimlikleri');
+  unique(lessons.map((lesson) => lesson.lessonId), 'Ders kimlikleri');
+  const lessonIds = new Set(lessons.map((lesson) => lesson.lessonId));
+  for (const lesson of lessons) {
+    for (const prerequisite of lesson.prerequisiteLessonIds) {
+      if (!lessonIds.has(prerequisite)) throw new TypeError(`Ön koşul dersi bulunamadı: ${prerequisite}`);
+      if (prerequisite === lesson.lessonId) throw new TypeError('Bir ders kendisinin ön koşulu olamaz.');
+    }
+  }
+  detectPrerequisiteCycles(lessons);
+
+  return Object.freeze({
+    courseId,
+    title,
+    summary,
+    category,
+    level,
+    status,
+    usageScope: 'EDUCATIONAL_CONTENT',
+    modules: Object.freeze(modules),
+    lessonCount: lessons.length
+  });
+}
