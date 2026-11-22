@@ -422,6 +422,7 @@ class MainActivity : Activity() {
                 val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
                 metadataStaging = metadataTemp
                 val metadata = org.json.JSONObject()
+                    .put("schemaVersion", 1)
                     .put("filename", MODEL_FILENAME)
                     .put("sha256", expectedSha256)
                     .put("bytes", expectedBytes)
@@ -505,10 +506,11 @@ class MainActivity : Activity() {
                 }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 val valid = expected.matches(Regex("[a-f0-9]{64}")) && actual == expected && model.length() == expectedBytes
+                val publisherVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
                 org.json.JSONObject().put("installed", true)
                     .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
                     .put("bytes", model.length()).put("sha256", actual)
-                    .put("publisherAuthenticityVerified", metadata.optBoolean("publisherAuthenticityVerified", false))
+                    .put("publisherAuthenticityVerified", publisherVerified)
             }
         } catch (_: Exception) {
             org.json.JSONObject().put("installed", model.exists()).put("integrity", "ERROR")
