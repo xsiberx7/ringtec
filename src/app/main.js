@@ -5,7 +5,7 @@ import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
 import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
-import { searchGlossary } from '../core/glossary.mjs';
+import { searchGlossary, sortGlossaryEntries } from '../core/glossary.mjs';
 import { createLocalKnowledgeStore } from './local-knowledge-store.js';
 import { APP_CONFIG } from './configuration.js';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
@@ -358,9 +358,8 @@ function bindGlossarySearch() {
   function renderResults() {
     results.replaceChildren();
     try {
-      const entries = searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true)
-        .filter((entry) => !categoryInput.value || entry.category === categoryInput.value)
-        .sort((left, right) => left.term.localeCompare(right.term, 'tr'));
+      const entries = sortGlossaryEntries(searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true)
+        .filter((entry) => !categoryInput.value || entry.category === categoryInput.value));
       count.textContent = entries.length + ' terim bulundu · Alfabetik sıralı · Taslak içerik';
       if (entries.length === 0) {
         results.textContent = 'Bu aramayla eşleşen terim bulunamadı.';
