@@ -86,4 +86,15 @@ class EcdsaP256SignatureVerifierTest {
         assertFalse(verifier.verify("BURTEKS-KEY-1", payload, otherSignature))
     }
 
+    @Test
+    fun copiesPinnedPublicKeyBytesAtConstruction() {
+        val pair = keyPair("secp256r1")
+        val payload = "BURTEKS signed payload".toByteArray(StandardCharsets.UTF_8)
+        val signature = sign(pair, payload)
+        val publicKeyBytes = pair.public.encoded
+        val verifier = EcdsaP256SignatureVerifier("BURTEKS-KEY-1", publicKeyBytes)
+        publicKeyBytes[0] = (publicKeyBytes[0].toInt() xor 0x01).toByte()
+        assertTrue(verifier.verify("BURTEKS-KEY-1", payload, signature))
+    }
+
 }
