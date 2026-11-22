@@ -15,6 +15,17 @@ import { getFormulaSchema, renderScreen } from './screens.js';
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
+
+window.addEventListener('burteks-ai-export-result', (event) => {
+  const output = document.querySelector('#knowledge-status');
+  if (!output) return;
+  const messages = {
+    success: 'Teknik bilgi yedeği seçtiğiniz dosyaya kaydedildi.',
+    cancelled: 'Yedek dışa aktarma iptal edildi.',
+    error: 'Yedek dosyası kaydedilemedi; tekrar deneyebilirsiniz.'
+  };
+  output.textContent = messages[event.detail?.status] || messages.error;
+});
 document.querySelector('#app-version').textContent = `v${APP_CONFIG.version}`;
 let knowledgeStore;
 let academyProgressStore;
