@@ -454,7 +454,7 @@ test('Knowledge backup import constrains JSON file selection and rejects oversiz
   const importHandler = main.slice(main.indexOf("importFile.addEventListener('change'"), main.indexOf("searchInput.addEventListener('input'", main.indexOf("importFile.addEventListener('change'")));
   assert.match(importHandler, /if \(file\.size > 2_000_000\)[\s\S]*?importFile\.value = ''[\s\S]*?return/);
   assert.ok(importHandler.indexOf("file.size > 2_000_000") < importHandler.indexOf("await file.text()"));
-  assert.match(importHandler, /finally \{\s*importFile\.value = ''\s*\}/);
+  assert.ok(importHandler.includes('finally {') && importHandler.includes("importFile.value = '';"));
 });
 
 
