@@ -84,3 +84,49 @@ test('Android WebView lifecycle releases pending UI callbacks and handles naviga
   assert.match(activity, /return !isTrustedAppUri\(uri\)/);
   assert.match(activity, /private fun isTrustedAppOrigin\(\): Boolean[\s\S]*?isTrustedAppUri\(Uri\.parse\(currentUrl\)\)/);
 });
+
+
+test('Android asset packaging maps every offline app-shell file into the WebView asset tree', async () => {
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const declaration = worker.match(/const APP_FILES = \[([\\s\\S]*?)\];/);
+  assert.ok(declaration, 'service worker APP_FILES declaration must exist');
+  const assets = [...declaration[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.ok(assets.length > 0);
+
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/app"\)\)\s*\{\s*into\("app"\)\s*\}/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/core"\)\)\s*\{\s*into\("core"\)\s*\}/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/service-worker\.js"\)\)\s*\{\s*into\("\."\)\s*\}/);
+  assert.match(gradle, /into\(layout\.projectDirectory\.dir\("src\/main\/assets\/www"\)\)/);
+  assert.match(gradle, /tasks\.named\("preBuild"\)\.configure\s*\{\s*dependsOn\(syncWebAssets\)\s*\}/);
+
+  for (const asset of assets) {
+    const sourcePath = asset.replace(/^\.\//, '');
+    await readFile(new URL('../../../src/' + sourcePath, import.meta.url));
+    assert.ok(
+      sourcePath.startsWith('app/') || sourcePath.startsWith('core/'),
+      'offline asset must map to an Android sync source: ' + asset
+    );
+  }
+  assert.match(activity, /addPathHandler\("\/assets\/", WebViewAssetLoader\.AssetsPathHandler\(this\)\)/);
+  assert.match(activity, /loadUrl\("https:\/\/appassets\.androidplatform\.net\/assets\/www\/app\/index\.html"\)/);
+});
+
+test('Android WebView keeps local learning storage enabled across normal activity recreation', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const academy = await readFile(new URL('../../../src/core/academy-progress.mjs', import.meta.url), 'utf8');
+  const knowledge = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
+
+  assert.match(activity, /settings\.domStorageEnabled = true/);
+  assert.match(activity, /onSaveInstanceState\(outState: Bundle\)[\\s\\S]*?webView\.saveState\(outState\)/);
+  assert.match(activity, /webView\.restoreState\(savedInstanceState\)/);
+  assert.match(activity, /override fun onPause\(\)[\\s\\S]*?webView\.onPause\(\)/);
+  assert.match(activity, /override fun onResume\(\)[\\s\\S]*?webView\.onResume\(\)/);
+  assert.doesNotMatch(activity, /webView\.(?:clearCache|clearHistory|clearFormData)\(/);
+  assert.match(academy, /burteks-ai:academy-progress:v1/);
+  assert.match(knowledge, /burteks-ai\.knowledge\.drafts\.v1/);
+  assert.match(app, /createAcademyProgressStore\(window\.localStorage/);
+  assert.match(app, /createLocalKnowledgeStore\(window\.localStorage/);
+});
