@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 438 (geliştirme)
+Stage 439 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1165,5 +1165,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 438
 - Android launcher adı, Android string resource, APP_CONFIG.name ve PWA manifest name/short_name alanlarının aynı ürün kimliğini göstermesi doğrulanır.
 - APP_CONFIG.locale ile web manifest lang eşleşmesi ve Android RTL desteği sözleşme testine eklendi; kabul planına 102 numaralı uygulama kimliği/dil kontrolü eklendi.
-- Stage 437 backend CI #789–#791 ve Android CI #677–#679 başarılıdır. Stage 438 CI sonuçları beklenmektedir.
+- Stage 437 backend CI #789–#791 ve Android CI #677–#679 başarılıdır. Stage 438 backend CI #792–#794 ve Android CI #680–#682 başarılıdır.
 - Fiziksel Android launcher ve PWA kurulum görünümü testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 439
+- Android yedek dışa aktarma dosya seçicisi sistem tarafından başlatılamazsa (ör. uygun belge sağlayıcısı bulunmaması veya Activity başlatma hatası) bekleyen içerik temizlenir ve artık kullanıcıya sabit `error` sonucu bildirilir.
+- Önceki davranışta bu istisna sessizce yakalanıyordu; kullanıcı dışa aktarma işleminin neden tamamlanmadığını göremiyordu. Android sözleşme testi ve kabul planına 103 numaralı kontrol eklendi.
+- Stage 438 backend CI #792–#794 ve Android CI #680–#682 başarılıdır. Stage 439 CI sonuçları beklenmektedir.
+- Gerçek cihazda belge sağlayıcısı başlatma hatası henüz tetiklenip doğrulanmadı; ara APK/ZIP teslim edilmez.
