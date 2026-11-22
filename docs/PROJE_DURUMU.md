@@ -597,7 +597,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 362
 - Textile Academy derslerindeki sözlük bağlantıları açıkça "(DRAFT)" etiketiyle gösterilir.
 - Taslak terimlerin ders içindeki referans olarak görünmesi, doğrulanmış teknik kaynak oldukları izlenimini oluşturmaz.
-- İlk UI testi, ekran şablonundaki metin güncellemesinin uygulanmadığını yakaladı; DRAFT etiketi doğrudan şablonda düzeltildi. Güncel CI doğrulaması bekleniyor.
+- İlk UI testi, ekran şablonundaki metin güncellemesinin uygulanmadığını yakaladı; DRAFT etiketi doğrudan şablonda düzeltildi. Düzeltilmiş Node CI run #333 ve Android CI run #445 başarılı.
 
 
 ## Stage 363
@@ -605,7 +605,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak kimliği biçim kontrolü tek başına yeterli sayılmaz; eksik veya bilinmeyen kaynak kimlikleri kabul edilmez.
 - Kaynak kataloğu parametresi ve tip bildirimi eklendi; geçerli/bilinmeyen kaynak referansı testleri güncellendi.
 - Mevcut 26 terimin tamamı DRAFT ve kaynak incelemesi bekliyor; doğrulanmış gibi işaretlenmedi.
-- CI doğrulaması bekleniyor.
+- Kaynak referansı testleri Node CI run #331 ve düzeltilmiş Android CI run #446 üzerinde başarılı.
 
 
 ## Stage 364
