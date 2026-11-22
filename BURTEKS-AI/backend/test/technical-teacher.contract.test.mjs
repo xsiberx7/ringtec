@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildKnowledgeSnapshot } from '../../../src/core/technical-knowledge.mjs';
+import { TEXTILE_GLOSSARY } from '../../../src/app/glossary-catalog.js';
 import {
   buildTechnicalTeacherContext,
   validateTeacherCitations
@@ -84,4 +85,16 @@ test('technical teacher citation validator rejects unsupported references', () =
   assert.equal(valid.valid, true);
   assert.throws(() => validateTeacherCitations(context, ['SRC-UNKNOWN']));
   assert.throws(() => validateTeacherCitations(context, ['CLM-TEACH-01', 'CLM-TEACH-01']));
+});
+
+
+test('draft textile glossary entries are not eligible as technical teacher evidence', () => {
+  const emptyVerifiedKnowledge = buildKnowledgeSnapshot({ sources: [], claims: [] });
+  const context = buildTechnicalTeacherContext(emptyVerifiedKnowledge, {
+    query: 'iplik',
+    asOf: '2026-06-01'
+  });
+  assert.ok(TEXTILE_GLOSSARY.entries.some((entry) => entry.term === 'İplik' && entry.reviewStatus === 'DRAFT'));
+  assert.equal(context.status, 'INSUFFICIENT_VERIFIED_EVIDENCE');
+  assert.deepEqual(context.evidence, []);
 });
