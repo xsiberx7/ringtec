@@ -12,6 +12,16 @@ Bu protokol, BURTEKS-AI içindeki eğitim amaçlı tekstil terimleri ve teknik a
 5. Birden fazla kaynak çelişiyorsa fark açıklığa kavuşturulana kadar terim DRAFT kalır.
 6. İnceleme yalnızca terimin tanımını ve eğitim kapsamını doğrular; otomatik olarak makine ayarı, üretim reçetesi veya operasyon talimatı yayımlama yetkisi vermez.
 
+## Kaynak adayı kataloğu
+
+Uygulama, terimlerle ilişkilendirilmiş kaynak adaylarını ayrı bir katalogda tutar. Bu ilişki yalnızca inceleme için iz sürmeyi kolaylaştırır; kaynağın tam metninin okunduğu, tanımın doğrulandığı veya terimin REVIEWED olduğu anlamına gelmez.
+
+- CottonWorks eğitim sayfaları dokuma, örme ve iplik numaralandırma kavramları için başlangıç referansıdır.
+- ISO standart sayfaları yalnızca kendi kapsamındaki test yöntemini açıklar. Örneğin ISO 3801 dokuma kumaşlara yöneliktir; tüm kumaş türlerine genellenmez.
+- Bazı ISO standartlarının tam metni ücretli/kurumsal erişim gerektirebilir.
+- The Textile Institute terim dizini abonelik gerektirebilir; tek başına tanım doğrulaması yerine başvuru dizini olarak değerlendirilir.
+- Kaynakların kapsamı, güncel sürümü ve ilgili terimi gerçekten destekleyip desteklemediği insan incelemesiyle doğrulanmalıdır.
+
 ## Kaynak değerlendirme sırası
 
 - İlgili ve güncel standartlar ile resmî test yöntemi dokümanları.
