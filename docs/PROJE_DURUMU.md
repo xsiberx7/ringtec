@@ -190,7 +190,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Web arayüzü ve ortak teknik çekirdek Android assets içine Gradle göreviyle kopyalanır.
 - Yerel uygulama dosyaları HTTPS benzeri güvenli appassets origin'i üzerinden açılır; file/content erişimi ve cleartext trafik kapalıdır.
 - Android versionCode 19 olarak ilerletildi.
-- İlk Android derlemesi android.useAndroidX ayarı henüz eklenmediği için başarısız oldu; ayar eklendikten sonra Android SDK + Gradle 8.9 ile GitHub Actions Android run #4 assembleDebug başarılı.
+- İlk Android derlemesi android.useAndroidX ayarı henüz eklenmediği için başarısız oldu; ayar eklendikten sonra Android SDK + Gradle 8.9 ile run #4 assembleDebug başarılı oldu. Sistem çubuğu güvenli alanı ve tam formül arayüzü dahil güncel kabuk, Android run #12, #14 ve #15 üzerinde de başarılı derlendi.
 
 
 ## Stage 305
@@ -198,7 +198,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teorik üretim ve elastan oranı ekranlarında varsayımsal girişler açıkça belirtilir; gerçek stok veya operasyon takibi yapılmaz.
 - Randıman ve diğer sayısal sınırlar form girişlerinde de uygulanır.
 - Responsive ekran, CSP ve Android kenar boşluğu testleri genişletildi.
-- Tam formül kataloğu, giriş sınırları ve mobil ekran sözleşme testleri GitHub Actions run #126–#127 üzerinde başarılı.
+- Tam formül kataloğu, giriş sınırları ve mobil ekran sözleşme testleri GitHub Actions run #126–#127 üzerinde başarılı; Android debug derlemesi run #15 üzerinde başarılı.
 
 
 ## Stage 306
