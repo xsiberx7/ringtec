@@ -40,6 +40,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 25. Yedek oluşturulduğunda JSON alanı odaklanır ve metin seçilir; Android klavye/bağlam menüsü üzerinden kopyalanıp başka yerde saklanabilir.
 26. Ders tamamlama işaretleri uygulama kapatılıp yeniden açıldığında korunur; yeni uygulama oturumu ve yeniden oluşturulan ilerleme deposu aynı sonuçları yükler.
 27. Yedek geri yüklendikten sonra ders düğmeleri, ders sayıları ve kurs ilerleme çubukları hemen güncellenir; uygulama yeniden açıldığında da aynı ilerleme korunur.
+28. Ana ekrandaki sürüm etiketi 0.3.25-dev gösterir; Android uygulama bilgisi versionCode 20 olarak görünür.
 
 ## Yayın öncesi kapatma koşulları
 
