@@ -507,3 +507,14 @@ test('Android system bar colors and icon contrast match the web app shell theme'
   assert.ok(styles.toLowerCase().includes(`<item name="android:navigationbarcolor">${themeColor}</item>`));
   assert.ok(styles.includes('<item name="android:windowLightStatusBar">false</item>'));
 });
+
+
+test('Android WebView recreation restores saved navigation state before loading the fresh app entry', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const onCreate = activity.slice(activity.indexOf('override fun onCreate'), activity.indexOf('private fun isTrustedWebAssetUri'));
+  assert.match(onCreate, /val restoredState = if \(savedInstanceState != null\) webView\.restoreState\(savedInstanceState\) else null/);
+  assert.match(onCreate, /if \(restoredState == null\)\s*\{\s*webView\.loadUrl/);
+  assert.ok(onCreate.indexOf('webView.restoreState(savedInstanceState)') < onCreate.indexOf('webView.loadUrl('));
+  assert.match(activity, /override fun onSaveInstanceState\(outState: Bundle\)[\s\S]*?webView\.saveState\(outState\)/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
+});
