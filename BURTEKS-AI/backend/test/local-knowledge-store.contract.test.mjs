@@ -726,3 +726,35 @@ test('future local knowledge schema is rejected without migration or overwrite',
   assert.throws(() => store.exportData(), /şema sürümü desteklenmiyor/);
   assert.equal(values.get(key), raw);
 });
+
+
+test('first app installation seeds source-linked textile claims as unverified drafts only', () => {
+  const storage = memoryStorage();
+  const store = createLocalKnowledgeStore(storage, { seedDefaults: true });
+  const snapshot = store.load();
+  assert.equal(snapshot.sources.length, 10);
+  assert.equal(snapshot.claims.length, 26);
+  assert.ok(snapshot.claims.every((item) => item.reviewStatus === 'UNVERIFIED'));
+  assert.equal(store.search().length, 0);
+  assert.equal(store.search('', true).length, 26);
+  assert.ok(JSON.parse(storage.getItem('burteks-ai.knowledge.drafts.v1')));
+  const cleared = store.clear();
+  assert.equal(cleared.claims.length, 0);
+  assert.equal(store.load().claims.length, 0);
+});
+
+test('local reviewer can explicitly review and later revoke a source-linked claim', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  assert.throws(() => store.reviewClaim(claim.claimId, '', '2026-11-23'));
+  assert.throws(() => store.reviewClaim(claim.claimId, 'Reviewer', 'not-a-date'));
+  const reviewed = store.reviewClaim(claim.claimId, 'Textile reviewer', '2026-11-23');
+  assert.equal(reviewed.claims[0].reviewStatus, 'REVIEWED');
+  assert.equal(reviewed.claims[0].reviewedBy, 'Textile reviewer');
+  assert.equal(store.search('cotton').length, 1);
+  const revoked = store.revokeClaimReview(claim.claimId);
+  assert.equal(revoked.claims[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(revoked.claims[0].reviewedBy, undefined);
+  assert.equal(store.search('cotton').length, 0);
+});
