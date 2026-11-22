@@ -10,6 +10,7 @@ const APP_FILES = [
   './app/local-knowledge-store.js',
   './app/configuration.js',
   './app/manifest.webmanifest',
+  './app/icon.svg',
   './core/formula-engine.mjs',
   './core/technical-knowledge.mjs',
   './core/technical-teacher.mjs',
