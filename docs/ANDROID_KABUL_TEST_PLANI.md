@@ -182,3 +182,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 93. Debug ve release APK'larında her APP_FILES varlığı ve service-worker.js tam bir kez bulunmalıdır; eksik veya yinelenen ZIP girdileri paket kabulünü başarısız kılmalıdır.
+
+
+94. Android web varlıkları paketlenmeden önce Gradle Sync göreviyle kaynak klasörlerden hedef assets/www ağacına kopyalanmalıdır; Sync görevi eski kaynakta artık bulunmayan varlıkları hedefte bırakmamalı ve preBuild öncesinde çalışmalıdır.
