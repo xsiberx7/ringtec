@@ -81,6 +81,9 @@ function bindKnowledgeScreen() {
   const searchInput = document.querySelector('#knowledge-search');
   const includeDrafts = document.querySelector('#knowledge-include-drafts');
   const searchResults = document.querySelector('#knowledge-search-results');
+  const exportButton = document.querySelector('#knowledge-export-button');
+  const importFile = document.querySelector('#knowledge-import-file');
+  const importMode = document.querySelector('#knowledge-import-mode');
 
   if (!store || !sourceForm || !claimForm || !machineForm) {
     if (status) status.textContent = 'Bu cihazda yerel depolama kullanılamıyor.';
@@ -253,6 +256,47 @@ function bindKnowledgeScreen() {
       renderKnowledgeLists();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Makine referansı kaydedilemedi.';
+    }
+  });
+
+  exportButton.addEventListener('click', () => {
+    try {
+      const blob = new Blob([store.exportData()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'burteks-ai-technical-drafts.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      status.textContent = 'Yerel teknik bilgi yedeği oluşturuldu.';
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Yedek oluşturulamadı.';
+    }
+  });
+
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files?.[0];
+    if (!file) return;
+    if (file.size > 2_000_000) {
+      status.textContent = 'Yedek dosyası 2 MB sınırını aşamaz.';
+      importFile.value = '';
+      return;
+    }
+    if (importMode.value === 'replace' &&
+        !window.confirm('Mevcut yerel taslaklar bu yedekle değiştirilecek. Devam edilsin mi?')) {
+      importFile.value = '';
+      return;
+    }
+    try {
+      store.importData(await file.text(), importMode.value);
+      status.textContent = 'Yedek içe aktarıldı. İçe alınan iddialar UNVERIFIED durumundadır.';
+      renderKnowledgeLists();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Yedek içe aktarılamadı.';
+    } finally {
+      importFile.value = '';
     }
   });
 
