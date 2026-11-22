@@ -8,8 +8,8 @@ import {
 
 test('textile glossary catalog has unique draft terms and clear review status', () => {
   assert.equal(TEXTILE_GLOSSARY.usageScope, 'EDUCATIONAL_GLOSSARY');
-  assert.equal(TEXTILE_GLOSSARY.entries.length, 13);
-  assert.equal(new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId)).size, 13);
+  assert.equal(TEXTILE_GLOSSARY.entries.length, 25);
+  assert.equal(new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId)).size, 25);
   assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.reviewStatus === 'DRAFT'));
   assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.sourceIds.length === 0));
 });
@@ -17,7 +17,7 @@ test('textile glossary catalog has unique draft terms and clear review status', 
 test('glossary search hides drafts by default and supports Turkish term matching when requested', () => {
   assert.deepEqual(searchGlossary(TEXTILE_GLOSSARY), []);
   const drafts = searchGlossary(TEXTILE_GLOSSARY, '', true);
-  assert.equal(drafts.length, 13);
+  assert.equal(drafts.length, 25);
   const gramaj = searchGlossary(TEXTILE_GLOSSARY, 'gramaj', true);
   assert.equal(gramaj.length, 1);
   assert.equal(gramaj[0].termId, 'GLOSSARY-GSM');
@@ -78,4 +78,12 @@ test('glossary rejects colliding aliases and repeated or excessive source refere
   assert.throws(() => validateGlossaryCatalog({ entries: [{
     termId: 'TERM-ALIAS-03', term: 'Too many aliases', aliases: Array.from({ length: 21 }, (_, index) => 'Alias ' + index), category: 'MATERIALS', definition: 'Term.', reviewStatus: 'DRAFT'
   }] }));
+});
+
+
+test('expanded textile glossary covers fabric structure, processes and testing terms', () => {
+  const terms = new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.term));
+  for (const term of ['Çözgü', 'Atkı', 'İlmek', 'Büküm', 'Boyama', 'Ağartma', 'Çekmezlik', 'Boncuklanma', 'Çekme mukavemeti']) {
+    assert.ok(terms.has(term), 'Missing textile term: ' + term);
+  }
 });
