@@ -1223,3 +1223,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - CSP sözleşme testi, `style-src` değerinin yalnızca yerel origin olmasını ve hiçbir CSP direktifinde `unsafe-inline` bulunmamasını da denetler. Android kabul planına 110 numaralı kontrol eklendi.
 - Stage 445 CI sonuçları ve Stage 444 dosya içe aktarma testi son assertion düzeltmesi sonrası yeniden çalışmaktadır.
 - Gerçek Android WebView'da CSS görünümü ve dosya içe aktarma henüz fiziksel cihazda doğrulanmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 447
+- App giriş HTML dosyasının sıkı CSP ile uyumlu kalması için sözleşme testi eklendi: yalnızca yerel `main.js` modül betiği, boş inline script içeriği, inline olay işleyicisi bulunmaması ve uzak script/link kaynağı bulunmaması doğrulanır.
+- Android kabul planına 111 numaralı CSP uyumlu HTML giriş kontrolü eklendi.
+- Stage 445 backend CI #829 başarılıdır. Stage 446 backend CI #830 başarılıdır; Android CI #718 halen çalışmaktadır. Stage 447 CI sonuçları beklenmektedir.
+- Fiziksel cihazda WebView CSP davranışı henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
