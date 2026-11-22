@@ -1179,5 +1179,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 440
 - Android launcher icon'unun Manifest'te tanımlı drawable vector kaynağına çözülmesi ve PWA manifestindeki her ikonun uygulama içindeki gerçek SVG varlığına karşılık gelmesi denetlenir.
 - PWA ikonlarının service worker önbellek listesine dahil edilmesi de doğrulanır; böylece çevrimdışı açılışta ikon dosyası eksik kalmaz. Android kabul planına 104 numaralı kontrol eklendi.
-- Stage 439 backend CI #799 ve Android CI #687 başarılıdır. Stage 440 CI sonuçları beklenmektedir.
+- Stage 439 backend CI #799 ve Android CI #687 başarılıdır. Stage 440 backend CI #803 ve Android CI #691 başarılıdır.
 - Gerçek cihaz ana ekranı/launcher ikon görünümü henüz fiziksel cihazda gözle kontrol edilmedi; ara APK/ZIP teslim edilmez.
+
+
+## Stage 441
+- PWA manifestine açık `scope: "./"` tanımı eklendi; uygulama başlangıç URL'sinin kendi uygulama dizininde kalması tarayıcı varsayılanlarına bırakılmıyor.
+- Otomatik sözleşme testi `start_url`, `scope`, `display`, HTML manifest bağlantısı ve tema renginin birbiriyle tutarlı olduğunu denetler. Android kabul planına 105 numaralı kontrol eklendi.
+- Stage 440 backend CI #803 ve Android CI #691 başarılıdır. Stage 441 CI sonuçları beklenmektedir.
+- PWA yükleme/ana ekrana ekleme davranışı fiziksel Android cihazda henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
