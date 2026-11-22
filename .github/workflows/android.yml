@@ -66,6 +66,25 @@ jobs:
             unzip -l "$APK" | grep -F "assets/www/core/glossary.mjs"
             unzip -l "$APK" | grep -F "assets/www/app/glossary-catalog.js"
             unzip -l "$APK" | grep -F "assets/www/service-worker.js"
+            python3 - "$APK" <<'PY'
+          import pathlib
+          import re
+          import sys
+          import zipfile
+
+          worker = pathlib.Path("src/service-worker.js").read_text(encoding="utf-8")
+          assets = re.findall(r"'(\./(?:app|core)/[^']+)'", worker)
+          if not assets:
+              raise SystemExit("APP_FILES is empty or could not be parsed.")
+          expected = {"assets/www/" + asset[2:] for asset in assets}
+          expected.add("assets/www/service-worker.js")
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              packaged = set(apk.namelist())
+          missing = sorted(expected - packaged)
+          if missing:
+              raise SystemExit("APK is missing app-shell assets: " + ", ".join(missing))
+          print(f"Verified {len(expected)} app-shell assets in {sys.argv[1]}.")
+          PY
           done
           if [[ "$RELEASE_SIGNING_STATUS" == "unsigned" ]]; then
             echo "Release APK is intentionally unsigned and is not a distributable final package."
