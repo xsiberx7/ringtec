@@ -1005,3 +1005,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 77 numaralı cache eşleşme hatası toleransı kontrolü eklendi.
 - Stage 415 backend CI #700–#702 başarılı, Android CI #588–#590 başarılıdır. Stage 416 backend #703–#705 başarılı; #706 ve Android #591–#594 son kontrol anında devam etmektedir. Stage 417 CI sonuçları beklenmektedir.
 - Fiziksel Android cihaz testi henüz yapılmadı; eğitim amaçlı sınırlar korunuyor.
+
+
+## Stage 418
+- Service worker `APP_FILES` önbellek manifesti için bütünlük testi eklendi: liste boş olamaz, yollar yinelenemez, uygulama köküne göreli olmalı ve her dosya gerçekten mevcut olmalıdır.
+- Android kabul planına 78 numaralı precache manifest bütünlüğü kontrolü eklendi.
+- Stage 416 backend CI #703–#706 başarılıdır; Android #591–#594 sonuçları son kontrol anında tamamlanmamıştı. Stage 417 backend #707–#708 ve Android #595–#596 devam etmektedir. Stage 418 CI sonuçları beklenmektedir.
+- Fiziksel Android cihaz testi henüz yapılmadı; canlı fabrika operasyonu veya veri bağlantısı eklenmedi.
