@@ -1,0 +1,22 @@
+export const NAV_ITEMS = Object.freeze([
+  { id: 'home', label: 'Ana Sayfa', icon: '⌂' },
+  { id: 'calculations', label: 'Hesaplamalar', icon: '∑' },
+  { id: 'academy', label: 'Akademi', icon: '▤' },
+  { id: 'knowledge', label: 'Teknik Bilgi', icon: '◈' },
+  { id: 'teacher', label: 'AI Öğretmen', icon: '✳' }
+]);
+
+export function normalizeRoute(hash) {
+  const candidate = String(hash ?? '').replace(/^#\/?/, '').split('?')[0];
+  return NAV_ITEMS.some((item) => item.id === candidate) ? candidate : 'home';
+}
+
+export function renderNavigation(activeRoute) {
+  return NAV_ITEMS.map((item) => `
+    <a class="nav-item ${item.id === activeRoute ? 'active' : ''}"
+       href="#${item.id}" ${item.id === activeRoute ? 'aria-current="page"' : ''}>
+      <span class="nav-icon" aria-hidden="true">${item.icon}</span>
+      <span>${item.label}</span>
+    </a>
+  `).join('');
+}
