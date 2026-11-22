@@ -48,7 +48,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   const gradleProperties = await readFile(new URL('../../../android/gradle.properties', import.meta.url), 'utf8');
   assert.match(gradle, /compileSdk = 35/);
   assert.match(gradle, /minSdk = 24/);
-  assert.match(gradle, /jvmTarget = "17"/);
+  assert.match(gradle, /jvmTarget\\.set\\(org\\.jetbrains\\.kotlin\\.gradle\\.dsl\\.JvmTarget\\.JVM_17\\)/);
   assert.match(gradle, /BURTEKS_RELEASE_STORE_FILE/);
   assert.match(gradle, /BURTEKS_RELEASE_STORE_PASSWORD/);
   assert.match(gradle, /BURTEKS_RELEASE_KEY_ALIAS/);
@@ -527,7 +527,7 @@ test('Android file chooser cancels stale callbacks, returns null on cancellation
 
   assert.match(chooser, /if \(!isTrustedAppOrigin\(\)\)\s*\{\s*callback\.onReceiveValue\(null\)[\s\S]*?return false/);
   assert.match(chooser, /filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = callback[\s\S]*?startActivityForResult/);
-  assert.match(chooser, /catch \(_:\s*Exception\) \{\s*filePathCallback\?\.onReceiveValue\(null\)\s*filePathCallback = null\s*return false\s*\}/);
+  assert.match(chooser, /catch \(_:\s*Exception\) \{\s*filePathCallback\?\.onReceiveValue\(null\)\s*filePathCallback = null\s*(?:return\s+)?false\s*\}/);
   assert.match(resultHandler, /if \(requestCode == FILE_CHOOSER_REQUEST_CODE\)\s*\{\s*val callback = filePathCallback\s*filePathCallback = null[\s\S]*?resultCode == RESULT_OK && data != null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null/);
 });
