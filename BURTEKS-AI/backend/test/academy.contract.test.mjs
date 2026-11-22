@@ -90,10 +90,10 @@ function assessment(overrides = {}) {
         type: 'SINGLE_CHOICE',
         prompt: 'Which option is correct?',
         options: [
-          { optionId: 'A', text: 'Option A' },
-          { optionId: 'B', text: 'Option B' }
+          { optionId: 'OPT-A', text: 'Option A' },
+          { optionId: 'OPT-B', text: 'Option B' }
         ],
-        correctOptionIds: ['B'],
+        correctOptionIds: ['OPT-B'],
         explanation: 'Option B is the correct educational answer.'
       },
       {
@@ -101,11 +101,11 @@ function assessment(overrides = {}) {
         type: 'MULTIPLE_CHOICE',
         prompt: 'Select both correct options.',
         options: [
-          { optionId: 'A', text: 'Option A' },
-          { optionId: 'B', text: 'Option B' },
-          { optionId: 'C', text: 'Option C' }
+          { optionId: 'OPT-A', text: 'Option A' },
+          { optionId: 'OPT-B', text: 'Option B' },
+          { optionId: 'OPT-C', text: 'Option C' }
         ],
-        correctOptionIds: ['A', 'C'],
+        correctOptionIds: ['OPT-A', 'OPT-C'],
         explanation: 'A and C are correct.'
       }
     ],
@@ -116,8 +116,8 @@ function assessment(overrides = {}) {
 test('academy assessment validates and scores answers without persisting learner records', () => {
   const validated = validateAcademyAssessment(assessment());
   const result = evaluateAcademyAssessment(validated, {
-    'Q-01': 'B',
-    'Q-02': ['A', 'C']
+    'Q-01': 'OPT-B',
+    'Q-02': ['OPT-A', 'OPT-C']
   });
   assert.equal(result.scorePct, 100);
   assert.equal(result.passed, true);
@@ -128,9 +128,9 @@ test('academy assessment validates and scores answers without persisting learner
 test('academy assessment rejects malformed answer keys and unknown answer options', () => {
   const valid = validateAcademyAssessment(assessment());
   assert.throws(() => validateAcademyAssessment(assessment({
-    questions: [{ ...assessment().questions[0], correctOptionIds: ['A', 'B'] }]
+    questions: [{ ...assessment().questions[0], correctOptionIds: ['OPT-A', 'OPT-B'] }]
   })));
-  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': 'UNKNOWN' }));
+  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': 'OPT-UNKNOWN' }));
   assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-99': 'A' }));
-  assert.equal(evaluateAcademyAssessment(valid, { 'Q-01': 'A' }).passed, false);
+  assert.equal(evaluateAcademyAssessment(valid, { 'Q-01': 'OPT-A' }).passed, false);
 });
