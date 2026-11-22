@@ -202,6 +202,19 @@ class MainActivity : Activity() {
             segments[2] == "app"
     }
 
+    private fun notifyExportResult(result: String) {
+        if (!::webView.isInitialized || !isTrustedAppOrigin()) return
+        val safeResult = when (result) {
+            "success" -> "success"
+            "cancelled" -> "cancelled"
+            else -> "error"
+        }
+        webView.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('burteks-ai-export-result',{detail:{status:'$safeResult'}}))",
+            null
+        )
+    }
+
     private fun isTrustedAppOrigin(): Boolean {
         val currentUrl = webView.url ?: return false
         return isTrustedAppUri(Uri.parse(currentUrl))
@@ -253,15 +266,19 @@ class MainActivity : Activity() {
             val content = pendingExportContent
             pendingExportContent = null
             val destination = if (resultCode == RESULT_OK) data?.data else null
-            if (content != null && destination != null) {
-                try {
-                    contentResolver.openOutputStream(destination)?.use { stream ->
-                        stream.write(content)
-                    }
+            val exportResult = when {
+                content == null -> "error"
+                destination == null -> "cancelled"
+                else -> try {
+                    val output = contentResolver.openOutputStream(destination)
+                        ?: throw IllegalStateException("The selected destination is unavailable.")
+                    output.use { stream -> stream.write(content) }
+                    "success"
                 } catch (_: Exception) {
-                    // The user can retry the export from the app.
+                    "error"
                 }
             }
+            notifyExportResult(exportResult)
             return
         }
         super.onActivityResult(requestCode, resultCode, data)
