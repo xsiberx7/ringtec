@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 290
-v0.2.90-dev
+Stage 291
+v0.2.91-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -82,3 +82,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Servis AppModule sağlayıcısı olarak kaydedildi.
 - Stage 289 CI test ve derleme doğrulaması başarılı.
 - Stage 290 CI doğrulaması bekleniyor.
+
+
+## Stage 291
+- Formula Engine için GET /formula ve POST /formula/evaluate API uçları eklendi.
+- Controller, mevcut ortak FormulaEngineService üzerinden işlem yapar; fabrika operasyonu veya kayıt yönetimi sunmaz.
+- Stage 290 servis, modül kaydı ve TypeScript sözleşmesi CI derleme/test adımları başarılı.
+- Stage 291 CI doğrulaması bekleniyor.
