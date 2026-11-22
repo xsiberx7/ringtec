@@ -12,9 +12,9 @@ import java.io.File
 /**
  * CPU-first LiteRT-LM lifecycle wrapper.
  *
- * This class is deliberately not connected to the WebView bridge yet. The
- * publisher-signature trust chain must be configured and verified before any
- * model can be passed to load(). Call all methods from a background executor.
+ * MainActivity exposes this engine through a guarded native bridge and a
+ * dedicated single-thread executor. Publisher signature and device preflight
+ * checks must pass before any model can be loaded.
  */
 internal class OfflineAiEngine(
     context: Context,
