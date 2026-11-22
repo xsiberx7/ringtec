@@ -33,6 +33,20 @@ export const COMPETENCY_FRAMEWORK = validateCompetencyFramework({
       courseIds: ['COURSE-TEXTILE-CALC-01']
     },
     {
+      competencyId: 'TEXTILE-FLOW',
+      domain: 'TEXTILE_FUNDAMENTALS',
+      title: 'Tekstil değer zinciri okuryazarlığı',
+      description: 'Elyaf, iplik, kumaş oluşumu, terbiye ve ürün değerlendirme aşamalarını kavramsal olarak tanıma.',
+      levels: [
+        { level: 1, descriptor: 'Elyaf, iplik ve kumaş terimlerini tanır.' },
+        { level: 2, descriptor: 'Tekstil ürünlerinin farklı süreç yolları izleyebileceğini açıklar.' },
+        { level: 3, descriptor: 'Dokuma ve örme yapılarını temel kavramlarla ayırt eder.' },
+        { level: 4, descriptor: 'Ürün amacı ile süreç aşamaları arasındaki ilişkiyi karşılaştırır.' },
+        { level: 5, descriptor: 'Teknik kaynaklara dayanarak farklı tekstil değer zincirlerini eleştirel değerlendirir.' }
+      ],
+      courseIds: ['COURSE-TEXTILE-FLOW-01']
+    },
+    {
       competencyId: 'SOURCE-REVIEW',
       domain: 'TECHNICAL_SAFETY',
       title: 'Teknik kaynak değerlendirme okuryazarlığı',
