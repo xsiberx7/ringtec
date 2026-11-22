@@ -489,3 +489,11 @@ test('App shell entry HTML uses only the local module script and contains no inl
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(html, /<(?:script|link)[^>]+https?:\/\//i);
 });
+
+
+test('Android activity resizes its WebView viewport for the soft keyboard', async () => {
+  const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  const activity = manifest.match(/<activity[\\s\\S]*?>/)?.[0] || '';
+  assert.ok(activity.includes('android:windowSoftInputMode="adjustResize"'));
+  assert.ok(activity.includes('android:hardwareAccelerated="true"'));
+});
