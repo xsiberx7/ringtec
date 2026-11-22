@@ -198,4 +198,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teorik üretim ve elastan oranı ekranlarında varsayımsal girişler açıkça belirtilir; gerçek stok veya operasyon takibi yapılmaz.
 - Randıman ve diğer sayısal sınırlar form girişlerinde de uygulanır.
 - Responsive ekran, CSP ve Android kenar boşluğu testleri genişletildi.
-- Stage 305 CI doğrulaması bekleniyor.
+- Tam formül kataloğu, giriş sınırları ve mobil ekran sözleşme testleri GitHub Actions run #126–#127 üzerinde başarılı.
+
+
+## Stage 306
+- Formula Engine sayısal doğrulaması sıkılaştırıldı: metin ve boolean değerler otomatik sayıya çevrilmez.
+- Ring senaryosunda iğ sayısı tam sayı olmalıdır; yüzde 0 randıman geçerli senaryodur ve net tahmin 0 döner.
+- Mobil hesaplama formu bu sınırlarla eşitlendi.
+- Yeni çekirdek testleri ve Android derlemesi CI ile doğrulanacaktır.
