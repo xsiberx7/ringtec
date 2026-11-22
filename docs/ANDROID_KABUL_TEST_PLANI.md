@@ -200,3 +200,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 99. Android yedek dışa aktarma tamamlandığında uygulama başarı, kullanıcı iptali ve dosyaya yazma hatasını birbirinden ayırarak göstermelidir. Yerel JavaScript olayı yalnızca sabit durum kodları taşımalı; dinamik içerik script içine eklenmemeli ve sonuç yalnızca güvenilir uygulama origin'inde yayınlanmalıdır.
+
+
+100. UTF-8 yedek verisi 2.000.000 bayt sınırını aşarsa Android köprüsü dosya seçiciyi açmamalı; güvenilir uygulama origin'inde kullanıcıya sabit hata durumu bildirmelidir.
