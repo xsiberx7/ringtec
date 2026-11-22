@@ -90,3 +90,51 @@ test('local knowledge store keeps source-linked machine references as unverified
   assert.equal(store.searchMachineReferences('ring', true).length, 1);
   assert.throws(() => store.addMachineReference({ ...machine, controlCommands: ['start'] }));
 });
+
+
+test('knowledge draft backup restores sources and downgrades imported review claims', () => {
+  const first = createLocalKnowledgeStore(memoryStorage());
+  first.addSource(source);
+  first.addClaim(claim);
+  first.addMachineReference({
+    machineRefId: 'MACHINE-BACKUP-01',
+    machineFamily: 'WEAVING',
+    title: 'Weaving overview draft',
+    overview: 'Educational machine reference.',
+    sourceIds: ['SRC-LOCAL-01'],
+    components: [{
+      componentId: 'COMPONENT-BACKUP-01',
+      title: 'Weft insertion system',
+      educationalRole: 'Educational overview.',
+      sourceIds: ['SRC-LOCAL-01']
+    }]
+  });
+
+  const payload = JSON.parse(first.exportData());
+  payload.claims[0].reviewStatus = 'REVIEWED';
+  payload.claims[0].reviewedBy = 'Untrusted import';
+  payload.claims[0].reviewedAt = '2026-01-01';
+
+  const restored = createLocalKnowledgeStore(memoryStorage());
+  const snapshot = restored.importData(JSON.stringify(payload), 'replace');
+  assert.equal(snapshot.sources.length, 1);
+  assert.equal(snapshot.claims[0].reviewStatus, 'UNVERIFIED');
+  assert.equal(snapshot.claims[0].reviewedBy, undefined);
+  assert.equal(snapshot.machineReferences[0].reviewStatus, 'UNVERIFIED');
+});
+
+test('knowledge draft backup rejects invalid formats and conflicting duplicate ids', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  assert.throws(() => store.importData('{"format":"wrong"}'));
+  store.addSource(source);
+  const conflicting = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [{ ...source, title: 'Different title' }],
+    claims: [],
+    machineReferences: []
+  };
+  assert.throws(() => store.importData(JSON.stringify(conflicting)));
+  assert.throws(() => store.importData('x'.repeat(2_000_001)));
+});
