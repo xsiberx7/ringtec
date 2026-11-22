@@ -176,3 +176,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 91. Android MIME sözleşme testi, Kotlin when dallarının blok biçiminde yazılmasını kabul etmeli ve her uzantı dalında MIME atamasını ayrı ayrı doğrulamalıdır. Test biçimsel satır düzenine değil, gerçek MIME davranışına bağlanmalıdır.
+
+
+92. Android WebView yerel asset yükleyicisi HTML/HTM için text/html, CSS için text/css ve SVG için image/svg+xml türlerini de açıkça atamalı; uygulama kabuğu, stil ve ikon yanıtlarının MIME türü cihazın uzantı tahminine bağlı kalmamalıdır.
