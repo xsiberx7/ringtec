@@ -1365,3 +1365,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `src/core/offline-ai-model-repository.mjs` adapter tabanlı model hazırlama sınırı eklendi: metadata doğrulama, boş alan kontrolü, indirme progress callback'i, iptal talebi, SHA-256 doğrulama ve doğrulama sonrası atomik kurulum.
 - Güvenli dosya adı, SHA-256 formatı ve 1.5 GB üst dosya sınırı uygulanır. Model depolaması ve ağ erişimi adapter tarafından sağlanır; bu aşamada Android gerçek depolama/indirme adapter'ı bağlanmış değildir.
 - Checksum başarısızlığı, alan yetersizliği ve metadata hataları atomik kurulumdan önce durdurulur. Sözleşme testleri eklendi; test çalıştırma/build/device doğrulaması yapılmadı.
+
+
+## Stage 468 — Android özel depolamada offline model içe aktarma
+- Android WebView köprüsüne kullanıcı başlatmalı Storage Access Framework dosya seçimi eklendi. Model, APK/assets yerine uygulamanın özel `filesDir/offline-models` alanına alınır.
+- Dosya kopyalama ana UI iş parçacığı dışında yürütülür; 1,5 GB üst sınırı, kopyalama sırasında boş alan kontrolü, SHA-256 hesaplama ve eşleşme şartı uygulanır. Doğrulama başarısızsa geçici dosya silinir; doğrulama başarılıysa aynı dosya sisteminde geçici dosyadan hedefe yeniden adlandırma yapılır ve önceki model yedeklenerek korunur.
+- AI Teknik Öğretmen ekranına SHA-256 alanı ve model içe aktarma kontrolü bağlandı. Kullanıcı yalnızca güvenilir model sağlayıcısından bağımsız olarak doğruladığı özeti girmelidir; henüz BURTEKS-AI tarafından doğrulanmış resmi model hash'i veya model indirme kaynağı tanımlı değildir.
+- Bu aşama model dosyasını yerel depolamaya alır; LiteRT-LM runtime, gerçek inference, indirme servisi, iptal/ilerleme UI'si ve dosya silme akışı henüz bağlanmadı.
+- GitHub kaynak commitleri yapıldı; Kotlin derlemesi, otomatik test/CI, APK ve fiziksel Android cihaz doğrulaması bu aşamada çalıştırılmadı. Ara APK/ZIP teslim edilmez.
