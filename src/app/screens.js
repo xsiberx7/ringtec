@@ -432,10 +432,10 @@ export function renderTeacher() {
       <h2>Çevrimdışı model cihaz kontrolü</h2>
       <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
       <label class="field-label">Model dosyasının SHA-256 özeti (yerel bütünlük kontrolü)<input id="offline-model-sha256" class="control" maxlength="64" inputmode="text" autocomplete="off" placeholder="64 karakterlik SHA-256"></label>
-      <button id="offline-model-import" class="secondary-button" type="button">Model dosyasını içe aktar</button>
+      <button id="offline-model-import" class="secondary-button" type="button">Model ve imzalı manifesti içe aktar</button>
       <button id="offline-model-refresh" class="secondary-button" type="button">Kurulu model durumunu denetle</button>
       <button id="offline-model-remove" class="secondary-button" type="button">Kurulu modeli kaldır</button>
-      <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Model dosyası APK dışında tutulur. SHA-256 eşleşmesi yalnızca dosya bütünlüğünü doğrular; yayıncı imzasını doğrulamaz. Güvenilir yayıncı anahtarı ve imzalı manifest kurulana kadar model çalıştırılmaz.</p>
+      <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Model dosyası APK dışında tutulur. İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest. SHA-256 yalnızca dosya bütünlüğünü kontrol eder; uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz.</p>
       <h2>Kanıta dayalı öğretmen altyapısı</h2>
       <p>Bu ekranda yalnızca REVIEWED durumundaki ve geçerlilik tarihi uygun teknik iddialar kanıt olarak aranır. Yerel taslaklar doğrulanmış bilgi kabul edilmez.</p>
       <form id="teacher-query-form" class="knowledge-form">
