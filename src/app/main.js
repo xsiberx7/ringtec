@@ -633,7 +633,7 @@ function bindTeacherScreen() {
         modelStatus.textContent = 'Bu işlem yalnızca Android uygulamasında kullanılabilir.';
         return;
       }
-      modelStatus.textContent = 'Android dosya seçicisi açılıyor…';
+      modelStatus.textContent = 'Önce model dosyasını seçin; sonraki adımda yayıncı imzalı JSON manifest istenecek…';
       bridge.importModel(hash);
     });
     window.addEventListener('burteks-ai-model-import', (event) => {
