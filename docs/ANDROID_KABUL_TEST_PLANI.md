@@ -67,6 +67,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 45. Teknik bilgi taslak yedeği Akademi ilerleme geri yükleme alanına verildiğinde reddedilir; mevcut ders ilerlemesi korunur.
 46. Uygulama güncellemesinden sonra aynı uygulama verisi korunarak teknik taslaklar ve Akademi ilerlemesi ayrı ayrı yeniden açılır; her iki veri kümesinin biçimi ve içerik bütünlüğü doğrulanır. Bu kontrol fiziksel Android cihazda yapılmadan tamamlandı sayılmaz.
 47. Uygulama yeniden başlatıldıktan sonra yerel teknik taslaklar kaynak bağlantılarıyla, doğrulanmamış statüsü korunarak yüklenir; Akademi ders ilerlemesi yalnızca bilinen ders kimlikleriyle yüklenir.
+48. Eski sürümden alınan schemaVersion alanı bulunmayan teknik taslak JSON yedeği içe aktarılır; ilk kayıt v1 biçimine yükseltilir, kaynak ve iddialar korunur.
 
 
 48. Önceki uygulama sürümünden kalan `schemaVersion` alanı bulunmayan yerel teknik taslak verisi açılır; kaynak ve iddialar kaybolmadan yüklenir.
