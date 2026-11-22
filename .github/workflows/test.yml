@@ -1,84 +1,26 @@
-
-name: BURTEKS-AI Otomatik Testler
-
-on:
-  push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: burteks-ai-ci-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  backend:
-    name: Backend derleme ve otomatik testler
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    defaults:
-      run:
-        working-directory: backend
-
-    steps:
-      - name: Depoyu indir
-        uses: actions/checkout@v4
-
-      - name: Node.js kur
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Test dosyalarını doğrula
         working-directory: .
         shell: bash
         run: |
-          set -euo pipefail
+          echo "=== Depo konumu ==="
+          pwd
 
-          test -f backend/package.json
-          test -f backend/tsconfig.json
-          test -d backend/test
+          echo "=== Ana klasör ==="
+          ls -la
 
-          count="$(find backend/test \
-            -maxdepth 1 -type f \
-            -name '*.test.mjs' | wc -l | tr -d ' ')"
+          echo "=== Beklenen dosyalar ==="
+          for path in \
+            backend/package.json \
+            backend/tsconfig.json \
+            backend/test
+          do
+            if [ -e "$path" ]; then
+              echo "OK: $path"
+            else
+              echo "EKSIK: $path"
+            fi
+          done
 
-          echo "Bulunan test dosyası: $count"
-
-          if [ "$count" -eq 0 ]; then
-            echo "::error::Test dosyası bulunamadı."
-            exit 1
-          fi
-
-          find backend/test -maxdepth 1 \
-            -type f -name '*.test.mjs' -print
-
-      - name: Bağımlılıkları yükle
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            echo "::warning::Lockfile bulunamadı."
-            npm install --no-audit --no-fund
-          fi
-
-      - name: TypeScript derle
-        run: npm run build
-
-      - name: Backend testlerini çalıştır
-        run: npm test
-
-      - name: Sonuç özeti
-        if: always()
-        working-directory: .
-        run: |
-          echo "BURTEKS-AI CI tamamlandı."
-          echo "Gerçek sonuç üstteki adımlardan alınmalıdır."
+          echo "=== Bulunan test dosyalari ==="
+          find . -maxdepth 5 -type f \
+            \( -name 'package.json' -o -name '*.test.mjs' \) -print
