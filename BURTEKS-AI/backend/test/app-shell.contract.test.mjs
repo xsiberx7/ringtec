@@ -199,3 +199,18 @@ test('academy assessments reference lessons that exist in the published draft ca
     assert.ok(assessment.questions.length > 0);
   }
 });
+
+
+test('academy course and competency recommendations share valid course identifiers', async () => {
+  const { ACADEMY_COURSES } = await import('../../../src/app/academy-catalog.js');
+  const { COMPETENCY_FRAMEWORK } = await import('../../../src/app/competency-catalog.js');
+  const courseIds = new Set(ACADEMY_COURSES.map((course) => course.courseId));
+  const textileCompetency = COMPETENCY_FRAMEWORK.competencies.find((item) => item.competencyId === 'TEXTILE-FLOW');
+  assert.ok(textileCompetency);
+  assert.ok(textileCompetency.courseIds.includes('COURSE-TEXTILE-FLOW-01'));
+  for (const competency of COMPETENCY_FRAMEWORK.competencies) {
+    for (const courseId of competency.courseIds) {
+      assert.ok(courseIds.has(courseId), 'Competency course missing: ' + courseId);
+    }
+  }
+});
