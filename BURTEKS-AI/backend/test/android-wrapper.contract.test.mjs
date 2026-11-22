@@ -37,6 +37,10 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
   assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
+  assert.match(gradle, /buildConfig = true/);
+  assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
+  assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
+  assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
   assert.match(gradle, /versionCode = 27/);
   assert.ok(gradle.includes('versionName = "0.3.33-dev"'));
   assert.ok(appConfig.includes("version: '0.3.33-dev'"));
