@@ -33,6 +33,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 18. Academy dersindeki bir sözlük terimine dokunulduğunda Teknik Bilgi Merkezi açılır ve seçilen terim/kategori araması otomatik doldurulur.
 19. Ders tamamlandı işareti cihazda kalıcıdır; uygulama yeniden açıldığında korunur ve kullanıcı tarafından geri alınabilir.
 20. Yerel öğrenme ilerlemesi sıfırlanabilir; hiçbir ilerleme sunucuya veya çalışan performans kaydına gönderilmez.
+21. Android depolama erişimi kısıtlandığında Akademi ekranı kapanmaz; ilerleme kaydetme/sıfırlama hatası kullanıcıya bildirilir.
 
 ## Yayın öncesi kapatma koşulları
 
