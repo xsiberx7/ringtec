@@ -203,3 +203,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 100. UTF-8 yedek verisi 2.000.000 bayt sınırını aşarsa Android köprüsü dosya seçiciyi açmamalı; güvenilir uygulama origin'inde kullanıcıya sabit hata durumu bildirmelidir.
+
+
+101. Uygulama kabuğundaki APP_CONFIG.version, Android Gradle versionName ve APK CI aapt denetimindeki versionName/versionCode aynı sürümü tanımlamalıdır; sürüm yükseltmesinde bu alanlardan biri geride kalırsa CI başarısız olmalıdır.
