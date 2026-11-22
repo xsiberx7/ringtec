@@ -269,3 +269,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kontrol komutları, çalışma talimatları, operasyonel parametreler, setpoint ve canlı telemetri alanları şemada reddedilir.
 - Makine referans çekirdeği offline cache'e eklendi.
 - Stage 314 CI doğrulaması bekleniyor.
+
+
+## Stage 315
+- Makine teknik referans doğrulaması NestJS Teknik Bilgi servisine bağlandı.
+- POST /knowledge/machines/validate uç noktası eklendi.
+- HTTP entegrasyon testleri geçerli makine aile/bileşen özetini ve kontrol komutu alanlarının reddedilmesini kapsar.
+- Bu uç yalnızca eğitim amaçlı referansı doğrular; makine kontrolü veya çalışma talimatı yürütmez.
+- Stage 315 CI doğrulaması bekleniyor.
