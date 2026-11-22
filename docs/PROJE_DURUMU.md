@@ -1064,3 +1064,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 87 numaralı native origin ve service-worker scope bütünlüğü kontrolü eklendi.
 - Stage 423 backend CI #729–#730 ve Android CI #617–#620 başarılıdır; dokümantasyon commitinin backend CI #731 çalışması son kontrol anında bağımlılık kurulumundaydı. Stage 424 CI sonuçları beklenmektedir.
 - Fiziksel Android cihazda çevrimdışı ilk açılış ve güncelleme kabulü henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 425
+- Android WebViewAssetLoader için özel PathHandler katmanı eklendi; AndroidX AssetsPathHandler üzerinden açılan dosyaların yanıt MIME türü gerekli web kaynaklarında açıkça normalize edilir.
+- .js ve .mjs dosyaları text/javascript, .webmanifest application/manifest+json ve .json application/json olarak sunulur; böylece JavaScript module strict MIME kontrolü ve PWA manifest türü Android'in uzantı eşlemesine bırakılmaz.
+- Android sözleşme testine JavaScript modülü, web manifest ve JSON MIME eşlemesi kontrolleri eklendi; Android kabul planına 88–89 numaralı kontroller eklendi.
+- Stage 424 backend CI #733–#735 ve Android CI #621–#623 başarılıdır. Stage 425 CI sonuçları yeni commitler için beklenmektedir.
+- Fiziksel Android WebView üzerinde modül yükleme ve manifest algılama testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
