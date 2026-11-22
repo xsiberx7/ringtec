@@ -233,3 +233,242 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 110. Uygulama kabuğunda satır içi stil gereksinimi bulunmadığı sürece `style-src` yalnızca `'self'` olmalıdır. CSP içinde `unsafe-inline` veya `unsafe-eval` bulunmamalı; uygulamanın stilleri yerel CSS dosyasından yüklenmelidir.
+
+# BURTEKS-AI Android kabul ve cihaz testi planı
+
+## CI'da otomatik doğrulananlar
+
+- Java 17 + Android SDK 35 + Gradle 8.9 ile debug APK ve imzasız release APK derlemesi.
+- Her iki APK'de paket adı, versionCode ve temel yerel uygulama asset'lerinin doğrulanması.
+- CI'daki imzasız release APK dağıtım paketi değildir; nihai imzalama ve cihaz kabul testleri ayrıca tamamlanmalıdır.
+- APK paket adı, versionCode ve uygulama dosyalarının APK içine kopyalanması.
+- Node tabanlı çekirdek, API, yerel bilgi deposu ve ekran sözleşme testleri.
+- Android WebView güvenlik ayarları, appassets origin kısıtı ve Activity yaşam döngüsü sözleşmeleri.
+
+## Gerçek cihazda yapılması gerekenler
+
+Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Nihai kararlı sürümden önce fiziksel cihaz veya emülatörde doğrulanmalıdır.
+
+1. Uygulama ilk açılışta ana sayfayı yükler ve sürüm bilgisini gösterir.
+2. İnternet bağlantısı kapalıyken uygulama ve Formula Engine ekranı açılır.
+3. Beş temel hesaplama ve diğer Formula Engine adayları geçerli girişlerde sonuç üretir.
+4. Boş, metin, negatif ve sınır dışı girişlerde kullanıcıya anlaşılır hata gösterilir.
+5. Akademi taslak dersi, kısa sınav ve geçici yetkinlik önerisi çalışır.
+6. Teknik kaynak ve iddia taslakları eklenir; yeni iddialar UNVERIFIED kalır.
+7. Makine referansı taslağı kaydedilir; kontrol/setpoint alanları kabul edilmez.
+8. JSON yedeği Android dosya seçicisiyle dışa aktarılır ve içe alınır.
+9. İçe alınan kayıtlar UNVERIFIED durumuna düşürülür.
+10. Kullanıcı onayıyla tüm yerel taslaklar temizlenir.
+11. Android geri tuşu ekran geçmişinde çalışır; uygulamadan çıkış davranışı tutarlıdır.
+12. Ekran döndürme ve Activity yeniden oluşturma sonrası gezinme durumu korunur.
+13. Durum çubuğu, gezinme çubuğu, ekran kesikleri ve klavye görünümünde içerik örtüşmez.
+14. Harici URL gezinmesi engellenir; uygulama yalnızca yerel appassets origin'ini kullanır.
+15. Teknik terimler sözlüğünde arama ve kategori filtresi birlikte kullanılır; 26 taslak terim DRAFT gösterilir ve AI öğretmen kanıtı olarak kullanılmaz.
+16. Sözlükte Türkçe terim ve İngilizce diğer ad araması yapılır; kategori değiştirildiğinde sonuçlar güncellenir.
+17. Textile Academy değer zinciri kursunun dört dersinde ilişkili sözlük terimleri görünür; tüm terimler açıldığında DRAFT uyarısı korunur.
+18. Academy dersindeki bir sözlük terimine dokunulduğunda Teknik Bilgi Merkezi açılır ve seçilen terim/kategori araması otomatik doldurulur.
+19. Ders tamamlandı işareti cihazda kalıcıdır; uygulama yeniden açıldığında korunur ve kullanıcı tarafından geri alınabilir.
+20. Yerel öğrenme ilerlemesi sıfırlanabilir; hiçbir ilerleme sunucuya veya çalışan performans kaydına gönderilmez.
+21. Android depolama erişimi kısıtlandığında Akademi ekranı kapanmaz; ilerleme kaydetme/sıfırlama hatası kullanıcıya bildirilir.
+22. Academy ilerleme JSON yedeği oluşturulur, kopyalanıp geri yüklenir; bozuk, bilinmeyen veya fazla büyük yedek mevcut ilerlemeyi değiştirmez.
+23. Eski uygulama sürümünden kalmış uygulama-alt-dizin service worker kaydı varsa yeni sürüm eski kaydı ve v1 cache'ini temizler; uygulama yeni üst dizin service worker'ıyla çevrimdışı açılır.
+24. Geçerli Academy yedeği geri yüklenmeden önce mevcut ilerlemenin değiştirileceği onayı görünür; İptal seçildiğinde ilerleme aynen korunur.
+25. Yedek oluşturulduğunda JSON alanı odaklanır ve metin seçilir; Android klavye/bağlam menüsü üzerinden kopyalanıp başka yerde saklanabilir.
+26. Ders tamamlama işaretleri uygulama kapatılıp yeniden açıldığında korunur; yeni uygulama oturumu ve yeniden oluşturulan ilerleme deposu aynı sonuçları yükler.
+27. Yedek geri yüklendikten sonra ders düğmeleri, ders sayıları ve kurs ilerleme çubukları hemen güncellenir; uygulama yeniden açıldığında da aynı ilerleme korunur.
+28. Ana ekrandaki sürüm etiketi 0.3.25-dev gösterir; Android uygulama bilgisi versionCode 20 olarak görünür.
+29. WebView yalnızca uygulama ekranı yolunda gezinmeye izin verir; uygulama dışı yerel yollar ve güvenilmeyen sayfalardan dosya seçici çağrısı reddedilir.
+30. TalkBack ile ders tamamlama düğmeleri ve kurs ilerleme çubukları anlaşılır adlarla okunur; klavye odak çerçevesi görünür ve azaltılmış hareket tercihi korunur.
+29. Uygulama arka plana alınıp tekrar açıldığında WebView duraklatma/devam davranışıyla sorunsuz çalışır; ekran ve yerel ilerleme kaybolmaz.
+30. Ekran döndürme ve sistem tarafından Activity yeniden oluşturma sonrasında WebView gezinme durumu geri yüklenir; boş veya çift açılmış ekran oluşmaz.
+31. Dosya seçici açıkken kullanıcı işlemi iptal ederse bekleyen seçim çağrısı güvenli biçimde kapatılır; sonraki dosya seçimi çalışmaya devam eder.
+32. Uygulama kapatılırken WebView yüklemesi durur, WebView kaynağı serbest bırakılır ve bekleyen dosya/aktarımı callback'leri temizlenir.
+
+33. Uçak modu/çevrimdışı durumda ana sayfa, Akademi dersleri, sözlük ve teknik hesaplama modülleri açılır; gerekli yerel JavaScript ve CSS kaynakları önbellekten yüklenir.
+34. Yeni uygulama sürümünde önbelleğe alınması gereken bir kaynak eksikse uygulama eski/yarım bir kabukla sessizce devam etmez; güncelleme ve tekrar açılış davranışı kontrol edilir.
+35. Android APK içindeki `assets/www/app`, `assets/www/core` ve üst dizindeki service worker kaynakları güncel web kaynaklarıyla eşleşir.
+36. WebView güvenilir uygulama yolunda yalnızca `assets/www/app` altındaki geçerli yol segmentlerini açar; `..` içeren yol segmentleri, farklı portlar ve uygulama dışı yollar engellenir.
+
+37. Yerel teknik taslak kaydı sırasında depolama alanı dolu/erişilemez olduğunda önceki kayıtlar korunur; hata kullanıcıya gösterilir.
+38. Bozuk veya şema dışı bir `replace` yedeği içe aktarıldığında mevcut teknik taslaklar silinmez.
+39. Yerel taslakları temizleme işlemi depolama hatası nedeniyle başarısız olursa önceki taslaklar korunur ve hata kullanıcıya bildirilir.
+40. Yerel taslaklar okunamadığında uygulama boş depo varsaymaz veya mevcut veriyi üzerine yazmaz; okuma hatası kullanıcıya bildirilir.
+
+41. Akademi ilerlemesi depodan okunamadığında ders tamamlama ve temizleme kontrolleri devre dışı kalır; uygulama boş ilerleme varmış gibi davranmaz ve geçerli yedek içe aktarma seçeneği açık kalır.
+42. Akademi yedeği geri yüklenirken depolama yazma hatası oluşursa önceki ders ilerlemesi korunur; hata mesajı gösterilir ve uygulama yeniden açıldığında önceki ilerleme okunabilir.
+43. Bozuk Akademi ilerleme verisi otomatik olarak boş veriyle üzerine yazılmaz; kullanıcı geçerli yedekle onarım yapabilir.
+
+
+44. Akademi ilerleme yedeği teknik bilgi taslakları içe aktarma alanına verildiğinde biçim/sürüm kontrolüyle reddedilir; mevcut teknik taslaklar korunur.
+45. Teknik bilgi taslak yedeği Akademi ilerleme geri yükleme alanına verildiğinde reddedilir; mevcut ders ilerlemesi korunur.
+46. Uygulama güncellemesinden sonra aynı uygulama verisi korunarak teknik taslaklar ve Akademi ilerlemesi ayrı ayrı yeniden açılır; her iki veri kümesinin biçimi ve içerik bütünlüğü doğrulanır. Bu kontrol fiziksel Android cihazda yapılmadan tamamlandı sayılmaz.
+47. Uygulama yeniden başlatıldıktan sonra yerel teknik taslaklar kaynak bağlantılarıyla, doğrulanmamış statüsü korunarak yüklenir; Akademi ders ilerlemesi yalnızca bilinen ders kimlikleriyle yüklenir.
+48. Eski sürümden alınan schemaVersion alanı bulunmayan teknik taslak JSON yedeği içe aktarılır; ilk kayıt v1 biçimine yükseltilir, kaynak ve iddialar korunur.
+
+
+48. Önceki uygulama sürümünden kalan `schemaVersion` alanı bulunmayan yerel teknik taslak verisi açılır; kaynak ve iddialar kaybolmadan yüklenir.
+49. Eski yerel taslakta `machineReferences` alanı bulunmuyorsa güvenli boş listeye geçirilir; ilk başarılı kayıt sonrasında veri `schemaVersion: 1` ile saklanır.
+50. Tanınmayan ileri şema sürümüne sahip yerel taslak verisi açılırken hata bildirilir; uygulama veriyi boş veriyle veya yeni şemayla üzerine yazmaz.
+51. Şema geçişi sonrasında teknik iddialar `UNVERIFIED` kalır; geçiş işlemi doğrulama statüsü veya kaynak bağlantılarını yükseltmez/değiştirmez.
+
+## Yayın öncesi kapatma koşulları
+
+- Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
+- Kaynak kataloğu ve ders içeriklerinin yetkili teknik incelemesi.
+- AI model sağlayıcısı ve sunucu veri deposu bağlanacaksa ayrı güvenlik, gizlilik ve kimlik doğrulama incelemesi.
+- Nihai sürüm numarası, versionCode artışı ve imzalama stratejisi.
+- Nihai paket dışında ara APK/ZIP teslim edilmemesi.
+
+
+52. Geçerli teknik taslak yedeği içe aktarılırken yerel depolama yazma hatası oluşturulur; mevcut teknik kaynak ve iddialar değişmeden kalır.
+53. Geçerli Akademi yedeği geri yüklenirken yerel depolama yazma hatası oluşturulur; mevcut ders ilerlemesi korunur.
+54. Akademi ilerlemesi temizlenirken yerel depolama kaldırma hatası oluşturulur; önceki ders ilerlemesi yeniden açılışta korunur.
+
+55. Eğitim amaçlı teknik taslak yedeği UTF-8 bayt cinsinden 2 MB sınırını aşarsa içe aktarma reddedilir; mevcut kayıtlar korunur. Çok baytlı karakterler sınır hesabında doğru sayılır.
+
+56. Teknik taslak yedeğinde kaynak, iddia veya makine referansı kimliği yineleniyorsa hem merge hem replace içe aktarma reddedilir; yinelenen kayıtlar sessizce birleştirilmez ve mevcut tüm taslaklar korunur.
+
+
+57. Teknik taslak yedeği içe aktarılırken bir iddianın, makine referansının veya makine bileşeninin kaynak listesinde bulunmayan kaynak kimliği varsa hem merge hem replace reddedilir; mevcut taslakların tamamı değişmeden kalır.
+
+58. Bir makine referansında aynı componentId iki kez kullanılmışsa yedek içe aktarma hem merge hem replace modunda reddedilir; kayıtlar sessizce birleştirilmez ve mevcut taslaklar korunur.
+
+
+59. Harici teknik taslak yedeği içinde iddia veya makine referansı REVIEWED ve reviewer bilgileriyle işaretlenmiş olsa bile içe aktarma bunları UNVERIFIED durumuna indirir; inceleyen kişi/tarih alanları ve bileşenlere eklenmiş sahte inceleme metadata'sı korunmaz.
+
+
+60. Yerel teknik taslak depolamasında JSON biçimi geçerli olsa bile kök değer null/dizi/sayı ise veya kaynak, iddia ya da makine referansı listeleri dizi değilse yükleme reddedilir; depodaki ham veri otomatik olarak boş veriyle değiştirilmez.
+61. Yerel teknik taslak kayıt listelerinde null kayıt bulunursa yükleme reddedilir; uygulama mevcut ham veriyi üzerine yazmaz ve yedek dışa aktarma hatayı görünür kılar.
+62. Harici teknik taslak yedeğinde kaynak, iddia veya makine referansı listeleri bozuksa ya da listelerde null kayıt varsa hem merge hem replace reddedilir; önceki teknik taslak yedeği birebir korunur.
+
+
+63. Aynı cihaz depolamasında Akademi ilerlemesi ve teknik taslaklar birlikte varken uygulama/store yeniden oluşturulur; iki veri kümesi ayrı anahtarlarından doğru yüklenir. Teknik taslakları temizleme veya teknik taslak yedeğini geri yükleme işlemi Akademi ilerlemesini değiştirmemelidir.
+
+64. Eski sürümden kalan `schemaVersion` alanı olmayan teknik taslak verisi ilk başarılı kayıtta v1 şemasına yükseltilir; kaynaklar, iddialar, makine referansları ve kaynak bağlantıları korunur.
+65. Akademi ilerleme verisi bilinmeyen ileri bir şema sürümündeyse yükleme ve yeni tamamlama kaydı reddedilir; orijinal depolama içeriği değiştirilmez ve geçerli yedekle onarım yolu açık kalır.
+66. Service worker güncellemesi yalnızca `burteks-ai-shell-` önbellek alanındaki eski uygulama kabuklarını siler; aynı CacheStorage içindeki başka uygulama önbellekleri ve localStorage içindeki Akademi/teknik taslak verileri korunur. Bu davranışın cihaz kabulü fiziksel Android testinde ayrıca doğrulanır.
+
+
+67. Yeni service worker kurulumu sırasında uygulama kabuğunun tüm zorunlu dosyaları önbelleğe alınmadan yeni worker etkinleşmez; çevrimdışı açılış için ana HTML, Akademi ilerleme modülü ve teknik taslak deposu dosyaları yeni cache içinde bulunur.
+
+68. Yeni service worker etkinleştiğinde yalnızca eski `burteks-ai-shell-` cache sürümleri silinir; geçerli sürüm, başka uygulamaların cache alanları ve cihazdaki localStorage eğitim verileri korunur. Güncelleme sonrası çevrimdışı açılış ve mevcut ders/taslak verileri fiziksel Android cihazda ayrıca doğrulanır.
+
+
+69. Service worker yeni uygulama sürümünü kurarken zorunlu dosyalardan biri indirilemez/önbelleğe alınamazsa install işlemi başarısız olur; yeni worker `skipWaiting` çağrısıyla etkinleşmez ve önceki çalışan sürüm kullanılabilir kalır. Bu davranış çevrimdışı/hatalı ağ koşulunu taklit eden testle ve fiziksel Android cihazda ayrıca doğrulanır.
+
+70. Uygulama güncellemesi ve yeniden başlatma sonrasında `burteks-ai:academy-progress:v1` ile `burteks-ai.knowledge.drafts.v1` anahtarları ve içerikleri korunur; Akademi tamamlanan ders kimlikleri, teknik taslak kaynak bağlantıları ve UNVERIFIED durumu değişmez. Test aynı uygulama verisi korunarak fiziksel Android cihazda yapılır; uygulama verisini temizleme veya kaldırıp yeniden kurma bu testin parçası değildir.
+
+
+71. Çevrimdışı uygulama kabuğu dosyası GET isteğiyle istendiğinde service worker önbellekteki yanıtı kullanır; aynı istek için ağ isteği başlatılmaz. Bu davranış çevrimdışı modül yükleme senaryosunda doğrulanır.
+
+72. GET isteği önbellekte bulunmuyorsa service worker ağ yanıtına geri döner; istek URL'si değiştirilmeden iletilir ve uygulamanın önbellek dışı kaynakları normal ağ akışını kullanır.
+
+73. POST ve diğer GET dışı istekler service worker tarafından yakalanıp önbellek yanıtına dönüştürülmez; istek uygulamanın normal ağ davranışına bırakılır. Bu kontrol API/gelecekteki entegrasyon isteklerinin cache-first akışına karışmadığını doğrular.
+
+
+74. Service worker GET isteğini yalnızca `burteks-ai-shell-v6` uygulama kabuğu cache alanında arar; CacheStorage genelinde arama yapmaz. Aynı URL başka uygulama cache'inde bulunsa bile BURTEKS-AI yanıtı başka uygulamanın içeriğiyle değiştirilmemelidir.
+
+75. BURTEKS-AI cache alanında GET yanıtı yoksa istek aynı URL ile ağa yönlendirilir; başka cache alanlarındaki eşleşmeler kullanılmaz. Fiziksel Android kabulünde başka bir cache alanına aynı URL için farklı içerik koyularak izolasyon ayrıca doğrulanır.
+
+
+76. Uygulama cache alanı açılamaz veya cache okuma işlemi hata verirse service worker çevrimiçi GET isteğini aynı URL ile ağa yönlendirir; cache altyapısındaki hata uygulamanın çevrimiçi erişimini tek başına kesmemelidir. Ağ bağlantısı yoksa ağ isteğinin başarısız olması normaldir; bu test çevrimiçi hata toleransını doğrular.
+
+
+77. BURTEKS-AI v6 cache alanı başarıyla açılsa bile ilgili GET isteği için `cache.match()` hata verirse service worker aynı URL ile ağ yedeğine geçer; cache eşleşme hatası çevrimiçi isteği kesmemelidir.
+
+
+78. Service worker `APP_FILES` listesinde yer alan tüm uygulama kabuğu yolları birbirinden farklı, uygulama köküne göreli ve mevcut dosyalara karşılık gelmelidir; eksik veya yinelenen yol uygulama güncellemesi öncesi testte yakalanmalıdır.
+
+
+79. Ana uygulama giriş modülünden başlayan yerel JavaScript/ESM import zincirindeki tüm dosyalar service worker `APP_FILES` önbellek listesinde bulunmalıdır; yeni bir yerel modül eklenip precache listesine eklenmezse otomatik test başarısız olmalıdır.
+
+
+80. Ana uygulama HTML dosyasının yerel `href` ve `src` kaynaklarının tamamı service worker `APP_FILES` listesinde bulunmalıdır; sayfaya eklenen yeni bir stil, betik, ikon veya manifest kaynağı çevrimdışı önbelleğe alınmadan bırakılmamalıdır.
+
+
+81. Android `syncWebAssets` görevi, service worker `APP_FILES` listesindeki tüm uygulama ve çekirdek dosyalarını doğru `assets/www/app` ve `assets/www/core` konumlarına kopyalamalı; kök service worker da `assets/www/service-worker.js` konumuna aktarılmalıdır. WebViewAssetLoader başlangıç adresi bu paket yapısıyla eşleşmelidir.
+
+82. Android WebView içinde DOM storage açık olmalı; uygulama yeniden oluşturma/normal yaşam döngüsü sırasında WebView durumu kaydedilip geri yüklenmelidir. Uygulama kodu Akademi ilerlemesi ve teknik taslaklar için iki ayrı localStorage anahtarı kullanmalı; normal yaşam döngüsünde WebView depolaması temizlenmemelidir. Bu sözleşme testi fiziksel cihaz testinin yerine geçmez.
+
+83. Android debug/release derleme ve APK içerik denetimi, uygulama kabuğunun paket içindeki dosya yollarını doğrulamalıdır. Fiziksel cihazda yeniden başlatma, güncelleme ve verilerin korunması ayrıca kaydedilmelidir.
+
+
+84. Android WebView service worker kullanımı destekleniyorsa ServiceWorkerControllerCompat istemcisi herhangi bir WebView oluşturulup sayfa yüklenmeden önce kurulmalıdır; SERVICE_WORKER_BASIC_USAGE ve SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST özellikleri kontrol edilmelidir.
+
+85. Service worker tarafından istenen /assets/www/app/, /assets/www/core/ ve /assets/www/service-worker.js dosyaları yalnızca doğrulanmış appassets.androidplatform.net HTTPS kökünde WebViewAssetLoader üzerinden karşılanmalıdır. Güvenilmeyen URI'ler yerel asset yanıtı almamalıdır. Çevrimdışı ilk kurulum ve güncelleme davranışı fiziksel Android cihazda ayrıca doğrulanmalıdır.
+
+
+86. Android CI hem debug hem release APK içeriğini service worker APP_FILES manifestindeki her app/core dosyası için doğrulamalıdır; APK'da bulunmayan tek bir dosya derleme kabulünü başarısız kılmalıdır. Kök service-worker.js dosyası da ayrıca pakette bulunmalıdır.
+
+
+87. Android başlangıç sayfası, göreli service-worker.js kayıt adresi ve varsayılan service worker scope'u aynı appassets.androidplatform.net/assets/www/ kökünde çözülmelidir. APP_FILES içindeki her app/core yolu bu scope altında kalmalı; farklı origin veya scope dışına çıkan bir dosya CI testinde reddedilmelidir.
+
+
+88. Android WebViewAssetLoader, HTML module betikleri ve service worker JavaScript dosyaları için JavaScript MIME türünü açıkça döndürmelidir; .js ve .mjs dosyaları text/javascript olarak sunulmalıdır.
+89. PWA web manifest dosyası application/manifest+json, JSON dosyaları application/json MIME türüyle sunulmalıdır; gerçek WebView üzerinde modül yükleme ve manifest algılama ayrıca fiziksel cihazda doğrulanmalıdır.
+
+
+90. Android WebViewAssetLoader, JavaScript modülleri (.js/.mjs), PWA web manifest ve JSON metin dosyalarını UTF-8 kodlamasıyla sunmalıdır; Türkçe karakter içeren eğitim kataloğu modül yanıtında bozulma olmamalıdır.
+
+
+91. Android MIME sözleşme testi, Kotlin when dallarının blok biçiminde yazılmasını kabul etmeli ve her uzantı dalında MIME atamasını ayrı ayrı doğrulamalıdır. Test biçimsel satır düzenine değil, gerçek MIME davranışına bağlanmalıdır.
+
+
+92. Android WebView yerel asset yükleyicisi HTML/HTM için text/html, CSS için text/css ve SVG için image/svg+xml türlerini de açıkça atamalı; uygulama kabuğu, stil ve ikon yanıtlarının MIME türü cihazın uzantı tahminine bağlı kalmamalıdır.
+
+
+93. Debug ve release APK'larında her APP_FILES varlığı ve service-worker.js tam bir kez bulunmalıdır; eksik veya yinelenen ZIP girdileri paket kabulünü başarısız kılmalıdır.
+
+
+94. Android web varlıkları paketlenmeden önce Gradle Sync göreviyle kaynak klasörlerden hedef assets/www ağacına kopyalanmalıdır; Sync görevi eski kaynakta artık bulunmayan varlıkları hedefte bırakmamalı ve preBuild öncesinde çalışmalıdır.
+
+
+95. Android teknik taslak yedeği dışa aktarma köprüsü 2 MB içerik sınırı, güvenilir uygulama origin kontrolü, güvenli dosya adı, kullanıcı tarafından seçilen ACTION_CREATE_DOCUMENT hedefi ve UTF-8 yazımıyla sınırlandırılmalıdır. Dosya seçici yalnızca güvenilir uygulama sayfasından açılmalı; içe aktarma tarafında da 2 MB sınırı ve mevcut şema doğrulaması korunmalıdır.
+
+
+96. Teknik bilgi yedeği içe aktarma alanı yalnızca application/json ve .json dosyalarını seçime sunmalı; Android dosya seçicisi güvenilir uygulama origin'inden açılmalı, 2 MB sınırı dosya okunmadan önce uygulanmalı ve gereksiz geniş depolama/medya izinleri istenmemelidir.
+
+
+97. Android yedek dışa aktarma sınırı karakter sayısıyla değil UTF-8 bayt sayısıyla uygulanmalıdır; dışa aktarma ve uygulama içe aktarma dosya sınırı aynı 2.000.000 bayt olmalı ve boyut kontrolünden geçen UTF-8 bayt dizisi dosyaya aynen yazılmalıdır.
+
+
+98. Android yedek dışa aktarma dosya seçicisi için aynı anda yalnızca bir bekleyen istek bulunmalıdır; önceki kullanıcı seçimi/iptali veya başlatma hatası bekleyen durumu temizlemeden ikinci dışa aktarma başlatılmamalıdır. Activity kapanırken bekleyen yedek içeriği temizlenmelidir.
+
+
+99. Android yedek dışa aktarma tamamlandığında uygulama başarı, kullanıcı iptali ve dosyaya yazma hatasını birbirinden ayırarak göstermelidir. Yerel JavaScript olayı yalnızca sabit durum kodları taşımalı; dinamik içerik script içine eklenmemeli ve sonuç yalnızca güvenilir uygulama origin'inde yayınlanmalıdır.
+
+
+100. UTF-8 yedek verisi 2.000.000 bayt sınırını aşarsa Android köprüsü dosya seçiciyi açmamalı; güvenilir uygulama origin'inde kullanıcıya sabit hata durumu bildirmelidir.
+
+
+101. Uygulama kabuğundaki APP_CONFIG.version, Android Gradle versionName ve APK CI aapt denetimindeki versionName/versionCode aynı sürümü tanımlamalıdır; sürüm yükseltmesinde bu alanlardan biri geride kalırsa CI başarısız olmalıdır.
+
+
+102. Android launcher adı, Android string resource, APP_CONFIG.name ve PWA name/short_name aynı BURTEKS-AI kimliğini göstermelidir. APP_CONFIG.locale ile PWA manifest lang eşleşmeli; Android RTL desteği etkin kalmalıdır.
+
+
+103. Android yedek dışa aktarma dosya seçicisi başlatılamazsa bekleyen yedek içeriği temizlenmeli ve uygulama güvenli sabit hata durumu göstermelidir; başlatma hatası sessiz başarısızlık olarak kalmamalıdır.
+
+
+104. Android launcher icon kaynağı AndroidManifest.xml içinde tanımlı olmalı ve mevcut vector drawable dosyasına çözülmelidir. PWA manifestindeki her ikon yolu uygulama içindeki geçerli SVG dosyasına çözülmeli ve service worker önbellek listesinde bulunmalıdır.
+
+
+105. PWA manifest açık bir `scope` tanımlamalı; `start_url` aynı origin ve scope içinde kalmalı, uygulama giriş HTML dosyasına çözülmeli. HTML manifest bağlantısı ve theme-color değeri manifest ile eşleşmelidir.
+
+
+106. PWA manifesti açık ve kararlı bir `id` tanımlamalıdır; kimlik aynı origin üzerinde kalmalı ve manifest `scope` alanının dışına çıkmamalıdır. `start_url` da aynı uygulama kimliği/scope içinde kalmalıdır.
+
+
+107. AndroidManifest.xml uygulama yedeklemesini `allowBackup=false` ile kapalı tutmalı, cleartext trafiği reddetmeli, RTL desteğini korumalı ve dışa açık bileşen yüzeyini yalnızca launcher Activity ile sınırlamalıdır. Gereksiz internet izni, service, receiver veya provider eklenmesi sözleşme testini düşürmelidir.
+
+
+108. Teknik bilgi yedeği içe aktarma alanı yalnızca JSON dosyalarını seçmeye yönlendirmeli; 2.000.000 bayttan büyük dosyalar `file.text()` çağrısından önce reddedilmeli ve input değeri temizlenmelidir. Başarılı veya başarısız deneme sonrasında dosya input'u yeniden kullanılabilir kalmalıdır.
+
+
+109. Uygulama kabuğunun Content Security Policy tanımı `default-src`, `script-src` ve `connect-src` için yalnızca `'self'` kullanmalı; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` zorunlu olmalıdır. `unsafe-eval` veya uzak HTTPS kaynak izni eklenmesi CI testini düşürmelidir.
+
+
+110. Uygulama kabuğunda satır içi stil gereksinimi bulunmadığı sürece `style-src` yalnızca `'self'` olmalıdır. CSP içinde `unsafe-inline` veya `unsafe-eval` bulunmamalı; uygulamanın stilleri yerel CSS dosyasından yüklenmelidir.
+
+
+111. App giriş HTML dosyası yalnızca yerel `main.js` modül betiğini kullanmalı; satır içi script içeriği, satır içi olay işleyicileri veya uzak script/link kaynakları bulunmamalıdır. Bu koşul sıkı `script-src 'self'` CSP ile uyumu korur.
