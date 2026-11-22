@@ -84,6 +84,7 @@ function bindKnowledgeScreen() {
   const exportButton = document.querySelector('#knowledge-export-button');
   const importFile = document.querySelector('#knowledge-import-file');
   const importMode = document.querySelector('#knowledge-import-mode');
+  const clearButton = document.querySelector('#knowledge-clear-button');
 
   if (!store || !sourceForm || !claimForm || !machineForm) {
     if (status) status.textContent = 'Bu cihazda yerel depolama kullanılamıyor.';
@@ -256,6 +257,19 @@ function bindKnowledgeScreen() {
       renderKnowledgeLists();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : 'Makine referansı kaydedilemedi.';
+    }
+  });
+
+  clearButton.addEventListener('click', () => {
+    if (!window.confirm('Bu cihazdaki tüm teknik kaynak, iddia ve makine referansı taslakları silinecek. Devam edilsin mi?')) {
+      return;
+    }
+    try {
+      store.clear();
+      status.textContent = 'Bu cihazdaki tüm teknik bilgi taslakları silindi.';
+      renderKnowledgeLists();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Yerel taslaklar silinemedi.';
     }
   });
 
