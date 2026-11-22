@@ -666,3 +666,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yazma ve sıfırlama hataları kullanıcıya açık durum mesajıyla bildirilir.
 - İlerleme nesnesi ve tamamlanan ders listesi değiştirilemez olarak döndürülür.
 - Depolama erişim hataları, değiştirilemez çıktı ve UI hata geri bildirimi için regresyon testleri eklendi; CI doğrulaması bekleniyor.
+
+## Stage 371
+- Textile Academy yerel ilerleme regresyon testleri ana Node.js CI iş akışına eklendi.
+- Backend testlerinden ayrı bir adımda `node --test src/core/academy-progress.test.mjs` çalıştırılır; böylece Academy çekirdek testi artık CI dışında kalmaz.
+- Android CI'daki debug/release APK derleme ve paket içeriği denetimleri korunur.
+- Bu commit sonrasındaki GitHub Actions sonucu bekleniyor.
