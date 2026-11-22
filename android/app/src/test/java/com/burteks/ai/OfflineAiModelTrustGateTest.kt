@@ -143,4 +143,32 @@ class OfflineAiModelTrustGateTest {
             fixture.cleanup()
         }
     }
+    @Test
+    fun rejectsPublisherKeyIdMismatch() {
+        val fixture = createFixture()
+        try {
+            val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+                .put("publisherKeyId", "UNTRUSTED-KEY")
+            fixture.metadataFile.writeText(metadata.toString(), StandardCharsets.UTF_8)
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsTamperedPublisherSignature() {
+        val fixture = createFixture()
+        try {
+            val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+            val original = Base64.getDecoder().decode(metadata.getString("publisherSignatureBase64"))
+            original[0] = (original[0].toInt() xor 0x01).toByte()
+            metadata.put("publisherSignatureBase64", Base64.getEncoder().encodeToString(original))
+            fixture.metadataFile.writeText(metadata.toString(), StandardCharsets.UTF_8)
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
 }
