@@ -46,7 +46,7 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
-            settings.allowContentAccess = false
+            settings.allowContentAccess = true
             settings.allowUniversalAccessFromFileURLs = false
             settings.allowFileAccessFromFileURLs = false
             settings.javaScriptCanOpenWindowsAutomatically = false
