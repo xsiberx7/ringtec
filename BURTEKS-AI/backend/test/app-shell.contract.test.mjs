@@ -38,6 +38,9 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('academy'), /Tekstil değer zinciri değerlendirmesi/);
   assert.match(renderScreen('academy'), /competency-path-form/);
   assert.match(renderScreen('academy'), /YETKİNLİK MATRİSİ/);
+  assert.match(renderScreen('knowledge'), /glossary-search/);
+  assert.match(renderScreen('knowledge'), /Tekstil terimleri sözlüğü/);
+  assert.match(renderScreen('knowledge'), /AI öğretmen kanıtı olarak kullanılmaz/);
   assert.match(renderScreen('knowledge'), /knowledge-source-form/);
   assert.match(renderScreen('knowledge'), /knowledge-claim-form/);
   assert.match(renderScreen('knowledge'), /machine-reference-form/);
@@ -81,6 +84,8 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(main, /bindKnowledgeScreen/);
   assert.match(main, /bindTeacherScreen/);
   assert.match(main, /buildTechnicalTeacherContext/);
+  assert.match(main, /searchGlossary/);
+  assert.match(main, /bindGlossarySearch/);
   assert.match(localKnowledgeStore, /validateTechnicalClaim/);
   assert.match(localKnowledgeStore, /validateMachineReference/);
   assert.match(main, /addMachineReference/);
@@ -90,6 +95,8 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(main, /store\.clear\(\)/);
   assert.match(serviceWorker, /\.\/core\/formula-engine\.mjs/);
   assert.match(serviceWorker, /\.\/core\/technical-teacher\.mjs/);
+  assert.match(serviceWorker, /\.\/core\/glossary\.mjs/);
+  assert.match(serviceWorker, /\.\/app\/glossary-catalog\.js/);
   assert.match(serviceWorker, /cache\.addAll\(APP_FILES\)/);
   assert.match(serviceWorker, /\.\/app\/icon\.svg/);
   const appIcon = await readFile(new URL('../../../src/app/icon.svg', import.meta.url), 'utf8');
