@@ -61,6 +61,14 @@ Android derlemesine yalnızca public key aktarılır:
 - `BURTEKS_MODEL_PUBLISHER_KEY_ID`
 - `BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64`
 
+DER/Base64 public key, private key dosyasından aşağıdaki gibi türetilebilir; komut yalnızca public key çıktısını üretir:
+
+```sh
+openssl pkey -in /secure/path/model-signing-private-key.pem -pubout -outform DER | base64 -w0
+```
+
+Android uygulamasını imzalayan keystore ile model manifestini imzalayan P-256 key pair birbirinden tamamen ayrıdır. Birinin private key'i diğer amaçla kullanılmamalıdır.
+
 Bu iki değer birlikte verilmelidir. Biri eksikse Gradle derlemesi durur. İkisi de yoksa uygulamanın trust gate'i kapalı kalır ve model yüklenmez. CI varsayılanında henüz yayıncı anahtarı tanımlı değildir.
 
 ## Android içe aktarma sırası
