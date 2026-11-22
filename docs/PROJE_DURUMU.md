@@ -690,4 +690,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 376
 - İlerleme doğrulama testinin bilinmeyen ders kimliği için beklediği hata ifadesi ile çekirdek hata metni hizalandı.
 - Güncel kodda bilinmeyen ders kimliği "Ders katalogda bulunamadı" mesajıyla reddedilir.
-- Android CI run #501 başarılı; Node CI run #389 sonucu bekleniyor.
+- Android CI run #501 ve Node CI run #389 başarılı. Önceki ara koşulardaki hata yalnızca beklenen hata metniyle gerçek metin arasındaki farktan kaynaklandı; güncel ana dal test ve derlemeleri temiz geçti.
