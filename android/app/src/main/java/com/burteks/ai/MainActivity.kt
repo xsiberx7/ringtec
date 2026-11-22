@@ -2,6 +2,7 @@ package com.burteks.ai
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -747,6 +748,33 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) webView.onResume()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
+            releaseOfflineAiForMemoryPressure()
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        releaseOfflineAiForMemoryPressure()
+    }
+
+    private fun releaseOfflineAiForMemoryPressure() {
+        offlineAiExecutor.execute {
+            val engine = offlineAiEngine
+            offlineAiEngine = null
+            try {
+                engine?.unload()
+                if (engine != null) {
+                    notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
+                }
+            } catch (_: Exception) {
+                notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı.")
+            }
+        }
     }
 
     @Deprecated("Deprecated by Android; retained for compatibility with older devices.")
