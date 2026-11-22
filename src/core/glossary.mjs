@@ -17,7 +17,7 @@ function text(value, label, max = 1000) {
 
 function calendarDate(value, label) {
   const candidate = text(value, label, 10);
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(candidate)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(candidate)) {
     throw new TypeError(`${label} geçerli YYYY-AA-GG tarihi olmalıdır.`);
   }
   const parsed = new Date(`${candidate}T00:00:00.000Z`);
