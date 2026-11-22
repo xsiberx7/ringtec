@@ -682,3 +682,18 @@ test('native offline AI bridge serializes model load, generation and unload off 
   assert.match(activity, /burteks-ai-runtime/);
   assert.match(activity, /offlineAiExecutor\.shutdown\(\)/);
 });
+
+
+test('signed model import calculates its own digest instead of trusting manually entered hashes', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(activity, /fun importModel\(\)/);
+  assert.match(activity, /val actual = digest\.digest\(\)/);
+  assert.match(activity, /pendingModelSha256 = actual/);
+  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
+  assert.doesNotMatch(activity, /fun importModel\(expectedSha256: String\)/);
+  assert.doesNotMatch(screens, /offline-model-sha256/);
+  assert.match(main, /bridge\.importModel\(\)/);
+  assert.doesNotMatch(main, /modelHashInput/);
+});
