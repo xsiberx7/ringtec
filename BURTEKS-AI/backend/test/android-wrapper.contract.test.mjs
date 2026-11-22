@@ -331,3 +331,17 @@ test('Android oversized backup export reports a safe error and never opens the d
   assert.ok(bridge.indexOf('notifyExportResult("error")') < bridge.indexOf('startActivityForResult(intent, EXPORT_FILE_REQUEST_CODE)'));
   assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?else -> "error"/);
 });
+
+
+test('Android package version metadata matches the app shell version configuration', async () => {
+  const config = await readFile(new URL('../../../src/app/configuration.js', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const versionName = config.match(/version:\s*'([^']+)'/)?.[1];
+  const versionCode = gradle.match(/versionCode = (\d+)/)?.[1];
+
+  assert.ok(versionName, 'app shell version must be declared');
+  assert.ok(versionCode && Number(versionCode) > 0, 'Android versionCode must be a positive integer');
+  assert.ok(gradle.includes(`versionName = "${versionName}"`));
+  assert.ok(workflow.includes(`versionCode='${versionCode}' versionName='${versionName}'`));
+});
