@@ -1300,3 +1300,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - README ve Android CI yapılandırmasındaki sürüm metadata'sı v0.3.25-dev / versionCode 20 ile uyumludur.
 - Stage 456 CI sonuçları bu kontrol sırasında yeniden doğrulanmadığından başarılı olarak raporlanmaz.
 - Android gerçek cihaz kabulü, son imzalama ve teknik içerik incelemesi halen tamamlanmamıştır. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 459
+- Android WebView Activity yeniden oluşturma akışına yönelik sözleşme testi eklendi: kayıtlı navigasyon durumu önce restoreState ile denenir, yalnızca geri yükleme başarısızsa başlangıç URL'si yüklenir.
+- Activity save-state ve destroy sırasında callback/ WebView kaynak temizliği test kapsamına alındı; Android kabul planına 122 numaralı kontrol eklendi.
+- Kod ve kabul planı GitHub'da güncellendi; CI sonucu henüz doğrulanmadı. Gerçek cihaz yaşam döngüsü testi bekliyor.
