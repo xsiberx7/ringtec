@@ -322,3 +322,12 @@ test('Android backup export reports success cancellation and write failures with
   assert.match(main, /error: 'Yedek dosyası kaydedilemedi; tekrar deneyebilirsiniz\.'/);
   assert.match(main, /output\.textContent = messages\[event\.detail\?\.status\] \|\| messages\.error/);
 });
+
+
+test('Android oversized backup export reports a safe error and never opens the document picker', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
+  assert.match(bridge, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}/);
+  assert.ok(bridge.indexOf('notifyExportResult("error")') < bridge.indexOf('startActivityForResult(intent, EXPORT_FILE_REQUEST_CODE)'));
+  assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?else -> "error"/);
+});
