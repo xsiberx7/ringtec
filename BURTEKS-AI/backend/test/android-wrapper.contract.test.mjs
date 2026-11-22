@@ -148,3 +148,16 @@ test('Android WebView intercepts service-worker asset requests through the trust
   assert.ok(activity.indexOf('setServiceWorkerClient(') < activity.indexOf('webView = WebView(this)'));
   assert.match(gradle, /androidx\.webkit:webkit:1\.12\.1/);
 });
+
+
+test('Android CI verifies every service-worker precache asset in both packaged APK variants', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /python3 - "\$APK" <<'PY'/);
+  assert.match(workflow, /src\/service-worker\.js/);
+  assert.match(workflow, /re\.findall/);
+  assert.match(workflow, /assets\/www\/\s*" \+ asset\[2:\]/);
+  assert.match(workflow, /assets\/www\/service-worker\.js/);
+  assert.match(workflow, /zipfile\.ZipFile\(sys\.argv\[1\]\)/);
+  assert.match(workflow, /missing = sorted\(expected - packaged\)/);
+  assert.match(workflow, /for APK in "\$DEBUG_APK" "\$RELEASE_APK"; do[\s\S]*?done/);
+});
