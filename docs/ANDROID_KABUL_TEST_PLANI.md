@@ -989,3 +989,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 124. Offline AI model candidate acceptance: Qwen3 1.7B LiteRT-LM INT4 artifact and compatible runtime version are identified, but actual integration is not considered complete until artifact integrity, runtime/build compatibility, memory/storage budgets, load/unload lifecycle, Turkish textile-domain test prompts, grounded-source behavior, calculation delegation and offline inference are verified. Device testing must report measured results; no claim of successful inference before testing.
+
+
+
+125. AI Teknik Öğretmen cihaz uygunluğu ekranı, model indirme öncesinde minimum/önerilen RAM ve depolama değerlerini, Android/ARM64 uyumluluğunu ve GPU'nun isteğe bağlı olduğunu açıklamalı; ölçülemeyen cihaz özelliklerini uydurmamalı. Durum sınıflandırması, kullanıcı onayı, indirme iptali ve checksum doğrulaması sonraki entegrasyon testleriyle doğrulanmalıdır.
