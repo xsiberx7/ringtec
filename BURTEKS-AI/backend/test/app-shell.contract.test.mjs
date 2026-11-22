@@ -354,3 +354,15 @@ test('Academy glossary cross-references visibly retain their DRAFT status', asyn
   const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   assert.match(screens, /İlgili sözlük terimleri \(DRAFT\)/);
 });
+
+
+test('Academy glossary links navigate to the matching filtered glossary entry', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(screens, /academy-glossary-link/);
+  assert.match(screens, /data-glossary-term-id=/);
+  assert.match(main, /function bindAcademyGlossaryLinks/);
+  assert.match(main, /pendingGlossaryTermId = termId/);
+  assert.match(main, /location\.hash = '#knowledge'/);
+  assert.match(main, /searchInput\.value = selectedTerm\.term/);
+});
