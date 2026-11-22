@@ -334,9 +334,14 @@ class MainActivity : Activity() {
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
                     .setPositiveButton("Kaldır") { _, _ ->
                         offlineAiExecutor.execute {
-                            offlineAiEngine?.unload()
-                            offlineAiEngine = null
-                            modelImportExecutor.execute { deleteInstalledModel() }
+                            try {
+                                offlineAiEngine?.unload()
+                            } catch (_: Exception) {
+                                // Continue removal; the model file is not exposed to other apps.
+                            } finally {
+                                offlineAiEngine = null
+                                modelImportExecutor.execute { deleteInstalledModel() }
+                            }
                         }
                     }
                     .setNegativeButton("Vazgeç", null)
