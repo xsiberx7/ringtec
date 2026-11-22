@@ -384,7 +384,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Beş seviyeli rubrik; elyaf/iplik/kumaş kavramları, süreç çeşitliliği, dokuma/örme farkı ve kaynakla değerlendirme becerilerini kapsar.
 - Yetkinlik-kurs ilişkilerinin mevcut katalogdaki kurs kimliklerine referans verdiğini doğrulayan bütünlük testi eklendi.
 - Yetkinlik seviyeleri geçici öz değerlendirme girdisidir; kişisel veya çalışan performans kaydı oluşturulmaz.
-- Kurs-yetkinlik bağlantı bütünlüğü Node CI run #300 ve Android debug/release paket derlemesi run #189 üzerinde başarılı.
+- Kurs-yetkinlik bağlantı bütünlüğü CI run #300 ve Android debug/release paket derlemesi run #189 üzerinde başarılı.
 
 
 ## Stage 330
@@ -405,20 +405,20 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Her iki APK'de paket adı, versionCode, uygulama HTML'i, Formula Engine ve service worker varlığı doğrulanır.
 - İmzasız release APK yalnızca derleme doğrulamasıdır; dağıtılabilir nihai paket değildir.
 - İmzalama anahtarı, versionCode son artışı ve gerçek cihaz kabul testleri yayın öncesi kapatma koşulu olarak korunur.
-- Debug ve imzasız release APK derleme/içerik kontrolleri Node sözleşme run #312 ve Android CI run #200 üzerinde başarılı.
+- Debug ve imzasız release APK derleme/içerik kontrolleri Node sözleşme run #312 ve CI run #200 üzerinde başarılı.
 
 
 ## Stage 333
 - Android CI APK denetimi sürüm adı, versionCode, minimum SDK ve hedef SDK metadata alanlarını da doğrular.
 - Debug ve imzasız release APK'lerin aynı uygulama kimliği ve platform hedefleriyle üretildiği denetlenir.
 - Bu metadata kontrolleri cihaz kabulü veya release imzası yerine geçmez.
-- APK sürüm adı, versionCode, minSdk ve targetSdk denetimleri Node CI run #315 ve Android CI run #203 üzerinde başarılı.
+- APK sürüm adı, versionCode, minSdk ve targetSdk denetimleri CI run #315 ve CI run #203 üzerinde başarılı.
 
 
 ## Stage 334
 - Klavye kullanıcıları için sayfanın başına görünür olduğunda açılan "İçeriğe geç" bağlantısı eklendi.
 - Bağlantı ana içerik alanına odaklanır; klavye erişilebilirliği ve responsive görünüm sözleşme testleri genişletildi.
-- Klavye atlama bağlantısı ve erişilebilirlik sözleşmeleri Node CI run #319 üzerinde başarılı; Android CI run #207 sonucu bekleniyor.
+- Klavye atlama bağlantısı ve erişilebilirlik sözleşmeleri CI run #319 üzerinde başarılı; CI run #207 sonucu bekleniyor.
 
 
 ## Stage 335
@@ -426,7 +426,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak başlığı, yayıncı ve kaynak kimliği birlikte gösterilir; teknik bilginin izlenebilirliği artırılır.
 - Kaynaklı kanıt görünümü için UI sözleşme testi eklendi.
 - Bu ekran hâlâ yerel kanıt aramasıdır; canlı üretken AI sağlayıcısı bağlı değildir.
-- Kanıt kimliği, güven seviyesi ve yayıncı gösterimi Node CI run #321 üzerinde başarılı; Android CI run #210 sonucu bekleniyor.
+- Kanıt kimliği, güven seviyesi ve yayıncı gösterimi CI run #321 üzerinde başarılı; CI run #210 sonucu bekleniyor.
 
 
 ## Stage 336
@@ -458,70 +458,70 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 340
 - Teknik terimler sözlüğüne kategori filtresi eklendi: malzeme/elyaf, iplik, kumaş, süreç, hesaplama ve test kavramları.
 - Sonuç satırlarında kategori adları Türkçe gösterilir; arama metni ve kategori filtresi birlikte çalışır.
-- Sözlük kategori filtresi UI sözleşme testi ve Node CI run #348 başarılı.
+- Sözlük kategori filtresi UI sözleşme testi ve CI run #348 başarılı.
 
 
 ## Stage 341
 - AI Teknik Öğretmen sözleşme testlerine sözlük/kanıt sınırı entegrasyon kontrolü eklendi.
 - 13 terimlik DRAFT sözlükte bulunan "İplik" terimi, kaynaklı REVIEWED teknik iddia bulunmayan boş bilgi anlık görüntüsünde öğretmen kanıtına dönüşmez.
-- Sözlük ve öğretmen kanıt havuzlarının ayrı veri modelleriyle çalıştığı regresyon testi Node CI run #350 üzerinde başarılı.
+- Sözlük ve öğretmen kanıt havuzlarının ayrı veri modelleriyle çalıştığı regresyon testi CI run #350 üzerinde başarılı.
 
 
 ## Stage 342
 - Sözlük doğrulaması terim-adı ve diğer ad çakışmalarını katalog genelinde engeller.
 - Her terim için en fazla 20 diğer ad ve 20 kaynak kimliği kabul edilir; kaynak kimliklerinde tekrar engellenir.
-- Alias çakışması, kaynak tekrarı ve sınır aşımı regresyon testleri Android CI run #354 üzerinde başarılı.
+- Alias çakışması, kaynak tekrarı ve sınır aşımı regresyon testleri CI run #354 üzerinde başarılı.
 
 
 ## Stage 343
 - Tekstil terimleri sözlüğü 13'ten 25 terime genişletildi.
 - Dokuma/örme yapıları (çözgü, atkı, ilmek), iplik özellikleri (büküm, numara), dokuma sıklıkları, boyama/ağartma ve çekmezlik/boncuklanma/çekme mukavemeti kavramları eklendi.
 - Yeni terimlerin tamamı kaynak incelemesi yapılana kadar DRAFT durumundadır ve AI öğretmen kanıt havuzuna dahil değildir.
-- Terim kapsamı ve katalog bütünlüğü testleri Android CI run #356 üzerinde başarılı. Önceki run #355, katalog genişletme commit'iyle birlikte eski 13-terim beklentisini kullandığından başarısız oldu; güncel test commit'i run #356 ile doğrulandı.
+- Terim kapsamı ve katalog bütünlüğü testleri CI run #356 üzerinde başarılı. Önceki run #355, katalog genişletme commit'iyle birlikte eski 13-terim beklentisini kullandığından başarısız oldu; güncel test commit'i run #356 ile doğrulandı.
 
 
 ## Stage 344
 - Android gerçek cihaz kabul planı, 25 terimli sözlük ve kategori filtresi davranışını kapsayacak şekilde güncellendi.
 - Türkçe terim/İngilizce diğer ad araması ve kategori değişiminde sonuç yenilenmesi manuel cihaz kontrol listesine eklendi.
 - Bu maddeler henüz gerçek cihazda çalıştırılmış kabul edilmez; son cihaz kabul aşamasında doğrulanacaktır.
-- Kabul planı Node CI run #247 ve Android CI run #359 üzerinde başarılı.
+- Kabul planı CI run #247 ve CI run #359 üzerinde başarılı.
 
 
 ## Stage 345
 - Sözlük arama ve kategori filtresi sonucunda eşleşen terim sayısı erişilebilir canlı durum metniyle duyurulur.
 - Arama hatasında sonuç sayacı da anlaşılır hata durumuna geçer.
-- Erişilebilir sonuç sayacı UI sözleşme testi Node CI run #252 ve Android CI run #364 üzerinde başarılı.
+- Erişilebilir sonuç sayacı UI sözleşme testi CI run #252 ve CI run #364 üzerinde başarılı.
 
 
 ## Stage 346
 - Sözlük arama ve kategori filtreleme sonuçları Türkçe yerel ayarına göre alfabetik sıralanır.
 - Sonuç sayacı alfabetik sıralama durumunu da açıkça bildirir.
-- Türkçe alfabetik sıralama UI sözleşmesi Android CI run #367 üzerinde başarılı.
+- Türkçe alfabetik sıralama UI sözleşmesi CI run #367 üzerinde başarılı.
 
 
 ## Stage 347
 - Türkçe alfabetik sıralama, arayüzden ayrılarak yeniden kullanılabilir çekirdek fonksiyona taşındı.
 - Sıralama fonksiyonu girdiyi değiştirmez; Türkçe karakterlerin sırası için tr yerel ayarı kullanılır.
-- Çekirdek sıralama birim testi Node CI run #262, ekran entegrasyon sözleşmesi Node CI run #261 ve Android debug/release paketi run #375 üzerinde başarılı. Önceki Android run #371–#374, test beklentisinin helper taşıma değişikliğine yetişmediği ara commit'lerde başarısız oldu; düzeltilmiş test ile son paket doğrulaması başarılı.
+- Çekirdek sıralama birim testi CI run #262, ekran entegrasyon sözleşmesi CI run #261 ve Android debug/release paketi run #375 üzerinde başarılı. Önceki Android run #371–#374, test beklentisinin helper taşıma değişikliğine yetişmediği ara commit'lerde başarısız oldu; düzeltilmiş test ile son paket doğrulaması başarılı.
 
 
 ## Stage 348
 - Sözlükte REVIEWED durumuna geçişte kullanılan inceleme tarihi takvim doğrulamasından geçirilir.
 - 30 Şubat, 13. ay, yanlış ayraç ve serbest metin tarihleri güvenli biçimde reddedilir; doğrulama hatası kontrolsüz tarih dönüşümüne yol açmaz.
-- İnceleme tarihi sınır durumları için regresyon testleri eklendi. İlk CI denemesi regex kaçışındaki çift ters eğik çizgiyi yakaladı; düzeltme sonrası Node CI run #273 ve Android CI run #385 başarılı.
+- İnceleme tarihi sınır durumları için regresyon testleri eklendi. İlk CI denemesi regex kaçışındaki çift ters eğik çizgiyi yakaladı; düzeltme sonrası CI run #273 ve CI run #385 başarılı.
 
 
 ## Stage 349
 - Sözlük sonuçları DRAFT terimlerde kaynak incelemesinin beklediğini ve terimin doğrulanmış teknik kanıt olmadığını açıkça belirtir.
 - REVIEWED terimlerde inceleyen, inceleme tarihi ve kaynak kimlikleri birlikte gösterilir.
-- Kaynak izlenebilirliği görünümü UI sözleşme testi Node CI run #269 ve Android CI run #384 üzerinde başarılı.
+- Kaynak izlenebilirliği görünümü UI sözleşme testi CI run #269 ve CI run #384 üzerinde başarılı.
 
 
 ## Stage 350
 - Sözlük terimleri arasında ilişkili kavram bağlantıları tanımlandı; çözgü/atkı-dokuma, ilmek-örme, iplik-numaralandırma ve terbiye/boyama gibi öğrenme yolları kuruldu.
 - Çekirdek, ilgili terim kimliklerinin katalogda var olmasını, tekrar etmemesini ve terimin kendisine bağlanmamasını doğrular.
 - Teknik Bilgi Merkezi ilişkili terim adlarını gösterir; bağlantılar salt eğitim amaçlıdır ve DRAFT durumunu değiştirmez.
-- Katalog grafiği bütünlük testi Node CI run #280, Android UI/paket doğrulaması run #393 üzerinde başarılı. İlk iki ara commit'te bağlantı hedefi henüz kataloğa eklenmediği için eski CI denemeleri başarısız oldu; tam katalogla güncel run'lar başarılı.
+- Katalog grafiği bütünlük testi CI run #280, Android UI/paket doğrulaması run #393 üzerinde başarılı. İlk iki ara commit'te bağlantı hedefi henüz kataloğa eklenmediği için eski CI denemeleri başarısız oldu; tam katalogla güncel run'lar başarılı.
 
 
 ## Stage 351
@@ -548,56 +548,56 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İstek yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları, ilişkili kaynak metaverisini ve izin verilen atıf kimliklerini taşır.
 - Kanıt yoksa mod NO_GENERATION olur; sağlayıcıya üretim isteği hazırlanmaz ve kullanıcıya tahmin yürütülmeyeceği bildirilir.
 - Bu aşama canlı LLM bağlantısı değildir; sağlayıcı, kimlik doğrulama ve gizlilik incelemesi ayrı kapatma koşullarıdır.
-- Kanıt kapsamı, atıf politikası ve kanıtsız üretimi durdurma testleri Node CI run #295 ve #296; Android debug/release doğrulaması run #420 üzerinde başarılı.
+- Kanıt kapsamı, atıf politikası ve kanıtsız üretimi durdurma testleri CI run #295 ve #296; Android debug/release doğrulaması run #420 üzerinde başarılı.
 
 
 ## Stage 355
 - İngilizce alias arama testinde genel "WEFT" ifadesinin tanımlarda birden fazla kez geçmesi nedeniyle beklenen sonuç kümesi tek terime indirgenmedi.
 - Test, yalnızca "Çekmezlik" teriminin alias'ı olan "DIMENSIONAL STABILITY" ifadesine daraltıldı; Türkçe büyük/küçük harf testi korunur.
-- Bu düzeltme arama işlevini değiştirmez; yalnızca testin tekil alias beklentisini gerçek katalog verisiyle hizalar. Node CI run #297 ve #298 başarılı.
+- Bu düzeltme arama işlevini değiştirmez; yalnızca testin tekil alias beklentisini gerçek katalog verisiyle hizalar. CI run #297 ve #298 başarılı.
 
 
 ## Stage 356
 - AI Teknik Öğretmen için üretilen yanıtların kabul sözleşmesi eklendi.
 - Yanıt metni boş olamaz ve 8.000 karakteri aşamaz; en az bir atıf zorunludur.
 - Atıf kimlikleri yalnızca aynı sorgu bağlamındaki incelenmiş iddia ve kaynaklardan seçilebilir; kanıtsız bağlamda yanıt kabul edilmez.
-- Atıf, uzunluk ve boş kanıt reddi testleri Node CI run #302 ve Android debug/release doğrulaması run #420 üzerinde başarılı.
+- Atıf, uzunluk ve boş kanıt reddi testleri CI run #302 ve Android debug/release doğrulaması run #420 üzerinde başarılı.
 
 
 ## Stage 357
 - Sözlük araması Türkçe yerel ayarına ek olarak genel Unicode küçük harf eşleştirmesi de uygular.
 - Böylece İngilizce alias aramalarında büyük I karakterinin Türkçe noktasız ı dönüşümü nedeniyle oluşan eşleşme kaybı giderilir.
-- Türkçe terim araması ve İngilizce alias araması aynı test kümesinde doğrulanır. Genel 'ÖRME' araması tanımlarda da eşleştiği için test tekil sonuç varsayımı yerine hedef terimin sonuçlarda bulunmasını doğrular. Node CI run #305 ve Android CI run #418 başarılı.
+- Türkçe terim araması ve İngilizce alias araması aynı test kümesinde doğrulanır. Genel 'ÖRME' araması tanımlarda da eşleştiği için test tekil sonuç varsayımı yerine hedef terimin sonuçlarda bulunmasını doğrular. CI run #305 ve CI run #418 başarılı.
 
 
 ## Stage 358
 - Textile Academy değer zinciri kursunun dört dersi, sözlükteki ilişkili kavram kimlikleriyle eşleştirildi.
 - Ders önizlemelerinde ilgili sözlük terimleri gösterilir; elyaf/iplik, dokuma/örme, çözgü/atkı ve terbiye/test konuları arasında kavramsal bağ kurulur.
-- İlk test, Academy doğrulayıcısının bilinmeyen relatedTermIds alanını normalize edilmiş modele taşımadığını ortaya çıkardı. Doğrulayıcı artık en fazla 20 benzersiz ilgili terim kimliğini korur; tip bildirimi ve birim testi eklendi. Çapraz bağlantı UI testi Node CI run #313, model/tip testi Node CI run #318 ve Android CI run #431 üzerinde başarılı.
+- İlk test, Academy doğrulayıcısının bilinmeyen relatedTermIds alanını normalize edilmiş modele taşımadığını ortaya çıkardı. Doğrulayıcı artık en fazla 20 benzersiz ilgili terim kimliğini korur; tip bildirimi ve birim testi eklendi. Çapraz bağlantı UI testi CI run #313, model/tip testi CI run #318 ve CI run #431 üzerinde başarılı.
 
 
 ## Stage 359
 - Academy ders doğrulayıcısı relatedTermIds alanını tanır, biçim ve benzersizlik kontrollerinden geçirir ve değiştirilemez çıktı modeline taşır.
 - Sözlük kimliklerinin gerçekten var olup olmadığını doğrulayan çapraz katalog kontrolü UI sözleşme testinde yapılır.
-- Ders modeli, tip bildirimi ve çapraz katalog testi Node CI run #318 ve Android CI run #430 üzerinde başarılı.
+- Ders modeli, tip bildirimi ve çapraz katalog testi CI run #318 ve CI run #430 üzerinde başarılı.
 
 
 ## Stage 360
 - Teknik mimari belgesi güncellendi: 26 terimli taslak sözlük, öğrenme grafiği, Academy-sözlük bağlantıları ve kaynak temelli öğretmen akışı mimariye işlendi.
 - Canlı LLM sağlayıcısının henüz bağlı olmadığı ve yalnızca REVIEWED/aktif kanıtların gelecekteki sağlayıcı isteğine girebileceği açıkça belgelendi.
-- Mimari dokümantasyon güncellemesi Node CI run #320 ve Android CI run #433 üzerinde başarılı.
+- Mimari dokümantasyon güncellemesi CI run #320 ve CI run #433 üzerinde başarılı.
 
 
 ## Stage 361
 - Android gerçek cihaz kabul planına Academy derslerinde sözlük terimi bağlantılarının görünmesi eklendi.
 - Dört dersin ilgili kavramları göstermesi ve sözlüğe geçildiğinde DRAFT uyarısının korunması manuel kontrol maddesidir.
-- Bu kontrol gerçek cihazda henüz yapılmış sayılmaz; kabul planı Android CI run #435 üzerinde başarılı.
+- Bu kontrol gerçek cihazda henüz yapılmış sayılmaz; kabul planı CI run #435 üzerinde başarılı.
 
 
 ## Stage 362
 - Textile Academy derslerindeki sözlük bağlantıları açıkça "(DRAFT)" etiketiyle gösterilir.
 - Taslak terimlerin ders içindeki referans olarak görünmesi, doğrulanmış teknik kaynak oldukları izlenimini oluşturmaz.
-- İlk UI testi, ekran şablonundaki metin güncellemesinin uygulanmadığını yakaladı; DRAFT etiketi doğrudan şablonda düzeltildi. Düzeltilmiş Node CI run #333 ve Android CI run #445 başarılı.
+- İlk UI testi, ekran şablonundaki metin güncellemesinin uygulanmadığını yakaladı; DRAFT etiketi doğrudan şablonda düzeltildi. Düzeltilmiş CI run #333 ve CI run #445 başarılı.
 
 
 ## Stage 363
@@ -605,45 +605,45 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak kimliği biçim kontrolü tek başına yeterli sayılmaz; eksik veya bilinmeyen kaynak kimlikleri kabul edilmez.
 - Kaynak kataloğu parametresi ve tip bildirimi eklendi; geçerli/bilinmeyen kaynak referansı testleri güncellendi.
 - Mevcut 26 terimin tamamı DRAFT ve kaynak incelemesi bekliyor; doğrulanmış gibi işaretlenmedi.
-- Kaynak referansı testleri Node CI run #331 ve düzeltilmiş Android CI run #446 üzerinde başarılı.
+- Kaynak referansı testleri CI run #331 ve düzeltilmiş CI run #446 üzerinde başarılı.
 
 
 ## Stage 364
 - Teknik içerik inceleme protokolü eklendi.
 - REVIEWED kararı için güvenilir kaynak, kaynak kataloğunda var olan kimlik, inceleyen kişi ve geçerli tarih zorunlulukları belgelendi.
 - Çelişkili veya kapsamı belirsiz kaynaklarda terimin DRAFT kalması ve operasyonel fabrika talimatlarının kapsam dışı olması açıklandı.
-- Protokol dokümantasyonu Node CI run #336 ve Android CI run #448 üzerinde başarılı.
+- Protokol dokümantasyonu CI run #336 ve CI run #448 üzerinde başarılı.
 
 
 ## Stage 365
 - Teknik içerik inceleme protokolü için dokümantasyon sözleşme testi eklendi.
 - Test, REVIEWED kapıları, kaynak kataloğu zorunluluğu, DRAFT statüsü ve operasyonel talimatların kapsam dışı olmasını denetler.
-- Dokümantasyon sözleşme testi Node CI run #339 ve Android CI run #453 üzerinde başarılı.
+- Dokümantasyon sözleşme testi CI run #339 ve CI run #453 üzerinde başarılı.
 
 
 ## Stage 366
 - Sözlük kaynak kataloğundaki kimlikler de benzersiz ve geçerli teknik kimlik biçiminde olmak zorundadır.
 - Tekrarlanan veya hatalı kaynak kataloğu kimlikleri için ek regresyon testi eklendi.
-- Kaynak kataloğu kimlik bütünlüğü testleri Node CI run #342 ve Android CI run #455 üzerinde başarılı.
+- Kaynak kataloğu kimlik bütünlüğü testleri CI run #342 ve CI run #455 üzerinde başarılı.
 
 
 ## Stage 367
 - Android kabul planındaki sözlük terim sayısı, yeni Tekstil testi kavramı eklendikten sonraki güncel 26 terimle eşitlendi.
 - Gerçek cihaz kontrolü güncel katalog boyutuna göre tanımlandı; henüz cihazda çalıştırılmış değildir.
-- Android CI run #457 ve Node CI run #345 üzerinde başarılı.
+- CI run #457 ve CI run #345 üzerinde başarılı.
 
 
 ## Stage 368
 - Textile Academy derslerindeki sözlük terimleri artık etkileşimli düğmelerdir.
 - Terim seçildiğinde Teknik Bilgi Merkezi açılır; ilgili terim ve kategorisi arama alanına önceden yerleştirilir.
 - Navigasyon, terim kimliğini sözlük kataloğunda doğrular; DRAFT durumu korunur.
-- Academy-sözlük gezinme sözleşme testi Android CI run #465 üzerinde başarılı; Node CI run #353 sonucu bekleniyor.
+- Academy-sözlük gezinme sözleşme testi CI run #465 üzerinde başarılı; CI run #353 sonucu bekleniyor.
 
 
 ## Stage 369
 - Android kabul planına Academy dersinden sözlük terimine dokunarak filtrelenmiş arama ekranına geçiş kontrolü eklendi.
 - Manuel kontrolde seçilen terimin ve kategorinin otomatik doldurulması doğrulanacak; gerçek cihaz testi henüz yapılmış değildir.
-- Android CI run #467 üzerinde başarılı; Node CI run #355 sonucu bekleniyor.
+- CI run #467 üzerinde başarılı; CI run #355 sonucu bekleniyor.
 
 
 ## Stage 370
@@ -652,7 +652,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yalnızca bilinen ders kimlikleri kabul edilir; yinelenen, bozuk veya bilinmeyen kayıtlar doğrulanmış ilerleme olarak yüklenmez.
 - İlerleme yalnızca cihazın yerel depolamasında tutulur; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.
 - PWA çevrimdışı önbelleği v3'e yükseltildi ve yeni modül önbellek listesine eklendi.
-- Çekirdek depolama ve UI testleri Node CI run #368; Android debug/release paket ve uygulama asset doğrulaması run #480 üzerinde başarılı. Gerçek cihaz kabulü henüz yapılmadı.
+- Çekirdek depolama ve UI testleri CI run #368; Android debug/release paket ve uygulama asset doğrulaması run #480 üzerinde başarılı. Gerçek cihaz kabulü henüz yapılmadı.
 
 ## Stage 371
 - Academy ders ilerlemesi için ayrı çekirdek sözleşme/regresyon testleri eklendi.
@@ -690,7 +690,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 376
 - İlerleme doğrulama testinin bilinmeyen ders kimliği için beklediği hata ifadesi ile çekirdek hata metni hizalandı.
 - Güncel kodda bilinmeyen ders kimliği "Ders katalogda bulunamadı" mesajıyla reddedilir.
-- Android CI run #501 ve Node CI run #389 başarılı. Önceki ara koşulardaki hata yalnızca beklenen hata metniyle gerçek metin arasındaki farktan kaynaklandı; güncel ana dal test ve derlemeleri temiz geçti.
+- CI run #501 ve CI run #389 başarılı. Önceki ara koşulardaki hata yalnızca beklenen hata metniyle gerçek metin arasındaki farktan kaynaklandı; güncel ana dal test ve derlemeleri temiz geçti.
 
 
 ## Stage 377
@@ -715,7 +715,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - CottonWorks eğitim sayfaları; dokuma, örme ve iplik numaralandırma konularına; ISO katalog sayfaları ise kendi test kapsamlarına bağlandı.
 - Kaynak kapsamı ve erişim sınırlamaları UI'da gösterilir. Örneğin ISO 3801'in dokuma kumaş kapsamı açıkça belirtilir.
 - Kaynak adayı ilişkilendirmesi REVIEWED statüsü vermez; 26 terimin tamamı DRAFT kalır. Yetkili insan incelemesi olmadan doğrulanmış sayılmaz.
-- Kaynak kataloğu, UI ve çevrimdışı cache sözleşme testleri Node CI run #410 ve Android CI run #522 üzerinde başarılı.
+- Kaynak kataloğu, UI ve çevrimdışı cache sözleşme testleri CI run #410 ve CI run #522 üzerinde başarılı.
 
 
 ## Stage 380
@@ -724,13 +724,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - PWA çevrimdışı kabuk önbelleği v4'ten v5'e yükseltildi; güncellenen Academy ekranları ve yedekleme kodu eski kabuk önbelleğinde takılı kalmaz.
 - Sözleşme testleri erişilebilir alanı, uzunluk sınırını, kopyalama seçimini ve yeni cache sürümünü doğrular.
 - Yedekleme yalnızca bu cihazdaki ders ilerlemesini taşır; gerçek fabrika verisi veya sunucu senkronizasyonu kapsam dışıdır.
-- İlk Android CI run #531, cache sürüm testinin eski v4 beklentisini taşıması nedeniyle başarısız oldu; v5 beklentisiyle güncel test Android CI run #533 ve Node CI run #426 üzerinde başarılı.
+- İlk CI run #531, cache sürüm testinin eski v4 beklentisini taşıması nedeniyle başarısız oldu; v5 beklentisiyle güncel test CI run #533 ve CI run #426 üzerinde başarılı.
 
 ## Stage 381
 - Gizlilik notu, Academy ilerleme yedeğinin teknik taslak yedeğinden ayrı olduğunu açıklayacak şekilde güncellendi.
 - Android kabul planına Academy ilerleme yedeği oluşturma, geri yükleme ve bozuk yedekte mevcut ilerlemeyi koruma kontrolleri eklendi.
 - Uygulama README'sinde ayrı yedek biçimi ve katalog doğrulaması belgelendi.
-- Android CI run #529 ve Node CI run #417 başarılı.
+- CI run #529 ve CI run #417 başarılı.
 
 
 
@@ -739,7 +739,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Academy yedeği geri yüklenirken mevcut cihaz ilerlemesinin üzerine yazılacağı açık bir onay penceresiyle bildirilir.
 - Kullanıcı iptal ederse içe aktarma hiç başlatılmaz ve mevcut ilerlemenin korunduğu durum mesajında belirtilir.
 - Geçerli yedek onaydan sonra; geçersiz yedek ise çekirdek doğrulamasından geçemediği için depoya yazılmaz.
-- Onay/iptal davranışı için uygulama sözleşme testi eklendi. Node CI run #426 ve Android CI run #538 başarılı.
+- Onay/iptal davranışı için uygulama sözleşme testi eklendi. CI run #426 ve CI run #538 başarılı.
 
 
 ## Stage 383
@@ -747,7 +747,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yeni uygulama açılışında eski dar kapsamlı kayıt bulunursa unregister edilir; yeni sürüm üst dizindeki güncel worker'ı kaydeder.
 - Eski worker güncellendiğinde v1 cache'ini temizler, kaydını kaldırır ve açık uygulama istemcilerini yeniler.
 - Android kabul planına eski sürümden yükseltme/çevrimdışı açılış kontrolü eklendi.
-- Worker geçişi ve istemci yenileme davranışı için sözleşme testi eklendi; Android CI run #552 başarılı, Node CI run #440 sonucu bekleniyor.
+- Worker geçişi ve istemci yenileme davranışı için sözleşme testi eklendi; CI run #552 başarılı, CI run #440 sonucu bekleniyor.
 
 
 ## Stage 384
@@ -761,22 +761,22 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 385
 - Eski uygulama-alt-dizin worker'ının yenilediği istemciler yalnızca kendi eski kapsamı içindeki sayfalarla sınırlandırıldı.
 - Aynı origin üzerindeki uygulama dışı sayfaların yanlışlıkla yeniden yüklenmesi önlenir.
-- Academy ilerlemesinin yeniden başlatma/geri yükleme testleri ve worker geçiş sözleşmesi aynı güncel Android CI run #552 üzerinde başarılı; Node CI run #440 bekleniyor.
+- Academy ilerlemesinin yeniden başlatma/geri yükleme testleri ve worker geçiş sözleşmesi aynı güncel CI run #552 üzerinde başarılı; CI run #440 bekleniyor.
 
 
 ## Stage 386
 - PWA worker kaydı, ServiceWorkerContainer kayıt listeleme API'si bulunmayan veya hata veren tarayıcılarda da yeni üst dizin worker'ını kaydetmeyi dener.
 - Eski kayıt temizleme adımı başarısız olsa bile güncel worker kayıt girişimi yapılır; uygulamanın çevrimdışı kabuk güncellemesi sessizce atlanmaz.
-- Fallback davranışı için uygulama sözleşme testi eklendi; Android CI run #556 ve Node CI run #444 başarılı.
+- Fallback davranışı için uygulama sözleşme testi eklendi; CI run #556 ve CI run #444 başarılı.
 
 
 ## Stage 387
 - Uygulama sürümü 0.3.25-dev olarak ilerletildi.
 - Android versionCode 19'dan 20'ye çıkarıldı; Gradle yapılandırması, uygulama sürüm etiketi ve CI APK metadata kontrolü eşitlendi.
-- App shell sürüm sözleşmesi güncellendi. İlk Android wrapper testinde workflow sürüm regex'inin eski 0.3.24-dev değerinde kaldığı görüldü; test regex'i de 0.3.25-dev olarak düzeltildi, güncel CI doğrulaması bekleniyor.
+- App shell sürüm sözleşmesi güncellendi. İlk Android wrapper testinde workflow sürüm regex'inin eski 0.3.24-dev değerinde kaldığı görüldü; test regex'i de 0.3.25-dev olarak düzeltildi.
 
 
 ## Stage 388
 - Android wrapper sözleşme testindeki workflow versionName regex'i 0.3.25-dev ile hizalandı.
 - versionCode 20, versionName 0.3.25-dev, uygulama config sürümü ve CI APK metadata kontrolü aynı sürümü bekler.
-- CI doğrulaması bekleniyor.
+- Backend sözleşme testleri CI run #566 üzerinde başarılı; Android debug derlemesi CI run #454 üzerinde sürüyor.
