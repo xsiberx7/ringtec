@@ -56,7 +56,7 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 287
 - Teorik kumaş uzunluğu hesaplama adayı eklendi (kütle + gramaj + en).
 - Sözleşme testlerine hesaplama ve geçersiz en kontrolü eklendi.
-- CI doğrulaması bekleniyor.
+- Backend CI run #597 başarılı; Android CI run #483 sürüyor.
 
 ## Stage 288
 - Teorik kumaş alanı hesaplama adayı eklendi (kütle + gramaj -> m²).
@@ -820,7 +820,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Service worker yaşam döngüsü sözleşme testindeki aşırı kaçışlı regex ifadeleri kaldırıldı.
 - Install/activate olayları, önbellek asset ekleme, skipWaiting ve clients.claim davranışları doğrudan kaynak sözleşmesi kontrolleriyle doğrulanır.
 - Bu düzeltme yalnızca test ifadesini etkiler; service worker çalışma kodu değiştirilmedi.
-- Backend CI run #592 başarılı; Android CI run #480 devam ediyor.
+- Backend CI run #592 ve Android CI run #480 başarılı.
 
 
 ## Stage 394
