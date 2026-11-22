@@ -321,3 +321,34 @@ test('unknown future local draft schema is rejected without replacing the stored
   assert.throws(() => store.addSource({ ...source, sourceId: 'SRC-LOCAL-02' }), /şema sürümü desteklenmiyor/);
   assert.equal(values.get(key), raw);
 });
+
+
+test('legacy v0 educational draft backup imports and migrates to schema v1', () => {
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); }
+  };
+  const store = createLocalKnowledgeStore(storage);
+  const legacyBackup = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [source],
+    claims: [claim]
+  };
+
+  const restored = store.importData(JSON.stringify(legacyBackup), 'replace');
+  assert.equal(restored.claims[0].reviewStatus, 'UNVERIFIED');
+  assert.deepEqual(restored.machineReferences, []);
+  const persisted = JSON.parse(values.get('burteks-ai.knowledge.drafts.v1'));
+  assert.equal(persisted.schemaVersion, 1);
+  assert.deepEqual(persisted.machineReferences, []);
+
+  const beforeFutureVersion = store.exportData();
+  assert.throws(() => store.importData(JSON.stringify({
+    ...legacyBackup,
+    schemaVersion: 2,
+    machineReferences: []
+  }), 'replace'), /eğitim taslak yedeği biçiminde değil/);
+  assert.equal(store.exportData(), beforeFutureVersion);
+});
