@@ -567,7 +567,7 @@ test('LiteRT-LM candidate toolchain pins Kotlin 2.3.10 with the compatible Gradl
   assert.match(rootGradle, /com\.android\.application.*8\.7\.3/);
   assert.match(rootGradle, /org\.jetbrains\.kotlin\.android.*2\.3\.10/);
   assert.match(workflow, /gradle-version: '8\.9'/);
-  assert.match(workflow, /gradle -p android assembleDebug assembleRelease/);
+  assert.match(workflow, /gradle -p android testDebugUnitTest assembleDebug assembleRelease/);
   assert.match(appGradle, /minSdk = 24/);
 });
 
@@ -722,4 +722,20 @@ test('native offline AI accepts only bounded evidence-grounded teacher requests'
   assert.match(validator, /sources\.length\(\) !in 1\.\.8/);
   assert.match(engine, /GroundedTeacherRequestValidator\.isValid\(prompt\)/);
   assert.match(activity, /prompt\.length > 7600/);
+});
+
+
+test('Android CI executes JVM tests for the native grounded request validator', async () => {
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const validator = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/GroundedTeacherRequestValidator.kt', import.meta.url), 'utf8');
+  const tests = await readFile(new URL('../../../android/app/src/test/java/com/burteks/ai/GroundedTeacherRequestValidatorTest.kt', import.meta.url), 'utf8');
+  assert.match(gradle, /testImplementation\("junit:junit:4\.13\.2"\)/);
+  assert.match(gradle, /testImplementation\("org\.json:json:20240303"\)/);
+  assert.match(workflow, /testDebugUnitTest assembleDebug assembleRelease/);
+  assert.match(validator, /GroundedTeacherRequestValidator/);
+  assert.match(tests, /acceptsCompleteEvidenceGroundedRequest/);
+  assert.match(tests, /rejectsFreeFormPrompt/);
+  assert.match(tests, /rejectsAllowedCitationIdsThatDoNotMatchEvidence/);
+  assert.match(tests, /rejectsInsecureEvidenceSourceUrl/);
 });
