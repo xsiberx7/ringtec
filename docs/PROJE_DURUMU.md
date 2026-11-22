@@ -644,3 +644,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına Academy dersinden sözlük terimine dokunarak filtrelenmiş arama ekranına geçiş kontrolü eklendi.
 - Manuel kontrolde seçilen terimin ve kategorinin otomatik doldurulması doğrulanacak; gerçek cihaz testi henüz yapılmış değildir.
 - Android CI run #467 üzerinde başarılı; Node CI run #355 sonucu bekleniyor.
+
+
+## Stage 370
+- Textile Academy dersleri için yerel öğrenme ilerlemesi eklendi.
+- Kullanıcı dersleri tamamlandı olarak işaretleyebilir, işareti geri alabilir ve tüm ilerlemeyi sıfırlayabilir.
+- Yalnızca bilinen ders kimlikleri kabul edilir; yinelenen, bozuk veya bilinmeyen kayıtlar doğrulanmış ilerleme olarak yüklenmez.
+- İlerleme yalnızca cihazın yerel depolamasında tutulur; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.
+- PWA çevrimdışı önbelleği v3'e yükseltildi ve yeni modül önbellek listesine eklendi.
+- Çekirdek depolama, UI bağlantısı ve Android kabul testleri eklendi; CI doğrulaması bekleniyor.
