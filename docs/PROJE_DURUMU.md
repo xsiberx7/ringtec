@@ -1028,3 +1028,5 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 80 numaralı HTML giriş kaynakları kontrolü eklendi.
 - Stage 418 backend CI #710–#712 başarılı, Android #598–#600 başarılıdır. Stage 419 backend #713 başarılı; #714–#715 ve Android #601–#603 son kontrol anında sürmektedir. Stage 420 CI sonuçları beklenmektedir.
 - Fiziksel Android cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmedi.
+
+- Stage 420 ilk backend CI #716, HTML'deki `./manifest.webmanifest` ve benzeri göreli yolları `src/app/` köküne bağlayan test normalizasyonu eksik olduğu için başarısız oldu; uygulama dosyası ve precache girdisi mevcuttu. Test yolu düzeltildi; yeniden CI doğrulaması bekleniyor.
