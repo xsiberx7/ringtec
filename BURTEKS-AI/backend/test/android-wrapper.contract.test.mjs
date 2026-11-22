@@ -52,6 +52,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /versionName='0\.3\.24-dev'/);
   assert.match(workflow, /sdkVersion:'24'/);
   assert.match(workflow, /targetSdkVersion:'35'/);
+  assert.ok(workflow.includes("assets/www/app/icon.svg"));
   assert.ok(workflow.includes("assets/www/core/formula-engine.mjs"));
   assert.ok(workflow.includes("assets/www/service-worker.js"));
 });
