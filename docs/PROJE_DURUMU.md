@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 390
+Stage 393
 v0.3.25-dev
 
 ## Proje amacı
@@ -806,18 +806,18 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Çevrimdışı uygulama kabuğunun kritik Academy, sözlük, yerel bilgi deposu ve Formula Engine kaynaklarını önbelleğe alması için sözleşme testi eklendi.
 - Android Gradle asset senkronizasyonunun src/app, src/core ve üst dizindeki service worker kaynaklarını APK içine taşıdığı da aynı testte kontrol edilir.
 - Android kabul planına uçak modu, yerel modül yüklemesi, APK kaynak eşleşmesi ve eksik önbellek kaynağı davranışı kontrolleri eklendi.
-- Stage 390 sırasında Android WebView güvenilir yol kuralı güçlendirilirken bir eski regex testi başarısız oldu; test güncel çok satırlı güvenlik kuralıyla hizalandı. Düzeltilmiş Node CI run #579 doğrulaması bekleniyor.
+- Stage 390 sırasında Android WebView güvenilir yol kuralı güçlendirilirken bir eski regex testi başarısız oldu; test güncel çok satırlı güvenlik kuralıyla hizalandı. Backend CI run #579 ve Android CI run #467 başarılı.
 
 
 ## Stage 392
 - Android WebView güvenilir uygulama yolu denetimi path prefix karşılaştırmasından segment bazlı doğrulamaya taşındı.
 - Güvenilir yol yalnızca HTTPS, appassets.androidplatform.net, varsayılan/443 portu ve assets/www/app altında en az bir dosya segmentiyle kabul edilir.
 - "." ve ".." segmentleri reddedilir; dosya seçici ve Android dosya köprüsü aynı güvenilir origin denetimini kullanır.
-- Android wrapper sözleşme testleri port, segment ve traversal sınırlarını doğrulayacak şekilde güncellendi; gerçek cihaz kabul planına negatif yol testi eklendi.
+- Android wrapper sözleşme testleri port, segment ve traversal sınırlarını doğrulayacak şekilde güncellendi; gerçek cihaz kabul planına negatif yol testi eklendi. Backend CI run #587 ve Android CI run #475 başarılı.
 
 
 ## Stage 393
 - Service worker yaşam döngüsü sözleşme testindeki aşırı kaçışlı regex ifadeleri kaldırıldı.
 - Install/activate olayları, önbellek asset ekleme, skipWaiting ve clients.claim davranışları doğrudan kaynak sözleşmesi kontrolleriyle doğrulanır.
 - Bu düzeltme yalnızca test ifadesini etkiler; service worker çalışma kodu değiştirilmedi.
-- Güncel Node ve Android CI sonuçları yeni commit üzerinde yeniden doğrulanacaktır.
+- Backend CI run #592 başarılı; Android CI run #480 devam ediyor.
