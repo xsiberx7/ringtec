@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 395
+Stage 396
 v0.3.25-dev
 
 ## Proje amacı
@@ -788,7 +788,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Gerçek cihaz kabulü henüz yapılmış sayılmaz.
 
 
-## Stage 389
+## Stage 390
 - Android WebView Activity yaşam döngüsü için otomatik sözleşme kapsamı genişletildi.
 - Arka plana alma/devam, durum kaydetme/geri yükleme, geri gezinme, Activity kapanırken bekleyen dosya seçici callback'inin iptali, bekleyen dışa aktarma içeriğinin temizlenmesi ve WebView kaynaklarının serbest bırakılması test edilir.
 - WebView dış bağlantı yönlendirme kısıtının yaşam döngüsü regresyon testinde de korunduğu doğrulanır.
@@ -796,41 +796,41 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Otomatik kaynak sözleşme testleri fiziksel cihazda test yapılmış olduğu anlamına gelmez; cihaz kabul maddeleri yayın öncesi beklemededir.
 
 
-## Stage 390
+## Stage 391
 - Android WebView üst seviye gezinmesi yalnızca güvenilir uygulama ekranı yoluna sınırlandı; aynı appassets origin'indeki uygulama dışı yollar açılmaz.
 - Android dosya seçici çağrısı da yalnızca doğrulanmış uygulama ekranı origin'inden kabul edilir.
 - Android wrapper sözleşme testleri ve fiziksel cihaz kabul planı güncellendi. İlk test koşusu, çok satırlı Kotlin origin koşuluna göre eski regex kullandığı için başarısız oldu; test ifadesi düzeltildi. Backend CI run #579 başarılı, Android CI run #467 sürüyor.
 
 
-## Stage 391
+## Stage 392
 - Çevrimdışı uygulama kabuğunun kritik Academy, sözlük, yerel bilgi deposu ve Formula Engine kaynaklarını önbelleğe alması için sözleşme testi eklendi.
 - Android Gradle asset senkronizasyonunun src/app, src/core ve üst dizindeki service worker kaynaklarını APK içine taşıdığı da aynı testte kontrol edilir.
 - Android kabul planına uçak modu, yerel modül yüklemesi, APK kaynak eşleşmesi ve eksik önbellek kaynağı davranışı kontrolleri eklendi.
 - Stage 390 sırasında Android WebView güvenilir yol kuralı güçlendirilirken bir eski regex testi başarısız oldu; test güncel çok satırlı güvenlik kuralıyla hizalandı. Backend CI run #579 ve Android CI run #467 başarılı.
 
 
-## Stage 392
+## Stage 393
 - Android WebView güvenilir uygulama yolu denetimi path prefix karşılaştırmasından segment bazlı doğrulamaya taşındı.
 - Güvenilir yol yalnızca HTTPS, appassets.androidplatform.net, varsayılan/443 portu ve assets/www/app altında en az bir dosya segmentiyle kabul edilir.
 - "." ve ".." segmentleri reddedilir; dosya seçici ve Android dosya köprüsü aynı güvenilir origin denetimini kullanır.
 - Android wrapper sözleşme testleri port, segment ve traversal sınırlarını doğrulayacak şekilde güncellendi; gerçek cihaz kabul planına negatif yol testi eklendi. Backend CI run #587 ve Android CI run #475 başarılı.
 
 
-## Stage 393
+## Stage 394
 - Service worker yaşam döngüsü sözleşme testindeki aşırı kaçışlı regex ifadeleri kaldırıldı.
 - Install/activate olayları, önbellek asset ekleme, skipWaiting ve clients.claim davranışları doğrudan kaynak sözleşmesi kontrolleriyle doğrulanır.
 - Bu düzeltme yalnızca test ifadesini etkiler; service worker çalışma kodu değiştirilmedi.
 - Backend CI run #592 ve Android CI run #480 başarılı.
 
 
-## Stage 394
+## Stage 395
 - Temel öğrenme ekranları için klavye odak göstergesi, skip-link, azaltılmış hareket tercihi ve canlı ilerleme duyurusu sözleşme testleri eklendi.
 - Android gerçek cihaz kabul planına TalkBack, ders tamamlama düğmeleri ve kurs ilerleme çubukları için erişilebilirlik kontrolü eklendi.
 - Bu maddeler otomatik sözleşme kontrolü ve manuel cihaz kabulü olarak ayrı tutulur; fiziksel TalkBack testi yapılmış sayılmaz.
 - CI doğrulaması bekleniyor.
 
 
-## Stage 395
+## Stage 396
 - Depo README'si güncel sürüm, uygulama yetenekleri, yerel veri ilkeleri, kapsam dışı fabrika operasyonları ve Android derleme koşullarıyla yenilendi.
 - README, canlı LLM sağlayıcısının henüz bağlı olmadığını, sözlük terimlerinin DRAFT kaldığını ve CI release APK'sının imzasız olduğunu açıkça belirtir.
 - README ve durum belgesi için CI doğrulaması bekleniyor.
