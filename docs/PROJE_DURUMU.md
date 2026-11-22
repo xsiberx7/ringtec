@@ -779,4 +779,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 388
 - Android wrapper sözleşme testindeki workflow versionName regex'i 0.3.25-dev ile hizalandı.
 - versionCode 20, versionName 0.3.25-dev, uygulama config sürümü ve CI APK metadata kontrolü aynı sürümü bekler.
-- Backend sözleşme testleri CI run #566; Android debug derlemesi ve APK içerik doğrulaması CI run #454 üzerinde başarılı.
+- Backend sözleşme testleri CI run #566; Android debug ve release APK derlemeleri ile iki paketin versionCode/versionName, SDK ve asset içerik doğrulaması CI run #454 üzerinde başarılı. Release APK imzasızdır; dağıtılabilir nihai paket değildir.
