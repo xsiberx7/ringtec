@@ -14,7 +14,8 @@ const APP_FILES = [
   './core/technical-knowledge.mjs',
   './core/technical-teacher.mjs',
   './core/academy.mjs',
-  './core/competency.mjs'
+  './core/competency.mjs',
+  './core/machine-reference.mjs'
 ];
 
 self.addEventListener('install', (event) => {
