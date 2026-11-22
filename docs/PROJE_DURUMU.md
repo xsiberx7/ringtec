@@ -260,3 +260,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kanıt bulunmadığında açıkça yanıt üretmediğini bildirir.
 - Bu aşama canlı dil modeli bağlantısı değildir; kanıt getirme ve atıf güvenliği önizlemesidir.
 - Öğretmen kanıt arama ekranı ve kaynak atıf bağlama testleri GitHub Actions run #180–#181 üzerinde başarılı; yerel taslakların öğretmen kanıtına dönüşmediği ek güvenlik testi run #182 ile doğrulanıyor.
+
+
+## Stage 314
+- Tekstil makine aileleri ve bileşen özetleri için eğitim amaçlı makine referans modeli eklendi.
+- Makine ailesi, bileşen açıklaması ve her iddia için kaynak bağlantısı zorunludur.
+- İnceleme durumu varsayılan olarak UNVERIFIED; REVIEWED kayıtlar inceleyen kişi ve tarih gerektirir.
+- Kontrol komutları, çalışma talimatları, operasyonel parametreler, setpoint ve canlı telemetri alanları şemada reddedilir.
+- Makine referans çekirdeği offline cache'e eklendi.
+- Stage 314 CI doğrulaması bekleniyor.
