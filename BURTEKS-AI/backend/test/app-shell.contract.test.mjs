@@ -485,10 +485,9 @@ test('legacy app-scoped service worker is retired before the parent-scope worker
 
 test('Academy restore refreshes lesson controls and course progress after persistence', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
-  const restoreHandler = main.slice(
-    main.indexOf('if (importButton && backupField)'),
-    main.indexOf('if (clearButton)')
-  );
+  const restoreStart = main.indexOf('if (importButton && backupField)');
+  const restoreEnd = main.indexOf("if (clearButton) {\n    clearButton.addEventListener", restoreStart);
+  const restoreHandler = main.slice(restoreStart, restoreEnd);
   assert.ok(restoreHandler.indexOf('store.importBackup(backupField.value)') >= 0);
   assert.ok(restoreHandler.indexOf('store.importBackup(backupField.value)') < restoreHandler.indexOf('renderProgress()'));
   assert.match(main, /const completed = new Set\(store\.load\(\)\.completedLessonIds\)/);
