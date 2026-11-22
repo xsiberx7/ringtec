@@ -945,3 +945,11 @@ test('App shell provides keyboard skip navigation and one current-page marker fo
     assert.equal(navigation.split('aria-current="page"').length - 1, 1);
   }
 });
+
+
+test('knowledge academy and glossary status messages expose atomic status semantics', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  assert.ok(screens.includes('id="knowledge-status" class="result-panel" role="status" aria-live="polite" aria-atomic="true"'));
+  assert.ok(screens.includes('id="academy-progress-status" role="status" aria-live="polite" aria-atomic="true"'));
+  assert.ok(screens.includes('id="glossary-count" class="field-help" role="status" aria-live="polite" aria-atomic="true"'));
+});
