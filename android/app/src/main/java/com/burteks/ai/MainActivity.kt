@@ -293,6 +293,7 @@ class MainActivity : Activity() {
     private fun importSelectedModel(uri: Uri, expectedSha256: String) {
         modelImportExecutor.execute {
             var staging: File? = null
+            var metadataStaging: File? = null
             try {
                 val dir = File(filesDir, "offline-models")
                 if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
@@ -324,17 +325,28 @@ class MainActivity : Activity() {
                     if (backup.exists()) backup.renameTo(target)
                     throw IllegalStateException("Atomik dosya yerleşimi başarısız.")
                 }
-                if (backup.exists()) backup.delete()
                 val metadata = org.json.JSONObject().put("filename", MODEL_FILENAME).put("sha256", actual).put("bytes", total).put("verifiedAtImport", true).put("publisherAuthenticityVerified", false).put("importedAtEpochMs", System.currentTimeMillis())
                 val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
+                metadataStaging = metadataTemp
                 metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
                 val metadataFile = File(dir, MODEL_METADATA_FILENAME)
-                if (metadataFile.exists() && !metadataFile.delete()) throw IllegalStateException("Önceki bütünlük kaydı güncellenemedi.")
-                if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("Bütünlük kaydı yerleştirilemedi.")
+                val metadataBackup = File(dir, ".previous-metadata.bak")
+                if (metadataBackup.exists() && !metadataBackup.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
+                if (metadataFile.exists() && !metadataFile.renameTo(metadataBackup)) throw IllegalStateException("Mevcut metadata yedeklenemedi.")
+                if (!metadataTemp.renameTo(metadataFile)) {
+                    if (metadataBackup.exists()) metadataBackup.renameTo(metadataFile)
+                    target.delete()
+                    if (backup.exists()) backup.renameTo(target)
+                    throw IllegalStateException("Bütünlük kaydı yerleştirilemedi; önceki model geri yüklendi.")
+                }
+                if (backup.exists()) backup.delete()
+                if (metadataBackup.exists()) metadataBackup.delete()
                 staging = null
+                metadataStaging = null
                 runOnUiThread { notifyModelImportResult("success", "SHA-256 doğrulandı ve model yerleştirildi. Yayıncı kimliği ayrıca doğrulanmış değildir.") }
             } catch (error: Exception) {
                 staging?.delete()
+                metadataStaging?.delete()
                 runOnUiThread { notifyModelImportResult("error", error.message ?: "Model içe aktarılamadı.") }
             }
         }
