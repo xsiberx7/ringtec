@@ -21,6 +21,12 @@ internal fun interface PublisherSignatureVerifier {
 internal class OfflineAiModelTrustGate(
     private val signatureVerifier: PublisherSignatureVerifier? = null
 ) {
+    companion object {
+        fun fromPinnedPublisherConfig(): OfflineAiModelTrustGate {
+            return OfflineAiModelTrustGate(configuredPublisherSignatureVerifierOrNull())
+        }
+    }
+
     fun verify(modelFile: File, metadataFile: File): Boolean {
         if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
         return try {
