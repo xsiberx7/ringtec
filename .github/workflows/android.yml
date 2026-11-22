@@ -50,6 +50,7 @@ jobs:
             grep -F "sdkVersion:'24'" <<< "$BADGING"
             grep -F "targetSdkVersion:'35'" <<< "$BADGING"
             unzip -l "$APK" | grep -F "assets/www/app/index.html"
+            unzip -l "$APK" | grep -F "assets/www/app/icon.svg"
             unzip -l "$APK" | grep -F "assets/www/core/formula-engine.mjs"
             unzip -l "$APK" | grep -F "assets/www/service-worker.js"
           done
