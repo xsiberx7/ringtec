@@ -708,3 +708,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Geri yükleme öncesinde Stage 377 çekirdek doğrulaması uygulanır; geçersiz içerik mevcut ilerlemeyi değiştirmez ve durum alanında hata bildirilir.
 - Kontroller yerel cihaz deposuyla sınırlıdır; sunucuya yükleme, kullanıcı hesabı veya çalışan performans kaydı eklenmez.
 - Erişilebilir ekran sözleşme testi ve mobil yedek kontrol düzenleri eklendi. Node ve Android CI sonuçları takip ediliyor.
+
+
+## Stage 377
+- Tekstil sözlüğündeki 26 taslak terim, kapsamı tanımlanmış aday kaynak kayıtlarıyla ilişkilendirildi.
+- CottonWorks eğitim sayfaları; dokuma, örme ve iplik numaralandırma konularına; ISO katalog sayfaları ise kendi test kapsamlarına bağlandı.
+- Kaynak kapsamı ve erişim sınırlamaları UI'da gösterilir. Örneğin ISO 3801'in dokuma kumaş kapsamı açıkça belirtilir.
+- Kaynak adayı ilişkilendirmesi REVIEWED statüsü vermez; 26 terimin tamamı DRAFT kalır. Yetkili insan incelemesi olmadan doğrulanmış sayılmaz.
+- Kaynak kataloğu, UI ve çevrimdışı cache sözleşme testleri eklendi; CI doğrulaması bekleniyor.
