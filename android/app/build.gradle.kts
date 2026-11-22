@@ -54,8 +54,8 @@ android {
         applicationId = "com.burteks.ai"
         minSdk = 24
         targetSdk = 35
-        versionCode = 35
-        versionName = "0.3.41-dev"
+        versionCode = 36
+        versionName = "0.3.42-dev"
         buildConfigField("String", "BURTEKS_MODEL_PUBLISHER_KEY_ID", "\"$modelPublisherKeyId\"")
         buildConfigField("String", "BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64", "\"$modelPublisherPublicKeyDerBase64\"")
     }
