@@ -32,13 +32,17 @@ class MainActivity : Activity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExportContent: ByteArray? = null
     private var pendingModelSha256: String? = null
+    private var pendingModelStaging: File? = null
+    private var pendingModelBytes: Long? = null
     private val modelImportExecutor = Executors.newSingleThreadExecutor()
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
         private const val EXPORT_FILE_REQUEST_CODE = 4102
         private const val MODEL_IMPORT_REQUEST_CODE = 4103
+        private const val MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104
         private const val MAX_MODEL_BYTES = 1_500_000_000L
+        private const val MAX_MODEL_MANIFEST_BYTES = 64 * 1024
         private const val MODEL_FILENAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
         private const val MODEL_METADATA_FILENAME = "model-integrity.json"
         private const val MAX_EXPORT_BYTES = 2_000_000
@@ -298,23 +302,18 @@ class MainActivity : Activity() {
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
     }
 
-    private fun importSelectedModel(uri: Uri, expectedSha256: String) {
+    private fun stageSelectedModel(uri: Uri, expectedSha256: String) {
         modelImportExecutor.execute {
             var staging: File? = null
-            var metadataStaging: File? = null
-            var modelBackupForRollback: File? = null
-            var modelTargetForRollback: File? = null
-            var metadataBackupForRollback: File? = null
-            var metadataTargetForRollback: File? = null
-            var newModelPlaced = false
             try {
                 val dir = File(filesDir, "offline-models")
                 if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
+                dir.listFiles()?.filter { it.name.startsWith(".model-") && it.name.endsWith(".part") }?.forEach { it.delete() }
                 val tempFile = File(dir, ".model-" + System.nanoTime() + ".part")
                 staging = tempFile
                 val digest = MessageDigest.getInstance("SHA-256")
                 var total = 0L
-                val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Dosya okunamadı.")
+                val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Model dosyası okunamadı.")
                 source.use { input -> tempFile.outputStream().buffered().use { output ->
                     val buffer = ByteArray(1024 * 1024)
                     while (true) {
@@ -322,7 +321,9 @@ class MainActivity : Activity() {
                         if (count < 0) break
                         total += count
                         if (total > MAX_MODEL_BYTES) throw IllegalStateException("Model 1,5 GB sınırını aşıyor.")
-                        if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) throw IllegalStateException("Depolama alanı yetersiz.")
+                        if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) {
+                            throw IllegalStateException("Depolama alanı yetersiz.")
+                        }
                         digest.update(buffer, 0, count)
                         output.write(buffer, 0, count)
                     }
@@ -330,42 +331,152 @@ class MainActivity : Activity() {
                 } }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 if (actual != expectedSha256) throw IllegalStateException("SHA-256 eşleşmedi; model kurulmadı.")
-                val target = File(dir, MODEL_FILENAME)
-                val backup = File(dir, ".previous-model.bak")
-                modelTargetForRollback = target
-                modelBackupForRollback = backup
-                if (backup.exists() && !backup.delete()) throw IllegalStateException("Geçici yedek temizlenemedi.")
-                if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
-                if (!tempFile.renameTo(target)) {
-                    if (backup.exists()) backup.renameTo(target)
-                    throw IllegalStateException("Atomik dosya yerleşimi başarısız.")
+
+                runOnUiThread {
+                    if (!isTrustedAppOrigin()) {
+                        tempFile.delete()
+                        pendingModelSha256 = null
+                        notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
+                        return@runOnUiThread
+                    }
+                    pendingModelStaging = tempFile
+                    pendingModelBytes = total
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                    }
+                    try {
+                        notifyModelImportResult("pending", "Model SHA-256 kontrolünden geçti. Şimdi yayıncının imzalı JSON manifest dosyasını seçin.")
+                        startActivityForResult(intent, MODEL_MANIFEST_IMPORT_REQUEST_CODE)
+                    } catch (_: Exception) {
+                        tempFile.delete()
+                        pendingModelStaging = null
+                        pendingModelBytes = null
+                        pendingModelSha256 = null
+                        notifyModelImportResult("error", "İmzalı manifest dosya seçicisi açılamadı.")
+                    }
                 }
-                newModelPlaced = true
-                val metadata = org.json.JSONObject().put("filename", MODEL_FILENAME).put("sha256", actual).put("bytes", total).put("verifiedAtImport", true).put("publisherAuthenticityVerified", false).put("importedAtEpochMs", System.currentTimeMillis())
-                val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
-                metadataStaging = metadataTemp
-                metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
-                val metadataFile = File(dir, MODEL_METADATA_FILENAME)
-                val metadataBackup = File(dir, ".previous-metadata.bak")
-                metadataTargetForRollback = metadataFile
-                metadataBackupForRollback = metadataBackup
-                if (metadataBackup.exists() && !metadataBackup.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
-                if (metadataFile.exists() && !metadataFile.renameTo(metadataBackup)) throw IllegalStateException("Mevcut metadata yedeklenemedi.")
-                if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("Bütünlük kaydı yerleştirilemedi; önceki model geri yüklenecek.")
-                if (backup.exists()) backup.delete()
-                if (metadataBackup.exists()) metadataBackup.delete()
-                staging = null
-                metadataStaging = null
-                runOnUiThread { notifyModelImportResult("success", "SHA-256 doğrulandı ve model yerleştirildi. Yayıncı kimliği ayrıca doğrulanmış değildir.") }
             } catch (error: Exception) {
                 staging?.delete()
-                metadataStaging?.delete()
-                if (newModelPlaced && modelTargetForRollback?.exists() == true) {
-                    modelTargetForRollback?.delete()
-                    modelBackupForRollback?.takeIf { it.exists() }?.renameTo(modelTargetForRollback!!)
+                pendingModelSha256 = null
+                runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
+            }
+        }
+    }
+
+    private fun finishSignedModelImport(manifestUri: Uri) {
+        modelImportExecutor.execute {
+            val staging = pendingModelStaging
+            val expectedSha256 = pendingModelSha256
+            val expectedBytes = pendingModelBytes
+            var metadataStaging: File? = null
+            var modelBackup: File? = null
+            var metadataBackup: File? = null
+            var modelTarget: File? = null
+            var metadataTarget: File? = null
+            var newModelPlaced = false
+            var newMetadataPlaced = false
+            try {
+                if (staging == null || expectedSha256 == null || expectedBytes == null || !staging.isFile) {
+                    throw IllegalStateException("Bekleyen model içe aktarma oturumu bulunamadı.")
                 }
-                metadataBackupForRollback?.takeIf { it.exists() }?.renameTo(metadataTargetForRollback!!)
-                runOnUiThread { notifyModelImportResult("error", error.message ?: "Model içe aktarılamadı.") }
+
+                val manifestBytes = java.io.ByteArrayOutputStream().use { output ->
+                    val input = contentResolver.openInputStream(manifestUri)
+                        ?: throw IllegalStateException("Manifest dosyası okunamadı.")
+                    input.use { stream ->
+                        val buffer = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val count = stream.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > MAX_MODEL_MANIFEST_BYTES) {
+                                throw IllegalStateException("İmzalı manifest 64 KB sınırını aşıyor.")
+                            }
+                            output.write(buffer, 0, count)
+                        }
+                    }
+                    output.toByteArray()
+                }
+                val manifest = org.json.JSONObject(String(manifestBytes, Charsets.UTF_8))
+                if (manifest.optInt("schemaVersion", -1) != 1 ||
+                    manifest.optString("signatureAlgorithm") != "SHA256withECDSA"
+                ) {
+                    throw IllegalStateException("Desteklenmeyen imzalı manifest şeması veya algoritması.")
+                }
+
+                val keyId = manifest.optString("publisherKeyId")
+                val signedPayload = manifest.optString("signedManifestPayload")
+                val signature = manifest.optString("publisherSignatureBase64")
+                if (keyId.isBlank() || signedPayload.isBlank() || signature.isBlank()) {
+                    throw IllegalStateException("Yayıncı kimliği, imzalı içerik veya imza eksik.")
+                }
+
+                val dir = File(filesDir, "offline-models")
+                val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
+                metadataStaging = metadataTemp
+                val metadata = org.json.JSONObject()
+                    .put("filename", MODEL_FILENAME)
+                    .put("sha256", expectedSha256)
+                    .put("bytes", expectedBytes)
+                    .put("publisherKeyId", keyId)
+                    .put("signedManifestPayload", signedPayload)
+                    .put("publisherSignatureBase64", signature)
+                    .put("signatureAlgorithm", "SHA256withECDSA")
+                    .put("verifiedAtImport", true)
+                    .put("publisherAuthenticityVerified", false)
+                    .put("importedAtEpochMs", System.currentTimeMillis())
+                metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
+
+                val trustGate = OfflineAiModelTrustGate.fromPinnedPublisherConfig()
+                if (!trustGate.verify(staging, metadataTemp, MODEL_FILENAME)) {
+                    throw IllegalStateException("Yayıncı imzası veya imzalı manifest doğrulanamadı. Model kurulmadı.")
+                }
+                metadata.put("publisherAuthenticityVerified", true)
+                metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
+
+                val target = File(dir, MODEL_FILENAME)
+                val metadataFile = File(dir, MODEL_METADATA_FILENAME)
+                val backup = File(dir, ".previous-model.bak")
+                val metadataBackupFile = File(dir, ".previous-metadata.bak")
+                modelTarget = target
+                metadataTarget = metadataFile
+                modelBackup = backup
+                metadataBackup = metadataBackupFile
+
+                if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
+                if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
+                if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
+                if (metadataFile.exists() && !metadataFile.renameTo(metadataBackupFile)) {
+                    if (backup.exists()) backup.renameTo(target)
+                    throw IllegalStateException("Mevcut model metadata yedeklenemedi.")
+                }
+                if (!staging.renameTo(target)) throw IllegalStateException("Model dosyası atomik olarak yerleştirilemedi.")
+                newModelPlaced = true
+                if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("İmzalı metadata atomik olarak yerleştirilemedi.")
+                newMetadataPlaced = true
+
+                if (backup.exists()) backup.delete()
+                if (metadataBackupFile.exists()) metadataBackupFile.delete()
+                pendingModelStaging = null
+                pendingModelBytes = null
+                pendingModelSha256 = null
+                metadataStaging = null
+                runOnUiThread {
+                    notifyModelImportResult("success", "Model dosyası, SHA-256 özeti ve yayıncı imzası doğrulandı. Model henüz fiziksel cihaz testinden geçmedi.")
+                }
+            } catch (error: Exception) {
+                metadataStaging?.delete()
+                if (newMetadataPlaced) metadataTarget?.delete()
+                if (newModelPlaced) modelTarget?.delete()
+                modelBackup?.takeIf { it.exists() }?.renameTo(modelTarget!!)
+                metadataBackup?.takeIf { it.exists() }?.renameTo(metadataTarget!!)
+                staging?.delete()
+                pendingModelStaging = null
+                pendingModelBytes = null
+                pendingModelSha256 = null
+                runOnUiThread { notifyModelImportResult("error", error.message ?: "İmzalı model içe aktarılamadı.") }
             }
         }
     }
