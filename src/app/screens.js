@@ -218,6 +218,8 @@ export function renderAcademy() {
     <section class="academy-list">
       ${courseCards}
     </section>
+    ${assessmentForm}
+    ${competencyWidget}
     <p class="small-note">Bu katalogdaki ders planları taslaktır. Kaynak incelemesi tamamlanmadan doğrulanmış teknik eğitim olarak yayımlanmaz.</p>
   `;
 }
