@@ -138,3 +138,14 @@ test('knowledge draft backup rejects invalid formats and conflicting duplicate i
   assert.throws(() => store.importData(JSON.stringify(conflicting)));
   assert.throws(() => store.importData('x'.repeat(2_000_001)));
 });
+
+
+test('local knowledge store can clear all educational drafts on explicit request', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  const cleared = store.clear();
+  assert.equal(cleared.sources.length, 0);
+  assert.equal(cleared.claims.length, 0);
+  assert.equal(cleared.machineReferences.length, 0);
+});
