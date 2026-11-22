@@ -1306,3 +1306,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android WebView Activity yeniden oluşturma akışına yönelik sözleşme testi eklendi: kayıtlı navigasyon durumu önce restoreState ile denenir, yalnızca geri yükleme başarısızsa başlangıç URL'si yüklenir.
 - Activity save-state ve destroy sırasında callback/ WebView kaynak temizliği test kapsamına alındı; Android kabul planına 122 numaralı kontrol eklendi.
 - Kod ve kabul planı GitHub'da güncellendi; CI sonucu henüz doğrulanmadı. Gerçek cihaz yaşam döngüsü testi bekliyor.
+
+
+## Stage 460
+- Android dosya seçici callback yaşam döngüsü için sözleşme testi eklendi: yeni seçici çağrısı önceki bekleyen callback'i null ile kapatır; seçici iptalinde null sonuç döner; Activity başlatma hatasında callback temizlenir ve yeni çağrı için durum bırakılmaz.
+- Kabul planına 123 numaralı kontrol eklendi. Bu aşama test ve dokümantasyon güncellemesidir; Android kaynak kodu değiştirilmedi.
+- CI ve fiziksel cihaz doğrulaması bu aşamada henüz doğrulanmış değildir. Ara APK/ZIP teslim edilmez.
