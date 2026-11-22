@@ -1,26 +1,62 @@
+
 name: BURTEKS-AI Otomatik Testler
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - master
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    name: Formül Motoru Testleri
+    name: BURTEKS-AI Testleri
     runs-on: ubuntu-latest
 
     steps:
       - name: Depoyu indir
-        uses: actions/checkout@v5
-        with:
-          persist-credentials: false
+        uses: actions/checkout@v4
 
       - name: Node.js kur
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Formül motoru testlerini çalıştır
-        run: node --test src/core/formula-engine.test.mjs
+      - name: Proje dosyalarını kontrol et
+        run: |
+          echo "Proje dizini:"
+          pwd
+          echo "Test dosyaları:"
+          find . -type f \( \
+            -name "*.test.mjs" -o \
+            -name "*.test.js" -o \
+            -name "*.spec.mjs" -o \
+            -name "*.spec.js" \
+          \) \
+          -not -path "./node_modules/*" \
+          -not -path "./.git/*" \
+          -print
+
+      - name: Formül motoru test dosyasını kontrol et
+        run: |
+          if [ ! -f "src/core/formula-engine.test.mjs" ]; then
+            echo "::warning::Eski test dosyası yolu bulunamadı."
+            echo "Gerçek test dosyaları otomatik keşfedilecek."
+          fi
+
+      - name: Otomatik testleri çalıştır
+        run: |
+          node --test
+
+      - name: Test sonucu
+        if: always()
+        run: |
+          echo "BURTEKS-AI otomatik test süreci tamamlandı."
+          echo "Başarı durumu GitHub Actions tarafından belirlenecektir."
