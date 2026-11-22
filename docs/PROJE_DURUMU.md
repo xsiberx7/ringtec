@@ -856,3 +856,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Okuma hatasının açıkça yüzeye çıkarıldığını ve kaynak ekleme işleminin başarısız kaldığını doğrulayan test eklendi.
 - Android kabul planına yerel taslak okuma hatasında veri koruma kontrolü eklendi.
 - CI doğrulaması bekleniyor.
+
+
+## Stage 399
+- Akademi ilerleme deposunda localStorage okuma hatası artık boş ilerleme gibi sunulmaz; açık hata iletisi döndürülür ve mevcut veri üzerine yazılmaz.
+- Bozuk JSON/şema da sessizce boş ilerlemeye dönüşmez; yedekle onarım yolu korunur.
+- Akademi ekranında ilerleme okunamadığında ders işaretleme, temizleme ve dışa aktarma kontrolleri devre dışı kalır; geçerli yedek içe aktarma açık tutulur.
+- Geçici okuma hatası, başarısız yedek geri yükleme ve uygulama ekranındaki kurtarma yolu için testler eklendi.
+- Android kabul planına üç gerçek cihaz veri kurtarma senaryosu eklendi. Fiziksel cihaz testi henüz yapılmış sayılmaz.
+- CI doğrulaması bekleniyor.
