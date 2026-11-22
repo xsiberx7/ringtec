@@ -125,3 +125,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Uçlar yalnızca gelen eğitim/referans kayıtlarını doğrular ve normalize eder; kalıcı kayıt veya fabrika operasyonu oluşturmaz.
 - HTTP entegrasyon testlerine kaynak, teknik iddia ve hatalı iddia senaryoları eklendi.
 - Stage 295 çekirdek testleri CI'da başarılı; Stage 296 API doğrulaması bekleniyor.
+
+
+## Stage 297
+- Teknik kaynaklar, teknik iddialar ve iddia-kaynak ilişkisi için PostgreSQL şema geçişi eklendi.
+- Şema; kaynak izlenebilirliği, inceleme durumu, güven düzeyi, geçerlilik tarihleri ve EDUCATIONAL_REFERENCE kapsamını kısıtlarla korur.
+- İncelenmiş iddialarda inceleyen kişi/tarih zorunludur; kaynak silme davranışı iddia izlenebilirliğini koruyacak şekilde RESTRICT olarak tanımlanır.
+- Bu migration yalnızca eğitim/teknik referans kayıtlarını kapsar; stok, sipariş, üretim, kalite veya bakım operasyon tabloları içermez.
+- Migration sözleşme testi eklendi; SQL motorunda gerçek migration çalıştırması henüz yapılmadı.
+- Stage 297 CI doğrulaması bekleniyor.
