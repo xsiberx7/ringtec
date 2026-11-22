@@ -35,6 +35,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 20. Yerel öğrenme ilerlemesi sıfırlanabilir; hiçbir ilerleme sunucuya veya çalışan performans kaydına gönderilmez.
 21. Android depolama erişimi kısıtlandığında Akademi ekranı kapanmaz; ilerleme kaydetme/sıfırlama hatası kullanıcıya bildirilir.
 22. Academy ilerleme JSON yedeği oluşturulur, kopyalanıp geri yüklenir; bozuk, bilinmeyen veya fazla büyük yedek mevcut ilerlemeyi değiştirmez.
+23. Geçerli Academy yedeği geri yüklenmeden önce mevcut ilerlemenin değiştirileceği onayı görünür; İptal seçildiğinde ilerleme aynen korunur.
+24. Yedek oluşturulduğunda JSON alanı odaklanır ve metin seçilir; Android klavye/bağlam menüsü üzerinden kopyalanıp başka yerde saklanabilir.
 
 ## Yayın öncesi kapatma koşulları
 
