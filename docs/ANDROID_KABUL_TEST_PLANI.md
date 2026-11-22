@@ -1088,3 +1088,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 155. Native öğretmen isteği JVM kabulü: `GroundedTeacherRequestValidator` Android framework sınıflarına bağlı olmadan test edilebilir olmalıdır. `testDebugUnitTest` geçerli kanıt/atıf payload'unu kabul etmeli; serbest metni, eşleşmeyen veya tekrarlanan ID'leri, HTTP ya da kimlik bilgili URL'leri, kaynak içermeyen kanıtı, 8'den fazla kaynağı, 120 karakterden uzun sorguyu ve 7.600 karakterden büyük payload'u reddetmelidir. Android CI bu unit test görevini APK derlemelerinden önce çalıştırmalıdır.
+
+
+156. Tarih doğrulama kabulü: native öğretmen isteği `asOf` alanı yalnızca `YYYY-MM-DD` biçiminde değil, gerçek takvim tarihi olarak da geçerli olmalıdır. Lenient olmayan UTC doğrulaması `2026-02-30` değerini reddetmeli ve `2024-02-29` değerini kabul etmelidir. Bu kontroller JVM unit testleriyle çalıştırılmalıdır.
