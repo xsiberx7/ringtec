@@ -57,7 +57,7 @@ jobs:
           fi
 
       - name: Android debug ve release derlemesi
-        run: gradle -p android assembleDebug assembleRelease
+        run: gradle -p android testDebugUnitTest assembleDebug assembleRelease
 
       - name: APK içeriğini doğrula
         shell: bash
