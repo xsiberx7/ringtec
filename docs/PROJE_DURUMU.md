@@ -227,4 +227,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kurs; iki modülde üç ders, öğrenme hedefleri, tahmini süreler, ön koşul ve formül referans bloklarını gösterir.
 - Kurs DRAFT durumundadır; kaynak incelemesi tamamlanmadan doğrulanmış teknik eğitim olarak yayımlanmaz.
 - Academy katalog dosyası offline cache listesine eklendi.
-- Stage 309 CI doğrulaması bekleniyor.
+- Taslak kurs, ders ön koşulları ve Academy ekranı GitHub Actions run #146–#147 üzerinde başarılı.
+
+
+## Stage 310
+- Textile Academy taslak kursuna iki soruluk etkileşimli bilgi kontrolü eklendi.
+- Sınav yanıtları yalnızca ekranda, geçici olarak değerlendirilir; kalıcı öğrenci/çalışan performans kaydı tutulmaz.
+- Doğru yanıt açıklamaları ve puan sonucu ekranda gösterilir.
+- Stage 310 CI doğrulaması bekleniyor.
