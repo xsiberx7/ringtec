@@ -33,8 +33,8 @@ android {
         applicationId = "com.burteks.ai"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20
-        versionName = "0.3.26-dev"
+        versionCode = 21
+        versionName = "0.3.27-dev"
     }
 
     compileOptions {
@@ -72,6 +72,8 @@ android {
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core-ktx:1.15.0")
+    // Pinned official LiteRT-LM Android runtime; CPU-first integration gate.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
 }
 
 val syncWebAssets by tasks.registering(Sync::class) {
