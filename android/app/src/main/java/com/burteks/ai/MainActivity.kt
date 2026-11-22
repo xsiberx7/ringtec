@@ -578,6 +578,7 @@ class MainActivity : Activity() {
                 pendingModelStaging = null
                 pendingModelBytes = null
                 pendingModelSha256 = null
+                modelImportInProgress = false
                 metadataStaging = null
                 runOnUiThread {
                     notifyModelImportResult("success", "Model dosyası, SHA-256 özeti ve yayıncı imzası doğrulandı. Model henüz fiziksel cihaz testinden geçmedi.")
@@ -592,6 +593,7 @@ class MainActivity : Activity() {
                 pendingModelStaging = null
                 pendingModelBytes = null
                 pendingModelSha256 = null
+                modelImportInProgress = false
                 runOnUiThread { notifyModelImportResult("error", error.message ?: "İmzalı model içe aktarılamadı.") }
             }
         }
@@ -687,13 +689,14 @@ class MainActivity : Activity() {
         }
 
         if (requestCode == MODEL_IMPORT_REQUEST_CODE) {
-            val expected = pendingModelSha256
             val selected = if (resultCode == RESULT_OK) data?.data else null
-            if (expected == null) notifyModelImportResult("error", "Doğrulama bilgisi bulunamadı.")
-            else if (selected == null) {
+            if (!modelImportInProgress) {
+                notifyModelImportResult("error", "Bekleyen model içe aktarma işlemi bulunamadı.")
+            } else if (selected == null) {
+                modelImportInProgress = false
                 pendingModelSha256 = null
                 notifyModelImportResult("cancelled", "Model dosyası seçimi iptal edildi.")
-            } else stageSelectedModel(selected, expected)
+            } else stageSelectedModel(selected)
             return
         }
 
@@ -704,6 +707,7 @@ class MainActivity : Activity() {
                 pendingModelStaging = null
                 pendingModelBytes = null
                 pendingModelSha256 = null
+                modelImportInProgress = false
                 notifyModelImportResult("cancelled", "İmzalı manifest seçimi iptal edildi; model kurulmadı.")
             } else finishSignedModelImport(selected)
             return
@@ -759,6 +763,7 @@ class MainActivity : Activity() {
         filePathCallback = null
         pendingExportContent = null
         pendingModelSha256 = null
+        modelImportInProgress = false
         pendingModelStaging?.delete()
         pendingModelStaging = null
         pendingModelBytes = null
