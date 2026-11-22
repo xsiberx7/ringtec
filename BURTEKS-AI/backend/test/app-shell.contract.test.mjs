@@ -186,3 +186,16 @@ test('academy assessment forms bind to their own lesson and support multi-select
   assert.match(main, /selected\.length === 0/);
   assert.match(main, /question\.type === 'MULTIPLE_CHOICE'/);
 });
+
+
+test('academy assessments reference lessons that exist in the published draft catalog', async () => {
+  const { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
+  const lessonIds = new Set(ACADEMY_COURSES.flatMap((course) =>
+    course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.lessonId))
+  ));
+  assert.equal(new Set(ACADEMY_ASSESSMENTS.map((item) => item.assessmentId)).size, ACADEMY_ASSESSMENTS.length);
+  for (const assessment of ACADEMY_ASSESSMENTS) {
+    assert.ok(lessonIds.has(assessment.lessonId), 'Assessment lesson missing: ' + assessment.lessonId);
+    assert.ok(assessment.questions.length > 0);
+  }
+});
