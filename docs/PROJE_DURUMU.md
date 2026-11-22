@@ -848,7 +848,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yerel teknik taslak deposunda temizleme işlemi depolama hatasıyla başarısız olduğunda mevcut snapshot'ın korunması için regresyon testi eklendi.
 - Android kabul planına temizleme hatası, veri koruma ve kullanıcıya hata bildirimi kontrolü eklendi.
 - Bu güvence yalnızca cihazdaki eğitim amaçlı teknik taslaklara ilişkindir; operasyonel fabrika kayıtları kapsam dışıdır.
-- CI doğrulaması bekleniyor.
+- Backend CI run #620 başarılı; Android CI run #508 sürüyor.
 
 
 ## Stage 399
@@ -865,4 +865,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Geçici okuma hatası, başarısız yedek geri yükleme ve uygulama ekranındaki kurtarma yolu için testler eklendi.
 - Geçerli yedek başarıyla yüklendiğinde devre dışı bırakılmış ders, temizleme ve dışa aktarma kontrolleri yeniden etkinleştirilir; bu kurtarma sonrası UI durumu da sözleşme testine bağlandı.
 - Android kabul planına üç gerçek cihaz veri kurtarma senaryosu eklendi. Fiziksel cihaz testi henüz yapılmış sayılmaz.
-- CI doğrulaması bekleniyor.
+- Backend CI run #620 başarılı; Android CI run #508 sürüyor.
