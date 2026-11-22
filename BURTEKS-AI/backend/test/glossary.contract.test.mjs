@@ -97,3 +97,15 @@ test('glossary sorting uses Turkish alphabetical order without mutating input', 
   assert.deepEqual(entries.map((entry) => entry.term), ['Örme', 'Çözgü', 'İplik', 'Atkı', 'Ağartma']);
   assert.throws(() => sortGlossaryEntries('not an array'));
 });
+
+
+test('reviewed glossary terms reject impossible and malformed review dates', () => {
+  const base = {
+    termId: 'TERM-REVIEW-DATE', term: 'Date validation', category: 'MATERIALS',
+    definition: 'Reviewed educational term.', reviewStatus: 'REVIEWED',
+    sourceIds: ['SRC-DATE-01'], reviewedBy: 'Reviewer'
+  };
+  for (const reviewedAt of ['2026-02-30', '2026-13-01', '2026/01/01', 'not-a-date']) {
+    assert.throws(() => validateGlossaryCatalog({ entries: [{ ...base, reviewedAt }] }), TypeError);
+  }
+});
