@@ -345,3 +345,23 @@ test('Android package version metadata matches the app shell version configurati
   assert.ok(gradle.includes(`versionName = "${versionName}"`));
   assert.ok(workflow.includes(`versionCode='${versionCode}' versionName='${versionName}'`));
 });
+
+
+test('Android launcher and PWA identity match the configured app name and Turkish locale', async () => {
+  const config = await readFile(new URL('../../../src/app/configuration.js', import.meta.url), 'utf8');
+  const webManifest = await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8');
+  const strings = await readFile(new URL('../../../android/app/src/main/res/values/strings.xml', import.meta.url), 'utf8');
+  const androidManifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  const appName = config.match(/name:\s*'([^']+)'/)?.[1];
+  const locale = config.match(/locale:\s*'([^']+)'/)?.[1];
+  const pwa = JSON.parse(webManifest);
+
+  assert.ok(appName, 'APP_CONFIG.name must be declared');
+  assert.ok(locale, 'APP_CONFIG.locale must be declared');
+  assert.match(strings, new RegExp(`<string name="app_name">${appName}</string>`));
+  assert.match(androidManifest, /android:label="@string\/app_name"/);
+  assert.equal(pwa.name, appName);
+  assert.equal(pwa.short_name, appName);
+  assert.equal(pwa.lang, locale);
+  assert.match(androidManifest, /android:supportsRtl="true"/);
+});
