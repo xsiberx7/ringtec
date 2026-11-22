@@ -161,3 +161,31 @@ test('Android CI verifies every service-worker precache asset in both packaged A
   assert.match(workflow, /missing = sorted\(expected - packaged\)/);
   assert.match(workflow, /for APK in "\$DEBUG_APK" "\$RELEASE_APK"; do[\s\S]*?done/);
 });
+
+
+test('Android app origin, service-worker URL and default scope contain every precached asset', async () => {
+  const appMain = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const declaration = worker.match(/const APP_FILES = \[([\s\S]*?)\];/);
+  assert.ok(declaration, 'APP_FILES declaration must exist');
+  const assets = [...declaration[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  const entry = new URL('https://appassets.androidplatform.net/assets/www/app/index.html');
+  const serviceWorkerUrl = new URL('../service-worker.js', entry);
+  const workerScope = new URL('./', serviceWorkerUrl);
+
+  assert.match(appMain, /register\('\.\.\/service-worker\.js'\)/);
+  assert.match(activity, /loadUrl\("https:\/\/appassets\.androidplatform\.net\/assets\/www\/app\/index\.html"\)/);
+  assert.equal(serviceWorkerUrl.href, 'https://appassets.androidplatform.net/assets/www/service-worker.js');
+  assert.equal(workerScope.href, 'https://appassets.androidplatform.net/assets/www/');
+
+  for (const asset of assets) {
+    const resolved = new URL(asset, workerScope);
+    assert.equal(resolved.origin, entry.origin);
+    assert.ok(
+      resolved.pathname.startsWith('/assets/www/app/') ||
+      resolved.pathname.startsWith('/assets/www/core/'),
+      'precache asset escaped the worker asset scope: ' + resolved.href
+    );
+  }
+});
