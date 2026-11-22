@@ -180,3 +180,9 @@ button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-all
   background: #eaf5ef;
 }
 .academy-lesson-progress:disabled { opacity: .55; cursor: not-allowed; }
+
+
+.academy-backup-controls { display: grid; gap: 10px; margin-top: 16px; }
+.academy-backup-controls textarea { min-height: 112px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+.academy-backup-controls .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.academy-backup-controls .button-row button { flex: 1 1 150px; }
