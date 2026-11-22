@@ -10,6 +10,7 @@ export interface AcademyLessonInput {
   contentBlocks: AcademyContentBlock[];
   estimatedMinutes: number;
   prerequisiteLessonIds?: string[];
+  relatedTermIds?: string[];
 }
 
 export interface AcademyModuleInput {
