@@ -577,3 +577,14 @@ test('Academy progress read failures do not silently reset data and keep backup 
   assert.match(app, /if \(clearButton\) clearButton\.disabled = false/);
   assert.match(app, /if \(exportButton\) exportButton\.disabled = false/);
 });
+
+
+test('local educational draft storage explicitly migrates legacy schema and rejects unknown future versions', async () => {
+  const store = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
+  const tests = await readFile(new URL('./local-knowledge-store.contract.test.mjs', import.meta.url), 'utf8');
+  assert.match(store, /function migrateStoredSnapshot\(input\)/);
+  assert.match(store, /input\.schemaVersion === undefined \? 0 : input\.schemaVersion/);
+  assert.match(store, /schemaVersion: 1/);
+  assert.match(tests, /legacy local draft snapshot without schemaVersion or machineReferences migrates to schema v1/);
+  assert.match(tests, /unknown future local draft schema is rejected without replacing the stored snapshot/);
+});
