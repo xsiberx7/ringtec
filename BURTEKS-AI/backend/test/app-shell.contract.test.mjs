@@ -57,6 +57,11 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('teacher'), /İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest/);
   assert.match(renderScreen('teacher'), /uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz/);
   assert.match(renderScreen('teacher'), /Model ve imzalı manifesti içe aktar/);
+  assert.match(renderScreen('teacher'), /offline-ai-load/);
+  assert.match(renderScreen('teacher'), /offline-ai-unload/);
+  assert.match(renderScreen('teacher'), /offline-ai-prompt/);
+  assert.match(renderScreen('teacher'), /offline-ai-generate/);
+  assert.match(renderScreen('teacher'), /Model doğrulanıp belleğe yüklenene kadar çevrimdışı yanıt üretimi kapalıdır/);
   assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
   assert.equal(getFormulaSchema('unknown_formula'), null);
   assert.equal(getFormulaSchema('fabric_width_conversion_candidate').fields[0].name, 'widthCm');
@@ -384,7 +389,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v10/);
+  assert.match(worker, /burteks-ai-shell-v11/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
