@@ -7,6 +7,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.StatFs
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.Executors
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -28,10 +31,15 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExportContent: ByteArray? = null
+    private var pendingModelSha256: String? = null
+    private val modelImportExecutor = Executors.newSingleThreadExecutor()
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
         private const val EXPORT_FILE_REQUEST_CODE = 4102
+        private const val MODEL_IMPORT_REQUEST_CODE = 4103
+        private const val MAX_MODEL_BYTES = 1_500_000_000L
+        private const val MODEL_FILENAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
         private const val MAX_EXPORT_BYTES = 2_000_000
     }
 
@@ -109,6 +117,7 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
             addJavascriptInterface(AndroidFileBridge(), "AndroidFileBridge")
             addJavascriptInterface(AndroidAiDiagnosticsBridge(), "AndroidAiDiagnostics")
+            addJavascriptInterface(AndroidOfflineModelBridge(), "AndroidOfflineModel")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
@@ -234,6 +243,76 @@ class MainActivity : Activity() {
             return "{\\"sdk\\":${Build.VERSION.SDK_INT},\\"abi\\":\\"$abi\\",\\"arm64\\":$arm64,\\"totalRamBytes\\":${info.totalMem},\\"lowMemory\\":${info.lowMemory},\\"freeAppStorageBytes\\":${stat.availableBytes},\\"totalAppStorageBytes\\":${stat.totalBytes}}"
         }
     }
+    private inner class AndroidOfflineModelBridge {
+        @JavascriptInterface
+        fun importModel(expectedSha256: String) {
+            if (!expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) {
+                notifyModelImportResult("error", "Geçerli SHA-256 özeti gerekli.")
+                return
+            }
+            runOnUiThread {
+                if (!isTrustedAppOrigin() || pendingModelSha256 != null) return@runOnUiThread
+                pendingModelSha256 = expectedSha256.lowercase()
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                }
+                try { startActivityForResult(intent, MODEL_IMPORT_REQUEST_CODE) }
+                catch (_: Exception) { pendingModelSha256 = null; notifyModelImportResult("error", "Dosya seçicisi açılamadı.") }
+            }
+        }
+    }
+
+    private fun notifyModelImportResult(status: String, message: String) {
+        if (!::webView.isInitialized || !isTrustedAppOrigin()) return
+        val safeStatus = if (status == "success") "success" else if (status == "cancelled") "cancelled" else "error"
+        val safeMessage = org.json.JSONObject.quote(message)
+        webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
+    }
+
+    private fun importSelectedModel(uri: Uri, expectedSha256: String) {
+        modelImportExecutor.execute {
+            var staging: File? = null
+            try {
+                val dir = File(filesDir, "offline-models")
+                if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
+                staging = File(dir, ".model-" + System.nanoTime() + ".part")
+                val digest = MessageDigest.getInstance("SHA-256")
+                var total = 0L
+                val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Dosya okunamadı.")
+                source.use { input -> staging.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > MAX_MODEL_BYTES) throw IllegalStateException("Model 1,5 GB sınırını aşıyor.")
+                        if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) throw IllegalStateException("Depolama alanı yetersiz.")
+                        digest.update(buffer, 0, count)
+                        output.write(buffer, 0, count)
+                    }
+                    output.flush()
+                } }
+                val actual = digest.digest().joinToString("") { "%02x".format(it) }
+                if (actual != expectedSha256) throw IllegalStateException("SHA-256 eşleşmedi; model kurulmadı.")
+                val target = File(dir, MODEL_FILENAME)
+                val backup = File(dir, ".previous-model.bak")
+                if (backup.exists() && !backup.delete()) throw IllegalStateException("Geçici yedek temizlenemedi.")
+                if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
+                if (!staging.renameTo(target)) {
+                    if (backup.exists()) backup.renameTo(target)
+                    throw IllegalStateException("Atomik dosya yerleşimi başarısız.")
+                }
+                if (backup.exists()) backup.delete()
+                staging = null
+                runOnUiThread { notifyModelImportResult("success", "SHA-256 doğrulandı; model özel uygulama depolamasına kuruldu.") }
+            } catch (error: Exception) {
+                staging?.delete()
+                runOnUiThread { notifyModelImportResult("error", error.message ?: "Model içe aktarılamadı.") }
+            }
+        }
+    }
+
     private inner class AndroidFileBridge {
         @JavascriptInterface
         fun saveTextFile(filename: String, content: String) {
@@ -280,6 +359,15 @@ class MainActivity : Activity() {
             return
         }
 
+        if (requestCode == MODEL_IMPORT_REQUEST_CODE) {
+            val expected = pendingModelSha256
+            pendingModelSha256 = null
+            val selected = if (resultCode == RESULT_OK) data?.data else null
+            if (expected == null) notifyModelImportResult("error", "Doğrulama bilgisi bulunamadı.")
+            else if (selected == null) notifyModelImportResult("cancelled", "Dosya seçimi iptal edildi.")
+            else importSelectedModel(selected, expected)
+            return
+        }
         if (requestCode == EXPORT_FILE_REQUEST_CODE) {
             val content = pendingExportContent
             pendingExportContent = null
@@ -330,6 +418,8 @@ class MainActivity : Activity() {
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         pendingExportContent = null
+        pendingModelSha256 = null
+        modelImportExecutor.shutdownNow()
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
