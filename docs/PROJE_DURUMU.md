@@ -299,4 +299,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android CI, APK üretiminin yanında paket içeriğini de doğrular.
 - APK kimliği ve versionCode, uygulama giriş HTML'i, Formula Engine modülü ve offline service worker APK içinde aranır.
 - APK doğrulaması yalnızca CI içinde yapılır; kullanıcıya ara APK veya indirilebilir paket sunulmaz.
-- Stage 318 CI doğrulaması bekleniyor.
+- Android debug APK'nin package adı, versionCode ve app/core/service-worker asset'leri run #108 üzerinde doğrulandı. Node sözleşme testinde dosya yolu regex hatası görüldü; string tabanlı kontrolle düzeltildi ve run #224 doğrulaması bekleniyor.
