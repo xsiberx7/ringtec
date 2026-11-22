@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 439 (geliştirme)
+Stage 440 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1172,5 +1172,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 439
 - Android yedek dışa aktarma dosya seçicisi sistem tarafından başlatılamazsa (ör. uygun belge sağlayıcısı bulunmaması veya Activity başlatma hatası) bekleyen içerik temizlenir ve artık kullanıcıya sabit `error` sonucu bildirilir.
 - Önceki davranışta bu istisna sessizce yakalanıyordu; kullanıcı dışa aktarma işleminin neden tamamlanmadığını göremiyordu. Android sözleşme testi ve kabul planına 103 numaralı kontrol eklendi.
-- Stage 438 backend CI #792–#794 ve Android CI #680–#682 başarılıdır. Stage 439 CI sonuçları beklenmektedir.
+- Stage 438 backend CI #792–#794 ve Android CI #680–#682 başarılıdır. Stage 439 backend CI #799 ve Android CI #687 başarılıdır.
 - Gerçek cihazda belge sağlayıcısı başlatma hatası henüz tetiklenip doğrulanmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 440
+- Android launcher icon'unun Manifest'te tanımlı drawable vector kaynağına çözülmesi ve PWA manifestindeki her ikonun uygulama içindeki gerçek SVG varlığına karşılık gelmesi denetlenir.
+- PWA ikonlarının service worker önbellek listesine dahil edilmesi de doğrulanır; böylece çevrimdışı açılışta ikon dosyası eksik kalmaz. Android kabul planına 104 numaralı kontrol eklendi.
+- Stage 439 backend CI #799 ve Android CI #687 başarılıdır. Stage 440 CI sonuçları beklenmektedir.
+- Gerçek cihaz ana ekranı/launcher ikon görünümü henüz fiziksel cihazda gözle kontrol edilmedi; ara APK/ZIP teslim edilmez.
