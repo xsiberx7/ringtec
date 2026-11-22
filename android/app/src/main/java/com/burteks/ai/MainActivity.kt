@@ -64,7 +64,9 @@ class MainActivity : Activity() {
                     request: WebResourceRequest
                 ): Boolean {
                     val uri: Uri = request.url
-                    return uri.scheme != "https" || uri.host != "appassets.androidplatform.net"
+                    return uri.scheme != "https" ||
+                        uri.host != "appassets.androidplatform.net" ||
+                        uri.path?.startsWith("/assets/www/app/") != true
                 }
 
                 override fun shouldInterceptRequest(
@@ -95,6 +97,10 @@ class MainActivity : Activity() {
                     callback: ValueCallback<Array<Uri>>,
                     fileChooserParams: FileChooserParams
                 ): Boolean {
+                    if (!isTrustedAppOrigin()) {
+                        callback.onReceiveValue(null)
+                        return false
+                    }
                     filePathCallback?.onReceiveValue(null)
                     filePathCallback = callback
                     return try {
