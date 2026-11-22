@@ -163,3 +163,24 @@ export function buildGroundedTeacherRequest(context) {
     usageScope: 'GROUNDED_TEACHER_REQUEST'
   });
 }
+
+
+export function validateGroundedTeacherAnswer(context, response) {
+  if (!response || typeof response !== 'object' || Array.isArray(response)) {
+    throw new TypeError('Öğretmen yanıtı bir nesne olmalıdır.');
+  }
+  if (!context || context.status !== 'GROUNDED_EVIDENCE_AVAILABLE' ||
+      !Array.isArray(context.evidence) || context.evidence.length === 0) {
+    throw new TypeError('Doğrulanmış kanıt olmadan öğretmen yanıtı kabul edilmez.');
+  }
+  const answer = requiredText(response.answer, 'answer', 8000);
+  if (!Array.isArray(response.citationIds) || response.citationIds.length === 0) {
+    throw new TypeError('Kaynaklı öğretmen yanıtı en az bir atıf içermelidir.');
+  }
+  const citationResult = validateTeacherCitations(context, response.citationIds);
+  return Object.freeze({
+    answer,
+    citations: citationResult.citations,
+    usageScope: 'VALIDATED_GROUNDED_TEACHER_ANSWER'
+  });
+}
