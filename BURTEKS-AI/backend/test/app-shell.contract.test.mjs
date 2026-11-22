@@ -60,6 +60,7 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('teacher'), /offline-ai-load/);
   assert.match(renderScreen('teacher'), /offline-ai-unload/);
   assert.match(renderScreen('teacher'), /offline-ai-prompt/);
+  assert.match(renderScreen('teacher'), /maxlength="120"/);
   assert.match(renderScreen('teacher'), /offline-ai-generate/);
   assert.match(renderScreen('teacher'), /Model doğrulanıp belleğe yüklenene kadar çevrimdışı yanıt üretimi kapalıdır/);
   assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
@@ -1004,6 +1005,9 @@ test('offline AI trust, compatibility, model repository and runtime modules are 
 test('offline teacher controls require publisher verification and render model output as text', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.match(main, /publisherVerified = info\.publisherAuthenticityVerified === true/);
+  assert.match(main, /buildGroundedTeacherRequest\(context\)/);
+  assert.match(main, /validateGroundedTeacherAnswer\(pendingTeacherContext, parsed\)/);
+  assert.match(main, /INSUFFICIENT_VERIFIED_EVIDENCE/);
   assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified/);
   assert.match(main, /bridge\.loadModel\(\)/);
   assert.match(main, /AndroidOfflineModel\.generate\(prompt\)/);
