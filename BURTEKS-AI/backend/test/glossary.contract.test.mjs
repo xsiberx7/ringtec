@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXTILE_GLOSSARY } from '../../../src/app/glossary-catalog.js';
+import { TEXTILE_GLOSSARY_SOURCES } from '../../../src/app/glossary-sources.js';
 import {
   validateGlossaryCatalog,
   searchGlossary,
@@ -12,7 +13,9 @@ test('textile glossary catalog has unique draft terms and clear review status', 
   assert.equal(TEXTILE_GLOSSARY.entries.length, 26);
   assert.equal(new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId)).size, 26);
   assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.reviewStatus === 'DRAFT'));
-  assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.sourceIds.length === 0));
+  assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.sourceIds.length > 0));
+  const knownSources = new Set(TEXTILE_GLOSSARY_SOURCES.map((source) => source.sourceId));
+  assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.sourceIds.every((id) => knownSources.has(id))));
 });
 
 test('glossary search hides drafts by default and supports Turkish term matching when requested', () => {
@@ -166,4 +169,25 @@ test('glossary source catalog rejects duplicate and malformed source IDs', () =>
   }] };
   assert.throws(() => validateGlossaryCatalog(draftCatalog, ['SRC-01', 'SRC-01']));
   assert.throws(() => validateGlossaryCatalog(draftCatalog, ['invalid source id']));
+});
+
+
+test('glossary source catalogue contains unique validated HTTPS references', () => {
+  assert.ok(TEXTILE_GLOSSARY_SOURCES.length >= 8);
+  assert.equal(new Set(TEXTILE_GLOSSARY_SOURCES.map((source) => source.sourceId)).size, TEXTILE_GLOSSARY_SOURCES.length);
+  for (const source of TEXTILE_GLOSSARY_SOURCES) {
+    assert.ok(source.title.length > 0);
+    assert.ok(source.publisher.length > 0);
+    assert.equal(new URL(source.sourceUrl).protocol, 'https:');
+    assert.equal(source.usageScope, 'EDUCATIONAL_REFERENCE');
+  }
+});
+
+test('candidate glossary sources never promote draft terms to reviewed status', () => {
+  for (const entry of TEXTILE_GLOSSARY.entries) {
+    assert.equal(entry.reviewStatus, 'DRAFT');
+    assert.ok(entry.sourceIds.length > 0);
+    assert.equal(entry.reviewedBy, undefined);
+    assert.equal(entry.reviewedAt, undefined);
+  }
 });
