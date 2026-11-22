@@ -10,36 +10,81 @@ export const OFFLINE_AI_MODEL = Object.freeze({
 
 export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = null } = {}) {
   const compatibilityBlocked = compatibility?.status === 'BLOCKED';
-  const adapter = compatibilityBlocked ? null : nativeAdapter;
+  const missingVerifier = Boolean(nativeAdapter) && typeof nativeAdapter.verifyArtifact !== 'function';
+  // A native adapter is not considered available unless it can authenticate the
+  // installed model against an application-pinned publisher trust policy.
+  const adapter = compatibilityBlocked || missingVerifier ? null : nativeAdapter;
   let state = adapter ? 'READY' : 'UNAVAILABLE';
   let busy = false;
   const getState = () => Object.freeze({
-    state, model: OFFLINE_AI_MODEL.id, nativeAvailable: Boolean(adapter),
+    state,
+    model: OFFLINE_AI_MODEL.id,
+    nativeAvailable: Boolean(adapter),
+    publisherVerificationRequired: true,
     compatibilityStatus: compatibility?.status ?? 'NOT_CHECKED',
-    availabilityReason: compatibilityBlocked ? 'Android LiteRT-LM derleme uyumluluğu engellendi.' : adapter ? null : 'Android LiteRT-LM native adapter bağlı değil.'
+    availabilityReason: compatibilityBlocked
+      ? 'Android LiteRT-LM derleme uyumluluğu engellendi.'
+      : missingVerifier
+        ? 'Model yayıncı imza doğrulaması sağlayan native adapter bağlı değil.'
+        : adapter ? null : 'Android LiteRT-LM native adapter bağlı değil.'
   });
+
   async function ensureLoaded() {
     if (compatibilityBlocked) throw new Error('LiteRT-LM derleme uyumluluğu engellendi; native adapter etkinleştirilemez.');
-    if (!adapter) throw new Error('Android LiteRT-LM native adapter bağlı değil.');
+    if (!adapter) {
+      if (missingVerifier) throw new Error('Model yayıncı imza doğrulaması olmadan model yüklenemez.');
+      throw new Error('Android LiteRT-LM native adapter bağlı değil.');
+    }
     if (busy) throw new Error('Model yaşam döngüsü işlemi devam ediyor.');
     if (state === 'LOADED') return getState();
-    busy = true; state = 'LOADING';
-    try { await adapter.verifyArtifact?.(OFFLINE_AI_MODEL); await adapter.loadModel(OFFLINE_AI_MODEL); state = 'LOADED'; return getState(); }
-    catch (error) { state = 'ERROR'; throw error; } finally { busy = false; }
+    busy = true;
+    state = 'LOADING';
+    try {
+      const verified = await adapter.verifyArtifact(OFFLINE_AI_MODEL);
+      if (verified !== true) throw new Error('Model yayıncı imza doğrulaması başarısız; inference kapalı.');
+      await adapter.loadModel(OFFLINE_AI_MODEL);
+      state = 'LOADED';
+      return getState();
+    } catch (error) {
+      state = 'ERROR';
+      throw error;
+    } finally {
+      busy = false;
+    }
   }
+
   async function generate(prompt, options = {}) {
-    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 8000) throw new TypeError('Prompt boş olmamalı ve 8000 karakteri aşmamalıdır.');
+    if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 8000) {
+      throw new TypeError('Prompt boş olmamalı ve 8000 karakteri aşmamalıdır.');
+    }
     if (compatibilityBlocked) throw new Error('LiteRT-LM derleme uyumluluğu engellendi; inference kapalı.');
     if (!adapter || state !== 'LOADED') throw new Error('Offline model yüklü değil.');
     if (busy) throw new Error('Model başka bir işlemde.');
-    busy = true; state = 'GENERATING';
-    try { const output = await adapter.generate(prompt, options); if (typeof output !== 'string') throw new Error('Native model geçerli metin çıktısı döndürmedi.'); state = 'LOADED'; return output; }
-    catch (error) { state = 'ERROR'; throw error; } finally { busy = false; }
+    busy = true;
+    state = 'GENERATING';
+    try {
+      const output = await adapter.generate(prompt, options);
+      if (typeof output !== 'string') throw new Error('Native model geçerli metin çıktısı döndürmedi.');
+      state = 'LOADED';
+      return output;
+    } catch (error) {
+      state = 'ERROR';
+      throw error;
+    } finally {
+      busy = false;
+    }
   }
+
   async function unload() {
-    if (!adapter) { state = 'UNAVAILABLE'; return getState(); }
+    if (!adapter) {
+      state = 'UNAVAILABLE';
+      return getState();
+    }
     if (busy) throw new Error('İşlem sürerken model kaldırılamaz.');
-    await adapter.unloadModel?.(); state = 'READY'; return getState();
+    await adapter.unloadModel?.();
+    state = 'READY';
+    return getState();
   }
+
   return Object.freeze({ getState, ensureLoaded, generate, unload });
 }
