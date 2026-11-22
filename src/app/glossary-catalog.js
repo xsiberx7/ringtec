@@ -242,6 +242,15 @@ export const TEXTILE_GLOSSARY = validateGlossaryCatalog({
       definition: 'Tekstil numunesinin çekme yükü altında kopmaya karşı gösterdiği dayanımı ifade eden mekanik özelliktir.',
       reviewStatus: 'DRAFT',
       sourceIds: []
+    },
+    {
+      termId: 'GLOSSARY-TESTING',
+      term: 'Tekstil testi',
+      aliases: ['Textile test'],
+      category: 'TESTING',
+      definition: 'Tekstil malzemesinin belirli özelliklerini tanımlanmış yöntem ve koşullarla değerlendirme çalışmasıdır.',
+      reviewStatus: 'DRAFT',
+      sourceIds: []
     }
   ]
 });
