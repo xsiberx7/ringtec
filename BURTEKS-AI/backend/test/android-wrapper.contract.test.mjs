@@ -618,3 +618,21 @@ test('offline model engine requires signed publisher manifest and local digest g
   assert.match(engine, /trustGate\.verify\(modelFile, metadataFile\)/);
   assert.match(engine, /Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı/);
 });
+
+
+test('Android model import requires a separate signed manifest before atomic installation', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
+  assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
+  assert.match(activity, /stageSelectedModel\(selected, expected\)/);
+  assert.match(activity, /finishSignedModelImport\(selected\)/);
+  assert.match(activity, /signatureAlgorithm\) != "SHA256withECDSA"/);
+  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
+  assert.match(activity, /publisherAuthenticityVerified", true/);
+  assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
+  assert.match(activity, /pendingModelStaging\?\.delete\(\)/);
+  assert.match(gate, /expectedFilename: String = modelFile\.name/);
+  assert.match(gate, /payloadSignerId != keyId/);
+  assert.match(gate, /sourceUrl\.scheme != "https"/);
+});
