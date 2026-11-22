@@ -6,6 +6,7 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const appMain = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
 
   assert.match(activity, /WebViewAssetLoader/);
   assert.match(activity, /WindowInsetsCompat.Type.systemBars/);
