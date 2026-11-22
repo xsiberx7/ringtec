@@ -11,7 +11,7 @@ import java.security.spec.X509EncodedKeySpec
  * release build. The matching private signing key must never be shipped.
  */
 internal class PinnedEcdsaPublisherSignatureVerifier : PublisherSignatureVerifier {
-    override fun verify(keyId: String, signedPayload: ByteArray, signature: ByteArray): Boolean {
+    override fun verify(keyId: String, signedPayload: ByteArray, signatureBase64: String): Boolean {
         val pinnedKeyId = BuildConfig.BURTEKS_MODEL_PUBLISHER_KEY_ID
         val publicKeyBase64 = BuildConfig.BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64
         if (pinnedKeyId.isBlank() || publicKeyBase64.isBlank() || keyId != pinnedKeyId) return false
@@ -27,7 +27,7 @@ internal class PinnedEcdsaPublisherSignatureVerifier : PublisherSignatureVerifie
             val verifier = Signature.getInstance("SHA256withECDSA")
             verifier.initVerify(publicKey)
             verifier.update(signedPayload)
-            verifier.verify(signature)
+            verifier.verify(Base64.decode(signatureBase64, Base64.NO_WRAP))
         } catch (_: Exception) {
             false
         }
