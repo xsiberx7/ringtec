@@ -7,6 +7,7 @@ const APP_FILES = [
   './app/screens.js',
   './app/academy-catalog.js',
   './app/competency-catalog.js',
+  './app/glossary-catalog.js',
   './app/local-knowledge-store.js',
   './app/configuration.js',
   './app/manifest.webmanifest',
@@ -16,7 +17,8 @@ const APP_FILES = [
   './core/technical-teacher.mjs',
   './core/academy.mjs',
   './core/competency.mjs',
-  './core/machine-reference.mjs'
+  './core/machine-reference.mjs',
+  './core/glossary.mjs'
 ];
 
 self.addEventListener('install', (event) => {
