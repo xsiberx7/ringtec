@@ -41,5 +41,9 @@ jobs:
       - name: TypeScript derle
         run: npm run build
 
-      - name: Testleri çalıştır
+      - name: Backend testlerini çalıştır
         run: npm test
+
+      - name: Textile Academy yerel ilerleme testlerini çalıştır
+        working-directory: .
+        run: node --test src/core/academy-progress.test.mjs
