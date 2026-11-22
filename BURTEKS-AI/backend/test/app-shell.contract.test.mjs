@@ -289,6 +289,7 @@ test('textile glossary announces filtered result count accessibly', async () => 
 
 test('textile glossary results use Turkish locale alphabetical sorting', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
-  assert.match(main, /left\.term\.localeCompare\(right\.term, 'tr'\)/);
+  assert.match(main, /sortGlossaryEntries\(/);
+  assert.match(main, /sortGlossaryEntries from '..\/core\/glossary\.mjs'/);
   assert.match(main, /Alfabetik sıralı/);
 });
