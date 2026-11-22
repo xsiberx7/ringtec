@@ -868,15 +868,15 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Backend CI run #620 başarılı; Android CI run #508 sürüyor.
 
 
-## Stage 402
+## Stage 401
 - Teknik bilgi taslak yedeğinin uygulama/store yeniden oluşturulduğunda aynı kaynak, iddia ve makine referansı içeriğiyle yüklendiğini doğrulayan devamlılık testi eklendi.
 - Yeniden yüklenen yerel teknik iddiaların doğrulanmamış (UNVERIFIED) niteliğini koruduğu ve teknik öğretmenin bunları doğrulanmış kanıt olarak değerlendirmediği güvence altına alındı.
 - Akademi ilerleme yedeği ile teknik bilgi taslak yedeğinin karşılıklı içe aktarımı reddedilir; her iki yönde de mevcut kayıtların değişmeden kaldığı test edildi.
 - Android kabul planına veri kümesi ayrımı, uygulama yeniden başlatma ve güncelleme sonrası yerel veri devamlılığı kontrolleri eklendi. Fiziksel cihaz doğrulaması henüz yapılmadı.
-- CI doğrulaması bekleniyor.
+- Backup biçimi ayrımı ve store yeniden oluşturma testleri CI run #630 ve Android CI run #518 üzerinde başarılı.
 
 
-## Stage 401
+## Stage 402
 - Yerel teknik taslak deposu için açık şema geçişi eklendi: schemaVersion alanı bulunmayan eski kayıtlar legacy v0 kabul edilir ve v1 biçimine normalize edilir.
 - Eski kayıt makine referansları alanını içermiyorsa yalnızca bu legacy biçimde boş listeyle tamamlanır; mevcut kaynak ve iddia verileri korunur.
 - İlk başarılı yazma işleminde yerel snapshot schemaVersion: 1 ile kalıcılaştırılır.
