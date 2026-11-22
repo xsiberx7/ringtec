@@ -4,6 +4,7 @@ import { evaluateFormula, listFormulaIds } from '../../../src/core/formula-engin
 
 test('formula catalog contains supported candidates', () => {
   assert.deepEqual(listFormulaIds(), [
+    'yarn_length_candidate',
     'count_conversion',
     'elastane_core_candidate',
     'ring_production_candidate',
@@ -53,4 +54,12 @@ test('zero available elastane is handled without producing feasible yarn mass', 
   });
   assert.equal(r.outputs.theoreticalYarnKg, 0);
   assert.equal(r.outputs.elastaneKgPer1000KgYarn, 20);
+});
+
+
+test('theoretical yarn length uses mass and tex', () => {
+  const r = evaluateFormula('yarn_length_candidate', { massKg: 25, tex: 20 });
+  assert.equal(r.outputs.lengthKm, 1250);
+  assert.equal(r.outputs.lengthM, 1250000);
+  assert.ok(r.assumptions.length > 0);
 });
