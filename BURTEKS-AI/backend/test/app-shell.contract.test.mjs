@@ -397,3 +397,24 @@ test('every Academy lesson exposes exactly one local completion control', async 
     assert.match(screen, new RegExp('data-course-progress="' + course.courseId + '"'));
   }
 });
+
+test('Academy course progress bars expose lesson totals and update accessibly', async () => {
+  const { ACADEMY_COURSES } = await import('../../../src/app/academy-catalog.js');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  const rendered = renderScreen('academy');
+
+  for (const course of ACADEMY_COURSES) {
+    const lessonCount = course.modules.reduce((total, module) => total + module.lessons.length, 0);
+    assert.ok(rendered.includes('data-course-progress-bar="' + course.courseId + '"'));
+    assert.ok(rendered.includes('max="' + lessonCount + '" value="0"'));
+    assert.ok(rendered.includes('aria-label="' + course.title + ': 0 ders tamamlandı"'));
+  }
+
+  assert.match(screens, /<progress class="academy-course-progress"/);
+  assert.match(main, /progressBar\.max = lessons\.length/);
+  assert.match(main, /progressBar\.value = done/);
+  assert.match(main, /progressBar\.setAttribute\('aria-label'/);
+  assert.match(css, /\.academy-course-progress/);
+});
