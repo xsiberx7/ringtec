@@ -556,3 +556,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Test, yalnızca "Çekmezlik" teriminin alias'ı olan "DIMENSIONAL STABILITY" ifadesine daraltıldı; Türkçe büyük/küçük harf testi korunur.
 - Bu düzeltme arama işlevini değiştirmez; yalnızca testin tekil alias beklentisini gerçek katalog verisiyle hizalar.
 - CI doğrulaması bekleniyor.
+
+
+## Stage 356
+- AI Teknik Öğretmen için üretilen yanıtların kabul sözleşmesi eklendi.
+- Yanıt metni boş olamaz ve 8.000 karakteri aşamaz; en az bir atıf zorunludur.
+- Atıf kimlikleri yalnızca aynı sorgu bağlamındaki incelenmiş iddia ve kaynaklardan seçilebilir; kanıtsız bağlamda yanıt kabul edilmez.
+- Atıf, uzunluk ve boş kanıt reddi testleri eklendi; CI doğrulaması bekleniyor.
