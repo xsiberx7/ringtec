@@ -898,3 +898,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Akademi ilerlemesi temizlenirken removeItem hatası oluşursa önceki ilerlemenin korunduğu doğrulandı.
 - Android kabul planına üç hata enjeksiyonu ve veri bütünlüğü kontrolü eklendi; gerçek cihaz testi ayrıca yapılmalıdır.
 - Backend CI run #647 başarılı; Android CI run #535 sürüyor. Alt testler: backend #643/#644 ve Android #531/#532 başarılı.
+
+## Stage 405
+- Yerel teknik taslak JSON yedeği içe aktarma sınırı karakter sayısı yerine UTF-8 bayt uzunluğuyla ölçülür; 2 MB sınırı çok baytlı metinlerde de aşılmaz.
+- Karakter sayısı 2.000.000 altında olsa bile UTF-8 boyutu 2 MiB sınırını aşan yedeklerin replace modunda reddedildiği ve mevcut taslakların değişmediği regresyon testi eklendi.
+- Bu değişiklik yalnızca eğitim amaçlı yerel yedek doğrulamasıdır; fabrika operasyon verisi veya canlı bağlantı eklenmedi.
+- Backend ve Android CI doğrulaması yeni commitler için bekleniyor; Android gerçek cihaz kabulü ayrıca yapılmalıdır.
