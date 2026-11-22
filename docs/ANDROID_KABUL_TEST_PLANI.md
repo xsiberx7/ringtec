@@ -50,6 +50,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 33. Uçak modu/çevrimdışı durumda ana sayfa, Akademi dersleri, sözlük ve teknik hesaplama modülleri açılır; gerekli yerel JavaScript ve CSS kaynakları önbellekten yüklenir.
 34. Yeni uygulama sürümünde önbelleğe alınması gereken bir kaynak eksikse uygulama eski/yarım bir kabukla sessizce devam etmez; güncelleme ve tekrar açılış davranışı kontrol edilir.
 35. Android APK içindeki `assets/www/app`, `assets/www/core` ve üst dizindeki service worker kaynakları güncel web kaynaklarıyla eşleşir.
+36. WebView güvenilir uygulama yolunda yalnızca `assets/www/app` altındaki geçerli yol segmentlerini açar; `..` içeren yol segmentleri, farklı portlar ve uygulama dışı yollar engellenir.
 
 ## Yayın öncesi kapatma koşulları
 
