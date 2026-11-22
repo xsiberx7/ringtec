@@ -228,7 +228,7 @@ function bindAcademyAssessment() {
 function getKnowledgeStore() {
   if (knowledgeStore) return knowledgeStore;
   try {
-    knowledgeStore = createLocalKnowledgeStore(window.localStorage);
+    knowledgeStore = createLocalKnowledgeStore(window.localStorage, { seedDefaults: true });
     return knowledgeStore;
   } catch {
     return null;
