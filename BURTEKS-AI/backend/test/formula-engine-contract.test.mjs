@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateFormula, listFormulaIds } from '../../src/core/formula-engine.mjs';
+import { evaluateFormula, listFormulaIds } from '../../../src/core/formula-engine.mjs';
 
 test('formula catalog contains supported candidates', () => {
   assert.deepEqual(listFormulaIds(), [
