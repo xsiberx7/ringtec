@@ -107,3 +107,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 63. Aynı cihaz depolamasında Akademi ilerlemesi ve teknik taslaklar birlikte varken uygulama/store yeniden oluşturulur; iki veri kümesi ayrı anahtarlarından doğru yüklenir. Teknik taslakları temizleme veya teknik taslak yedeğini geri yükleme işlemi Akademi ilerlemesini değiştirmemelidir.
+
+64. Eski sürümden kalan `schemaVersion` alanı olmayan teknik taslak verisi ilk başarılı kayıtta v1 şemasına yükseltilir; kaynaklar, iddialar, makine referansları ve kaynak bağlantıları korunur.
+65. Akademi ilerleme verisi bilinmeyen ileri bir şema sürümündeyse yükleme ve yeni tamamlama kaydı reddedilir; orijinal depolama içeriği değiştirilmez ve geçerli yedekle onarım yolu açık kalır.
+66. Service worker güncellemesi yalnızca `burteks-ai-shell-` önbellek alanındaki eski uygulama kabuklarını siler; aynı CacheStorage içindeki başka uygulama önbellekleri ve localStorage içindeki Akademi/teknik taslak verileri korunur. Bu davranışın cihaz kabulü fiziksel Android testinde ayrıca doğrulanır.
