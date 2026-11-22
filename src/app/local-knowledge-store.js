@@ -107,5 +107,65 @@ export function createLocalKnowledgeStore(storage) {
         includeUnverified
       );
     }
+
+    exportData() {
+      const snapshot = load();
+      return JSON.stringify({
+        format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+        schemaVersion: 1,
+        usageScope: 'EDUCATIONAL_REFERENCE',
+        sources: snapshot.sources,
+        claims: snapshot.claims,
+        machineReferences: snapshot.machineReferences
+      }, null, 2);
+    },
+
+    importData(raw, mode = 'merge') {
+      if (typeof raw !== 'string' || raw.length > 2_000_000) {
+        throw new TypeError('İçe aktarma verisi geçerli metin olmalı ve 2 MB sınırını aşmamalıdır.');
+      }
+      if (!['merge', 'replace'].includes(mode)) {
+        throw new TypeError('İçe aktarma modu merge veya replace olmalıdır.');
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        throw new TypeError('İçe aktarma dosyası geçerli JSON değil.');
+      }
+      if (!parsed || parsed.format !== 'BURTEKS_AI_EDUCATIONAL_DRAFTS' ||
+          parsed.schemaVersion !== 1 || parsed.usageScope !== 'EDUCATIONAL_REFERENCE') {
+        throw new TypeError('Dosya BURTEKS-AI eğitim taslak yedeği biçiminde değil.');
+      }
+
+      const current = mode === 'replace'
+        ? { sources: [], claims: [], machineReferences: [] }
+        : load();
+      const importedClaims = (Array.isArray(parsed.claims) ? parsed.claims : []).map((claim) => {
+        const { reviewedBy, reviewedAt, ...rest } = claim;
+        return { ...rest, reviewStatus: 'UNVERIFIED' };
+      });
+      const importedMachines = (Array.isArray(parsed.machineReferences) ? parsed.machineReferences : []).map((machine) => {
+        const { reviewedBy, reviewedAt, ...rest } = machine;
+        return { ...rest, reviewStatus: 'UNVERIFIED' };
+      });
+
+      function mergeById(existing, incoming, key) {
+        const merged = new Map(existing.map((item) => [item[key], item]));
+        for (const item of incoming) {
+          const existingItem = merged.get(item[key]);
+          if (existingItem && JSON.stringify(existingItem) !== JSON.stringify(item)) {
+            throw new TypeError(`Aynı kimlikte farklı kayıt bulundu: ${item[key]}`);
+          }
+          if (!existingItem) merged.set(item[key], item);
+        }
+        return [...merged.values()];
+      }
+
+      return save({
+        sources: mergeById(current.sources, Array.isArray(parsed.sources) ? parsed.sources : [], 'sourceId'),
+        claims: mergeById(current.claims, importedClaims, 'claimId')
+      }, mergeById(current.machineReferences, importedMachines, 'machineRefId'));
+    }
   });
 }
