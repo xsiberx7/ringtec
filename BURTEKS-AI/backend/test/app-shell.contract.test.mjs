@@ -999,3 +999,15 @@ test('offline AI trust, compatibility, model repository and runtime modules are 
     assert.ok(worker.includes("'" + modulePath + "'"), 'offline AI module missing from cache: ' + modulePath);
   }
 });
+
+
+test('offline teacher controls require publisher verification and render model output as text', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /publisherVerified = info\.publisherAuthenticityVerified === true/);
+  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified/);
+  assert.match(main, /bridge\.loadModel\(\)/);
+  assert.match(main, /AndroidOfflineModel\.generate\(prompt\)/);
+  assert.match(main, /AndroidOfflineModel\.unloadModel\(\)/);
+  assert.match(main, /burteks-ai-runtime/);
+  assert.match(main, /aiOutput\.textContent = detail\.output/);
+});
