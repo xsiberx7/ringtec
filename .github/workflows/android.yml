@@ -18,6 +18,12 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
+    env:
+      BURTEKS_RELEASE_STORE_PASSWORD: ${{ secrets.BURTEKS_RELEASE_STORE_PASSWORD }}
+      BURTEKS_RELEASE_KEY_ALIAS: ${{ secrets.BURTEKS_RELEASE_KEY_ALIAS }}
+      BURTEKS_RELEASE_KEY_PASSWORD: ${{ secrets.BURTEKS_RELEASE_KEY_PASSWORD }}
+      BURTEKS_MODEL_PUBLISHER_KEY_ID: ${{ vars.BURTEKS_MODEL_PUBLISHER_KEY_ID }}
+      BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64: ${{ vars.BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64 }}
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
@@ -37,6 +43,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Release imzalama anahtarını hazırla
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BURTEKS_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -n "${KEYSTORE_BASE64:-}" ]]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/burteks-release.keystore"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            test -s "$KEYSTORE_PATH"
+            echo "BURTEKS_RELEASE_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          fi
 
       - name: Android debug ve release derlemesi
         run: gradle -p android assembleDebug assembleRelease
@@ -97,5 +115,6 @@ jobs:
           if [[ "$RELEASE_SIGNING_STATUS" == "unsigned" ]]; then
             echo "Release APK is intentionally unsigned and is not a distributable final package."
           else
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$RELEASE_APK"
             echo "Release APK signing completed using externally supplied credentials."
           fi
