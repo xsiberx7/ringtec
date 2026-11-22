@@ -141,7 +141,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Anlık görüntüde tekrar eden kimlikler ve bulunmayan kaynak referansları reddedilir.
 - Bilgi araması varsayılan olarak yalnızca REVIEWED iddiaları gösterir; UNVERIFIED kayıtlar ancak açık filtreyle dahil edilir, REJECTED kayıtlar hiçbir zaman gösterilmez.
 - Konu, iddia türü, konu kimliği ve metin araması filtreleri eklendi.
-- Stage 298 CI doğrulaması bekleniyor.
+- Stage 298 çekirdek, kaynak izlenebilirliği ve arama testleri GitHub Actions run #71–#73 üzerinde başarılı.
 
 
 ## Stage 299
