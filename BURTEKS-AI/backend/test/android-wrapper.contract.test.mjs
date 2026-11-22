@@ -630,7 +630,7 @@ test('offline model engine requires signed publisher manifest and local digest g
   assert.match(gate, /signedManifestPayload/);
   assert.match(gate, /publisherSignatureBase64/);
   assert.match(gate, /MessageDigest\.getInstance\("SHA-256"\)/);
-  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureBytes\)/);
+  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)/);
   assert.match(engine, /private val trustGate: OfflineAiModelTrustGate/);
   assert.match(engine, /trustGate\.verify\(modelFile, metadataFile\)/);
   assert.match(engine, /Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı/);
