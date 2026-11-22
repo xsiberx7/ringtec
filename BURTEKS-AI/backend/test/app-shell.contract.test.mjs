@@ -532,6 +532,12 @@ test('offline shell precaches every required Academy and technical learning modu
   for (const asset of requiredAssets) {
     assert.ok(worker.includes(`'${asset}'`), `offline worker must precache ${asset}`);
   }
+  const cachedAssets = [...worker.matchAll(/'\.\/(?:app|core)\/[^']+'/g)]
+    .map((match) => match[0].slice(1, -1));
+  assert.equal(new Set(cachedAssets).size, cachedAssets.length);
+  for (const asset of cachedAssets) {
+    await readFile(new URL('../../../src/' + asset.slice(2), import.meta.url));
+  }
   assert.match(worker, /caches\.open\(CACHE_NAME\)\.then\(\(cache\) => cache\.addAll\(APP_FILES\)\)/);
   assert.match(worker, /cached \|\| fetch\(event\.request\)/);
   assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/app"\)\)/);
