@@ -4,6 +4,7 @@ import { evaluateFormula, listFormulaIds } from '../../../src/core/formula-engin
 
 test('formula catalog contains supported candidates', () => {
   assert.deepEqual(listFormulaIds(), [
+    'fabric_width_conversion_candidate',
     'fabric_gsm_candidate',
     'yarn_length_candidate',
     'count_conversion',
@@ -74,4 +75,15 @@ test('fabric GSM candidate calculates mass per area', () => {
 
 test('fabric GSM candidate rejects zero area', () => {
   assert.throws(() => evaluateFormula('fabric_gsm_candidate', { massGrams: 12, areaM2: 0 }));
+});
+
+
+test('fabric width candidate converts centimeters to meters and inches', () => {
+  const r = evaluateFormula('fabric_width_conversion_candidate', { widthCm: 150 });
+  assert.equal(r.outputs.widthM, 1.5);
+  assert.equal(r.outputs.widthInches, 150 / 2.54);
+});
+
+test('fabric width candidate rejects nonpositive width', () => {
+  assert.throws(() => evaluateFormula('fabric_width_conversion_candidate', { widthCm: -1 }));
 });
