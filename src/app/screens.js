@@ -262,6 +262,46 @@ export function renderKnowledge() {
       <div id="knowledge-status" class="result-panel" aria-live="polite">Kaynak ve iddialar yalnızca bu cihazda saklanır.</div>
     </section>
     <section class="panel knowledge-claims-panel">
+      <h2>Makine teknik referans taslağı</h2>
+      <p>Makine ailesi ve bileşen özeti kaynakla ilişkilendirilir. Kontrol komutu, çalışma talimatı, setpoint veya canlı telemetri alanı bulunmaz.</p>
+      <form id="machine-reference-form" class="knowledge-form">
+        <label class="field-label">Makine referans kimliği
+          <input class="control" name="machineRefId" required placeholder="MACHINE-001">
+        </label>
+        <label class="field-label">Makine ailesi
+          <select class="control" name="machineFamily">
+            <option value="RING_SPINNING">Ring eğirme</option>
+            <option value="ROTOR_SPINNING">Rotor eğirme</option>
+            <option value="AIR_JET_SPINNING">Hava jetli eğirme</option>
+            <option value="WEAVING">Dokuma</option>
+            <option value="CIRCULAR_KNITTING">Yuvarlak örme</option>
+            <option value="FLAT_KNITTING">Düz örme</option>
+            <option value="DYEING_FINISHING">Boyama ve terbiye</option>
+            <option value="TEXTILE_TESTING">Tekstil testleri</option>
+          </select>
+        </label>
+        <label class="field-label">Referans başlığı
+          <input class="control" name="title" required maxlength="180">
+        </label>
+        <label class="field-label">Eğitim amaçlı genel bakış
+          <textarea class="control" name="overview" rows="3" maxlength="1600" required></textarea>
+        </label>
+        <label class="field-label">Kaynak kimlikleri (virgülle ayırın)
+          <input class="control" name="sourceIds" required placeholder="SRC-001">
+        </label>
+        <label class="field-label">Bileşen kimliği
+          <input class="control" name="componentId" required placeholder="COMP-001">
+        </label>
+        <label class="field-label">Bileşen başlığı
+          <input class="control" name="componentTitle" required>
+        </label>
+        <label class="field-label">Eğitim amaçlı bileşen özeti
+          <textarea class="control" name="educationalRole" rows="2" maxlength="1000" required></textarea>
+        </label>
+        <button class="primary-button" type="submit">Makine referansını taslak olarak kaydet</button>
+      </form>
+    </section>
+    <section class="panel knowledge-claims-panel">
       <h2>Teknik iddia taslağı ekle</h2>
       <p>Her iddia en az bir kaynak kimliğine bağlanır ve UNVERIFIED durumunda kalır.</p>
       <form id="knowledge-claim-form" class="knowledge-form">
@@ -304,6 +344,7 @@ export function renderKnowledge() {
       <h2>Yerel kaynak ve iddia listesi</h2>
       <div id="knowledge-source-list" class="knowledge-list"></div>
       <div id="knowledge-claim-list" class="knowledge-list"></div>
+      <div id="machine-reference-list" class="knowledge-list"></div>
     </section>
     <section class="panel">
       <h2>Teknik bilgi araması</h2>
