@@ -1029,3 +1029,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 135. Stage 472: Kotlin 2.3+ Android modülünde JVM 17 hedefi eski `kotlinOptions.jvmTarget` yerine `compilerOptions.jvmTarget` DSL'iyle tanımlanmalıdır. Uygulama giriş modülünün tüm yerel ESM bağımlılıkları service worker APP_FILES listesinde bulunmalı; liste değiştiğinde cache sürümü artırılmalıdır. Dosya seçici catch sözleşmesi Kotlin'in son-ifade `false` biçimini de kabul etmelidir. Kabul için genel Node testleri ve Android assembleDebug/assembleRelease CI sonuçları başarılı olmalı; bu sonuçlar fiziksel cihaz ve offline inference kabulünün yerine geçmez.
+
+
+136. Stage 473: AndroidAiDiagnosticsBridge cihaz tanılama verisini elle kaçışlanmış JSON stringiyle birleştirmemelidir. `org.json.JSONObject` kullanılarak sdk, abi, arm64, totalRamBytes, lowMemory, freeAppStorageBytes ve totalAppStorageBytes alanları tipli eklenmeli; dönen değer geçerli JSON olmalıdır. CI'da debug/release Kotlin derlemesi ve APK doğrulaması geçmeden bu düzeltme kabul edilmez.
