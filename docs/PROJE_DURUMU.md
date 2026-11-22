@@ -874,3 +874,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Akademi ilerleme yedeği ile teknik bilgi taslak yedeğinin karşılıklı içe aktarımı reddedilir; her iki yönde de mevcut kayıtların değişmeden kaldığı test edildi.
 - Android kabul planına veri kümesi ayrımı, uygulama yeniden başlatma ve güncelleme sonrası yerel veri devamlılığı kontrolleri eklendi. Fiziksel cihaz doğrulaması henüz yapılmadı.
 - CI doğrulaması bekleniyor.
+
+
+## Stage 401
+- Yerel teknik taslak deposu için açık şema geçişi eklendi: schemaVersion alanı bulunmayan eski kayıtlar legacy v0 kabul edilir ve v1 biçimine normalize edilir.
+- Eski kayıt makine referansları alanını içermiyorsa yalnızca bu legacy biçimde boş listeyle tamamlanır; mevcut kaynak ve iddia verileri korunur.
+- İlk başarılı yazma işleminde yerel snapshot schemaVersion: 1 ile kalıcılaştırılır.
+- Bilinmeyen/ileri şema sürümleri reddedilir; okuma ve kayıt ekleme girişimleri mevcut ham depolama içeriğini değiştirmez.
+- Geriye dönük geçiş, ileri sürüm reddi ve uygulama sözleşmesi testleri eklendi; Android kabul planına dört cihaz kontrolü eklendi.
+- Fiziksel Android cihaz testi yapılmış sayılmaz; CI doğrulaması bekleniyor.
