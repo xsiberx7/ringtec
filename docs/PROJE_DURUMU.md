@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 483 (geliştirme — son kaynak aşaması)
-v0.3.35-dev
+Stage 484 (geliştirme — son kaynak aşaması)
+v0.3.36-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1508,3 +1508,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kurulu model durumu artık yalnızca yerel SHA-256 kontrolü yapmaz; yayıncı imzasını da uygulamaya gömülü anahtarla yeniden doğrular. `publisherAuthenticityVerified` değeri eski metadata bayrağından değil, güncel kriptografik kontrolden hesaplanır.
 - Ekran iki dosyalı akışı açıklar; service worker cache v10'a çıkarıldı. Test sözleşmeleri manifest seçimini, şema, imza, hash, rollback ve durum doğrulamasını denetler.
 - Uygulama sürümü `0.3.35-dev`, Android versionCode 29. Gerçek yayıncı key ID/public key ve imzalı model manifesti henüz tanımlı değildir; dolayısıyla normal CI'da içe aktarma imza aşamasında fail-closed davranır ve inference etkinleşmez.
+
+
+## Stage 484 — Model manifest imzalama aracı
+- `scripts/create-model-manifest.mjs` eklendi. Model dosyasını belleğe bütünüyle almadan stream üzerinden SHA-256 hesaplar; 1,5 GB boyut sınırını, güvenli dosya adını, HTTPS kaynak adresini ve NIST P-256 EC private key biçimini denetler.
+- Araç, Android'in beklediği üst seviye manifest ile ortak JS doğrulayıcısının beklediği `signerId/filename/sha256/bytes/version/sourceUrl/signature` alanlarını birlikte üretir. `signedManifestPayload` byte düzeyinde imzalanır; Android `SHA256withECDSA` doğrulaması ve JS doğrulayıcı aynı payload üzerinde çalışır.
+- Private key yalnızca `BURTEKS_MODEL_SIGNING_PRIVATE_KEY_PEM` süreç ortamından alınır; hiçbir kaynak dosyaya veya manifest çıktısına yazılmaz. Manifest dosyası `wx` ile oluşturulur, var olan dosyanın üzerine yazılmaz.
+- `offline-ai-manifest-signing.test.mjs` geçici P-256 anahtar çiftiyle imza doğrulaması yapar ve aynı manifesti ortak JS doğrulayıcıdan geçirir; RSA ve HTTP kaynağı reddini denetler.
+- `docs/MODEL_MANIFEST_SCHEMA.md` manifest şemasını, anahtar saklama sınırlarını ve Android içe aktarma sırasını açıklar.
+- Uygulama sürümü `0.3.36-dev`, Android versionCode 30. Gerçek model kaynağı, yayıncı key pair ve imzalı model paketi henüz üretime alınmadı; fiziksel cihaz testi de yapılmadı.
