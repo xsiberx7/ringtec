@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 403
+Stage 404
 v0.3.25-dev
 
 ## Proje amacı
@@ -889,12 +889,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik taslak JSON yedeği içe aktarımında schemaVersion alanı bulunmayan eski v0 yedekleri geriye dönük desteklenir.
 - Eski biçimde machineReferences alanı yoksa yalnızca legacy v0 için boş listeyle tamamlanır; kaynak ve iddia verileri korunur ve ilk yazmada v1 olarak saklanır.
 - İleri/uyumsuz yedek şemaları reddedilir; replace modunda mevcut kayıtların değişmediği doğrulanır.
-- Legacy yedek geçişi ve Android kabul maddesi eklendi; CI doğrulaması bekleniyor.
+- Legacy yedek geçişi ve Android kabul maddesi eklendi; backend CI run #639 ve #641 başarılı, Android CI run #530 sürüyor.
 
 
-## Stage 403
+## Stage 404
 - Geçerli teknik taslak yedeğinin replace modunda içe aktarımı sırasında depolama yazma hatası oluşursa önceki kaynak ve iddiaların korunduğunu doğrulayan regresyon testi eklendi.
 - Geçerli Akademi yedeği geri yüklemesinde depolama yazma hatasının mevcut ders ilerlemesini değiştirmediği test edildi.
 - Akademi ilerlemesi temizlenirken removeItem hatası oluşursa önceki ilerlemenin korunduğu doğrulandı.
 - Android kabul planına üç hata enjeksiyonu ve veri bütünlüğü kontrolü eklendi; gerçek cihaz testi ayrıca yapılmalıdır.
-- CI doğrulaması bu aşama commitlerinden sonra takip ediliyor.
+- Backend CI run #644 başarılı; Android CI run #532 sürüyor.
