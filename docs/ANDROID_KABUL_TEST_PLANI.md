@@ -47,6 +47,10 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 31. Dosya seçici açıkken kullanıcı işlemi iptal ederse bekleyen seçim çağrısı güvenli biçimde kapatılır; sonraki dosya seçimi çalışmaya devam eder.
 32. Uygulama kapatılırken WebView yüklemesi durur, WebView kaynağı serbest bırakılır ve bekleyen dosya/aktarımı callback'leri temizlenir.
 
+33. Uçak modu/çevrimdışı durumda ana sayfa, Akademi dersleri, sözlük ve teknik hesaplama modülleri açılır; gerekli yerel JavaScript ve CSS kaynakları önbellekten yüklenir.
+34. Yeni uygulama sürümünde önbelleğe alınması gereken bir kaynak eksikse uygulama eski/yarım bir kabukla sessizce devam etmez; güncelleme ve tekrar açılış davranışı kontrol edilir.
+35. Android APK içindeki `assets/www/app`, `assets/www/core` ve üst dizindeki service worker kaynakları güncel web kaynaklarıyla eşleşir.
+
 ## Yayın öncesi kapatma koşulları
 
 - Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
