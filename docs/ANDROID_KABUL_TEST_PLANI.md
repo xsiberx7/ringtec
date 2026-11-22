@@ -1064,3 +1064,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 147. İmzalı model içe aktarma kabulü: kullanıcı model dosyasını seçtikten sonra 64 KB sınırını aşmayan JSON manifest seçmelidir. Manifest şeması 1 ve SHA256withECDSA algoritması dışında dosya reddedilmelidir. İmzalı payload `signerId`, sabitlenmiş key ID, sabit model dosya adı, SHA-256, byte boyutu, sürüm ve HTTPS kaynak URL'siyle eşleşmelidir. İmza doğrulaması olmadan mevcut model değiştirilmemeli; başarısız atomik yerleşimde önceki model/metadata geri yüklenmelidir. Model durum ekranı yayıncı imzasını her kontrolde yeniden doğrulamalıdır.
+
+
+148. Manifest imzalama aracı: model dosyası stream ile hashlenmeli; dosya adı, 1,5 GB üst sınırı, HTTPS kaynak, sürüm ve P-256 anahtar biçimi doğrulanmalıdır. Üretilen manifest Android üst seviye alanlarını ve JS doğrulayıcısının alanlarını birlikte taşımalı; imza `signedManifestPayload` UTF-8 içeriğine SHA256withECDSA ile atılmalıdır. Private key çıktı/manifest/kaynak koduna yazılmamalı; manifest mevcut dosyanın üzerine yazmamalıdır. Geçici anahtar çiftiyle Node testi imzayı doğrulamalı ve aynı manifest ortak JS doğrulayıcıdan geçmelidir.
