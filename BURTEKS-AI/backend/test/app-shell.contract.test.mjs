@@ -6,9 +6,12 @@ import { renderScreen, getFormulaSchema } from '../../../src/app/screens.js';
 
 test('mobile app shell exposes the five core educational sections', async () => {
   const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const config = await readFile(new URL('../../../src/app/configuration.js', import.meta.url), 'utf8');
   assert.match(html, /<html lang="tr">/);
   assert.match(html, /name="viewport"/);
   assert.match(html, /id="app-main"/);
+  assert.match(html, /id="app-version"/);
+  assert.match(config, /0\\.3\\.24-dev/);
   assert.match(html, /type="module"/);
   assert.deepEqual(NAV_ITEMS.map((item) => item.id), [
     'home', 'calculations', 'academy', 'knowledge', 'teacher'
