@@ -15,6 +15,7 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(activity, /MIXED_CONTENT_NEVER_ALLOW/);
   assert.match(activity, /assets\/www\/app\/index\.html/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
+  assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
   assert.match(gradle, /versionCode = 19/);
   assert.match(gradle, /src\/app/);
