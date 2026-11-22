@@ -87,3 +87,5 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 52. Geçerli teknik taslak yedeği içe aktarılırken yerel depolama yazma hatası oluşturulur; mevcut teknik kaynak ve iddialar değişmeden kalır.
 53. Geçerli Akademi yedeği geri yüklenirken yerel depolama yazma hatası oluşturulur; mevcut ders ilerlemesi korunur.
 54. Akademi ilerlemesi temizlenirken yerel depolama kaldırma hatası oluşturulur; önceki ders ilerlemesi yeniden açılışta korunur.
+
+55. Eğitim amaçlı teknik taslak yedeği UTF-8 bayt cinsinden 2 MB sınırını aşarsa içe aktarma reddedilir; mevcut kayıtlar korunur. Çok baytlı karakterler sınır hesabında doğru sayılır.
