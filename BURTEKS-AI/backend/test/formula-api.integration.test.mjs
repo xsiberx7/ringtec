@@ -65,6 +65,47 @@ test('Formula API exposes catalog, evaluates candidates and rejects invalid requ
     assert.equal(claim.reviewStatus, 'UNVERIFIED');
     assert.equal(claim.usageScope, 'EDUCATIONAL_REFERENCE');
 
+
+    const machineReferenceResponse = await fetch(`${baseUrl}/knowledge/machines/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        machineRefId: 'MACHINE-API-01',
+        machineFamily: 'RING_SPINNING',
+        title: 'Example machine family overview',
+        overview: 'Educational component overview awaiting source review.',
+        sourceIds: ['SRC-API-01'],
+        components: [{
+          componentId: 'COMPONENT-API-01',
+          title: 'Drafting system',
+          educationalRole: 'Educational component summary.',
+          sourceIds: ['SRC-API-01']
+        }]
+      })
+    });
+    assert.equal(machineReferenceResponse.status, 201);
+    assert.equal((await machineReferenceResponse.json()).usageScope, 'EDUCATIONAL_MACHINE_REFERENCE');
+
+    const unsafeMachineReference = await fetch(`${baseUrl}/knowledge/machines/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        machineRefId: 'MACHINE-API-02',
+        machineFamily: 'RING_SPINNING',
+        title: 'Invalid machine record',
+        overview: 'Not accepted.',
+        sourceIds: ['SRC-API-01'],
+        components: [{
+          componentId: 'COMPONENT-API-02',
+          title: 'Component',
+          educationalRole: 'Description.',
+          sourceIds: ['SRC-API-01']
+        }],
+        controlCommands: ['start']
+      })
+    });
+    assert.equal(unsafeMachineReference.status, 400);
+
     const invalidClaimResponse = await fetch(`${baseUrl}/knowledge/claims/validate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
