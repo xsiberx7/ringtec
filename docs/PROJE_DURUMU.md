@@ -220,3 +220,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android Gradle assets görevi service worker dosyasını da yerel appassets köküne kopyalar.
 - Offline cache ve Android paketleme sözleşme testleri eklendi.
 - Stage 308 CI doğrulaması bekleniyor.
+
+
+## Stage 309
+- Textile Academy ekranına doğrulama altyapısıyla kontrol edilmiş örnek taslak kurs eklendi.
+- Kurs; iki modülde üç ders, öğrenme hedefleri, tahmini süreler, ön koşul ve formül referans bloklarını gösterir.
+- Kurs DRAFT durumundadır; kaynak incelemesi tamamlanmadan doğrulanmış teknik eğitim olarak yayımlanmaz.
+- Academy katalog dosyası offline cache listesine eklendi.
+- Stage 309 CI doğrulaması bekleniyor.
