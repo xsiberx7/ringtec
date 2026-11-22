@@ -1097,3 +1097,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 159. Trust gate JVM kabulü: `OfflineAiModelTrustGate` Android framework sınıflarından bağımsız çalışmalıdır. Geçerli model byte'ları, SHA-256, imzalı manifest ve enjekte edilmiş doğrulayıcı birlikte başarı vermelidir. Model byte değişikliği, dosya adı uyuşmazlığı, doğrulayıcı yokluğu, HTTP/kimlik bilgili URL, key ID uyuşmazlığı ve imza değişikliği reddedilmelidir. `testDebugUnitTest` bu senaryoları gerçek kriptografik P-256 test anahtarıyla çalıştırmalıdır.
+
+
+160. P-256 imza çekirdeği kabulü: saf JVM `EcdsaP256SignatureVerifier` geçerli NIST P-256/SHA256withECDSA imzasını kabul etmeli; farklı key ID, değiştirilmiş imza, P-384 public key ve bozuk DER public key'i reddetmelidir. Android Base64 adaptörü yalnızca decode yapmalı; kriptografik karar JVM çekirdeğinde verilmelidir. Bu testler `testDebugUnitTest` içinde çalışmalıdır.
