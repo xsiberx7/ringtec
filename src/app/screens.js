@@ -120,7 +120,7 @@ export function renderCalculations() {
       <form id="formula-form" class="form-grid">
         ${FORMULAS[first].fields.map((field) => `
           <label class="field-label">${field.label}
-            <input class="control" type="number" name="${field.name}" min="${field.min}" step="${field.step}" required inputmode="decimal">
+            <input class="control" type="number" name="${field.name}" min="${field.min}" ${field.max ? "max=\"" + field.max + "\"" : ""} step="${field.step}" required inputmode="decimal">
           </label>`).join('')}
         <button class="primary-button" type="submit">Hesapla</button>
       </form>
