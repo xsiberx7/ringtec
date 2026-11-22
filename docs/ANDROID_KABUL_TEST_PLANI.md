@@ -1004,3 +1004,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 128. Stage 465 native tanılama bridge: WebView'dan yalnızca SDK, ABI, RAM ve uygulama depolama tanılama verileri alınır. UI bu verileri gösterirken uyumluluk garantisi iddiası yapmaz. Android CI/gerçek cihaz doğrulaması ayrıca yapılmalıdır.
+
+
+129. Stage 466 offline-AI ön değerlendirme sınıflandırıcısı: temel uygulama ABI nedeniyle kısıtlanmaz; offline AI adaylık değerlendirmesi yalnızca ayrı durum olarak gösterilir. ARM64, RAM, boş depolama ve low-memory koşulları geçici eşiklerdir; runtime/model/cihaz inference testleri olmadan uyumluluk onaylanmaz. ABI-32, x86 ve x86_64 cihazlarda temel uygulama işlevleri ayrıca kabul testine tabi tutulur.
