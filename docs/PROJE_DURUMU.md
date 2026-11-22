@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 293
-v0.2.93-dev
+Stage 376
+v0.3.24-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -654,34 +654,40 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - PWA çevrimdışı önbelleği v3'e yükseltildi ve yeni modül önbellek listesine eklendi.
 - Çekirdek depolama ve UI testleri Node CI run #368; Android debug/release paket ve uygulama asset doğrulaması run #480 üzerinde başarılı. Gerçek cihaz kabulü henüz yapılmadı.
 
-## Stage 370
+## Stage 371
 - Academy ders ilerlemesi için ayrı çekirdek sözleşme/regresyon testleri eklendi.
 - Testler; yerel depolama, ders tamamlama/geri alma, idempotent güncelleme, sıfırlama, bozuk JSON/schema geri dönüşü, bilinmeyen/tekrarlı kimlik reddi ve değişmez çıktı kontrollerini kapsar.
 - Testler cihazdaki öğrenme ilerlemesinin sunucuya veya çalışan performans kaydına dönüşmediği mevcut yerel mimariyi korur.
 - GitHub Actions doğrulaması bekleniyor.
 
 
-## Stage 371
+## Stage 372
 - Academy ilerleme deposu, cihazın yerel depolamasına erişilemediğinde ekranı çökertmeden boş ilerleme durumuna döner.
 - Yazma ve sıfırlama hataları kullanıcıya açık durum mesajıyla bildirilir.
 - İlerleme nesnesi ve tamamlanan ders listesi değiştirilemez olarak döndürülür.
 - Depolama erişim hataları, değiştirilemez çıktı ve UI hata geri bildirimi için regresyon testleri eklendi; CI doğrulaması bekleniyor.
 
-## Stage 371
+## Stage 373
 - Textile Academy yerel ilerleme regresyon testleri ana Node.js CI iş akışına eklendi.
 - Backend testlerinden ayrı bir adımda `node --test src/core/academy-progress.test.mjs` çalıştırılır; böylece Academy çekirdek testi artık CI dışında kalmaz.
 - Android CI'daki debug/release APK derleme ve paket içeriği denetimleri korunur.
 - Bu commit sonrasındaki GitHub Actions sonucu bekleniyor.
 
 
-## Stage 372
+## Stage 374
 - Yerel öğrenme ilerlemesinin yeniden yükleme sonrası korunması ve bütün Academy derslerine birer kontrol bağlanması için ek sözleşme testleri eklendi.
 - Testler tüm kurs/ders kimliklerinin benzersiz olduğunu ve her dersin tek bir tamamlanma kontrolü ürettiğini doğrular.
 - Depolama erişim hatası ve yeniden başlatma senaryoları da kapsama alındı; CI doğrulaması bekleniyor.
 
-## Stage 372
+## Stage 375
 - Textile Academy kurs kartlarına yerel ders ilerlemesini gösteren erişilebilir HTML progress göstergesi eklendi.
 - Gösterge her kursun gerçek ders sayısını üst sınır olarak kullanır; tamamlanan ders işaretleri değiştikçe mevcut değer güncellenir.
 - Ekran okuyucular için kurs adı ve tamamlanan/toplam ders sayısı dinamik aria-label ile duyurulur.
 - Kurs katalog sayıları, başlangıç değeri, erişilebilir etiket ve UI güncelleme bağlantısı için sözleşme testi eklendi.
 - Node.js CI ve Android debug/release paket doğrulaması bekleniyor; gerçek cihaz kabulü yapılmış sayılmaz.
+
+
+## Stage 376
+- İlerleme doğrulama testinin bilinmeyen ders kimliği için beklediği hata ifadesi ile çekirdek hata metni hizalandı.
+- Güncel kodda bilinmeyen ders kimliği "Ders katalogda bulunamadı" mesajıyla reddedilir.
+- Android CI run #501 başarılı; Node CI run #389 sonucu bekleniyor.
