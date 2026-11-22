@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 494 (geliştirme — son kaynak aşaması)
-v0.3.46-dev
+Stage 495 (geliştirme — son kaynak aşaması)
+v0.3.47-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1603,3 +1603,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - 2026-02-30 gibi imkânsız tarihler reddedilir; 2024-02-29 gibi geçerli artık gün kabul edilir. Bu kontrol Android framework'e bağlı değildir ve JVM unit testlerinde çalışır.
 - Android unit testlerine imkânsız tarih reddi ve geçerli artık gün kabulü eklendi.
 - Uygulama sürümü `0.3.46-dev`, Android versionCode 40. Stage 493 native request validator JVM testleri Android CI'da `testDebugUnitTest` ile çalıştırılacak.
+
+
+## Stage 495 — Kanıt metinlerinde talimat enjeksiyonu sınırı
+- Offline AI sistem talimatı, kullanıcı sorgusu ve kaynak kanıt metinlerini güvenilmeyen veri olarak tanımlar. Bu alanların içindeki rol değiştirme veya sistem talimatını yok sayma yönlendirmeleri izlenmemelidir.
+- Kaynak içerikleri teknik veri olarak yorumlanır; sistem rolü ve proje kapsamı kullanıcı/kanıt metinleriyle değiştirilemez.
+- Native request validator geçerli kaynak/atıf şemasını zorunlu kılmaya devam eder; model yanıtı JS tarafında doğrulanmış claim/source ID'leriyle kontrol edilir.
+- Uygulama sürümü `0.3.47-dev`, Android versionCode 41. Model davranışı yalnızca sistem talimatıyla garanti edilemez; gerçek model değerlendirme testleri ve insan incelemesi gereklidir.
