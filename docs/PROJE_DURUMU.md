@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 413
+Stage 414
 v0.3.25-dev
 
 ## Proje amacı
@@ -971,3 +971,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Proje kapsamı değişmedi: canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi.
 
 - Stage 413 ilk backend CI denemesinde yeni testin beklenen silinecek cache sürümü yanlış yazılmıştı: etkin `v5` korunmalı, eski `v6` silinmeliydi. Üretim service worker kodunda hata bulunmadı; test beklentisi düzeltildi ve yeniden CI doğrulamasına gönderildi.
+
+
+## Stage 414
+- Service worker GET isteklerinde önbellek öncelikli yanıt davranışı için çalışma zamanı testleri eklendi: cache hit durumunda ağ çağrısı yapılmaz, cache miss durumunda aynı URL ile ağ yedeğine geçilir.
+- POST ve diğer GET dışı isteklerin service worker tarafından yakalanmadığı ve normal ağ akışına bırakıldığı test edilir.
+- Android kabul planına 71–73 numaralı çevrimdışı GET/cache fallback ve GET dışı istek kontrolleri eklendi.
+- Stage 413 backend regresyon düzeltmesi CI backend run #689 üzerinde başarılıdır; Stage 413 Android CI ile Stage 414 CI sonuçları henüz beklenmektedir.
+- Otomatik testler fiziksel Android cihaz doğrulaması yerine geçmez; cihaz kabulü henüz yapılmadı.
