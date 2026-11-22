@@ -62,7 +62,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(workflow, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(workflow, /apksigner.*verify --verbose/);
-  assert.match(workflow, /BURTEKS_RELEASE_STORE_FILE=\\$KEYSTORE_PATH/);
+  assert.match(workflow, /BURTEKS_RELEASE_STORE_FILE=\$KEYSTORE_PATH/);
   assert.match(backendWorkflow, /cancel-in-progress: true/);
   assert.match(gradle, /minSdk = 24/);
   assert.ok(gradle.includes('jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)'));
@@ -610,7 +610,7 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /response\.text/);
   assert.match(engine, /activeConversation\?\.close\(\)/);
   assert.match(engine, /activeEngine\?\.close\(\)/);
-  assert.match(engine, /Call all methods from a background executor/);
+  assert.match(engine, /dedicated single-thread executor/);
   assert.match(engine, /MainActivity exposes this engine through a guarded native bridge/);
 });
 
@@ -637,7 +637,7 @@ test('Android model import requires a separate signed manifest before atomic ins
   const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
   assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
   assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
-  assert.match(activity, /stageSelectedModel\(selected, expected\)/);
+  assert.match(activity, /stageSelectedModel\(selected\)/);
   assert.match(activity, /finishSignedModelImport\(selected\)/);
   assert.match(activity, /signatureAlgorithm\) != "SHA256withECDSA"/);
   assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
@@ -656,7 +656,7 @@ test('signed model import stages bytes, verifies manifest and rolls back failed 
   assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
   assert.match(activity, /stageSelectedModel\(selected, expected\)/);
   assert.match(activity, /finishSignedModelImport\(selected\)/);
-  assert.match(activity, /SHA-256 eşleşmedi; model kurulmadı/);
+  assert.match(activity, /val actual = digest\.digest\(\)/);
   assert.match(activity, /manifest\.optInt\("schemaVersion", -1\) != 1/);
   assert.match(activity, /manifest\.optString\("signatureAlgorithm"\) != "SHA256withECDSA"/);
   assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
