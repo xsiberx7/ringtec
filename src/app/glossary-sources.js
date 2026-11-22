@@ -56,7 +56,7 @@ const sourceRecords = [
     sourceType: 'STANDARD',
     version: 'ISO 105-X12:2016',
     sourceUrl: 'https://www.iso.org/standard/65207.html',
-    scopeNote: 'Sürtme haslığı için kuru ve yaş sürtme yöntemleri.',
+    scopeNote: 'Sürtme haslığı için kuru ve yaş sürtme yöntemleri. ISO kaydı 2026-07 itibarıyla sistematik incelemede ve geri çekme önerisi aşamasında göründüğünden güncel normatif durum ayrıca doğrulanmalıdır.',
     accessNote: 'Tam standart metni ücretli veya kurumsal erişim gerektirebilir.'
   },
   {
