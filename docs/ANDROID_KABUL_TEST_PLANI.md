@@ -1058,3 +1058,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 145. Native cihaz ön koşulu: `OfflineAiDeviceEligibility` ARM64 ABI, en az 6 GiB toplam RAM, en az 3 GiB uygulama boş depolaması ve `lowMemory=false` koşullarını aramalıdır. Koşullar sağlanmazsa model Engine başlatılmamalı; ana uygulamanın diğer modülleri çalışmaya devam etmelidir. Ön koşulların geçilmesi fiziksel cihaz inference kabulü sayılmaz.
+
+
+146. Yayıncı anahtarı kabulü: BuildConfig içine yalnızca yayıncı public key'i ve key ID alınmalıdır. İkisi birlikte verilmelidir; eksik/bozuk yapılandırma derlemeyi durdurmalı veya trust gate'i kapalı tutmalıdır. `PinnedEcdsaPublisherSignatureVerifier` yalnızca X.509 DER EC P-256 anahtarını ve SHA256withECDSA imzasını kabul etmelidir. Private key hiçbir APK, kaynak kodu veya GitHub deposunda bulunmamalıdır. Gerçek key ve imzalı manifest tanımlanana kadar model yükleme kapalı kalmalıdır.
