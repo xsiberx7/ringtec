@@ -827,13 +827,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Temel öğrenme ekranları için klavye odak göstergesi, skip-link, azaltılmış hareket tercihi ve canlı ilerleme duyurusu sözleşme testleri eklendi.
 - Android gerçek cihaz kabul planına TalkBack, ders tamamlama düğmeleri ve kurs ilerleme çubukları için erişilebilirlik kontrolü eklendi.
 - Bu maddeler otomatik sözleşme kontrolü ve manuel cihaz kabulü olarak ayrı tutulur; fiziksel TalkBack testi yapılmış sayılmaz.
-- CI doğrulaması bekleniyor.
+- Backend CI run #597 ve Android CI run #485 başarılı.
 
 
 ## Stage 396
 - Depo README'si güncel sürüm, uygulama yetenekleri, yerel veri ilkeleri, kapsam dışı fabrika operasyonları ve Android derleme koşullarıyla yenilendi.
 - README, canlı LLM sağlayıcısının henüz bağlı olmadığını, sözlük terimlerinin DRAFT kaldığını ve CI release APK'sının imzasız olduğunu açıkça belirtir.
-- README ve durum belgesi için CI doğrulaması bekleniyor.
+- README backend CI run #600 üzerinde başarılı; Android CI run #488 sürüyor.
 
 
 ## Stage 397
@@ -841,4 +841,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Geçersiz replace yedeğinin içe aktarımı başarısız olduğunda mevcut kaynak ve iddiaların korunması test edilir.
 - Android kabul planına depolama alanı hatası ve bozuk yedekle güvenli geri dönüş kontrolleri eklendi.
 - Bu testler yalnızca yerel eğitim taslaklarını kapsar; gerçek fabrika operasyon verisi veya sunucu senkronizasyonu eklenmedi.
-- Stage 394 Node CI run #597 başarılı; Android CI run #485 başarılı. Stage 395 için yeni CI doğrulaması bekleniyor.
+- Backend CI run #601 başarılı; Android CI run #489 sürüyor.
