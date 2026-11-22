@@ -4,6 +4,8 @@ import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
 import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
+import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
+import { searchGlossary } from '../core/glossary.mjs';
 import { createLocalKnowledgeStore } from './local-knowledge-store.js';
 import { APP_CONFIG } from './configuration.js';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
@@ -20,7 +22,10 @@ function render() {
   nav.innerHTML = renderNavigation(route);
   main.focus({ preventScroll: true });
   if (route === 'calculations') bindCalculator();
-  if (route === 'knowledge') bindKnowledgeScreen();
+  if (route === 'knowledge') {
+    bindKnowledgeScreen();
+    bindGlossarySearch();
+  }
   if (route === 'teacher') bindTeacherScreen();
   if (route === 'academy') {
     bindAcademyAssessment();
@@ -341,6 +346,44 @@ function bindKnowledgeScreen() {
   searchInput.addEventListener('input', renderKnowledgeSearch);
   includeDrafts.addEventListener('change', renderKnowledgeSearch);
   renderKnowledgeLists();
+}
+
+function bindGlossarySearch() {
+  const searchInput = document.querySelector('#glossary-search');
+  const results = document.querySelector('#glossary-results');
+  if (!searchInput || !results) return;
+
+  function renderResults() {
+    results.replaceChildren();
+    try {
+      const entries = searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true);
+      if (entries.length === 0) {
+        results.textContent = 'Bu aramayla eşleşen terim bulunamadı.';
+        return;
+      }
+      for (const entry of entries) {
+        const item = document.createElement('article');
+        item.className = 'knowledge-item';
+        const heading = document.createElement('strong');
+        heading.textContent = entry.term;
+        const status = document.createElement('span');
+        status.className = 'status-pill muted';
+        status.textContent = entry.reviewStatus === 'REVIEWED' ? 'İNCELENDİ' : 'TASLAK';
+        const definition = document.createElement('p');
+        definition.textContent = entry.definition;
+        const aliases = document.createElement('p');
+        aliases.className = 'field-help';
+        aliases.textContent = entry.aliases.length ? 'Diğer adlar: ' + entry.aliases.join(', ') : 'Terim kimliği: ' + entry.termId;
+        item.append(heading, status, definition, aliases);
+        results.append(item);
+      }
+    } catch (error) {
+      results.textContent = error instanceof Error ? error.message : 'Sözlük aranamadı.';
+    }
+  }
+
+  searchInput.addEventListener('input', renderResults);
+  renderResults();
 }
 
 function bindTeacherScreen() {
