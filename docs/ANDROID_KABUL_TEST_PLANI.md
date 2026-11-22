@@ -194,3 +194,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 97. Android yedek dışa aktarma sınırı karakter sayısıyla değil UTF-8 bayt sayısıyla uygulanmalıdır; dışa aktarma ve uygulama içe aktarma dosya sınırı aynı 2.000.000 bayt olmalı ve boyut kontrolünden geçen UTF-8 bayt dizisi dosyaya aynen yazılmalıdır.
+
+
+98. Android yedek dışa aktarma dosya seçicisi için aynı anda yalnızca bir bekleyen istek bulunmalıdır; önceki kullanıcı seçimi/iptali veya başlatma hatası bekleyen durumu temizlemeden ikinci dışa aktarma başlatılmamalıdır. Activity kapanırken bekleyen yedek içeriği temizlenmelidir.
