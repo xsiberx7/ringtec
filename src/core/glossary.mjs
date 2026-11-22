@@ -41,18 +41,32 @@ export function validateGlossaryCatalog(input) {
     const term = text(entry.term, 'term', 120);
     const normalizedTerm = term.toLocaleLowerCase('tr-TR');
     if (ids.has(termId)) throw new TypeError('Sözlük kimlikleri benzersiz olmalıdır.');
-    if (terms.has(normalizedTerm)) throw new TypeError('Sözlük terimleri benzersiz olmalıdır.');
+    if (terms.has(normalizedTerm)) throw new TypeError('Sözlük terimleri ve diğer adları benzersiz olmalıdır.');
     ids.add(termId);
     terms.add(normalizedTerm);
     if (!CATEGORIES.has(entry.category)) throw new TypeError('Sözlük kategorisi desteklenmiyor.');
     if (!STATUSES.has(entry.reviewStatus)) throw new TypeError('Sözlük inceleme durumu desteklenmiyor.');
 
     const aliases = entry.aliases ?? [];
-    if (!Array.isArray(aliases)) throw new TypeError('aliases bir dizi olmalıdır.');
+    if (!Array.isArray(aliases) || aliases.length > 20) {
+      throw new TypeError('aliases en fazla 20 terim içermelidir.');
+    }
     const normalizedAliases = aliases.map((alias) => text(alias, 'alias', 120));
+    for (const alias of normalizedAliases) {
+      const normalizedAlias = alias.toLocaleLowerCase('tr-TR');
+      if (terms.has(normalizedAlias)) {
+        throw new TypeError('Sözlük terimleri ve diğer adları benzersiz olmalıdır.');
+      }
+      terms.add(normalizedAlias);
+    }
     const sourceIds = entry.sourceIds ?? [];
-    if (!Array.isArray(sourceIds)) throw new TypeError('sourceIds bir dizi olmalıdır.');
+    if (!Array.isArray(sourceIds) || sourceIds.length > 20) {
+      throw new TypeError('sourceIds en fazla 20 kimlik içermelidir.');
+    }
     const normalizedSourceIds = sourceIds.map((sourceId) => identifier(sourceId, 'sourceId'));
+    if (new Set(normalizedSourceIds).size !== normalizedSourceIds.length) {
+      throw new TypeError('sourceIds tekrar eden kimlik içeremez.');
+    }
 
     let reviewedBy;
     let reviewedAt;
