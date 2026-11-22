@@ -373,3 +373,25 @@ test('Android backup export reports document picker launch failures and clears p
   assert.match(bridge, /startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)[\s\S]*?catch \(_:\s*Exception\) \{\s*pendingExportContent = null\s*notifyExportResult\("error"\)\s*\}/);
   assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)/);
 });
+
+
+test('Android and PWA launcher icons resolve to valid packaged vector assets', async () => {
+  const manifestText = await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8');
+  const manifest = JSON.parse(manifestText);
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const androidManifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  const androidIcon = await readFile(new URL('../../../android/app/src/main/res/drawable/ic_launcher.xml', import.meta.url), 'utf8');
+
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
+  for (const icon of manifest.icons) {
+    assert.ok(icon.src && !icon.src.startsWith('/') && !icon.src.includes('..'));
+    const iconPath = new URL(icon.src, 'https://burteks.invalid/app/').pathname;
+    const localPath = iconPath.replace(/^\\/app\\//, '');
+    const iconAsset = await readFile(new URL(`../../../src/app/${localPath}`, import.meta.url), 'utf8');
+    assert.ok(iconAsset.includes('<svg'), 'PWA icon must resolve to an SVG asset');
+    assert.ok(worker.includes(`./app/${localPath}'`), 'PWA icon must be precached by the app service worker');
+  }
+  assert.match(androidManifest, /android:icon="@drawable\/ic_launcher"/);
+  assert.match(androidIcon, /<vector[\s\S]*?android:width="48dp"[\s\S]*?android:height="48dp"/);
+  assert.match(androidIcon, /android:pathData=/);
+});
