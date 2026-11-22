@@ -392,3 +392,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Akademi arayüzü hem tek seçim hem çoklu seçim alanlarını gerçek katalog sorularıyla kullanır.
 - Çoklu seçim yanıtları doğru seçenek kümesiyle karşılaştırılır; puan ve açıklama yalnızca oturumluk geri bildirimdir.
 - UI şablonu, çoklu seçim puanlaması ve geçme durumu için sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 331
+- Yetkinlik öğrenme yolu, eşleşen kurs kimliklerini artık Textile Academy'deki okunabilir kurs başlıklarına dönüştürerek gösterir.
+- Eşleşmemiş yetkinliklerde kurs bulunmadığı açıkça belirtilir; kimlik yerine tahmini kurs adı gösterilmez.
+- Yetkinlik-kurs öneri sunumu için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
