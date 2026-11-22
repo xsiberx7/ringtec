@@ -137,6 +137,10 @@ export function createLocalKnowledgeStore(storage) {
           parsed.schemaVersion !== 1 || parsed.usageScope !== 'EDUCATIONAL_REFERENCE') {
         throw new TypeError('Dosya BURTEKS-AI eğitim taslak yedeği biçiminde değil.');
       }
+      if (!Array.isArray(parsed.sources) || !Array.isArray(parsed.claims) ||
+          !Array.isArray(parsed.machineReferences)) {
+        throw new TypeError('Yedek kaynak, iddia ve makine referansı dizilerini içermelidir.');
+      }
 
       const current = mode === 'replace'
         ? { sources: [], claims: [], machineReferences: [] }
