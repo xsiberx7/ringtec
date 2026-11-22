@@ -1070,3 +1070,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 149. Release imza CI kabulü: keystore yalnızca GitHub Actions secret üzerinden runner geçici dizinine çıkarılmalı; secret değeri loglanmamalıdır. Gradle release signing için keystore yolu, store password, key alias ve key password birlikte zorunlu olmalıdır. Eksik credential durumunda kısmi yapılandırma build'i durdurmalı; credential yoksa APK unsigned olarak açıkça raporlanmalıdır. İmzalı release APK `apksigner verify --verbose` kontrolünden geçmelidir. Model publisher public key yalnızca public repository variables üzerinden BuildConfig'e gömülür; model private signing key uygulama/CI'ya aktarılmaz.
+
+
+150. Native offline inference kabulü: model yükleme yalnızca native cihaz ön koşulu, yerel SHA-256 ve uygulamaya pinlenmiş yayıncı imzası geçerse yapılmalıdır. `loadModel/generate/unloadModel` çağrıları tek arka plan executor'ında sıralanmalı; UI thread bloklanmamalıdır. JS arayüzü publisher doğrulanmadan yükleme/üretim kontrollerini kapalı tutmalıdır. Model çıktısı `textContent` ile gösterilmeli, HTML olarak yorumlanmamalıdır. Import/remove öncesi açık engine kapatılmalı; Activity kapanışında Conversation ve Engine kaynakları serbest bırakılmalıdır. Gerçek cihaz testi ayrıca zorunludur.
