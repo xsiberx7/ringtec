@@ -85,7 +85,7 @@ export function createLocalKnowledgeStore(storage) {
       const filters = { includeUnverified };
       if (typeof query === 'string' && query.trim()) filters.query = query.trim();
       return searchKnowledgeSnapshot(snapshot, filters);
-    }
+    },
 
     addMachineReference(input) {
       const current = load();
