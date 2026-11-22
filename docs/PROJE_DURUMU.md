@@ -107,4 +107,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 294
 - Formula API için gerçek NestJS uygulamasını başlatan HTTP entegrasyon testi eklendi.
 - Test; formül kataloğunu, geçerli hesaplamayı, hatalı formulaId/input alanlarını ve bilinmeyen formülü HTTP üzerinden doğrular.
-- Entegrasyon testi CI derleme adımından sonra çalışır; sonuç CI ile doğrulanacaktır.
+- Entegrasyon testi CI derleme adımından sonra çalışır; Stage 294 test ve derleme adımları GitHub Actions run #53 ve #54 üzerinde başarılı.
+
+
+## Stage 295
+- Teknik Bilgi Merkezi için kaynak ve teknik iddia doğrulama çekirdeği eklendi.
+- Kaynak kayıtları yayıncı, kaynak türü, sürüm/tarih ve güvenli HTTP(S) bağlantı alanlarıyla normalize edilir.
+- Teknik iddialar konu türü, iddia türü, kaynak referansları, güven düzeyi, inceleme durumu ve geçerlilik tarihleriyle doğrulanır.
+- İncelenmemiş kayıtlar varsayılan olarak UNVERIFIED; doğrulanmış kayıtlar inceleyen kişi ve tarih bilgisi olmadan kabul edilmez.
+- Tüm kayıtların kullanım kapsamı EDUCATIONAL_REFERENCE olarak sabitlenir; operasyonel fabrika kaydı oluşturulmaz.
+- Stage 295 CI doğrulaması bekleniyor.
