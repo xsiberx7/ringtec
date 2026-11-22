@@ -27,7 +27,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 12. Ekran döndürme ve Activity yeniden oluşturma sonrası gezinme durumu korunur.
 13. Durum çubuğu, gezinme çubuğu, ekran kesikleri ve klavye görünümünde içerik örtüşmez.
 14. Harici URL gezinmesi engellenir; uygulama yalnızca yerel appassets origin'ini kullanır.
-15. Teknik terimler sözlüğünde arama yapılır; taslak terimler açıkça DRAFT gösterilir ve AI öğretmen kanıtı olarak kullanılmaz.
+15. Teknik terimler sözlüğünde arama ve kategori filtresi birlikte kullanılır; 25 taslak terim DRAFT gösterilir ve AI öğretmen kanıtı olarak kullanılmaz.
+16. Sözlükte Türkçe terim ve İngilizce diğer ad araması yapılır; kategori değiştirildiğinde sonuçlar güncellenir.
 
 ## Yayın öncesi kapatma koşulları
 
