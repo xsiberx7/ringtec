@@ -104,8 +104,8 @@ internal class OfflineAiEngine(
     }
 
     fun generate(prompt: String): String = synchronized(lock) {
-        require(prompt.isNotBlank() && prompt.length <= 8000) {
-            "İstek boş olmamalı ve 8000 karakteri aşmamalıdır."
+        require(GroundedTeacherRequestValidator.isValid(prompt)) {
+            "Çevrimdışı model yalnızca incelenmiş kaynak kanıtı ve geçerli atıf şeması içeren öğretmen isteğini kabul eder."
         }
         val activeConversation = conversation
             ?: throw IllegalStateException("LiteRT-LM konuşması yüklenmedi.")
