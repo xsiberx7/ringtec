@@ -145,3 +145,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 79. Ana uygulama giriş modülünden başlayan yerel JavaScript/ESM import zincirindeki tüm dosyalar service worker `APP_FILES` önbellek listesinde bulunmalıdır; yeni bir yerel modül eklenip precache listesine eklenmezse otomatik test başarısız olmalıdır.
+
+
+80. Ana uygulama HTML dosyasının yerel `href` ve `src` kaynaklarının tamamı service worker `APP_FILES` listesinde bulunmalıdır; sayfaya eklenen yeni bir stil, betik, ikon veya manifest kaynağı çevrimdışı önbelleğe alınmadan bırakılmamalıdır.
