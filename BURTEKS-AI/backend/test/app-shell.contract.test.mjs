@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from '../../../src/app/navigation.js';
 import { renderScreen, getFormulaSchema, getFormulaIds } from '../../../src/app/screens.js';
 
@@ -870,4 +872,34 @@ test('every service worker precache entry resolves to a unique app shell asset',
     assert.equal(asset.includes('..'), false, `precache path must not traverse directories: ${asset}`);
     await readFile(new URL(`../../../src/${asset}`, import.meta.url));
   }
+});
+
+
+test('service worker precache covers the local module dependency graph of the app entry point', async () => {
+  const sourceRoot = new URL('../../../src/', import.meta.url);
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const declaration = worker.match(/const APP_FILES = \[([\s\S]*?)\];/);
+  assert.ok(declaration, 'APP_FILES declaration must exist');
+  const assets = new Set([...declaration[1].matchAll(/'([^']+)'/g)].map((match) => match[1]));
+  const visited = new Set();
+  const pending = [new URL('../../../src/app/main.js', import.meta.url)];
+
+  while (pending.length) {
+    const current = pending.pop();
+    if (visited.has(current.href)) continue;
+    visited.add(current.href);
+    const code = await readFile(current, 'utf8');
+    const imports = [...code.matchAll(/(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g)];
+    for (const match of imports) {
+      const specifier = match[1];
+      if (!specifier.startsWith('.')) continue;
+      const dependency = new URL(specifier, current);
+      if (!/\.(?:m?js)$/.test(dependency.pathname)) continue;
+      const relativePath = relative(fileURLToPath(sourceRoot), fileURLToPath(dependency)).replaceAll('\\\\', '/');
+      const assetPath = `./${relativePath}`;
+      assert.ok(assets.has(assetPath), `local app dependency missing from APP_FILES: ${assetPath}`);
+      pending.push(dependency);
+    }
+  }
+  assert.ok(visited.size > 1, 'entry point dependency graph must be traversed');
 });
