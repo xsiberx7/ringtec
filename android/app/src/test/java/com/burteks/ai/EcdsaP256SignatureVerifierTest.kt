@@ -66,4 +66,24 @@ class EcdsaP256SignatureVerifierTest {
         val verifier = EcdsaP256SignatureVerifier("BURTEKS-KEY-1", byteArrayOf(1, 2, 3))
         assertFalse(verifier.verify("BURTEKS-KEY-1", byteArrayOf(1), byteArrayOf(1)))
     }
+    @Test
+    fun rejectsChangedSignedPayload() {
+        val pair = keyPair("secp256r1")
+        val originalPayload = "BURTEKS signed payload".toByteArray(StandardCharsets.UTF_8)
+        val changedPayload = "BURTEKS altered payload".toByteArray(StandardCharsets.UTF_8)
+        val signature = sign(pair, originalPayload)
+        val verifier = EcdsaP256SignatureVerifier("BURTEKS-KEY-1", pair.public.encoded)
+        assertFalse(verifier.verify("BURTEKS-KEY-1", changedPayload, signature))
+    }
+
+    @Test
+    fun rejectsSignatureFromDifferentP256Key() {
+        val trustedPair = keyPair("secp256r1")
+        val otherPair = keyPair("secp256r1")
+        val payload = "BURTEKS signed payload".toByteArray(StandardCharsets.UTF_8)
+        val otherSignature = sign(otherPair, payload)
+        val verifier = EcdsaP256SignatureVerifier("BURTEKS-KEY-1", trustedPair.public.encoded)
+        assertFalse(verifier.verify("BURTEKS-KEY-1", payload, otherSignature))
+    }
+
 }
