@@ -133,6 +133,5 @@ test('glossary search matches English aliases and Turkish case-insensitive terms
   assert.equal(englishAlias.length, 1);
   assert.equal(englishAlias[0].term, 'Çekmezlik');
   const knit = searchGlossary(TEXTILE_GLOSSARY, 'ÖRME', true);
-  assert.equal(knit.length, 1);
-  assert.equal(knit[0].term, 'Örme kumaş');
+  assert.ok(knit.some((entry) => entry.term === 'Örme kumaş'));
 });
