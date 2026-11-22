@@ -522,3 +522,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Çekirdek, ilgili terim kimliklerinin katalogda var olmasını, tekrar etmemesini ve terimin kendisine bağlanmamasını doğrular.
 - Teknik Bilgi Merkezi ilişkili terim adlarını gösterir; bağlantılar salt eğitim amaçlıdır ve DRAFT durumunu değiştirmez.
 - Katalog grafiği bütünlük testi Node CI run #280, Android UI/paket doğrulaması run #393 üzerinde başarılı. İlk iki ara commit'te bağlantı hedefi henüz kataloğa eklenmediği için eski CI denemeleri başarısız oldu; tam katalogla güncel run'lar başarılı.
+
+
+## Stage 351
+- İlgili terimler artık salt metin değil, klavye ile erişilebilir etkileşimli bağlantı düğmeleridir.
+- Bir kavram bağlantısı seçildiğinde sözlük araması ilgili terime ve doğru kategoriye yönlenir.
+- Bağlantı düğmeleri görünür klavye odağı ve mobilde satır kırılmasına uygun biçimde stillendi.
+- İlgili terim gezinmesi için ekran sözleşme testi eklendi; CI doğrulaması bekleniyor.
