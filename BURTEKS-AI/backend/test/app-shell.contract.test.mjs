@@ -1029,3 +1029,16 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /runtimeUnloading = true/);
   assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified \|\| runtimeGenerating/);
 });
+
+
+test('knowledge UI requires explicit local reviewer confirmation and can revoke a review', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const store = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
+  assert.match(main, /form\.get\('reviewConfirmed'\) !== 'on'/);
+  assert.match(main, /store\.reviewClaim\(/);
+  assert.match(main, /store\.revokeClaimReview\(/);
+  assert.match(main, /Yerel inceleyen:/);
+  assert.match(store, /reviewClaim\(claimId, reviewedBy, reviewedAt\)/);
+  assert.match(store, /revokeClaimReview\(claimId\)/);
+  assert.match(store, /reviewStatus: 'UNVERIFIED'/);
+});
