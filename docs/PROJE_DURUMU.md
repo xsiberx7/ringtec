@@ -471,3 +471,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük doğrulaması terim-adı ve diğer ad çakışmalarını katalog genelinde engeller.
 - Her terim için en fazla 20 diğer ad ve 20 kaynak kimliği kabul edilir; kaynak kimliklerinde tekrar engellenir.
 - Alias çakışması, kaynak tekrarı ve sınır aşımı için regresyon testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 343
+- Tekstil terimleri sözlüğü 13'ten 25 terime genişletildi.
+- Dokuma/örme yapıları (çözgü, atkı, ilmek), iplik özellikleri (büküm, numara), dokuma sıklıkları, boyama/ağartma ve çekmezlik/boncuklanma/çekme mukavemeti kavramları eklendi.
+- Yeni terimlerin tamamı kaynak incelemesi yapılana kadar DRAFT durumundadır ve AI öğretmen kanıt havuzuna dahil değildir.
+- Terim kapsamı ve katalog bütünlüğü testleri güncellendi; CI doğrulaması bekleniyor.
