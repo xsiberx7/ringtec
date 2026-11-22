@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 278
-v0.2.78-dev
+Stage 279
+v0.2.79-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi,
@@ -24,8 +24,9 @@ hesaplama ve yapay zekâ teknik öğretmeni.
   üretim talimatı olarak sunulmaz.
 
 ## Geliştirme durumu
-Android uygulama altyapısı
-ve teknik modüller geliştirilmektedir.
+Android uygulama altyapısı ve teknik modüller geliştirilmektedir.
+Stage 279 kapsamında CI backend çalışma dizini düzeltildi.
+CI sonucu henüz doğrulanmadı; GitHub Actions çalışması bekleniyor.
 
 ## Teslim hedefi
 Kararlı ve kurulabilir Android uygulaması.
