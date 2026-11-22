@@ -188,3 +188,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 95. Android teknik taslak yedeği dışa aktarma köprüsü 2 MB içerik sınırı, güvenilir uygulama origin kontrolü, güvenli dosya adı, kullanıcı tarafından seçilen ACTION_CREATE_DOCUMENT hedefi ve UTF-8 yazımıyla sınırlandırılmalıdır. Dosya seçici yalnızca güvenilir uygulama sayfasından açılmalı; içe aktarma tarafında da 2 MB sınırı ve mevcut şema doğrulaması korunmalıdır.
+
+
+96. Teknik bilgi yedeği içe aktarma alanı yalnızca application/json ve .json dosyalarını seçime sunmalı; Android dosya seçicisi güvenilir uygulama origin'inden açılmalı, 2 MB sınırı dosya okunmadan önce uygulanmalı ve gereksiz geniş depolama/medya izinleri istenmemelidir.
