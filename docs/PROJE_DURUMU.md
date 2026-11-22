@@ -1200,5 +1200,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 443
 - Android manifest güvenlik sözleşmesi güçlendirildi: uygulama yedeklemesi kapalı, cleartext trafik kapalı, RTL desteği açık ve launcher dışındaki service/receiver/provider bileşenleri yasak.
 - Gereksiz INTERNET izninin eklenmediği de aynı testte doğrulanır; uygulamanın mevcut yerel/çevrimdışı çalışma mimarisi korunur. Android kabul planına 107 numaralı kontrol eklendi.
-- Stage 442 backend CI #808–#811 ve Android CI #696–#699 başarılıdır. Stage 443 CI sonuçları beklenmektedir.
+- Stage 442 backend CI #808–#811 ve Android CI #696–#699 başarılıdır. Stage 443 ilk backend koşuları manifest test regex kaçış hatası nedeniyle başarısız oldu; test düzeltildi ve yeni CI #815 / Android #703 bekleniyor.
 - Bu kontroller manifest sözleşmesini doğrular; fiziksel cihazda güvenlik testi veya nihai release imzası henüz tamamlanmış değildir. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 444
+- Teknik bilgi JSON yedeği içe aktarma alanının dosya seçimini JSON ile sınırlandırması ve 2.000.000 bayt sınırını dosya içeriği okunmadan önce uygulaması için otomatik sözleşme testi eklendi.
+- Boyut sınırını aşan dosyada input sıfırlanır; normal içe aktarma denemelerinin sonunda da dosya alanı temizlenerek aynı dosyanın tekrar seçilebilmesi sağlanır. Android kabul planına 108 numaralı kontrol eklendi.
+- Stage 443 manifest sözleşme testindeki ilk CI hatası ürün kodu değil, test regex'inde fazla kaçış karakteriydi; düzeltme sonrası backend CI #815 ve Android CI #703 bekleniyor.
+- Gerçek Android dosya seçicisiyle JSON içe aktarma akışı fiziksel cihazda henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
