@@ -65,3 +65,17 @@ test('glossary rejects duplicate terms, unsupported categories and malformed sea
   }));
   assert.throws(() => searchGlossary(TEXTILE_GLOSSARY, 'x'.repeat(121), true));
 });
+
+
+test('glossary rejects colliding aliases and repeated or excessive source references', () => {
+  assert.throws(() => validateGlossaryCatalog({ entries: [
+    { termId: 'TERM-ALIAS-01', term: 'Cotton', aliases: ['Fiber'], category: 'MATERIALS', definition: 'First.', reviewStatus: 'DRAFT' },
+    { termId: 'TERM-ALIAS-02', term: 'Fiber', category: 'MATERIALS', definition: 'Second.', reviewStatus: 'DRAFT' }
+  ] }));
+  assert.throws(() => validateGlossaryCatalog({ entries: [{
+    termId: 'TERM-SOURCE-01', term: 'Source list', category: 'MATERIALS', definition: 'Term.', reviewStatus: 'DRAFT', sourceIds: ['SRC-01', 'SRC-01']
+  }] }));
+  assert.throws(() => validateGlossaryCatalog({ entries: [{
+    termId: 'TERM-ALIAS-03', term: 'Too many aliases', aliases: Array.from({ length: 21 }, (_, index) => 'Alias ' + index), category: 'MATERIALS', definition: 'Term.', reviewStatus: 'DRAFT'
+  }] }));
+});
