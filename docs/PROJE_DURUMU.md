@@ -814,3 +814,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Güvenilir yol yalnızca HTTPS, appassets.androidplatform.net, varsayılan/443 portu ve assets/www/app altında en az bir dosya segmentiyle kabul edilir.
 - "." ve ".." segmentleri reddedilir; dosya seçici ve Android dosya köprüsü aynı güvenilir origin denetimini kullanır.
 - Android wrapper sözleşme testleri port, segment ve traversal sınırlarını doğrulayacak şekilde güncellendi; gerçek cihaz kabul planına negatif yol testi eklendi.
+
+
+## Stage 393
+- Service worker yaşam döngüsü sözleşme testindeki aşırı kaçışlı regex ifadeleri kaldırıldı.
+- Install/activate olayları, önbellek asset ekleme, skipWaiting ve clients.claim davranışları doğrudan kaynak sözleşmesi kontrolleriyle doğrulanır.
+- Bu düzeltme yalnızca test ifadesini etkiler; service worker çalışma kodu değiştirilmedi.
+- Güncel Node ve Android CI sonuçları yeni commit üzerinde yeniden doğrulanacaktır.
