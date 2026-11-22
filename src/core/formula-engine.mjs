@@ -36,6 +36,16 @@ function result(formulaId, outputs, assumptions) {
 
 export function evaluateFormula(formulaId, input = {}) {
   switch (formulaId) {
+    case "fabric_gsm_candidate": {
+      const massGrams = positive(input.massGrams, "Numune kütlesi");
+      const areaM2 = positive(input.areaM2, "Numune alanı");
+      const gsm = massGrams / areaM2;
+      return result(formulaId, { massGrams, areaM2, gsm }, [
+        "Gramaj, numune kütlesinin alanına bölünmesiyle hesaplanır.",
+        "Numune alanı metrekare cinsinden girilmelidir; ölçüm toleransları dahil değildir."
+      ]);
+    }
+
     case "yarn_length_candidate": {
       const massKg = positive(input.massKg, "Kütle");
       const tex = positive(input.tex, "Tex");
@@ -133,6 +143,7 @@ export function evaluateFormula(formulaId, input = {}) {
 
 export function listFormulaIds() {
   return [
+    "fabric_gsm_candidate",
     "yarn_length_candidate",
     "count_conversion",
     "elastane_core_candidate",
