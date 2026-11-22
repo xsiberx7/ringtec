@@ -173,3 +173,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 90. Android WebViewAssetLoader, JavaScript modülleri (.js/.mjs), PWA web manifest ve JSON metin dosyalarını UTF-8 kodlamasıyla sunmalıdır; Türkçe karakter içeren eğitim kataloğu modül yanıtında bozulma olmamalıdır.
+
+
+91. Android MIME sözleşme testi, Kotlin when dallarının blok biçiminde yazılmasını kabul etmeli ve her uzantı dalında MIME atamasını ayrı ayrı doğrulamalıdır. Test biçimsel satır düzenine değil, gerçek MIME davranışına bağlanmalıdır.
