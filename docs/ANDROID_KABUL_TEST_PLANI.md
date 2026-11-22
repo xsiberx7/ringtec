@@ -1026,3 +1026,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 134. Stage 471 toolchain gate: Kotlin Android plugin 2.3.10, AGP 8.7.3, Gradle 8.9, Java 17, compileSdk 35 ve minSdk 24 birlikte doğrulanmalıdır. Kotlin/AGP/Gradle uyumluluk aralıkları resmî tablolarla eşleşmelidir. CI'da assembleDebug ve assembleRelease başarılı olmadan LiteRT-LM dependency/API entegrasyonu kabul edilmez. BUILD_CANDIDATE tek başına derleme veya inference başarısı değildir.
+
+
+135. Stage 472: Kotlin 2.3+ Android modülünde JVM 17 hedefi eski `kotlinOptions.jvmTarget` yerine `compilerOptions.jvmTarget` DSL'iyle tanımlanmalıdır. Uygulama giriş modülünün tüm yerel ESM bağımlılıkları service worker APP_FILES listesinde bulunmalı; liste değiştiğinde cache sürümü artırılmalıdır. Dosya seçici catch sözleşmesi Kotlin'in son-ifade `false` biçimini de kabul etmelidir. Kabul için genel Node testleri ve Android assembleDebug/assembleRelease CI sonuçları başarılı olmalı; bu sonuçlar fiziksel cihaz ve offline inference kabulünün yerine geçmez.
