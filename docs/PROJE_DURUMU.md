@@ -691,3 +691,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İlerleme doğrulama testinin bilinmeyen ders kimliği için beklediği hata ifadesi ile çekirdek hata metni hizalandı.
 - Güncel kodda bilinmeyen ders kimliği "Ders katalogda bulunamadı" mesajıyla reddedilir.
 - Android CI run #501 ve Node CI run #389 başarılı. Önceki ara koşulardaki hata yalnızca beklenen hata metniyle gerçek metin arasındaki farktan kaynaklandı; güncel ana dal test ve derlemeleri temiz geçti.
+
+
+## Stage 377
+- Textile Academy yerel ilerlemesi için sürümlü JSON yedek dışa/içe aktarma çekirdeği eklendi.
+- Yedek yalnızca `BURTEKS-AI-ACADEMY-PROGRESS` biçimini ve desteklenen şema sürümünü kabul eder; ders kimlikleri mevcut katalogla yeniden doğrulanır.
+- İçe aktarma 64 KB ile sınırlandırılır; bozuk JSON, farklı biçim/sürüm, yinelenen veya bilinmeyen ders kimlikleri reddedilir.
+- Tüm doğrulama depolamaya yazmadan önce yapılır; geçersiz yedek mevcut ilerlemeyi değiştirmez.
+- Dışa aktarma yalnızca yerel ders tamamlanma kimliklerini içerir; öğrenci hesabı, sunucu senkronizasyonu veya çalışan performans verisi eklenmez.
+- Çekirdek yedek/geri yükleme regresyon testleri eklendi. Node ve Android CI doğrulaması bu commit sonrasında takip ediliyor.
