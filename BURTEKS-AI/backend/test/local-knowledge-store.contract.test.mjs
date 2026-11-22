@@ -149,3 +149,43 @@ test('local knowledge store can clear all educational drafts on explicit request
   assert.equal(cleared.claims.length, 0);
   assert.equal(cleared.machineReferences.length, 0);
 });
+
+
+test('failed local storage writes preserve the previously saved educational snapshot', () => {
+  const values = new Map();
+  let rejectWrites = false;
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (rejectWrites) throw new Error('storage quota exceeded');
+      values.set(key, value);
+    }
+  };
+  const store = createLocalKnowledgeStore(storage);
+  store.addSource(source);
+  const before = values.get('burteks-ai.knowledge.drafts.v1');
+  rejectWrites = true;
+
+  assert.throws(() => store.addClaim(claim), /storage quota exceeded/);
+  assert.equal(values.get('burteks-ai.knowledge.drafts.v1'), before);
+  assert.equal(store.load().claims.length, 0);
+  assert.equal(store.load().sources.length, 1);
+});
+
+test('invalid replacement backup is rejected without clearing existing educational drafts', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  const before = store.exportData();
+  const invalid = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [],
+    claims: [null],
+    machineReferences: []
+  };
+
+  assert.throws(() => store.importData(JSON.stringify(invalid), 'replace'));
+  assert.equal(store.exportData(), before);
+});
