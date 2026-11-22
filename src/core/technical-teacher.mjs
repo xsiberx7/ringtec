@@ -140,7 +140,9 @@ export function buildGroundedTeacherRequest(context) {
         publisher: source.publisher,
         sourceType: source.sourceType,
         version: source.version,
-        sourceUrl: source.sourceUrl
+        sourceUrl: source.sourceUrl,
+        scopeNote: source.scopeNote,
+        accessNote: source.accessNote
       })))
     });
   });
