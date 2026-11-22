@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateAcademyCourse, validateAcademyAssessment, evaluateAcademyAssessment } from '../../../src/core/academy.mjs';
+import { createAcademyProgressStore, validateAcademyProgress } from '../../../src/core/academy-progress.mjs';
 
 function course(overrides = {}) {
   return {
@@ -150,4 +151,46 @@ test('academy course preserves validated related glossary term identifiers', () 
       relatedTermIds: ['TERM-ONE', 'TERM-ONE']
     }] }]
   })));
+});
+
+
+test('Academy progress stores only known completed lesson IDs locally', () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  };
+  const store = createAcademyProgressStore(storage, ['LESSON-01', 'LESSON-02']);
+  assert.deepEqual(store.load().completedLessonIds, []);
+  const one = store.setCompleted('LESSON-01', true);
+  assert.deepEqual(one.completedLessonIds, ['LESSON-01']);
+  assert.deepEqual(store.load().completedLessonIds, ['LESSON-01']);
+  const two = store.setCompleted('LESSON-02', true);
+  assert.deepEqual(two.completedLessonIds, ['LESSON-01', 'LESSON-02']);
+  const undone = store.setCompleted('LESSON-01', false);
+  assert.deepEqual(undone.completedLessonIds, ['LESSON-02']);
+  assert.throws(() => store.setCompleted('LESSON-UNKNOWN', true));
+  assert.throws(() => store.setCompleted('LESSON-02', 'yes'));
+  store.clear();
+  assert.deepEqual(store.load().completedLessonIds, []);
+});
+
+test('Academy progress rejects duplicate, unknown and malformed lesson identifiers', () => {
+  assert.throws(() => validateAcademyProgress({
+    schemaVersion: 1, completedLessonIds: ['LESSON-01', 'LESSON-01']
+  }, ['LESSON-01']));
+  assert.throws(() => validateAcademyProgress({
+    schemaVersion: 1, completedLessonIds: ['LESSON-UNKNOWN']
+  }, ['LESSON-01']));
+  assert.throws(() => validateAcademyProgress({
+    schemaVersion: 2, completedLessonIds: []
+  }, ['LESSON-01']));
+  const values = new Map([['burteks-ai:academy-progress:v1', '{bad json']]);
+  const store = createAcademyProgressStore({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  }, ['LESSON-01']);
+  assert.deepEqual(store.load().completedLessonIds, []);
 });
