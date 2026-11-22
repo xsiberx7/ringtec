@@ -956,3 +956,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 113. Ana sayfa, hesaplamalar, Textile Academy, Teknik Bilgi Merkezi, AI Teknik Öğretmen ekranları ve gezinme çıktıları satır içi olay işleyicisi (`on...`) veya satır içi `style` niteliği üretmemelidir. Etkileşimler yalnızca yerel JavaScript olay dinleyicileriyle bağlanmalıdır.
+
+
+114. App kabuğu klavye kullanıcıları için atlama bağlantısı sağlamalı; bağlantı `#app-main` hedefine gitmeli, ana içerik programatik odak alabilmeli ve her ana rotada gezinme yalnızca bir `aria-current="page"` işaretçisi üretmelidir.
