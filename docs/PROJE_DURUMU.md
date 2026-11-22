@@ -529,3 +529,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bir kavram bağlantısı seçildiğinde sözlük araması ilgili terime ve doğru kategoriye yönlenir.
 - Bağlantı düğmeleri görünür klavye odağı ve mobilde satır kırılmasına uygun biçimde stillendi.
 - İlgili terim gezinmesi için ekran sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 352
+- Sözlük araması İngilizce eş anlamlı/karşılık adlarla da doğrulanır; örneğin WEFT araması Atkı terimini bulur.
+- Türkçe büyük/küçük harf dönüşümü tr-TR yerel ayarıyla test edilir; "ÖRME" araması "Örme kumaş" sonucunu verir.
+- İngilizce alias ve Türkçe büyük/küçük harf arama regresyon testleri eklendi; CI doğrulaması bekleniyor.
