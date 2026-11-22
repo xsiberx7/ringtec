@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 489 (geliştirme — son kaynak aşaması)
-v0.3.41-dev
+Stage 490 (geliştirme — son kaynak aşaması)
+v0.3.42-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1562,3 +1562,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bu koruma yalnızca isteğe bağlı AI modelini etkiler; BURTEKS-AI'nin temel eğitim, teknik referans ve hesaplama modüllerini kapatmaz.
 - Android wrapper testine bellek callback'i ve engine kapatma sözleşmesi eklendi.
 - Uygulama sürümü `0.3.41-dev`, Android versionCode 35. Fiziksel cihazda bellek baskısı ve model unload davranışı ayrıca test edilmelidir.
+
+
+## Stage 490 — Doğrulanmış kaynakların okunabilir gösterimi
+- Offline AI yanıtı `validateGroundedTeacherAnswer()` doğrulamasından geçtikten sonra atıf kimlikleri yalnızca ham ID olarak değil, eşleşen teknik iddia metni veya kaynak başlığı/yayıncı/sürüm/kaynak adresiyle gösterilir.
+- Kaynak kimliği yerel bağlamda bulunamazsa modelin uydurduğu açıklama gösterilmez; yalnızca doğrulanmış kimlik bırakılır. Model çıktısı hâlâ `textContent` ile yazılır.
+- Service worker cache v15'e çıkarıldı; app-shell testi kaynak başlığı/yayıncı/URL gösterimini kontrol eder.
+- Uygulama sürümü `0.3.42-dev`, Android versionCode 36. Kaynaklı yanıt kalitesi ve model performansı fiziksel cihazda ayrıca test edilmelidir.
