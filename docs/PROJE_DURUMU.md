@@ -612,7 +612,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik içerik inceleme protokolü eklendi.
 - REVIEWED kararı için güvenilir kaynak, kaynak kataloğunda var olan kimlik, inceleyen kişi ve geçerli tarih zorunlulukları belgelendi.
 - Çelişkili veya kapsamı belirsiz kaynaklarda terimin DRAFT kalması ve operasyonel fabrika talimatlarının kapsam dışı olması açıklandı.
-- Dokümantasyon CI doğrulaması bekleniyor.
+- Protokol dokümantasyonu Node CI run #336 ve Android CI run #448 üzerinde başarılı.
 
 
 ## Stage 365
