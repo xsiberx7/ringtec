@@ -13,4 +13,6 @@ export function createAcademyProgressStore(
   load(): AcademyProgress;
   setCompleted(lessonId: string, completed: boolean): AcademyProgress;
   clear(): AcademyProgress;
+  exportBackup(): string;
+  importBackup(serialized: string): AcademyProgress;
 }>;
