@@ -237,6 +237,17 @@ export function renderKnowledge() {
       <label class="field-label">Terim ara
         <input id="glossary-search" class="control" type="search" maxlength="120" placeholder="Örn. iplik, gramaj, dokuma">
       </label>
+      <label class="field-label">Terim kategorisi
+        <select id="glossary-category" class="control">
+          <option value="">Tüm kategoriler</option>
+          <option value="MATERIALS">Malzemeler ve elyaf</option>
+          <option value="YARN">İplik</option>
+          <option value="FABRIC">Kumaş yapıları</option>
+          <option value="PROCESS">Tekstil süreçleri</option>
+          <option value="CALCULATION">Hesaplama ve birimler</option>
+          <option value="TESTING">Test ve kalite kavramları</option>
+        </select>
+      </label>
       <div id="glossary-results" class="knowledge-list" aria-live="polite"></div>
     </section>
 
