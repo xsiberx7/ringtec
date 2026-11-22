@@ -383,3 +383,24 @@ test('valid educational draft replacement import preserves the prior snapshot wh
   assert.equal(store.load().sources[0].sourceId, source.sourceId);
   assert.equal(store.load().claims[0].claimId, claim.claimId);
 });
+
+test('educational draft backup enforces the 2 MB limit using UTF-8 bytes', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  const before = store.exportData();
+  const payload = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [],
+    claims: [],
+    machineReferences: [],
+    note: '😀'.repeat(524_300)
+  };
+  const oversized = JSON.stringify(payload);
+  assert.ok(oversized.length < 2_000_000);
+  assert.ok(new TextEncoder().encode(oversized).byteLength > 2 * 1024 * 1024);
+  assert.throws(() => store.importData(oversized, 'replace'), /2 MB sınırını/);
+  assert.equal(store.exportData(), before);
+});
+
