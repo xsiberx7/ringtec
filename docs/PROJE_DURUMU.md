@@ -990,3 +990,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bu aşama yalnızca PWA çevrimdışı cache izolasyonudur; yerel Akademi/teknik taslak depolaması ve projenin eğitim amaçlı kapsamı değişmedi. Fiziksel Android cihaz testi henüz yapılmadı.
 
 - Stage 415 sırasında cache lookup değişikliğinin eski kurulu sürümle çakışmaması için uygulama kabuğu cache adı v5'ten v6'ya yükseltildi; aktivasyon testleri v4/v5'in silinip v6'nın korunmasını doğrulayacak şekilde güncellendi. İlk CI denemesinde yeni cache.open davranışıyla eski test taklidi uyumsuzdu; test taklidi güncellendi. 
+
+
+## Stage 416
+- Service worker, BURTEKS-AI'ye ait v6 cache alanı açılamadığında veya cache lookup hata verdiğinde çevrimiçi GET isteğini aynı URL ile ağa yönlendirir.
+- Cache Storage erişim hatasının çevrimiçi uygulama erişimini gereksiz yere kesmesini önleyen çalışma zamanı regresyon testi eklendi.
+- Android kabul planına 76 numaralı cache altyapısı hata toleransı kontrolü eklendi; çevrimdışı durumda ağın da erişilememesi ayrı ve beklenen bir durumdur.
+- Stage 415 backend CI #700–#702 başarılıdır. Android CI #588–#590 son kontrol anında sürmektedir; Stage 416 CI sonuçları beklenmektedir.
+- Fiziksel Android cihaz testi henüz yapılmadı. Eğitim amaçlı uygulama kapsamı korunmuştur.
