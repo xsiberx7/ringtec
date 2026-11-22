@@ -315,10 +315,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik Bilgi Merkezi, yerel taslakların dışa/içe aktarım ve silme kontrollerini içerir.
 - docs/VERI_GIZLILIGI.md ile mevcut veri saklama, yedekleme, silme ve ağ erişimi sınırları belgelendi.
 - Yerel veriler yalnızca cihazda tutulur; hassas/kurumsal gizli içerik eklenmemesi uyarısı gösterilir.
-- Yerel taslak silme, onay akışı ve gizlilik sözleşme testleri GitHub Actions run #238–#240 üzerinde başarılı; Android debug derlemesi run #128 ile takip ediliyor.
+- Yerel taslak silme, onay akışı ve gizlilik sözleşme testleri GitHub Actions run #238–#242 üzerinde başarılı; Android debug derlemesi run #130–#133 ile takip ediliyor.
 
 
 ## Stage 321
 - Mobil uygulama kabuğuna görünür klavye odağı, yüksek kontrast tercihi ve 44 px gezinme dokunma alanı eklendi.
 - Türkçe belge dili, responsive görünüm ve azaltılmış hareket desteği için sözleşme testleri genişletildi.
-- Stage 321 CI doğrulaması bekleniyor.
+- Klavye odağı, yüksek kontrast, Türkçe belge dili ve dokunma alanı sözleşme testleri GitHub Actions run #243–#245 üzerinde başarılı; Android derlemesi run #133 ile sürüyor.
