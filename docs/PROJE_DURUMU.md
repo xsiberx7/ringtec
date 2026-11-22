@@ -509,3 +509,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlükte REVIEWED durumuna geçişte kullanılan inceleme tarihi takvim doğrulamasından geçirilir.
 - 30 Şubat, 13. ay, yanlış ayraç ve serbest metin tarihleri güvenli biçimde reddedilir; doğrulama hatası kontrolsüz tarih dönüşümüne yol açmaz.
 - İnceleme tarihi sınır durumları için regresyon testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 349
+- Sözlük sonuçları DRAFT terimlerde kaynak incelemesinin beklediğini ve terimin doğrulanmış teknik kanıt olmadığını açıkça belirtir.
+- REVIEWED terimlerde inceleyen, inceleme tarihi ve kaynak kimlikleri birlikte gösterilir.
+- Kaynak izlenebilirliği görünümü için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
