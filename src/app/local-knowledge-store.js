@@ -196,12 +196,18 @@ export function createLocalKnowledgeStore(storage) {
 
       function mergeById(existing, incoming, key) {
         const merged = new Map(existing.map((item) => [item[key], item]));
+        const importedIds = new Set();
         for (const item of incoming) {
-          const existingItem = merged.get(item[key]);
-          if (existingItem && JSON.stringify(existingItem) !== JSON.stringify(item)) {
-            throw new TypeError(`Aynı kimlikte farklı kayıt bulundu: ${item[key]}`);
+          const id = item[key];
+          if (importedIds.has(id)) {
+            throw new TypeError(`Yedek içinde yinelenen kimlik bulundu: ${id}`);
           }
-          if (!existingItem) merged.set(item[key], item);
+          importedIds.add(id);
+          const existingItem = merged.get(id);
+          if (existingItem && JSON.stringify(existingItem) !== JSON.stringify(item)) {
+            throw new TypeError(`Aynı kimlikte farklı kayıt bulundu: ${id}`);
+          }
+          if (!existingItem) merged.set(id, item);
         }
         return [...merged.values()];
       }
