@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 480 (geliştirme — son kaynak aşaması)
-v0.3.32-dev
+Stage 481 (geliştirme — son kaynak aşaması)
+v0.3.33-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1483,3 +1483,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Qwen3 düşünme tokenları `ThinkingConfig(enableThinking=false, thinkingTokenBudget=0)` ile kapatıldı. Yanıt sınırı `ConversationConfig(maxOutputToken=512)` olarak kaldı; bu cihaz kaynaklarını ve yanıt boyutunu sınırlandırmaya yardımcı olur.
 - Uygulama sürümü `0.3.32-dev`, Android versionCode 26. Android wrapper testine sistem talimatı, kapsam kısıtları ve düşünme ayarı sözleşmeleri eklendi.
 - Model yayıncı imzası doğrulanmadığı için engine halen herhangi bir modelle çalıştırılmıyor ve WebView'e bağlı değil.
+
+
+## Stage 481 — Native offline AI cihaz ön koşulu
+- `OfflineAiDeviceEligibility.kt` eklendi. Model açılmadan önce native Android tarafında ARM64, en az 6 GB toplam RAM, en az 3 GB uygulama depolama boşluğu ve Android low-memory durumunun kapalı olması denetleniyor.
+- Bu koşullar sağlanmazsa yalnızca isteğe bağlı AI model yüklemesi reddedilir; BURTEKS-AI'nin eğitim, teknik referans ve hesaplama modülleri kullanılabilir kalır.
+- Denetim bir performans garantisi değildir. Uygun cihaz sınıfı, gerçek model yükleme/yanıt testiyle ayrıca doğrulanmalıdır.
+- `OfflineAiEngine.load()` imzalı yayıncı manifesti kontrolünden önce native cihaz ön koşulunu da uygular. Test sözleşmesi mimari, RAM, depolama ve low-memory kontrollerini doğrular.
+- Uygulama sürümü `0.3.33-dev`, Android versionCode 27. Yayıncı anahtarı hâlâ yapılandırılmadığından model çalıştırma kapalıdır.
