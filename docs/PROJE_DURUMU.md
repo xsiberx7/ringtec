@@ -191,3 +191,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yerel uygulama dosyaları HTTPS benzeri güvenli appassets origin'i üzerinden açılır; file/content erişimi ve cleartext trafik kapalıdır.
 - Android versionCode 19 olarak ilerletildi.
 - Android debug derlemesi için ayrı GitHub Actions iş akışı eklendi; gerçek Android SDK/Gradle sonucu bekleniyor.
+
+
+## Stage 305
+- Mobil hesaplama ekranına Formula Engine'deki 10 aday formülün tamamı eklendi.
+- Teorik üretim ve elastan oranı ekranlarında varsayımsal girişler açıkça belirtilir; gerçek stok veya operasyon takibi yapılmaz.
+- Randıman ve diğer sayısal sınırlar form girişlerinde de uygulanır.
+- Responsive ekran, CSP ve Android kenar boşluğu testleri genişletildi.
+- Stage 305 CI doğrulaması bekleniyor.
