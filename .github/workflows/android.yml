@@ -52,6 +52,8 @@ jobs:
             unzip -l "$APK" | grep -F "assets/www/app/index.html"
             unzip -l "$APK" | grep -F "assets/www/app/icon.svg"
             unzip -l "$APK" | grep -F "assets/www/core/formula-engine.mjs"
+            unzip -l "$APK" | grep -F "assets/www/core/glossary.mjs"
+            unzip -l "$APK" | grep -F "assets/www/app/glossary-catalog.js"
             unzip -l "$APK" | grep -F "assets/www/service-worker.js"
           done
           echo "Release APK is intentionally unsigned and is not a distributable final package."
