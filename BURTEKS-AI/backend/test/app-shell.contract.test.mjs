@@ -66,6 +66,7 @@ test('PWA metadata and responsive styles are present', async () => {
   const localKnowledgeStore = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
   assert.equal(manifest.short_name, 'BURTEKS-AI');
   assert.equal(manifest.lang, 'tr-TR');
+  assert.ok(manifest.icons.some((icon) => icon.src === './icon.svg' && icon.sizes === 'any'));
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /focus-visible/);
@@ -90,6 +91,10 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(serviceWorker, /\.\/core\/formula-engine\.mjs/);
   assert.match(serviceWorker, /\.\/core\/technical-teacher\.mjs/);
   assert.match(serviceWorker, /cache\.addAll\(APP_FILES\)/);
+  assert.match(serviceWorker, /\.\/app\/icon\.svg/);
+  const appIcon = await readFile(new URL('../../../src/app/icon.svg', import.meta.url), 'utf8');
+  assert.match(appIcon, /<svg/);
+  assert.match(appIcon, /viewBox="0 0 512 512"/);
 });
 
 
