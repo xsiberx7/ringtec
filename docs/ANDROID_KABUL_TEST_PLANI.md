@@ -163,3 +163,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 86. Android CI hem debug hem release APK içeriğini service worker APP_FILES manifestindeki her app/core dosyası için doğrulamalıdır; APK'da bulunmayan tek bir dosya derleme kabulünü başarısız kılmalıdır. Kök service-worker.js dosyası da ayrıca pakette bulunmalıdır.
+
+
+87. Android başlangıç sayfası, göreli service-worker.js kayıt adresi ve varsayılan service worker scope'u aynı appassets.androidplatform.net/assets/www/ kökünde çözülmelidir. APP_FILES içindeki her app/core yolu bu scope altında kalmalı; farklı origin veya scope dışına çıkan bir dosya CI testinde reddedilmelidir.
