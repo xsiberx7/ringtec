@@ -508,15 +508,25 @@ test('offline shell precaches every required Academy and technical learning modu
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
   const requiredAssets = [
     './app/index.html',
+    './app/styles.css',
     './app/main.js',
+    './app/navigation.js',
     './app/screens.js',
     './app/academy-catalog.js',
+    './app/competency-catalog.js',
     './app/glossary-catalog.js',
+    './app/glossary-sources.js',
     './app/local-knowledge-store.js',
+    './app/configuration.js',
+    './app/manifest.webmanifest',
+    './app/icon.svg',
     './core/formula-engine.mjs',
     './core/technical-knowledge.mjs',
     './core/technical-teacher.mjs',
+    './core/academy.mjs',
     './core/academy-progress.mjs',
+    './core/competency.mjs',
+    './core/machine-reference.mjs',
     './core/glossary.mjs'
   ];
   for (const asset of requiredAssets) {
