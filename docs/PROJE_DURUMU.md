@@ -982,9 +982,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 
 ## Stage 415
-- Service worker GET cache lookup işlemi genel `caches.match()` yerine yalnızca `burteks-ai-shell-v5` uygulama cache'i üzerinden yapılacak şekilde sınırlandı.
+- Service worker GET cache lookup işlemi genel `caches.match()` yerine yalnızca `burteks-ai-shell-v6` uygulama cache'i üzerinden yapılacak şekilde sınırlandı.
 - Böylece aynı URL'nin başka uygulama veya kullanıcı cache alanlarında bulunması BURTEKS-AI'nin çevrimdışı yanıtını yanlış içerikle değiştiremez.
 - Cache hit ve cache miss testleri, genel CacheStorage aramasının kullanılmadığını ve yalnızca uygulama cache'inin açıldığını doğrulayacak şekilde güncellendi.
 - Android kabul planına 74 ve 75 numaralı cache namespace izolasyon kontrolleri eklendi.
 - Stage 414 backend CI #691–#693 ve Android CI #579–#581 başarılıdır. Stage 415 değişikliklerinin CI sonuçları beklenmektedir.
 - Bu aşama yalnızca PWA çevrimdışı cache izolasyonudur; yerel Akademi/teknik taslak depolaması ve projenin eğitim amaçlı kapsamı değişmedi. Fiziksel Android cihaz testi henüz yapılmadı.
+
+- Stage 415 sırasında cache lookup değişikliğinin eski kurulu sürümle çakışmaması için uygulama kabuğu cache adı v5'ten v6'ya yükseltildi; aktivasyon testleri v4/v5'in silinip v6'nın korunmasını doğrulayacak şekilde güncellendi. İlk CI denemesinde yeni cache.open davranışıyla eski test taklidi uyumsuzdu; test taklidi güncellendi. 
