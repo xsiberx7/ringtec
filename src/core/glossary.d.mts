@@ -15,7 +15,10 @@ export interface GlossaryCatalogInput {
   entries: GlossaryEntryInput[];
 }
 
-export function validateGlossaryCatalog(input: GlossaryCatalogInput): Readonly<Record<string, unknown>>;
+export function validateGlossaryCatalog(
+  input: GlossaryCatalogInput,
+  sourceCatalog?: string[]
+): Readonly<Record<string, unknown>>;
 
 export function searchGlossary(
   catalog: Readonly<Record<string, unknown>>,
