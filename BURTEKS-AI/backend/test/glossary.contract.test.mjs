@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { TEXTILE_GLOSSARY } from '../../../src/app/glossary-catalog.js';
 import {
   validateGlossaryCatalog,
-  searchGlossary
+  searchGlossary,
+  sortGlossaryEntries
 } from '../../../src/core/glossary.mjs';
 
 test('textile glossary catalog has unique draft terms and clear review status', () => {
@@ -86,4 +87,13 @@ test('expanded textile glossary covers fabric structure, processes and testing t
   for (const term of ['Çözgü', 'Atkı', 'İlmek', 'Büküm', 'Boyama', 'Ağartma', 'Çekmezlik', 'Boncuklanma', 'Çekme mukavemeti']) {
     assert.ok(terms.has(term), 'Missing textile term: ' + term);
   }
+});
+
+
+test('glossary sorting uses Turkish alphabetical order without mutating input', () => {
+  const entries = ['Örme', 'Çözgü', 'İplik', 'Atkı', 'Ağartma'].map((term) => ({ term }));
+  const sorted = sortGlossaryEntries(entries);
+  assert.deepEqual(sorted.map((entry) => entry.term), ['Ağartma', 'Atkı', 'Çözgü', 'İplik', 'Örme']);
+  assert.deepEqual(entries.map((entry) => entry.term), ['Örme', 'Çözgü', 'İplik', 'Atkı', 'Ağartma']);
+  assert.throws(() => sortGlossaryEntries('not an array'));
 });
