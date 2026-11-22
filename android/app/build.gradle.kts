@@ -33,8 +33,8 @@ android {
         applicationId = "com.burteks.ai"
         minSdk = 24
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.3.27-dev"
+        versionCode = 22
+        versionName = "0.3.28-dev"
     }
 
     compileOptions {
