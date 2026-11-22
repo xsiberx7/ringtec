@@ -157,3 +157,13 @@ test('technical glossary review protocol documents evidence and publication gate
   assert.match(protocol, /DRAFT kalır/);
   assert.match(protocol, /operasyon talimatı/);
 });
+
+
+test('glossary source catalog rejects duplicate and malformed source IDs', () => {
+  const draftCatalog = { entries: [{
+    termId: 'TERM-SOURCE-CATALOG-01', term: 'Draft source test', category: 'MATERIALS',
+    definition: 'Draft definition.', reviewStatus: 'DRAFT'
+  }] };
+  assert.throws(() => validateGlossaryCatalog(draftCatalog, ['SRC-01', 'SRC-01']));
+  assert.throws(() => validateGlossaryCatalog(draftCatalog, ['invalid source id']));
+});
