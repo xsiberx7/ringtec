@@ -170,3 +170,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 88. Android WebViewAssetLoader, HTML module betikleri ve service worker JavaScript dosyaları için JavaScript MIME türünü açıkça döndürmelidir; .js ve .mjs dosyaları text/javascript olarak sunulmalıdır.
 89. PWA web manifest dosyası application/manifest+json, JSON dosyaları application/json MIME türüyle sunulmalıdır; gerçek WebView üzerinde modül yükleme ve manifest algılama ayrıca fiziksel cihazda doğrulanmalıdır.
+
+
+90. Android WebViewAssetLoader, JavaScript modülleri (.js/.mjs), PWA web manifest ve JSON metin dosyalarını UTF-8 kodlamasıyla sunmalıdır; Türkçe karakter içeren eğitim kataloğu modül yanıtında bozulma olmamalıdır.
