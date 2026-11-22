@@ -1,4 +1,7 @@
 const STORAGE_KEY = 'burteks-ai:academy-progress:v1';
+const BACKUP_FORMAT = 'BURTEKS-AI-ACADEMY-PROGRESS';
+const BACKUP_VERSION = 1;
+const MAX_BACKUP_BYTES = 64 * 1024;
 
 function lessonId(value) {
   if (typeof value !== 'string' || !/^[A-Z0-9][A-Z0-9._-]{1,79}$/.test(value)) {
@@ -86,5 +89,34 @@ export function createAcademyProgressStore(storage, knownLessonIds) {
     return emptyProgress();
   }
 
-  return Object.freeze({ load, setCompleted, clear });
+  function exportBackup() {
+    const backup = {
+      format: BACKUP_FORMAT,
+      formatVersion: BACKUP_VERSION,
+      progress: load()
+    };
+    return JSON.stringify(backup, null, 2);
+  }
+
+  function importBackup(serialized) {
+    if (typeof serialized !== 'string' || serialized.length === 0 ||
+        new TextEncoder().encode(serialized).byteLength > MAX_BACKUP_BYTES) {
+      throw new TypeError('Yedek dosyası boş, geçersiz veya 64 KB sınırını aşıyor.');
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(serialized);
+    } catch {
+      throw new TypeError('Yedek dosyası geçerli JSON değil.');
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+        parsed.format !== BACKUP_FORMAT || parsed.formatVersion !== BACKUP_VERSION) {
+      throw new TypeError('Yedek biçimi veya sürümü desteklenmiyor.');
+    }
+    const next = validateAcademyProgress(parsed.progress, known);
+    storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return next;
+  }
+
+  return Object.freeze({ load, setCompleted, clear, exportBackup, importBackup });
 }
