@@ -179,8 +179,7 @@ export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse
 
 import { validateAcademyAssessment } from '../core/academy.mjs';
 
-export const ACADEMY_ASSESSMENTS = Object.freeze([
-  validateAcademyAssessment({
+const formulaAssessment = validateAcademyAssessment({
     assessmentId: 'ASSESS-TEXTILE-CALC-01',
     lessonId: 'LESSON-FORMULA-01',
     passMarkPct: 50,
@@ -208,9 +207,7 @@ export const ACADEMY_ASSESSMENTS = Object.freeze([
         explanation: 'Öğretmen doğrulanmamış bilgiyi kesin gerçek gibi sunmaz.'
       }
     ]
-  })
-]);
-
+});
 
 const textileOverviewAssessment = validateAcademyAssessment({
   assessmentId: 'ASSESS-TEXTILE-FLOW-01',
@@ -257,6 +254,6 @@ const textileOverviewAssessment = validateAcademyAssessment({
 });
 
 export const ACADEMY_ASSESSMENTS = Object.freeze([
-  ...ACADEMY_ASSESSMENTS,
+  formulaAssessment,
   textileOverviewAssessment
 ]);
