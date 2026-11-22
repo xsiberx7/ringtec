@@ -189,3 +189,20 @@ test('Android app origin, service-worker URL and default scope contain every pre
     );
   }
 });
+
+
+test('Android asset loader assigns strict MIME types to JavaScript modules and web manifests', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+
+  assert.match(activity, /WebViewAssetLoader\.AssetsPathHandler\(this\)/);
+  assert.match(activity, /object : WebViewAssetLoader\.PathHandler/);
+  assert.match(activity, /assetsPathHandler\.handle\(path\)/);
+  assert.match(activity, /"js", "mjs"\s*-> response\.mimeType = "text\/javascript"/);
+  assert.match(activity, /"webmanifest"\s*-> response\.mimeType = "application\/manifest\+json"/);
+  assert.match(activity, /"json"\s*-> response\.mimeType = "application\/json"/);
+  assert.match(html, /type="module"/);
+  assert.match(html, /rel="manifest"/);
+  assert.match(worker, /self\.addEventListener\('install'/);
+});
