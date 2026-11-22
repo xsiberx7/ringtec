@@ -613,3 +613,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - REVIEWED kararı için güvenilir kaynak, kaynak kataloğunda var olan kimlik, inceleyen kişi ve geçerli tarih zorunlulukları belgelendi.
 - Çelişkili veya kapsamı belirsiz kaynaklarda terimin DRAFT kalması ve operasyonel fabrika talimatlarının kapsam dışı olması açıklandı.
 - Dokümantasyon CI doğrulaması bekleniyor.
+
+
+## Stage 365
+- Teknik içerik inceleme protokolü için dokümantasyon sözleşme testi eklendi.
+- Test, REVIEWED kapıları, kaynak kataloğu zorunluluğu, DRAFT statüsü ve operasyonel talimatların kapsam dışı olmasını denetler.
+- CI doğrulaması bekleniyor.
