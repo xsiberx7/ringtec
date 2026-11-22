@@ -303,3 +303,11 @@ test('textile glossary renders review provenance only for reviewed entries', asy
   assert.match(main, /entry\.sourceIds\.join\(', '\)/);
   assert.match(main, /Kaynak incelemesi bekleniyor/);
 });
+
+
+test('textile glossary renders related concept names from validated term IDs', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /entry\.relatedTermIds/);
+  assert.match(main, /candidate\.termId === relatedId/);
+  assert.match(main, /İlgili terimler:/);
+});
