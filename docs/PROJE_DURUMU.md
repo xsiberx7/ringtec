@@ -40,7 +40,7 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 284
 - Formula Engine'e teorik iplik uzunluğu hesaplama adayı eklendi (kg + Tex -> km/m).
 - Sözleşme testi ve katalog kontrolü güncellendi.
-- Android CI run #457 üzerinde başarılı; Node CI run #345 sonucu bekleniyor.
+- Stage 284 hesaplama adayı ve sözleşme testleri önceki CI koşularında başarılı.
 
 ## Stage 285
 - Kumaş gramajı (g/m²) hesaplama adayı eklendi: numune kütlesi (g) / alan (m²).
@@ -630,4 +630,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 367
 - Android kabul planındaki sözlük terim sayısı, yeni Tekstil testi kavramı eklendikten sonraki güncel 26 terimle eşitlendi.
 - Gerçek cihaz kontrolü güncel katalog boyutuna göre tanımlandı; henüz cihazda çalıştırılmış değildir.
-- CI doğrulaması bekleniyor.
+- Android CI run #457 üzerinde başarılı; Node CI run #345 sonucu bekleniyor.
