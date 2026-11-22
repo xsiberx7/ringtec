@@ -453,3 +453,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android gerçek cihaz kabul planına teknik terimler sözlüğü doğrulaması eklendi.
 - Manuel kontrolde sözlük araması, DRAFT etiketleri ve AI öğretmen kanıt havuzundan dışlanma davranışı doğrulanacak.
 - Bu kontrol CI sözleşme testlerinden ayrı gerçek cihaz kabul maddesi olarak izlenir.
+
+
+## Stage 340
+- Teknik terimler sözlüğüne kategori filtresi eklendi: malzeme/elyaf, iplik, kumaş, süreç, hesaplama ve test kavramları.
+- Sonuç satırlarında kategori adları Türkçe gösterilir; arama metni ve kategori filtresi birlikte çalışır.
+- Sözlük kategori filtresi için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
