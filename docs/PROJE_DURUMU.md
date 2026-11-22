@@ -308,3 +308,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Safe Browsing, mixed-content engeli ve kullanıcı etkileşimi gerektiren medya ayarları eklendi.
 - Android güvenlik sözleşme testleri genişletildi.
 - WebView güvenlik sözleşme testleri GitHub Actions run #229 üzerinde başarılı; güncel Android debug derlemesi run #118 ile takip ediliyor.
+
+
+## Stage 320
+- Yerel teknik bilgi taslaklarını kullanıcı onayıyla temizleme işlevi eklendi.
+- Teknik Bilgi Merkezi, yerel taslakların dışa/içe aktarım ve silme kontrollerini içerir.
+- docs/VERI_GIZLILIGI.md ile mevcut veri saklama, yedekleme, silme ve ağ erişimi sınırları belgelendi.
+- Yerel veriler yalnızca cihazda tutulur; hassas/kurumsal gizli içerik eklenmemesi uyarısı gösterilir.
+- Stage 320 CI doğrulaması bekleniyor.
