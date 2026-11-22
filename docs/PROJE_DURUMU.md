@@ -945,3 +945,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik taslak yedeğini replace modunda geri yüklemek de Akademi ilerlemesini değiştirmez; geri yüklenen iddia ve makine referanslarının UNVERIFIED niteliği korunur.
 - Android kabul planına kontrol 63 eklendi. Test kapsamı yalnızca cihaz içindeki eğitim verilerinin ayrımıdır; fabrika operasyon kaydı veya canlı bağlantı eklenmedi.
 - Stage 409 backend CI #668, #669 ve #670 başarılıdır. Stage 409 Android CI #556–#558 son kontrol anında sürüyordu. Stage 410 CI doğrulaması yeni commitler için bekleniyor; fiziksel Android cihaz kabulü ayrıca gereklidir.
+
+## Stage 411
+- Yerel teknik bilgi deposunun eski v0 biçiminden v1'e ilk başarılı yazmada geçişi regresyon testiyle doğrulandı; kaynaklar ve iddialar korunur, makine referansı listesi güvenli biçimde eklenir ve sonraki yüklemede aynı kayıtlar okunur.
+- Teknik bilgi deposunda desteklenmeyen ileri şema sürümü reddedilir; load, yeni kayıt ve export işlemleri ham depolama içeriğini değiştirmez.
+- Akademi ilerleme deposunda desteklenmeyen ileri şema sürümünün sessizce boş ilerlemeye dönüştürülmediği ve sonraki yazma girişiminin mevcut ham veriyi ezmediği test edildi.
+- Service worker güncellemesinin yalnızca `burteks-ai-shell-` ad alanındaki eski uygulama kabuklarını temizlemesi; başka CacheStorage alanları ile localStorage içindeki kullanıcı eğitim verilerinin birbirinden ayrı kalması için sözleşme testi eklendi.
+- Android kabul planına 64–66 numaralı güncelleme, şema geçişi ve cache namespace izolasyonu kontrolleri eklendi. Bu kontrollerin fiziksel cihazda yapılması ayrıca gereklidir.
+- İlk Stage 411 backend CI #678, servis çalışanı testindeki regex ifadesi gereğinden fazla kaçış karakteri içerdiği için 139/140 testle başarısız oldu; uygulama servis çalışanı kuralı doğruydu. Test ifadesi düzeltildi (commit `495b8dcaffba7417147f5e283887f7484e9211b5`). Stage 411 Android CI #566 başarılıdır. Düzeltme sonrası backend ve Android CI sonuçları ayrıca doğrulanacaktır.
+- Kapsam eğitim ve teknik referansla sınırlıdır; canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi. Fiziksel Android cihaz kabulü henüz yapılmış sayılmaz.
