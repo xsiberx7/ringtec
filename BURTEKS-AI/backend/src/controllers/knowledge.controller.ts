@@ -14,4 +14,9 @@ export class TechnicalKnowledgeController {
   validateClaim(@Body() body: unknown) {
     return this.knowledge.validateClaim(body);
   }
+
+  @Post('machines/validate')
+  validateMachineReference(@Body() body: unknown) {
+    return this.knowledge.validateMachineReference(body);
+  }
 }
