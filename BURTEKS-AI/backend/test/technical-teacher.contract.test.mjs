@@ -5,6 +5,7 @@ import { TEXTILE_GLOSSARY } from '../../../src/app/glossary-catalog.js';
 import {
   buildTechnicalTeacherContext,
   buildGroundedTeacherRequest,
+  validateGroundedTeacherAnswer,
   validateTeacherCitations
 } from '../../../src/core/technical-teacher.mjs';
 
@@ -120,4 +121,25 @@ test('grounded teacher request blocks generation when verified evidence is insuf
   assert.equal(request.evidence.length, 0);
   assert.equal(request.reason, 'INSUFFICIENT_VERIFIED_EVIDENCE');
   assert.ok(request.userMessage.includes('yanıt üretilmedi'));
+});
+
+
+test('grounded teacher answer requires citations supported by the supplied evidence', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), { query: 'cotton', asOf: '2026-06-01' });
+  const result = validateGroundedTeacherAnswer(context, {
+    answer: 'Bu açıklama yalnızca incelenmiş kanıtla desteklenir.',
+    citationIds: ['CLM-TEACH-01', 'SRC-TEACH-01']
+  });
+  assert.equal(result.usageScope, 'VALIDATED_GROUNDED_TEACHER_ANSWER');
+  assert.equal(result.citations.length, 2);
+  assert.throws(() => validateGroundedTeacherAnswer(context, { answer: 'Atıfsız yanıt', citationIds: [] }));
+  assert.throws(() => validateGroundedTeacherAnswer(context, { answer: 'Bilinmeyen kaynak', citationIds: ['SRC-UNKNOWN'] }));
+  assert.throws(() => validateGroundedTeacherAnswer(context, { answer: 'x'.repeat(8001), citationIds: ['CLM-TEACH-01'] }));
+});
+
+test('grounded teacher answer is rejected when the evidence context is empty', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), { query: 'unavailable topic', asOf: '2026-06-01' });
+  assert.throws(() => validateGroundedTeacherAnswer(context, {
+    answer: 'Tahmin içeren yanıt.', citationIds: ['CLM-TEACH-01']
+  }));
 });
