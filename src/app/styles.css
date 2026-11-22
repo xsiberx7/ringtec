@@ -157,3 +157,25 @@ button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-all
   cursor: pointer;
 }
 .glossary-related-button:hover { border-color: var(--teal); background: #e6f2f1; }
+
+
+.academy-progress-panel { margin-top: 18px; }
+.course-progress { margin: 8px 0 12px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.academy-lesson-progress {
+  min-height: 36px;
+  margin: 8px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 12px;
+  color: var(--navy);
+  background: #f2f7f7;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.academy-lesson-progress.is-complete {
+  border-color: #43856f;
+  color: #205c48;
+  background: #eaf5ef;
+}
+.academy-lesson-progress:disabled { opacity: .55; cursor: not-allowed; }
