@@ -80,6 +80,16 @@ export function validateGlossaryCatalog(input) {
       throw new TypeError('sourceIds tekrar eden kimlik içeremez.');
     }
 
+    const relatedTermIds = entry.relatedTermIds ?? [];
+    if (!Array.isArray(relatedTermIds) || relatedTermIds.length > 20) {
+      throw new TypeError('relatedTermIds en fazla 20 kimlik içermelidir.');
+    }
+    const normalizedRelatedTermIds = relatedTermIds.map((relatedId) => identifier(relatedId, 'relatedTermId'));
+    if (new Set(normalizedRelatedTermIds).size !== normalizedRelatedTermIds.length ||
+        normalizedRelatedTermIds.includes(termId)) {
+      throw new TypeError('İlgili terim kimlikleri tekrar edemez veya terimin kendisini gösteremez.');
+    }
+
     let reviewedBy;
     let reviewedAt;
     if (entry.reviewStatus === 'REVIEWED') {
@@ -98,9 +108,19 @@ export function validateGlossaryCatalog(input) {
       aliases: Object.freeze(normalizedAliases),
       reviewStatus: entry.reviewStatus,
       sourceIds: Object.freeze(normalizedSourceIds),
+      relatedTermIds: Object.freeze(normalizedRelatedTermIds),
       ...(reviewedBy ? { reviewedBy, reviewedAt } : {})
     });
   });
+
+  const knownTermIds = new Set(entries.map((entry) => entry.termId));
+  for (const entry of entries) {
+    for (const relatedId of entry.relatedTermIds) {
+      if (!knownTermIds.has(relatedId)) {
+        throw new TypeError(`İlgili sözlük terimi bulunamadı: ${relatedId}`);
+      }
+    }
+  }
 
   return Object.freeze({
     entries: Object.freeze(entries),
