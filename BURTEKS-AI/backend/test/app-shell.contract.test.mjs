@@ -1008,6 +1008,10 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /publisherVerified = info\.publisherAuthenticityVerified === true/);
   assert.match(main, /buildGroundedTeacherRequest\(context\)/);
   assert.match(main, /validateGroundedTeacherAnswer\(pendingTeacherContext, parsed\)/);
+  assert.match(main, /citationDetails/);
+  assert.match(main, /source\.title/);
+  assert.match(main, /source\.publisher/);
+  assert.match(main, /source\.sourceUrl/);
   assert.match(main, /INSUFFICIENT_VERIFIED_EVIDENCE/);
   assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified/);
   assert.match(main, /bridge\.loadModel\(\)/);
