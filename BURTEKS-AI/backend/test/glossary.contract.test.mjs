@@ -147,3 +147,13 @@ test('glossary search matches English aliases and Turkish case-insensitive terms
   const knit = searchGlossary(TEXTILE_GLOSSARY, 'ÖRME', true);
   assert.ok(knit.some((entry) => entry.term === 'Örme kumaş'));
 });
+
+
+test('technical glossary review protocol documents evidence and publication gates', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const protocol = await readFile(new URL('../../../docs/TEKNIK_ICERIK_INCELEME.md', import.meta.url), 'utf8');
+  assert.match(protocol, /REVIEWED durumuna geçiş koşulları/);
+  assert.match(protocol, /kaynak kataloğunda bulunmalıdır/);
+  assert.match(protocol, /DRAFT kalır/);
+  assert.match(protocol, /operasyonel fabrika talimatları/);
+});
