@@ -931,3 +931,17 @@ test('Rendered app screens and navigation stay compatible with a strict no-inlin
     assert.doesNotMatch(navigation, /\sstyle\s*=/i, route + ' navigation must not use inline styles');
   }
 });
+
+
+test('App shell provides keyboard skip navigation and one current-page marker for each route', async () => {
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('<a class="skip-link" href="#app-main">'));
+  assert.ok(html.includes('<main id="app-main" tabindex="-1"></main>'));
+  assert.ok(html.includes('<nav id="app-nav" class="bottom-nav" aria-label="Ana gezinme"></nav>'));
+  assert.ok(main.includes("main.focus({ preventScroll: true })"));
+  for (const route of ['home', 'calculations', 'academy', 'knowledge', 'teacher']) {
+    const navigation = renderNavigation(route);
+    assert.equal(navigation.split('aria-current="page"').length - 1, 1);
+  }
+});
