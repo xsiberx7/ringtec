@@ -361,3 +361,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android dosya köprüsünün dışa aktarma çağrısı yalnızca güvenilir yerel appassets uygulama yolu etkin olduğunda kabul edilir.
 - Android wrapper güvenlik sözleşme testleri trusted origin kontrolünü kapsayacak şekilde genişletildi.
 - Formula şeması ve erişilebilirlik testleri run #167 başarılı. Trusted origin, Android paket derlemesi ve çevrimdışı modül grafiği testleri son CI koşusunda doğrulanıyor.
+
+
+## Stage 327
+- Textile Academy'ye tekstil değer zincirini ele alan ikinci taslak kurs eklendi.
+- Elyaf/iplik, dokuma/örme kumaş oluşumu ve terbiye/test değerlendirmesi dört ön koşullu ders olarak yapılandırıldı.
+- Ürün türüne göre süreç akışının değişebileceği açıkça belirtilir; kurs DRAFT durumundadır.
+- Makine ayarı, proses setpoint, kimyasal reçete ve operasyon talimatı içermez.
+- Kurs yapısı, ön koşul zinciri ve taslak durumunu doğrulayan sözleşme testi eklendi; CI doğrulaması bekleniyor.
