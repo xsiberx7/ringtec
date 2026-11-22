@@ -15,8 +15,8 @@ internal fun interface PublisherSignatureVerifier {
 
 /**
  * Fail-closed verification of the model bytes and publisher-signed manifest.
- * The current import flow writes no signature fields, so imported models remain
- * ineligible until a real publisher key and signed manifest are configured.
+ * The app remains fail-closed until a real publisher key is pinned in the
+ * release build and the selected model has a valid signed manifest.
  */
 internal class OfflineAiModelTrustGate(
     private val signatureVerifier: PublisherSignatureVerifier? = null
