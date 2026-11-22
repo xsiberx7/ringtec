@@ -144,7 +144,7 @@ export function renderAcademy() {
             <legend>${question.prompt}</legend>
             ${question.options.map((option) => `
               <label class="assessment-option">
-                <input type="${question.type === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'}" name="${question.questionId}" value="${option.optionId}" required>
+                <input type="${question.type === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'}" name="${question.questionId}" value="${option.optionId}" ${question.type === 'MULTIPLE_CHOICE' ? '' : 'required'}>
                 <span>${option.text}</span>
               </label>
             `).join('')}
