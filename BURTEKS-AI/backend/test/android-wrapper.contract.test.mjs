@@ -771,12 +771,14 @@ test('pinned publisher adapter delegates to the JVM-tested P-256 signature core'
   assert.match(adapter, /EcdsaP256SignatureVerifier\(pinnedKeyId, publicKeyBytes\)/);
   assert.match(adapter, /Base64\.decode\(signatureBase64, Base64\.NO_WRAP\)/);
   assert.match(core, /order\.bitLength\(\) != 256/);
+  assert.match(core, /pinnedPublicKeyDer = publicKeyDer\.copyOf\(\)/);
   assert.match(core, /Signature\.getInstance\("SHA256withECDSA"\)/);
   assert.match(tests, /acceptsValidP256PublisherSignature/);
   assert.match(tests, /rejectsDifferentPublisherKeyId/);
   assert.match(tests, /rejectsTamperedSignature/);
   assert.match(tests, /rejectsNonP256Curve/);
   assert.match(tests, /rejectsMalformedPublicKeyBytes/);
+  assert.match(tests, /copiesPinnedPublicKeyBytesAtConstruction/);
   assert.match(tests, /rejectsChangedSignedPayload/);
   assert.match(tests, /rejectsSignatureFromDifferentP256Key/);
 });
