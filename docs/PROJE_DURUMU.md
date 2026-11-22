@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 428 (geliştirme)
+Stage 429 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1096,3 +1096,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android sözleşme testine üç yeni MIME dalı eklendi; Android kabul planına 92 numaralı kontrol eklendi.
 - Stage 427 backend CI #745–#746 başarılı; Android #633–#634 sonuçları son kontrol anında sürmektedir. Stage 427 Android ve Stage 428 CI sonuçları beklenmektedir.
 - Gerçek cihazda WebView MIME/çevrimdışı kabul testi henüz yapılmadı; ara APK/ZIP sunulmaz.
+
+
+## Stage 429
+- Android CI APK envanter denetimi, debug ve release paketlerinde APP_FILES varlıklarının yalnızca bulunmasını değil, ZIP içinde tam bir kez bulunmasını da kontrol edecek şekilde güçlendirildi.
+- Python Counter ile eksik ve yinelenen app-shell girdileri ayrı ayrı raporlanır; iki APK varyantı da aynı kontrolü geçmelidir.
+- Android sözleşme testine benzersiz APK girdisi kontrolü eklendi; kabul planına 93 numaralı kontrol eklendi.
+- Stage 427 backend CI #745–#747 ve Android CI #633–#635 başarılıdır. Stage 428 backend CI #748–#751 başarılı; Android CI #636, #637, #638 ve #639 sonuçları son kontrol anında devam etmektedir. Stage 429 CI sonuçları beklenmektedir.
+- Gerçek Android cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
