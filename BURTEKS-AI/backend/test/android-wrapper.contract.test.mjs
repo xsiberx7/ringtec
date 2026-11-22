@@ -48,7 +48,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   const gradleProperties = await readFile(new URL('../../../android/gradle.properties', import.meta.url), 'utf8');
   assert.match(gradle, /compileSdk = 35/);
   assert.match(gradle, /minSdk = 24/);
-  assert.match(gradle, /jvmTarget\.set\(org\.jetbrains\.kotlin\.gradle\.dsl\.JvmTarget\.JVM_17\)/);
+  assert.ok(gradle.includes('jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)'));
   assert.match(gradle, /BURTEKS_RELEASE_STORE_FILE/);
   assert.match(gradle, /BURTEKS_RELEASE_STORE_PASSWORD/);
   assert.match(gradle, /BURTEKS_RELEASE_KEY_ALIAS/);
