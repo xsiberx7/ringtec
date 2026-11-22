@@ -1,0 +1,10 @@
+{
+  "name": "BURTEKS-AI",
+  "short_name": "BURTEKS-AI",
+  "description": "Tekstil eğitimi ve teknik referans platformu",
+  "lang": "tr-TR",
+  "start_url": "./index.html#home",
+  "display": "standalone",
+  "background_color": "#f4f7f8",
+  "theme_color": "#102b3f"
+}
