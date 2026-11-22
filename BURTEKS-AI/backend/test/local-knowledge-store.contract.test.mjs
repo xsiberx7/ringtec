@@ -735,6 +735,10 @@ test('first app installation seeds source-linked textile claims as unverified dr
   assert.equal(snapshot.sources.length, 10);
   assert.equal(snapshot.claims.length, 26);
   assert.ok(snapshot.claims.every((item) => item.reviewStatus === 'UNVERIFIED'));
+  const rubbingStandard = snapshot.sources.find((item) => item.sourceId === 'SRC-ISO-105-X12');
+  assert.ok(rubbingStandard);
+  assert.match(rubbingStandard.scopeNote, /geri çekme önerisi/);
+  assert.match(rubbingStandard.accessNote, /ücretli veya kurumsal erişim/);
   assert.equal(store.search().length, 0);
   assert.equal(store.search('', true).length, 26);
   assert.ok(JSON.parse(storage.getItem('burteks-ai.knowledge.drafts.v1')));
