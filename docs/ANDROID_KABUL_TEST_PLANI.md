@@ -1067,3 +1067,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 148. Manifest imzalama aracı: model dosyası stream ile hashlenmeli; dosya adı, 1,5 GB üst sınırı, HTTPS kaynak, sürüm ve P-256 anahtar biçimi doğrulanmalıdır. Üretilen manifest Android üst seviye alanlarını ve JS doğrulayıcısının alanlarını birlikte taşımalı; imza `signedManifestPayload` UTF-8 içeriğine SHA256withECDSA ile atılmalıdır. Private key çıktı/manifest/kaynak koduna yazılmamalı; manifest mevcut dosyanın üzerine yazmamalıdır. Geçici anahtar çiftiyle Node testi imzayı doğrulamalı ve aynı manifest ortak JS doğrulayıcıdan geçmelidir.
+
+
+149. Release imza CI kabulü: keystore yalnızca GitHub Actions secret üzerinden runner geçici dizinine çıkarılmalı; secret değeri loglanmamalıdır. Gradle release signing için keystore yolu, store password, key alias ve key password birlikte zorunlu olmalıdır. Eksik credential durumunda kısmi yapılandırma build'i durdurmalı; credential yoksa APK unsigned olarak açıkça raporlanmalıdır. İmzalı release APK `apksigner verify --verbose` kontrolünden geçmelidir. Model publisher public key yalnızca public repository variables üzerinden BuildConfig'e gömülür; model private signing key uygulama/CI'ya aktarılmaz.
