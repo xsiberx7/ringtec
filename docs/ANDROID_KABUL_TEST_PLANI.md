@@ -971,3 +971,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 118. Mobil uygulama kabuğu üst güvenli alanı `env(safe-area-inset-top)` ile hesaba katmalı; alt gezinme de `env(safe-area-inset-bottom)` değerini korumalıdır. Çentikli ekranlarda başlık sistem alanının altına taşmamalıdır.
+
+
+119. Yatay yönelimde çentik/kamera kesikleri için app shell sol ve sağ padding değerleri `max(20px, env(safe-area-inset-left/right))` ile korunmalı; güvenli alan sıfır olan ekranlarda en az 20 px yatay boşluk kalmalıdır.
