@@ -5,7 +5,7 @@ import { createOfflineAiRuntime } from '../../../src/core/offline-ai-runtime.mjs
 
 const currentToolchain = {
   kotlinPluginVersion: '2.3.10',
-  runtimeVersion: '0.18.0',
+  runtimeVersion: '0.18.1',
   requiredKotlinVersion: '2.3.0',
   gradleVersion: '8.9.0',
   requiredGradleVersion: '8.9.0',
