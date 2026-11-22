@@ -1193,5 +1193,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 442
 - PWA manifestine açık `id: "./"` alanı eklendi. Böylece kurulu PWA'nın kimliği yalnızca başlangıç URL'sinin biçimine veya fragment bölümüne bağlı kalmaz.
 - Otomatik test, PWA kimliğinin aynı origin'de ve tanımlı uygulama scope'u içinde kaldığını; başlangıç URL'sinin de scope dışına çıkmadığını doğrular. Android kabul planına 106 numaralı kontrol eklendi.
-- Stage 441 backend CI #804–#806 ve Android CI #692–#694 başarılıdır. Stage 442 CI sonuçları beklenmektedir.
+- Stage 441 backend CI #804–#806 ve Android CI #692–#694 başarılıdır. Stage 442 backend CI #808–#811 ve Android CI #696–#699 başarılıdır.
 - Gerçek Android tarayıcıda mevcut PWA kurulumunun yeni kimlikle güncellenme davranışı fiziksel cihazda henüz test edilmedi; ara APK/ZIP teslim edilmez.
+
+
+## Stage 443
+- Android manifest güvenlik sözleşmesi güçlendirildi: uygulama yedeklemesi kapalı, cleartext trafik kapalı, RTL desteği açık ve launcher dışındaki service/receiver/provider bileşenleri yasak.
+- Gereksiz INTERNET izninin eklenmediği de aynı testte doğrulanır; uygulamanın mevcut yerel/çevrimdışı çalışma mimarisi korunur. Android kabul planına 107 numaralı kontrol eklendi.
+- Stage 442 backend CI #808–#811 ve Android CI #696–#699 başarılıdır. Stage 443 CI sonuçları beklenmektedir.
+- Bu kontroller manifest sözleşmesini doğrular; fiziksel cihazda güvenlik testi veya nihai release imzası henüz tamamlanmış değildir. Ara APK/ZIP teslim edilmez.
