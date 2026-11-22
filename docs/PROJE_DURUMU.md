@@ -508,7 +508,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 348
 - Sözlükte REVIEWED durumuna geçişte kullanılan inceleme tarihi takvim doğrulamasından geçirilir.
 - 30 Şubat, 13. ay, yanlış ayraç ve serbest metin tarihleri güvenli biçimde reddedilir; doğrulama hatası kontrolsüz tarih dönüşümüne yol açmaz.
-- İnceleme tarihi sınır durumları için regresyon testleri eklendi; CI doğrulaması bekleniyor.
+- İnceleme tarihi sınır durumları için regresyon testleri eklendi. İlk CI denemesi regex kaçışındaki çift ters eğik çizgiyi yakaladı; tarih deseninin düzeltilmiş sürümü yeni CI koşusunda doğrulanıyor.
 
 
 ## Stage 349
