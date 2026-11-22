@@ -5,17 +5,24 @@ const CONSTANTS = Object.freeze({
   DENIER_TO_TEX_FACTOR: 9
 });
 
+function numeric(value, name) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`${name} sonlu bir sayı olmalıdır.`);
+  }
+  return value;
+}
+
 function positive(value, name) {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) {
+  const n = numeric(value, name);
+  if (n <= 0) {
     throw new Error(`${name} pozitif bir sayı olmalıdır.`);
   }
   return n;
 }
 
 function nonNegative(value, name) {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 0) {
+  const n = numeric(value, name);
+  if (n < 0) {
     throw new Error(`${name} sıfır veya pozitif olmalıdır.`);
   }
   return n;
@@ -131,10 +138,13 @@ export function evaluateFormula(formulaId, input = {}) {
 
     case "ring_production_candidate": {
       const spindles = positive(input.spindles, "İğ sayısı");
+      if (!Number.isInteger(spindles)) {
+        throw new Error("İğ sayısı tam sayı olmalıdır.");
+      }
       const delivery = positive(input.deliveryMMin, "Çıkış hızı");
       const tex = positive(input.totalTex, "Toplam tex");
       const hours = positive(input.hours, "Süre");
-      const efficiency = positive(input.efficiencyPct, "Randıman");
+      const efficiency = nonNegative(input.efficiencyPct, "Randıman");
 
       if (efficiency > 100) {
         throw new Error("Randıman yüzde 100 değerini aşamaz.");
