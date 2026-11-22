@@ -33,6 +33,45 @@ test('Formula API exposes catalog, evaluates candidates and rejects invalid requ
     assert.equal(evaluated.outputs.Tex, 29.525);
     assert.equal(evaluated.status, 'engineering_candidate');
 
+
+    const sourceResponse = await fetch(`${baseUrl}/knowledge/sources/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sourceId: 'SRC-API-01',
+        title: 'Example textile reference',
+        publisher: 'Example publisher',
+        sourceType: 'TEXTBOOK'
+      })
+    });
+    assert.equal(sourceResponse.status, 201);
+    const source = await sourceResponse.json();
+    assert.equal(source.usageScope, 'EDUCATIONAL_REFERENCE');
+
+    const claimResponse = await fetch(`${baseUrl}/knowledge/claims/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        claimId: 'CLM-API-01',
+        subjectType: 'MATERIAL',
+        subjectId: 'COTTON',
+        claimType: 'PROPERTY',
+        statement: 'Example educational claim.',
+        sourceIds: ['SRC-API-01']
+      })
+    });
+    assert.equal(claimResponse.status, 201);
+    const claim = await claimResponse.json();
+    assert.equal(claim.reviewStatus, 'UNVERIFIED');
+    assert.equal(claim.usageScope, 'EDUCATIONAL_REFERENCE');
+
+    const invalidClaimResponse = await fetch(`${baseUrl}/knowledge/claims/validate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ claimId: 'CLM-BAD', sourceIds: [] })
+    });
+    assert.equal(invalidClaimResponse.status, 400);
+
     const invalidFormulaId = await fetch(`${baseUrl}/formula/evaluate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
