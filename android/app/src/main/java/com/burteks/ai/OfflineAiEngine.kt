@@ -60,7 +60,7 @@ internal class OfflineAiEngine(context: Context) {
         val activeConversation = conversation
             ?: throw IllegalStateException("LiteRT-LM konuşması yüklenmedi.")
         val response = activeConversation.sendMessage(prompt)
-        response.text
+        response.contents.toString()
     }
 
     fun unload() = synchronized(lock) {
