@@ -209,3 +209,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 102. Android launcher adı, Android string resource, APP_CONFIG.name ve PWA name/short_name aynı BURTEKS-AI kimliğini göstermelidir. APP_CONFIG.locale ile PWA manifest lang eşleşmeli; Android RTL desteği etkin kalmalıdır.
+
+
+103. Android yedek dışa aktarma dosya seçicisi başlatılamazsa bekleyen yedek içeriği temizlenmeli ve uygulama güvenli sabit hata durumu göstermelidir; başlatma hatası sessiz başarısızlık olarak kalmamalıdır.
