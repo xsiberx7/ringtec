@@ -597,7 +597,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 362
 - Textile Academy derslerindeki sözlük bağlantıları açıkça "(DRAFT)" etiketiyle gösterilir.
 - Taslak terimlerin ders içindeki referans olarak görünmesi, doğrulanmış teknik kaynak oldukları izlenimini oluşturmaz.
-- DRAFT uyarısı için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- İlk UI testi, ekran şablonundaki metin güncellemesinin uygulanmadığını yakaladı; DRAFT etiketi doğrudan şablonda düzeltildi. Güncel CI doğrulaması bekleniyor.
 
 
 ## Stage 363
