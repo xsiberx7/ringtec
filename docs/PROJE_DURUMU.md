@@ -150,3 +150,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Eğitim seviyeleri, konu kategorileri, içerik türleri ve tahmini süre sınırları doğrulanır.
 - Eğitim içeriği EDUCATIONAL_CONTENT kapsamındadır; uygulama/operasyon komutu veya canlı fabrika iş akışı değildir.
 - Stage 299 CI doğrulaması bekleniyor.
+
+
+## Stage 300
+- Textile Academy değerlendirme/sınav modeli eklendi: tek seçim, çoklu seçim ve doğru/yanlış soru türleri.
+- Doğru yanıt anahtarı, seçenek bütünlüğü, açıklama ve geçme puanı doğrulanır.
+- Yanıt değerlendirmesi puan ve öğrenme geri bildirimi üretir; öğrenci hesabı veya kalıcı performans kaydı tutmaz.
+- Geri bildirim kapsamı EPHEMERAL_EDUCATIONAL_FEEDBACK olarak sabitlenir.
+- Stage 300 CI doğrulaması bekleniyor.
