@@ -41,6 +41,10 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 26. Ders tamamlama işaretleri uygulama kapatılıp yeniden açıldığında korunur; yeni uygulama oturumu ve yeniden oluşturulan ilerleme deposu aynı sonuçları yükler.
 27. Yedek geri yüklendikten sonra ders düğmeleri, ders sayıları ve kurs ilerleme çubukları hemen güncellenir; uygulama yeniden açıldığında da aynı ilerleme korunur.
 28. Ana ekrandaki sürüm etiketi 0.3.25-dev gösterir; Android uygulama bilgisi versionCode 20 olarak görünür.
+29. Uygulama arka plana alınıp tekrar açıldığında WebView duraklatma/devam davranışıyla sorunsuz çalışır; ekran ve yerel ilerleme kaybolmaz.
+30. Ekran döndürme ve sistem tarafından Activity yeniden oluşturma sonrasında WebView gezinme durumu geri yüklenir; boş veya çift açılmış ekran oluşmaz.
+31. Dosya seçici açıkken kullanıcı işlemi iptal ederse bekleyen seçim çağrısı güvenli biçimde kapatılır; sonraki dosya seçimi çalışmaya devam eder.
+32. Uygulama kapatılırken WebView yüklemesi durur, WebView kaynağı serbest bırakılır ve bekleyen dosya/aktarımı callback'leri temizlenir.
 
 ## Yayın öncesi kapatma koşulları
 
