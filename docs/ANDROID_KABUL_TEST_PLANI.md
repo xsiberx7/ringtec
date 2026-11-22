@@ -218,3 +218,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 105. PWA manifest açık bir `scope` tanımlamalı; `start_url` aynı origin ve scope içinde kalmalı, uygulama giriş HTML dosyasına çözülmeli. HTML manifest bağlantısı ve theme-color değeri manifest ile eşleşmelidir.
+
+
+106. PWA manifesti açık ve kararlı bir `id` tanımlamalıdır; kimlik aynı origin üzerinde kalmalı ve manifest `scope` alanının dışına çıkmamalıdır. `start_url` da aynı uygulama kimliği/scope içinde kalmalıdır.
