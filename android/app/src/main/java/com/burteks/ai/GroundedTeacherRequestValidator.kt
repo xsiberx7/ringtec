@@ -2,6 +2,7 @@ package com.burteks.ai
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URI
 
 /**
  * Native defense-in-depth validation for the evidence-grounded teacher request.
@@ -72,9 +73,9 @@ internal object GroundedTeacherRequestValidator {
                     ) return false
                     val sourceUrl = source.optString("sourceUrl")
                     if (sourceUrl.isNotBlank()) {
-                        val uri = android.net.Uri.parse(sourceUrl)
+                        val uri = URI(sourceUrl)
                         if (uri.scheme != "https" || uri.host.isNullOrBlank() ||
-                            !uri.userInfo.isNullOrBlank()
+                            uri.userInfo != null
                         ) return false
                     }
                     referencedIds.add(sourceId)
