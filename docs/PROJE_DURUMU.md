@@ -385,3 +385,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yetkinlik-kurs ilişkilerinin mevcut katalogdaki kurs kimliklerine referans verdiğini doğrulayan bütünlük testi eklendi.
 - Yetkinlik seviyeleri geçici öz değerlendirme girdisidir; kişisel veya çalışan performans kaydı oluşturulmaz.
 - Stage 329 CI doğrulaması bekleniyor.
+
+
+## Stage 330
+- Tekstil değer zinciri değerlendirmesine çoklu seçimli soru eklendi.
+- Akademi arayüzü hem tek seçim hem çoklu seçim alanlarını gerçek katalog sorularıyla kullanır.
+- Çoklu seçim yanıtları doğru seçenek kümesiyle karşılaştırılır; puan ve açıklama yalnızca oturumluk geri bildirimdir.
+- UI şablonu, çoklu seçim puanlaması ve geçme durumu için sözleşme testi eklendi; CI doğrulaması bekleniyor.
