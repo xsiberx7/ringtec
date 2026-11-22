@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateKnowledgeSource,
-  validateTechnicalClaim
+  validateTechnicalClaim,
+  buildKnowledgeSnapshot,
+  searchKnowledgeSnapshot
 } from '../../../src/core/technical-knowledge.mjs';
 
 test('knowledge source is normalized and explicitly educational', () => {
@@ -76,4 +78,71 @@ test('technical claims reject missing sources, duplicate references and inverted
   assert.throws(() => validateTechnicalClaim({
     ...base, sourceIds: ['SRC-01'], validFrom: '2025-01-01', validTo: '2024-01-01'
   }));
+});
+
+
+test('knowledge snapshot enforces source traceability and hides unreviewed claims by default', () => {
+  const sources = [{
+    sourceId: 'SRC-10',
+    title: 'Textile fundamentals',
+    publisher: 'Example publisher',
+    sourceType: 'TEXTBOOK'
+  }];
+  const claims = [
+    {
+      claimId: 'CLM-10',
+      subjectType: 'MATERIAL',
+      subjectId: 'COTTON',
+      claimType: 'PROPERTY',
+      statement: 'Cotton educational reference statement.',
+      sourceIds: ['SRC-10'],
+      reviewStatus: 'REVIEWED',
+      reviewedBy: 'Reviewer',
+      reviewedAt: '2026-02-01',
+      confidence: 'HIGH'
+    },
+    {
+      claimId: 'CLM-11',
+      subjectType: 'MATERIAL',
+      subjectId: 'WOOL',
+      claimType: 'PROPERTY',
+      statement: 'Unreviewed wool reference.',
+      sourceIds: ['SRC-10']
+    },
+    {
+      claimId: 'CLM-12',
+      subjectType: 'MATERIAL',
+      subjectId: 'SILK',
+      claimType: 'PROPERTY',
+      statement: 'Rejected reference.',
+      sourceIds: ['SRC-10'],
+      reviewStatus: 'REJECTED'
+    }
+  ];
+  const snapshot = buildKnowledgeSnapshot({ sources, claims });
+  assert.equal(snapshot.usageScope, 'EDUCATIONAL_REFERENCE');
+  assert.equal(searchKnowledgeSnapshot(snapshot).length, 1);
+  assert.equal(searchKnowledgeSnapshot(snapshot)[0].claim.claimId, 'CLM-10');
+  assert.equal(searchKnowledgeSnapshot(snapshot, { includeUnverified: true }).length, 2);
+  assert.equal(searchKnowledgeSnapshot(snapshot, { query: 'cotton' }).length, 1);
+});
+
+test('knowledge snapshot rejects claims with missing source references and duplicate ids', () => {
+  const source = {
+    sourceId: 'SRC-20',
+    title: 'Reference',
+    publisher: 'Publisher',
+    sourceType: 'RESEARCH'
+  };
+  const claim = {
+    claimId: 'CLM-20',
+    subjectType: 'TEST_METHOD',
+    subjectId: 'GSM',
+    claimType: 'DEFINITION',
+    statement: 'Educational definition.',
+    sourceIds: ['SRC-MISSING']
+  };
+  assert.throws(() => buildKnowledgeSnapshot({ sources: [source], claims: [claim] }));
+  assert.throws(() => buildKnowledgeSnapshot({ sources: [source, source], claims: [] }));
+  assert.throws(() => buildKnowledgeSnapshot({ sources: [source], claims: [claim, claim] }));
 });
