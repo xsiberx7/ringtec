@@ -166,3 +166,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 87. Android başlangıç sayfası, göreli service-worker.js kayıt adresi ve varsayılan service worker scope'u aynı appassets.androidplatform.net/assets/www/ kökünde çözülmelidir. APP_FILES içindeki her app/core yolu bu scope altında kalmalı; farklı origin veya scope dışına çıkan bir dosya CI testinde reddedilmelidir.
+
+
+88. Android WebViewAssetLoader, HTML module betikleri ve service worker JavaScript dosyaları için JavaScript MIME türünü açıkça döndürmelidir; .js ve .mjs dosyaları text/javascript olarak sunulmalıdır.
+89. PWA web manifest dosyası application/manifest+json, JSON dosyaları application/json MIME türüyle sunulmalıdır; gerçek WebView üzerinde modül yükleme ve manifest algılama ayrıca fiziksel cihazda doğrulanmalıdır.
