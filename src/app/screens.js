@@ -201,6 +201,7 @@ export function renderAcademy() {
             <div class="lesson-preview">
               <h3>${lesson.title}</h3>
               <p class="lesson-time">${lesson.estimatedMinutes} dakika · öğrenme hedefleri</p>
+              ${lesson.relatedTermIds?.length ? `<p class="field-help">İlgili sözlük terimleri: ${lesson.relatedTermIds.map((termId) => TEXTILE_GLOSSARY.entries.find((entry) => entry.termId === termId)?.term ?? termId).join(', ')}</p>` : ''}
               <ul>${lesson.learningObjectives.map((objective) => `<li>${objective}</li>`).join('')}</ul>
               ${lesson.contentBlocks.map((block) => `<p class="lesson-block ${block.type.toLowerCase()}">${block.body}</p>`).join('')}
             </div>
