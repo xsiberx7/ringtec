@@ -711,10 +711,6 @@ function bindTeacherScreen() {
     });
     aiGenerateButton?.addEventListener('click', () => {
       const prompt = aiPrompt?.value.trim() || '';
-      if (!prompt || prompt.length > 8000) {
-        aiRuntimeStatus.textContent = 'Soru boş olmamalı ve 8000 karakteri aşmamalıdır.';
-        return;
-      }
       if (!prompt || prompt.length > 120) {
         aiRuntimeStatus.textContent = 'Soru boş olmamalı ve 120 karakteri aşmamalıdır.';
         return;
