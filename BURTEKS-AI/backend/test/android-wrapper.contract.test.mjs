@@ -555,3 +555,19 @@ test('LiteRT-LM candidate toolchain pins Kotlin 2.3.10 with the compatible Gradl
   assert.match(workflow, /gradle -p android assembleDebug assembleRelease/);
   assert.match(appGradle, /minSdk = 24/);
 });
+
+
+test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes conversation resources', async () => {
+  const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+  assert.match(engine, /com\.google\.ai\.edge\.litertlm\.Engine/);
+  assert.match(engine, /EngineConfig\(/);
+  assert.match(engine, /Backend\.CPU\(\)/);
+  assert.match(engine, /cacheDir = appContext\.cacheDir\.absolutePath/);
+  assert.match(engine, /candidate\.initialize\(\)/);
+  assert.match(engine, /candidate\.createConversation\(\)/);
+  assert.match(engine, /activeConversation\.sendMessage\(prompt\)/);
+  assert.match(engine, /activeConversation\?\.close\(\)/);
+  assert.match(engine, /activeEngine\?\.close\(\)/);
+  assert.match(engine, /Call all methods from a background executor/);
+  assert.match(engine, /not connected to the WebView bridge yet/);
+});
