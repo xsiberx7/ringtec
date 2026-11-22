@@ -19,3 +19,8 @@ export function validateTeacherCitations(
 ): Readonly<Record<string, unknown>>;
 
 export function buildGroundedTeacherRequest(context: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>>;
+
+export function validateGroundedTeacherAnswer(
+  context: Readonly<Record<string, unknown>>,
+  response: { answer: string; citationIds: string[] }
+): Readonly<Record<string, unknown>>;
