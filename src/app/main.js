@@ -638,7 +638,37 @@ function bindTeacherScreen() {
     });
     window.addEventListener('burteks-ai-model-import', (event) => {
       modelStatus.textContent = event.detail?.message || 'Model içe aktarma işlemi tamamlandı.';
+      if (event.detail?.status === 'success') window.AndroidOfflineModel?.getModelStatus?.();
     });
+    const refreshButton = document.querySelector('#offline-model-refresh');
+    const removeButton = document.querySelector('#offline-model-remove');
+    const refreshStatus = () => {
+      if (typeof window.AndroidOfflineModel?.getModelStatus !== 'function') {
+        modelStatus.textContent = 'Kurulu model durumu yalnızca Android uygulamasında denetlenebilir.';
+        return;
+      }
+      modelStatus.textContent = 'Kurulu model bütünlüğü denetleniyor…';
+      window.AndroidOfflineModel.getModelStatus();
+    };
+    refreshButton?.addEventListener('click', refreshStatus);
+    removeButton?.addEventListener('click', () => {
+      if (typeof window.AndroidOfflineModel?.removeModel !== 'function') {
+        modelStatus.textContent = 'Model kaldırma yalnızca Android uygulamasında kullanılabilir.';
+        return;
+      }
+      window.AndroidOfflineModel.removeModel();
+    });
+    window.addEventListener('burteks-ai-model-status', (event) => {
+      const info = event.detail || {};
+      if (!info.installed) {
+        modelStatus.textContent = 'Kurulu model bulunamadı.';
+      } else if (info.integrity === 'VERIFIED_LOCAL') {
+        modelStatus.textContent = `Model dosyası mevcut ve yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB). Yayıncı kimliği doğrulanmış değildir.`;
+      } else {
+        modelStatus.textContent = 'Model dosyası bulundu ancak yerel bütünlük kaydı doğrulanamadı. Model kullanılmamalıdır.';
+      }
+    });
+    refreshStatus();
   }
 
   const form = document.querySelector('#teacher-query-form');
