@@ -652,7 +652,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yalnızca bilinen ders kimlikleri kabul edilir; yinelenen, bozuk veya bilinmeyen kayıtlar doğrulanmış ilerleme olarak yüklenmez.
 - İlerleme yalnızca cihazın yerel depolamasında tutulur; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.
 - PWA çevrimdışı önbelleği v3'e yükseltildi ve yeni modül önbellek listesine eklendi.
-- Çekirdek depolama, UI bağlantısı ve Android kabul testleri eklendi; CI doğrulaması bekleniyor.
+- Çekirdek depolama ve UI testleri Node CI run #368; Android debug/release paket ve uygulama asset doğrulaması run #480 üzerinde başarılı. Gerçek cihaz kabulü henüz yapılmadı.
 
 ## Stage 370
 - Academy ders ilerlemesi için ayrı çekirdek sözleşme/regresyon testleri eklendi.
