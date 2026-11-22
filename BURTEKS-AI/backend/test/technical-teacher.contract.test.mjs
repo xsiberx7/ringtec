@@ -15,7 +15,9 @@ function snapshot() {
       sourceId: 'SRC-TEACH-01',
       title: 'Textile learning reference',
       publisher: 'Example publisher',
-      sourceType: 'TEXTBOOK'
+      sourceType: 'TEXTBOOK',
+      scopeNote: 'Use only for educational reference.',
+      accessNote: 'Full source may require subscription.'
     }],
     claims: [
       {
@@ -65,6 +67,8 @@ test('technical teacher context uses only reviewed and currently valid evidence'
   assert.equal(context.evidence.length, 1);
   assert.equal(context.evidence[0].claimId, 'CLM-TEACH-01');
   assert.equal(context.evidence[0].sources[0].sourceId, 'SRC-TEACH-01');
+  assert.equal(context.evidence[0].sources[0].scopeNote, 'Use only for educational reference.');
+  assert.equal(context.evidence[0].sources[0].accessNote, 'Full source may require subscription.');
   assert.equal(context.usageScope, 'EDUCATIONAL_TEACHING_CONTEXT');
 });
 
@@ -108,6 +112,8 @@ test('grounded teacher request contains only reviewed evidence and explicit cita
   assert.equal(request.mode, 'GROUNDED_GENERATION');
   assert.equal(request.evidence.length, 1);
   assert.equal(request.evidence[0].claimId, 'CLM-TEACH-01');
+  assert.equal(request.evidence[0].sources[0].scopeNote, 'Use only for educational reference.');
+  assert.equal(request.evidence[0].sources[0].accessNote, 'Full source may require subscription.');
   assert.deepEqual([...request.citationPolicy.allowedIds].sort(), ['CLM-TEACH-01', 'SRC-TEACH-01']);
   assert.equal(request.citationPolicy.required, true);
   assert.equal(request.citationPolicy.unsupportedClaims, 'DO_NOT_INVENT');
