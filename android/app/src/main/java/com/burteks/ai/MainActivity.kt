@@ -382,6 +382,22 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun notifyOfflineAiRuntime(status: String, message: String, output: String? = null) {
+        if (!::webView.isInitialized) return
+        val detail = org.json.JSONObject()
+            .put("status", status)
+            .put("message", message)
+        if (output != null) detail.put("output", output)
+        runOnUiThread {
+            if (::webView.isInitialized && isTrustedAppOrigin()) {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('burteks-ai-runtime',{detail:" + detail.toString() + "}))",
+                    null
+                )
+            }
+        }
+    }
+
     private fun notifyModelImportResult(status: String, message: String) {
         if (!::webView.isInitialized || !isTrustedAppOrigin()) return
         val safeStatus = when (status) {
@@ -740,6 +756,16 @@ class MainActivity : Activity() {
         pendingModelStaging = null
         pendingModelBytes = null
         modelImportExecutor.shutdownNow()
+        offlineAiExecutor.execute {
+            try {
+                offlineAiEngine?.unload()
+            } catch (_: Exception) {
+                // Activity teardown must continue even if native cleanup fails.
+            } finally {
+                offlineAiEngine = null
+            }
+        }
+        offlineAiExecutor.shutdown()
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
