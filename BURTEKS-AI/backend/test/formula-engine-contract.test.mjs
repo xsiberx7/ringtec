@@ -4,6 +4,7 @@ import { evaluateFormula, listFormulaIds } from '../../../src/core/formula-engin
 
 test('formula catalog contains supported candidates', () => {
   assert.deepEqual(listFormulaIds(), [
+    'fabric_mass_candidate',
     'fabric_area_candidate',
     'fabric_roll_length_candidate',
     'fabric_width_conversion_candidate',
@@ -108,4 +109,15 @@ test('theoretical fabric area uses mass and GSM', () => {
 
 test('fabric area candidate rejects zero GSM', () => {
   assert.throws(() => evaluateFormula('fabric_area_candidate', { massKg: 10, gsm: 0 }));
+});
+
+
+test('theoretical fabric mass uses area and GSM', () => {
+  const r = evaluateFormula('fabric_mass_candidate', { areaM2: 50, gsm: 200 });
+  assert.equal(r.outputs.theoreticalMassKg, 10);
+  assert.equal(r.status, 'engineering_candidate');
+});
+
+test('fabric mass candidate rejects zero area', () => {
+  assert.throws(() => evaluateFormula('fabric_mass_candidate', { areaM2: 0, gsm: 200 }));
 });
