@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 498 (geliştirme — son kaynak aşaması)
-v0.3.51-dev
+Stage 499 (geliştirme — son kaynak aşaması)
+v0.3.52-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1648,3 +1648,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - P-256 çekirdeğinin JVM testlerine imzalanmış payload değişikliği ve farklı P-256 anahtarından gelen imza reddi eklendi.
 - Test seti artık geçerli imza, yanlış key ID, farklı payload, farklı anahtar, imza byte değişikliği, P-384 eğrisi ve bozuk public key senaryolarını kapsıyor.
 - Uygulama sürümü `0.3.51-dev`, Android versionCode 45. Bu testler imza doğrulama algoritmasının davranışını doğrular; gerçek publisher key'in güvenli yönetimi ve gerçek model manifesti ayrıca gereklidir.
+
+
+## Stage 499 — Pinlenmiş public key belleğinin korunması
+- `EcdsaP256SignatureVerifier` kurucuya verilen DER public key byte dizisini `copyOf()` ile kendi içine alır. Dışarıdan aynı byte dizisinin sonradan değiştirilmesi doğrulayıcının güven kökünü değiştiremez.
+- JVM testlerine doğrulayıcı oluşturulduktan sonra kaynak byte dizisinin değiştirilmesi ve doğrulamanın hâlâ orijinal public key ile yapılması senaryosu eklendi.
+- Android wrapper sözleşme testi defensive copy davranışını kontrol eder.
+- Uygulama sürümü `0.3.52-dev`, Android versionCode 46. Bu koruma bellekteki key byte dizisini değişmez kılar; uygulama paketinin kendisinin değiştirilmesine karşı imza/dağıtım güvenliği ayrıca gerekir.
