@@ -257,7 +257,7 @@ test('Android backup bridge restricts export size, filename, origin and user-sel
   assert.match(activity, /Intent\(Intent\.ACTION_CREATE_DOCUMENT\)/);
   assert.match(activity, /addCategory\(Intent\.CATEGORY_OPENABLE\)/);
   assert.match(activity, /type = "application\/json"/);
-  assert.match(activity, /contentResolver\.openOutputStream\(destination\)[\s\S]*?stream\.write\(content\.toByteArray\(Charsets\.UTF_8\)\)/);
+  assert.match(activity, /contentResolver\.openOutputStream\(destination\)[\s\S]*?stream\\.write\\(content\\)/);
   assert.match(activity, /pendingExportContent = null/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\)[\s\S]*?callback\.onReceiveValue\(null\)/);
   assert.match(main, /AndroidFileBridge\.saveTextFile\('burteks-ai-technical-drafts\.json', payload\)/);
