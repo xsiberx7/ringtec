@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 440 (geliştirme)
+Stage 456 (geliştirme — en son kayıtlı aşama)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1293,3 +1293,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 120 numaralı native/web sistem çubuğu tema tutarlılığı kontrolü eklendi.
 - Stage 453 backend CI #861 ve Android CI #749 başarılıdır. Stage 454 backend CI #862–#865 başarılı; Android CI #750–#753 son kontrol anında sürmektedir. Stage 455/456 CI sonuçları beklenmektedir.
 - Gerçek cihazda status/navigation bar görünümü ve ikon kontrastı henüz gözle test edilmedi; ara APK/ZIP teslim edilmez.
+
+
+## Stage 457
+- Proje durum belgesinin başlık sürümü, içerikte kayıtlı en güncel aşamayla tutarlı olacak şekilde Stage 456 olarak düzeltildi. Bu, Stage 457 kapsamında yapılan kayıt bütünlüğü düzeltmesidir.
+- README ve Android CI yapılandırmasındaki sürüm metadata'sı v0.3.25-dev / versionCode 20 ile uyumludur.
+- Stage 456 CI sonuçları bu kontrol sırasında yeniden doğrulanmadığından başarılı olarak raporlanmaz.
+- Android gerçek cihaz kabulü, son imzalama ve teknik içerik incelemesi halen tamamlanmamıştır. Ara APK/ZIP teslim edilmez.
