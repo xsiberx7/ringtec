@@ -983,3 +983,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 122. Activity yeniden oluşturulduğunda WebView kaydedilmiş navigasyon durumunu geri yükler; yalnızca geri yükleme başarısız/boş olduğunda başlangıç ekranı yüklenir. Callback temizliği ve destroy sırasında kaynak bırakma otomatik sözleşme testiyle denetlenir; gerçek cihazda arka plan/geri dönüş ve sistem tarafından Activity yeniden oluşturma ayrıca doğrulanmalıdır.
+
+
+123. Android dosya seçicisi açılışında eski callback güvenli biçimde iptal edilir; seçim iptalinde null döndürülür, Activity başlatma hatasında callback temizlenir ve sonraki seçim isteği çalışır. Bu davranış otomatik sözleşme testiyle ve gerçek cihazda ayrıca doğrulanır.
