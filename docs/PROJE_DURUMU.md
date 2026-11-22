@@ -1244,3 +1244,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bu kontrol, sıkı CSP altında tüm etkileşimlerin yerel JavaScript olay dinleyicileri üzerinden çalışmasını korur. Android kabul planına 113 numaralı kontrol eklendi.
 - Stage 447 backend CI #834 ve Android CI #722 başarılıdır. Stage 448 backend CI #835 ilk v7 geçişinde eski cache beklentileri nedeniyle başarısız oldu; güncel testlerle #836–#838 ve Android #723–#726 başarılıdır. Stage 449 CI sonuçları beklenmektedir.
 - Fiziksel cihazda CSP ve ekran etkileşimleri henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 450
+- Klavye erişilebilirliği için app shell atlama bağlantısının `#app-main` hedefine yönelmesi, ana içeriğin odak alabilmesi ve beş ana rotanın her birinde tam olarak bir `aria-current="page"` işaretçisi bulunması doğrulanır.
+- Android kabul planına 114 numaralı klavye gezinmesi/aktif rota erişilebilirlik kontrolü eklendi.
+- Stage 449 backend CI #844 başarılıdır; Android CI #732 son kontrol anında sürmektedir. Stage 450 CI sonuçları beklenmektedir.
+- Gerçek cihazda ekran okuyucu ve fiziksel klavye kabul testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
