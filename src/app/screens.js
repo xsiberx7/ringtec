@@ -1,5 +1,6 @@
 import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
+import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -225,6 +226,20 @@ export function renderAcademy() {
 
 export function renderKnowledge() {
   return `
+    <section class="page-heading compact">
+      <p class="eyebrow">TECHNICAL KNOWLEDGE</p><h1>Teknik Bilgi Merkezi</h1>
+      <p class="lead">Kaynağı, inceleme durumu ve geçerliliği izlenebilen teknik referanslar.</p>
+    </section>
+    <section class="panel glossary-panel">
+      <span class="status-pill muted">EĞİTİM AMAÇLI TASLAK SÖZLÜK</span>
+      <h2>Tekstil terimleri sözlüğü</h2>
+      <p>${TEXTILE_GLOSSARY.entries.length} temel terim bulunur. Tüm terimler kaynak incelemesi tamamlanana kadar TASLAK olarak gösterilir; AI öğretmen kanıtı olarak kullanılmaz.</p>
+      <label class="field-label">Terim ara
+        <input id="glossary-search" class="control" type="search" maxlength="120" placeholder="Örn. iplik, gramaj, dokuma">
+      </label>
+      <div id="glossary-results" class="knowledge-list" aria-live="polite"></div>
+    </section>
+
     <section class="page-heading compact">
       <p class="eyebrow">TECHNICAL KNOWLEDGE</p><h1>Teknik Bilgi Merkezi</h1>
       <p class="lead">Kaynağı, inceleme durumu ve geçerliliği izlenebilen teknik referanslar.</p>
