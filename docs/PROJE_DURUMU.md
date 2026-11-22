@@ -503,3 +503,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Türkçe alfabetik sıralama, arayüzden ayrılarak yeniden kullanılabilir çekirdek fonksiyona taşındı.
 - Sıralama fonksiyonu girdiyi değiştirmez; Türkçe karakterlerin sırası için tr yerel ayarı kullanılır.
 - Çekirdek sıralama birim testi ve ekran entegrasyon sözleşmesi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 348
+- Sözlükte REVIEWED durumuna geçişte kullanılan inceleme tarihi takvim doğrulamasından geçirilir.
+- 30 Şubat, 13. ay, yanlış ayraç ve serbest metin tarihleri güvenli biçimde reddedilir; doğrulama hatası kontrolsüz tarih dönüşümüne yol açmaz.
+- İnceleme tarihi sınır durumları için regresyon testleri eklendi; CI doğrulaması bekleniyor.
