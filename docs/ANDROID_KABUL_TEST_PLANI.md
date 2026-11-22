@@ -1100,3 +1100,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 160. P-256 imza çekirdeği kabulü: saf JVM `EcdsaP256SignatureVerifier` geçerli NIST P-256/SHA256withECDSA imzasını kabul etmeli; farklı key ID, değiştirilmiş imza, P-384 public key ve bozuk DER public key'i reddetmelidir. Android Base64 adaptörü yalnızca decode yapmalı; kriptografik karar JVM çekirdeğinde verilmelidir. Bu testler `testDebugUnitTest` içinde çalışmalıdır.
+
+
+161. İmza değiştirme kabulü: geçerli bir P-256 imzası yalnızca aynı key ID, aynı payload ve eşleşen public key ile kabul edilmelidir. Payload byte'ları, imza byte'ları veya P-256 public key değiştirildiğinde doğrulama başarısız olmalıdır. Testler `testDebugUnitTest` içinde çalışmalıdır.
