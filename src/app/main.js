@@ -56,11 +56,17 @@ function bindAcademyProgress() {
   const store = getAcademyProgressStore();
   const status = document.querySelector('#academy-progress-status');
   const clearButton = document.querySelector('#academy-progress-clear');
+  const exportButton = document.querySelector('#academy-progress-export');
+  const importButton = document.querySelector('#academy-progress-import');
+  const backupField = document.querySelector('#academy-progress-backup');
   const lessonButtons = [...document.querySelectorAll('.academy-lesson-progress')];
   if (!store) {
     if (status) status.textContent = 'Bu cihazda yerel öğrenme ilerlemesi saklanamıyor.';
     for (const button of lessonButtons) button.disabled = true;
     if (clearButton) clearButton.disabled = true;
+    if (exportButton) exportButton.disabled = true;
+    if (importButton) importButton.disabled = true;
+    if (backupField) backupField.disabled = true;
     return;
   }
 
@@ -96,6 +102,29 @@ function bindAcademyProgress() {
         renderProgress();
       } catch (error) {
         if (status) status.textContent = error instanceof Error ? error.message : 'Öğrenme ilerlemesi güncellenemedi.';
+      }
+    });
+  }
+
+  if (exportButton && backupField) {
+    exportButton.addEventListener('click', () => {
+      try {
+        backupField.value = store.exportBackup();
+        if (status) status.textContent = 'Yedek hazır. JSON metnini kopyalayıp güvenli bir yerde saklayın.';
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'Yedek oluşturulamadı.';
+      }
+    });
+  }
+
+  if (importButton && backupField) {
+    importButton.addEventListener('click', () => {
+      try {
+        store.importBackup(backupField.value);
+        renderProgress();
+        if (status) status.textContent = 'Yedek doğrulandı ve bu cihazdaki öğrenme ilerlemesi geri yüklendi.';
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'Yedek geri yüklenemedi; mevcut ilerleme korundu.';
       }
     });
   }
