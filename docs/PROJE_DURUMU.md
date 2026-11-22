@@ -1020,3 +1020,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 79 numaralı uygulama modül bağımlılık grafiği kontrolü eklendi.
 - Stage 416 backend #703–#706 ve Android #591–#594 başarılıdır. Stage 417 backend #707–#709 başarılı, Android #595–#597 başarılıdır. Stage 418 backend #710–#712 başarılı; Android #598–#600 son kontrol anında sürmektedir. Stage 419 CI sonuçları beklenmektedir.
 - Fiziksel Android cihaz kabulü yapılmış sayılmaz; proje eğitim ve teknik referans kapsamındadır.
+
+
+## Stage 420
+- Ana uygulama HTML dosyasındaki göreli `href` ve `src` kaynaklarının service worker `APP_FILES` listesinde yer aldığı regresyon testi eklendi.
+- Böylece yeni CSS, JavaScript, ikon veya manifest kaynağının HTML'ye eklenip çevrimdışı precache listesinde unutulması CI'da yakalanır.
+- Android kabul planına 80 numaralı HTML giriş kaynakları kontrolü eklendi.
+- Stage 418 backend CI #710–#712 başarılı, Android #598–#600 başarılıdır. Stage 419 backend #713 başarılı; #714–#715 ve Android #601–#603 son kontrol anında sürmektedir. Stage 420 CI sonuçları beklenmektedir.
+- Fiziksel Android cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmedi.
