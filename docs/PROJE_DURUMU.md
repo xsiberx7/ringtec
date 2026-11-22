@@ -268,7 +268,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İnceleme durumu varsayılan olarak UNVERIFIED; REVIEWED kayıtlar inceleyen kişi ve tarih gerektirir.
 - Kontrol komutları, çalışma talimatları, operasyonel parametreler, setpoint ve canlı telemetri alanları şemada reddedilir.
 - Makine referans çekirdeği offline cache'e eklendi.
-- Stage 314 CI doğrulaması bekleniyor.
+- Makine referans kaynak izlenebilirliği, kontrol alanı reddi ve inceleme durumu testleri GitHub Actions run #185–#186 üzerinde başarılı.
 
 
 ## Stage 315
@@ -276,4 +276,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - POST /knowledge/machines/validate uç noktası eklendi.
 - HTTP entegrasyon testleri geçerli makine aile/bileşen özetini ve kontrol komutu alanlarının reddedilmesini kapsar.
 - Bu uç yalnızca eğitim amaçlı referansı doğrular; makine kontrolü veya çalışma talimatı yürütmez.
-- Stage 315 CI doğrulaması bekleniyor.
+- İlk backend derlemesinde TypeScript bildirimi giriş türü uyuşmazlığı verdi; doğrulama fonksiyonu unknown sınırına çekildi. Düzeltme sonrası run #194–#196 CI doğrulaması bekleniyor.
