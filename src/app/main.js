@@ -3,12 +3,14 @@ import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { ACADEMY_ASSESSMENTS } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
+import { createLocalKnowledgeStore } from './local-knowledge-store.js';
 import { APP_CONFIG } from './configuration.js';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
 import { getFormulaSchema, renderScreen } from './screens.js';
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
+let knowledgeStore;
 
 function render() {
   const route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
@@ -52,6 +54,146 @@ function bindAcademyAssessment() {
       output.textContent = error instanceof Error ? error.message : 'Değerlendirme yapılamadı.';
     }
   });
+}
+
+function getKnowledgeStore() {
+  if (knowledgeStore) return knowledgeStore;
+  try {
+    knowledgeStore = createLocalKnowledgeStore(window.localStorage);
+    return knowledgeStore;
+  } catch {
+    return null;
+  }
+}
+
+function bindKnowledgeScreen() {
+  const store = getKnowledgeStore();
+  const sourceForm = document.querySelector('#knowledge-source-form');
+  const claimForm = document.querySelector('#knowledge-claim-form');
+  const status = document.querySelector('#knowledge-status');
+  const sourceList = document.querySelector('#knowledge-source-list');
+  const claimList = document.querySelector('#knowledge-claim-list');
+  const searchInput = document.querySelector('#knowledge-search');
+  const includeDrafts = document.querySelector('#knowledge-include-drafts');
+  const searchResults = document.querySelector('#knowledge-search-results');
+
+  if (!store || !sourceForm || !claimForm) {
+    if (status) status.textContent = 'Bu cihazda yerel depolama kullanılamıyor.';
+    return;
+  }
+
+  function renderKnowledgeLists() {
+    try {
+      const snapshot = store.load();
+      sourceList.replaceChildren();
+      claimList.replaceChildren();
+
+      if (snapshot.sources.length === 0) {
+        sourceList.textContent = 'Henüz kaynak eklenmedi.';
+      } else {
+        for (const source of snapshot.sources) {
+          const item = document.createElement('article');
+          item.className = 'knowledge-item';
+          const heading = document.createElement('strong');
+          heading.textContent = `${source.title} · ${source.sourceId}`;
+          const detail = document.createElement('p');
+          detail.textContent = `${source.publisher} · ${source.sourceType}`;
+          item.append(heading, detail);
+          sourceList.append(item);
+        }
+      }
+
+      if (snapshot.claims.length === 0) {
+        claimList.textContent = 'Henüz teknik iddia taslağı eklenmedi.';
+      } else {
+        for (const claim of snapshot.claims) {
+          const item = document.createElement('article');
+          item.className = 'knowledge-item';
+          const heading = document.createElement('strong');
+          heading.textContent = `${claim.claimId} · ${claim.reviewStatus}`;
+          const detail = document.createElement('p');
+          detail.textContent = claim.statement;
+          item.append(heading, detail);
+          claimList.append(item);
+        }
+      }
+      renderKnowledgeSearch();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Yerel kayıtlar okunamadı.';
+    }
+  }
+
+  function renderKnowledgeSearch() {
+    searchResults.replaceChildren();
+    try {
+      const results = store.search(searchInput.value, includeDrafts.checked);
+      if (results.length === 0) {
+        searchResults.textContent = includeDrafts.checked
+          ? 'Bu aramayla eşleşen kayıt bulunamadı.'
+          : 'İncelenmiş eşleşme yok. Taslakları görmek için kutuyu işaretleyebilirsiniz.';
+        return;
+      }
+      for (const result of results) {
+        const item = document.createElement('article');
+        item.className = 'knowledge-item';
+        const heading = document.createElement('strong');
+        heading.textContent = `${result.claim.subjectId} · ${result.claim.reviewStatus}`;
+        const statement = document.createElement('p');
+        statement.textContent = result.claim.statement;
+        const sourceNames = document.createElement('p');
+        sourceNames.className = 'field-help';
+        sourceNames.textContent = result.sources.map((source) => `${source.title} (${source.sourceId})`).join(', ');
+        item.append(heading, statement, sourceNames);
+        searchResults.append(item);
+      }
+    } catch (error) {
+      searchResults.textContent = error instanceof Error ? error.message : 'Arama yapılamadı.';
+    }
+  }
+
+  sourceForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = new FormData(sourceForm);
+    try {
+      store.addSource({
+        sourceId: form.get('sourceId'),
+        title: form.get('title'),
+        publisher: form.get('publisher'),
+        sourceType: form.get('sourceType'),
+        sourceUrl: form.get('sourceUrl') || undefined
+      });
+      sourceForm.reset();
+      status.textContent = 'Kaynak bu cihazda taslak olarak kaydedildi.';
+      renderKnowledgeLists();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Kaynak kaydedilemedi.';
+    }
+  });
+
+  claimForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = new FormData(claimForm);
+    try {
+      const sourceIds = String(form.get('sourceIds')).split(',').map((value) => value.trim()).filter(Boolean);
+      store.addClaim({
+        claimId: form.get('claimId'),
+        subjectType: form.get('subjectType'),
+        subjectId: form.get('subjectId'),
+        claimType: form.get('claimType'),
+        statement: form.get('statement'),
+        sourceIds
+      });
+      claimForm.reset();
+      status.textContent = 'Teknik iddia UNVERIFIED taslak durumunda kaydedildi.';
+      renderKnowledgeLists();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Teknik iddia kaydedilemedi.';
+    }
+  });
+
+  searchInput.addEventListener('input', renderKnowledgeSearch);
+  includeDrafts.addEventListener('change', renderKnowledgeSearch);
+  renderKnowledgeLists();
 }
 
 function bindCompetencyPath() {
