@@ -45,7 +45,7 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 285
 - Kumaş gramajı (g/m²) hesaplama adayı eklendi: numune kütlesi (g) / alan (m²).
 - Katalog ve sözleşme testlerine hesaplama ve sıfır alan doğrulaması eklendi.
-- Android CI run #457 ve Node CI run #345 üzerinde başarılı.
+- Stage 285 hesaplama adayı ve sözleşme testleri sonraki başarılı CI koşularında doğrulandı.
 
 ## Stage 286
 - Kumaş eni birim dönüşümü hesaplama adayı eklendi (cm → m ve inç).
@@ -630,4 +630,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 367
 - Android kabul planındaki sözlük terim sayısı, yeni Tekstil testi kavramı eklendikten sonraki güncel 26 terimle eşitlendi.
 - Gerçek cihaz kontrolü güncel katalog boyutuna göre tanımlandı; henüz cihazda çalıştırılmış değildir.
-- Android CI run #457 üzerinde başarılı; Node CI run #345 sonucu bekleniyor.
+- Android CI run #457 ve Node CI run #345 üzerinde başarılı.
