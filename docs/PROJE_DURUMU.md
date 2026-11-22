@@ -700,3 +700,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Tüm doğrulama depolamaya yazmadan önce yapılır; geçersiz yedek mevcut ilerlemeyi değiştirmez.
 - Dışa aktarma yalnızca yerel ders tamamlanma kimliklerini içerir; öğrenci hesabı, sunucu senkronizasyonu veya çalışan performans verisi eklenmez.
 - Çekirdek yedek/geri yükleme regresyon testleri eklendi. Node ve Android CI doğrulaması bu commit sonrasında takip ediliyor.
+
+
+## Stage 378
+- Textile Academy ilerleme yedeği için uygulama ekranına JSON dışa aktarma ve geri yükleme kontrolleri bağlandı.
+- Yedek metni ekranda düzenlenebilir metin alanında gösterilir; kullanıcı metni kopyalayıp saklayabilir veya mevcut yedeği yapıştırabilir.
+- Geri yükleme öncesinde Stage 377 çekirdek doğrulaması uygulanır; geçersiz içerik mevcut ilerlemeyi değiştirmez ve durum alanında hata bildirilir.
+- Kontroller yerel cihaz deposuyla sınırlıdır; sunucuya yükleme, kullanıcı hesabı veya çalışan performans kaydı eklenmez.
+- Erişilebilir ekran sözleşme testi ve mobil yedek kontrol düzenleri eklendi. Node ve Android CI sonuçları takip ediliyor.
