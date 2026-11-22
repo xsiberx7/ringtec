@@ -133,3 +133,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 74. Service worker GET isteğini yalnızca `burteks-ai-shell-v6` uygulama kabuğu cache alanında arar; CacheStorage genelinde arama yapmaz. Aynı URL başka uygulama cache'inde bulunsa bile BURTEKS-AI yanıtı başka uygulamanın içeriğiyle değiştirilmemelidir.
 
 75. BURTEKS-AI cache alanında GET yanıtı yoksa istek aynı URL ile ağa yönlendirilir; başka cache alanlarındaki eşleşmeler kullanılmaz. Fiziksel Android kabulünde başka bir cache alanına aynı URL için farklı içerik koyularak izolasyon ayrıca doğrulanır.
+
+
+76. Uygulama cache alanı açılamaz veya cache okuma işlemi hata verirse service worker çevrimiçi GET isteğini aynı URL ile ağa yönlendirir; cache altyapısındaki hata uygulamanın çevrimiçi erişimini tek başına kesmemelidir. Ağ bağlantısı yoksa ağ isteğinin başarısız olması normaldir; bu test çevrimiçi hata toleransını doğrular.
