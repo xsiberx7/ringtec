@@ -18,16 +18,9 @@ internal class PinnedEcdsaPublisherSignatureVerifier : PublisherSignatureVerifie
 
         return try {
             val publicKeyBytes = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
-            val publicKey = KeyFactory.getInstance("EC")
-                .generatePublic(X509EncodedKeySpec(publicKeyBytes)) as? ECPublicKey
-                ?: return false
-            // Pin the accepted curve size to NIST P-256.
-            if (publicKey.params.order.bitLength() != 256) return false
-
-            val verifier = Signature.getInstance("SHA256withECDSA")
-            verifier.initVerify(publicKey)
-            verifier.update(signedPayload)
-            verifier.verify(Base64.decode(signatureBase64, Base64.NO_WRAP))
+            val signatureBytes = Base64.decode(signatureBase64, Base64.NO_WRAP)
+            EcdsaP256SignatureVerifier(pinnedKeyId, publicKeyBytes)
+                .verify(keyId, signedPayload, signatureBytes)
         } catch (_: Exception) {
             false
         }
