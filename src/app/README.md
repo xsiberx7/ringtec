@@ -18,3 +18,5 @@ navigasyon ve ekran yönetimini içerir.
 ## Offline
 - Android paketi `src/app` ve `src/core` kaynaklarını WebView assets içine kopyalar.
 - PWA service worker, uygulama girişinden import edilen yerel modülleri cache listesinde tutar.
+
+- `glossary-sources.js`: sözlük terimlerine bağlanan, kapsam/erişim notları bulunan kaynak adayları. Aday kaynak bağlantısı REVIEWED onayı değildir.
