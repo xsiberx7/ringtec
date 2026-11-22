@@ -36,6 +36,16 @@ function result(formulaId, outputs, assumptions) {
 
 export function evaluateFormula(formulaId, input = {}) {
   switch (formulaId) {
+    case "yarn_length_candidate": {
+      const massKg = positive(input.massKg, "Kütle");
+      const tex = positive(input.tex, "Tex");
+      const lengthKm = massKg * 1000 / tex;
+      return result(formulaId, { massKg, tex, lengthKm, lengthM: lengthKm * 1000 }, [
+        "Tex, gram/km olarak ele alınmıştır; teorik uzunluk hesabıdır.",
+        "Nem, proses kayıpları ve ölçüm toleransları dahil değildir."
+      ]);
+    }
+
     case "count_conversion": {
       const ne = positive(input.ne, "Ne");
 
@@ -123,6 +133,7 @@ export function evaluateFormula(formulaId, input = {}) {
 
 export function listFormulaIds() {
   return [
+    "yarn_length_candidate",
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
