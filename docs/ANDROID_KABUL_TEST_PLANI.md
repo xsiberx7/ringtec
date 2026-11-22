@@ -965,3 +965,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 116. Teknik Bilgi Merkezi, Akademi ilerlemesi ve sözlük sonuç sayısı gibi dinamik durum mesajları `role="status"`, `aria-live="polite"` ve `aria-atomic="true"` niteliklerini taşımalıdır; ekran okuyucular güncellenen sonucu tutarlı biçimde duyurmalıdır.
+
+
+117. Mobil app shell meta viewport içinde `viewport-fit=cover` tanımlamalı; alt gezinme güvenli alanı `env(safe-area-inset-bottom)` ile hesaba katmalı ve dar/geniş ekran kırılımları korunmalıdır.
