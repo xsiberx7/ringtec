@@ -71,6 +71,7 @@ jobs:
           import re
           import sys
           import zipfile
+          from collections import Counter
 
           worker = pathlib.Path("src/service-worker.js").read_text(encoding="utf-8")
           assets = re.findall(r"'(\./(?:app|core)/[^']+)'", worker)
@@ -79,11 +80,14 @@ jobs:
           expected = {"assets/www/" + asset[2:] for asset in assets}
           expected.add("assets/www/service-worker.js")
           with zipfile.ZipFile(sys.argv[1]) as apk:
-              packaged = set(apk.namelist())
-          missing = sorted(expected - packaged)
+              entry_counts = Counter(apk.namelist())
+          missing = sorted(path for path in expected if entry_counts[path] == 0)
+          duplicated = sorted(path for path in expected if entry_counts[path] > 1)
           if missing:
               raise SystemExit("APK is missing app-shell assets: " + ", ".join(missing))
-          print(f"Verified {len(expected)} app-shell assets in {sys.argv[1]}.")
+          if duplicated:
+              raise SystemExit("APK contains duplicate app-shell assets: " + ", ".join(duplicated))
+          print(f"Verified {len(expected)} unique app-shell assets in {sys.argv[1]}.")
           PY
           done
           if [[ "$RELEASE_SIGNING_STATUS" == "unsigned" ]]; then
