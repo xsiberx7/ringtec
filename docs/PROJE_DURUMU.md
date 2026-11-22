@@ -134,3 +134,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Bu migration yalnızca eğitim/teknik referans kayıtlarını kapsar; stok, sipariş, üretim, kalite veya bakım operasyon tabloları içermez.
 - Migration sözleşme testi eklendi ve GitHub Actions run #66 derleme/test adımları başarılı.
 - SQL motorunda gerçek PostgreSQL migration çalıştırması henüz yapılmadı.
+
+
+## Stage 298
+- Kaynaklarla ilişkilendirilmiş teknik iddialardan değişmez eğitim amaçlı bilgi anlık görüntüsü oluşturma eklendi.
+- Anlık görüntüde tekrar eden kimlikler ve bulunmayan kaynak referansları reddedilir.
+- Bilgi araması varsayılan olarak yalnızca REVIEWED iddiaları gösterir; UNVERIFIED kayıtlar ancak açık filtreyle dahil edilir, REJECTED kayıtlar hiçbir zaman gösterilmez.
+- Konu, iddia türü, konu kimliği ve metin araması filtreleri eklendi.
+- Stage 298 CI doğrulaması bekleniyor.
