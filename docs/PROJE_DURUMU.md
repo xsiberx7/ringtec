@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 285
-v0.2.85-dev
+Stage 286
+v0.2.86-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -46,6 +46,12 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 - Kumaş gramajı (g/m²) hesaplama adayı eklendi: numune kütlesi (g) / alan (m²).
 - Katalog ve sözleşme testlerine hesaplama ve sıfır alan doğrulaması eklendi.
 - CI doğrulaması bekleniyor.
+
+## Stage 286
+- Kumaş eni birim dönüşümü hesaplama adayı eklendi (cm → m ve inç).
+- Katalog, normal dönüşüm ve negatif ölçü doğrulama testleri güncellendi.
+- Stage 284 ve 285 CI sonuçları başarıyla tamamlandı.
+- Stage 286 CI doğrulaması bekleniyor.
 
 ## Teslim hedefi
 Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya teslimi yapılmaz.
