@@ -586,3 +586,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik mimari belgesi güncellendi: 26 terimli taslak sözlük, öğrenme grafiği, Academy-sözlük bağlantıları ve kaynak temelli öğretmen akışı mimariye işlendi.
 - Canlı LLM sağlayıcısının henüz bağlı olmadığı ve yalnızca REVIEWED/aktif kanıtların gelecekteki sağlayıcı isteğine girebileceği açıkça belgelendi.
 - Mimari dokümantasyon güncellemesi CI doğrulaması bekliyor.
+
+
+## Stage 361
+- Android gerçek cihaz kabul planına Academy derslerinde sözlük terimi bağlantılarının görünmesi eklendi.
+- Dört dersin ilgili kavramları göstermesi ve sözlüğe geçildiğinde DRAFT uyarısının korunması manuel kontrol maddesidir.
+- Bu kontrol gerçek cihazda henüz yapılmış sayılmaz; CI dokümantasyon doğrulaması bekleniyor.
