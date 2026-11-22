@@ -148,3 +148,10 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 80. Ana uygulama HTML dosyasının yerel `href` ve `src` kaynaklarının tamamı service worker `APP_FILES` listesinde bulunmalıdır; sayfaya eklenen yeni bir stil, betik, ikon veya manifest kaynağı çevrimdışı önbelleğe alınmadan bırakılmamalıdır.
+
+
+81. Android `syncWebAssets` görevi, service worker `APP_FILES` listesindeki tüm uygulama ve çekirdek dosyalarını doğru `assets/www/app` ve `assets/www/core` konumlarına kopyalamalı; kök service worker da `assets/www/service-worker.js` konumuna aktarılmalıdır. WebViewAssetLoader başlangıç adresi bu paket yapısıyla eşleşmelidir.
+
+82. Android WebView içinde DOM storage açık olmalı; uygulama yeniden oluşturma/normal yaşam döngüsü sırasında WebView durumu kaydedilip geri yüklenmelidir. Uygulama kodu Akademi ilerlemesi ve teknik taslaklar için iki ayrı localStorage anahtarı kullanmalı; normal yaşam döngüsünde WebView depolaması temizlenmemelidir. Bu sözleşme testi fiziksel cihaz testinin yerine geçmez.
+
+83. Android debug/release derleme ve APK içerik denetimi, uygulama kabuğunun paket içindeki dosya yollarını doğrulamalıdır. Fiziksel cihazda yeniden başlatma, güncelleme ve verilerin korunması ayrıca kaydedilmelidir.
