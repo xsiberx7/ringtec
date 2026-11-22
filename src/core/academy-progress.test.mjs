@@ -322,3 +322,13 @@ test('academy clear preserves existing progress when local storage removal fails
   assert.equal(value, before);
   assert.deepEqual(store.load().completedLessonIds, ['LESSON-THREE']);
 });
+
+
+test('future Academy progress schema is rejected without rewriting the stored bytes', () => {
+  const raw = JSON.stringify({ schemaVersion: 99, completedLessonIds: ['LESSON-ONE'] });
+  const storage = memoryStorage(raw);
+  const store = createAcademyProgressStore(storage, knownLessons);
+  assert.throws(() => store.load(), /bozuk veya uyumsuz/);
+  assert.throws(() => store.setCompleted('LESSON-TWO', true), /bozuk veya uyumsuz/);
+  assert.equal(storage.inspect(), raw);
+});
