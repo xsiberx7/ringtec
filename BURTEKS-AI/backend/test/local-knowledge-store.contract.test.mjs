@@ -447,3 +447,92 @@ test('educational draft import rejects duplicate source, claim, and machine IDs 
   }
 });
 
+
+
+test('educational draft imports reject dangling claim and machine source links atomically', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  store.addMachineReference({
+    machineRefId: 'MACHINE-LINK-CHECK-01',
+    machineFamily: 'WEAVING',
+    title: 'Educational weaving reference',
+    overview: 'A non-operational educational summary.',
+    sourceIds: ['SRC-LOCAL-01'],
+    components: [{
+      componentId: 'COMPONENT-LINK-CHECK-01',
+      title: 'Weaving component',
+      educationalRole: 'Conceptual component description.',
+      sourceIds: ['SRC-LOCAL-01']
+    }]
+  });
+  const before = store.exportData();
+  const valid = JSON.parse(before);
+
+  const missingClaimSource = {
+    ...valid,
+    claims: [{ ...valid.claims[0], claimId: 'CLM-MISSING-SOURCE-01', sourceIds: ['SRC-MISSING-01'] }]
+  };
+  const missingMachineSource = {
+    ...valid,
+    machineReferences: [{
+      ...valid.machineReferences[0],
+      machineRefId: 'MACHINE-MISSING-SOURCE-01',
+      sourceIds: ['SRC-MISSING-01']
+    }]
+  };
+  const missingComponentSource = {
+    ...valid,
+    machineReferences: [{
+      ...valid.machineReferences[0],
+      machineRefId: 'MACHINE-MISSING-COMPONENT-SOURCE-01',
+      components: [{
+        ...valid.machineReferences[0].components[0],
+        sourceIds: ['SRC-MISSING-01']
+      }]
+    }]
+  };
+
+  for (const payload of [missingClaimSource, missingMachineSource, missingComponentSource]) {
+    for (const mode of ['merge', 'replace']) {
+      assert.throws(
+        () => store.importData(JSON.stringify(payload), mode),
+        /kaynağı bulunamadı/
+      );
+      assert.equal(store.exportData(), before);
+    }
+  }
+});
+
+test('machine reference imports reject duplicate component IDs atomically', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addMachineReference({
+    machineRefId: 'MACHINE-COMPONENT-DUPLICATE-BASE',
+    machineFamily: 'RING_SPINNING',
+    title: 'Educational ring spinning reference',
+    overview: 'A non-operational educational summary.',
+    sourceIds: ['SRC-LOCAL-01'],
+    components: [{
+      componentId: 'COMPONENT-BASE-01',
+      title: 'Drafting system',
+      educationalRole: 'Conceptual component description.',
+      sourceIds: ['SRC-LOCAL-01']
+    }]
+  });
+  const before = store.exportData();
+  const payload = JSON.parse(before);
+  const component = payload.machineReferences[0].components[0];
+  payload.machineReferences[0].components = [
+    component,
+    { ...component, title: 'Duplicate component description' }
+  ];
+
+  for (const mode of ['merge', 'replace']) {
+    assert.throws(
+      () => store.importData(JSON.stringify(payload), mode),
+      /Bileşen kimlikleri benzersiz olmalıdır/
+    );
+    assert.equal(store.exportData(), before);
+  }
+});
