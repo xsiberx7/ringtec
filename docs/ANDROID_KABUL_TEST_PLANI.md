@@ -974,3 +974,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 119. Yatay yönelimde çentik/kamera kesikleri için app shell sol ve sağ padding değerleri `max(20px, env(safe-area-inset-left/right))` ile korunmalı; güvenli alan sıfır olan ekranlarda en az 20 px yatay boşluk kalmalıdır.
+
+
+120. Android status ve navigation bar renkleri web app `theme-color` değeriyle aynı olmalı; status bar ikonları koyu arka plan üzerinde açık renkte kalmalıdır. Tema renkleri değiştirilirse native/web renk tutarsızlığı CI'da yakalanmalıdır.
