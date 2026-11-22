@@ -573,4 +573,7 @@ test('Academy progress read failures do not silently reset data and keep backup 
   assert.match(progressTests, /failed Academy backup restore preserves the previous saved progress/);
   assert.match(app, /Geçerli bir yedek dosyasından geri yükleyebilirsiniz/);
   assert.match(app, /Keep import available so a valid backup can repair a corrupt local snapshot/);
+  assert.match(app, /for \(const button of lessonButtons\) button\.disabled = false/);
+  assert.match(app, /if \(clearButton\) clearButton\.disabled = false/);
+  assert.match(app, /if \(exportButton\) exportButton\.disabled = false/);
 });
