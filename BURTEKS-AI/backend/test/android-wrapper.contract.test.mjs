@@ -109,7 +109,8 @@ test('Android asset packaging maps every offline app-shell file into the WebView
       'offline asset must map to an Android sync source: ' + asset
     );
   }
-  assert.match(activity, /addPathHandler\("\/assets\/", WebViewAssetLoader\.AssetsPathHandler\(this\)\)/);
+  assert.match(activity, /val assetsPathHandler = WebViewAssetLoader\.AssetsPathHandler\(this\)/);
+  assert.match(activity, /addPathHandler\("\/assets\/", object : WebViewAssetLoader\.PathHandler/);
   assert.match(activity, /loadUrl\("https:\/\/appassets\.androidplatform\.net\/assets\/www\/app\/index\.html"\)/);
 });
 
