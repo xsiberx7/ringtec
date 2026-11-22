@@ -296,3 +296,13 @@ test('Android backup export enforces the same byte limit as JSON import and writ
   assert.match(main, /if \(file\.size > 2_000_000\)/);
   assert.match(store, /const MAX_IMPORT_BYTES = 2 \* 1024 \* 1024/);
 });
+
+
+test('Android backup export prevents overlapping document picker requests', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
+  assert.match(bridge, /if \(pendingExportContent != null\) return@runOnUiThread[\s\S]*?pendingExportContent = contentBytes[\s\S]*?startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)/);
+  assert.match(activity, /if \(requestCode == EXPORT_FILE_REQUEST_CODE\)[\s\S]*?val content = pendingExportContent[\s\S]*?pendingExportContent = null[\s\S]*?if \(content != null && destination != null\)/);
+  assert.match(activity, /catch \(_ : Exception\) \{\s*pendingExportContent = null\s*\}/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?pendingExportContent = null/);
+});
