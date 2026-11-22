@@ -37,8 +37,19 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val assetsPathHandler = WebViewAssetLoader.AssetsPathHandler(this)
         val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/assets/", object : WebViewAssetLoader.PathHandler {
+                override fun handle(path: String): WebResourceResponse? {
+                    val response = assetsPathHandler.handle(path) ?: return null
+                    when (path.substringAfterLast('.', "").lowercase()) {
+                        "js", "mjs" -> response.mimeType = "text/javascript"
+                        "webmanifest" -> response.mimeType = "application/manifest+json"
+                        "json" -> response.mimeType = "application/json"
+                    }
+                    return response
+                }
+            })
             .build()
 
         // Install the service-worker client before creating/loading the WebView.
