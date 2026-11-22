@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 376
+Stage 381
 v0.3.24-dev
 
 ## Proje amacı
@@ -719,15 +719,17 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 
 ## Stage 380
-- Gizlilik notu, Academy ilerleme yedeğinin teknik taslak yedeğinden ayrı olduğunu açıklayacak şekilde güncellendi.
-- Android kabul planına Academy ilerleme yedeği oluşturma, geri yükleme ve bozuk yedekte mevcut ilerlemeyi koruma kontrolleri eklendi.
-- Uygulama README'sinde ayrı yedek biçimi ve katalog doğrulaması belgelendi.
-- Android CI run #529 başarılı; Node CI run #417 sonucu bekleniyor.
-
-
-## Stage 379
 - Academy yedek metin alanı 64 KB sınırıyla UI katmanında da sınırlandırıldı ve durum açıklamasına bağlandı.
 - Yedek oluşturulduğunda metin alanı odaklanıp içeriği seçer; mobil kullanıcı kopyalama adımını kolayca tamamlayabilir.
 - PWA çevrimdışı kabuk önbelleği v4'ten v5'e yükseltildi; güncellenen Academy ekranları ve yedekleme kodu eski kabuk önbelleğinde takılı kalmaz.
 - Sözleşme testleri erişilebilir alanı, uzunluk sınırını, kopyalama seçimini ve yeni cache sürümünü doğrular.
 - Yedekleme yalnızca bu cihazdaki ders ilerlemesini taşır; gerçek fabrika verisi veya sunucu senkronizasyonu kapsam dışıdır.
+- Android CI run #531 ve Node CI run #419 başarılı.
+
+## Stage 381
+- Gizlilik notu, Academy ilerleme yedeğinin teknik taslak yedeğinden ayrı olduğunu açıklayacak şekilde güncellendi.
+- Android kabul planına Academy ilerleme yedeği oluşturma, geri yükleme ve bozuk yedekte mevcut ilerlemeyi koruma kontrolleri eklendi.
+- Uygulama README'sinde ayrı yedek biçimi ve katalog doğrulaması belgelendi.
+- Android CI run #529 ve Node CI run #417 başarılı.
+
+
