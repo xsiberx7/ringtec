@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 484 (geliştirme — son kaynak aşaması)
-v0.3.36-dev
+Stage 485 (geliştirme — son kaynak aşaması)
+v0.3.37-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1517,3 +1517,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `offline-ai-manifest-signing.test.mjs` geçici P-256 anahtar çiftiyle imza doğrulaması yapar ve aynı manifesti ortak JS doğrulayıcıdan geçirir; RSA ve HTTP kaynağı reddini denetler.
 - `docs/MODEL_MANIFEST_SCHEMA.md` manifest şemasını, anahtar saklama sınırlarını ve Android içe aktarma sırasını açıklar.
 - Uygulama sürümü `0.3.36-dev`, Android versionCode 30. Gerçek model kaynağı, yayıncı key pair ve imzalı model paketi henüz üretime alınmadı; fiziksel cihaz testi de yapılmadı.
+
+
+## Stage 485 — Release imzalama CI hazırlığı
+- Android CI iş akışı, release keystore Base64 secret'ını runner geçici klasörüne çözüp Gradle'a dosya yolunu aktarıyor. Keystore içeriği loglanmıyor; Gradle yalnızca mevcut dört release değişkeninin tamamı varsa imzalama yapılandırmasını etkinleştiriyor.
+- GitHub Actions job ortamına `BURTEKS_RELEASE_STORE_PASSWORD`, `BURTEKS_RELEASE_KEY_ALIAS`, `BURTEKS_RELEASE_KEY_PASSWORD` secrets ve `BURTEKS_MODEL_PUBLISHER_KEY_ID`, `BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64` repository variables bağlandı.
+- Release APK imzalı çıkarsa `apksigner verify --verbose` ile imza doğrulaması yapılıyor. Gerekli release secrets yoksa CI unsigned APK'yı açıkça işaretliyor; kısmi credential yapılandırması build'i durduruyor.
+- Backend sözleşme testi keystore secret, publisher public key variables, geçici dosya aktarımı ve apksigner adımını kontrol ediyor.
+- Uygulama sürümü `0.3.37-dev`, Android versionCode 31. Gerçek release keystore veya publisher key henüz GitHub'a eklenmedi; bu nedenle nihai dağıtım APK'sı henüz üretilemez.
