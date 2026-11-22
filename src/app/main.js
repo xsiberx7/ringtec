@@ -381,7 +381,12 @@ function bindGlossarySearch() {
         const aliases = document.createElement('p');
         aliases.className = 'field-help';
         aliases.textContent = entry.aliases.length ? 'Diğer adlar: ' + entry.aliases.join(', ') : 'Terim kimliği: ' + entry.termId;
-        item.append(heading, status, category, definition, aliases);
+        const provenance = document.createElement('p');
+        provenance.className = 'field-help';
+        provenance.textContent = entry.reviewStatus === 'REVIEWED'
+          ? 'İnceleyen: ' + entry.reviewedBy + ' · Tarih: ' + entry.reviewedAt + ' · Kaynaklar: ' + entry.sourceIds.join(', ')
+          : 'Kaynak incelemesi bekleniyor; bu terim doğrulanmış teknik kanıt değildir.';
+        item.append(heading, status, category, definition, aliases, provenance);
         results.append(item);
       }
     } catch (error) {
