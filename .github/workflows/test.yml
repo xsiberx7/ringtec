@@ -3,22 +3,27 @@ name: BURTEKS-AI Otomatik Testler
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   pull_request:
-    branches:
-      - main
-      - master
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: burteks-ai-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    name: BURTEKS-AI Testleri
+  backend:
+    name: Backend derleme ve otomatik testler
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Depoyu indir
@@ -29,34 +34,51 @@ jobs:
         with:
           node-version: 22
 
-      - name: Proje dosyalarını kontrol et
+      - name: Test dosyalarını doğrula
+        working-directory: .
+        shell: bash
         run: |
-          echo "Proje dizini:"
-          pwd
-          echo "Test dosyaları:"
-          find . -type f \( \
-            -name "*.test.mjs" -o \
-            -name "*.test.js" -o \
-            -name "*.spec.mjs" -o \
-            -name "*.spec.js" \
-          \) \
-          -not -path "./node_modules/*" \
-          -not -path "./.git/*" \
-          -print
+          set -euo pipefail
 
-      - name: Formül motoru test dosyasını kontrol et
-        run: |
-          if [ ! -f "src/core/formula-engine.test.mjs" ]; then
-            echo "::warning::Eski test dosyası yolu bulunamadı."
-            echo "Gerçek test dosyaları otomatik keşfedilecek."
+          test -f backend/package.json
+          test -f backend/tsconfig.json
+          test -d backend/test
+
+          count="$(find backend/test \
+            -maxdepth 1 -type f \
+            -name '*.test.mjs' | wc -l | tr -d ' ')"
+
+          echo "Bulunan test dosyası: $count"
+
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Test dosyası bulunamadı."
+            exit 1
           fi
 
-      - name: Otomatik testleri çalıştır
-        run: |
-          node --test
+          find backend/test -maxdepth 1 \
+            -type f -name '*.test.mjs' -print
 
-      - name: Test sonucu
-        if: always()
+      - name: Bağımlılıkları yükle
+        shell: bash
         run: |
-          echo "BURTEKS-AI otomatik test süreci tamamlandı."
-          echo "Başarı durumu GitHub Actions tarafından belirlenecektir."
+          set -euo pipefail
+
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            echo "::warning::Lockfile bulunamadı."
+            npm install --no-audit --no-fund
+          fi
+
+      - name: TypeScript derle
+        run: npm run build
+
+      - name: Backend testlerini çalıştır
+        run: npm test
+
+      - name: Sonuç özeti
+        if: always()
+        working-directory: .
+        run: |
+          echo "BURTEKS-AI CI tamamlandı."
+          echo "Gerçek sonuç üstteki adımlardan alınmalıdır."
