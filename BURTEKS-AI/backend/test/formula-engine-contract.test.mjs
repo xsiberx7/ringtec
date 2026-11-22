@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluateFormula, listFormulaIds } from '../../src/core/formula-engine.mjs';
+
+test('formula catalog contains supported candidates', () => {
+  assert.deepEqual(listFormulaIds(), [
+    'count_conversion',
+    'elastane_core_candidate',
+    'ring_production_candidate',
+    'inventory_feasibility_candidate'
+  ]);
+});
+
+test('count conversion calculates cotton Ne to Nm and Tex', () => {
+  const r = evaluateFormula('count_conversion', { ne: 20 });
+  assert.equal(r.outputs.Nm, 33.86);
+  assert.equal(r.outputs.Tex, 29.525);
+  assert.equal(r.status, 'engineering_candidate');
+});
+
+test('invalid and unknown formula inputs are rejected', () => {
+  assert.throws(() => evaluateFormula('count_conversion', { ne: 0 }));
+  assert.throws(() => evaluateFormula('count_conversion', { ne: Infinity }));
+  assert.throws(() => evaluateFormula('missing_formula'));
+});
+
+test('ring estimate rejects efficiency above 100 percent', () => {
+  assert.throws(() => evaluateFormula('ring_production_candidate', {
+    spindles: 1000, deliveryMMin: 20, totalTex: 20, hours: 8, efficiencyPct: 101
+  }));
+});
+
+test('elastane feasibility rejects invalid percent', () => {
+  assert.throws(() => evaluateFormula('inventory_feasibility_candidate', {
+    availableElastaneKg: 10, elastanePercent: 100
+  }));
+});
