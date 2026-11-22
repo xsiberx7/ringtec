@@ -953,3 +953,13 @@ test('knowledge academy and glossary status messages expose atomic status semant
   assert.ok(screens.includes('id="academy-progress-status" role="status" aria-live="polite" aria-atomic="true"'));
   assert.ok(screens.includes('id="glossary-count" class="field-help" role="status" aria-live="polite" aria-atomic="true"'));
 });
+
+
+test('Mobile shell respects display cutouts and safe-area insets on compact devices', async () => {
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  assert.ok(html.includes('viewport-fit=cover'));
+  assert.ok(css.includes('env(safe-area-inset-bottom)'));
+  assert.ok(css.includes('@media (max-width: 520px)'));
+  assert.ok(css.includes('@media (min-width: 760px)'));
+});
