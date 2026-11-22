@@ -9,6 +9,8 @@ import {
   validateMachineReference,
   searchMachineReferences
 } from '../core/machine-reference.mjs';
+import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
+import { TEXTILE_GLOSSARY_SOURCES } from './glossary-sources.js';
 
 const STORAGE_KEY = 'burteks-ai.knowledge.drafts.v1';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -47,8 +49,38 @@ export function createLocalKnowledgeStore(storage) {
 
   function load() {
     const raw = storage.getItem(STORAGE_KEY);
-    let parsed = { schemaVersion: 1, sources: [], claims: [], machineReferences: [] };
-    if (raw) {
+    let parsed;
+    if (raw === null) {
+      const subjectTypes = {
+        MATERIALS: 'MATERIAL',
+        YARN: 'MATERIAL',
+        FABRIC: 'MATERIAL',
+        CALCULATION: 'FORMULA',
+        PROCESS: 'TEXTILE_PROCESS',
+        TESTING: 'TEST_METHOD'
+      };
+      const initialClaims = TEXTILE_GLOSSARY.entries.map((entry) => ({
+        claimId: 'CLM-' + entry.termId,
+        subjectType: subjectTypes[entry.category] || 'MATERIAL',
+        subjectId: entry.termId,
+        claimType: 'DEFINITION',
+        statement: entry.definition,
+        sourceIds: entry.sourceIds,
+        reviewStatus: 'UNVERIFIED',
+        confidence: 'LOW'
+      }));
+      const initial = buildKnowledgeSnapshot({
+        sources: TEXTILE_GLOSSARY_SOURCES,
+        claims: initialClaims
+      });
+      parsed = {
+        schemaVersion: 1,
+        sources: initial.sources,
+        claims: initial.claims,
+        machineReferences: []
+      };
+      storage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    } else {
       try {
         parsed = migrateStoredSnapshot(JSON.parse(raw));
       } catch (error) {
@@ -109,6 +141,39 @@ export function createLocalKnowledgeStore(storage) {
       return save({
         sources: current.sources,
         claims: [...current.claims, claim]
+      }, current.machineReferences);
+    },
+
+    reviewClaim(claimId, reviewedBy, reviewedAt) {
+      const current = load();
+      const existing = current.claims.find((item) => item.claimId === claimId);
+      if (!existing) throw new TypeError('İncelenecek teknik iddia bulunamadı.');
+      const updated = current.claims.map((item) => item.claimId === claimId
+        ? validateTechnicalClaim({
+            ...item,
+            reviewStatus: 'REVIEWED',
+            reviewedBy,
+            reviewedAt
+          })
+        : item);
+      return save({
+        sources: current.sources,
+        claims: updated
+      }, current.machineReferences);
+    },
+
+    revokeClaimReview(claimId) {
+      const current = load();
+      const existing = current.claims.find((item) => item.claimId === claimId);
+      if (!existing) throw new TypeError('İncelemesi geri alınacak teknik iddia bulunamadı.');
+      const updated = current.claims.map((item) => {
+        if (item.claimId !== claimId) return item;
+        const { reviewedBy, reviewedAt, ...rest } = item;
+        return validateTechnicalClaim({ ...rest, reviewStatus: 'UNVERIFIED' });
+      });
+      return save({
+        sources: current.sources,
+        claims: updated
       }, current.machineReferences);
     },
 
