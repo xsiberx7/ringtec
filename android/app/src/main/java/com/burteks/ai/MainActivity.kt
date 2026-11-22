@@ -413,7 +413,7 @@ class MainActivity : Activity() {
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
     }
 
-    private fun stageSelectedModel(uri: Uri, expectedSha256: String) {
+    private fun stageSelectedModel(uri: Uri) {
         modelImportExecutor.execute {
             var staging: File? = null
             try {
@@ -441,15 +441,16 @@ class MainActivity : Activity() {
                     output.flush()
                 } }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
-                if (actual != expectedSha256) throw IllegalStateException("SHA-256 eşleşmedi; model kurulmadı.")
 
                 runOnUiThread {
                     if (!isTrustedAppOrigin()) {
                         tempFile.delete()
                         pendingModelSha256 = null
+                        modelImportInProgress = false
                         notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
                         return@runOnUiThread
                     }
+                    pendingModelSha256 = actual
                     pendingModelStaging = tempFile
                     pendingModelBytes = total
                     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -457,23 +458,26 @@ class MainActivity : Activity() {
                         type = "application/json"
                     }
                     try {
-                        notifyModelImportResult("pending", "Model SHA-256 kontrolünden geçti. Şimdi yayıncının imzalı JSON manifest dosyasını seçin.")
+                        notifyModelImportResult("pending", "Model SHA-256 özeti hesaplandı. Şimdi yayıncının imzalı JSON manifest dosyasını seçin.")
                         startActivityForResult(intent, MODEL_MANIFEST_IMPORT_REQUEST_CODE)
                     } catch (_: Exception) {
                         tempFile.delete()
                         pendingModelStaging = null
                         pendingModelBytes = null
                         pendingModelSha256 = null
+                        modelImportInProgress = false
                         notifyModelImportResult("error", "İmzalı manifest dosya seçicisi açılamadı.")
                     }
                 }
             } catch (error: Exception) {
                 staging?.delete()
                 pendingModelSha256 = null
+                modelImportInProgress = false
                 runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
             }
         }
     }
+
 
     private fun finishSignedModelImport(manifestUri: Uri) {
         modelImportExecutor.execute {
