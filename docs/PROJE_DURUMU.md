@@ -182,4 +182,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Formula Engine'in beş temel hesabı için dinamik form arayüzü eklendi.
 - Responsive tasarım, alt gezinme, PWA manifesti ve uygulama kabuğu service worker taslağı eklendi.
 - Henüz yerel kaynak kataloğu veya canlı AI bağlantısı yok; ekranlar bu durumu açıkça bildirir.
-- App shell sözleşme testleri eklendi; Stage 303 CI doğrulaması bekleniyor.
+- App shell sözleşme testleri ilk koşuda Akademi ekran başlığında beklenen metin uyuşmazlığı nedeniyle başarısız oldu; düzeltme sonrası GitHub Actions run #103 başarılı.
+
+
+## Stage 304
+- Native Android uygulama kabuğu eklendi (Kotlin Activity + WebViewAssetLoader).
+- Web arayüzü ve ortak teknik çekirdek Android assets içine Gradle göreviyle kopyalanır.
+- Yerel uygulama dosyaları HTTPS benzeri güvenli appassets origin'i üzerinden açılır; file/content erişimi ve cleartext trafik kapalıdır.
+- Android versionCode 19 olarak ilerletildi.
+- Android debug derlemesi için ayrı GitHub Actions iş akışı eklendi; gerçek Android SDK/Gradle sonucu bekleniyor.
