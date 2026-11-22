@@ -1,5 +1,25 @@
 import org.gradle.api.tasks.Sync
 
+val releaseStoreFilePath = System.getenv("BURTEKS_RELEASE_STORE_FILE")
+val releaseStorePassword = System.getenv("BURTEKS_RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("BURTEKS_RELEASE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("BURTEKS_RELEASE_KEY_PASSWORD")
+val releaseSigningValues = listOf(
+    releaseStoreFilePath,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+)
+val releaseSigningConfigured = releaseSigningValues.all { !it.isNullOrBlank() }
+val releaseSigningPartiallyConfigured = releaseSigningValues.any { !it.isNullOrBlank() } &&
+    !releaseSigningConfigured
+
+if (releaseSigningPartiallyConfigured) {
+    throw org.gradle.api.GradleException(
+        "Release signing requires all BURTEKS_RELEASE_* environment variables; no secret values are logged."
+    )
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -24,6 +44,26 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile = file(requireNotNull(releaseStoreFilePath))
+                storePassword = requireNotNull(releaseStorePassword)
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 }
 
