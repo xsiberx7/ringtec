@@ -106,7 +106,7 @@ export function createLocalKnowledgeStore(storage) {
         query,
         includeUnverified
       );
-    }
+    },
 
     exportData() {
       const snapshot = load();
