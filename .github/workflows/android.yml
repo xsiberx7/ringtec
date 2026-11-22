@@ -35,14 +35,19 @@ jobs:
           gradle-version: '8.9'
 
       - name: Android debug derlemesi
-        run: gradle -p android assembleDebug
+        run: gradle -p android assembleDebug assembleRelease
 
       - name: APK içeriğini doğrula
         shell: bash
         run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.burteks.ai' versionCode='19'"
-          unzip -l "$APK" | grep -F "assets/www/app/index.html"
-          unzip -l "$APK" | grep -F "assets/www/core/formula-engine.mjs"
-          unzip -l "$APK" | grep -F "assets/www/service-worker.js"
+          DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$DEBUG_APK"
+          test -s "$RELEASE_APK"
+          for APK in "$DEBUG_APK" "$RELEASE_APK"; do
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.burteks.ai' versionCode='19'"
+            unzip -l "$APK" | grep -F "assets/www/app/index.html"
+            unzip -l "$APK" | grep -F "assets/www/core/formula-engine.mjs"
+            unzip -l "$APK" | grep -F "assets/www/service-worker.js"
+          done
+          echo "Release APK is intentionally unsigned and is not a distributable final package."
