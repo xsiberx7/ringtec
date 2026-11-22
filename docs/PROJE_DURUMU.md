@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 381
+Stage 383
 v0.3.24-dev
 
 ## Proje amacı
@@ -724,7 +724,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - PWA çevrimdışı kabuk önbelleği v4'ten v5'e yükseltildi; güncellenen Academy ekranları ve yedekleme kodu eski kabuk önbelleğinde takılı kalmaz.
 - Sözleşme testleri erişilebilir alanı, uzunluk sınırını, kopyalama seçimini ve yeni cache sürümünü doğrular.
 - Yedekleme yalnızca bu cihazdaki ders ilerlemesini taşır; gerçek fabrika verisi veya sunucu senkronizasyonu kapsam dışıdır.
-- Android CI run #531 ve Node CI run #419 başarılı.
+- İlk Android CI run #531, cache sürüm testinin eski v4 beklentisini taşıması nedeniyle başarısız oldu; v5 beklentisiyle güncel test Android CI run #533 ve Node CI run #426 üzerinde başarılı.
 
 ## Stage 381
 - Gizlilik notu, Academy ilerleme yedeğinin teknik taslak yedeğinden ayrı olduğunu açıklayacak şekilde güncellendi.
@@ -739,7 +739,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Academy yedeği geri yüklenirken mevcut cihaz ilerlemesinin üzerine yazılacağı açık bir onay penceresiyle bildirilir.
 - Kullanıcı iptal ederse içe aktarma hiç başlatılmaz ve mevcut ilerlemenin korunduğu durum mesajında belirtilir.
 - Geçerli yedek onaydan sonra; geçersiz yedek ise çekirdek doğrulamasından geçemediği için depoya yazılmaz.
-- Onay/iptal davranışı için uygulama sözleşme testi eklendi. Güncel Node ve Android CI sonuçları takip ediliyor.
+- Onay/iptal davranışı için uygulama sözleşme testi eklendi. Node CI run #426 ve Android CI run #538 başarılı.
 
 
 ## Stage 383
