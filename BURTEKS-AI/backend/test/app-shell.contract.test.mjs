@@ -265,3 +265,14 @@ test('technical teacher evidence view displays claim identity and source publish
   assert.match(main, /source\.publisher/);
   assert.match(main, /source\.sourceId/);
 });
+
+
+test('textile glossary screen filters by category and renders localized category labels', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(screens, /id="glossary-category"/);
+  assert.match(screens, /value="CALCULATION">Hesaplama ve birimler/);
+  assert.match(main, /entry\.category === categoryInput\.value/);
+  assert.match(main, /categoryInput\.addEventListener\('change', renderResults\)/);
+  assert.match(main, /Malzemeler ve elyaf/);
+});
