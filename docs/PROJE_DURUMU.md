@@ -205,7 +205,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Formula Engine sayısal doğrulaması sıkılaştırıldı: metin ve boolean değerler otomatik sayıya çevrilmez.
 - Ring senaryosunda iğ sayısı tam sayı olmalıdır; yüzde 0 randıman geçerli senaryodur ve net tahmin 0 döner.
 - Mobil hesaplama formu bu sınırlarla eşitlendi.
-- Yeni çekirdek testleri ve Android derlemesi CI ile doğrulanacaktır.
+- Çekirdek doğrulama ve testler GitHub Actions run #132–#133 üzerinde başarılı; güncel Android kabuğu derlemesi ayrıca takip ediliyor.
 
 
 ## Stage 307
