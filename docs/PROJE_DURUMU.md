@@ -174,4 +174,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynak ve iddia atıfları doğrulanır; kanıt yoksa INSUFFICIENT_VERIFIED_EVIDENCE döner.
 - Yanıt kuralları bilgi uydurmayı, operasyonel fabrika yönetimini ve makine kontrol talimatlarını açıkça dışlar.
 - Bu aşama model yanıtı üretmez; doğrulanabilir kanıt bağlamını ve atıf kontrolünü sağlar.
-- Stage 302 CI doğrulaması bekleniyor.
+- Stage 302 çekirdek, atıf ve TypeScript sözleşme testleri GitHub Actions run #89–#92 üzerinde başarılı.
+
+
+## Stage 303
+- Mobil öncelikli uygulama kabuğu eklendi: ana sayfa, hesaplamalar, Textile Academy, Teknik Bilgi Merkezi ve AI Teknik Öğretmen ekranları.
+- Formula Engine'in beş temel hesabı için dinamik form arayüzü eklendi.
+- Responsive tasarım, alt gezinme, PWA manifesti ve uygulama kabuğu service worker taslağı eklendi.
+- Henüz yerel kaynak kataloğu veya canlı AI bağlantısı yok; ekranlar bu durumu açıkça bildirir.
+- App shell sözleşme testleri eklendi; Stage 303 CI doğrulaması bekleniyor.
