@@ -406,3 +406,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İmzasız release APK yalnızca derleme doğrulamasıdır; dağıtılabilir nihai paket değildir.
 - İmzalama anahtarı, versionCode son artışı ve gerçek cihaz kabul testleri yayın öncesi kapatma koşulu olarak korunur.
 - Stage 332 CI doğrulaması bekleniyor.
+
+
+## Stage 333
+- Android CI APK denetimi sürüm adı, versionCode, minimum SDK ve hedef SDK metadata alanlarını da doğrular.
+- Debug ve imzasız release APK'lerin aynı uygulama kimliği ve platform hedefleriyle üretildiği denetlenir.
+- Bu metadata kontrolleri cihaz kabulü veya release imzası yerine geçmez.
+- Stage 333 CI doğrulaması bekleniyor.
