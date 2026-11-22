@@ -14,6 +14,23 @@ val releaseSigningConfigured = releaseSigningValues.all { !it.isNullOrBlank() }
 val releaseSigningPartiallyConfigured = releaseSigningValues.any { !it.isNullOrBlank() } &&
     !releaseSigningConfigured
 
+val modelPublisherKeyId = System.getenv("BURTEKS_MODEL_PUBLISHER_KEY_ID").orEmpty()
+val modelPublisherPublicKeyDerBase64 = System.getenv("BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64").orEmpty()
+val modelPublisherKeyConfigured = modelPublisherKeyId.isNotBlank() && modelPublisherPublicKeyDerBase64.isNotBlank()
+val modelPublisherKeyPartiallyConfigured = modelPublisherKeyId.isNotBlank() != modelPublisherPublicKeyDerBase64.isNotBlank()
+
+if (modelPublisherKeyPartiallyConfigured) {
+    throw org.gradle.api.GradleException(
+        "Model publisher trust requires both key ID and DER public key; no key values are logged."
+    )
+}
+if (modelPublisherKeyConfigured &&
+    (!modelPublisherKeyId.matches(Regex("[A-Za-z0-9._-]{1,80}")) ||
+        !modelPublisherPublicKeyDerBase64.matches(Regex("[A-Za-z0-9+/]+={0,2}")))
+) {
+    throw org.gradle.api.GradleException("Model publisher key configuration format is invalid.")
+}
+
 if (releaseSigningPartiallyConfigured) {
     throw org.gradle.api.GradleException(
         "Release signing requires all BURTEKS_RELEASE_* environment variables; no secret values are logged."
@@ -29,12 +46,18 @@ android {
     namespace = "com.burteks.ai"
     compileSdk = 35
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.burteks.ai"
         minSdk = 24
         targetSdk = 35
         versionCode = 27
         versionName = "0.3.33-dev"
+        buildConfigField("String", "BURTEKS_MODEL_PUBLISHER_KEY_ID", "\"$modelPublisherKeyId\"")
+        buildConfigField("String", "BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64", "\"$modelPublisherPublicKeyDerBase64\"")
     }
 
     compileOptions {
