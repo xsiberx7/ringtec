@@ -1,3 +1,5 @@
+import { ACADEMY_COURSES } from './academy-catalog.js';
+
 const FORMULAS = Object.freeze({
   count_conversion: {
     title: 'İplik numara dönüşümü',
@@ -131,18 +133,39 @@ export function renderCalculations() {
 }
 
 export function renderAcademy() {
+  const courseCards = ACADEMY_COURSES.map((course) => `
+    <article class="course-card">
+      <div class="course-card-head">
+        <span class="status-pill muted">TASLAK · ${course.level}</span>
+        <span class="course-count">${course.lessonCount} ders</span>
+      </div>
+      <h2>${course.title}</h2>
+      <p>${course.summary}</p>
+      ${course.modules.map((module) => `
+        <details class="module-details">
+          <summary>${module.title} <span>${module.lessons.length} ders</span></summary>
+          ${module.lessons.map((lesson) => `
+            <div class="lesson-preview">
+              <h3>${lesson.title}</h3>
+              <p class="lesson-time">${lesson.estimatedMinutes} dakika · öğrenme hedefleri</p>
+              <ul>${lesson.learningObjectives.map((objective) => `<li>${objective}</li>`).join('')}</ul>
+              ${lesson.contentBlocks.map((block) => `<p class="lesson-block ${block.type.toLowerCase()}">${block.body}</p>`).join('')}
+            </div>
+          `).join('')}
+        </details>
+      `).join('')}
+    </article>
+  `).join('');
+
   return `
     <section class="page-heading compact">
       <p class="eyebrow">TEXTILE ACADEMY</p><h1>Tekstil Akademisi</h1>
       <p class="lead">Konu bazlı öğrenme, aşamalı dersler ve bilgi değerlendirmeleri.</p>
     </section>
-    <section class="panel">
-      <span class="status-pill">EĞİTİM ALTYAPISI HAZIR</span>
-      <h2>Kurs kataloğu hazırlanıyor</h2>
-      <p>Kurs, modül, ders, öğrenme hedefi, ön koşul ve sınav doğrulama altyapısı oluşturuldu. Kaynakları incelenmiş ders içerikleri eklendikçe burada listelenecek.</p>
-      <div class="progress-track"><span style="width:55%"></span></div>
-      <p class="field-help">Şimdilik örnek veya doğrulanmamış teknik içerik, tamamlanmış ders gibi sunulmaz.</p>
+    <section class="academy-list">
+      ${courseCards}
     </section>
+    <p class="small-note">Bu katalogdaki ders planları taslaktır. Kaynak incelemesi tamamlanmadan doğrulanmış teknik eğitim olarak yayımlanmaz.</p>
   `;
 }
 
