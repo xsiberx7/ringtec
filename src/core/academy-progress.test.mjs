@@ -274,3 +274,51 @@ test('failed Academy backup restore preserves the previous saved progress', () =
   assert.equal(values.get('burteks-ai:academy-progress:v1'), before);
   assert.deepEqual(destination.load().completedLessonIds, ['LESSON-ONE']);
 });
+
+
+test('valid academy backup import preserves existing progress when storage write fails', () => {
+  let value = null;
+  let rejectWrites = false;
+  const storage = {
+    getItem() { return value; },
+    setItem(key, next) {
+      if (rejectWrites) throw new Error('storage quota exceeded');
+      value = next;
+    },
+    removeItem() { value = null; }
+  };
+  const store = createAcademyProgressStore(storage, knownLessons);
+  store.setCompleted('LESSON-TWO', true);
+  const before = value;
+  const backup = JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS',
+    formatVersion: 1,
+    progress: { schemaVersion: 1, completedLessonIds: ['LESSON-ONE'] }
+  });
+  rejectWrites = true;
+
+  assert.throws(() => store.importBackup(backup), /storage quota exceeded/);
+  assert.equal(value, before);
+  assert.deepEqual(store.load().completedLessonIds, ['LESSON-TWO']);
+});
+
+test('academy clear preserves existing progress when local storage removal fails', () => {
+  let value = null;
+  let rejectRemoval = false;
+  const storage = {
+    getItem() { return value; },
+    setItem(key, next) { value = next; },
+    removeItem() {
+      if (rejectRemoval) throw new Error('storage removal unavailable');
+      value = null;
+    }
+  };
+  const store = createAcademyProgressStore(storage, knownLessons);
+  store.setCompleted('LESSON-THREE', true);
+  const before = value;
+  rejectRemoval = true;
+
+  assert.throws(() => store.clear(), /storage removal unavailable/);
+  assert.equal(value, before);
+  assert.deepEqual(store.load().completedLessonIds, ['LESSON-THREE']);
+});
