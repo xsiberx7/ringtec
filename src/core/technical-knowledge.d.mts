@@ -25,3 +25,29 @@ export interface TechnicalClaimInput {
 
 export function validateKnowledgeSource(input: unknown): Readonly<Record<string, unknown>>;
 export function validateTechnicalClaim(input: unknown): Readonly<Record<string, unknown>>;
+
+export interface KnowledgeSnapshot {
+  schemaVersion: 1;
+  usageScope: 'EDUCATIONAL_REFERENCE';
+  sources: ReadonlyArray<Readonly<Record<string, unknown>>>;
+  claims: ReadonlyArray<Readonly<Record<string, unknown>>>;
+}
+
+export function buildKnowledgeSnapshot(input: {
+  sources: unknown[];
+  claims: unknown[];
+}): Readonly<KnowledgeSnapshot>;
+
+export function searchKnowledgeSnapshot(
+  snapshot: KnowledgeSnapshot,
+  filters?: {
+    query?: string;
+    subjectType?: string;
+    claimType?: string;
+    subjectId?: string;
+    includeUnverified?: boolean;
+  }
+): ReadonlyArray<Readonly<{
+  claim: Readonly<Record<string, unknown>>;
+  sources: ReadonlyArray<Readonly<Record<string, unknown>>>;
+}>>;
