@@ -297,7 +297,12 @@ class MainActivity : Activity() {
 
     private fun notifyModelImportResult(status: String, message: String) {
         if (!::webView.isInitialized || !isTrustedAppOrigin()) return
-        val safeStatus = if (status == "success") "success" else if (status == "cancelled") "cancelled" else "error"
+        val safeStatus = when (status) {
+            "success" -> "success"
+            "cancelled" -> "cancelled"
+            "pending" -> "pending"
+            else -> "error"
+        }
         val safeMessage = org.json.JSONObject.quote(message)
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
     }
@@ -571,11 +576,24 @@ class MainActivity : Activity() {
 
         if (requestCode == MODEL_IMPORT_REQUEST_CODE) {
             val expected = pendingModelSha256
-            pendingModelSha256 = null
             val selected = if (resultCode == RESULT_OK) data?.data else null
             if (expected == null) notifyModelImportResult("error", "Doğrulama bilgisi bulunamadı.")
-            else if (selected == null) notifyModelImportResult("cancelled", "Dosya seçimi iptal edildi.")
-            else importSelectedModel(selected, expected)
+            else if (selected == null) {
+                pendingModelSha256 = null
+                notifyModelImportResult("cancelled", "Model dosyası seçimi iptal edildi.")
+            } else stageSelectedModel(selected, expected)
+            return
+        }
+
+        if (requestCode == MODEL_MANIFEST_IMPORT_REQUEST_CODE) {
+            val selected = if (resultCode == RESULT_OK) data?.data else null
+            if (selected == null) {
+                pendingModelStaging?.delete()
+                pendingModelStaging = null
+                pendingModelBytes = null
+                pendingModelSha256 = null
+                notifyModelImportResult("cancelled", "İmzalı manifest seçimi iptal edildi; model kurulmadı.")
+            } else finishSignedModelImport(selected)
             return
         }
         if (requestCode == EXPORT_FILE_REQUEST_CODE) {
@@ -629,6 +647,9 @@ class MainActivity : Activity() {
         filePathCallback = null
         pendingExportContent = null
         pendingModelSha256 = null
+        pendingModelStaging?.delete()
+        pendingModelStaging = null
+        pendingModelBytes = null
         modelImportExecutor.shutdownNow()
         if (::webView.isInitialized) {
             webView.stopLoading()
