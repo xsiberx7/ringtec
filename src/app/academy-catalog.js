@@ -78,3 +78,38 @@ const draftCourse = validateAcademyCourse({
 });
 
 export const ACADEMY_COURSES = Object.freeze([draftCourse]);
+
+
+import { validateAcademyAssessment } from '../core/academy.mjs';
+
+export const ACADEMY_ASSESSMENTS = Object.freeze([
+  validateAcademyAssessment({
+    assessmentId: 'ASSESS-TEXTILE-CALC-01',
+    lessonId: 'LESSON-FORMULA-01',
+    passMarkPct: 50,
+    questions: [
+      {
+        questionId: 'QUESTION-STATUS-01',
+        type: 'SINGLE_CHOICE',
+        prompt: 'Formula Engine teorik hesap çıktısını hangi durumla işaretler?',
+        options: [
+          { optionId: 'OPT-A', text: 'Kesinleşmiş üretim sonucu' },
+          { optionId: 'OPT-B', text: 'engineering_candidate' }
+        ],
+        correctOptionIds: ['OPT-B'],
+        explanation: 'Hesap çıktısı mühendislik adayıdır; üretim öncesinde uzman doğrulaması gerekir.'
+      },
+      {
+        questionId: 'QUESTION-EVIDENCE-01',
+        type: 'SINGLE_CHOICE',
+        prompt: 'İncelenmiş teknik kanıt bulunmadığında öğretmen ne yapmalıdır?',
+        options: [
+          { optionId: 'OPT-A', text: 'Eksik bilgiyi tahminle tamamlamalıdır' },
+          { optionId: 'OPT-B', text: 'Kanıt yetersizliğini açıkça bildirmelidir' }
+        ],
+        correctOptionIds: ['OPT-B'],
+        explanation: 'Öğretmen doğrulanmamış bilgiyi kesin gerçek gibi sunmaz.'
+      }
+    ]
+  })
+]);
