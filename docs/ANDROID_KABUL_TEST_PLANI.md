@@ -1020,3 +1020,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 132. Stage 469 model manifest and lifecycle: manifest is rejected without a configured trusted signer and signature verifier; wrong signer, invalid SHA-256, unsafe filename, non-HTTPS source, unsupported schema and oversized artifact are rejected. Installed model status recomputes SHA-256 and byte count and distinguishes local file integrity from publisher authenticity. User-confirmed removal deletes model and metadata. Replacement failure must restore the previous model and metadata. Test Activity recreation, process death during import, rollback failures and low-storage behavior on physical Android devices.
+
+
+133. LiteRT-LM toolchain gate: Kotlin plugin 2.0.21, LiteRT-LM 0.18.x için gereken Kotlin 2.3+ koşulunu karşılamadığı için runtime BLOCKED kalmalıdır; dependency/API import eklenmemelidir. Kotlin/AGP/Gradle wrapper yükseltmesi birlikte doğrulanmalı, assembleDebug CI'da başarılı olmalı ve yalnızca bundan sonra native adapter entegrasyonu açılmalıdır. BUILD_CANDIDATE sonucu gerçek inference/cihaz uyumluluğu kabulü değildir.
