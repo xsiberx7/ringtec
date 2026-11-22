@@ -160,3 +160,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 84. Android WebView service worker kullanımı destekleniyorsa ServiceWorkerControllerCompat istemcisi herhangi bir WebView oluşturulup sayfa yüklenmeden önce kurulmalıdır; SERVICE_WORKER_BASIC_USAGE ve SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST özellikleri kontrol edilmelidir.
 
 85. Service worker tarafından istenen /assets/www/app/, /assets/www/core/ ve /assets/www/service-worker.js dosyaları yalnızca doğrulanmış appassets.androidplatform.net HTTPS kökünde WebViewAssetLoader üzerinden karşılanmalıdır. Güvenilmeyen URI'ler yerel asset yanıtı almamalıdır. Çevrimdışı ilk kurulum ve güncelleme davranışı fiziksel Android cihazda ayrıca doğrulanmalıdır.
+
+
+86. Android CI hem debug hem release APK içeriğini service worker APP_FILES manifestindeki her app/core dosyası için doğrulamalıdır; APK'da bulunmayan tek bir dosya derleme kabulünü başarısız kılmalıdır. Kök service-worker.js dosyası da ayrıca pakette bulunmalıdır.
