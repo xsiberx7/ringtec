@@ -800,3 +800,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android WebView üst seviye gezinmesi yalnızca güvenilir uygulama ekranı yoluna sınırlandı; aynı appassets origin'indeki uygulama dışı yollar açılmaz.
 - Android dosya seçici çağrısı da yalnızca doğrulanmış uygulama ekranı origin'inden kabul edilir.
 - Android wrapper sözleşme testleri ve fiziksel cihaz kabul planı güncellendi. İlk test koşusu, çok satırlı Kotlin origin koşuluna göre eski regex kullandığı için başarısız oldu; test ifadesi düzeltildi. Backend CI run #579 başarılı, Android CI run #467 sürüyor.
+
+
+## Stage 391
+- Çevrimdışı uygulama kabuğunun kritik Academy, sözlük, yerel bilgi deposu ve Formula Engine kaynaklarını önbelleğe alması için sözleşme testi eklendi.
+- Android Gradle asset senkronizasyonunun src/app, src/core ve üst dizindeki service worker kaynaklarını APK içine taşıdığı da aynı testte kontrol edilir.
+- Android kabul planına uçak modu, yerel modül yüklemesi, APK kaynak eşleşmesi ve eksik önbellek kaynağı davranışı kontrolleri eklendi.
+- Stage 390 sırasında Android WebView güvenilir yol kuralı güçlendirilirken bir eski regex testi başarısız oldu; test güncel çok satırlı güvenlik kuralıyla hizalandı. Düzeltilmiş Node CI run #579 doğrulaması bekleniyor.
