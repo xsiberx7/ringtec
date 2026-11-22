@@ -138,14 +138,15 @@ export function searchGlossary(catalog, query = '', includeDrafts = false) {
   if (typeof includeDrafts !== 'boolean') {
     throw new TypeError('includeDrafts boolean olmalıdır.');
   }
-  const needle = query.trim().toLocaleLowerCase('tr-TR');
+  const trimmedQuery = query.trim();
+  const turkishNeedle = trimmedQuery.toLocaleLowerCase('tr-TR');
+  const generalNeedle = trimmedQuery.toLowerCase();
   return catalog.entries.filter((entry) => {
     if (!includeDrafts && entry.reviewStatus !== 'REVIEWED') return false;
-    if (!needle) return true;
-    const haystack = [entry.term, entry.definition, ...entry.aliases]
-      .join(' ')
-      .toLocaleLowerCase('tr-TR');
-    return haystack.includes(needle);
+    if (!trimmedQuery) return true;
+    const haystack = [entry.term, entry.definition, ...entry.aliases].join(' ');
+    return haystack.toLocaleLowerCase('tr-TR').includes(turkishNeedle) ||
+      haystack.toLowerCase().includes(generalNeedle);
   });
 }
 
