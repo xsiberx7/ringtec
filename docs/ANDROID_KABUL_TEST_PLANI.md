@@ -1032,3 +1032,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 136. Stage 473: AndroidAiDiagnosticsBridge cihaz tanılama verisini elle kaçışlanmış JSON stringiyle birleştirmemelidir. `org.json.JSONObject` kullanılarak sdk, abi, arm64, totalRamBytes, lowMemory, freeAppStorageBytes ve totalAppStorageBytes alanları tipli eklenmeli; dönen değer geçerli JSON olmalıdır. CI'da debug/release Kotlin derlemesi ve APK doğrulaması geçmeden bu düzeltme kabul edilmez.
+
+
+137. Stage 474 CI kabulü: aynı commit üzerinde backend CI ve Android CI başarılı olmalı; Android pipeline Java 17/SDK/Gradle 8.9 ile debug ve release varyantlarını derlemeli, APK kimliği/versionCode/versionName/minSdk/targetSdk ve service-worker precache varlıklarını her iki pakette doğrulamalıdır. `src/app/configuration.js`, `android/app/build.gradle.kts` ve workflow APK denetimindeki versionName aynı olmalıdır. Unsigned release APK nihai dağıtım paketi sayılmaz; CI başarısı fiziksel cihaz, imzalı release veya offline AI inference kabulinin yerine geçmez.
