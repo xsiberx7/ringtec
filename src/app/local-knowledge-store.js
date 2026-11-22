@@ -11,6 +11,7 @@ import {
 } from '../core/machine-reference.mjs';
 
 const STORAGE_KEY = 'burteks-ai.knowledge.drafts.v1';
+const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
 export function createLocalKnowledgeStore(storage) {
   if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') {
@@ -156,7 +157,7 @@ export function createLocalKnowledgeStore(storage) {
     },
 
     importData(raw, mode = 'merge') {
-      if (typeof raw !== 'string' || raw.length > 2_000_000) {
+      if (typeof raw !== 'string' || new TextEncoder().encode(raw).byteLength > MAX_IMPORT_BYTES) {
         throw new TypeError('İçe aktarma verisi geçerli metin olmalı ve 2 MB sınırını aşmamalıdır.');
       }
       if (!['merge', 'replace'].includes(mode)) {
