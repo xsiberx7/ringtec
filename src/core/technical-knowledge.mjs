@@ -80,6 +80,8 @@ export function validateKnowledgeSource(input) {
   };
 
   if (input.version !== undefined) source.version = requiredText(input.version, 'version', 80);
+  if (input.scopeNote !== undefined) source.scopeNote = requiredText(input.scopeNote, 'scopeNote', 500);
+  if (input.accessNote !== undefined) source.accessNote = requiredText(input.accessNote, 'accessNote', 500);
   if (input.publishedAt !== undefined) {
     source.publishedAt = optionalDate(input.publishedAt, 'publishedAt');
   }
