@@ -239,6 +239,8 @@ function bindKnowledgeScreen() {
   const store = getKnowledgeStore();
   const sourceForm = document.querySelector('#knowledge-source-form');
   const claimForm = document.querySelector('#knowledge-claim-form');
+  const reviewForm = document.querySelector('#knowledge-review-form');
+  const reviewClaimSelect = document.querySelector('#knowledge-review-claim');
   const machineForm = document.querySelector('#machine-reference-form');
   const status = document.querySelector('#knowledge-status');
   const sourceList = document.querySelector('#knowledge-source-list');
@@ -263,6 +265,25 @@ function bindKnowledgeScreen() {
       sourceList.replaceChildren();
       claimList.replaceChildren();
       machineList.replaceChildren();
+      if (reviewClaimSelect) {
+        reviewClaimSelect.replaceChildren();
+        const reviewableClaims = snapshot.claims.filter((claim) => claim.reviewStatus !== 'REVIEWED');
+        if (reviewableClaims.length === 0) {
+          const emptyOption = document.createElement('option');
+          emptyOption.value = '';
+          emptyOption.textContent = 'İncelenecek taslak bulunmuyor';
+          emptyOption.disabled = true;
+          emptyOption.selected = true;
+          reviewClaimSelect.append(emptyOption);
+        } else {
+          for (const claim of reviewableClaims) {
+            const option = document.createElement('option');
+            option.value = claim.claimId;
+            option.textContent = claim.claimId + ' · ' + claim.subjectId;
+            reviewClaimSelect.append(option);
+          }
+        }
+      }
 
       if (snapshot.sources.length === 0) {
         sourceList.textContent = 'Henüz kaynak eklenmedi.';
@@ -289,7 +310,24 @@ function bindKnowledgeScreen() {
           heading.textContent = `${claim.claimId} · ${claim.reviewStatus}`;
           const detail = document.createElement('p');
           detail.textContent = claim.statement;
-          item.append(heading, detail);
+          const sourceDetail = document.createElement('p');
+          sourceDetail.className = 'field-help';
+          sourceDetail.textContent = snapshot.sources
+            .filter((source) => claim.sourceIds.includes(source.sourceId))
+            .map((source) => source.title + ' · ' + source.publisher + ' · ' + source.sourceId)
+            .join(' | ');
+          item.append(heading, detail, sourceDetail);
+          if (claim.reviewStatus === 'REVIEWED') {
+            const reviewMetadata = document.createElement('p');
+            reviewMetadata.className = 'field-help';
+            reviewMetadata.textContent = 'Yerel inceleyen: ' + claim.reviewedBy + ' · Tarih: ' + claim.reviewedAt;
+            const revokeButton = document.createElement('button');
+            revokeButton.type = 'button';
+            revokeButton.className = 'secondary-button';
+            revokeButton.dataset.revokeClaimId = claim.claimId;
+            revokeButton.textContent = 'İncelemeyi geri al';
+            item.append(reviewMetadata, revokeButton);
+          }
           claimList.append(item);
         }
       }
@@ -358,6 +396,44 @@ function bindKnowledgeScreen() {
       searchResults.textContent = error instanceof Error ? error.message : 'Arama yapılamadı.';
     }
   }
+
+  if (reviewForm) {
+    const reviewDate = reviewForm.querySelector('[name="reviewedAt"]');
+    if (reviewDate && !reviewDate.value) reviewDate.value = new Date().toISOString().slice(0, 10);
+    reviewForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = new FormData(reviewForm);
+      if (form.get('reviewConfirmed') !== 'on') {
+        status.textContent = 'İncelemeyi kaydetmek için kaynak ve iddia karşılaştırmasını onaylayın.';
+        return;
+      }
+      try {
+        store.reviewClaim(
+          form.get('claimId'),
+          form.get('reviewedBy'),
+          form.get('reviewedAt')
+        );
+        reviewForm.reset();
+        if (reviewDate) reviewDate.value = new Date().toISOString().slice(0, 10);
+        status.textContent = 'Yerel inceleme kaydedildi. Bu kayıt bağımsız uzman sertifikası anlamına gelmez.';
+        renderKnowledgeLists();
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'İnceleme kaydedilemedi.';
+      }
+    });
+  }
+
+  claimList.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-revoke-claim-id]');
+    if (!button) return;
+    try {
+      store.revokeClaimReview(button.dataset.revokeClaimId);
+      status.textContent = 'Yerel inceleme geri alındı; iddia yeniden UNVERIFIED oldu.';
+      renderKnowledgeLists();
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'İnceleme geri alınamadı.';
+    }
+  });
 
   sourceForm.addEventListener('submit', (event) => {
     event.preventDefault();
