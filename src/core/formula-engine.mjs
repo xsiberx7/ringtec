@@ -36,6 +36,16 @@ function result(formulaId, outputs, assumptions) {
 
 export function evaluateFormula(formulaId, input = {}) {
   switch (formulaId) {
+    case "fabric_mass_candidate": {
+      const areaM2 = positive(input.areaM2, "Alan");
+      const gsm = positive(input.gsm, "Gramaj");
+      const massKg = areaM2 * gsm / 1000;
+      return result(formulaId, { areaM2, gsm, theoreticalMassKg: massKg }, [
+        "Teorik kütle, alan ile gramajın çarpımının 1000 değerine bölünmesiyle hesaplanır.",
+        "Gramajın tüm alan boyunca sabit olduğu varsayılır."
+      ]);
+    }
+
     case "fabric_area_candidate": {
       const massKg = positive(input.massKg, "Kütle");
       const gsm = positive(input.gsm, "Gramaj");
@@ -172,6 +182,7 @@ export function evaluateFormula(formulaId, input = {}) {
 
 export function listFormulaIds() {
   return [
+    "fabric_mass_candidate",
     "fabric_area_candidate",
     "fabric_roll_length_candidate",
     "fabric_width_conversion_candidate",
