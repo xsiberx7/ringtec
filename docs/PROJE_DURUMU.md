@@ -866,3 +866,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Geçerli yedek başarıyla yüklendiğinde devre dışı bırakılmış ders, temizleme ve dışa aktarma kontrolleri yeniden etkinleştirilir; bu kurtarma sonrası UI durumu da sözleşme testine bağlandı.
 - Android kabul planına üç gerçek cihaz veri kurtarma senaryosu eklendi. Fiziksel cihaz testi henüz yapılmış sayılmaz.
 - Backend CI run #620 başarılı; Android CI run #508 sürüyor.
+
+
+## Stage 400
+- Teknik bilgi taslak yedeğinin uygulama/store yeniden oluşturulduğunda aynı kaynak, iddia ve makine referansı içeriğiyle yüklendiğini doğrulayan devamlılık testi eklendi.
+- Yeniden yüklenen yerel teknik iddiaların doğrulanmamış (UNVERIFIED) niteliğini koruduğu ve teknik öğretmenin bunları doğrulanmış kanıt olarak değerlendirmediği güvence altına alındı.
+- Akademi ilerleme yedeği ile teknik bilgi taslak yedeğinin karşılıklı içe aktarımı reddedilir; her iki yönde de mevcut kayıtların değişmeden kaldığı test edildi.
+- Android kabul planına veri kümesi ayrımı, uygulama yeniden başlatma ve güncelleme sonrası yerel veri devamlılığı kontrolleri eklendi. Fiziksel cihaz doğrulaması henüz yapılmadı.
+- CI doğrulaması bekleniyor.
