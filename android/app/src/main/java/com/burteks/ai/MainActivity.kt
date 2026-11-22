@@ -342,13 +342,7 @@ class MainActivity : Activity() {
                 metadataBackupForRollback = metadataBackup
                 if (metadataBackup.exists() && !metadataBackup.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
                 if (metadataFile.exists() && !metadataFile.renameTo(metadataBackup)) throw IllegalStateException("Mevcut metadata yedeklenemedi.")
-                if (!metadataTemp.renameTo(metadataFile)) {
-                    if (metadataBackup.exists()) metadataBackup.renameTo(metadataFile)
-                    target.delete()
-                    if (backup.exists()) backup.renameTo(target)
-                    throw IllegalStateException("Bütünlük kaydı yerleştirilemedi; önceki model geri yüklendi.")
-                }
-                newModelPlaced = true
+                if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("Bütünlük kaydı yerleştirilemedi; önceki model geri yüklenecek.")
                 if (backup.exists()) backup.delete()
                 if (metadataBackup.exists()) metadataBackup.delete()
                 staging = null
@@ -357,7 +351,7 @@ class MainActivity : Activity() {
             } catch (error: Exception) {
                 staging?.delete()
                 metadataStaging?.delete()
-                if (!newModelPlaced && modelTargetForRollback?.exists() == true) {
+                if (newModelPlaced && modelTargetForRollback?.exists() == true) {
                     modelTargetForRollback?.delete()
                     modelBackupForRollback?.takeIf { it.exists() }?.renameTo(modelTargetForRollback!!)
                 }
