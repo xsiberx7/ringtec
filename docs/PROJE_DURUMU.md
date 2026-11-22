@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 430 (geliştirme)
+Stage 431 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1112,3 +1112,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 94 numaralı eski/kalıntı asset temizliği kontrolü eklendi.
 - Stage 429 backend CI #753–#755 başarılıdır; ilk #752 koşusu test dosyası güncellemesinden önceki committe eski assertion nedeniyle başarısız oldu. Android CI #640–#643 başarıyla tamamlandı. Stage 430 CI sonuçları beklenmektedir.
 - Gerçek Android cihaz kabulü henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 431
+- Android JavaScript dosya köprüsünün eğitim amaçlı teknik taslak yedeği dışa aktarma sınırları için sözleşme testi eklendi: 2 MB içerik sınırı, güvenilir app origin kontrolü, güvenli dosya adı, kullanıcı onaylı dosya hedefi ve UTF-8 yazımı.
+- Dosya seçicinin yalnızca güvenilir uygulama origin'inden açılması ve uygulama içe aktarma tarafındaki 2 MB sınırı/şema doğrulama çağrısı birlikte denetlenir.
+- Android kabul planına 95 numaralı yedek köprüsü güvenlik kontrolü eklendi; gerçek fabrika verisi veya canlı entegrasyon kapsamı eklenmedi.
+- Stage 430 backend CI #756–#758 başarılıdır; Android CI #644–#646 başarılıdır. Stage 431 CI sonuçları beklenmektedir.
+- Fiziksel Android dosya seçici/gerçek dosya yazımı testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
