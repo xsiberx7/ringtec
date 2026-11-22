@@ -332,6 +332,7 @@ class MainActivity : Activity() {
                     if (backup.exists()) backup.renameTo(target)
                     throw IllegalStateException("Atomik dosya yerleşimi başarısız.")
                 }
+                newModelPlaced = true
                 val metadata = org.json.JSONObject().put("filename", MODEL_FILENAME).put("sha256", actual).put("bytes", total).put("verifiedAtImport", true).put("publisherAuthenticityVerified", false).put("importedAtEpochMs", System.currentTimeMillis())
                 val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
                 metadataStaging = metadataTemp
