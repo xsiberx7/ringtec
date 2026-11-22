@@ -549,3 +549,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kanıt yoksa mod NO_GENERATION olur; sağlayıcıya üretim isteği hazırlanmaz ve kullanıcıya tahmin yürütülmeyeceği bildirilir.
 - Bu aşama canlı LLM bağlantısı değildir; sağlayıcı, kimlik doğrulama ve gizlilik incelemesi ayrı kapatma koşullarıdır.
 - Kanıt kapsamı, atıf politikası ve kanıtsız üretimi durdurma testleri eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 355
+- İngilizce alias arama testinde genel "WEFT" ifadesinin tanımlarda birden fazla kez geçmesi nedeniyle beklenen sonuç kümesi tek terime indirgenmedi.
+- Test, yalnızca "Çekmezlik" teriminin alias'ı olan "DIMENSIONAL STABILITY" ifadesine daraltıldı; Türkçe büyük/küçük harf testi korunur.
+- Bu düzeltme arama işlevini değiştirmez; yalnızca testin tekil alias beklentisini gerçek katalog verisiyle hizalar.
+- CI doğrulaması bekleniyor.
