@@ -1,4 +1,4 @@
-import { ACADEMY_COURSES } from './academy-catalog.js';
+import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from './academy-catalog.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -133,6 +133,29 @@ export function renderCalculations() {
 }
 
 export function renderAcademy() {
+  const assessment = ACADEMY_ASSESSMENTS[0];
+  const assessmentForm = `
+    <section class="panel assessment-panel">
+      <span class="eyebrow">BİLGİ KONTROLÜ</span>
+      <h2>Kısa değerlendirme</h2>
+      <form id="academy-assessment-form">
+        ${assessment.questions.map((question) => `
+          <fieldset class="assessment-question">
+            <legend>${question.prompt}</legend>
+            ${question.options.map((option) => `
+              <label class="assessment-option">
+                <input type="radio" name="${question.questionId}" value="${option.optionId}" required>
+                <span>${option.text}</span>
+              </label>
+            `).join('')}
+          </fieldset>
+        `).join('')}
+        <button class="primary-button" type="submit">Yanıtları değerlendir</button>
+      </form>
+      <div id="academy-assessment-result" class="result-panel" aria-live="polite">Yanıtlar yalnızca bu oturumda değerlendirilir; kalıcı öğrenci kaydı tutulmaz.</div>
+    </section>
+  `;
+
   const courseCards = ACADEMY_COURSES.map((course) => `
     <article class="course-card">
       <div class="course-card-head">
