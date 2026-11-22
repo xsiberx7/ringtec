@@ -298,8 +298,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun generate(prompt: String) {
             if (!isTrustedAppOrigin()) return
-            if (prompt.isBlank() || prompt.length > 8000) {
-                notifyOfflineAiRuntime("error", "Soru boş olmamalı ve 8000 karakteri aşmamalıdır.")
+            if (prompt.isBlank() || prompt.length > 7600) {
+                notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.")
                 return
             }
             offlineAiExecutor.execute {
