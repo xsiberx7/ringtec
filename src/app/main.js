@@ -76,6 +76,12 @@ function bindAcademyProgress() {
       const done = lessons.filter((lesson) => completed.has(lesson.lessonId)).length;
       const output = document.querySelector(`[data-course-progress="${course.courseId}"]`);
       if (output) output.textContent = `İlerleme: ${done}/${lessons.length} ders tamamlandı`;
+      const progressBar = document.querySelector(`[data-course-progress-bar="${course.courseId}"]`);
+      if (progressBar) {
+        progressBar.max = lessons.length;
+        progressBar.value = done;
+        progressBar.setAttribute('aria-label', `${course.title}: ${done}/${lessons.length} ders tamamlandı`);
+      }
     }
     if (status) status.textContent = 'İlerleme yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.';
   }
