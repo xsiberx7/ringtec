@@ -1,1 +1,24 @@
+name: BURTEKS-AI Otomatik Testler
 
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Formül Motoru Testleri
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Formül motoru testlerini çalıştır
+        run: node --test src/core/formula-engine.test.mjs
