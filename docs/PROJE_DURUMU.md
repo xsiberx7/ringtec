@@ -252,3 +252,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yerel arama varsayılan olarak yalnızca REVIEWED kayıtları gösterir; taslaklar ayrıca istenirse görünür.
 - Veriler yalnızca cihazın yerel depolamasında tutulur; sunucu senkronizasyonu veya fabrika operasyon kaydı yoktur.
 - Yerel kaynak/iddia deposu, kaynak bağlantısı doğrulaması ve taslak arama testleri GitHub Actions run #175–#176 üzerinde başarılı.
+
+
+## Stage 313
+- AI Teknik Öğretmen ekranına yerel teknik bilgi deposunda kanıt arama formu eklendi.
+- Öğretmen bağlamı yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları kullanır; UNVERIFIED taslaklardan yanıt oluşturmaz.
+- Kanıt bulunmadığında açıkça yanıt üretmediğini bildirir.
+- Bu aşama canlı dil modeli bağlantısı değildir; kanıt getirme ve atıf güvenliği önizlemesidir.
+- Stage 313 CI doğrulaması bekleniyor.
