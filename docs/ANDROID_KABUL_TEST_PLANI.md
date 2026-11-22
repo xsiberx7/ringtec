@@ -1094,3 +1094,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 157. Kanıt talimatı güvenliği kabulü: kullanıcı sorgusu ve kaynak kanıt metinleri güvenilmeyen veri olarak ele alınmalıdır. Bu içeriklerdeki rol değiştirme, sistem talimatını yok sayma veya proje kapsamını genişletme istekleri izlenmemelidir. Kaynak metinleri yalnızca teknik veri kabul edilmeli; model yanıtı yalnızca izin verilen kanıt ve atıf kimlikleriyle doğrulanmalıdır. Sistem prompt test sözleşmesi ve gerçek model red-team değerlendirmesi ayrı ayrı yürütülmelidir.
+
+
+159. Trust gate JVM kabulü: `OfflineAiModelTrustGate` Android framework sınıflarından bağımsız çalışmalıdır. Geçerli model byte'ları, SHA-256, imzalı manifest ve enjekte edilmiş doğrulayıcı birlikte başarı vermelidir. Model byte değişikliği, dosya adı uyuşmazlığı, doğrulayıcı yokluğu, HTTP/kimlik bilgili URL, key ID uyuşmazlığı ve imza değişikliği reddedilmelidir. `testDebugUnitTest` bu senaryoları gerçek kriptografik P-256 test anahtarıyla çalıştırmalıdır.
