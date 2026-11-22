@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 427 (geliştirme)
+Stage 428 (geliştirme)
 v0.3.25-dev
 
 ## Proje amacı
@@ -1088,3 +1088,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 91 numaralı test dayanıklılığı kontrolü eklendi; proje durum başlığındaki aşama numarası güncellendi.
 - Stage 425 düzeltme sonrası backend CI #740 ve Android CI #628 başarılıdır. Stage 426 backend #741–#744 eski MIME test regex'i nedeniyle başarısız; yeni düzeltme CI ile doğrulanacak. Android #629–#632 sonuçları ayrıca izlenmektedir.
 - Fiziksel Android cihazda gerçek WebView modül yükleme/manifest algılama ve çevrimdışı testler henüz yapılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 428
+- Android WebViewAssetLoader özel PathHandler MIME eşlemesi HTML/HTM, CSS ve SVG kaynaklarını da açık türlerle sunacak şekilde genişletildi.
+- HTML text/html, CSS text/css ve SVG image/svg+xml + UTF-8 olarak döndürülür; JS/ESM, webmanifest ve JSON eşlemeleri korunur.
+- Android sözleşme testine üç yeni MIME dalı eklendi; Android kabul planına 92 numaralı kontrol eklendi.
+- Stage 427 backend CI #745–#746 başarılı; Android #633–#634 sonuçları son kontrol anında sürmektedir. Stage 427 Android ve Stage 428 CI sonuçları beklenmektedir.
+- Gerçek cihazda WebView MIME/çevrimdışı kabul testi henüz yapılmadı; ara APK/ZIP sunulmaz.
