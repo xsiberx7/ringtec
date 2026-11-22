@@ -4,6 +4,7 @@ import { evaluateFormula, listFormulaIds } from '../../../src/core/formula-engin
 
 test('formula catalog contains supported candidates', () => {
   assert.deepEqual(listFormulaIds(), [
+    'fabric_roll_length_candidate',
     'fabric_width_conversion_candidate',
     'fabric_gsm_candidate',
     'yarn_length_candidate',
@@ -86,4 +87,14 @@ test('fabric width candidate converts centimeters to meters and inches', () => {
 
 test('fabric width candidate rejects nonpositive width', () => {
   assert.throws(() => evaluateFormula('fabric_width_conversion_candidate', { widthCm: -1 }));
+});
+
+
+test('theoretical fabric roll length uses mass, GSM and width', () => {
+  const r = evaluateFormula('fabric_roll_length_candidate', { massKg: 10, gsm: 200, widthM: 1.5 });
+  assert.equal(r.outputs.theoreticalLengthM, 33.333333333333336);
+});
+
+test('fabric roll length candidate rejects invalid width', () => {
+  assert.throws(() => evaluateFormula('fabric_roll_length_candidate', { massKg: 10, gsm: 200, widthM: 0 }));
 });
