@@ -315,4 +315,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik Bilgi Merkezi, yerel taslakların dışa/içe aktarım ve silme kontrollerini içerir.
 - docs/VERI_GIZLILIGI.md ile mevcut veri saklama, yedekleme, silme ve ağ erişimi sınırları belgelendi.
 - Yerel veriler yalnızca cihazda tutulur; hassas/kurumsal gizli içerik eklenmemesi uyarısı gösterilir.
-- Stage 320 CI doğrulaması bekleniyor.
+- Yerel taslak silme, onay akışı ve gizlilik sözleşme testleri GitHub Actions run #238–#240 üzerinde başarılı; Android debug derlemesi run #128 ile takip ediliyor.
