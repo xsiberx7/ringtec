@@ -249,9 +249,9 @@ test('Android backup bridge restricts export size, filename, origin and user-sel
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
 
-  assert.match(activity, /private const val MAX_EXPORT_CHARS = 2_000_000/);
+  assert.match(activity, /private const val MAX_EXPORT_BYTES = 2_000_000/);
   assert.match(activity, /@JavascriptInterface\s*fun saveTextFile\(filename: String, content: String\)/);
-  assert.match(activity, /if \(content\.length > MAX_EXPORT_CHARS\) return[\s\S]*?runOnUiThread/);
+  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) return[\s\S]*?runOnUiThread/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\) return@runOnUiThread/);
   assert.match(activity, /filename\.matches\(Regex\("\[A-Za-z0-9\._-\]\{1,80\}"\)\)/);
   assert.match(activity, /Intent\(Intent\.ACTION_CREATE_DOCUMENT\)/);
@@ -279,4 +279,20 @@ test('Android technical backup import exposes only JSON files through the app fi
   assert.match(activity, /onShowFileChooser\([\s\S]*?if \(!isTrustedAppOrigin\(\)\)[\s\S]*?fileChooserParams\.createIntent\(\)/);
   assert.match(activity, /callback\?\.onReceiveValue\(selectedFiles\)/);
   assert.doesNotMatch(manifest, /READ_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_MEDIA_AUDIO/);
+});
+
+
+test('Android backup export enforces the same byte limit as JSON import and writes validated UTF-8 bytes', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const store = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
+
+  assert.match(activity, /private const val MAX_EXPORT_BYTES = 2_000_000/);
+  assert.match(activity, /val contentBytes = content\.toByteArray\(Charsets\.UTF_8\)/);
+  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) return/);
+  assert.match(activity, /pendingExportContent: ByteArray\?/);
+  assert.match(activity, /pendingExportContent = contentBytes/);
+  assert.match(activity, /stream\.write\(content\)/);
+  assert.match(main, /if \(file\.size > 2_000_000\)/);
+  assert.match(store, /const MAX_IMPORT_BYTES = 2 \* 1024 \* 1024/);
 });
