@@ -541,3 +541,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sözlük sonuç sayacı taslak ve incelenmiş terim sayılarını ayrı gösterir.
 - İleride bazı terimler teknik incelemeden geçse bile genel sonuç özeti yanlış biçimde tüm kataloğu taslak olarak nitelemez.
 - Durum sayaçları için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 354
+- AI Teknik Öğretmen için sağlayıcıdan bağımsız, kaynak temelli istek sözleşmesi eklendi.
+- İstek yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları, ilişkili kaynak metaverisini ve izin verilen atıf kimliklerini taşır.
+- Kanıt yoksa mod NO_GENERATION olur; sağlayıcıya üretim isteği hazırlanmaz ve kullanıcıya tahmin yürütülmeyeceği bildirilir.
+- Bu aşama canlı LLM bağlantısı değildir; sağlayıcı, kimlik doğrulama ve gizlilik incelemesi ayrı kapatma koşullarıdır.
+- Kanıt kapsamı, atıf politikası ve kanıtsız üretimi durdurma testleri eklendi; CI doğrulaması bekleniyor.
