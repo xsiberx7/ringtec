@@ -386,7 +386,14 @@ function bindGlossarySearch() {
         provenance.textContent = entry.reviewStatus === 'REVIEWED'
           ? 'İnceleyen: ' + entry.reviewedBy + ' · Tarih: ' + entry.reviewedAt + ' · Kaynaklar: ' + entry.sourceIds.join(', ')
           : 'Kaynak incelemesi bekleniyor; bu terim doğrulanmış teknik kanıt değildir.';
+        const related = document.createElement('p');
+        related.className = 'field-help';
+        const relatedNames = entry.relatedTermIds
+          .map((relatedId) => TEXTILE_GLOSSARY.entries.find((candidate) => candidate.termId === relatedId)?.term)
+          .filter(Boolean);
+        related.textContent = relatedNames.length ? 'İlgili terimler: ' + relatedNames.join(', ') : '';
         item.append(heading, status, category, definition, aliases, provenance);
+        if (relatedNames.length) item.append(related);
         results.append(item);
       }
     } catch (error) {
