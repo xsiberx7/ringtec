@@ -427,3 +427,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynaklı kanıt görünümü için UI sözleşme testi eklendi.
 - Bu ekran hâlâ yerel kanıt aramasıdır; canlı üretken AI sağlayıcısı bağlı değildir.
 - Kanıt kimliği, güven seviyesi ve yayıncı gösterimi Node CI run #321 üzerinde başarılı; Android CI run #210 sonucu bekleniyor.
+
+
+## Stage 336
+- PWA manifestine ölçeklenebilir BURTEKS-AI SVG uygulama simgesi eklendi.
+- Simge offline service worker cache listesine dahil edildi ve Android asset kopyalama hattında otomatik paketlenir.
+- Manifest-simge eşleşmesi, SVG varlığı ve offline cache bağlantısı test edildi; CI doğrulaması bekleniyor.
