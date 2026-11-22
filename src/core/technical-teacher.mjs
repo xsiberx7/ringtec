@@ -98,3 +98,68 @@ export function validateTeacherCitations(context, citationIds) {
     usageScope: 'GROUNDED_TEACHER_RESPONSE'
   });
 }
+
+
+export function buildGroundedTeacherRequest(context) {
+  if (!context || typeof context !== 'object' ||
+      context.usageScope !== 'EDUCATIONAL_TEACHING_CONTEXT' ||
+      !Array.isArray(context.evidence) ||
+      typeof context.query !== 'string' ||
+      typeof context.asOf !== 'string') {
+    throw new TypeError('Geçerli ve kaynakları doğrulanmış öğretmen bağlamı gereklidir.');
+  }
+
+  if (context.status !== 'GROUNDED_EVIDENCE_AVAILABLE' || context.evidence.length === 0) {
+    return Object.freeze({
+      mode: 'NO_GENERATION',
+      query: context.query,
+      asOf: context.asOf,
+      reason: 'INSUFFICIENT_VERIFIED_EVIDENCE',
+      userMessage: 'İncelenmiş ve geçerliliği uygun kaynaklı kanıt bulunamadı; yanıt üretilmedi.',
+      evidence: Object.freeze([]),
+      usageScope: 'GROUNDED_TEACHER_REQUEST'
+    });
+  }
+
+  const evidence = context.evidence.map((item) => {
+    if (!item || typeof item.claimId !== 'string' ||
+        typeof item.statement !== 'string' ||
+        !Array.isArray(item.sources) || item.sources.length === 0) {
+      throw new TypeError('Öğretmen kanıtı iddia ve en az bir kaynak içermelidir.');
+    }
+    return Object.freeze({
+      claimId: item.claimId,
+      subjectType: item.subjectType,
+      subjectId: item.subjectId,
+      claimType: item.claimType,
+      statement: item.statement,
+      confidence: item.confidence,
+      sources: Object.freeze(item.sources.map((source) => Object.freeze({
+        sourceId: source.sourceId,
+        title: source.title,
+        publisher: source.publisher,
+        sourceType: source.sourceType,
+        version: source.version,
+        sourceUrl: source.sourceUrl
+      })))
+    });
+  });
+
+  return Object.freeze({
+    mode: 'GROUNDED_GENERATION',
+    query: context.query,
+    asOf: context.asOf,
+    systemInstructions: context.responseRules,
+    evidence: Object.freeze(evidence),
+    citationPolicy: Object.freeze({
+      required: true,
+      allowedIds: Object.freeze([...new Set(evidence.flatMap((item) => [
+        item.claimId,
+        ...item.sources.map((source) => source.sourceId)
+      ]))]),
+      unsupportedClaims: 'DO_NOT_INVENT',
+      insufficientEvidence: 'REFUSE_TO_GUESS'
+    }),
+    usageScope: 'GROUNDED_TEACHER_REQUEST'
+  });
+}
