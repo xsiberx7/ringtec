@@ -467,3 +467,16 @@ test('Academy backup restore asks before replacing existing local progress', asy
   assert.match(main, /Geri yükleme iptal edildi; mevcut ilerleme korundu/);
   assert.match(main, /store\.importBackup\(backupField\.value\)/);
 });
+
+
+test('legacy app-scoped service worker is retired before the parent-scope worker is registered', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const legacyWorker = await readFile(new URL('../../../src/app/service-worker.js', import.meta.url), 'utf8');
+  assert.match(main, /getRegistrations\(\)/);
+  assert.match(main, /registration\.scope === legacyAppScope/);
+  assert.match(main, /registration\.unregister\(\)/);
+  assert.match(main, /register\('\.\.\/service-worker\.js'\)/);
+  assert.match(legacyWorker, /LEGACY_CACHE_NAME/);
+  assert.match(legacyWorker, /self\.registration\.unregister\(\)/);
+  assert.match(legacyWorker, /client\.navigate\(client\.url\)/);
+});
