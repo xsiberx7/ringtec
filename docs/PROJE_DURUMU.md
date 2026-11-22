@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 396
+Stage 397
 v0.3.25-dev
 
 ## Proje amacı
@@ -836,7 +836,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - README ve durum belgesi için CI doğrulaması bekleniyor.
 
 
-## Stage 395
+## Stage 397
 - Yerel teknik taslak deposu için depolama yazma hatası sözleşme testi eklendi: kota/erişim hatasında önceki kayıtların değişmeden kaldığı doğrulanır.
 - Geçersiz replace yedeğinin içe aktarımı başarısız olduğunda mevcut kaynak ve iddiaların korunması test edilir.
 - Android kabul planına depolama alanı hatası ve bozuk yedekle güvenli geri dönüş kontrolleri eklendi.
