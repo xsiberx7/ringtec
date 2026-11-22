@@ -631,3 +631,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planındaki sözlük terim sayısı, yeni Tekstil testi kavramı eklendikten sonraki güncel 26 terimle eşitlendi.
 - Gerçek cihaz kontrolü güncel katalog boyutuna göre tanımlandı; henüz cihazda çalıştırılmış değildir.
 - Android CI run #457 ve Node CI run #345 üzerinde başarılı.
+
+
+## Stage 368
+- Textile Academy derslerindeki sözlük terimleri artık etkileşimli düğmelerdir.
+- Terim seçildiğinde Teknik Bilgi Merkezi açılır; ilgili terim ve kategorisi arama alanına önceden yerleştirilir.
+- Navigasyon, terim kimliğini sözlük kataloğunda doğrular; DRAFT durumu korunur.
+- Academy-sözlük gezinme sözleşme testi eklendi; CI doğrulaması bekleniyor.
