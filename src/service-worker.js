@@ -1,4 +1,4 @@
-const CACHE_NAME = 'burteks-ai-shell-v2';
+const CACHE_NAME = 'burteks-ai-shell-v3';
 const APP_FILES = [
   './app/index.html',
   './app/styles.css',
@@ -16,6 +16,7 @@ const APP_FILES = [
   './core/technical-knowledge.mjs',
   './core/technical-teacher.mjs',
   './core/academy.mjs',
+  './core/academy-progress.mjs',
   './core/competency.mjs',
   './core/machine-reference.mjs',
   './core/glossary.mjs'
