@@ -434,14 +434,14 @@ test('PWA manifest declares a stable application identity within its scope', asy
 
 test('Android manifest keeps application backup and cleartext transport disabled with a minimal exported surface', async () => {
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
-  const application = manifest.match(/<application\\b[\\s\\S]*?>/)?.[0] || '';
-  const activity = manifest.match(/<activity\\b[\\s\\S]*?>/)?.[0] || '';
+  const application = manifest.match(/<application\b[\s\S]*?>/)?.[0] || '';
+  const activity = manifest.match(/<activity\b[\s\S]*?>/)?.[0] || '';
 
   assert.match(application, /android:allowBackup="false"/);
   assert.match(application, /android:usesCleartextTraffic="false"/);
   assert.match(application, /android:supportsRtl="true"/);
   assert.match(activity, /android:exported="true"/);
-  assert.match(activity, /android:name="\\.MainActivity"/);
-  assert.doesNotMatch(manifest, /<service\\b|<receiver\\b|<provider\\b/);
+  assert.match(activity, /android:name="\.MainActivity"/);
+  assert.doesNotMatch(manifest, /<service\b|<receiver\b|<provider\b/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
 });
