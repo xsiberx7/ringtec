@@ -2,7 +2,9 @@
 
 ## CI'da otomatik doğrulananlar
 
-- Java 17 + Android SDK 35 + Gradle 8.9 ile debug APK derlemesi.
+- Java 17 + Android SDK 35 + Gradle 8.9 ile debug APK ve imzasız release APK derlemesi.
+- Her iki APK'de paket adı, versionCode ve temel yerel uygulama asset'lerinin doğrulanması.
+- CI'daki imzasız release APK dağıtım paketi değildir; nihai imzalama ve cihaz kabul testleri ayrıca tamamlanmalıdır.
 - APK paket adı, versionCode ve uygulama dosyalarının APK içine kopyalanması.
 - Node tabanlı çekirdek, API, yerel bilgi deposu ve ekran sözleşme testleri.
 - Android WebView güvenlik ayarları, appassets origin kısıtı ve Activity yaşam döngüsü sözleşmeleri.
