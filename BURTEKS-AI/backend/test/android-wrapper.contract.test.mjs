@@ -49,9 +49,17 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(gradle, /compileSdk = 35/);
   assert.match(gradle, /minSdk = 24/);
   assert.match(gradle, /jvmTarget = "17"/);
+  assert.match(gradle, /BURTEKS_RELEASE_STORE_FILE/);
+  assert.match(gradle, /BURTEKS_RELEASE_STORE_PASSWORD/);
+  assert.match(gradle, /BURTEKS_RELEASE_KEY_ALIAS/);
+  assert.match(gradle, /BURTEKS_RELEASE_KEY_PASSWORD/);
+  assert.match(gradle, /releaseSigningPartiallyConfigured/);
+  assert.match(gradle, /releaseSigningConfigured/);
   assert.match(workflow, /gradle-version: '8\.9'/);
   assert.match(workflow, /assembleDebug assembleRelease/);
-  assert.match(workflow, /app-release-unsigned\.apk/);
+  assert.match(workflow, /RELEASE_APK_UNSIGNED/);
+  assert.match(workflow, /RELEASE_APK_SIGNED/);
+  assert.match(workflow, /RELEASE_SIGNING_STATUS/);
   assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
   assert.match(workflow, /versionName='0\.3\.25-dev'/);
