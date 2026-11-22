@@ -11,13 +11,15 @@ import java.security.spec.X509EncodedKeySpec
  */
 internal class EcdsaP256SignatureVerifier(
     private val trustedKeyId: String,
-    private val publicKeyDer: ByteArray
+    publicKeyDer: ByteArray
 ) {
+    private val pinnedPublicKeyDer = publicKeyDer.copyOf()
+
     fun verify(keyId: String, signedPayload: ByteArray, signatureBytes: ByteArray): Boolean {
         if (trustedKeyId.isBlank() || keyId != trustedKeyId || signatureBytes.isEmpty()) return false
         return try {
             val publicKey = KeyFactory.getInstance("EC")
-                .generatePublic(X509EncodedKeySpec(publicKeyDer)) as? ECPublicKey
+                .generatePublic(X509EncodedKeySpec(pinnedPublicKeyDer)) as? ECPublicKey
                 ?: return false
             if (publicKey.params.order.bitLength() != 256) return false
 
