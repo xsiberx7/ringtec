@@ -1279,3 +1279,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Responsive sözleşme testine üst safe-area padding kontrolü; Android kabul planına 118 numaralı üst/alt güvenli alan kontrolü eklendi.
 - Stage 452 backend CI #858 ve Android CI #746 başarılıdır. Stage 453 backend CI #861 başarılıdır; Android CI #749 son kontrol anında sürmektedir. Stage 454 CI sonuçları beklenmektedir.
 - Farklı çentik/ekran biçimlerinde gerçek cihaz doğrulaması henüz yapılmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 455
+- Yatay yönelimde sol/sağ çentik ve ekran kesikleri için app shell yatay padding'i `max(20px, env(safe-area-inset-left/right))` ile güncellendi. Güvenli alan desteği olmayan ekranlarda da 20 px minimum boşluk korunur.
+- Safe-area testine sol/sağ padding kontrolü ve Android kabul planına 119 numaralı yatay güvenli alan kontrolü eklendi.
+- Stage 453 backend CI #861 ve Android CI #749 başarılıdır. Stage 454 backend CI #862–#865 ve Android CI #750–#753 sonuçları son kontrol anında çalışmaktadır. Stage 455 CI sonuçları beklenmektedir.
+- Yatay yönelim ve farklı ekran kesiklerinde fiziksel cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmez.
