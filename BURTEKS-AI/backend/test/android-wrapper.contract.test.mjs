@@ -70,5 +70,5 @@ test('Android WebView lifecycle releases pending UI callbacks and handles naviga
   assert.match(activity, /override fun onBackPressed\(\)[\s\S]*?webView\.canGoBack\(\)[\s\S]*?webView\.goBack\(\)/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
   assert.match(activity, /onActivityResult[\s\S]*?filePathCallback = null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
-  assert.match(activity, /uri\.scheme != "https" \|\| uri\.host != "appassets\.androidplatform\.net"/);
+  assert.match(activity, /uri\.scheme != "https" \|\|[\s\S]*?uri\.host != "appassets\.androidplatform\.net"/);
 });
