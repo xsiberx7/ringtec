@@ -129,9 +129,9 @@ test('glossary related-term links resolve to existing unique entries', () => {
 
 
 test('glossary search matches English aliases and Turkish case-insensitive terms', () => {
-  const weft = searchGlossary(TEXTILE_GLOSSARY, 'WEFT', true);
-  assert.equal(weft.length, 1);
-  assert.equal(weft[0].term, 'Atkı');
+  const englishAlias = searchGlossary(TEXTILE_GLOSSARY, 'DIMENSIONAL STABILITY', true);
+  assert.equal(englishAlias.length, 1);
+  assert.equal(englishAlias[0].term, 'Çekmezlik');
   const knit = searchGlossary(TEXTILE_GLOSSARY, 'ÖRME', true);
   assert.equal(knit.length, 1);
   assert.equal(knit[0].term, 'Örme kumaş');
