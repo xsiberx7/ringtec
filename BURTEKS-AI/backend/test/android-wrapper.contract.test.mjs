@@ -90,7 +90,7 @@ test('Android asset packaging maps every offline app-shell file into the WebView
   const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
-  const declaration = worker.match(/const APP_FILES = \[([\\s\\S]*?)\];/);
+  const declaration = worker.match(/const APP_FILES = \[([\s\S]*?)\];/);
   assert.ok(declaration, 'service worker APP_FILES declaration must exist');
   const assets = [...declaration[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
   assert.ok(assets.length > 0);
@@ -120,10 +120,10 @@ test('Android WebView keeps local learning storage enabled across normal activit
   const knowledge = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
 
   assert.match(activity, /settings\.domStorageEnabled = true/);
-  assert.match(activity, /onSaveInstanceState\(outState: Bundle\)[\\s\\S]*?webView\.saveState\(outState\)/);
+  assert.match(activity, /onSaveInstanceState\(outState: Bundle\)[\s\S]*?webView\.saveState\(outState\)/);
   assert.match(activity, /webView\.restoreState\(savedInstanceState\)/);
-  assert.match(activity, /override fun onPause\(\)[\\s\\S]*?webView\.onPause\(\)/);
-  assert.match(activity, /override fun onResume\(\)[\\s\\S]*?webView\.onResume\(\)/);
+  assert.match(activity, /override fun onPause\(\)[\s\S]*?webView\.onPause\(\)/);
+  assert.match(activity, /override fun onResume\(\)[\s\S]*?webView\.onResume\(\)/);
   assert.doesNotMatch(activity, /webView\.(?:clearCache|clearHistory|clearFormData)\(/);
   assert.match(academy, /burteks-ai:academy-progress:v1/);
   assert.match(knowledge, /burteks-ai\.knowledge\.drafts\.v1/);
