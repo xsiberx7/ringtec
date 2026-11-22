@@ -155,3 +155,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 82. Android WebView içinde DOM storage açık olmalı; uygulama yeniden oluşturma/normal yaşam döngüsü sırasında WebView durumu kaydedilip geri yüklenmelidir. Uygulama kodu Akademi ilerlemesi ve teknik taslaklar için iki ayrı localStorage anahtarı kullanmalı; normal yaşam döngüsünde WebView depolaması temizlenmemelidir. Bu sözleşme testi fiziksel cihaz testinin yerine geçmez.
 
 83. Android debug/release derleme ve APK içerik denetimi, uygulama kabuğunun paket içindeki dosya yollarını doğrulamalıdır. Fiziksel cihazda yeniden başlatma, güncelleme ve verilerin korunması ayrıca kaydedilmelidir.
+
+
+84. Android WebView service worker kullanımı destekleniyorsa ServiceWorkerControllerCompat istemcisi herhangi bir WebView oluşturulup sayfa yüklenmeden önce kurulmalıdır; SERVICE_WORKER_BASIC_USAGE ve SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST özellikleri kontrol edilmelidir.
+
+85. Service worker tarafından istenen /assets/www/app/, /assets/www/core/ ve /assets/www/service-worker.js dosyaları yalnızca doğrulanmış appassets.androidplatform.net HTTPS kökünde WebViewAssetLoader üzerinden karşılanmalıdır. Güvenilmeyen URI'ler yerel asset yanıtı almamalıdır. Çevrimdışı ilk kurulum ve güncelleme davranışı fiziksel Android cihazda ayrıca doğrulanmalıdır.
