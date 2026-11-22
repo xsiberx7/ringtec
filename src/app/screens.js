@@ -382,6 +382,27 @@ export function renderKnowledge() {
         <button class="primary-button" type="submit">İddiayı doğrulanmamış taslak olarak kaydet</button>
       </form>
     </section>
+    <section class="panel knowledge-review-panel">
+      <h2>Teknik iddia incelemesi</h2>
+      <p>Bir iddiayı yalnızca bağlı kaynağı gerçekten kontrol ettikten sonra REVIEWED olarak işaretleyin. Bu yerel inceleyen beyanıdır; bağımsız uzman sertifikası değildir.</p>
+      <form id="knowledge-review-form" class="knowledge-form">
+        <label class="field-label">İncelenecek iddia
+          <select class="control" id="knowledge-review-claim" name="claimId" required></select>
+        </label>
+        <label class="field-label">İnceleyen kişi
+          <input class="control" name="reviewedBy" maxlength="120" required placeholder="İncelemeyi yapan kişi">
+        </label>
+        <label class="field-label">İnceleme tarihi
+          <input class="control" type="date" name="reviewedAt" required>
+        </label>
+        <label class="field-label">
+          <input type="checkbox" name="reviewConfirmed" required>
+          Kaynak metnini ve iddia açıklamasını karşılaştırdım.
+        </label>
+        <button class="primary-button" type="submit">Yerel incelemeyi kaydet</button>
+      </form>
+      <p class="field-help">İnceleme kimliği ve tarihi cihazda saklanır. Atıf denetimi, iddianın teknik doğruluğunu tek başına garanti etmez.</p>
+    </section>
     <section class="panel">
       <h2>Yerel kaynak ve iddia listesi</h2>
       <div id="knowledge-source-list" class="knowledge-list"></div>
