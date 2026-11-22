@@ -1216,3 +1216,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `unsafe-eval` ve uzak HTTPS kaynak izni eklenmesi CI'da yakalanır. Android kabul planına 109 numaralı kontrol eklendi.
 - Stage 443 backend CI #815 ve Android CI #703 başarılıdır. Stage 444 son düzeltme sonrası backend CI #819 ve Android CI #707 beklenmektedir.
 - CSP sözleşmesi otomatik olarak denetlenir; gerçek cihazda ağ trafiği penetrasyon testi henüz yapılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 446
+- Uygulama kaynaklarında satır içi stil kullanımı bulunmadığı doğrulandı; bu nedenle CSP `style-src` kuralındaki `unsafe-inline` izni kaldırıldı ve yalnızca `'self'` bırakıldı.
+- CSP sözleşme testi, `style-src` değerinin yalnızca yerel origin olmasını ve hiçbir CSP direktifinde `unsafe-inline` bulunmamasını da denetler. Android kabul planına 110 numaralı kontrol eklendi.
+- Stage 445 CI sonuçları ve Stage 444 dosya içe aktarma testi son assertion düzeltmesi sonrası yeniden çalışmaktadır.
+- Gerçek Android WebView'da CSS görünümü ve dosya içe aktarma henüz fiziksel cihazda doğrulanmadı; ara APK/ZIP teslim edilmez.
