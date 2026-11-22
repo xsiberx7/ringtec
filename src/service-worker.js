@@ -1,4 +1,4 @@
-const CACHE_NAME = 'burteks-ai-shell-v5';
+const CACHE_NAME = 'burteks-ai-shell-v6';
 const APP_FILES = [
   './app/index.html',
   './app/styles.css',
