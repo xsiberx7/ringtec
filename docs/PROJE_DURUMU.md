@@ -1373,3 +1373,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - AI Teknik Öğretmen ekranına SHA-256 alanı ve model içe aktarma kontrolü bağlandı. Kullanıcı yalnızca güvenilir model sağlayıcısından bağımsız olarak doğruladığı özeti girmelidir; henüz BURTEKS-AI tarafından doğrulanmış resmi model hash'i veya model indirme kaynağı tanımlı değildir.
 - Bu aşama model dosyasını yerel depolamaya alır; LiteRT-LM runtime, gerçek inference, indirme servisi, iptal/ilerleme UI'si ve dosya silme akışı henüz bağlanmadı.
 - GitHub kaynak commitleri yapıldı; Kotlin derlemesi, otomatik test/CI, APK ve fiziksel Android cihaz doğrulaması bu aşamada çalıştırılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 469 — Model manifest güven zinciri ve kurulu model yönetimi
+- `src/core/offline-ai-model-manifest.mjs` imzalı manifest doğrulama sınırı eklendi. Şema sürümü, imzalayıcı kimliği, güvenli dosya adı, SHA-256, boyut, sürüm, HTTPS kaynak adresi ve imza alanı doğrulanır; manifest yalnızca uygulama tarafından yapılandırılmış güvenilir imzalayıcı ve enjekte edilmiş imza doğrulayıcı başarılıysa güvenilir kabul edilir.
+- BURTEKS-AI sürümüne sabitlenmiş gerçek yayıncı açık anahtarı veya imzalı model manifesti henüz yoktur. Dolayısıyla model sağlayıcısı/indirilebilir artifact güvenilir olarak ilan edilmez; imza doğrulama fonksiyonu bağlanmadan manifest kabul edilmez.
+- Android içe aktarma yerel bütünlük metadata kaydı oluşturur. Kurulu model durum denetimi dosya boyutu ve SHA-256 değerini yeniden hesaplar; yerel bütünlük kontrolünü yayıncı kimlik doğrulamasından ayrı gösterir.
+- Kullanıcı onayıyla model ve yerel metadata kaydını kaldırma işlemi eklendi. Model değiştirme sırasında metadata yazımı başarısız olursa önceki modelin geri yüklenmesi için rollback akışı güçlendirildi.
+- AI Teknik Öğretmen ekranına kurulu model durumunu yenileme ve modeli kaldırma kontrolleri bağlandı. Sözleşme testleri eklendi; test çalıştırma, Kotlin/Android derlemesi, APK ve fiziksel cihaz doğrulaması henüz yapılmadı.
