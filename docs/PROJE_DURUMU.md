@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 479 (geliştirme — son kaynak aşaması)
-v0.3.31-dev
+Stage 480 (geliştirme — son kaynak aşaması)
+v0.3.32-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1474,3 +1474,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `OfflineAiEngine.kt` ve Android wrapper sözleşme testi güncellendi. Bu düzenleme API'nin belgelenmiş kullanımına hizalar; gerçek derleme sonucu CI tarafından ayrıca doğrulanmalıdır.
 - Uygulama sürümü `0.3.31-dev`, Android versionCode 25. Web uygulaması, Gradle ve APK doğrulama adımları eşitlendi.
 - Modelin yaklaşık 932 MB olması RAM ihtiyacını ifade etmez; gerçek cihaz RAM/ısı/yanıt hızı testi zorunludur. Model yayıncı imzası ve anahtar pinleme tamamlanmadığından inference hâlâ kapalıdır.
+
+
+## Stage 480 — Tekstil teknik öğretmeni sistem talimatı
+- `OfflineAiEngine` Conversation yapılandırmasına Türkçe teknik öğretmen sistem talimatı eklendi: iplik, dokuma, örme, boya-terbiye, kalite kavramları, makine prensipleri ve teknik hesaplar eğitim kapsamındadır.
+- Hesaplamalarda formül/birim/varsayım/sonuç açıklaması, eksik veride soru sorma ve belirsiz teknik bilgiyi kesinmiş gibi sunmama davranışı tanımlandı.
+- Proje kapsamına uygun olarak gerçek stok, sipariş, üretim, kalite, bakım veya personel kaydı oluşturma/değiştirme ve makine kontrolü yasaklandı; bu konular yalnızca eğitim ve varsayımsal simülasyon olarak ele alınır.
+- Qwen3 düşünme tokenları `ThinkingConfig(enableThinking=false, thinkingTokenBudget=0)` ile kapatıldı. Yanıt sınırı `ConversationConfig(maxOutputToken=512)` olarak kaldı; bu cihaz kaynaklarını ve yanıt boyutunu sınırlandırmaya yardımcı olur.
+- Uygulama sürümü `0.3.32-dev`, Android versionCode 26. Android wrapper testine sistem talimatı, kapsam kısıtları ve düşünme ayarı sözleşmeleri eklendi.
+- Model yayıncı imzası doğrulanmadığı için engine halen herhangi bir modelle çalıştırılmıyor ve WebView'e bağlı değil.
