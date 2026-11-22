@@ -654,3 +654,76 @@ test('service worker activation deletes only prior BURTEKS-AI shell caches and c
   assert.deepEqual(deleted, ['burteks-ai-shell-v4']);
   assert.equal(claimCalled, true);
 });
+
+
+test('failed service worker precache keeps the candidate worker from activating', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  let skipWaitingCalled = false;
+  const self = {
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    skipWaiting: async () => { skipWaitingCalled = true; }
+  };
+  const caches = {
+    open: async () => ({
+      addAll: async () => { throw new Error('simulated offline asset failure'); }
+    })
+  };
+  runInNewContext(source, { self, caches, URL, Promise, fetch: async () => ({}) });
+  let installPromise;
+  listeners.get('install')({ waitUntil: (promise) => { installPromise = promise; } });
+  await assert.rejects(installPromise, /simulated offline asset failure/);
+  assert.equal(skipWaitingCalled, false);
+});
+
+test('worker update and restart preserve Academy and technical draft storage snapshots', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const storage = new Map([
+    ['burteks-ai:academy-progress:v1', JSON.stringify({ schemaVersion: 1, completedLessonIds: ['LESSON-01'] })],
+    ['burteks-ai.knowledge.drafts.v1', JSON.stringify({
+      schemaVersion: 1,
+      sources: [{ sourceId: 'SRC-01', title: 'Textile reference' }],
+      claims: [{ claimId: 'CLM-01', reviewStatus: 'UNVERIFIED', sourceIds: ['SRC-01'] }],
+      machineReferences: []
+    })]
+  ]);
+  const before = [...storage.entries()];
+  const listeners = new Map();
+  const deleted = [];
+  const self = {
+    clients: { claim: async () => {} },
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    skipWaiting: async () => {}
+  };
+  const caches = {
+    open: async () => ({ addAll: async () => {} }),
+    keys: async () => ['burteks-ai-shell-v5', 'burteks-ai-shell-v6', 'unrelated-cache'],
+    delete: async (key) => { deleted.push(key); return true; }
+  };
+  runInNewContext(source, {
+    self,
+    caches,
+    URL,
+    Promise,
+    fetch: async () => ({}),
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key)
+    }
+  });
+
+  let installPromise;
+  listeners.get('install')({ waitUntil: (promise) => { installPromise = promise; } });
+  await installPromise;
+  let activatePromise;
+  listeners.get('activate')({ waitUntil: (promise) => { activatePromise = promise; } });
+  await activatePromise;
+
+  assert.deepEqual(deleted, ['burteks-ai-shell-v5']);
+  assert.deepEqual([...storage.entries()], before);
+  assert.deepEqual(JSON.parse(storage.get('burteks-ai:academy-progress:v1')).completedLessonIds, ['LESSON-01']);
+  assert.deepEqual(JSON.parse(storage.get('burteks-ai.knowledge.drafts.v1')).claims[0].sourceIds, ['SRC-01']);
+});
