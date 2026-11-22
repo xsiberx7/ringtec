@@ -128,3 +128,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 72. GET isteği önbellekte bulunmuyorsa service worker ağ yanıtına geri döner; istek URL'si değiştirilmeden iletilir ve uygulamanın önbellek dışı kaynakları normal ağ akışını kullanır.
 
 73. POST ve diğer GET dışı istekler service worker tarafından yakalanıp önbellek yanıtına dönüştürülmez; istek uygulamanın normal ağ davranışına bırakılır. Bu kontrol API/gelecekteki entegrasyon isteklerinin cache-first akışına karışmadığını doğrular.
+
+
+74. Service worker GET isteğini yalnızca `burteks-ai-shell-v5` uygulama kabuğu cache alanında arar; CacheStorage genelinde arama yapmaz. Aynı URL başka uygulama cache'inde bulunsa bile BURTEKS-AI yanıtı başka uygulamanın içeriğiyle değiştirilmemelidir.
+
+75. BURTEKS-AI cache alanında GET yanıtı yoksa istek aynı URL ile ağa yönlendirilir; başka cache alanlarındaki eşleşmeler kullanılmaz. Fiziksel Android kabulünde başka bir cache alanına aynı URL için farklı içerik koyularak izolasyon ayrıca doğrulanır.
