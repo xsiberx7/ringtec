@@ -386,7 +386,7 @@ test('Android and PWA launcher icons resolve to valid packaged vector assets', a
   for (const icon of manifest.icons) {
     assert.ok(icon.src && !icon.src.startsWith('/') && !icon.src.includes('..'));
     const iconPath = new URL(icon.src, 'https://burteks.invalid/app/').pathname;
-    const localPath = iconPath.replace(/^\\/app\\//, '');
+    const localPath = iconPath.startsWith('/app/') ? iconPath.slice('/app/'.length) : iconPath.slice(1);
     const iconAsset = await readFile(new URL(`../../../src/app/${localPath}`, import.meta.url), 'utf8');
     assert.ok(iconAsset.includes('<svg'), 'PWA icon must resolve to an SVG asset');
     assert.ok(worker.includes(`./app/${localPath}'`), 'PWA icon must be precached by the app service worker');
