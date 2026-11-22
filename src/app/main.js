@@ -360,7 +360,10 @@ function bindGlossarySearch() {
     try {
       const entries = sortGlossaryEntries(searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true)
         .filter((entry) => !categoryInput.value || entry.category === categoryInput.value));
-      count.textContent = entries.length + ' terim bulundu · Alfabetik sıralı · Taslak içerik';
+      const draftCount = entries.filter((entry) => entry.reviewStatus === 'DRAFT').length;
+      const reviewedCount = entries.length - draftCount;
+      count.textContent = entries.length + ' terim bulundu · ' + draftCount +
+        ' taslak · ' + reviewedCount + ' incelenmiş · Alfabetik sıralı';
       if (entries.length === 0) {
         results.textContent = 'Bu aramayla eşleşen terim bulunamadı.';
         return;
