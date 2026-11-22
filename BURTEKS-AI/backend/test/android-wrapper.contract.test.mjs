@@ -37,9 +37,9 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
   assert.match(manifest, /android:icon="@drawable\/ic_launcher"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
-  assert.match(gradle, /versionCode = 20/);
-  assert.ok(gradle.includes('versionName = "0.3.26-dev"'));
-  assert.ok(appConfig.includes("version: '0.3.26-dev'"));
+  assert.match(gradle, /versionCode = 21/);
+  assert.ok(gradle.includes('versionName = "0.3.27-dev"'));
+  assert.ok(appConfig.includes("version: '0.3.27-dev'"));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
@@ -51,6 +51,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(gradle, /compileSdk = 35/);
   assert.match(gradle, /minSdk = 24/);
   assert.ok(gradle.includes('jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)'));
+  assert.ok(gradle.includes('com.google.ai.edge.litertlm:litertlm-android:0.18.1'));
   assert.match(gradle, /BURTEKS_RELEASE_STORE_FILE/);
   assert.match(gradle, /BURTEKS_RELEASE_STORE_PASSWORD/);
   assert.match(gradle, /BURTEKS_RELEASE_KEY_ALIAS/);
