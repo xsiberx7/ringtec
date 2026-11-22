@@ -3,6 +3,9 @@ package com.burteks.ai
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Native defense-in-depth validation for the evidence-grounded teacher request.
@@ -24,9 +27,7 @@ internal object GroundedTeacherRequestValidator {
 
             val query = request.optString("query")
             val asOf = request.optString("asOf")
-            if (query.isBlank() || query.length > 120 ||
-                !asOf.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))
-            ) return false
+            if (query.isBlank() || query.length > 120 || !isValidIsoDate(asOf)) return false
 
             val outputFormat = request.optJSONObject("outputFormat") ?: return false
             if (outputFormat.optString("type") != "JSON") return false
@@ -83,6 +84,20 @@ internal object GroundedTeacherRequestValidator {
             }
 
             allowedIds == referencedIds
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun isValidIsoDate(value: String): Boolean {
+        if (!value.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) return false
+        return try {
+            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
+                isLenient = false
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val parsed = formatter.parse(value) ?: return false
+            formatter.format(parsed) == value
         } catch (_: Exception) {
             false
         }
