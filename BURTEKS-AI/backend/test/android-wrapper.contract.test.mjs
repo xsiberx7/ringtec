@@ -231,3 +231,15 @@ test('Android native asset responses preserve UTF-8 for module source and PWA me
   assert.match(activity, /assetLoader\.shouldInterceptRequest\(request\.url\)/);
   assert.match(activity, /assetsPathHandler\.handle\(path\)/);
 });
+
+
+test('Android web asset synchronization removes stale generated files before packaging', async () => {
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  assert.match(gradle, /import org\.gradle\.api\.tasks\.Sync/);
+  assert.match(gradle, /tasks\.registering\(Sync::class\)/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/app"\)\)[\s\S]*?into\("app"\)/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/core"\)\)[\s\S]*?into\("core"\)/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/service-worker\.js"\)\)[\s\S]*?into\("\."\)/);
+  assert.match(gradle, /into\(layout\.projectDirectory\.dir\("src\/main\/assets\/www"\)\)/);
+  assert.match(gradle, /tasks\.named\("preBuild"\)\.configure\s*\{\s*dependsOn\(syncWebAssets\)\s*\}/);
+});
