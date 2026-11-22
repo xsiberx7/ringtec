@@ -607,7 +607,7 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /activeConversation\?\.close\(\)/);
   assert.match(engine, /activeEngine\?\.close\(\)/);
   assert.match(engine, /Call all methods from a background executor/);
-  assert.match(engine, /not connected to the WebView bridge yet/);
+  assert.match(engine, /MainActivity exposes this engine through a guarded native bridge/);
 });
 
 
