@@ -294,6 +294,11 @@ class MainActivity : Activity() {
         modelImportExecutor.execute {
             var staging: File? = null
             var metadataStaging: File? = null
+            var modelBackupForRollback: File? = null
+            var modelTargetForRollback: File? = null
+            var metadataBackupForRollback: File? = null
+            var metadataTargetForRollback: File? = null
+            var newModelPlaced = false
             try {
                 val dir = File(filesDir, "offline-models")
                 if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
@@ -319,6 +324,8 @@ class MainActivity : Activity() {
                 if (actual != expectedSha256) throw IllegalStateException("SHA-256 eşleşmedi; model kurulmadı.")
                 val target = File(dir, MODEL_FILENAME)
                 val backup = File(dir, ".previous-model.bak")
+                modelTargetForRollback = target
+                modelBackupForRollback = backup
                 if (backup.exists() && !backup.delete()) throw IllegalStateException("Geçici yedek temizlenemedi.")
                 if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
                 if (!tempFile.renameTo(target)) {
@@ -331,6 +338,8 @@ class MainActivity : Activity() {
                 metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
                 val metadataFile = File(dir, MODEL_METADATA_FILENAME)
                 val metadataBackup = File(dir, ".previous-metadata.bak")
+                metadataTargetForRollback = metadataFile
+                metadataBackupForRollback = metadataBackup
                 if (metadataBackup.exists() && !metadataBackup.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
                 if (metadataFile.exists() && !metadataFile.renameTo(metadataBackup)) throw IllegalStateException("Mevcut metadata yedeklenemedi.")
                 if (!metadataTemp.renameTo(metadataFile)) {
@@ -339,6 +348,7 @@ class MainActivity : Activity() {
                     if (backup.exists()) backup.renameTo(target)
                     throw IllegalStateException("Bütünlük kaydı yerleştirilemedi; önceki model geri yüklendi.")
                 }
+                newModelPlaced = true
                 if (backup.exists()) backup.delete()
                 if (metadataBackup.exists()) metadataBackup.delete()
                 staging = null
@@ -347,6 +357,11 @@ class MainActivity : Activity() {
             } catch (error: Exception) {
                 staging?.delete()
                 metadataStaging?.delete()
+                if (!newModelPlaced && modelTargetForRollback?.exists() == true) {
+                    modelTargetForRollback?.delete()
+                    modelBackupForRollback?.takeIf { it.exists() }?.renameTo(modelTargetForRollback!!)
+                }
+                metadataBackupForRollback?.takeIf { it.exists() }?.renameTo(metadataTargetForRollback!!)
                 runOnUiThread { notifyModelImportResult("error", error.message ?: "Model içe aktarılamadı.") }
             }
         }
