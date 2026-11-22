@@ -508,13 +508,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 348
 - Sözlükte REVIEWED durumuna geçişte kullanılan inceleme tarihi takvim doğrulamasından geçirilir.
 - 30 Şubat, 13. ay, yanlış ayraç ve serbest metin tarihleri güvenli biçimde reddedilir; doğrulama hatası kontrolsüz tarih dönüşümüne yol açmaz.
-- İnceleme tarihi sınır durumları için regresyon testleri eklendi. İlk CI denemesi regex kaçışındaki çift ters eğik çizgiyi yakaladı; tarih deseninin düzeltilmiş sürümü yeni CI koşusunda doğrulanıyor.
+- İnceleme tarihi sınır durumları için regresyon testleri eklendi. İlk CI denemesi regex kaçışındaki çift ters eğik çizgiyi yakaladı; düzeltme sonrası Node CI run #273 ve Android CI run #385 başarılı.
 
 
 ## Stage 349
 - Sözlük sonuçları DRAFT terimlerde kaynak incelemesinin beklediğini ve terimin doğrulanmış teknik kanıt olmadığını açıkça belirtir.
 - REVIEWED terimlerde inceleyen, inceleme tarihi ve kaynak kimlikleri birlikte gösterilir.
-- Kaynak izlenebilirliği görünümü için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- Kaynak izlenebilirliği görünümü UI sözleşme testi Node CI run #269 ve Android CI run #384 üzerinde başarılı.
 
 
 ## Stage 350
