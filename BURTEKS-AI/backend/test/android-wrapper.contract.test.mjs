@@ -16,6 +16,10 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(activity, /allowFileAccess = false/);
   assert.match(activity, /MIXED_CONTENT_NEVER_ALLOW/);
   assert.match(activity, /shouldOverrideUrlLoading/);
+  assert.match(activity, /isTrustedAppOrigin\(\)/);
+  assert.match(activity, /uri\.host == "appassets\.androidplatform\.net"/);
+  assert.match(activity, /uri\.path\?\.startsWith\("\/assets\/www\/app\/"\)/);
+  assert.match(activity, /if \(!isTrustedAppOrigin\(\)\) return@runOnUiThread/);
   assert.ok(activity.includes("appassets.androidplatform.net"));
   assert.match(activity, /javaScriptCanOpenWindowsAutomatically = false/);
   assert.match(activity, /safeBrowsingEnabled = true/);
