@@ -977,3 +977,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 120. Android status ve navigation bar renkleri web app `theme-color` değeriyle aynı olmalı; status bar ikonları koyu arka plan üzerinde açık renkte kalmalıdır. Tema renkleri değiştirilirse native/web renk tutarsızlığı CI'da yakalanmalıdır.
+
+
+121. Portre ve yatay yönelimde safe-area üst/alt/sol/sağ inset değerleri; dar ekran 520 px, ara/geniş 760 px kırılımları, desktop nav davranışı ve azaltılmış hareket tercihi birlikte kontrol edilir. Bu sözleşme CI'da statik olarak doğrulanır; fiziksel cihaz testi ayrı kayıtlanır.
