@@ -24,4 +24,6 @@ test('AI teacher exposes a hash field and connects the native import bridge', ()
   assert.match(screen, /offline-model-import/);
   assert.match(main, /AndroidOfflineModel/);
   assert.match(main, /burteks-ai-model-import/);
+  assert.match(main, /burteks-ai-model-status/);
+  assert.match(main, /offline-model-remove/);
 });
