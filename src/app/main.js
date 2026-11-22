@@ -386,14 +386,32 @@ function bindGlossarySearch() {
         provenance.textContent = entry.reviewStatus === 'REVIEWED'
           ? 'İnceleyen: ' + entry.reviewedBy + ' · Tarih: ' + entry.reviewedAt + ' · Kaynaklar: ' + entry.sourceIds.join(', ')
           : 'Kaynak incelemesi bekleniyor; bu terim doğrulanmış teknik kanıt değildir.';
-        const related = document.createElement('p');
-        related.className = 'field-help';
-        const relatedNames = entry.relatedTermIds
-          .map((relatedId) => TEXTILE_GLOSSARY.entries.find((candidate) => candidate.termId === relatedId)?.term)
+        const related = document.createElement('div');
+        related.className = 'glossary-related';
+        const relatedEntries = entry.relatedTermIds
+          .map((relatedId) => TEXTILE_GLOSSARY.entries.find((candidate) => candidate.termId === relatedId))
           .filter(Boolean);
-        related.textContent = relatedNames.length ? 'İlgili terimler: ' + relatedNames.join(', ') : '';
+        if (relatedEntries.length) {
+          const relatedLabel = document.createElement('span');
+          relatedLabel.className = 'field-help';
+          relatedLabel.textContent = 'İlgili terimler: ';
+          related.append(relatedLabel);
+          for (const relatedEntry of relatedEntries) {
+            const relatedButton = document.createElement('button');
+            relatedButton.type = 'button';
+            relatedButton.className = 'glossary-related-button';
+            relatedButton.textContent = relatedEntry.term;
+            relatedButton.addEventListener('click', () => {
+              searchInput.value = relatedEntry.term;
+              categoryInput.value = relatedEntry.category;
+              renderResults();
+              searchInput.focus();
+            });
+            related.append(relatedButton);
+          }
+        }
         item.append(heading, status, category, definition, aliases, provenance);
-        if (relatedNames.length) item.append(related);
+        if (relatedEntries.length) item.append(related);
         results.append(item);
       }
     } catch (error) {
