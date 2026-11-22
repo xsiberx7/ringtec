@@ -436,3 +436,15 @@ test('Academy progress backup controls expose validated local export and restore
   assert.match(main, /Yedek doğrulandı ve bu cihazdaki öğrenme ilerlemesi geri yüklendi/);
   assert.match(main, /Yedek geri yüklenemedi; mevcut ilerleme korundu/);
 });
+
+
+test('glossary draft entries display candidate source scope and access limits', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const sources = await readFile(new URL('../../../src/app/glossary-sources.js', import.meta.url), 'utf8');
+  assert.match(main, /Kaynak adayları \(henüz incelenmedi\)/);
+  assert.match(main, /TEXTILE_GLOSSARY_SOURCES\.find/);
+  assert.match(main, /source\.scopeNote/);
+  assert.match(main, /source\.accessNote/);
+  assert.match(sources, /Yalnızca dokuma kumaşlar için/);
+  assert.match(sources, /abonelik gerektirebilir/);
+});
