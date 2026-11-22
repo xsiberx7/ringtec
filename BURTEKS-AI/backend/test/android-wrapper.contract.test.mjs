@@ -744,3 +744,21 @@ test('Android CI executes JVM tests for the native grounded request validator', 
   assert.match(tests, /rejectsAllowedCitationIdsThatDoNotMatchEvidence/);
   assert.match(tests, /rejectsInsecureEvidenceSourceUrl/);
 });
+
+
+test('signed model trust gate is JVM-testable and covered by cryptographic unit tests', async () => {
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const pinned = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedEcdsaPublisherSignatureVerifier.kt', import.meta.url), 'utf8');
+  const tests = await readFile(new URL('../../../android/app/src/test/java/com/burteks/ai/OfflineAiModelTrustGateTest.kt', import.meta.url), 'utf8');
+  assert.match(gate, /signatureBase64: String/);
+  assert.match(gate, /import java\.net\.URI/);
+  assert.doesNotMatch(gate, /android\.util\.Base64|android\.net\.Uri/);
+  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)/);
+  assert.match(pinned, /Base64\.decode\(signatureBase64, Base64\.NO_WRAP\)/);
+  assert.match(tests, /acceptsMatchingModelAndPublisherSignature/);
+  assert.match(tests, /rejectsModelBytesChangedAfterSigning/);
+  assert.match(tests, /rejectsPublisherKeyIdMismatch/);
+  assert.match(tests, /rejectsTamperedPublisherSignature/);
+  assert.match(tests, /rejectsNonHttpsManifestSource/);
+  assert.match(tests, /rejectsManifestSourceWithEmbeddedCredentials/);
+});
