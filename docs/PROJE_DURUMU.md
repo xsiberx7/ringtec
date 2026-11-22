@@ -413,3 +413,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Debug ve imzasız release APK'lerin aynı uygulama kimliği ve platform hedefleriyle üretildiği denetlenir.
 - Bu metadata kontrolleri cihaz kabulü veya release imzası yerine geçmez.
 - Stage 333 CI doğrulaması bekleniyor.
+
+
+## Stage 334
+- Klavye kullanıcıları için sayfanın başına görünür olduğunda açılan "İçeriğe geç" bağlantısı eklendi.
+- Bağlantı ana içerik alanına odaklanır; klavye erişilebilirliği ve responsive görünüm sözleşme testleri genişletildi.
+- Stage 334 CI doğrulaması bekleniyor.
