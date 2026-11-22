@@ -548,3 +548,16 @@ test('offline shell precaches every required Academy and technical learning modu
   assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/core"\)\)/);
   assert.match(gradle, /resolve\("src\/service-worker\.js"\)/);
 });
+
+
+test('core learning screens retain keyboard and reduced-motion accessibility', async () => {
+  const styles = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  const index = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  assert.match(styles, /:focus-visible/);
+  assert.match(styles, /prefers-reduced-motion/);
+  assert.match(styles, /\.skip-link:focus/);
+  assert.match(index, /class="skip-link"/);
+  assert.match(screens, /aria-live="polite"/);
+  assert.match(screens, /data-course-progress-bar=/);
+});
