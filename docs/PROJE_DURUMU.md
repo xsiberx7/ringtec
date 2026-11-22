@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 400
+Stage 402
 v0.3.25-dev
 
 ## Proje amacı
@@ -868,7 +868,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Backend CI run #620 başarılı; Android CI run #508 sürüyor.
 
 
-## Stage 400
+## Stage 402
 - Teknik bilgi taslak yedeğinin uygulama/store yeniden oluşturulduğunda aynı kaynak, iddia ve makine referansı içeriğiyle yüklendiğini doğrulayan devamlılık testi eklendi.
 - Yeniden yüklenen yerel teknik iddiaların doğrulanmamış (UNVERIFIED) niteliğini koruduğu ve teknik öğretmenin bunları doğrulanmış kanıt olarak değerlendirmediği güvence altına alındı.
 - Akademi ilerleme yedeği ile teknik bilgi taslak yedeğinin karşılıklı içe aktarımı reddedilir; her iki yönde de mevcut kayıtların değişmeden kaldığı test edildi.
@@ -882,4 +882,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İlk başarılı yazma işleminde yerel snapshot schemaVersion: 1 ile kalıcılaştırılır.
 - Bilinmeyen/ileri şema sürümleri reddedilir; okuma ve kayıt ekleme girişimleri mevcut ham depolama içeriğini değiştirmez.
 - Geriye dönük geçiş, ileri sürüm reddi ve uygulama sözleşmesi testleri eklendi; Android kabul planına dört cihaz kontrolü eklendi.
-- Fiziksel Android cihaz testi yapılmış sayılmaz; CI doğrulaması bekleniyor.
+- Fiziksel Android cihaz testi yapılmış sayılmaz; migration ve sözleşme testleri CI run #632/#633, Android kabul derlemesi CI run #634 üzerinde başarılı.
