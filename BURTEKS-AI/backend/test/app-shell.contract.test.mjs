@@ -322,3 +322,11 @@ test('related glossary terms are actionable keyboard-operable buttons', async ()
   assert.match(css, /\.glossary-related-button/);
   assert.match(css, /:where\(a, button, input, select, textarea, summary\):focus-visible/);
 });
+
+
+test('glossary result summary distinguishes draft and reviewed terms', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /draftCount = entries\.filter/);
+  assert.match(main, /reviewedCount = entries\.length - draftCount/);
+  assert.match(main, /' taslak · ' \+ reviewedCount/);
+});
