@@ -653,3 +653,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İlerleme yalnızca cihazın yerel depolamasında tutulur; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.
 - PWA çevrimdışı önbelleği v3'e yükseltildi ve yeni modül önbellek listesine eklendi.
 - Çekirdek depolama, UI bağlantısı ve Android kabul testleri eklendi; CI doğrulaması bekleniyor.
+
+## Stage 370
+- Academy ders ilerlemesi için ayrı çekirdek sözleşme/regresyon testleri eklendi.
+- Testler; yerel depolama, ders tamamlama/geri alma, idempotent güncelleme, sıfırlama, bozuk JSON/schema geri dönüşü, bilinmeyen/tekrarlı kimlik reddi ve değişmez çıktı kontrollerini kapsar.
+- Testler cihazdaki öğrenme ilerlemesinin sunucuya veya çalışan performans kaydına dönüşmediği mevcut yerel mimariyi korur.
+- GitHub Actions doğrulaması bekleniyor.
