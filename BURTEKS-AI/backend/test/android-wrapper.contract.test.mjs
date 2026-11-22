@@ -47,8 +47,11 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
 test('Android build configuration targets supported SDK and Java 17', async () => {
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const backendWorkflow = await readFile(new URL('../../../.github/workflows/test.yml', import.meta.url), 'utf8');
   const gradleProperties = await readFile(new URL('../../../android/gradle.properties', import.meta.url), 'utf8');
   assert.match(gradle, /compileSdk = 35/);
+  assert.match(workflow, /cancel-in-progress: true/);
+  assert.match(backendWorkflow, /cancel-in-progress: true/);
   assert.match(gradle, /minSdk = 24/);
   assert.ok(gradle.includes('jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)'));
   assert.ok(gradle.includes('com.google.ai.edge.litertlm:litertlm-android:0.18.1'));
