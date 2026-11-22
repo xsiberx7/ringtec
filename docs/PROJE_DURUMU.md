@@ -439,3 +439,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android CI debug ve imzasız release APK kontrollerine SVG uygulama simgesi varlığı da eklendi.
 - Web app icon'un Android assets içine kopyalandığı iki APK varyantında doğrulanır.
 - Android paket sözleşme testi simge asset kontrolünü kapsar; CI doğrulaması bekleniyor.
+
+
+## Stage 338
+- Teknik Bilgi Merkezi'ne 13 temel tekstil teriminden oluşan çevrimdışı sözlük eklendi.
+- Elyaf, filament, iplik, dokuma/örme, dokusuz yüzey, gramaj, Tex, Nm, Ne, terbiye ve renk haslığı terimleri taslak olarak sunulur.
+- Terimler kaynak incelemesi tamamlanana kadar DRAFT kalır; varsayılan AI öğretmen kanıt havuzuna dahil edilmez.
+- Sözlük çekirdeği benzersiz kimlik/terim, kategori, inceleme ve kaynak zorunluluklarını doğrular; arama varsayılan olarak taslakları gizler.
+- Sözlük UI, Türkçe arama, çevrimdışı cache ve Android asset doğrulama testleri eklendi; CI doğrulaması bekleniyor.
