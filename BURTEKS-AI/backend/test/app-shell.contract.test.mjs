@@ -596,3 +596,61 @@ test('service worker update cleanup is restricted to the BURTEKS-AI shell cache 
   assert.match(serviceWorker, /\.map\(\(key\) => caches\.delete\(key\)\)/);
   assert.match(serviceWorker, /const CACHE_NAME = 'burteks-ai-shell-v[0-9]+'/);
 });
+
+
+test('service worker install precaches the complete shell before activating the new worker', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  let cachedAssets = [];
+  let skipWaitingCalled = false;
+  const self = {
+    registration: { scope: 'https://app.example.test/' },
+    clients: { claim: async () => {} },
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    skipWaiting: async () => { skipWaitingCalled = true; }
+  };
+  const caches = {
+    open: async (name) => ({
+      addAll: async (assets) => { cachedAssets = [...assets]; }
+    }),
+    keys: async () => ['burteks-ai-shell-v4', 'burteks-ai-shell-v5', 'other-app-cache'],
+    delete: async () => true
+  };
+  runInNewContext(source, { self, caches, URL, Promise, fetch: async () => ({}) });
+  let installPromise;
+  listeners.get('install')({ waitUntil: (promise) => { installPromise = promise; } });
+  await installPromise;
+  assert.ok(cachedAssets.includes('./app/index.html'));
+  assert.ok(cachedAssets.includes('./core/academy-progress.mjs'));
+  assert.ok(cachedAssets.includes('./app/local-knowledge-store.js'));
+  assert.equal(skipWaitingCalled, true);
+});
+
+test('service worker activation deletes only prior BURTEKS-AI shell caches and claims clients', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  const deleted = [];
+  let claimCalled = false;
+  const self = {
+    clients: { claim: async () => { claimCalled = true; } },
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    skipWaiting: async () => {}
+  };
+  const caches = {
+    keys: async () => [
+      'burteks-ai-shell-v4',
+      'burteks-ai-shell-v5',
+      'other-app-cache',
+      'user-generated-cache'
+    ],
+    delete: async (key) => { deleted.push(key); return true; }
+  };
+  runInNewContext(source, { self, caches, URL, Promise, fetch: async () => ({}) });
+  let activatePromise;
+  listeners.get('activate')({ waitUntil: (promise) => { activatePromise = promise; } });
+  await activatePromise;
+  assert.deepEqual(deleted, ['burteks-ai-shell-v4']);
+  assert.equal(claimCalled, true);
+});
