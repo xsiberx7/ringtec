@@ -968,3 +968,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 117. Mobil app shell meta viewport içinde `viewport-fit=cover` tanımlamalı; alt gezinme güvenli alanı `env(safe-area-inset-bottom)` ile hesaba katmalı ve dar/geniş ekran kırılımları korunmalıdır.
+
+
+118. Mobil uygulama kabuğu üst güvenli alanı `env(safe-area-inset-top)` ile hesaba katmalı; alt gezinme de `env(safe-area-inset-bottom)` değerini korumalıdır. Çentikli ekranlarda başlık sistem alanının altına taşmamalıdır.
