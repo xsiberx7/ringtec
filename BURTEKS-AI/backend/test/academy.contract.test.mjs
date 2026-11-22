@@ -134,3 +134,20 @@ test('academy assessment rejects malformed answer keys and unknown answer option
   assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-99': 'A' }));
   assert.equal(evaluateAcademyAssessment(valid, { 'Q-01': 'OPT-A' }).passed, false);
 });
+
+
+test('academy course preserves validated related glossary term identifiers', () => {
+  const input = course();
+  input.modules[0].lessons[0].relatedTermIds = ['GLOSSARY-FIBER', 'GLOSSARY-YARN'];
+  const result = validateAcademyCourse(input);
+  const links = result.modules[0].lessons[0].relatedTermIds;
+  assert.deepEqual(links, ['GLOSSARY-FIBER', 'GLOSSARY-YARN']);
+  assert.ok(Object.isFrozen(links));
+  assert.throws(() => validateAcademyCourse(course({
+    modules: [{ moduleId: 'MOD-01', title: 'Module', lessons: [{
+      lessonId: 'LESSON-01', title: 'Lesson', learningObjectives: ['Objective'],
+      contentBlocks: [{ type: 'TEXT', body: 'Body' }], estimatedMinutes: 10,
+      relatedTermIds: ['TERM-ONE', 'TERM-ONE']
+    }] }]
+  })));
+});
