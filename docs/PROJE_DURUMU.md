@@ -45,7 +45,7 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 285
 - Kumaş gramajı (g/m²) hesaplama adayı eklendi: numune kütlesi (g) / alan (m²).
 - Katalog ve sözleşme testlerine hesaplama ve sıfır alan doğrulaması eklendi.
-- CI doğrulaması bekleniyor.
+- Android CI run #457 ve Node CI run #345 üzerinde başarılı.
 
 ## Stage 286
 - Kumaş eni birim dönüşümü hesaplama adayı eklendi (cm → m ve inç).
