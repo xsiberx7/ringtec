@@ -1055,3 +1055,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 144. BURTEKS-AI yerel model Conversation yapılandırması: sistem talimatı Türkçe tekstil teknik öğretmeni rolünü, formül/birim/varsayım açıklamasını ve belirsizlik yönetimini içermelidir. Gerçek stok/sipariş/üretim/kalite/bakım/personel kayıtları ve makine kontrolü kapsam dışı kalmalıdır. `ThinkingConfig(enableThinking=false, thinkingTokenBudget=0)` ve `ConversationConfig(maxOutputToken=512)` uygulanmalıdır. Bu sözleşme model cevap kalitesini veya cihaz performansını kanıtlamaz.
+
+
+145. Native cihaz ön koşulu: `OfflineAiDeviceEligibility` ARM64 ABI, en az 6 GiB toplam RAM, en az 3 GiB uygulama boş depolaması ve `lowMemory=false` koşullarını aramalıdır. Koşullar sağlanmazsa model Engine başlatılmamalı; ana uygulamanın diğer modülleri çalışmaya devam etmelidir. Ön koşulların geçilmesi fiziksel cihaz inference kabulü sayılmaz.
