@@ -807,3 +807,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android Gradle asset senkronizasyonunun src/app, src/core ve üst dizindeki service worker kaynaklarını APK içine taşıdığı da aynı testte kontrol edilir.
 - Android kabul planına uçak modu, yerel modül yüklemesi, APK kaynak eşleşmesi ve eksik önbellek kaynağı davranışı kontrolleri eklendi.
 - Stage 390 sırasında Android WebView güvenilir yol kuralı güçlendirilirken bir eski regex testi başarısız oldu; test güncel çok satırlı güvenlik kuralıyla hizalandı. Düzeltilmiş Node CI run #579 doğrulaması bekleniyor.
+
+
+## Stage 392
+- Android WebView güvenilir uygulama yolu denetimi path prefix karşılaştırmasından segment bazlı doğrulamaya taşındı.
+- Güvenilir yol yalnızca HTTPS, appassets.androidplatform.net, varsayılan/443 portu ve assets/www/app altında en az bir dosya segmentiyle kabul edilir.
+- "." ve ".." segmentleri reddedilir; dosya seçici ve Android dosya köprüsü aynı güvenilir origin denetimini kullanır.
+- Android wrapper sözleşme testleri port, segment ve traversal sınırlarını doğrulayacak şekilde güncellendi; gerçek cihaz kabul planına negatif yol testi eklendi.
