@@ -619,3 +619,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik içerik inceleme protokolü için dokümantasyon sözleşme testi eklendi.
 - Test, REVIEWED kapıları, kaynak kataloğu zorunluluğu, DRAFT statüsü ve operasyonel talimatların kapsam dışı olmasını denetler.
 - CI doğrulaması bekleniyor.
+
+
+## Stage 366
+- Sözlük kaynak kataloğundaki kimlikler de benzersiz ve geçerli teknik kimlik biçiminde olmak zorundadır.
+- Tekrarlanan veya hatalı kaynak kataloğu kimlikleri için ek regresyon testi eklendi.
+- CI doğrulaması bekleniyor.
