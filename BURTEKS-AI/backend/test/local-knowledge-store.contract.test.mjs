@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalKnowledgeStore } from '../../../src/app/local-knowledge-store.js';
+import { buildTechnicalTeacherContext } from '../../../src/core/technical-teacher.mjs';
 
 function memoryStorage() {
   const values = new Map();
@@ -50,4 +51,17 @@ test('local knowledge store reports corrupted local data', () => {
   storage.setItem('burteks-ai.knowledge.drafts.v1', '{invalid');
   const store = createLocalKnowledgeStore(storage);
   assert.throws(() => store.load(), /veri biçimi geçersiz/);
+});
+
+
+test('technical teacher never treats locally saved unverified drafts as evidence', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  const context = buildTechnicalTeacherContext(store.load(), {
+    query: 'cotton',
+    asOf: '2026-11-22'
+  });
+  assert.equal(context.status, 'INSUFFICIENT_VERIFIED_EVIDENCE');
+  assert.equal(context.evidence.length, 0);
 });
