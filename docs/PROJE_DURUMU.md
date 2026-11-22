@@ -1209,3 +1209,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Boyut sınırını aşan dosyada input sıfırlanır; normal içe aktarma denemelerinin sonunda da dosya alanı temizlenerek aynı dosyanın tekrar seçilebilmesi sağlanır. Android kabul planına 108 numaralı kontrol eklendi.
 - Stage 443 manifest sözleşme testindeki ilk CI hatası ürün kodu değil, test regex'inde fazla kaçış karakteriydi; düzeltme sonrası backend CI #815 ve Android CI #703 bekleniyor.
 - Gerçek Android dosya seçicisiyle JSON içe aktarma akışı fiziksel cihazda henüz doğrulanmadı; ara APK/ZIP teslim edilmez.
+
+
+## Stage 445
+- Uygulama HTML kabuğunun Content Security Policy (CSP) kuralları için otomatik güvenlik testi eklendi. Script, bağlantı, varsayılan kaynak, nesne, base URI ve form hedefi yalnızca yerel uygulama origin'iyle sınırlandırılır.
+- `unsafe-eval` ve uzak HTTPS kaynak izni eklenmesi CI'da yakalanır. Android kabul planına 109 numaralı kontrol eklendi.
+- Stage 443 backend CI #815 ve Android CI #703 başarılıdır. Stage 444 son düzeltme sonrası backend CI #819 ve Android CI #707 beklenmektedir.
+- CSP sözleşmesi otomatik olarak denetlenir; gerçek cihazda ağ trafiği penetrasyon testi henüz yapılmadı. Ara APK/ZIP teslim edilmez.
