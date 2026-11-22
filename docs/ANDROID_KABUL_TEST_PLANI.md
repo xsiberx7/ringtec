@@ -34,6 +34,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 19. Ders tamamlandı işareti cihazda kalıcıdır; uygulama yeniden açıldığında korunur ve kullanıcı tarafından geri alınabilir.
 20. Yerel öğrenme ilerlemesi sıfırlanabilir; hiçbir ilerleme sunucuya veya çalışan performans kaydına gönderilmez.
 21. Android depolama erişimi kısıtlandığında Akademi ekranı kapanmaz; ilerleme kaydetme/sıfırlama hatası kullanıcıya bildirilir.
+22. Academy ilerleme JSON yedeği oluşturulur, kopyalanıp geri yüklenir; bozuk, bilinmeyen veya fazla büyük yedek mevcut ilerlemeyi değiştirmez.
 
 ## Yayın öncesi kapatma koşulları
 
