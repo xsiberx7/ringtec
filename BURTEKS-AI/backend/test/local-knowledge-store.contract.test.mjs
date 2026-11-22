@@ -189,3 +189,27 @@ test('invalid replacement backup is rejected without clearing existing education
   assert.throws(() => store.importData(JSON.stringify(invalid), 'replace'));
   assert.equal(store.exportData(), before);
 });
+
+
+test('failed local clear preserves the existing educational snapshot', () => {
+  const values = new Map();
+  let rejectRemoval = false;
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, value); },
+    removeItem(key) {
+      if (rejectRemoval) throw new Error('storage removal unavailable');
+      values.delete(key);
+    }
+  };
+  const store = createLocalKnowledgeStore(storage);
+  store.addSource(source);
+  store.addClaim(claim);
+  const before = values.get('burteks-ai.knowledge.drafts.v1');
+  rejectRemoval = true;
+
+  assert.throws(() => store.clear(), /storage removal unavailable/);
+  assert.equal(values.get('burteks-ai.knowledge.drafts.v1'), before);
+  assert.equal(store.load().sources.length, 1);
+  assert.equal(store.load().claims.length, 1);
+});
