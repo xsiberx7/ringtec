@@ -284,4 +284,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Makine referansı en az bir kaynakla, bileşen özeti de kaynak kimlikleriyle ilişkilendirilir.
 - Teknik Bilgi ekranına makine referansı ekleme, listeleme ve taslak arama arayüzü eklendi.
 - Tüm makine kayıtları UNVERIFIED kalır; kontrol komutları ve operasyonel alanlar reddedilir.
-- Yerel makine referans taslak depolama testi run #203 üzerinde başarılı; ekran sözleşmesi run #205 ve Android debug derlemesi run #94 ile takip ediliyor.
+- Yerel makine referans taslak depolama ve ekran sözleşme testleri run #203–#205 üzerinde başarılı; Android debug derlemesi run #94 ile takip ediliyor.
