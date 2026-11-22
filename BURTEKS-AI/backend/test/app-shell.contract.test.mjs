@@ -276,3 +276,12 @@ test('textile glossary screen filters by category and renders localized category
   assert.match(main, /categoryInput\.addEventListener\('change', renderResults\)/);
   assert.match(main, /Malzemeler ve elyaf/);
 });
+
+
+test('textile glossary announces filtered result count accessibly', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(screens, /id="glossary-count" class="field-help" aria-live="polite"/);
+  assert.match(main, /count\.textContent = entries\.length \+ ' terim bulundu/);
+  assert.match(main, /count\.textContent = 'Arama tamamlanamadı\.'/);
+});
