@@ -346,6 +346,22 @@ export function renderKnowledge() {
       <div id="knowledge-claim-list" class="knowledge-list"></div>
       <div id="machine-reference-list" class="knowledge-list"></div>
     </section>
+    <section class="panel knowledge-backup-panel">
+      <h2>Yerel taslak yedeği</h2>
+      <p>Kaynak, iddia ve makine referansı taslaklarını JSON olarak dışa aktarabilir veya geri yükleyebilirsiniz. İçe aktarılan iddialar güvenlik için yeniden UNVERIFIED durumuna alınır.</p>
+      <div class="backup-controls">
+        <button id="knowledge-export-button" class="primary-button" type="button">Yedeği dışa aktar</button>
+        <label class="field-label">İçe aktarma biçimi
+          <select id="knowledge-import-mode" class="control">
+            <option value="merge">Mevcut taslaklarla birleştir</option>
+            <option value="replace">Mevcut taslakların yerine koy</option>
+          </select>
+        </label>
+        <label class="field-label">Yedek JSON dosyası
+          <input id="knowledge-import-file" class="control" type="file" accept="application/json,.json">
+        </label>
+      </div>
+    </section>
     <section class="panel">
       <h2>Teknik bilgi araması</h2>
       <label class="field-label">Arama metni
