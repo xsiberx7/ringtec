@@ -228,7 +228,15 @@ export function renderAcademy() {
     <section class="panel academy-progress-panel">
       <h2>Öğrenme ilerlemesi</h2>
       <p id="academy-progress-status" aria-live="polite">Ders tamamlama işaretleri yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.</p>
-      <button type="button" id="academy-progress-clear" class="secondary-button">Yerel ilerlemeyi sıfırla</button>
+      <div class="academy-backup-controls">
+        <label class="field-label" for="academy-progress-backup">İlerleme yedeği (JSON)</label>
+        <textarea id="academy-progress-backup" class="control" rows="5" spellcheck="false" placeholder="Yedek oluşturduktan sonra bu metni kopyalayabilir veya mevcut yedeği buraya yapıştırabilirsiniz."></textarea>
+        <div class="button-row">
+          <button type="button" id="academy-progress-export" class="secondary-button">Yedeği oluştur</button>
+          <button type="button" id="academy-progress-import" class="secondary-button">Yedeği geri yükle</button>
+          <button type="button" id="academy-progress-clear" class="secondary-button">Yerel ilerlemeyi sıfırla</button>
+        </div>
+      </div>
     </section>
     ${assessmentForms}
     ${competencyWidget}
