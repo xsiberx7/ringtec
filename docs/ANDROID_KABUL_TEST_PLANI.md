@@ -179,3 +179,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 92. Android WebView yerel asset yükleyicisi HTML/HTM için text/html, CSS için text/css ve SVG için image/svg+xml türlerini de açıkça atamalı; uygulama kabuğu, stil ve ikon yanıtlarının MIME türü cihazın uzantı tahminine bağlı kalmamalıdır.
+
+
+93. Debug ve release APK'larında her APP_FILES varlığı ve service-worker.js tam bir kez bulunmalıdır; eksik veya yinelenen ZIP girdileri paket kabulünü başarısız kılmalıdır.
