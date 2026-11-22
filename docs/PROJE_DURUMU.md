@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 287
-v0.2.87-dev
+Stage 288
+v0.2.88-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -56,6 +56,11 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 287
 - Teorik kumaş uzunluğu hesaplama adayı eklendi (kütle + gramaj + en).
 - Sözleşme testlerine hesaplama ve geçersiz en kontrolü eklendi.
+- CI doğrulaması bekleniyor.
+
+## Stage 288
+- Teorik kumaş alanı hesaplama adayı eklendi (kütle + gramaj -> m²).
+- Formül kataloğu ve sözleşme testlerine normal hesaplama ile sıfır gramaj doğrulaması eklendi.
 - CI doğrulaması bekleniyor.
 
 ## Teslim hedefi
