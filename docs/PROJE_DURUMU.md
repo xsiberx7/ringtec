@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 387
+Stage 388
 v0.3.25-dev
 
 ## Proje amacı
@@ -773,4 +773,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 387
 - Uygulama sürümü 0.3.25-dev olarak ilerletildi.
 - Android versionCode 19'dan 20'ye çıkarıldı; Gradle yapılandırması, uygulama sürüm etiketi ve CI APK metadata kontrolü eşitlendi.
-- App shell sürüm sözleşme testi güncellendi; yeni sürüm için CI doğrulaması bekleniyor.
+- App shell sürüm sözleşmesi güncellendi. İlk Android wrapper testinde workflow sürüm regex'inin eski 0.3.24-dev değerinde kaldığı görüldü; test regex'i de 0.3.25-dev olarak düzeltildi, güncel CI doğrulaması bekleniyor.
+
+
+## Stage 388
+- Android wrapper sözleşme testindeki workflow versionName regex'i 0.3.25-dev ile hizalandı.
+- versionCode 20, versionName 0.3.25-dev, uygulama config sürümü ve CI APK metadata kontrolü aynı sürümü bekler.
+- CI doğrulaması bekleniyor.
