@@ -243,3 +243,13 @@ test('competency learning recommendations resolve linked courses to readable tit
   assert.match(main, /Önerilen eğitim/);
   assert.match(main, /courseTitles\.join\(', '\)/);
 });
+
+
+test('technical teacher evidence view displays claim identity and source publisher', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /item\.claimId/);
+  assert.match(main, /item\.subjectType/);
+  assert.match(main, /item\.confidence/);
+  assert.match(main, /source\.publisher/);
+  assert.match(main, /source\.sourceId/);
+});
