@@ -185,3 +185,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 94. Android web varlıkları paketlenmeden önce Gradle Sync göreviyle kaynak klasörlerden hedef assets/www ağacına kopyalanmalıdır; Sync görevi eski kaynakta artık bulunmayan varlıkları hedefte bırakmamalı ve preBuild öncesinde çalışmalıdır.
+
+
+95. Android teknik taslak yedeği dışa aktarma köprüsü 2 MB içerik sınırı, güvenilir uygulama origin kontrolü, güvenli dosya adı, kullanıcı tarafından seçilen ACTION_CREATE_DOCUMENT hedefi ve UTF-8 yazımıyla sınırlandırılmalıdır. Dosya seçici yalnızca güvenilir uygulama sayfasından açılmalı; içe aktarma tarafında da 2 MB sınırı ve mevcut şema doğrulaması korunmalıdır.
