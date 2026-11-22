@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 292
-v0.2.92-dev
+Stage 293
+v0.2.93-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -96,3 +96,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Hatalı istekler açık HTTP 400 Bad Request ile reddedilir.
 - Backend TypeScript derlemesinde ortak JavaScript çekirdeğinin güvenli modül çözümlemesi için allowJs etkinleştirildi.
 - Stage 292 CI doğrulaması bekleniyor.
+
+
+## Stage 293
+- CI'da FormulaController dekoratör derleme hatası tespit edildi.
+- NestJS için experimentalDecorators ve emitDecoratorMetadata TypeScript ayarları etkinleştirildi.
+- Stage 291 ilk controller commitinde CI başarısızdı; düzeltme sonrası yeniden doğrulama bekleniyor.
