@@ -158,3 +158,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yanıt değerlendirmesi puan ve öğrenme geri bildirimi üretir; öğrenci hesabı veya kalıcı performans kaydı tutmaz.
 - Geri bildirim kapsamı EPHEMERAL_EDUCATIONAL_FEEDBACK olarak sabitlenir.
 - Stage 300 CI doğrulaması bekleniyor.
+
+
+## Stage 301
+- Eğitim amaçlı yetkinlik çerçevesi ve beş seviyeli açıklayıcı rubrik modeli eklendi.
+- Yetkinlikler tekstil alanlarına göre sınıflandırılır; ilişkili eğitim kursları öneri olarak bağlanabilir.
+- Geçici mevcut seviye girdilerinden hedef seviyeye göre öğrenme açığı ve kurs önerisi üretilir.
+- Kişi/çalışan performans kaydı veya fabrika operasyon değerlendirmesi tutulmaz.
+- Stage 301 CI doğrulaması bekleniyor.
