@@ -882,4 +882,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İlk başarılı yazma işleminde yerel snapshot schemaVersion: 1 ile kalıcılaştırılır.
 - Bilinmeyen/ileri şema sürümleri reddedilir; okuma ve kayıt ekleme girişimleri mevcut ham depolama içeriğini değiştirmez.
 - Geriye dönük geçiş, ileri sürüm reddi ve uygulama sözleşmesi testleri eklendi; Android kabul planına dört cihaz kontrolü eklendi.
-- Fiziksel Android cihaz testi yapılmış sayılmaz; migration ve sözleşme testleri CI run #632/#633, Android kabul derlemesi CI run #634 üzerinde başarılı.
+- Fiziksel Android cihaz testi yapılmış sayılmaz; migration/sözleşme testleri CI run #632/#633 ve birleştirilmiş devamlılık/şema regresyonları backend CI run #636 üzerinde başarılı; Android kabul derlemesi CI run #634 başarılı, son commit için Android CI run #524 sürüyor.
