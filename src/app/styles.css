@@ -93,3 +93,7 @@ button, input, select { font: inherit; }
 .assessment-question legend { padding: 0 4px; font-size: 13px; font-weight: 750; line-height: 1.5; }
 .assessment-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
 .assessment-option input { margin-top: 2px; accent-color: var(--teal); }
+
+.competency-panel { margin-top: 18px; }
+.competency-level-field { margin: 12px 0; }
+.competency-panel .primary-button { width: 100%; margin-top: 6px; }
