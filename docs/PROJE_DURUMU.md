@@ -911,3 +911,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Merge ve replace modlarının her ikisinde üç kayıt türü için yinelenen kimlik regresyon testleri eklendi; her başarısız denemeden sonra mevcut kaynak, iddia ve makine referansı yedeğinin birebir aynı kaldığı doğrulanır.
 - Android kabul planına kontrol 56 eklendi. Kapsam yalnızca yerel eğitim taslaklarıdır; operasyonel fabrika verisi veya canlı bağlantı eklenmedi.
 - Backend ve Android CI doğrulaması bu commitler için bekleniyor.
+
+
+## Stage 407
+- Eğitim amaçlı teknik taslak yedeği içe aktarımında iddiaların kaynak bağlantıları, makine referanslarının kaynak bağlantıları ve makine bileşenlerinin kaynak bağlantıları için bütünlük regresyon testleri eklendi.
+- Kaynak listesinde bulunmayan kimliklere bağlanan kayıtlar hem merge hem replace modunda reddedilir; başarısız her içe aktarma denemesinden sonra önceki yedek birebir korunur.
+- Makine referansı içindeki yinelenen componentId değerleri hem merge hem replace modunda reddedilir; mevcut taslakların değişmediği doğrulanır.
+- Android kabul planına kontroller 57 ve 58 eklendi. Bunlar yalnızca eğitim amaçlı yerel teknik referanslardır; canlı fabrika verisi, makine kontrolü veya operasyonel kayıt kapsamı eklenmedi.
+- Backend ve Android CI doğrulaması Stage 407 commitleri için bekleniyor; fiziksel Android cihaz kabulü ayrıca yapılmalıdır.
