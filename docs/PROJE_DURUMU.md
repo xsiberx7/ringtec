@@ -398,3 +398,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Yetkinlik öğrenme yolu, eşleşen kurs kimliklerini artık Textile Academy'deki okunabilir kurs başlıklarına dönüştürerek gösterir.
 - Eşleşmemiş yetkinliklerde kurs bulunmadığı açıkça belirtilir; kimlik yerine tahmini kurs adı gösterilmez.
 - Yetkinlik-kurs öneri sunumu için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+
+
+## Stage 332
+- Android CI artık debug APK yanında imzasız release varyantını da derler.
+- Her iki APK'de paket adı, versionCode, uygulama HTML'i, Formula Engine ve service worker varlığı doğrulanır.
+- İmzasız release APK yalnızca derleme doğrulamasıdır; dağıtılabilir nihai paket değildir.
+- İmzalama anahtarı, versionCode son artışı ve gerçek cihaz kabul testleri yayın öncesi kapatma koşulu olarak korunur.
+- Stage 332 CI doğrulaması bekleniyor.
