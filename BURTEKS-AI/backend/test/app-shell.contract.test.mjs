@@ -960,7 +960,7 @@ test('Mobile shell respects display cutouts and safe-area insets on compact devi
   const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
   assert.ok(html.includes('viewport-fit=cover'));
   assert.ok(css.includes('env(safe-area-inset-bottom)'));
-  assert.ok(css.includes('padding: env(safe-area-inset-top) 20px 96px;'));
+  assert.ok(css.includes('padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 96px max(20px, env(safe-area-inset-left));'));
   assert.ok(css.includes('@media (max-width: 520px)'));
   assert.ok(css.includes('@media (min-width: 760px)'));
 });
