@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from '../../../src/app/navigation.js';
-import { renderScreen, getFormulaSchema } from '../../../src/app/screens.js';
+import { renderScreen, getFormulaSchema, getFormulaIds } from '../../../src/app/screens.js';
 
 test('mobile app shell exposes the five core educational sections', async () => {
   const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
@@ -85,4 +85,32 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(serviceWorker, /\.\/core\/formula-engine\.mjs/);
   assert.match(serviceWorker, /\.\/core\/technical-teacher\.mjs/);
   assert.match(serviceWorker, /cache\.addAll\(APP_FILES\)/);
+});
+
+
+test('all exposed calculator schemas have accessible, bounded field definitions', () => {
+  const formulaIds = getFormulaIds();
+  assert.ok(formulaIds.length >= 9);
+  assert.equal(new Set(formulaIds).size, formulaIds.length);
+
+  for (const formulaId of formulaIds) {
+    const schema = getFormulaSchema(formulaId);
+    assert.ok(schema, `Missing schema for ${formulaId}`);
+    assert.ok(schema.title.length > 0);
+    assert.ok(schema.description.length > 0);
+    assert.ok(schema.fields.length > 0);
+    const names = schema.fields.map((field) => field.name);
+    assert.equal(new Set(names).size, names.length);
+    for (const field of schema.fields) {
+      assert.ok(field.label.length > 0);
+      assert.ok(Number.isFinite(Number(field.min)));
+      if (field.max !== undefined) {
+        assert.ok(Number(field.max) >= Number(field.min));
+      }
+    }
+  }
+
+  const calculationScreen = renderScreen('calculations');
+  assert.match(calculationScreen, /aria-describedby="formula-description"/);
+  assert.match(calculationScreen, /role="status" aria-live="polite" aria-atomic="true"/);
 });
