@@ -131,3 +131,65 @@ test('progress snapshots and completed lesson arrays are immutable', () => {
   assert.equal(Object.isFrozen(progress.completedLessonIds), true);
   assert.throws(() => progress.completedLessonIds.push('LESSON-TWO'), TypeError);
 });
+
+
+test('backup export and import round-trip only the validated academy progress', () => {
+  const source = createAcademyProgressStore(memoryStorage(), knownLessons);
+  source.setCompleted('LESSON-THREE', true);
+  source.setCompleted('LESSON-ONE', true);
+
+  const backup = source.exportBackup();
+  const target = createAcademyProgressStore(memoryStorage(), knownLessons);
+  const restored = target.importBackup(backup);
+
+  assert.deepEqual(restored.completedLessonIds, ['LESSON-ONE', 'LESSON-THREE']);
+  assert.deepEqual(target.load(), restored);
+  assert.equal(JSON.parse(backup).format, 'BURTEKS-AI-ACADEMY-PROGRESS');
+  assert.equal(JSON.parse(backup).formatVersion, 1);
+});
+
+test('invalid backup payloads are rejected without overwriting existing progress', () => {
+  const storage = memoryStorage();
+  const store = createAcademyProgressStore(storage, knownLessons);
+  store.setCompleted('LESSON-TWO', true);
+  const original = storage.inspect();
+
+  const invalidBackups = [
+    '{',
+    JSON.stringify({ format: 'OTHER', formatVersion: 1, progress: { schemaVersion: 1, completedLessonIds: [] } }),
+    JSON.stringify({ format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 2, progress: { schemaVersion: 1, completedLessonIds: [] } }),
+    JSON.stringify({ format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1, progress: { schemaVersion: 2, completedLessonIds: [] } }),
+    JSON.stringify({ format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1, progress: { schemaVersion: 1, completedLessonIds: ['LESSON-UNKNOWN'] } }),
+    JSON.stringify({ format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1, progress: { schemaVersion: 1, completedLessonIds: ['LESSON-ONE', 'LESSON-ONE'] } })
+  ];
+
+  for (const backup of invalidBackups) {
+    assert.throws(() => store.importBackup(backup));
+    assert.equal(storage.inspect(), original);
+    assert.deepEqual(store.load().completedLessonIds, ['LESSON-TWO']);
+  }
+});
+
+test('backup import rejects empty, non-string, and oversized input', () => {
+  const store = createAcademyProgressStore(memoryStorage(), knownLessons);
+  assert.throws(() => store.importBackup(''), /64 KB/);
+  assert.throws(() => store.importBackup(null), /64 KB/);
+  assert.throws(() => store.importBackup(' '.repeat(64 * 1024 + 1)), /64 KB/);
+});
+
+test('backup import validates before a storage write is attempted', () => {
+  let writes = 0;
+  const storage = {
+    getItem: () => null,
+    setItem: () => { writes += 1; throw new Error('storage unavailable'); },
+    removeItem: () => {}
+  };
+  const store = createAcademyProgressStore(storage, knownLessons);
+  const invalid = JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS',
+    formatVersion: 1,
+    progress: { schemaVersion: 1, completedLessonIds: ['LESSON-MISSING'] }
+  });
+  assert.throws(() => store.importBackup(invalid), /Ders katalogda bulunamadı/);
+  assert.equal(writes, 0);
+});
