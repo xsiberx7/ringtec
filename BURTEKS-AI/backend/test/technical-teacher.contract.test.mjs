@@ -107,7 +107,7 @@ test('grounded teacher request contains only reviewed evidence and explicit cita
   assert.equal(request.mode, 'GROUNDED_GENERATION');
   assert.equal(request.evidence.length, 1);
   assert.equal(request.evidence[0].claimId, 'CLM-TEACH-01');
-  assert.deepEqual(request.citationPolicy.allowedIds.sort(), ['CLM-TEACH-01', 'SRC-TEACH-01']);
+  assert.deepEqual([...request.citationPolicy.allowedIds].sort(), ['CLM-TEACH-01', 'SRC-TEACH-01']);
   assert.equal(request.citationPolicy.required, true);
   assert.equal(request.citationPolicy.unsupportedClaims, 'DO_NOT_INVENT');
   assert.equal(request.usageScope, 'GROUNDED_TEACHER_REQUEST');
