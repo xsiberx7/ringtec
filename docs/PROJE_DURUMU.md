@@ -433,3 +433,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - PWA manifestine ölçeklenebilir BURTEKS-AI SVG uygulama simgesi eklendi.
 - Simge offline service worker cache listesine dahil edildi ve Android asset kopyalama hattında otomatik paketlenir.
 - Manifest-simge eşleşmesi, SVG varlığı ve offline cache bağlantısı test edildi; CI doğrulaması bekleniyor.
+
+
+## Stage 337
+- Android CI debug ve imzasız release APK kontrollerine SVG uygulama simgesi varlığı da eklendi.
+- Web app icon'un Android assets içine kopyalandığı iki APK varyantında doğrulanır.
+- Android paket sözleşme testi simge asset kontrolünü kapsar; CI doğrulaması bekleniyor.
