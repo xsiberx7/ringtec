@@ -148,7 +148,8 @@ function bindKnowledgeScreen() {
     searchResults.replaceChildren();
     try {
       const results = store.search(searchInput.value, includeDrafts.checked);
-      if (results.length === 0) {
+      const machineResults = store.searchMachineReferences(searchInput.value, includeDrafts.checked);
+      if (results.length === 0 && machineResults.length === 0) {
         searchResults.textContent = includeDrafts.checked
           ? 'Bu aramayla eşleşen kayıt bulunamadı.'
           : 'İncelenmiş eşleşme yok. Taslakları görmek için kutuyu işaretleyebilirsiniz.';
@@ -168,7 +169,6 @@ function bindKnowledgeScreen() {
         searchResults.append(item);
       }
 
-      const machineResults = store.searchMachineReferences(searchInput.value, includeDrafts.checked);
       for (const machine of machineResults) {
         const item = document.createElement('article');
         item.className = 'knowledge-item';
