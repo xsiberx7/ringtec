@@ -277,3 +277,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - HTTP entegrasyon testleri geçerli makine aile/bileşen özetini ve kontrol komutu alanlarının reddedilmesini kapsar.
 - Bu uç yalnızca eğitim amaçlı referansı doğrular; makine kontrolü veya çalışma talimatı yürütmez.
 - İlk backend derlemesinde TypeScript bildirimi giriş türü uyuşmazlığı verdi; doğrulama fonksiyonu unknown sınırına çekildi. Düzeltme ve makine referans HTTP entegrasyon testleri run #194–#195 üzerinde başarılı; Android derlemesi ayrıca takip ediliyor.
+
+
+## Stage 316
+- Cihaz içi Teknik Bilgi deposu artık makine ailesi ve bileşen referansı taslaklarını da saklar.
+- Makine referansı en az bir kaynakla, bileşen özeti de kaynak kimlikleriyle ilişkilendirilir.
+- Teknik Bilgi ekranına makine referansı ekleme, listeleme ve taslak arama arayüzü eklendi.
+- Tüm makine kayıtları UNVERIFIED kalır; kontrol komutları ve operasyonel alanlar reddedilir.
+- Stage 316 CI doğrulaması bekleniyor.
