@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createSignedAndroidModelManifest } from '../../../scripts/create-model-manifest.mjs';
+import { verifyOfflineModelManifest } from '../../../src/core/offline-ai-model-manifest.mjs';
 
 test('Android model manifest generator signs the exact payload with a P-256 key', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'burteks-manifest-'));
@@ -34,6 +35,17 @@ test('Android model manifest generator signs the exact payload with a P-256 key'
     assert.equal(payload.bytes, Buffer.byteLength('model-fixture-bytes'));
     assert.equal(payload.sha256.length, 64);
     assert.equal(verify('sha256', Buffer.from(manifest.signedManifestPayload), publicKey, signature), true);
+    const validated = await verifyOfflineModelManifest(manifest, {
+      trustedSignerId: manifest.signerId,
+      verifySignature: async (payload, encodedSignature) => verify(
+        'sha256',
+        Buffer.from(JSON.stringify(payload), 'utf8'),
+        publicKey,
+        Buffer.from(encodedSignature, 'base64')
+      )
+    });
+    assert.equal(validated.trusted, true);
+    assert.equal(validated.sha256, payload.sha256);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
