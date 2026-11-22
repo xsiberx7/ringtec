@@ -13,7 +13,10 @@ import java.io.File
  * publisher-signature trust chain must be configured and verified before any
  * model can be passed to load(). Call all methods from a background executor.
  */
-internal class OfflineAiEngine(context: Context) {
+internal class OfflineAiEngine(
+    context: Context,
+    private val trustGate: OfflineAiModelTrustGate
+) {
     private companion object {
         const val MAX_OUTPUT_TOKENS = 512
     }
@@ -25,7 +28,11 @@ internal class OfflineAiEngine(context: Context) {
     fun load(modelFile: File) = synchronized(lock) {
         if (engine != null && conversation != null) return@synchronized
         require(modelFile.isFile && modelFile.length() > 0L) {
-            "Doğrulanmış LiteRT-LM model dosyası bulunamadı."
+            "LiteRT-LM model dosyası bulunamadı."
+        }
+        val metadataFile = File(modelFile.parentFile, "model-integrity.json")
+        require(trustGate.verify(modelFile, metadataFile)) {
+            "Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı; inference kapalı."
         }
 
         val candidate = Engine(
