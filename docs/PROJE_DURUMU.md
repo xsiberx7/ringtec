@@ -478,3 +478,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Dokuma/örme yapıları (çözgü, atkı, ilmek), iplik özellikleri (büküm, numara), dokuma sıklıkları, boyama/ağartma ve çekmezlik/boncuklanma/çekme mukavemeti kavramları eklendi.
 - Yeni terimlerin tamamı kaynak incelemesi yapılana kadar DRAFT durumundadır ve AI öğretmen kanıt havuzuna dahil değildir.
 - Terim kapsamı ve katalog bütünlüğü testleri güncellendi; CI doğrulaması bekleniyor.
+
+
+## Stage 344
+- Android gerçek cihaz kabul planı, 25 terimli sözlük ve kategori filtresi davranışını kapsayacak şekilde güncellendi.
+- Türkçe terim/İngilizce diğer ad araması ve kategori değişiminde sonuç yenilenmesi manuel cihaz kontrol listesine eklendi.
+- Bu maddeler henüz gerçek cihazda çalıştırılmış kabul edilmez; son cihaz kabul aşamasında doğrulanacaktır.
+- CI doğrulaması bekleniyor.
