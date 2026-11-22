@@ -1,5 +1,6 @@
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
+import { createAcademyProgressStore } from '../core/academy-progress.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { buildTechnicalTeacherContext } from '../core/technical-teacher.mjs';
 import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
@@ -15,6 +16,7 @@ const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
 document.querySelector('#app-version').textContent = `v${APP_CONFIG.version}`;
 let knowledgeStore;
+let academyProgressStore;
 let pendingGlossaryTermId = null;
 
 function render() {
@@ -30,9 +32,75 @@ function render() {
   if (route === 'teacher') bindTeacherScreen();
   if (route === 'academy') {
     bindAcademyAssessment();
+    bindAcademyProgress();
     bindCompetencyPath();
     bindAcademyGlossaryLinks();
   }
+}
+
+function getAcademyProgressStore() {
+  if (academyProgressStore) return academyProgressStore;
+  try {
+    const lessonIds = ACADEMY_COURSES.flatMap((course) =>
+      course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.lessonId))
+    );
+    academyProgressStore = createAcademyProgressStore(window.localStorage, lessonIds);
+    return academyProgressStore;
+  } catch {
+    return null;
+  }
+}
+
+function bindAcademyProgress() {
+  const store = getAcademyProgressStore();
+  const status = document.querySelector('#academy-progress-status');
+  const clearButton = document.querySelector('#academy-progress-clear');
+  const lessonButtons = [...document.querySelectorAll('.academy-lesson-progress')];
+  if (!store) {
+    if (status) status.textContent = 'Bu cihazda yerel öğrenme ilerlemesi saklanamıyor.';
+    for (const button of lessonButtons) button.disabled = true;
+    if (clearButton) clearButton.disabled = true;
+    return;
+  }
+
+  function renderProgress() {
+    const completed = new Set(store.load().completedLessonIds);
+    for (const button of lessonButtons) {
+      const isCompleted = completed.has(button.dataset.academyLessonId);
+      button.setAttribute('aria-pressed', String(isCompleted));
+      button.textContent = isCompleted ? 'Tamamlandı ✓' : 'Tamamlandı olarak işaretle';
+      button.classList.toggle('is-complete', isCompleted);
+    }
+    for (const course of ACADEMY_COURSES) {
+      const lessons = course.modules.flatMap((module) => module.lessons);
+      const done = lessons.filter((lesson) => completed.has(lesson.lessonId)).length;
+      const output = document.querySelector(`[data-course-progress="${course.courseId}"]`);
+      if (output) output.textContent = `İlerleme: ${done}/${lessons.length} ders tamamlandı`;
+    }
+    if (status) status.textContent = 'İlerleme yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.';
+  }
+
+  for (const button of lessonButtons) {
+    button.addEventListener('click', () => {
+      try {
+        const current = new Set(store.load().completedLessonIds);
+        const id = button.dataset.academyLessonId;
+        store.setCompleted(id, !current.has(id));
+        renderProgress();
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'Öğrenme ilerlemesi güncellenemedi.';
+      }
+    });
+  }
+
+  if (clearButton) {
+    clearButton.addEventListener('click', () => {
+      if (!window.confirm('Bu cihazda saklanan ders ilerlemesi sıfırlansın mı?')) return;
+      store.clear();
+      renderProgress();
+    });
+  }
+  renderProgress();
 }
 
 function bindAcademyAssessment() {
