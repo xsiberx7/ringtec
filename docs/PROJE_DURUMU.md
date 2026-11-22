@@ -979,3 +979,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 71–73 numaralı çevrimdışı GET/cache fallback ve GET dışı istek kontrolleri eklendi.
 - Stage 413 backend regresyon düzeltmesi CI backend run #689 üzerinde başarılıdır; Stage 413 Android CI ile Stage 414 CI sonuçları henüz beklenmektedir.
 - Otomatik testler fiziksel Android cihaz doğrulaması yerine geçmez; cihaz kabulü henüz yapılmadı.
+
+
+## Stage 415
+- Service worker GET cache lookup işlemi genel `caches.match()` yerine yalnızca `burteks-ai-shell-v5` uygulama cache'i üzerinden yapılacak şekilde sınırlandı.
+- Böylece aynı URL'nin başka uygulama veya kullanıcı cache alanlarında bulunması BURTEKS-AI'nin çevrimdışı yanıtını yanlış içerikle değiştiremez.
+- Cache hit ve cache miss testleri, genel CacheStorage aramasının kullanılmadığını ve yalnızca uygulama cache'inin açıldığını doğrulayacak şekilde güncellendi.
+- Android kabul planına 74 ve 75 numaralı cache namespace izolasyon kontrolleri eklendi.
+- Stage 414 backend CI #691–#693 ve Android CI #579–#581 başarılıdır. Stage 415 değişikliklerinin CI sonuçları beklenmektedir.
+- Bu aşama yalnızca PWA çevrimdışı cache izolasyonudur; yerel Akademi/teknik taslak depolaması ve projenin eğitim amaçlı kapsamı değişmedi. Fiziksel Android cihaz testi henüz yapılmadı.
