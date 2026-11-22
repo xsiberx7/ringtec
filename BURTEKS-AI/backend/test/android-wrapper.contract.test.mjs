@@ -306,3 +306,19 @@ test('Android backup export prevents overlapping document picker requests', asyn
   assert.match(activity, /catch \(_:\s*Exception\) \{\s*pendingExportContent = null\s*\}/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?pendingExportContent = null/);
 });
+
+
+test('Android backup export reports success cancellation and write failures without injecting dynamic script', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(activity, /val exportResult = when \{[\s\S]*?content == null -> "error"[\s\S]*?destination == null -> "cancelled"[\s\S]*?"success"[\s\S]*?"error"/);
+  assert.match(activity, /openOutputStream\(destination\)[\s\S]*?throw IllegalStateException/);
+  assert.match(activity, /notifyExportResult\(exportResult\)/);
+  assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)[\s\S]*?safeResult = when \(result\)/);
+  assert.match(activity, /CustomEvent\('burteks-ai-export-result'/);
+  assert.match(main, /window\.addEventListener\('burteks-ai-export-result'/);
+  assert.match(main, /success: 'Teknik bilgi yedeği seçtiğiniz dosyaya kaydedildi\.'/);
+  assert.match(main, /cancelled: 'Yedek dışa aktarma iptal edildi\.'/);
+  assert.match(main, /error: 'Yedek dosyası kaydedilemedi; tekrar deneyebilirsiniz\.'/);
+  assert.match(main, /output\.textContent = messages\[event\.detail\?\.status\] \|\| messages\.error/);
+});
