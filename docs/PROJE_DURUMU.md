@@ -897,4 +897,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Geçerli Akademi yedeği geri yüklemesinde depolama yazma hatasının mevcut ders ilerlemesini değiştirmediği test edildi.
 - Akademi ilerlemesi temizlenirken removeItem hatası oluşursa önceki ilerlemenin korunduğu doğrulandı.
 - Android kabul planına üç hata enjeksiyonu ve veri bütünlüğü kontrolü eklendi; gerçek cihaz testi ayrıca yapılmalıdır.
-- Backend CI run #644 başarılı; Android CI run #532 sürüyor.
+- Backend CI run #647 başarılı; Android CI run #535 sürüyor. Alt testler: backend #643/#644 ve Android #531/#532 başarılı.
