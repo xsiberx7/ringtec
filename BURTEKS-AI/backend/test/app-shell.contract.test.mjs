@@ -337,10 +337,12 @@ test('Textile Academy lessons resolve all linked glossary term IDs', async () =>
   const { TEXTILE_GLOSSARY } = await import('../../../src/app/glossary-catalog.js');
   const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const glossaryIds = new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId));
-  const lessons = ACADEMY_COURSES.flatMap((course) => course.modules.flatMap((module) => module.lessons));
-  const linkedLessons = lessons.filter((lesson) => lesson.relatedTermIds?.length);
-  assert.ok(linkedLessons.length >= 4);
-  for (const lesson of linkedLessons) {
+  const course = ACADEMY_COURSES.find((item) => item.courseId === 'COURSE-TEXTILE-FLOW-01');
+  assert.ok(course);
+  const lessons = course.modules.flatMap((module) => module.lessons);
+  assert.equal(lessons.length, 4);
+  for (const lesson of lessons) {
+    assert.ok(lesson.relatedTermIds?.length, 'Lesson glossary links missing: ' + lesson.lessonId);
     for (const termId of lesson.relatedTermIds) assert.ok(glossaryIds.has(termId));
   }
   assert.match(screens, /İlgili sözlük terimleri/);
