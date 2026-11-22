@@ -117,13 +117,12 @@ test('all exposed calculator schemas have accessible, bounded field definitions'
 
 
 test('offline cache includes every local module imported by the app entry point', async () => {
-  const { readdir, access } = await import('node:fs/promises');
+  const { access } = await import('node:fs/promises');
   const { resolve, relative, sep } = await import('node:path');
-  const srcRoot = new URL('../../../src/', import.meta.url);
   const rootPath = new URL('../../../src/', import.meta.url).pathname;
   const serviceWorker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
   const cachedPaths = new Set(
-    [...serviceWorker.matchAll(/'\.\/(app|core)\/[^']+'/g)].map((match) => match[0].slice(2, -1))
+    [...serviceWorker.matchAll(/'\.\/(app|core)\/[^']+'/g)].map((match) => match[0].slice(3, -1))
   );
   const visited = new Set();
 
