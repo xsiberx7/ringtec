@@ -34,7 +34,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 20
-        versionName = "0.3.25-dev"
+        versionName = "0.3.26-dev"
     }
 
     compileOptions {
