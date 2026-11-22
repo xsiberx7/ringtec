@@ -251,7 +251,7 @@ test('Android backup bridge restricts export size, filename, origin and user-sel
 
   assert.match(activity, /private const val MAX_EXPORT_BYTES = 2_000_000/);
   assert.match(activity, /@JavascriptInterface\s*fun saveTextFile\(filename: String, content: String\)/);
-  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) return[\s\S]*?runOnUiThread/);
+  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}[\s\S]*?runOnUiThread/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\) return@runOnUiThread/);
   assert.match(activity, /filename\.matches\(Regex\("\[A-Za-z0-9\._-\]\{1,80\}"\)\)/);
   assert.match(activity, /Intent\(Intent\.ACTION_CREATE_DOCUMENT\)/);
@@ -289,7 +289,7 @@ test('Android backup export enforces the same byte limit as JSON import and writ
 
   assert.match(activity, /private const val MAX_EXPORT_BYTES = 2_000_000/);
   assert.match(activity, /val contentBytes = content\.toByteArray\(Charsets\.UTF_8\)/);
-  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) return/);
+  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}/);
   assert.match(activity, /pendingExportContent: ByteArray\?/);
   assert.match(activity, /pendingExportContent = contentBytes/);
   assert.match(activity, /stream\.write\(content\)/);
