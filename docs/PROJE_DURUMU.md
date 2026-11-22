@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 471 (geliştirme — en son kayıtlı aşama)
-v0.3.25-dev
+Stage 474 (geliştirme — son kaynak aşaması)
+v0.3.26-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1412,3 +1412,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Tanılama köprüsü elle JSON metni birleştirmek yerine Android'in `org.json.JSONObject` sınıfıyla alanları tipli olarak oluşturup `toString()` ile serileştirecek şekilde düzeltildi. Bu, ABI metni ve boolean/sayısal alanlarda kaçış ve tırnak hatalarını ortadan kaldırır.
 - Android wrapper sözleşme testine yedi tanılama alanının JSON nesnesine eklendiğini doğrulayan kontrol eklendi.
 - Sonraki kapı: güncel backend CI ve Android assembleDebug/assembleRelease + APK içerik doğrulaması. Bu kaynak düzeltmesi henüz derleme başarısı olarak kabul edilmez; LiteRT-LM dependency/API entegrasyonu beklemede.
+
+
+## Stage 474 — CI kabulü ve sürüm tutarlılığı
+- Stage 473 son commit'i `2a684434f1eee8e20eab006648ee6834807c95b1` için BURTEKS-AI CI #958 ve Android CI #846 başarıyla tamamlandı.
+- Backend CI'da TypeScript derlemesi, backend testleri ve Textile Academy yerel ilerleme testleri başarılı.
+- Android CI'da Java 17, Android SDK, Gradle 8.9, `assembleDebug` ve `assembleRelease` adımları başarılı; iki APK varyantının paket kimliği, SDK bilgileri ve service-worker varlıkları doğrulandı.
+- Release APK, imzalama sırları sağlanmadığı durumda unsigned üretilir; bu, dağıtıma hazır imzalı nihai paket değildir. CI çıktısı fiziksel cihaz testi veya LiteRT-LM inference kanıtı değildir.
+- Uygulama, Android Gradle ve CI APK denetimindeki sürüm `0.3.26-dev` olarak eşitlendi; Android versionCode 20 korundu. Sürüm eşitliği sözleşme testine bağlandı.
+- Sonraki teknik kapı: LiteRT-LM gerçek bağımlılık/API entegrasyonu öncesi uyumlu artifact/sürüm doğrulaması; runtime ancak debug/release CI ve model imza/özgünlük koşulları sağlandığında ilerletilecek. Fiziksel cihazda Türkçe tekstil soruları, bellek kullanımı, CPU/GPU davranışı ve çevrimdışı inference henüz doğrulanmadı.
+- Ara APK/ZIP teslim edilmez; nihai teslim yalnızca kararlı Android sürümü ve kabul testleri tamamlandığında yapılır.
