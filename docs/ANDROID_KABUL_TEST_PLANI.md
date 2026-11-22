@@ -58,6 +58,10 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 39. Yerel taslakları temizleme işlemi depolama hatası nedeniyle başarısız olursa önceki taslaklar korunur ve hata kullanıcıya bildirilir.
 40. Yerel taslaklar okunamadığında uygulama boş depo varsaymaz veya mevcut veriyi üzerine yazmaz; okuma hatası kullanıcıya bildirilir.
 
+41. Akademi ilerlemesi depodan okunamadığında ders tamamlama ve temizleme kontrolleri devre dışı kalır; uygulama boş ilerleme varmış gibi davranmaz ve geçerli yedek içe aktarma seçeneği açık kalır.
+42. Akademi yedeği geri yüklenirken depolama yazma hatası oluşursa önceki ders ilerlemesi korunur; hata mesajı gösterilir ve uygulama yeniden açıldığında önceki ilerleme okunabilir.
+43. Bozuk Akademi ilerleme verisi otomatik olarak boş veriyle üzerine yazılmaz; kullanıcı geçerli yedekle onarım yapabilir.
+
 ## Yayın öncesi kapatma koşulları
 
 - Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
