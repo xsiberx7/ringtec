@@ -352,3 +352,34 @@ test('legacy v0 educational draft backup imports and migrates to schema v1', () 
   }), 'replace'), /eğitim taslak yedeği biçiminde değil/);
   assert.equal(store.exportData(), beforeFutureVersion);
 });
+
+
+test('valid educational draft replacement import preserves the prior snapshot when storage write fails', () => {
+  const values = new Map();
+  let rejectWrites = false;
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (rejectWrites) throw new Error('storage quota exceeded');
+      values.set(key, value);
+    }
+  };
+  const store = createLocalKnowledgeStore(storage);
+  store.addSource(source);
+  store.addClaim(claim);
+  const before = values.get('burteks-ai.knowledge.drafts.v1');
+  const replacement = {
+    format: 'BURTEKS_AI_EDUCATIONAL_DRAFTS',
+    schemaVersion: 1,
+    usageScope: 'EDUCATIONAL_REFERENCE',
+    sources: [{ ...source, sourceId: 'SRC-REPLACEMENT-01' }],
+    claims: [],
+    machineReferences: []
+  };
+  rejectWrites = true;
+
+  assert.throws(() => store.importData(JSON.stringify(replacement), 'replace'), /storage quota exceeded/);
+  assert.equal(values.get('burteks-ai.knowledge.drafts.v1'), before);
+  assert.equal(store.load().sources[0].sourceId, source.sourceId);
+  assert.equal(store.load().claims[0].claimId, claim.claimId);
+});
