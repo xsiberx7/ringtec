@@ -404,3 +404,46 @@ test('educational draft backup enforces the 2 MB limit using UTF-8 bytes', () =>
   assert.equal(store.exportData(), before);
 });
 
+test('educational draft import rejects duplicate source, claim, and machine IDs atomically', () => {
+  const store = createLocalKnowledgeStore(memoryStorage());
+  store.addSource(source);
+  store.addClaim(claim);
+  store.addMachineReference({
+    machineRefId: 'MACHINE-DUPLICATE-01',
+    machineFamily: 'WEAVING',
+    title: 'Educational weaving reference',
+    overview: 'A non-operational educational summary.',
+    sourceIds: ['SRC-LOCAL-01'],
+    components: [{
+      componentId: 'COMPONENT-DUPLICATE-01',
+      title: 'Weaving component',
+      educationalRole: 'Conceptual component description.',
+      sourceIds: ['SRC-LOCAL-01']
+    }]
+  });
+  const before = store.exportData();
+  const validPayload = JSON.parse(before);
+
+  const duplicateCases = [
+    { ...validPayload, sources: [validPayload.sources[0], validPayload.sources[0]] },
+    { ...validPayload, claims: [validPayload.claims[0], validPayload.claims[0]] },
+    {
+      ...validPayload,
+      machineReferences: [
+        validPayload.machineReferences[0],
+        validPayload.machineReferences[0]
+      ]
+    }
+  ];
+
+  for (const payload of duplicateCases) {
+    for (const mode of ['merge', 'replace']) {
+      assert.throws(
+        () => store.importData(JSON.stringify(payload), mode),
+        /Yedek içinde yinelenen kimlik/
+      );
+      assert.equal(store.exportData(), before);
+    }
+  }
+});
+
