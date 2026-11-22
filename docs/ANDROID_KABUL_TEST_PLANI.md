@@ -1041,3 +1041,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 139. Stage 476 model güven zinciri: native adapter yalnızca zorunlu `verifyArtifact` doğrulayıcısına sahip olduğunda kullanılabilir; doğrulayıcı tam olarak `true` döndürmeden `loadModel` çağrılmamalıdır. Yerel SHA-256 eşleşmesi yayıncı imza doğrulamasından ayrı raporlanmalıdır. Doğrulayıcı yoksa veya başarısızsa inference kapalı kalmalıdır. Service worker offline AI runtime, compatibility, manifest, repository ve device modüllerini cache v9 altında içermelidir; eski cache v8 temizlenmelidir. Bu sözleşmelerin Node CI'da geçmesi gerçek yayıncı anahtarı, model imzası veya fiziksel cihaz inference kabulinin yerine geçmez.
+
+
+140. Stage 477 LiteRT-LM API kabulü: Android Kotlin sınıfı sabitlenmiş `litertlm-android:0.18.1` API'siyle CPU backend seçmeli; Engine başlatma ve Conversation oluşturma ana UI thread'i dışında yürütülmelidir. Başarısız başlatmada kısmi kaynaklar, normal kapatmada önce Conversation sonra Engine kapatılmalıdır. API sınıfının derlenmesi tek başına model güveni veya inference kabulü değildir. WebView köprüsüne bağlamadan önce uygulama içinde sabitlenmiş yayıncı anahtarıyla imzalı manifest doğrulaması zorunludur; yayıncı doğrulanmamış model çalıştırılamaz.
