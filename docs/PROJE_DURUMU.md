@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 286
-v0.2.86-dev
+Stage 287
+v0.2.87-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -52,6 +52,11 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 - Katalog, normal dönüşüm ve negatif ölçü doğrulama testleri güncellendi.
 - Stage 284 ve 285 CI sonuçları başarıyla tamamlandı.
 - Stage 286 CI doğrulaması bekleniyor.
+
+## Stage 287
+- Teorik kumaş uzunluğu hesaplama adayı eklendi (kütle + gramaj + en).
+- Sözleşme testlerine hesaplama ve geçersiz en kontrolü eklendi.
+- CI doğrulaması bekleniyor.
 
 ## Teslim hedefi
 Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya teslimi yapılmaz.
