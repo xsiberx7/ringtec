@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 477 (geliştirme — son kaynak aşaması)
-v0.3.29-dev
+Stage 478 (geliştirme — son kaynak aşaması)
+v0.3.30-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1455,3 +1455,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 - LiteRT-LM 0.18.1 API doğrulamasında `Conversation.sendMessage(String, maxOutputToken=...)` dönüşünün `Message` olduğu; metnin `Message.contents.toString()` üzerinden alınması gerektiği teyit edildi. Önceki `response.text` erişimi Android CI'da derleme hatası verdi ve düzeltildi.
 - Yerel inference çıktısı 512 token ile sınırlandı; uzun/istenmeyen üretimlerin cihaz kaynaklarını sınırsız tüketmesi engellendi. Sözleşme testi bu sınırı ve gerçek Message içerik API'sini denetliyor.
+
+
+## Stage 478 — Yayıncı imzası olmadan inference engeli
+- `OfflineAiModelTrustGate.kt` eklendi. Model metadata içinde `publisherKeyId`, imzalı manifest payload'ı ve Base64 yayıncı imzası bulunmasını zorunlu kılıyor; model dosyasının adı, boyutu ve SHA-256 özeti imzalı payload ile eşleştiriliyor.
+- Kriptografik doğrulama `PublisherSignatureVerifier` arayüzüne devredildi. Varsayılan doğrulayıcı `null`; bu durumda kontrol doğrudan `false` döndürüyor. Böylece uygulamaya gerçek yayıncı açık anahtarı sabitlenmeden model çalıştırılamıyor. Model paketinden gelen anahtar güvenilir kabul edilmiyor.
+- `OfflineAiEngine.load()` artık Engine başlatılmadan önce bu trust gate'i zorunlu çalıştırıyor. Mevcut içe aktarma akışı imzalı manifest alanları üretmediğinden mevcut yerel modeller bilinçli olarak inference'a kapalı kalır.
+- Uygulama sürümü `0.3.30-dev`, Android versionCode 24 olarak güncellendi. Android/Backend sürüm sözleşmeleri güncellendi.
+- Stage 477 düzeltmesinden sonra backend CI #1004 başarılıdır. Android CI #892 ve ardından açılan Stage 477/478 doğrulama koşuları sonuçlanmadan derleme başarısı ilan edilmez.
+- Henüz yayıncı anahtarı/gerçek imzalı manifest, WebView inference bağlantısı, fiziksel cihazda model çalıştırma ve Türkçe tekstil cevap kalitesi kabulü yoktur. Ara APK/ZIP teslim edilmez.
