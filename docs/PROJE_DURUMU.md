@@ -235,3 +235,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sınav yanıtları yalnızca ekranda, geçici olarak değerlendirilir; kalıcı öğrenci/çalışan performans kaydı tutulmaz.
 - Doğru yanıt açıklamaları ve puan sonucu ekranda gösterilir.
 - Stage 310 CI doğrulaması bekleniyor.
+
+
+## Stage 311
+- Academy ekranına taslak yetkinlik matrisi ve geçici öz değerlendirme alanları eklendi.
+- Üç eğitim yetkinliği için beş seviyeli rubrik açıklamaları gösterilir.
+- Seçilen seviyelerden hedefe göre öğrenme önerisi oluşturulur; kullanıcı/çalışan performans verisi kaydedilmez.
+- Yetkinlik katalog dosyası offline cache'e eklendi.
+- Stage 311 CI doğrulaması bekleniyor.
