@@ -40,7 +40,7 @@ Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğ
 ## Stage 284
 - Formula Engine'e teorik iplik uzunluğu hesaplama adayı eklendi (kg + Tex -> km/m).
 - Sözleşme testi ve katalog kontrolü güncellendi.
-- CI doğrulaması bekleniyor.
+- Android CI run #457 üzerinde başarılı; Node CI run #345 sonucu bekleniyor.
 
 ## Stage 285
 - Kumaş gramajı (g/m²) hesaplama adayı eklendi: numune kütlesi (g) / alan (m²).
@@ -573,7 +573,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 358
 - Textile Academy değer zinciri kursunun dört dersi, sözlükteki ilişkili kavram kimlikleriyle eşleştirildi.
 - Ders önizlemelerinde ilgili sözlük terimleri gösterilir; elyaf/iplik, dokuma/örme, çözgü/atkı ve terbiye/test konuları arasında kavramsal bağ kurulur.
-- İlk test, Academy doğrulayıcısının bilinmeyen relatedTermIds alanını normalize edilmiş modele taşımadığını ortaya çıkardı. Doğrulayıcı artık en fazla 20 benzersiz ilgili terim kimliğini korur; tip bildirimi ve birim testi eklendi. CI doğrulaması bekleniyor.
+- İlk test, Academy doğrulayıcısının bilinmeyen relatedTermIds alanını normalize edilmiş modele taşımadığını ortaya çıkardı. Doğrulayıcı artık en fazla 20 benzersiz ilgili terim kimliğini korur; tip bildirimi ve birim testi eklendi. Çapraz bağlantı UI testi Node CI run #313, model/tip testi Node CI run #318 ve Android CI run #431 üzerinde başarılı.
 
 
 ## Stage 359
@@ -618,13 +618,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 365
 - Teknik içerik inceleme protokolü için dokümantasyon sözleşme testi eklendi.
 - Test, REVIEWED kapıları, kaynak kataloğu zorunluluğu, DRAFT statüsü ve operasyonel talimatların kapsam dışı olmasını denetler.
-- CI doğrulaması bekleniyor.
+- Dokümantasyon sözleşme testi Node CI run #339 ve Android CI run #453 üzerinde başarılı.
 
 
 ## Stage 366
 - Sözlük kaynak kataloğundaki kimlikler de benzersiz ve geçerli teknik kimlik biçiminde olmak zorundadır.
 - Tekrarlanan veya hatalı kaynak kataloğu kimlikleri için ek regresyon testi eklendi.
-- CI doğrulaması bekleniyor.
+- Kaynak kataloğu kimlik bütünlüğü testleri Node CI run #342 ve Android CI run #455 üzerinde başarılı.
 
 
 ## Stage 367
