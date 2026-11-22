@@ -708,3 +708,18 @@ test('Android memory pressure releases the optional offline AI engine on its bac
   assert.match(activity, /offlineAiExecutor\.execute/);
   assert.match(activity, /engine\?\.unload\(\)/);
 });
+
+
+test('native offline AI accepts only bounded evidence-grounded teacher requests', async () => {
+  const validator = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/GroundedTeacherRequestValidator.kt', import.meta.url), 'utf8');
+  const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(validator, /MAX_REQUEST_CHARS = 7600/);
+  assert.match(validator, /GROUNDED_GENERATION/);
+  assert.match(validator, /GROUNDED_TEACHER_REQUEST/);
+  assert.match(validator, /citationPolicy/);
+  assert.match(validator, /allowedIds == referencedIds/);
+  assert.match(validator, /sources\.length\(\) !in 1\.\.8/);
+  assert.match(engine, /GroundedTeacherRequestValidator\.isValid\(prompt\)/);
+  assert.match(activity, /prompt\.length > 7600/);
+});
