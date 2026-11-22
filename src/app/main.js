@@ -121,6 +121,10 @@ function bindAcademyProgress() {
 
   if (importButton && backupField) {
     importButton.addEventListener('click', () => {
+      if (!window.confirm('Bu yedek mevcut ders ilerlemesinin yerine geçecek. Devam edilsin mi?')) {
+        if (status) status.textContent = 'Geri yükleme iptal edildi; mevcut ilerleme korundu.';
+        return;
+      }
       try {
         store.importBackup(backupField.value);
         renderProgress();
