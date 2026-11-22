@@ -1,10 +1,16 @@
 package com.burteks.ai
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
+import android.webkit.JsResult
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -16,6 +22,14 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingExportContent: String? = null
+
+    companion object {
+        private const val FILE_CHOOSER_REQUEST_CODE = 4101
+        private const val EXPORT_FILE_REQUEST_CODE = 4102
+        private const val MAX_EXPORT_CHARS = 2_000_000
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +57,7 @@ class MainActivity : Activity() {
             }
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             isVerticalScrollBarEnabled = false
+            addJavascriptInterface(AndroidFileBridge(), "AndroidFileBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
@@ -57,6 +72,42 @@ class MainActivity : Activity() {
                     request: WebResourceRequest
                 ): WebResourceResponse? {
                     return assetLoader.shouldInterceptRequest(request.url)
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onJsConfirm(
+                    view: WebView,
+                    url: String,
+                    message: String,
+                    result: JsResult
+                ): Boolean {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setMessage(message)
+                        .setPositiveButton("Devam") { _, _ -> result.confirm() }
+                        .setNegativeButton("Vazgeç") { _, _ -> result.cancel() }
+                        .setOnCancelListener { result.cancel() }
+                        .show()
+                    return true
+                }
+
+                override fun onShowFileChooser(
+                    view: WebView,
+                    callback: ValueCallback<Array<Uri>>,
+                    fileChooserParams: FileChooserParams
+                ): Boolean {
+                    filePathCallback?.onReceiveValue(null)
+                    filePathCallback = callback
+                    return try {
+                        startActivityForResult(
+                            fileChooserParams.createIntent(),
+                            FILE_CHOOSER_REQUEST_CODE
+                        )
+                        true
+                    } catch (_: Exception) {
+                        filePathCallback?.onReceiveValue(null)
+                        filePathCallback = null
+                        false
+                    }
                 }
             }
         }
@@ -74,6 +125,63 @@ class MainActivity : Activity() {
         if (restoredState == null) {
             webView.loadUrl("https://appassets.androidplatform.net/assets/www/app/index.html")
         }
+    }
+
+    private inner class AndroidFileBridge {
+        @JavascriptInterface
+        fun saveTextFile(filename: String, content: String) {
+            if (content.length > MAX_EXPORT_CHARS) return
+            runOnUiThread {
+                val safeName = if (filename.matches(Regex("[A-Za-z0-9._-]{1,80}"))) {
+                    filename
+                } else {
+                    "burteks-ai-technical-drafts.json"
+                }
+                pendingExportContent = content
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_TITLE, safeName)
+                }
+                try {
+                    startActivityForResult(intent, EXPORT_FILE_REQUEST_CODE)
+                } catch (_: Exception) {
+                    pendingExportContent = null
+                }
+            }
+        }
+    }
+
+    @Deprecated("Deprecated by Android; retained for compatibility with older devices.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
+            val callback = filePathCallback
+            filePathCallback = null
+            val selectedFiles = if (resultCode == RESULT_OK && data != null) {
+                WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            } else {
+                null
+            }
+            callback?.onReceiveValue(selectedFiles)
+            return
+        }
+
+        if (requestCode == EXPORT_FILE_REQUEST_CODE) {
+            val content = pendingExportContent
+            pendingExportContent = null
+            val destination = if (resultCode == RESULT_OK) data?.data else null
+            if (content != null && destination != null) {
+                try {
+                    contentResolver.openOutputStream(destination)?.use { stream ->
+                        stream.write(content.toByteArray(Charsets.UTF_8))
+                    }
+                } catch (_: Exception) {
+                    // The user can retry the export from the app.
+                }
+            }
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -101,6 +209,9 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
+        pendingExportContent = null
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
