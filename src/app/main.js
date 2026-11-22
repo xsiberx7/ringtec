@@ -275,7 +275,13 @@ function bindKnowledgeScreen() {
 
   exportButton.addEventListener('click', () => {
     try {
-      const blob = new Blob([store.exportData()], { type: 'application/json' });
+      const payload = store.exportData();
+      if (window.AndroidFileBridge && typeof window.AndroidFileBridge.saveTextFile === 'function') {
+        window.AndroidFileBridge.saveTextFile('burteks-ai-technical-drafts.json', payload);
+        status.textContent = 'Android dosya seçicisi açıldı; yedek konumunu seçin.';
+        return;
+      }
+      const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
