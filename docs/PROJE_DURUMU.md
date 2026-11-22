@@ -259,7 +259,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Öğretmen bağlamı yalnızca REVIEWED ve geçerlilik tarihi uygun iddiaları kullanır; UNVERIFIED taslaklardan yanıt oluşturmaz.
 - Kanıt bulunmadığında açıkça yanıt üretmediğini bildirir.
 - Bu aşama canlı dil modeli bağlantısı değildir; kanıt getirme ve atıf güvenliği önizlemesidir.
-- Öğretmen kanıt arama ekranı ve kaynak atıf bağlama testleri GitHub Actions run #180–#181 üzerinde başarılı; yerel taslakların öğretmen kanıtına dönüşmediği ek güvenlik testi run #182 ile doğrulanıyor.
+- Öğretmen kanıt arama ekranı, atıf bağlama ve yerel taslakların kanıt olarak kullanılmaması testleri GitHub Actions run #180–#182 üzerinde başarılı; Android debug derlemesi run #69 üzerinde başarılı.
 
 
 ## Stage 314
