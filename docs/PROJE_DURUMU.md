@@ -1329,3 +1329,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Ekran kararları: “Uygun / sınırlı / uygun değil / kontrol edilemiyor” durumları, RAM ve depolama ölçümleri izin/Android API kısıtlarına bağlı gösterilir; ölçülemeyen değerler tahmin edilmez. Kullanıcıya modelin ~932 MB dosya boyutunun toplam RAM ihtiyacı olmadığı açıklanır.
 - Model indirme başlamadan önce boyut, checksum doğrulaması, iptal, düşük depolama uyarısı ve model silme seçenekleri tasarım kapsamına alınır. Varsayılan otomatik indirme yok; kullanıcı onayı gerekir.
 - Bu aşama UX/teknik tasarım ve kabul ölçütlerini kayda alır; ekran ve native ölçüm kodu henüz uygulanmadı. CI ve gerçek cihaz doğrulaması yapılmadı. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 463 — Offline AI runtime boundary scaffold
+- `src/core/offline-ai-runtime.mjs` eklendi: Qwen3 1.7B INT4 model metadata'sı ve injected native adapter sınırı; model doğrulama, yükleme, generate, unload lifecycle/state ve prompt/output doğrulama taslağı.
+- Adapter olmadan runtime UNAVAILABLE döner ve model yükleme/generation çağrılarını açık hata ile reddeder. Bu bir gerçek inference implementasyonu değildir.
+- Runtime sözleşme testi eklendi: adapter yok durumu, adapter lifecycle ve prompt kontrolü senaryoları.
+- LiteRT-LM Android native adapter, artifact indirme/kurulum, hash kontrolünün gerçek uygulaması ve cihaz inference henüz yok. Testlerin CI'da çalıştırılması ayrıca doğrulanmalı.
+- Ara APK/ZIP teslim edilmez.
