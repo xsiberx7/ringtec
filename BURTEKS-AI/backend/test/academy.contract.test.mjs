@@ -168,6 +168,8 @@ test('Academy progress stores only known completed lesson IDs locally', () => {
   assert.ok(Object.isFrozen(one));
   assert.ok(Object.isFrozen(one.completedLessonIds));
   assert.deepEqual(store.load().completedLessonIds, ['LESSON-01']);
+  const reloadedStore = createAcademyProgressStore(storage, ['LESSON-01', 'LESSON-02']);
+  assert.deepEqual(reloadedStore.load().completedLessonIds, ['LESSON-01']);
   const two = store.setCompleted('LESSON-02', true);
   assert.deepEqual(two.completedLessonIds, ['LESSON-01', 'LESSON-02']);
   const undone = store.setCompleted('LESSON-01', false);
