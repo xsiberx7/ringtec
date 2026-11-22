@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 495 (geliştirme — son kaynak aşaması)
-v0.3.47-dev
+Stage 496 (geliştirme — son kaynak aşaması)
+v0.3.49-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1628,3 +1628,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - UI kaynak listesi kapsam ve erişim notlarını gösterir; kullanıcı bir iddiayı incelemeden önce kaynağın kapsamını ve tam metin erişimini görebilir.
 - Service worker cache v16; sürüm `0.3.49-dev`, Android versionCode 43. Kaynak kayıtları ve 26 başlangıç tanımı hâlâ UNVERIFIED taslaktır; otomatik olarak AI kanıtı yapılmaz.
 - Gerçek uzman incelemesi, model/publisher anahtarlarının release konfigürasyonu ve fiziksel cihaz kabul testleri tamamlanmadan uygulama nihai sürüm sayılmaz.
+
+
+## Stage 496 — İmzalı model güven kapısının JVM test edilebilirliği
+- `OfflineAiModelTrustGate` artık Android `Base64` ve `Uri` sınıflarına bağlı değildir; imza doğrulayıcı arayüzü Base64 metnini alır ve kaynak URL'si `java.net.URI` ile kontrol edilir.
+- Android'e özel Base64 çözme işlemi yalnızca `PinnedEcdsaPublisherSignatureVerifier` içinde kalır. Böylece dosya boyutu, SHA-256, imzalı payload şeması, key ID, HTTPS URL ve imza sonucu gerçek JVM unit testleriyle çalıştırılabilir.
+- `OfflineAiModelTrustGateTest.kt` geçerli P-256 imzasını kabul eder; model byte değişikliği, yanlış dosya adı, eksik doğrulayıcı, HTTP kaynak, URL kullanıcı bilgisi, key ID uyuşmazlığı ve imza değişikliğini reddeder.
+- Uygulama sürümü `0.3.49-dev`, Android versionCode 43. Testler Android CI `testDebugUnitTest` aşamasında çalıştırılmalıdır; bu JVM testi fiziksel cihaz inference kabulü yerine geçmez.
