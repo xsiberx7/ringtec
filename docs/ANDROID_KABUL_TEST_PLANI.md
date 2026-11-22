@@ -221,3 +221,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 106. PWA manifesti açık ve kararlı bir `id` tanımlamalıdır; kimlik aynı origin üzerinde kalmalı ve manifest `scope` alanının dışına çıkmamalıdır. `start_url` da aynı uygulama kimliği/scope içinde kalmalıdır.
+
+
+107. AndroidManifest.xml uygulama yedeklemesini `allowBackup=false` ile kapalı tutmalı, cleartext trafiği reddetmeli, RTL desteğini korumalı ve dışa açık bileşen yüzeyini yalnızca launcher Activity ile sınırlamalıdır. Gereksiz internet izni, service, receiver veya provider eklenmesi sözleşme testini düşürmelidir.
