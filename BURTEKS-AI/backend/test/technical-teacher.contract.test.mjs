@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildKnowledgeSnapshot } from '../../../src/core/technical-knowledge.mjs';
+import {
+  buildTechnicalTeacherContext,
+  validateTeacherCitations
+} from '../../../src/core/technical-teacher.mjs';
+
+function snapshot() {
+  return buildKnowledgeSnapshot({
+    sources: [{
+      sourceId: 'SRC-TEACH-01',
+      title: 'Textile learning reference',
+      publisher: 'Example publisher',
+      sourceType: 'TEXTBOOK'
+    }],
+    claims: [
+      {
+        claimId: 'CLM-TEACH-01',
+        subjectType: 'MATERIAL',
+        subjectId: 'COTTON',
+        claimType: 'PROPERTY',
+        statement: 'Example reviewed cotton reference.',
+        sourceIds: ['SRC-TEACH-01'],
+        reviewStatus: 'REVIEWED',
+        reviewedBy: 'Reviewer',
+        reviewedAt: '2026-01-01',
+        validFrom: '2025-01-01',
+        validTo: '2027-01-01',
+        confidence: 'HIGH'
+      },
+      {
+        claimId: 'CLM-TEACH-02',
+        subjectType: 'MATERIAL',
+        subjectId: 'WOOL',
+        claimType: 'PROPERTY',
+        statement: 'Expired educational reference.',
+        sourceIds: ['SRC-TEACH-01'],
+        reviewStatus: 'REVIEWED',
+        reviewedBy: 'Reviewer',
+        reviewedAt: '2026-01-01',
+        validTo: '2024-12-31'
+      },
+      {
+        claimId: 'CLM-TEACH-03',
+        subjectType: 'MATERIAL',
+        subjectId: 'SILK',
+        claimType: 'PROPERTY',
+        statement: 'Unreviewed statement not to be taught as fact.',
+        sourceIds: ['SRC-TEACH-01']
+      }
+    ]
+  });
+}
+
+test('technical teacher context uses only reviewed and currently valid evidence', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), {
+    query: 'cotton',
+    asOf: '2026-06-01'
+  });
+  assert.equal(context.status, 'GROUNDED_EVIDENCE_AVAILABLE');
+  assert.equal(context.evidence.length, 1);
+  assert.equal(context.evidence[0].claimId, 'CLM-TEACH-01');
+  assert.equal(context.evidence[0].sources[0].sourceId, 'SRC-TEACH-01');
+  assert.equal(context.usageScope, 'EDUCATIONAL_TEACHING_CONTEXT');
+});
+
+test('technical teacher reports insufficient evidence instead of inventing an answer', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), {
+    query: 'unavailable topic',
+    asOf: '2026-06-01'
+  });
+  assert.equal(context.status, 'INSUFFICIENT_VERIFIED_EVIDENCE');
+  assert.equal(context.evidence.length, 0);
+  assert.ok(context.responseRules.some((rule) => rule.includes('bilgi uydurma')));
+});
+
+test('technical teacher citation validator rejects unsupported references', () => {
+  const context = buildTechnicalTeacherContext(snapshot(), {
+    query: 'cotton',
+    asOf: '2026-06-01'
+  });
+  const valid = validateTeacherCitations(context, ['CLM-TEACH-01', 'SRC-TEACH-01']);
+  assert.equal(valid.valid, true);
+  assert.throws(() => validateTeacherCitations(context, ['SRC-UNKNOWN']));
+  assert.throws(() => validateTeacherCitations(context, ['CLM-TEACH-01', 'CLM-TEACH-01']));
+});
