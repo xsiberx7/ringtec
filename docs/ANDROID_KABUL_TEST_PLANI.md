@@ -1082,3 +1082,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 153. Bellek baskısı kabulü: Android `onTrimMemory` kritik seviyeye geldiğinde ve `onLowMemory` çağrıldığında offline AI engine'i ana UI thread dışında kapatılmalıdır. Conversation ve Engine kaynakları bırakılmalı, runtime durumu `unloaded` olmalı ve AI prompt/yanıt kontrolleri devre dışı kalmalıdır. Temel eğitim/hesaplama ekranları etkilenmemelidir. Fiziksel cihazda gerçek bellek baskısı testi zorunludur.
+
+
+154. Atıf gösterimi kabulü: model yanıtı `validateGroundedTeacherAnswer` kontrolünden geçtikten sonra her claim ID için doğrulanmış iddia metni; her source ID için kaynak başlığı, yayıncı, sürüm ve kaynak adresi yerel kanıt bağlamından gösterilmelidir. Bağlamda bulunmayan atıf açıklaması üretilmemeli; model metni HTML olarak çalıştırılmamalıdır.
