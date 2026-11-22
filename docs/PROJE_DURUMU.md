@@ -251,4 +251,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Teknik iddialar en az bir kayıtlı kaynağa bağlanır ve varsayılan olarak UNVERIFIED kalır.
 - Yerel arama varsayılan olarak yalnızca REVIEWED kayıtları gösterir; taslaklar ayrıca istenirse görünür.
 - Veriler yalnızca cihazın yerel depolamasında tutulur; sunucu senkronizasyonu veya fabrika operasyon kaydı yoktur.
-- Stage 312 CI doğrulaması bekleniyor.
+- Yerel kaynak/iddia deposu, kaynak bağlantısı doğrulaması ve taslak arama testleri GitHub Actions run #175–#176 üzerinde başarılı.
