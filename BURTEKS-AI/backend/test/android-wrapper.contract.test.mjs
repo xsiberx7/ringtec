@@ -662,3 +662,19 @@ test('signed model import stages bytes, verifies manifest and rolls back failed 
   assert.match(activity, /newModelPlaced/);
   assert.match(activity, /renameTo\(modelTarget!!\)/);
 });
+
+
+test('native offline AI bridge serializes model load, generation and unload off the UI thread', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /private val offlineAiExecutor = Executors\.newSingleThreadExecutor\(\)/);
+  assert.match(activity, /fun getRuntimeStatus\(\)/);
+  assert.match(activity, /fun loadModel\(\)/);
+  assert.match(activity, /OfflineAiModelTrustGate\.fromPinnedPublisherConfig\(\)/);
+  assert.match(activity, /engine\.load\(File\(filesDir, "offline-models\/" \+ MODEL_FILENAME\)\)/);
+  assert.match(activity, /fun generate\(prompt: String\)/);
+  assert.match(activity, /engine\.generate\(prompt\)/);
+  assert.match(activity, /fun unloadModel\(\)/);
+  assert.match(activity, /offlineAiEngine\?\.unload\(\)/);
+  assert.match(activity, /burteks-ai-runtime/);
+  assert.match(activity, /offlineAiExecutor\.shutdown\(\)/);
+});
