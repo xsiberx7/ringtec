@@ -2,6 +2,7 @@ export interface GlossaryEntryInput {
   termId: string;
   term: string;
   aliases?: string[];
+  relatedTermIds?: string[];
   category: 'MATERIALS' | 'YARN' | 'FABRIC' | 'PROCESS' | 'CALCULATION' | 'TESTING';
   definition: string;
   reviewStatus: 'DRAFT' | 'REVIEWED';
