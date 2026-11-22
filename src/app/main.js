@@ -351,12 +351,14 @@ function bindKnowledgeScreen() {
 function bindGlossarySearch() {
   const searchInput = document.querySelector('#glossary-search');
   const results = document.querySelector('#glossary-results');
-  if (!searchInput || !results) return;
+  const categoryInput = document.querySelector('#glossary-category');
+  if (!searchInput || !categoryInput || !results) return;
 
   function renderResults() {
     results.replaceChildren();
     try {
-      const entries = searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true);
+      const entries = searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true)
+        .filter((entry) => !categoryInput.value || entry.category === categoryInput.value);
       if (entries.length === 0) {
         results.textContent = 'Bu aramayla eşleşen terim bulunamadı.';
         return;
@@ -369,12 +371,15 @@ function bindGlossarySearch() {
         const status = document.createElement('span');
         status.className = 'status-pill muted';
         status.textContent = entry.reviewStatus === 'REVIEWED' ? 'İNCELENDİ' : 'TASLAK';
+        const category = document.createElement('span');
+        category.className = 'field-help';
+        category.textContent = ({ MATERIALS: 'Malzemeler ve elyaf', YARN: 'İplik', FABRIC: 'Kumaş yapıları', PROCESS: 'Tekstil süreçleri', CALCULATION: 'Hesaplama ve birimler', TESTING: 'Test ve kalite kavramları' })[entry.category] ?? entry.category;
         const definition = document.createElement('p');
         definition.textContent = entry.definition;
         const aliases = document.createElement('p');
         aliases.className = 'field-help';
         aliases.textContent = entry.aliases.length ? 'Diğer adlar: ' + entry.aliases.join(', ') : 'Terim kimliği: ' + entry.termId;
-        item.append(heading, status, definition, aliases);
+        item.append(heading, status, category, definition, aliases);
         results.append(item);
       }
     } catch (error) {
@@ -383,6 +388,7 @@ function bindGlossarySearch() {
   }
 
   searchInput.addEventListener('input', renderResults);
+  categoryInput.addEventListener('change', renderResults);
   renderResults();
 }
 
