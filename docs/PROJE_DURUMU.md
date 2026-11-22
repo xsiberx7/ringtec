@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 497 (geliştirme — son kaynak aşaması)
-v0.3.50-dev
+Stage 498 (geliştirme — son kaynak aşaması)
+v0.3.51-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1642,3 +1642,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `PinnedEcdsaPublisherSignatureVerifier` yalnızca Android Base64 çözme ve BuildConfig'ten pinlenmiş public key'i çekme adaptörü olarak kaldı; kriptografik doğrulama saf JVM çekirdeğine devredildi.
 - JVM unit testleri geçerli P-256 imzasını kabul eder; yanlış key ID, imza değiştirme, P-384 eğrisi ve bozuk public key verisini reddeder.
 - Uygulama sürümü `0.3.50-dev`, Android versionCode 44. Pinned release key henüz yapılandırılmadığından üretim model doğrulaması kapalıdır.
+
+
+## Stage 498 — P-256 imza ve payload değiştirme testleri
+- P-256 çekirdeğinin JVM testlerine imzalanmış payload değişikliği ve farklı P-256 anahtarından gelen imza reddi eklendi.
+- Test seti artık geçerli imza, yanlış key ID, farklı payload, farklı anahtar, imza byte değişikliği, P-384 eğrisi ve bozuk public key senaryolarını kapsıyor.
+- Uygulama sürümü `0.3.51-dev`, Android versionCode 45. Bu testler imza doğrulama algoritmasının davranışını doğrular; gerçek publisher key'in güvenli yönetimi ve gerçek model manifesti ayrıca gereklidir.
