@@ -786,3 +786,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android gerçek cihaz kabul planına uygulama sürüm etiketi 0.3.25-dev ve versionCode 20 kontrolü eklendi.
 - CI'da debug/release APK metadata kontrolü otomatik doğrulanır; fiziksel cihazdaki Ayarlar/Uygulama bilgisi kontrolü manuel kabul adımıdır.
 - Gerçek cihaz kabulü henüz yapılmış sayılmaz.
+
+
+## Stage 389
+- Android WebView Activity yaşam döngüsü için otomatik sözleşme kapsamı genişletildi.
+- Arka plana alma/devam, durum kaydetme/geri yükleme, geri gezinme, Activity kapanırken bekleyen dosya seçici callback'inin iptali, bekleyen dışa aktarma içeriğinin temizlenmesi ve WebView kaynaklarının serbest bırakılması test edilir.
+- WebView dış bağlantı yönlendirme kısıtının yaşam döngüsü regresyon testinde de korunduğu doğrulanır.
+- Android kabul planına arka plan/ön plan, Activity yeniden oluşturma, dosya seçici iptali ve güvenli kapanış için gerçek cihaz kontrolleri eklendi.
+- Otomatik kaynak sözleşme testleri fiziksel cihazda test yapılmış olduğu anlamına gelmez; cihaz kabul maddeleri yayın öncesi beklemededir.
