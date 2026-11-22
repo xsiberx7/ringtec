@@ -389,7 +389,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v11/);
+  assert.match(worker, /burteks-ai-shell-v12/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
@@ -1010,4 +1010,8 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /AndroidOfflineModel\.unloadModel\(\)/);
   assert.match(main, /burteks-ai-runtime/);
   assert.match(main, /aiOutput\.textContent = detail\.output/);
+  assert.match(main, /runtimeLoading = true/);
+  assert.match(main, /runtimeGenerating = true/);
+  assert.match(main, /runtimeUnloading = true/);
+  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified \|\| runtimeGenerating/);
 });
