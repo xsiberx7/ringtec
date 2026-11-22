@@ -249,6 +249,18 @@ const textileOverviewAssessment = validateAcademyAssessment({
       ],
       correctOptionIds: ['OPT-B'],
       explanation: 'Test yöntemi ve kabul kriteri ilgili ürün amacı ve geçerli kaynak/standartla doğrulanmalıdır.'
+    },
+    {
+      questionId: 'QUESTION-FLOW-04',
+      type: 'MULTIPLE_CHOICE',
+      prompt: 'Tekstil değer zinciri hakkında doğru olan ifadeleri seçin.',
+      options: [
+        { optionId: 'OPT-A', text: 'Ürün türüne göre bazı aşamalar değişebilir.' },
+        { optionId: 'OPT-B', text: 'Bütün tekstil ürünleri aynı üretim akışını izler.' },
+        { optionId: 'OPT-C', text: 'Dokuma ve örme farklı kumaş oluşum yaklaşımlarıdır.' }
+      ],
+      correctOptionIds: ['OPT-A', 'OPT-C'],
+      explanation: 'Tekstil süreç akışı ürüne göre değişebilir; dokuma ve örme farklı kumaş oluşum yöntemleridir.'
     }
   ]
 });
