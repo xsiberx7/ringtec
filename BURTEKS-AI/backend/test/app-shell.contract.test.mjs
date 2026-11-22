@@ -501,3 +501,30 @@ test('current PWA worker registration falls back when registration enumeration i
   assert.match(main, /const registerCurrentWorker = \(\) => navigator\.serviceWorker/);
   assert.match(main, /\.catch\(registerCurrentWorker\)/);
 });
+
+
+test('offline shell precaches every required Academy and technical learning module', async () => {
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const requiredAssets = [
+    './app/index.html',
+    './app/main.js',
+    './app/screens.js',
+    './app/academy-catalog.js',
+    './app/glossary-catalog.js',
+    './app/local-knowledge-store.js',
+    './core/formula-engine.mjs',
+    './core/technical-knowledge.mjs',
+    './core/technical-teacher.mjs',
+    './core/academy-progress.mjs',
+    './core/glossary.mjs'
+  ];
+  for (const asset of requiredAssets) {
+    assert.ok(worker.includes(`'${asset}'`), `offline worker must precache ${asset}`);
+  }
+  assert.match(worker, /caches\.open\(CACHE_NAME\)\.then\(\(cache\) => cache\.addAll\(APP_FILES\)\)/);
+  assert.match(worker, /cached \|\| fetch\(event\.request\)/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/app"\)\)/);
+  assert.match(gradle, /from\(rootProject\.projectDir\.parentFile\.resolve\("src\/core"\)\)/);
+  assert.match(gradle, /resolve\("src\/service-worker\.js"\)/);
+});
