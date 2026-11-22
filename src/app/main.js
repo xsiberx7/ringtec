@@ -691,6 +691,13 @@ render();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
+    const registerCurrentWorker = () => navigator.serviceWorker
+      .register('../service-worker.js')
+      .catch(() => {});
+    if (typeof navigator.serviceWorker.getRegistrations !== 'function') {
+      registerCurrentWorker();
+      return;
+    }
     const legacyAppScope = new URL('./', location.href).href;
     navigator.serviceWorker.getRegistrations()
       .then((registrations) => Promise.all(
@@ -698,8 +705,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           .filter((registration) => registration.scope === legacyAppScope)
           .map((registration) => registration.unregister())
       ))
-      .then(() => navigator.serviceWorker.register('../service-worker.js'))
-      .catch(() => {});
+      .then(registerCurrentWorker)
+      .catch(registerCurrentWorker);
   });
 }
 
