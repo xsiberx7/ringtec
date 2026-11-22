@@ -351,14 +351,16 @@ function bindKnowledgeScreen() {
 function bindGlossarySearch() {
   const searchInput = document.querySelector('#glossary-search');
   const results = document.querySelector('#glossary-results');
+  const count = document.querySelector('#glossary-count');
   const categoryInput = document.querySelector('#glossary-category');
-  if (!searchInput || !categoryInput || !results) return;
+  if (!searchInput || !categoryInput || !results || !count) return;
 
   function renderResults() {
     results.replaceChildren();
     try {
       const entries = searchGlossary(TEXTILE_GLOSSARY, searchInput.value, true)
         .filter((entry) => !categoryInput.value || entry.category === categoryInput.value);
+      count.textContent = entries.length + ' terim bulundu · Taslak içerik';
       if (entries.length === 0) {
         results.textContent = 'Bu aramayla eşleşen terim bulunamadı.';
         return;
@@ -383,6 +385,7 @@ function bindGlossarySearch() {
         results.append(item);
       }
     } catch (error) {
+      count.textContent = 'Arama tamamlanamadı.';
       results.textContent = error instanceof Error ? error.message : 'Sözlük aranamadı.';
     }
   }
