@@ -568,4 +568,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 357
 - Sözlük araması Türkçe yerel ayarına ek olarak genel Unicode küçük harf eşleştirmesi de uygular.
 - Böylece İngilizce alias aramalarında büyük I karakterinin Türkçe noktasız ı dönüşümü nedeniyle oluşan eşleşme kaybı giderilir.
-- Türkçe terim araması ve İngilizce alias araması aynı test kümesinde doğrulanır; CI doğrulaması bekleniyor.
+- Türkçe terim araması ve İngilizce alias araması aynı test kümesinde doğrulanır. Genel 'ÖRME' araması tanımlarda da eşleştiği için test tekil sonuç varsayımı yerine hedef terimin sonuçlarda bulunmasını doğrular; CI doğrulaması bekleniyor.
