@@ -90,6 +90,9 @@ function bindAcademyProgress() {
         progressBar.setAttribute('aria-label', `${course.title}: ${done}/${lessons.length} ders tamamlandı`);
       }
     }
+    for (const button of lessonButtons) button.disabled = false;
+    if (clearButton) clearButton.disabled = false;
+    if (exportButton) exportButton.disabled = false;
     if (status) status.textContent = 'İlerleme yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.';
   }
 
