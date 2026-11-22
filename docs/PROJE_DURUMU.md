@@ -1030,3 +1030,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Fiziksel Android cihaz testi henüz yapılmadı; ara APK/ZIP teslim edilmedi.
 
 - Stage 420 ilk backend CI #716, HTML'deki `./manifest.webmanifest` ve benzeri göreli yolları `src/app/` köküne bağlayan test normalizasyonu eksik olduğu için başarısız oldu; uygulama dosyası ve precache girdisi mevcuttu. Test yolu düzeltildi; yeniden CI doğrulaması bekleniyor.
+
+
+## Stage 421
+- Android Gradle `syncWebAssets` kaynak/hedef eşlemesi, service worker `APP_FILES` listesindeki tüm dosyalar üzerinden sözleşme testiyle doğrulanır; app/core dosyalarının doğru paket köküne kopyalanması ve service worker'ın kök konumu kontrol edilir.
+- WebViewAssetLoader başlangıç URL'sinin Gradle paket yapısıyla eşleştiği test edilir.
+- Android WebView DOM storage, Activity durum kaydetme/geri yükleme ve Akademi/teknik taslakların ayrı localStorage anahtarlarıyla kullanımı birlikte kontrol edilir; normal yaşam döngüsünde WebView depolamasını temizleyen çağrılar bulunmamalıdır.
+- Android kabul planına 81–83 numaralı paketleme, depolama ve fiziksel doğrulama maddeleri eklendi.
+- Stage 420 backend CI #719–#720 ve Android CI #606–#608 başarılıdır. Stage 421 otomatik CI sonuçları bu commitler için beklenmektedir.
+- Bu aşamadaki sözleşme testleri gerçek cihazda uygulama yeniden başlatma/güncelleme testi değildir. Fiziksel Android kabulü ayrıca yapılmalıdır; ara APK/ZIP teslim edilmez.
