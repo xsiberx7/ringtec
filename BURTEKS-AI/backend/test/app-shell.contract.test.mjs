@@ -348,3 +348,9 @@ test('Textile Academy lessons resolve all linked glossary term IDs', async () =>
   assert.match(screens, /İlgili sözlük terimleri/);
   assert.match(screens, /TEXTILE_GLOSSARY\.entries\.find/);
 });
+
+
+test('Academy glossary cross-references visibly retain their DRAFT status', async () => {
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  assert.match(screens, /İlgili sözlük terimleri \(DRAFT\)/);
+});
