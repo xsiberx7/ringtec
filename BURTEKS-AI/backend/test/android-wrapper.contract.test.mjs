@@ -207,3 +207,21 @@ test('Android asset loader assigns strict MIME types to JavaScript modules and w
   assert.match(html, /rel="manifest"/);
   assert.match(worker, /self\.addEventListener\('install'/);
 });
+
+
+test('Android native asset responses preserve UTF-8 for module source and PWA metadata', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const catalog = await readFile(new URL('../../../src/app/academy-catalog.js', import.meta.url), 'utf8');
+  const manifest = await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8');
+
+  assert.match(main, /from ['"]\.\.\/core\/[^'"]+\.mjs['"]/);
+  assert.match(main, /from ['"]\.\/[^'"]+\.js['"]/);
+  assert.match(catalog, /[ğüşöçıİĞÜŞÖÇ]/);
+  assert.match(manifest, /"lang":\s*"tr-TR"/);
+  assert.match(activity, /response\.mimeType = "text\/javascript"[\s\S]*?response\.encoding = "utf-8"/);
+  assert.match(activity, /response\.mimeType = "application\/manifest\+json"[\s\S]*?response\.encoding = "utf-8"/);
+  assert.match(activity, /response\.mimeType = "application\/json"[\s\S]*?response\.encoding = "utf-8"/);
+  assert.match(activity, /assetLoader\.shouldInterceptRequest\(request\.url\)/);
+  assert.match(activity, /assetsPathHandler\.handle\(path\)/);
+});
