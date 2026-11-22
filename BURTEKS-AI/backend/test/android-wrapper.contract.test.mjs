@@ -58,3 +58,15 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.ok(workflow.includes("assets/www/app/glossary-catalog.js"));
   assert.ok(workflow.includes("assets/www/service-worker.js"));
 });
+
+
+test('Android WebView lifecycle releases pending UI callbacks and handles navigation safely', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /override fun onPause\(\)[\s\S]*?webView\.onPause\(\)/);
+  assert.match(activity, /override fun onResume\(\)[\s\S]*?webView\.onResume\(\)/);
+  assert.match(activity, /override fun onSaveInstanceState\(outState: Bundle\)[\s\S]*?webView\.saveState\(outState\)/);
+  assert.match(activity, /override fun onBackPressed\(\)[\s\S]*?webView\.canGoBack\(\)[\s\S]*?webView\.goBack\(\)/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
+  assert.match(activity, /onActivityResult[\s\S]*?filePathCallback = null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
+  assert.match(activity, /uri\.scheme != "https" \|\| uri\.host != "appassets\.androidplatform\.net"/);
+});
