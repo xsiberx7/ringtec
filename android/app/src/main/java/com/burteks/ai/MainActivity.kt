@@ -241,7 +241,15 @@ class MainActivity : Activity() {
             val stat = StatFs(filesDir.absolutePath)
             val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"
             val arm64 = abi.startsWith("arm64-v8a")
-            return "{\\"sdk\\":${Build.VERSION.SDK_INT},\\"abi\\":\\"$abi\\",\\"arm64\\":$arm64,\\"totalRamBytes\\":${info.totalMem},\\"lowMemory\\":${info.lowMemory},\\"freeAppStorageBytes\\":${stat.availableBytes},\\"totalAppStorageBytes\\":${stat.totalBytes}}"
+            return org.json.JSONObject()
+                .put("sdk", Build.VERSION.SDK_INT)
+                .put("abi", abi)
+                .put("arm64", arm64)
+                .put("totalRamBytes", info.totalMem)
+                .put("lowMemory", info.lowMemory)
+                .put("freeAppStorageBytes", stat.availableBytes)
+                .put("totalAppStorageBytes", stat.totalBytes)
+                .toString()
         }
     }
     private inner class AndroidOfflineModelBridge {
