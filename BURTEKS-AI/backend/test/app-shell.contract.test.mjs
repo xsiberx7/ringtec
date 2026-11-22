@@ -964,3 +964,13 @@ test('Mobile shell respects display cutouts and safe-area insets on compact devi
   assert.ok(css.includes('@media (max-width: 520px)'));
   assert.ok(css.includes('@media (min-width: 760px)'));
 });
+
+
+test('Responsive app shell preserves safe-area layout in portrait and landscape responsive modes', async () => {
+  const css = await readFile(new URL('../../../src/app/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /padding: env\(safe-area-inset-top\) max\(20px, env\(safe-area-inset-right\)\) 96px max\(20px, env\(safe-area-inset-left\)\)/);
+  assert.match(css, /padding: 8px 10px calc\(8px \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(css, /@media \(min-width: 760px\)[\s\S]*?\.bottom-nav \{ position: static/);
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.feature-grid, \.form-grid \{ grid-template-columns: 1fr/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+});
