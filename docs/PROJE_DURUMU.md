@@ -212,3 +212,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Formula API HTTP entegrasyon testlerine sıkı sayısal doğrulama senaryoları eklendi.
 - Boolean girdilerin sayı gibi kabul edilmediği, küsuratlı iğ sayısının reddedildiği ve yüzde 0 randımanın geçerli teorik senaryo olduğu API üzerinden doğrulanır.
 - Stage 307 CI doğrulaması bekleniyor.
+
+
+## Stage 308
+- Offline cache kapsamı uygulama kabuğundan ortak çekirdek modüllerine genişletildi.
+- Service worker artık app ekranlarını, Formula Engine'i, teknik bilgi/öğretmen, Academy ve yetkinlik modüllerini aynı kök kapsamda önbelleğe alır.
+- Android Gradle assets görevi service worker dosyasını da yerel appassets köküne kopyalar.
+- Offline cache ve Android paketleme sözleşme testleri eklendi.
+- Stage 308 CI doğrulaması bekleniyor.
