@@ -36,6 +36,17 @@ function result(formulaId, outputs, assumptions) {
 
 export function evaluateFormula(formulaId, input = {}) {
   switch (formulaId) {
+    case "fabric_roll_length_candidate": {
+      const massKg = positive(input.massKg, "Kütle");
+      const gsm = positive(input.gsm, "Gramaj");
+      const widthM = positive(input.widthM, "En");
+      const lengthM = massKg * 1000 / (gsm * widthM);
+      return result(formulaId, { massKg, gsm, widthM, theoreticalLengthM: lengthM }, [
+        "Kütle, gramaj ve en sabit kabul edilerek teorik kumaş uzunluğu hesaplanır.",
+        "Nem, kenar kaybı, sarım ve ölçüm toleransları dahil değildir."
+      ]);
+    }
+
     case "fabric_width_conversion_candidate": {
       const widthCm = positive(input.widthCm, "Genişlik");
       return result(formulaId, { widthCm, widthM: widthCm / 100, widthInches: widthCm / 2.54 }, [
@@ -151,6 +162,7 @@ export function evaluateFormula(formulaId, input = {}) {
 
 export function listFormulaIds() {
   return [
+    "fabric_roll_length_candidate",
     "fabric_width_conversion_candidate",
     "fabric_gsm_candidate",
     "yarn_length_candidate",
