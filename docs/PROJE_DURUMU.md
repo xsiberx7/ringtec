@@ -969,3 +969,5 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android kabul planına 69 ve 70 numaralı testler eklendi: başarısız çevrimdışı güncellemede eski worker'ın korunması ve güncelleme/yeniden başlatma sonrası eğitim verilerinin saklanması.
 - Bunlar otomatik çalışma zamanı/sözleşme testleridir; fiziksel Android cihazda güncelleme, çevrimdışı açılış ve veri kalıcılığı henüz doğrulanmış değildir.
 - Proje kapsamı değişmedi: canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi.
+
+- Stage 413 ilk backend CI denemesinde yeni testin beklenen silinecek cache sürümü yanlış yazılmıştı: etkin `v5` korunmalı, eski `v6` silinmeliydi. Üretim service worker kodunda hata bulunmadı; test beklentisi düzeltildi ve yeniden CI doğrulamasına gönderildi.
