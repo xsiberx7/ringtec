@@ -1452,3 +1452,6 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Uygulama sürümü `0.3.29-dev`, Android versionCode 23 olarak güncellendi.
 - Stage 476'nın aynı kaynak tabanındaki Android CI #876, `assembleDebug`, `assembleRelease` ve APK içerik denetimlerini geçti; backend CI #991 de başarılıdır. Stage 477 yeni commit'inin CI sonuçları ayrıca bekleniyor.
 - Fiziksel cihazda model yükleme, bellek/ısı/performans ölçümü ve Türkçe tekstil inference henüz yapılmadı. Ara APK/ZIP teslim edilmez.
+
+- LiteRT-LM 0.18.1 API doğrulamasında `Conversation.sendMessage(String, maxOutputToken=...)` dönüşünün `Message` olduğu; metnin `Message.contents.toString()` üzerinden alınması gerektiği teyit edildi. Önceki `response.text` erişimi Android CI'da derleme hatası verdi ve düzeltildi.
+- Yerel inference çıktısı 512 token ile sınırlandı; uzun/istenmeyen üretimlerin cihaz kaynaklarını sınırsız tüketmesi engellendi. Sözleşme testi bu sınırı ve gerçek Message içerik API'sini denetliyor.
