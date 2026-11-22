@@ -459,3 +459,11 @@ test('Academy backup input is bounded, announced and selected for copying', asyn
   assert.match(main, /backupField\.select\(\)/);
   assert.match(main, /Yedek hazır ve seçildi/);
 });
+
+
+test('Academy backup restore asks before replacing existing local progress', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /window\.confirm\('Bu yedek mevcut ders ilerlemesinin yerine geçecek\. Devam edilsin mi\?'\)/);
+  assert.match(main, /Geri yükleme iptal edildi; mevcut ilerleme korundu/);
+  assert.match(main, /store\.importBackup\(backupField\.value\)/);
+});
