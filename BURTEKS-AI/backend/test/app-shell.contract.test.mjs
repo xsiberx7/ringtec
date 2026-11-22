@@ -493,3 +493,11 @@ test('Academy restore refreshes lesson controls and course progress after persis
   assert.match(main, /const completed = new Set\(store\.load\(\)\.completedLessonIds\)/);
   assert.match(main, /progressBar\.value = done/);
 });
+
+
+test('current PWA worker registration falls back when registration enumeration is unavailable', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /typeof navigator\.serviceWorker\.getRegistrations !== 'function'/);
+  assert.match(main, /const registerCurrentWorker = \(\) => navigator\.serviceWorker/);
+  assert.match(main, /\.catch\(registerCurrentWorker\)/);
+});
