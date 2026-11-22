@@ -1044,3 +1044,5 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 140. Stage 477 LiteRT-LM API kabulü: Android Kotlin sınıfı sabitlenmiş `litertlm-android:0.18.1` API'siyle CPU backend seçmeli; Engine başlatma ve Conversation oluşturma ana UI thread'i dışında yürütülmelidir. Başarısız başlatmada kısmi kaynaklar, normal kapatmada önce Conversation sonra Engine kapatılmalıdır. API sınıfının derlenmesi tek başına model güveni veya inference kabulü değildir. WebView köprüsüne bağlamadan önce uygulama içinde sabitlenmiş yayıncı anahtarıyla imzalı manifest doğrulaması zorunludur; yayıncı doğrulanmamış model çalıştırılamaz.
+
+141. LiteRT-LM Message API kabulü: `sendMessage(prompt, maxOutputToken = 512)` dönüşü `Message` olarak ele alınmalı ve yanıt `response.contents.toString()` üzerinden alınmalıdır. Çıktı token üst sınırı 512 olmalı; bu işlem UI thread dışında yürütülmelidir. Kotlin compile CI bu gerçek API çağrılarını doğrulamalıdır.
