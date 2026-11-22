@@ -727,3 +727,66 @@ test('worker update and restart preserve Academy and technical draft storage sna
   assert.deepEqual(JSON.parse(storage.get('burteks-ai:academy-progress:v1')).completedLessonIds, ['LESSON-01']);
   assert.deepEqual(JSON.parse(storage.get('burteks-ai.knowledge.drafts.v1')).claims[0].sourceIds, ['SRC-01']);
 });
+
+
+test('service worker serves cached GET assets without a network request', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  const cachedResponse = { source: 'precache' };
+  let networkCalls = 0;
+  const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
+  const caches = {
+    match: async (request) => request.url.endsWith('/app/index.html') ? cachedResponse : undefined
+  };
+  runInNewContext(source, {
+    self, caches, URL, Promise,
+    fetch: async () => { networkCalls += 1; return { source: 'network' }; }
+  });
+  let responsePromise;
+  listeners.get('fetch')({
+    request: { method: 'GET', url: 'https://app.example.test/app/index.html' },
+    respondWith: (promise) => { responsePromise = promise; }
+  });
+  assert.equal(await responsePromise, cachedResponse);
+  assert.equal(networkCalls, 0);
+});
+
+test('service worker falls back to network when a GET asset is not cached', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  const networkResponse = { source: 'network-fallback' };
+  let requestedUrl = '';
+  const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
+  const caches = { match: async () => undefined };
+  runInNewContext(source, {
+    self, caches, URL, Promise,
+    fetch: async (request) => { requestedUrl = request.url; return networkResponse; }
+  });
+  let responsePromise;
+  const request = { method: 'GET', url: 'https://app.example.test/app/new-asset.js' };
+  listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
+  assert.equal(await responsePromise, networkResponse);
+  assert.equal(requestedUrl, request.url);
+});
+
+test('service worker leaves non-GET requests untouched', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const listeners = new Map();
+  let respondWithCalled = false;
+  let networkCalls = 0;
+  const self = { addEventListener: (name, handler) => listeners.set(name, handler) };
+  const caches = { match: async () => undefined };
+  runInNewContext(source, {
+    self, caches, URL, Promise,
+    fetch: async () => { networkCalls += 1; return {}; }
+  });
+  listeners.get('fetch')({
+    request: { method: 'POST', url: 'https://app.example.test/api/example' },
+    respondWith: () => { respondWithCalled = true; }
+  });
+  assert.equal(respondWithCalled, false);
+  assert.equal(networkCalls, 0);
+});
