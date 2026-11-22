@@ -464,13 +464,13 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 341
 - AI Teknik Öğretmen sözleşme testlerine sözlük/kanıt sınırı entegrasyon kontrolü eklendi.
 - 13 terimlik DRAFT sözlükte bulunan "İplik" terimi, kaynaklı REVIEWED teknik iddia bulunmayan boş bilgi anlık görüntüsünde öğretmen kanıtına dönüşmez.
-- Sözlük ve öğretmen kanıt havuzlarının ayrı veri modelleriyle çalıştığı regresyon testiyle güvence altına alındı; CI doğrulaması bekleniyor.
+- Sözlük ve öğretmen kanıt havuzlarının ayrı veri modelleriyle çalıştığı regresyon testi Node CI run #350 üzerinde başarılı.
 
 
 ## Stage 342
 - Sözlük doğrulaması terim-adı ve diğer ad çakışmalarını katalog genelinde engeller.
 - Her terim için en fazla 20 diğer ad ve 20 kaynak kimliği kabul edilir; kaynak kimliklerinde tekrar engellenir.
-- Alias çakışması, kaynak tekrarı ve sınır aşımı için regresyon testleri eklendi; CI doğrulaması bekleniyor.
+- Alias çakışması, kaynak tekrarı ve sınır aşımı regresyon testleri Android CI run #354 üzerinde başarılı.
 
 
 ## Stage 343
