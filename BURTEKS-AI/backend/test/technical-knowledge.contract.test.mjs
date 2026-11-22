@@ -14,11 +14,15 @@ test('knowledge source is normalized and explicitly educational', () => {
     publisher: 'Example Standards Body',
     sourceType: 'STANDARD',
     publishedAt: '2024-02-29',
-    sourceUrl: 'https://example.org/reference'
+    sourceUrl: 'https://example.org/reference',
+    scopeNote: 'Applies to woven fabric only.',
+    accessNote: 'Full text may require a subscription.'
   });
   assert.equal(source.usageScope, 'EDUCATIONAL_REFERENCE');
   assert.equal(source.sourceType, 'STANDARD');
   assert.equal(source.sourceUrl, 'https://example.org/reference');
+  assert.equal(source.scopeNote, 'Applies to woven fabric only.');
+  assert.equal(source.accessNote, 'Full text may require a subscription.');
   assert.ok(Object.isFrozen(source));
 });
 
