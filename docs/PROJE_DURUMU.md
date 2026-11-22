@@ -1405,3 +1405,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Backend CI'da 209 testten 206'sı geçti; üç başarısızlık iki gerçek eksikliği ve bir test beklentisi uyuşmazlığını gösterdi: `offline-ai-device.mjs` service worker önbellek listesinde yoktu (iki ayrı test), dosya seçici sözleşme testi Kotlin catch bloğunda açık `return false` bekliyordu ancak Kotlin'in geçerli son-ifade biçimi kullanılmıştı.
 - Stage 472 düzeltmesi: Kotlin JVM hedefi yeni `compilerOptions` DSL'ine taşındı; eksik offline AI cihaz modülü önbellek listesine eklendi ve değişen precache için cache sürümü v8'e yükseltildi; sözleşme testi Kotlin'in iki geçerli false dönüş biçimini kabul edecek şekilde düzeltildi.
 - Bu kaynak güncellemeleri CI'a gönderildikten sonra yeni Actions sonuçları incelenecek. Bu kayıt tek başına derleme veya test başarısı değildir; LiteRT-LM dependency/API entegrasyonu hâlâ kapalıdır.
+
+
+## Stage 473 — Android tanılama JSON serileştirme düzeltmesi
+- Android CI #842, Kotlin 2.3.10 ile gerçek derleme aşamasına ulaştı ancak `MainActivity.kt:244` içindeki elle kaçışlanmış JSON metni Kotlin string sözdizimini bozduğu için debug ve release Kotlin derlemesi başarısız oldu.
+- Tanılama köprüsü elle JSON metni birleştirmek yerine Android'in `org.json.JSONObject` sınıfıyla alanları tipli olarak oluşturup `toString()` ile serileştirecek şekilde düzeltildi. Bu, ABI metni ve boolean/sayısal alanlarda kaçış ve tırnak hatalarını ortadan kaldırır.
+- Android wrapper sözleşme testine yedi tanılama alanının JSON nesnesine eklendiğini doğrulayan kontrol eklendi.
+- Sonraki kapı: güncel backend CI ve Android assembleDebug/assembleRelease + APK içerik doğrulaması. Bu kaynak düzeltmesi henüz derleme başarısı olarak kabul edilmez; LiteRT-LM dependency/API entegrasyonu beklemede.
