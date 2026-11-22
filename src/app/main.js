@@ -666,11 +666,14 @@ function bindTeacherScreen() {
     const aiOutput = document.querySelector('#offline-ai-output');
     let publisherVerified = false;
     let runtimeLoaded = false;
+    let runtimeLoading = false;
+    let runtimeGenerating = false;
+    let runtimeUnloading = false;
     const updateRuntimeControls = () => {
-      if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded;
-      if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded;
-      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !publisherVerified;
-      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !publisherVerified;
+      if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded || runtimeLoading;
+      if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
+      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !publisherVerified || runtimeGenerating || runtimeUnloading;
+      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !publisherVerified || runtimeGenerating || runtimeUnloading;
     };
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
@@ -693,11 +696,15 @@ function bindTeacherScreen() {
         aiRuntimeStatus.textContent = 'Önce yayıncı imzası doğrulanmış bir model kurulmalıdır.';
         return;
       }
+      runtimeLoading = true;
+      updateRuntimeControls();
       aiRuntimeStatus.textContent = 'Model arka planda belleğe yükleniyor; bu işlem zaman alabilir…';
       bridge.loadModel();
     });
     aiUnloadButton?.addEventListener('click', () => {
       if (typeof window.AndroidOfflineModel?.unloadModel !== 'function') return;
+      runtimeUnloading = true;
+      updateRuntimeControls();
       aiRuntimeStatus.textContent = 'Model bellekten kapatılıyor…';
       window.AndroidOfflineModel.unloadModel();
     });
@@ -711,19 +718,32 @@ function bindTeacherScreen() {
         aiRuntimeStatus.textContent = 'Çevrimdışı model köprüsü Android uygulamasında kullanılabilir.';
         return;
       }
-      aiGenerateButton.disabled = true;
+      runtimeGenerating = true;
+      updateRuntimeControls();
       aiOutput.textContent = 'Çevrimdışı yanıt hazırlanıyor…';
       aiRuntimeStatus.textContent = 'Yanıt cihaz üzerinde üretiliyor…';
       window.AndroidOfflineModel.generate(prompt);
     });
     window.addEventListener('burteks-ai-runtime', (event) => {
       const detail = event.detail || {};
-      if (detail.status === 'loaded') runtimeLoaded = true;
-      if (detail.status === 'unloaded') runtimeLoaded = false;
+      if (detail.status === 'loaded') {
+        runtimeLoaded = true;
+        runtimeLoading = false;
+        runtimeUnloading = false;
+      }
+      if (detail.status === 'unloaded') {
+        runtimeLoaded = false;
+        runtimeLoading = false;
+        runtimeUnloading = false;
+      }
       if (detail.status === 'generated') {
         runtimeLoaded = true;
+        runtimeGenerating = false;
         aiOutput.textContent = detail.output || 'Model boş yanıt döndürdü.';
       } else if (detail.status === 'error') {
+        runtimeLoading = false;
+        runtimeGenerating = false;
+        runtimeUnloading = false;
         aiOutput.textContent = detail.message || 'Çevrimdışı işlem başarısız.';
       }
       if (aiRuntimeStatus) aiRuntimeStatus.textContent = detail.message || 'Çevrimdışı model durumu güncellendi.';
