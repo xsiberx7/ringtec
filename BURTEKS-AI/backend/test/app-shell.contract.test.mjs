@@ -856,3 +856,18 @@ test('service worker falls back to network when matching the app cache fails', a
   listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
   assert.equal(await responsePromise, networkResponse);
 });
+
+
+test('every service worker precache entry resolves to a unique app shell asset', async () => {
+  const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const declaration = source.match(/const APP_FILES = \[([\s\S]*?)\];/);
+  assert.ok(declaration, 'APP_FILES declaration must exist');
+  const assets = [...declaration[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.ok(assets.length > 0, 'app shell precache list must not be empty');
+  assert.equal(new Set(assets).size, assets.length, 'precache paths must be unique');
+  for (const asset of assets) {
+    assert.ok(asset.startsWith('./'), `precache path must be app-relative: ${asset}`);
+    assert.equal(asset.includes('..'), false, `precache path must not traverse directories: ${asset}`);
+    await readFile(new URL(`../../../src/${asset}`, import.meta.url));
+  }
+});
