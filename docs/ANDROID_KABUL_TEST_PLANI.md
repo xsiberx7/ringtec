@@ -53,6 +53,9 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 35. Android APK içindeki `assets/www/app`, `assets/www/core` ve üst dizindeki service worker kaynakları güncel web kaynaklarıyla eşleşir.
 36. WebView güvenilir uygulama yolunda yalnızca `assets/www/app` altındaki geçerli yol segmentlerini açar; `..` içeren yol segmentleri, farklı portlar ve uygulama dışı yollar engellenir.
 
+37. Yerel teknik taslak kaydı sırasında depolama alanı dolu/erişilemez olduğunda önceki kayıtlar korunur; hata kullanıcıya gösterilir.
+38. Bozuk veya şema dışı bir `replace` yedeği içe aktarıldığında mevcut teknik taslaklar silinmez.
+
 ## Yayın öncesi kapatma koşulları
 
 - Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
