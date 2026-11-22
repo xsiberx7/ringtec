@@ -490,4 +490,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 345
 - Sözlük arama ve kategori filtresi sonucunda eşleşen terim sayısı erişilebilir canlı durum metniyle duyurulur.
 - Arama hatasında sonuç sayacı da anlaşılır hata durumuna geçer.
-- Erişilebilir sonuç sayacı davranışı için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
+- Erişilebilir sonuç sayacı UI sözleşme testi Node CI run #252 ve Android CI run #364 üzerinde başarılı.
+
+
+## Stage 346
+- Sözlük arama ve kategori filtreleme sonuçları Türkçe yerel ayarına göre alfabetik sıralanır.
+- Sonuç sayacı alfabetik sıralama durumunu da açıkça bildirir.
+- Türkçe alfabetik sıralama için UI sözleşme testi eklendi; CI doğrulaması bekleniyor.
