@@ -91,3 +91,8 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 55. Eğitim amaçlı teknik taslak yedeği UTF-8 bayt cinsinden 2 MB sınırını aşarsa içe aktarma reddedilir; mevcut kayıtlar korunur. Çok baytlı karakterler sınır hesabında doğru sayılır.
 
 56. Teknik taslak yedeğinde kaynak, iddia veya makine referansı kimliği yineleniyorsa hem merge hem replace içe aktarma reddedilir; yinelenen kayıtlar sessizce birleştirilmez ve mevcut tüm taslaklar korunur.
+
+
+57. Teknik taslak yedeği içe aktarılırken bir iddianın, makine referansının veya makine bileşeninin kaynak listesinde bulunmayan kaynak kimliği varsa hem merge hem replace reddedilir; mevcut taslakların tamamı değişmeden kalır.
+
+58. Bir makine referansında aynı componentId iki kez kullanılmışsa yedek içe aktarma hem merge hem replace modunda reddedilir; kayıtlar sessizce birleştirilmez ve mevcut taslaklar korunur.
