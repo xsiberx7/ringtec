@@ -1312,3 +1312,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Android dosya seçici callback yaşam döngüsü için sözleşme testi eklendi: yeni seçici çağrısı önceki bekleyen callback'i null ile kapatır; seçici iptalinde null sonuç döner; Activity başlatma hatasında callback temizlenir ve yeni çağrı için durum bırakılmaz.
 - Kabul planına 123 numaralı kontrol eklendi. Bu aşama test ve dokümantasyon güncellemesidir; Android kaynak kodu değiştirilmedi.
 - CI ve fiziksel cihaz doğrulaması bu aşamada henüz doğrulanmış değildir. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 461 — Offline AI model integration decision and feasibility
+- AI Technical Teacher offline model candidate updated for feasibility evaluation: Qwen3 1.7B LiteRT-LM INT4 artifact (`Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm`, approximate artifact size 932 MB, 4K context metadata). The model is not bundled or installed yet.
+- Runtime candidate: LiteRT-LM Android integration; the model's documented artifact and runtime version requirements must be validated against the Android project, device memory, and build configuration before adoption.
+- Integration is gated by a model lifecycle design (download/import, integrity check, storage and memory budget, loading/error states, cancellation, model removal), offline inference tests, Turkish/textile evaluation set, grounded retrieval and Formula Engine delegation.
+- Model artifact references: LiteRT Community Qwen3-1.7B model card and Qwen project documentation. Community device measurements are not treated as BURTEKS-AI verification.
+- No model download, native runtime code, APK build, CI or physical-device inference was executed in this stage; integration remains pending.
+- No interim ZIP/APK/file delivery.
