@@ -329,3 +329,12 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - WebView gezinme durumu Activity yeniden oluşturulurken geri yüklenir; pause/resume olayları WebView'e iletilir.
 - Yaşam döngüsü davranışı Android sözleşme testlerine eklendi.
 - Stage 322 CI doğrulaması bekleniyor.
+
+
+## Stage 323
+- Android WebView için JavaScript onay pencereleri native AlertDialog üzerinden desteklendi.
+- JSON yedeği dışa aktarmada Storage Access Framework dosya konum seçicisi kullanılır; geniş depolama izni gerekmez.
+- JSON içe aktarma için WebChromeClient dosya seçici bağlantısı eklendi.
+- Native JavaScript köprüsü yalnızca yerel appassets içeriği için kullanılır; dış origin navigasyonu engellenir.
+- Android bridge ve app export bağlantısı sözleşme testlerine eklendi.
+- Stage 323 CI doğrulaması bekleniyor.
