@@ -146,4 +146,16 @@ class GroundedTeacherRequestValidatorTest {
         assertFalse(GroundedTeacherRequestValidator.isValid(request.toString()))
     }
 
+    @Test
+    fun rejectsImpossibleCalendarDate() {
+        val request = validRequest().put("asOf", "2026-02-30")
+        assertFalse(GroundedTeacherRequestValidator.isValid(request.toString()))
+    }
+
+    @Test
+    fun acceptsLeapDayWhenCalendarValid() {
+        val request = validRequest().put("asOf", "2024-02-29")
+        assertTrue(GroundedTeacherRequestValidator.isValid(request.toString()))
+    }
+
 }
