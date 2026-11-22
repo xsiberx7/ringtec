@@ -993,3 +993,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 125. AI Teknik Öğretmen cihaz uygunluğu ekranı, model indirme öncesinde minimum/önerilen RAM ve depolama değerlerini, Android/ARM64 uyumluluğunu ve GPU'nun isteğe bağlı olduğunu açıklamalı; ölçülemeyen cihaz özelliklerini uydurmamalı. Durum sınıflandırması, kullanıcı onayı, indirme iptali ve checksum doğrulaması sonraki entegrasyon testleriyle doğrulanmalıdır.
+
+
+
+126. Offline AI runtime sınırı: native adapter yokken UNAVAILABLE olmalı ve inference yapmamalıdır; adapter varsa model doğrulama/yükleme/generation/unload state akışı ve prompt/output doğrulaması sözleşme testleriyle kontrol edilir. Bu testler gerçek Android LiteRT-LM inference kabulünün yerine geçmez.
