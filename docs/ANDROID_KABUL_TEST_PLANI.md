@@ -1,0 +1,35 @@
+# BURTEKS-AI Android kabul ve cihaz testi planı
+
+## CI'da otomatik doğrulananlar
+
+- Java 17 + Android SDK 35 + Gradle 8.9 ile debug APK derlemesi.
+- APK paket adı, versionCode ve uygulama dosyalarının APK içine kopyalanması.
+- Node tabanlı çekirdek, API, yerel bilgi deposu ve ekran sözleşme testleri.
+- Android WebView güvenlik ayarları, appassets origin kısıtı ve Activity yaşam döngüsü sözleşmeleri.
+
+## Gerçek cihazda yapılması gerekenler
+
+Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Nihai kararlı sürümden önce fiziksel cihaz veya emülatörde doğrulanmalıdır.
+
+1. Uygulama ilk açılışta ana sayfayı yükler ve sürüm bilgisini gösterir.
+2. İnternet bağlantısı kapalıyken uygulama ve Formula Engine ekranı açılır.
+3. Beş temel hesaplama ve diğer Formula Engine adayları geçerli girişlerde sonuç üretir.
+4. Boş, metin, negatif ve sınır dışı girişlerde kullanıcıya anlaşılır hata gösterilir.
+5. Akademi taslak dersi, kısa sınav ve geçici yetkinlik önerisi çalışır.
+6. Teknik kaynak ve iddia taslakları eklenir; yeni iddialar UNVERIFIED kalır.
+7. Makine referansı taslağı kaydedilir; kontrol/setpoint alanları kabul edilmez.
+8. JSON yedeği Android dosya seçicisiyle dışa aktarılır ve içe alınır.
+9. İçe alınan kayıtlar UNVERIFIED durumuna düşürülür.
+10. Kullanıcı onayıyla tüm yerel taslaklar temizlenir.
+11. Android geri tuşu ekran geçmişinde çalışır; uygulamadan çıkış davranışı tutarlıdır.
+12. Ekran döndürme ve Activity yeniden oluşturma sonrası gezinme durumu korunur.
+13. Durum çubuğu, gezinme çubuğu, ekran kesikleri ve klavye görünümünde içerik örtüşmez.
+14. Harici URL gezinmesi engellenir; uygulama yalnızca yerel appassets origin'ini kullanır.
+
+## Yayın öncesi kapatma koşulları
+
+- Yukarıdaki gerçek cihaz testlerinin kaydedilmiş sonuçları.
+- Kaynak kataloğu ve ders içeriklerinin yetkili teknik incelemesi.
+- AI model sağlayıcısı ve sunucu veri deposu bağlanacaksa ayrı güvenlik, gizlilik ve kimlik doğrulama incelemesi.
+- Nihai sürüm numarası, versionCode artışı ve imzalama stratejisi.
+- Nihai paket dışında ara APK/ZIP teslim edilmemesi.
