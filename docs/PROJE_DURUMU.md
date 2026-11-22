@@ -1,7 +1,7 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 404
+Stage 411
 v0.3.25-dev
 
 ## Proje amacı
@@ -952,5 +952,5 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Akademi ilerleme deposunda desteklenmeyen ileri şema sürümünün sessizce boş ilerlemeye dönüştürülmediği ve sonraki yazma girişiminin mevcut ham veriyi ezmediği test edildi.
 - Service worker güncellemesinin yalnızca `burteks-ai-shell-` ad alanındaki eski uygulama kabuklarını temizlemesi; başka CacheStorage alanları ile localStorage içindeki kullanıcı eğitim verilerinin birbirinden ayrı kalması için sözleşme testi eklendi.
 - Android kabul planına 64–66 numaralı güncelleme, şema geçişi ve cache namespace izolasyonu kontrolleri eklendi. Bu kontrollerin fiziksel cihazda yapılması ayrıca gereklidir.
-- İlk Stage 411 backend CI #678, servis çalışanı testindeki regex ifadesi gereğinden fazla kaçış karakteri içerdiği için 139/140 testle başarısız oldu; uygulama servis çalışanı kuralı doğruydu. Test ifadesi düzeltildi (commit `495b8dcaffba7417147f5e283887f7484e9211b5`). Stage 411 Android CI #566 başarılıdır. Düzeltme sonrası backend ve Android CI sonuçları ayrıca doğrulanacaktır.
+- İlk Stage 411 backend CI #678, servis çalışanı testindeki regex ifadesi gereğinden fazla kaçış karakteri içerdiği için 139/140 testle başarısız oldu; uygulama servis çalışanı kuralı doğruydu. Test ifadesi düzeltildi (commit `495b8dcaffba7417147f5e283887f7484e9211b5`). Düzeltme sonrası backend CI #679 başarılıdır. Android CI #564–#566 başarılı; #567–#569 son kontrol anında sürmektedir. Dokümantasyon commitleri için backend CI #680 ve #681 başarılıdır. Android CI #568 ve #569 tamamlanmadan Stage 411 Android doğrulaması kesinleşmiş sayılmaz.
 - Kapsam eğitim ve teknik referansla sınırlıdır; canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi. Fiziksel Android cihaz kabulü henüz yapılmış sayılmaz.
