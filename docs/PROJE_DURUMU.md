@@ -190,7 +190,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Web arayüzü ve ortak teknik çekirdek Android assets içine Gradle göreviyle kopyalanır.
 - Yerel uygulama dosyaları HTTPS benzeri güvenli appassets origin'i üzerinden açılır; file/content erişimi ve cleartext trafik kapalıdır.
 - Android versionCode 19 olarak ilerletildi.
-- Android debug derlemesi için ayrı GitHub Actions iş akışı eklendi; gerçek Android SDK/Gradle sonucu bekleniyor.
+- İlk Android derlemesi android.useAndroidX ayarı henüz eklenmediği için başarısız oldu; ayar eklendikten sonra Android SDK + Gradle 8.9 ile GitHub Actions Android run #4 assembleDebug başarılı.
 
 
 ## Stage 305
