@@ -1,6 +1,8 @@
 package com.burteks.ai
 
 import android.app.Activity
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
@@ -31,9 +33,25 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            settings.allowUniversalAccessFromFileURLs = false
+            settings.allowFileAccessFromFileURLs = false
+            settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.setSupportMultipleWindows(false)
+            settings.mediaPlaybackRequiresUserGesture = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                settings.safeBrowsingEnabled = true
+            }
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             isVerticalScrollBarEnabled = false
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
+                    val uri: Uri = request.url
+                    return uri.scheme != "https" || uri.host != "appassets.androidplatform.net"
+                }
+
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
