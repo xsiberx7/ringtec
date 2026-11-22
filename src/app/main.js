@@ -618,6 +618,29 @@ function bindTeacherScreen() {
       deviceStatus.textContent = "Cihaz tanılama bilgileri okunamadı.";
     }
   }
+  const modelImportButton = document.querySelector('#offline-model-import');
+  const modelHashInput = document.querySelector('#offline-model-sha256');
+  const modelStatus = document.querySelector('#offline-model-status');
+  if (modelImportButton && modelHashInput && modelStatus) {
+    modelImportButton.addEventListener('click', () => {
+      const hash = modelHashInput.value.trim();
+      if (!/^[a-fA-F0-9]{64}$/.test(hash)) {
+        modelStatus.textContent = 'Önce model sağlayıcısının güvenilir kaynağından doğrulanmış 64 karakterlik SHA-256 özetini girin.';
+        return;
+      }
+      const bridge = window.AndroidOfflineModel;
+      if (!bridge || typeof bridge.importModel !== 'function') {
+        modelStatus.textContent = 'Bu işlem yalnızca Android uygulamasında kullanılabilir.';
+        return;
+      }
+      modelStatus.textContent = 'Android dosya seçicisi açılıyor…';
+      bridge.importModel(hash);
+    });
+    window.addEventListener('burteks-ai-model-import', (event) => {
+      modelStatus.textContent = event.detail?.message || 'Model içe aktarma işlemi tamamlandı.';
+    });
+  }
+
   const form = document.querySelector('#teacher-query-form');
   const output = document.querySelector('#teacher-evidence-result');
   if (!form || !output) return;
