@@ -300,3 +300,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - APK kimliği ve versionCode, uygulama giriş HTML'i, Formula Engine modülü ve offline service worker APK içinde aranır.
 - APK doğrulaması yalnızca CI içinde yapılır; kullanıcıya ara APK veya indirilebilir paket sunulmaz.
 - Android debug APK'nin package adı, versionCode ve app/core/service-worker asset'leri run #108 üzerinde doğrulandı. Dosya yolu regex sözleşme testi düzeltildi; GitHub Actions run #224 başarılı.
+
+
+## Stage 319
+- Android WebView güvenliği sıkılaştırıldı: yalnızca HTTPS appassets origin'i içinde gezinme izni.
+- Harici URL, cleartext trafik, file/content erişimi, file-origin universal access ve JavaScript ile yeni pencere açma kapalıdır.
+- Safe Browsing, mixed-content engeli ve kullanıcı etkileşimi gerektiren medya ayarları eklendi.
+- Android güvenlik sözleşme testleri genişletildi.
+- Stage 319 CI doğrulaması bekleniyor.
