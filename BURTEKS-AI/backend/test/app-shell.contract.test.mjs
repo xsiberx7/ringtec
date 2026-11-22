@@ -28,6 +28,10 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('teacher'), /Henüz canlı model bağlantısı/);
   assert.equal(getFormulaSchema('count_conversion').fields[0].name, 'ne');
   assert.equal(getFormulaSchema('unknown_formula'), null);
+  assert.equal(getFormulaSchema('fabric_width_conversion_candidate').fields[0].name, 'widthCm');
+  assert.equal(getFormulaSchema('elastane_core_candidate').fields.length, 3);
+  assert.equal(getFormulaSchema('ring_production_candidate').fields.find((field) => field.name === 'efficiencyPct').max, '100');
+  assert.equal(getFormulaSchema('inventory_feasibility_candidate').fields[0].min, '0');
 });
 
 test('PWA metadata and responsive styles are present', async () => {
