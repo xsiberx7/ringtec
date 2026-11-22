@@ -193,6 +193,7 @@ export function renderAcademy() {
         <span class="course-count">${course.lessonCount} ders</span>
       </div>
       <p class="course-progress" data-course-progress="${course.courseId}" aria-live="polite">Yerel ilerleme yükleniyor…</p>
+      <progress class="academy-course-progress" data-course-progress-bar="${course.courseId}" max="${course.modules.reduce((total, module) => total + module.lessons.length, 0)}" value="0" aria-label="${course.title}: 0 ders tamamlandı"></progress>
       <h2>${course.title}</h2>
       <p>${course.summary}</p>
       ${course.modules.map((module) => `
