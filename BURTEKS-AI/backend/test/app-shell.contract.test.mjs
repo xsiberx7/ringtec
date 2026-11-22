@@ -233,3 +233,11 @@ test('textile fundamentals assessment includes a multi-select item with a valid 
   assert.equal(result.scorePct, 100);
   assert.equal(result.usageScope, 'EPHEMERAL_EDUCATIONAL_FEEDBACK');
 });
+
+
+test('competency learning recommendations resolve linked courses to readable titles', async () => {
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /ACADEMY_COURSES\.find/);
+  assert.match(main, /Önerilen eğitim/);
+  assert.match(main, /courseTitles\.join\(', '\)/);
+});
