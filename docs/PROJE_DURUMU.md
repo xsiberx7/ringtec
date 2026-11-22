@@ -419,3 +419,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Klavye kullanıcıları için sayfanın başına görünür olduğunda açılan "İçeriğe geç" bağlantısı eklendi.
 - Bağlantı ana içerik alanına odaklanır; klavye erişilebilirliği ve responsive görünüm sözleşme testleri genişletildi.
 - Stage 334 CI doğrulaması bekleniyor.
+
+
+## Stage 335
+- AI Teknik Öğretmen kanıt sonuçlarında iddia kimliği, konu türü/kimliği, iddia türü ve güven seviyesi görünür.
+- Kaynak başlığı, yayıncı ve kaynak kimliği birlikte gösterilir; teknik bilginin izlenebilirliği artırılır.
+- Kaynaklı kanıt görünümü için UI sözleşme testi eklendi.
+- Bu ekran hâlâ yerel kanıt aramasıdır; canlı üretken AI sağlayıcısı bağlı değildir.
+- Stage 335 CI doğrulaması bekleniyor.
