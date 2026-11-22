@@ -9,8 +9,8 @@ import {
 
 test('textile glossary catalog has unique draft terms and clear review status', () => {
   assert.equal(TEXTILE_GLOSSARY.usageScope, 'EDUCATIONAL_GLOSSARY');
-  assert.equal(TEXTILE_GLOSSARY.entries.length, 25);
-  assert.equal(new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId)).size, 25);
+  assert.equal(TEXTILE_GLOSSARY.entries.length, 26);
+  assert.equal(new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId)).size, 26);
   assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.reviewStatus === 'DRAFT'));
   assert.ok(TEXTILE_GLOSSARY.entries.every((entry) => entry.sourceIds.length === 0));
 });
@@ -18,7 +18,7 @@ test('textile glossary catalog has unique draft terms and clear review status', 
 test('glossary search hides drafts by default and supports Turkish term matching when requested', () => {
   assert.deepEqual(searchGlossary(TEXTILE_GLOSSARY), []);
   const drafts = searchGlossary(TEXTILE_GLOSSARY, '', true);
-  assert.equal(drafts.length, 25);
+  assert.equal(drafts.length, 26);
   const gramaj = searchGlossary(TEXTILE_GLOSSARY, 'gramaj', true);
   assert.equal(gramaj.length, 1);
   assert.equal(gramaj[0].termId, 'GLOSSARY-GSM');
@@ -108,4 +108,21 @@ test('reviewed glossary terms reject impossible and malformed review dates', () 
   for (const reviewedAt of ['2026-02-30', '2026-13-01', '2026/01/01', 'not-a-date']) {
     assert.throws(() => validateGlossaryCatalog({ entries: [{ ...base, reviewedAt }] }), TypeError);
   }
+});
+
+
+test('glossary related-term links resolve to existing unique entries', () => {
+  const ids = new Set(TEXTILE_GLOSSARY.entries.map((entry) => entry.termId));
+  for (const entry of TEXTILE_GLOSSARY.entries) {
+    assert.ok(new Set(entry.relatedTermIds).size === entry.relatedTermIds.length);
+    for (const relatedId of entry.relatedTermIds) assert.ok(ids.has(relatedId));
+  }
+  assert.throws(() => validateGlossaryCatalog({ entries: [{
+    termId: 'TERM-RELATED-01', term: 'Broken link', category: 'YARN', definition: 'Test.',
+    reviewStatus: 'DRAFT', relatedTermIds: ['TERM-MISSING-01']
+  }] }));
+  assert.throws(() => validateGlossaryCatalog({ entries: [{
+    termId: 'TERM-RELATED-02', term: 'Self link', category: 'YARN', definition: 'Test.',
+    reviewStatus: 'DRAFT', relatedTermIds: ['TERM-RELATED-02']
+  }] }));
 });
