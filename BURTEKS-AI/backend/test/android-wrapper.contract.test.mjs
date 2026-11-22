@@ -531,3 +531,15 @@ test('Android file chooser cancels stale callbacks, returns null on cancellation
   assert.match(resultHandler, /if \(requestCode == FILE_CHOOSER_REQUEST_CODE\)\s*\{\s*val callback = filePathCallback\s*filePathCallback = null[\s\S]*?resultCode == RESULT_OK && data != null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
   assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null/);
 });
+
+
+test('LiteRT-LM candidate toolchain pins Kotlin 2.3.10 with the compatible Gradle 8.9 and AGP 8.7.3 pair', async () => {
+  const rootGradle = await readFile(new URL('../../../android/build.gradle.kts', import.meta.url), 'utf8');
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const appGradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  assert.match(rootGradle, /com\.android\.application.*8\.7\.3/);
+  assert.match(rootGradle, /org\.jetbrains\.kotlin\.android.*2\.3\.10/);
+  assert.match(workflow, /gradle-version: '8\.9'/);
+  assert.match(workflow, /gradle -p android assembleDebug assembleRelease/);
+  assert.match(appGradle, /minSdk = 24/);
+});
