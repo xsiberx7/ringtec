@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 386
-v0.3.24-dev
+Stage 387
+v0.3.25-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -767,4 +767,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 386
 - PWA worker kaydı, ServiceWorkerContainer kayıt listeleme API'si bulunmayan veya hata veren tarayıcılarda da yeni üst dizin worker'ını kaydetmeyi dener.
 - Eski kayıt temizleme adımı başarısız olsa bile güncel worker kayıt girişimi yapılır; uygulamanın çevrimdışı kabuk güncellemesi sessizce atlanmaz.
-- Fallback davranışı için uygulama sözleşme testi eklendi; Android CI run #556 başarılı, Node CI run #444 sonucu bekleniyor.
+- Fallback davranışı için uygulama sözleşme testi eklendi; Android CI run #556 ve Node CI run #444 başarılı.
+
+
+## Stage 387
+- Uygulama sürümü 0.3.25-dev olarak ilerletildi.
+- Android versionCode 19'dan 20'ye çıkarıldı; Gradle yapılandırması, uygulama sürüm etiketi ve CI APK metadata kontrolü eşitlendi.
+- App shell sürüm sözleşme testi güncellendi; yeni sürüm için CI doğrulaması bekleniyor.
