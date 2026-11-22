@@ -919,3 +919,15 @@ test('local HTML entry assets are included in the service worker precache manife
     assert.ok(assets.has(normalized), `local HTML asset missing from APP_FILES: ${normalized}`);
   }
 });
+
+
+test('Rendered app screens and navigation stay compatible with a strict no-inline CSP', () => {
+  for (const route of ['home', 'calculations', 'academy', 'knowledge', 'teacher']) {
+    const screen = renderScreen(route);
+    const navigation = renderNavigation(route);
+    assert.doesNotMatch(screen, /\\son[a-z]+\\s*=/i, `${route} screen must not use inline event handlers`);
+    assert.doesNotMatch(screen, /\\sstyle\\s*=/i, `${route} screen must not use inline styles`);
+    assert.doesNotMatch(navigation, /\\son[a-z]+\\s*=/i, `${route} navigation must not use inline event handlers`);
+    assert.doesNotMatch(navigation, /\\sstyle\\s*=/i, `${route} navigation must not use inline styles`);
+  }
+});
