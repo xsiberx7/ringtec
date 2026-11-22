@@ -294,7 +294,7 @@ function bindKnowledgeScreen() {
           const heading = document.createElement('strong');
           heading.textContent = `${source.title} · ${source.sourceId}`;
           const detail = document.createElement('p');
-          detail.textContent = `${source.publisher} · ${source.sourceType}`;
+          detail.textContent = `${source.publisher} · ${source.sourceType} · ${source.sourceUrl || 'Kaynak adresi belirtilmemiş'}`;
           item.append(heading, detail);
           sourceList.append(item);
         }
