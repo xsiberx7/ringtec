@@ -740,3 +740,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kullanıcı iptal ederse içe aktarma hiç başlatılmaz ve mevcut ilerlemenin korunduğu durum mesajında belirtilir.
 - Geçerli yedek onaydan sonra; geçersiz yedek ise çekirdek doğrulamasından geçemediği için depoya yazılmaz.
 - Onay/iptal davranışı için uygulama sözleşme testi eklendi. Güncel Node ve Android CI sonuçları takip ediliyor.
+
+
+## Stage 383
+- PWA geçişinde eski uygulama-alt-dizin service worker kaydı için geriye dönük temizlik eklendi.
+- Yeni uygulama açılışında eski dar kapsamlı kayıt bulunursa unregister edilir; yeni sürüm üst dizindeki güncel worker'ı kaydeder.
+- Eski worker güncellendiğinde v1 cache'ini temizler, kaydını kaldırır ve açık uygulama istemcilerini yeniler.
+- Android kabul planına eski sürümden yükseltme/çevrimdışı açılış kontrolü eklendi.
+- Worker geçişi ve istemci yenileme davranışı için sözleşme testi eklendi; CI doğrulaması bekleniyor.
