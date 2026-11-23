@@ -164,6 +164,22 @@ test('Formula API exposes catalog, evaluates candidates and rejects invalid requ
     });
     assert.equal(overflowCandidate.status, 400);
 
+
+
+    const nonFiniteCount = await fetch(`${baseUrl}/formula/evaluate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ formulaId: 'count_conversion', input: { ne: 1e-320 } })
+    });
+    assert.equal(nonFiniteCount.status, 400);
+
+    const extremeLength = await fetch(`${baseUrl}/formula/evaluate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ formulaId: 'yarn_length_candidate', input: { massKg: 1e300, tex: 1e-300 } })
+    });
+    assert.equal(extremeLength.status, 400);
+
     const unknownFormula = await fetch(`${baseUrl}/formula/evaluate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
