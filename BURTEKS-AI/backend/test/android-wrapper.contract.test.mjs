@@ -20,6 +20,9 @@ test('offline AI bridge rejects queued work after activity teardown', async () =
   assert.match(activity, /override fun onDestroy\(\) \{\s*activityDestroyed = true/);
   assert.match(activity, /enqueueOfflineAiTask \{/);
   assert.match(activity, /private fun notifyOfflineAiRuntime[\s\S]*?if \(activityDestroyed \|\| !::webView\.isInitialized\) return/);
+  assert.match(activity, /fun importModel\(\)[\s\S]*?val accepted = enqueueOfflineAiTask/);
+  assert.match(activity, /if \(!accepted\)[\s\S]*?modelImportInProgress = false/);
+  assert.match(activity, /private fun releaseOfflineAiForMemoryPressure\(\)\s*\{\s*enqueueOfflineAiTask/);
 });
 
 test('Android wrapper serves bundled web assets through a secure app origin', async () => {
