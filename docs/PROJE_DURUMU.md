@@ -1986,3 +1986,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - `chat-config.js` yalnızca public Supabase URL ve publishable key için boş şablondur. Secret/service-role anahtarı istemciye konulmaz. CSP, sabitlenmiş SDK kaynağı ve Supabase HTTPS/WSS uçlarıyla sınırlandı; Service Worker cache v41.
 - Gerçek çevrim içi kullanım için Supabase projesi oluşturulmalı, migration uygulanmalı, Realtime public access kapatılmalı ve public proje bilgileri `src/app/chat-config.js` dosyasına girilmelidir. Bu bağlantı bilgileri bu çalışma ortamında mevcut olmadığından canlı sohbet bağlantısı henüz kurulmuş değildir.
 - CI/test/Android derlemesi ve gerçek iki hesapla uçtan uca sohbet doğrulaması beklemede. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 544 — Akademi pedagojisi kod katmanı denetim planı
+- Akademi soru-cevap öğretim modelinin core, type declarations, catalog, renderer, style ve test katmanlarında tutarlı uygulanması için kontrollü denetim kapsamı kaydedildi.
+- Eski değerlendirme API'leri bağımlılık taraması yapılmadan kaldırılmayacak.
+- Test, CI ve Android kabulü bu aşamada çalıştırılmadı.
