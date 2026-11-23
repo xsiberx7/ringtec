@@ -53,9 +53,10 @@ android {
     defaultConfig {
         applicationId = "com.burteks.ai"
         minSdk = 24
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 35
-        versionCode = 66
-        versionName = "0.3.72-dev"
+        versionCode = 67
+        versionName = "0.3.73-dev"
         buildConfigField("String", "BURTEKS_MODEL_PUBLISHER_KEY_ID", "\"$modelPublisherKeyId\"")
         buildConfigField("String", "BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64", "\"$modelPublisherPublicKeyDerBase64\"")
     }
@@ -99,6 +100,9 @@ dependencies {
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.espresso:espresso-core:3.6.1")
 }
 
 val syncWebAssets by tasks.registering(Sync::class) {
