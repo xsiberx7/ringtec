@@ -30,5 +30,5 @@ test('Android CI orchestrates real app process-stop persistence verification', a
   assert.match(instrumentation, /location\.origin/);
   assert.match(instrumentation, /LESSON-FORMULA-01/);
   assert.match(instrumentation, /SRC-PROC-583/);
-  assert.match(instrumentation, /getDeclaredField\("webView"\)/);
+  assert.match(instrumentation, /WebStorage\.getInstance\(\)\.flush\(\)/);\n  assert.match(instrumentation, /getDeclaredField\("webView"\)/);
 });
