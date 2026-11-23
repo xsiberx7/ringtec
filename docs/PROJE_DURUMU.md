@@ -2053,3 +2053,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Yeni contract test; menü rotalarının renderer karşılığını, çağrılan binder fonksiyonlarının tanımlı olmasını ve kaldırılmış assessment binder'a geri dönüş yapılmamasını kontrol eder.
 - Kod ve test GitHub main dalına kaydedildi. Test bu oturumda çalıştırılmadı; gerçek tarayıcı/Android ekran gezinmesi ve CI doğrulaması beklemede.
 - Kapsam değişmedi: uygulama tekstil eğitimi, teknik referans ve teorik simülasyon platformudur; canlı fabrika operasyonu veya gerçek işletme kayıt sistemi değildir.
+
+
+## Stage 569 — Yerel depolama okuma hatası dayanıklılığı
+
+- Teknik Bilgi Merkezi yerel taslak deposunda `storage.getItem()` erişimi kontrollü hata sınırına alındı.
+- Depolama okuma hatası artık bozuk/boş veri gibi değerlendirilmez; açık hata mesajı verir ve kayıtları değiştirmeden bırakır.
+- JSON/şema doğrulama hataları kendi doğrulama yollarında kalır; varsayılan seed veya veri yazımı tetiklenmez.
+- Geçici okuma hatasında sıfır yazma, mevcut ham verinin korunması ve depolama erişimi geri geldiğinde yeniden okuma davranışı için regresyon testi eklendi.
+- GitHub main'e kaydedildi. Node testleri, CI, Android build ve cihaz testi bu oturumda çalıştırılmadı; kabul durumu BEKLEMEDE.
+- Akademi ilerleme deposu ve teknik bilgi taslak deposu ayrı anahtarlar kullanmaya devam eder; kapsam yalnızca eğitim/referans taslaklarıdır.
