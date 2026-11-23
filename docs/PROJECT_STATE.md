@@ -295,3 +295,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 570: Academy progress and local technical-knowledge writes now translate storage quota/write failures into explicit errors; tests assert previous persisted data remains unchanged on failed writes. Test execution, CI, Android build and device verification remain pending. See docs/stage-570-storage-quota-resilience.md.
+
+
+## Stage 571 — Depolama hatalarının kullanıcı arayüzüne aktarılması
+- Akademi ilerlemesi ve Teknik Bilgi Merkezi depolama hataları artık erişilebilir hata durumuyla duyurulur; kota/erişim/kayıt hatalarında açık yeniden deneme kontrolü gösterilir.
+- Doğrulama hatalarında gereksiz depolama yeniden deneme eylemi gösterilmez; başarılı depolama durumu nazik canlı bölgeye döner.
+- Yeniden deneme yalnızca kullanıcı kontrolüne bağlıdır ve ekranın mevcut rotasını yeniden yükleyerek depolama erişimini tekrar sınar.
+- Depolama UI yardımcıları için sözleşme testleri eklendi. Bu oturumda test/CI/Android derlemesi henüz çalıştırılmadı; cihaz kabulü beklemede.
