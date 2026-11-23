@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0b7777"/>
-  <path d="M0 0h512v512H0z" fill="#102b3f" opacity=".18"/>
-  <path d="M174 112v288m0-288h112c70 0 70 116 0 116H174m0 0h122c78 0 78 172 0 172H174"
-        fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M352 118c34 18 58 50 66 87M352 394c34-18 58-50 66-87"
-        fill="none" stroke="#8de0d6" stroke-width="14" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="texora-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#174d67"/>
+      <stop offset="1" stop-color="#071a2b"/>
+    </linearGradient>
+    <linearGradient id="texora-mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#75f0dc"/>
+      <stop offset="1" stop-color="#67aaff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#texora-bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="#6ce5d4" stroke-opacity=".28" stroke-width="3"/>
+  <path d="M132 142h248M256 142v236" fill="none" stroke="url(#texora-mark)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M350 236c28 17 45 46 45 78M350 276c15 10 24 24 24 40" fill="none" stroke="#8de8e1" stroke-width="12" stroke-linecap="round" opacity=".78"/>
+  <circle cx="256" cy="378" r="10" fill="#75f0dc"/>
 </svg>
