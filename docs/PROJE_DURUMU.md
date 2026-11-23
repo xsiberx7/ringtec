@@ -2001,3 +2001,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android için Google embedded WebView yerine dış tarayıcı/Custom Tabs, kayıtlı App Link/deep-link dönüşü, state/PKCE doğrulaması ve callback yaşam döngüsü tasarımı şartları belgelendi.
 - İptal, başarısız dönüş, mevcut oturum, e-posta giriş regresyonu, iki test hesabı ve gerçek cihaz testleri kabul kriterlerine eklendi. OAuth callback/tokens henüz Android'de implement edilmedi.
 - Ayrıntı: docs/stage-566-android-oauth-gate.md. CI ve cihaz doğrulaması pending; ara paket yok.
+
+
+## Stage 567 — Android OAuth mimari kararı
+- Resmî Supabase Kotlin Auth SDK deeplink/PKCE ve Custom Tabs/external browser yaklaşımı araştırıldı; doğrulanmış Android App Links ayrıca değerlendirildi.
+- Android Google OAuth, WebView JS redirect ile değil native Auth adaptörü üzerinden planlanıyor. JS katmanına bearer token geniş erişimle aktarılmayacak; sohbet oturum köprüsü ayrıca tasarlanacak.
+- CI, gerçek provider ve cihaz kabulü beklemede. Ayrıntı: docs/stage-567-android-oauth-architecture.md.
