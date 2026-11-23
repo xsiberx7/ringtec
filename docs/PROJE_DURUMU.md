@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 512 (geliştirme — son kaynak aşaması)
-v0.3.62-dev
+Stage 513 (geliştirme — son kaynak aşaması)
+v0.3.63-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1719,3 +1719,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Numune, yöntem, koşullar, sonuç ve uygunluk kararlarının kavramsal ayrımı anlatıldı; operasyon talimatı veya kabul limitleri sunulmaz.
 - Academy katalog sözleşme testine kurs, ders ön koşulu ve eğitim kapsamı doğrulaması eklendi.
 - Sürüm 0.3.62-dev, Android versionCode 56. CI ve cihaz doğrulaması beklenmektedir.
+
+
+## Stage 513 — Türkçe sözlük arama iyileştirmesi
+- Sözlük aramasında Türkçe karakter sadeleştirme (kumaş/kumas), çok sözcüklü sorgu eşleştirmesi ve terim/alias öncelikli sıralama eklendi.
+- Terim ve alias eşleşmeleri açıklama metni eşleşmelerinden daha yüksek puan alır; eşleşmeyen sorgu boş sonuç döndürür.
+- Sözlük sözleşme testlerine sadeleştirilmiş Türkçe sorgular, çok sözcüklü arama, sıralama ve boş sonuç regresyonları eklendi.
+- Sürüm v0.3.63-dev, Android versionCode 57. CI ve fiziksel cihaz doğrulaması beklenmektedir.
