@@ -3,7 +3,8 @@ export const NAV_ITEMS = Object.freeze([
   { id: 'calculations', label: 'Hesaplamalar', icon: '∑' },
   { id: 'academy', label: 'Akademi', icon: '▤' },
   { id: 'knowledge', label: 'Teknik Bilgi', icon: '◈' },
-  { id: 'teacher', label: 'AI Öğretmen', icon: '✳' }
+  { id: 'teacher', label: 'AI Öğretmen', icon: '✳' },
+  { id: 'chat', label: 'Sohbet', icon: '◉' }
 ]);
 
 export function normalizeRoute(hash) {
