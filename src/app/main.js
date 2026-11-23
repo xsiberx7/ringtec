@@ -889,7 +889,7 @@ function bindTeacherScreen() {
         modelStatus.textContent = 'Bu işlem yalnızca Android uygulamasında kullanılabilir.';
         return;
       }
-      modelStatus.textContent = 'Önce model dosyasını seçin; uygulama SHA-256 değerini hesaplayacak ve sonraki adımda yayıncı imzalı JSON manifest isteyecek…';
+      modelStatus.textContent = 'LiteRT Community Qwen3 INT4 model dosyasını seçin. Uygulama dosya boyutunu ve SHA-256 özetini kendi sürümüne sabitlenmiş değerlerle karşılaştıracak…';
       bridge.importModel();
     });
     window.addEventListener('burteks-ai-model-import', (event) => {
@@ -920,29 +920,27 @@ function bindTeacherScreen() {
     const aiGenerateButton = document.querySelector('#offline-ai-generate');
     const aiRuntimeStatus = document.querySelector('#offline-ai-runtime-status');
     const aiOutput = document.querySelector('#offline-ai-output');
-    let publisherVerified = false;
+    let artifactPinVerified = false;
     let runtimeLoaded = false;
     let runtimeLoading = false;
     let runtimeGenerating = false;
     let runtimeUnloading = false;
     let pendingTeacherContext = null;
     const updateRuntimeControls = () => {
-      if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded || runtimeLoading;
+      if (aiLoadButton) aiLoadButton.disabled = !artifactPinVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
-      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !publisherVerified || runtimeGenerating || runtimeUnloading;
-      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !publisherVerified || runtimeGenerating || runtimeUnloading;
+      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !artifactPinVerified || runtimeGenerating || runtimeUnloading;
+      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !artifactPinVerified || runtimeGenerating || runtimeUnloading;
     };
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
-      publisherVerified = info.publisherAuthenticityVerified === true;
+      artifactPinVerified = info.artifactPinVerified === true;
       if (!info.installed) {
         modelStatus.textContent = 'Kurulu model bulunamadı.';
-      } else if (info.integrity === 'VERIFIED_LOCAL' && publisherVerified) {
-        modelStatus.textContent = `Model dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), SHA-256 ve yayıncı imzası doğrulandı.`;
-      } else if (info.integrity === 'VERIFIED_LOCAL' && info.publisherKeyConfigured !== true) {
-        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); bu uygulama sürümünde yayıncı public key tanımlı değil, model yüklenemez.`;
+      } else if (info.integrity === 'VERIFIED_LOCAL' && artifactPinVerified) {
+        modelStatus.textContent = `LiteRT Community Qwen3 dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), uygulamaya sabitlenmiş SHA-256 özetiyle doğrulandı.`;
       } else if (info.integrity === 'VERIFIED_LOCAL') {
-        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); yayıncı imzası doğrulanamadığı için model yüklenemez.`;
+        modelStatus.textContent = `Dosyanın yerel SHA-256 kaydı eşleşiyor ancak uygulamanın güvenilir model sürümüne ait değil; yükleme kapalı.`;
       } else {
         modelStatus.textContent = 'Model dosyası bulundu ancak yerel bütünlük kaydı doğrulanamadı. Model kullanılmamalıdır.';
       }
@@ -951,8 +949,8 @@ function bindTeacherScreen() {
 
     aiLoadButton?.addEventListener('click', () => {
       const bridge = window.AndroidOfflineModel;
-      if (!publisherVerified || typeof bridge?.loadModel !== 'function') {
-        aiRuntimeStatus.textContent = 'Önce yayıncı imzası doğrulanmış bir model kurulmalıdır.';
+      if (!artifactPinVerified || typeof bridge?.loadModel !== 'function') {
+        aiRuntimeStatus.textContent = 'Önce uygulamaya sabitlenmiş SHA-256 özetiyle doğrulanmış LiteRT Community Qwen3 modeli kurulmalıdır.';
         return;
       }
       runtimeLoading = true;
