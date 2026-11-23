@@ -262,3 +262,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Sonuç: kod entegrasyonu mevcut; canlı hizmet ve Android kabulü BEKLEMEDE.
 
 - Stage 547: Android app-shell contract test içindeki eski tekstil değerlendirme puanlama test bloğu kaldırıldı. Akademi değerlendirme kodu kaldırıldıktan sonra kalan stale test bağı temizlendi. Node/CI/Android çalışma doğrulaması yapılmadı.
+
+
+## Stage 548 — Akademi ilerleme yedek bütünlüğü sözleşmeleri
+- Yerel Akademi ilerleme yedeğinin dışa aktarma/temizleme/geri yükleme round-trip senaryosu sözleşme testlerine eklendi.
+- Geçersiz JSON, bilinmeyen ders kimliği, desteklenmeyen yedek sürümü ve 64 KB sınırı test kapsamına alındı; başarısız import sonrası mevcut kaydın korunması kontrol ediliyor.
+- Depolama yazma hatası sırasında import başarı iddiasının olmaması test edildi.
+- Test kodu GitHub'a kaydedildi; testler burada çalıştırılmadı. CI ve Android doğrulaması beklemede.
