@@ -2106,3 +2106,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android wrapper contract testine CI tetikleme/izin/iş adımları assertions eklendi.
 - Workflow yapılandırması GitHub'dan tekrar okundu. Bu oturumda Node/Gradle/emülatör testi çalıştırılmadı ve gerçek Actions run PASS kanıtı alınmadı. Sonuç BEKLEMEDE.
 - Ayrıntı: `docs/stage-575-stage-branch-android-ci.md`.
+
+
+# Stage 576 — Android CI test raporlarının korunması
+- Android workflow'a `if: always()` ile çalışan `actions/upload-artifact@v4` rapor arşivleme adımı eklendi.
+- Gradle raporları, Android instrumentation sonuçları ve unit test raporları run ID/attempt içeren artifact adıyla 7 gün saklanır; rapor yoksa uyarı verilir.
+- Wrapper contract testine artifact koşulu, yolları, action sürümü ve retention assertions eklendi.
+- Kaynaklar GitHub'dan tekrar okundu; bu oturumda Node/Gradle/emülatör testleri çalıştırılmadı. Workflow run sonucu doğrulanamadı. Kabul BEKLEMEDE.
+- Ayrıntı: `docs/stage-576-android-ci-test-artifacts.md`.
