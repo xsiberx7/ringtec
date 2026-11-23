@@ -49,6 +49,9 @@ class WebViewDomStoragePersistenceTest {
             assertTrue("Initial WebView did not finish writing localStorage",
                 firstLatch.await(20, TimeUnit.SECONDS))
             assertEquals("\"stored\"", firstResult.get())
+            instrumentation.runOnMainSync {
+                WebStorage.getInstance().flush()
+            }
 
             instrumentation.runOnMainSync {
                 firstView.get()?.destroy()
