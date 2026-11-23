@@ -50,8 +50,10 @@ internal class OfflineAiModelTrustGate(
     }
 
     fun verify(modelFile: File, metadataFile: File, expectedFilename: String = modelFile.name): Boolean {
-        if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
+        if (!modelFile.isFile || !metadataFile.isFile) return false
         if (metadataFile.length() <= 0L || metadataFile.length() > MAX_METADATA_BYTES) return false
+        if (PinnedOfflineModelArtifact.verify(modelFile, metadataFile, expectedFilename)) return true
+        if (signatureVerifier == null) return false
         val initialModelBytes = modelFile.length()
         if (initialModelBytes <= 0L || initialModelBytes > MAX_MODEL_BYTES) return false
         return try {
