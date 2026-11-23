@@ -1051,3 +1051,14 @@ test('knowledge UI requires explicit local reviewer confirmation and can revoke 
   assert.match(store, /revokeClaimReview\(claimId\)/);
   assert.match(store, /reviewStatus: 'UNVERIFIED'/);
 });
+
+
+test('machine family education index is rendered with draft source mapping', async () => {
+  const { MACHINE_FAMILY_EDUCATION_INDEX } = await import('../../../src/app/machine-family-education-index.js');
+  const knowledge = renderScreen('knowledge');
+  assert.equal(MACHINE_FAMILY_EDUCATION_INDEX.length, 12);
+  assert.match(knowledge, /Makine aileleri — eğitim referans haritası/);
+  assert.match(knowledge, /DRAFT/);
+  assert.match(knowledge, /RING_SPINNING/);
+  assert.match(knowledge, /belirli model, parça, bakım periyodu veya uygulama adımı doğrulanmış sayılmaz/);
+});
