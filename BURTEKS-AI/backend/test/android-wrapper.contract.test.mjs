@@ -999,3 +999,14 @@ test('Android CI preserves diagnostic test reports even after failures', async (
   assert.match(workflow, /if-no-files-found: warn/);
   assert.match(workflow, /retention-days: 7/);
 });
+
+
+test('Android CI limits stage runs to code changes and withholds release credentials', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+
+  assert.match(workflow, /push:[\\s\\S]*?branches:[\\s\\S]*?- 'stage-\\*'[\\s\\S]*?paths:[\\s\\S]*?- '\\.github\\/workflows\\/android\\.yml'[\\s\\S]*?- 'android\\/\\*\\*'[\\s\\S]*?- 'src\\/\\*\\*'[\\s\\S]*?- 'BURTEKS-AI\\/backend\\/test\\/\\*\\*'/);
+  assert.match(workflow, /BURTEKS_RELEASE_STORE_PASSWORD: \\$\\{\\{ \\(github\\.ref == 'refs\\/heads\\/main' \\|\\| github\\.ref == 'refs\\/heads\\/master'\\) && secrets\\.BURTEKS_RELEASE_STORE_PASSWORD \\|\\| '' \\}\\}/);
+  assert.match(workflow, /BURTEKS_RELEASE_KEY_ALIAS: \\$\\{\\{ \\(github\\.ref == 'refs\\/heads\\/main' \\|\\| github\\.ref == 'refs\\/heads\\/master'\\) && secrets\\.BURTEKS_RELEASE_KEY_ALIAS \\|\\| '' \\}\\}/);
+  assert.match(workflow, /name: Release imzalama anahtarını hazırla[\\s\\S]*?if: github\\.ref == 'refs\\/heads\\/main' \\|\\| github\\.ref == 'refs\\/heads\\/master'/);
+  assert.match(workflow, /BURTEKS_MODEL_PUBLISHER_KEY_ID: \\$\\{\\{ \\(github\\.ref == 'refs\\/heads\\/main' \\|\\| github\\.ref == 'refs\\/heads\\/master'\\) && vars\\.BURTEKS_MODEL_PUBLISHER_KEY_ID \\|\\| '' \\}\\}/);
+});
