@@ -14,7 +14,7 @@ test('Stage 602 runner applies migrations in dependency order and stops on error
  assert.match(runner,/pass=\$\(\(pass \+ 1\)\)/);
  const ordered=['001_educational_knowledge.sql','002_texora_knowledge_store.sql',
   '003_texora_ingestion_pipeline.sql','004_texora_search_index.sql',
-  '005_texora_terminology.sql','006_texora_content_revision_history.sql','007_texora_source_revision_history.sql'];
+  '005_texora_terminology.sql','006_texora_content_revision_history.sql','007_texora_source_revision_history.sql','008_texora_source_revision_impacts.sql'];
  let previous=-1;
  for(const name of ordered) {
   const position=runner.indexOf(name);
@@ -35,7 +35,10 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
   'knowledge_content_revision_sources','knowledge_source_revision_history',
   'Content revision did not preserve its exact source edition and locator',
   'Prior source edition was not preserved','Current source edition was not recorded',
-  'TEXORA revision history is immutable','Source metadata changes require a new source revision','RAISE EXCEPTION']) {
+  'TEXORA revision history is immutable','Source metadata changes require a new source revision',
+  'knowledge_source_revision_impacts','open_knowledge_source_revision_impacts',
+  'Source revision impact records did not include current and historical content revisions',
+  'SOURCE_REVISION_UPDATED','NOT_APPLICABLE','RAISE EXCEPTION']) {
   assert.ok(fixture.includes(marker),'smoke fixture must include '+marker);
  }
  assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
