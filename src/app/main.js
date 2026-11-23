@@ -63,7 +63,7 @@ function bindAssistantHome() {
     for(const file of files){
       const item=document.createElement('div');item.className='assistant-file-chip';item.textContent='📎 '+file.name+' ('+Math.round(file.size/1024)+' KB)';fileList.append(item);
       if(file.size>1500000){fileContext+='\\n[Dosya '+file.name+' 1.5 MB sınırını aştığı için metni içeri alınmadı.]';continue;}
-      if(/^(text\\/|application\\/(json|xml))/.test(file.type)||/\\.(txt|md|csv|json)$/i.test(file.name)){try{fileContext+='\\n\\n[Dosya: '+file.name+]'+(await file.text()).slice(0,12000);}catch{}}
+      if(/^(text\\/|application\\/(json|xml))/.test(file.type)||/\\.(txt|md|csv|json)$/i.test(file.name)){try{fileContext+='\\n\\n[Dosya: '+file.name+']\\n'+(await file.text()).slice(0,12000);}catch{}}
       else fileContext+='\\n[Ek dosya: '+file.name+'; bu prototip dosyanın içeriğini görsel/PDF olarak analiz etmiyor.]';
     }
   });
