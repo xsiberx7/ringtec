@@ -178,7 +178,6 @@ const textileOverviewCourse = validateAcademyCourse({
   ]
 });
 
-export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse, textileQualityCourse]);
 const textileQualityCourse = validateAcademyCourse({
   courseId: 'COURSE-TEXTILE-QUALITY-01',
   title: 'Tekstil Kalite Testlerine Temel Bakış',
@@ -240,6 +239,8 @@ const textileQualityCourse = validateAcademyCourse({
 
 
 
+
+export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse, textileQualityCourse]);
 
 import { validateAcademyAssessment } from '../core/academy.mjs';
 
