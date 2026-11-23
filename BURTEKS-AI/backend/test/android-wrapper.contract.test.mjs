@@ -702,6 +702,9 @@ test('pinned model import calculates its own digest instead of trusting user-ent
   const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.match(activity, /fun importModel\(\)/);
+  assert.match(activity, /fun openModelSource\(\)/);
+  assert.match(activity, /source\.host != "huggingface\.co"/);
+  assert.match(activity, /Intent\(Intent\.ACTION_VIEW, source\)/);
   assert.match(activity, /val actual = digest\.digest\(\)/);
   assert.match(activity, /finishPinnedModelImport\(tempFile, actual, total\)/);
   assert.match(activity, /PinnedOfflineModelArtifact\.matchesDigest\(actualSha256, actualBytes\)/);
