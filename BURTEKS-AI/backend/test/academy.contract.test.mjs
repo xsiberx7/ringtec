@@ -231,3 +231,10 @@ test('Academy catalog includes a validated quality assessment linked to the qual
   assert.equal(assessment.questions.length, 2);
   assert.ok(assessment.questions.every((question) => question.correctOptionIds.length > 0));
 });
+
+test('academy assessment evaluator rejects oversized and non-plain answer input', () => {
+  const valid = validateAcademyAssessment(assessment());
+  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': ['OPT-A', 'OPT-B', 'OPT-C'] }), /sınırı/);
+  assert.throws(() => evaluateAcademyAssessment(valid, Object.create({ 'Q-01': 'OPT-B' })), /düz bir nesne/);
+  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': 'X'.repeat(65) }), /sınırı/);
+});
