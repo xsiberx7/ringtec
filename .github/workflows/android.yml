@@ -24,7 +24,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   android:
@@ -102,6 +102,49 @@ jobs:
             android/app/build/test-results/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Android test sonucunu özetle
+        if: always()
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          roots = [
+              pathlib.Path("android/app/build/reports"),
+              pathlib.Path("android/app/build/outputs/androidTest-results"),
+              pathlib.Path("android/app/build/test-results"),
+          ]
+          reports = sorted({p for root in roots if root.exists() for p in root.rglob("*.xml")})
+          cases = failures = errors = skipped = 0
+          lines = ["## Android test sonuç özeti", ""]
+          if not reports:
+              lines.append("JUnit XML raporu bulunamadı. İlgili Gradle/emülatör adımının loglarını inceleyin.")
+          else:
+              for report in reports:
+                  try:
+                      document = ET.parse(report).getroot()
+                  except ET.ParseError as exc:
+                      lines.append(f"- Bozuk XML: `{report}` ({exc})")
+                      continue
+                  for case in document.iter("testcase"):
+                      cases += 1
+                      failures += sum(child.tag == "failure" for child in case)
+                      errors += sum(child.tag == "error" for child in case)
+                      skipped += sum(child.tag == "skipped" for child in case)
+              lines.extend([
+                  f"- JUnit rapor dosyası: {len(reports)}",
+                  f"- Test sayısı: {cases}",
+                  f"- Başarısız: {failures}",
+                  f"- Hata: {errors}",
+                  f"- Atlanan: {skipped}",
+              ])
+              lines.append("- Sonuç: " + ("BAŞARISIZ" if failures or errors else ("RAPOR VAR; TEST SAYISI SIFIR" if cases == 0 else "HATA/FAILURE KAYDI YOK")))
+          summary = "\\n".join(lines) + "\\n"
+          pathlib.Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text(summary, encoding="utf-8")
+          print(summary)
+          PY
 
       - name: APK içeriğini doğrula
         shell: bash
