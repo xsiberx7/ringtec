@@ -252,3 +252,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kurulum, gizlilik ve yayın öncesi test listesi `docs/CHAT_SETUP.md` içinde.
 - Backend CI ve Code Quality CI run 45170837446 / 45170837429 başarılı. Android debug/release derleme adımı başarılı; emülatör instrumentation süreci çöktüğü için Android CI başarısız ve APK doğrulama adımı atlandı. Fiziksel cihaz testi yok.
 - Sonuç: kod entegrasyonu mevcut; canlı hizmet ve Android kabulü BEKLEMEDE.
+
+
+## Stage 565 — Google OAuth web giriş entegrasyonu (hazırlık)
+- Sohbet giriş ekranına Google ile giriş seçeneği eklendi; Supabase `signInWithOAuth` üzerinden Google sağlayıcısı çağrılır.
+- Auth istemcisinde OAuth dönüş URL'si algılaması etkinleştirildi; dönüş `?oauth=google#chat` olarak tasarlanır.
+- Google sağlayıcısı, Google Cloud OAuth client, Supabase callback ve redirect allowlist kurulum adımları `docs/CHAT_SETUP.md` içine eklendi.
+- Bu aşama web OAuth akışı içindir. Android WebView özel origin/deep-link ve dış tarayıcı geçişi ayrıca tasarlanıp gerçek cihazda doğrulanmalıdır; Google girişi canlı/cihazda çalışır kabul edilmez.
+- Supabase canlı yapılandırması yok; provider secret depoya eklenmez. CI doğrulaması beklemede.
