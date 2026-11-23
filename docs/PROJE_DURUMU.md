@@ -2141,3 +2141,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Contract test flush çağrısını ve destroy öncesi sıralamayı doğrular.
 - Stage 578 CI run `45214666804`: Node, Java 17, SDK/Gradle ve Android unit/build adımları başarılı; emulator adımı son kontrolde sürüyordu.
 - Stage 579 CI run `45215142526` son kontrolde pending; gerçek instrumentation raporu bekleniyor. Ayrıntı: `docs/stage-579-webview-instrumentation-review.md`.
+
+
+# Stage 580 — Same-origin WebView persistence
+- Instrumentation testi artık ilk ve ikinci WebView'in `location.origin` değerini doğruluyor; ikinci callback aynı origin ile localStorage değerini birlikte assert ediyor.
+- Önceki aşamadaki DOM storage flush çağrısı korunuyor.
+- Stage 580 son kaynak CI run `45215774497` son kontrolde job başlangıcındaydı. Önceki run `45215741501` yeni commit nedeniyle iptal edildi; bu test başarısızlığı değildir.
+- Runtime instrumentation/JUnit kabulü hâlâ beklemede. Ayrıntı: `docs/stage-580-emulator-ci-diagnostics.md`.
