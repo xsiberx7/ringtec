@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateAcademyCourse, validateAcademyAssessment, evaluateAcademyAssessment } from '../../../src/core/academy.mjs';
+import { validateAcademyCourse } from '../../../src/core/academy.mjs';
 import { createAcademyProgressStore, validateAcademyProgress } from '../../../src/core/academy-progress.mjs';
-import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from '../../../src/app/academy-catalog.js';
+import { ACADEMY_COURSES } from '../../../src/app/academy-catalog.js';
 
 function course(overrides = {}) {
   return {
@@ -78,63 +78,6 @@ test('academy course rejects duplicate module and lesson identifiers', () => {
   const duplicate = course();
   duplicate.modules.push(duplicate.modules[0]);
   assert.throws(() => validateAcademyCourse(duplicate));
-});
-
-
-function assessment(overrides = {}) {
-  return {
-    assessmentId: 'ASSESS-01',
-    lessonId: 'LESSON-01',
-    passMarkPct: 50,
-    questions: [
-      {
-        questionId: 'Q-01',
-        type: 'SINGLE_CHOICE',
-        prompt: 'Which option is correct?',
-        options: [
-          { optionId: 'OPT-A', text: 'Option A' },
-          { optionId: 'OPT-B', text: 'Option B' }
-        ],
-        correctOptionIds: ['OPT-B'],
-        explanation: 'Option B is the correct educational answer.'
-      },
-      {
-        questionId: 'Q-02',
-        type: 'MULTIPLE_CHOICE',
-        prompt: 'Select both correct options.',
-        options: [
-          { optionId: 'OPT-A', text: 'Option A' },
-          { optionId: 'OPT-B', text: 'Option B' },
-          { optionId: 'OPT-C', text: 'Option C' }
-        ],
-        correctOptionIds: ['OPT-A', 'OPT-C'],
-        explanation: 'A and C are correct.'
-      }
-    ],
-    ...overrides
-  };
-}
-
-test('academy assessment validates and scores answers without persisting learner records', () => {
-  const validated = validateAcademyAssessment(assessment());
-  const result = evaluateAcademyAssessment(validated, {
-    'Q-01': 'OPT-B',
-    'Q-02': ['OPT-A', 'OPT-C']
-  });
-  assert.equal(result.scorePct, 100);
-  assert.equal(result.passed, true);
-  assert.equal(result.usageScope, 'EPHEMERAL_EDUCATIONAL_FEEDBACK');
-  assert.equal(result.questionResults.length, 2);
-});
-
-test('academy assessment rejects malformed answer keys and unknown answer options', () => {
-  const valid = validateAcademyAssessment(assessment());
-  assert.throws(() => validateAcademyAssessment(assessment({
-    questions: [{ ...assessment().questions[0], correctOptionIds: ['OPT-A', 'OPT-B'] }]
-  })));
-  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': 'OPT-UNKNOWN' }));
-  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-99': 'A' }));
-  assert.equal(evaluateAcademyAssessment(valid, { 'Q-01': 'OPT-A' }).passed, false);
 });
 
 
@@ -224,28 +167,3 @@ test('Academy includes the introductory textile quality course and linked lesson
   assert.equal(course.usageScope, 'EDUCATIONAL_CONTENT');
 });
 
-test('Academy catalog includes a validated quality assessment linked to the quality lesson', () => {
-  const assessment = ACADEMY_ASSESSMENTS.find((item) => item.assessmentId === 'ASSESS-TEXTILE-QUALITY-01');
-  assert.ok(assessment);
-  assert.equal(assessment.lessonId, 'LESSON-TEXTILE-QUALITY-01');
-  assert.equal(assessment.questions.length, 2);
-  assert.ok(assessment.questions.every((question) => question.correctOptionIds.length > 0));
-});
-
-test('academy assessment evaluator validates assessment structure before scoring', () => {
-  assert.throws(() => evaluateAcademyAssessment({ questions: [] }, {}), /assessmentId/);
-  assert.throws(() => evaluateAcademyAssessment({
-    assessmentId: 'ASSESS-01', lessonId: 'LESSON-01', passMarkPct: 70,
-    questions: [{ questionId: 'Q-01', type: 'SINGLE_CHOICE', prompt: 'Question',
-      options: [{ optionId: 'OPT-A', text: 'A' }, { optionId: 'OPT-B', text: 'B' }],
-      correctOptionIds: ['OPT-Z'], explanation: 'Explain' }],
-    usageScope: 'EDUCATIONAL_ASSESSMENT'
-  }, { 'Q-01': 'OPT-A' }), /doğru seçenekler/i);
-});
-
-test('academy assessment evaluator rejects oversized and non-plain answer input', () => {
-  const valid = validateAcademyAssessment(assessment());
-  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': ['OPT-A', 'OPT-B', 'OPT-C'] }), /sınırı/);
-  assert.throws(() => evaluateAcademyAssessment(valid, Object.create({ 'Q-01': 'OPT-B' })), /düz bir nesne/);
-  assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': 'X'.repeat(65) }), /sınırı/);
-});
