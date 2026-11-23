@@ -161,6 +161,9 @@ begin
   if not exists (select 1 from auth.users u where u.id = p_user_id) then
     raise exception 'Hedef kullanıcı bulunamadı.';
   end if;
+  if exists (select 1 from public.developer_admins a where a.user_id = p_user_id and a.role = 'OWNER') then
+    raise exception 'OWNER erişimi panelden değiştirilemez.';
+  end if;
   if p_permissions is null or cardinality(p_permissions) = 0
      or exists (select 1 from unnest(p_permissions) as granted(permission) where not (granted.permission = any(allowed_permissions))) then
     raise exception 'İzin listesinde desteklenmeyen bir yetki var.';
