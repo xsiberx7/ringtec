@@ -24,6 +24,8 @@ test('Stage 600 search vector and view are derived from reviewed, educational co
  assert.match(search,/c\.review_status = 'REVIEWED'/);
  assert.match(search,/k\.review_status = 'REVIEWED'/);
  assert.match(search,/k\.scope = 'EDUCATIONAL_REFERENCE'/);
+ assert.match(search,/k\.valid_from IS NULL OR k\.valid_from <= CURRENT_DATE/);
+ assert.match(search,/k\.valid_to IS NULL OR k\.valid_to >= CURRENT_DATE/);
 });
 test('Stage 600 source-aware SQL uses columns actually declared by knowledge_sources',()=>{
  for(const col of ['id','title','publisher','version','published_at','source_url','usage_scope']) {
