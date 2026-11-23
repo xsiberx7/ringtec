@@ -47,3 +47,18 @@ test('academy progress store rejects duplicate lesson catalog and normalizes imp
   assert.deepEqual(imported.completedLessonIds, ['LESSON-01', 'LESSON-02']);
   assert.deepEqual(store.load().completedLessonIds, ['LESSON-01', 'LESSON-02']);
 });
+
+test('academy progress rejects prototype-bearing payloads before normalization', () => {
+  const storage = memoryStorage();
+  const store = createAcademyProgressStore(storage, ['LESSON-01']);
+  const inherited = Object.create({ schemaVersion: 1 });
+  inherited.completedLessonIds = [];
+  assert.throws(() => store.importBackup(JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1, progress: inherited
+  })), /JSON|biçimi|geçerli/);
+  assert.throws(() => store.importBackup(JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1,
+    progress: { schemaVersion: 1, completedLessonIds: [] }
+  }).replace('"schemaVersion": 1', '"schemaVersion": 1')), /bozuk|uyumsuz|sürümü/);
+});
+
