@@ -10,6 +10,8 @@ test('Stage 602 runner applies migrations in dependency order and stops on error
  assert.match(runner,/set -eu/);
  assert.match(runner,/DATABASE_URL/);
  assert.match(runner,/ON_ERROR_STOP=1/);
+ assert.match(runner,/while \[ "\$pass" -le 2 \]/);
+ assert.match(runner,/pass=\$\(pass \+ 1\)/);
  const ordered=['001_educational_knowledge.sql','002_texora_knowledge_store.sql',
   '003_texora_ingestion_pipeline.sql','004_texora_search_index.sql'];
  let previous=-1;
