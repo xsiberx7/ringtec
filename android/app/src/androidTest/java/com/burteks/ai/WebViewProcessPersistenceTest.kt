@@ -17,8 +17,13 @@ import org.junit.runner.RunWith
  * Android target-process restart rather than Activity/WebView recreation.
  */
 @RunWith(AndroidJUnit4::class)
+@Retention(AnnotationRetention.RUNTIME)
+@Target(AnnotationTarget.FUNCTION)
+annotation class ProcessRestartScenario
+
 class WebViewProcessPersistenceTest {
     @Test
+    @ProcessRestartScenario
     fun seedRealAppLearningAndKnowledgeDataBeforeProcessStop() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             assertEquals("\"https://appassets.androidplatform.net\"", evaluate(scenario, "location.origin"))
@@ -56,6 +61,7 @@ class WebViewProcessPersistenceTest {
     }
 
     @Test
+    @ProcessRestartScenario
     fun academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             assertEquals("\"https://appassets.androidplatform.net\"", evaluate(scenario, "location.origin"))
