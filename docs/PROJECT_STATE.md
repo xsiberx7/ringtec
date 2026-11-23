@@ -302,3 +302,6 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Doğrulama hatalarında gereksiz depolama yeniden deneme eylemi gösterilmez; başarılı depolama durumu nazik canlı bölgeye döner.
 - Yeniden deneme yalnızca kullanıcı kontrolüne bağlıdır ve ekranın mevcut rotasını yeniden yükleyerek depolama erişimini tekrar sınar.
 - Depolama UI yardımcıları için sözleşme testleri eklendi. Bu oturumda test/CI/Android derlemesi henüz çalıştırılmadı; cihaz kabulü beklemede.
+
+## Latest continuation checkpoint
+- Stage 572: added Android instrumentation coverage proving Academy lesson progress and Technical Knowledge Center source drafts survive Android Activity recreation in the same WebView app origin. Test is committed on `stage-572-android-webview-storage-persistence`; it has not yet run in CI/emulator. Main Android CI run 45216712294 remains in progress at emulator tests. Physical-device acceptance remains pending. See `docs/stage-572-android-webview-storage-persistence.md`.
