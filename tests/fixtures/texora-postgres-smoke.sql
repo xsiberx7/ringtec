@@ -133,8 +133,9 @@ BEGIN
     RAISE EXCEPTION 'Expired knowledge leaked into eligible search view';
   END IF;
 
-  UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-chunk');
-  SELECT count(*) INTO v_count FROM eligible_knowledge_search_documents WHERE chunk_id=v_chunk_id;
+  UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE chunk_key='texora-smoke-chunk';
+  SELECT count(*) INTO v_count FROM eligible_knowledge_search_documents
+  WHERE chunk_id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-chunk');
   IF v_count <> 0 THEN
     RAISE EXCEPTION 'Unreviewed chunk leaked into eligible search view';
   END IF;
