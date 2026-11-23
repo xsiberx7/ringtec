@@ -1121,3 +1121,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 168. Stage 576 CI rapor kabulü: workflow `if: always()` ile Android Gradle build/test, connected instrumentation ve unit test rapor dizinlerini artifact olarak saklamalı; artifact run ID/attempt ile benzersiz olmalı, rapor yokluğu `warn` olmalı ve saklama süresi 7 gün olmalıdır. Artifact oluşması testlerin başarılı olduğu anlamına gelmez; gerçek run job sonucu ve instrumentation XML/HTML raporları ayrı incelenir.
+
+
+169. Stage 577 CI kapsamı ve credential kabulü: Android CI push tetikleyicisi uygulama/kaynak/test/workflow dosyalarıyla path filtreli olmalı; yalnızca dokümantasyon değişikliği tam Android pipeline çalıştırmamalıdır. Release keystore hazırlama adımı ve release imzalama/model publisher ortam değişkenleri yalnızca main/master bağlamında kullanılmalıdır. Stage dalında npm test ve Android derleme/emülatör adımları çalışabilir; release imzası veya dağıtım kabulü üretmez. Gerçek CI job sonucu ayrıca doğrulanır.
