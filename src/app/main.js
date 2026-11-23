@@ -1123,6 +1123,14 @@ async function bindChatScreen() {
     }
   };
 
+  document.querySelector('#chat-google-signin')?.addEventListener('click', async () => {
+    setStatus('Google giriş sayfasına yönlendiriliyor…');
+    try {
+      const result = await ChatService.signInWithGoogle();
+      if (result.error) throw result.error;
+    } catch (error) { setStatus(error.message || 'Google ile giriş başlatılamadı.', true); }
+  });
+
   document.querySelector('#chat-signin-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
