@@ -115,3 +115,10 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Kaynak incelemesinde `main.js` içinde kamera change listener öncesinde literal `\\n` karakterlerinin JavaScript satırına yazıldığı ve Service Worker dosya listesinde aynı biçimde bozuk satır bulunduğu saptandı; gerçek satır sonlarıyla düzeltildi.
 - Service Worker cache v31.
 - Bu aşamada Android OCR motoru (Tesseract.js vb.) eklenmedi; depoda package.json ve bilinen Android CI workflow yolu bulunamadı. Gerçek OCR motoru ve cihaz doğrulaması sonraki entegrasyon gerektirir.
+
+
+## Stage 552 — OCR sağlayıcı adaptörü
+- Görsel OCR akışına `window.BURTEKS_OCR.recognize(file)` biçiminde opsiyonel native host köprüsü eklendi; köprü yoksa tarayıcı TextDetector fallback'i korunur.
+- Sonuç metni 12.000 karakterle sınırlandırılır; hata/boş sonuç durumları yönetilir.
+- Bu commit bir OCR motoru veya Android ML Kit/Tesseract bağımlılığı içermez. Native köprü henüz uygulama kabuğunda sağlanmadığından gerçek cihaz OCR'si aktif kabul edilmez.
+- Otomatik test/Android build doğrulaması bu aşamada çalıştırılmadı.
