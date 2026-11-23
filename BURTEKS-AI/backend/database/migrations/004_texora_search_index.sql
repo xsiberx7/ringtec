@@ -32,4 +32,6 @@ WHERE c.review_status = 'REVIEWED'
   AND k.review_status = 'REVIEWED'
   AND c.rights_status IN ('ORIGINAL','LICENSED','PERMITTED_REFERENCE')
   AND k.rights_status IN ('ORIGINAL','LICENSED','PERMITTED_REFERENCE')
-  AND k.scope = 'EDUCATIONAL_REFERENCE';
+  AND k.scope = 'EDUCATIONAL_REFERENCE'
+  AND (k.valid_from IS NULL OR k.valid_from <= CURRENT_DATE)
+  AND (k.valid_to IS NULL OR k.valid_to >= CURRENT_DATE);
