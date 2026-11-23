@@ -4,8 +4,28 @@ import { readFile } from 'node:fs/promises';
 
 test('Android CI orchestrates real app process-stop persistence verification', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const packageJson = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
+  const reportVerifier = await readFile(new URL('../../../scripts/verify-android-test-reports.py', import.meta.url), 'utf8');
   const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewProcessPersistenceTest.kt', import.meta.url), 'utf8');
   const screen = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  assert.match(packageJson.scripts.test, /BURTEKS-AI\\/backend\\/test\\/\\*\\.test\\.mjs/,
+    'npm test must include the Stage 583 contract test directory');
+  assert.match(workflow, /python3 scripts\\/verify-android-test-reports\\.py/,
+    'Android CI must execute the strict JUnit evidence verifier');
+  for (const required of [
+    'full-suite',
+    'process-seed',
+    'process-restart-verify',
+    'seedRealAppLearningAndKnowledgeDataBeforeProcessStop',
+    'academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart',
+    'failure',
+    'error',
+    'skipped',
+    'sys.exit(1 if problems else 0)'
+  ]) {
+    assert.ok(reportVerifier.includes(required), 'JUnit verifier must enforce: ' + required);
+  }
+
   const scriptStart = workflow.indexOf('script: |');
   const scriptEnd = workflow.indexOf('\n      - name: Android test raporlarını sakla', scriptStart);
   assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'emulator runner must use a multi-step script');
