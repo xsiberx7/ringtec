@@ -2171,3 +2171,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Üç çağrının JUnit XML raporları farklı artifact klasörlerine kopyalanır. Node contract testi seed → force-stop → cold launch → verify sırasını korur.
 - Bu aşama kaynak kodu ve workflow değişikliğidir; Actions, Kotlin/Gradle, gerçek emülatör, JUnit ve APK doğrulaması henüz sonuçlanmadı. Fiziksel cihaz kabulü ayrıca gereklidir. PASS/kararlı sürüm iddiası yoktur; ara APK/ZIP teslim edilmez.
 - Ayrıntı: `docs/stage-583-real-process-persistence.md`.
+
+
+### Stage 585 — Android emulator runner Bash düzeltmesi
+- Stage 583 CI loglarında emulator boot tamamlandıktan sonra runner'ın `script: |` içeriğini `/usr/bin/sh -c` ile çalıştırdığı ve Bash `mapfile`/dizi kullanımı nedeniyle shell syntax hatası verdiği saptandı. Bu nedenle testler başlamadı.
+- Süreç kalıcılığı test orkestrasyonu `scripts/run-android-process-persistence.sh` dosyasına taşındı; workflow scripti açık `bash` komutuyla çağırır.
+- Contract testi, Bash çağrısını ve üç test grubu ile gerçek `force-stop`/cold-launch sırasını doğrular.
+- Bu kaynak düzeltmesidir. Yeni CI çalışması, üç JUnit raporu ve APK doğrulaması görülmeden Android runtime PASS verilmez. Fiziksel cihaz kabulü ayrıdır.
+- Ayrıntı: `docs/stage-585-bash-emulator-runner.md`.
