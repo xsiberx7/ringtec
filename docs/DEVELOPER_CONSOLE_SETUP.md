@@ -13,7 +13,8 @@ Geliştirici paneli oturumu uygulamanın normal kullanıcı oturumundan ayrı bi
 ## Yetki modeli
 - `OWNER`: tüm izinler; yeni DEVELOPER/ADMIN atama ve erişim kaldırma.
 - `DEVELOPER` / `ADMIN`: OWNER tarafından izin listesiyle sınırlandırılır.
-- İzinler: `system.read`, `users.read`, `users.manage`, `admins.manage`, `moderation.read`, `moderation.manage`.
+- İzinler: `system.read`, `users.read`, `users.manage`, `moderation.read`, `moderation.manage`; `admins.manage` OWNER rolüne ayrılmıştır.
+- Yetkiler formda ayrı onay kutularıyla seçilir; boş veya desteklenmeyen izin listeleri veritabanında reddedilir.
 - Her ayrıcalıklı RPC çağrısı veritabanında `auth.uid()` ve etkin rol/izin ile kontrol edilir. UI'da bir alanı gizlemek tek başına güvenlik kontrolü değildir.
 - Kullanıcı listesi 50'li sayfalarla yüklenir; yüklenen kayıtlar e-posta/kullanıcı adı/UUID üzerinden filtrelenebilir.
 - Hesap askıya alma/yeniden etkinleştirme, yönetici rolü atama/kaldırma ve bildirim güncellemeleri denetim kaydına yazılır.
