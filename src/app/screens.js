@@ -2,6 +2,7 @@ import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from './academy-catalog.js';
 import { MAINTENANCE_LAB_COURSES } from './maintenance-lab-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
+import { TEXTILE_EDUCATION_SOURCE_CANDIDATES } from './education-source-catalog.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -250,6 +251,13 @@ export function renderKnowledge() {
     <section class="page-heading compact">
       <p class="eyebrow">TECHNICAL KNOWLEDGE</p><h1>Teknik Bilgi Merkezi</h1>
       <p class="lead">Kaynağı, inceleme durumu ve geçerliliği izlenebilen teknik referanslar.</p>
+    </section>
+    <section class="panel education-source-panel">
+      <h2>Üniversite ve üretici kaynak adayları</h2>
+      <p>Bu bağlantılar eğitim kapsamı için kaynak adaylarıdır. İncelenmeden doğrulanmış teknik içerik veya makine parça listesi sayılmaz.</p>
+      <ul class="education-source-list">
+        ${TEXTILE_EDUCATION_SOURCE_CANDIDATES.map((source) => `<li><strong>${source.title}</strong> — ${source.publisher}<p>${source.accessNote ?? 'Kaynak kapsamı inceleme gerektirir.'}</p>${source.sourceUrl ? `<a href="${source.sourceUrl}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ''}</li>`).join('')}
+      </ul>
     </section>
     <section class="panel glossary-panel">
       <span class="status-pill muted">EĞİTİM AMAÇLI TASLAK SÖZLÜK</span>
