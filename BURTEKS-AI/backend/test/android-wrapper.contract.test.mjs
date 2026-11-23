@@ -325,14 +325,36 @@ test('Android backup export enforces the same byte limit as JSON import and writ
 });
 
 
-test('Android backup export prevents overlapping document picker requests', async () => {
+test('Android backup export survives Activity recreation and cleans up its staged file', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
-  assert.match(bridge, /if \(pendingExportContent != null\) return@runOnUiThread[\s\S]*?pendingExportContent = contentBytes[\s\S]*?startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)/);
-  assert.match(activity, /if \(requestCode == EXPORT_FILE_REQUEST_CODE\)[\s\S]*?val content = pendingExportContent[\s\S]*?pendingExportContent = null[\s\S]*?val exportResult = when/);
-  assert.match(bridge, /catch \(_:\s*Exception\) \{\s*pendingExportContent = null\s*notifyExportResult\("error"\)\s*\}/);
-  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?pendingExportContent = null/);
+  assert.match(bridge, /if \(pendingExportFile != null\) return@runOnUiThread[\s\S]*?pendingExportFile = exportFile[\s\S]*?startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)/);
+  assert.match(bridge, /File\.createTempFile\("burteks-export-", "\.json", directory\)/);
+  assert.match(activity, /STATE_PENDING_EXPORT_FILE/);
+  assert.match(activity, /onSaveInstanceState\(outState: Bundle\)[\s\S]*?pendingExportFile\?\.takeIf \{ it\.isFile \}\.let \{ outState\.putString/);
+  assert.match(activity, /onCreate\(savedInstanceState: Bundle\?\)[\s\S]*?savedInstanceState\?\.getString\(STATE_PENDING_EXPORT_FILE\)/);
+  assert.match(activity, /if \(requestCode == EXPORT_FILE_REQUEST_CODE\)[\s\S]*?val contentFile = pendingExportFile[\s\S]*?pendingExportFile = null[\s\S]*?contentFile\?\.delete\(\)/);
+  assert.match(bridge, /catch \(_:\\s*Exception\) \{[\s\S]*?pendingExportFile = null[\s\S]*?exportFile\.delete\(\)[\s\S]*?notifyExportResult\("error"\)/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?if \(!isChangingConfigurations\) pendingExportFile\?\.delete\(\)/);
 });
+
+
+test('Android backup export reports success cancellation and write failures without injecting dynamic script', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(activity, /val exportResult = try \{[\s\S]*?contentFile == null[\s\S]*?destination == null -> "cancelled"[\s\S]*?"success"[\s\S]*?"error"/);
+  assert.match(activity, /openOutputStream\(destination\)[\s\S]*?throw IllegalStateException/);
+  assert.match(activity, /notifyExportResult\(exportResult\)/);
+  assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)[\s\S]*?safeResult = when \(result\)/);
+  assert.match(activity, /CustomEvent\('burteks-ai-export-result'/);
+  assert.match(main, /window\.addEventListener\('burteks-ai-export-result'/);
+  assert.match(main, /success: 'Teknik bilgi yedeği seçtiğiniz dosyaya kaydedildi\.'/);
+  assert.match(main, /cancelled: 'Yedek dışa aktarma iptal edildi\.'/);
+  assert.match(main, /error: 'Yedek dosyası kaydedilemedi; tekrar deneyebilirsiniz\.'/);
+  assert.match(main, /output\.textContent = messages\[event\.detail\?\.status\] \|\| messages\.error/);
+  assert.match(main, /importFile\.addEventListener\('cancel'[\s\S]*?mevcut teknik bilgi taslakları korundu/);
+});
+
 
 
 test('Android backup export reports success cancellation and write failures without injecting dynamic script', async () => {
