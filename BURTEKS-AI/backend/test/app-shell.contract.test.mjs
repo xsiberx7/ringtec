@@ -984,7 +984,7 @@ test('offline teacher controls require trusted model verification and render mod
   assert.match(main, /bridge\.loadModel\(\)/);
   assert.match(main, /bridge\.importModel\(\)/);
   assert.doesNotMatch(main, /modelHashInput/);
-  assert.match(main, /window\.AndroidOfflineModel\.generate\(groundedPayload\)/);
+  assert.match(main, /window\.AndroidOfflineModel\.generate\(groundedPayload, pendingTeacherRequestId\)/);
   assert.match(main, /AndroidOfflineModel\.unloadModel\(\)/);
   assert.match(main, /burteks-ai-runtime/);
   assert.match(main, /aiOutput\.textContent = validated\.answer/);
