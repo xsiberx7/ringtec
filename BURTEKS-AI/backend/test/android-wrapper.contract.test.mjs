@@ -881,3 +881,26 @@ test('Android camera capture uses a private FileProvider URI and returns the cap
   assert.match(manifest, /android\.media\.action\.IMAGE_CAPTURE/);
   assert.match(paths, /<cache-path name="camera_captures" path="camera\/" \/>/);
 });
+
+
+test('Android native Turkish speech output is explicit, bounded, stoppable, and lifecycle-released', async () => {
+  const [activity, manifest, main, screen] = await Promise.all([
+    readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8'),
+    readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(manifest, /android\.intent\.action\.TTS_SERVICE/);
+  assert.match(activity, /addJavascriptInterface\(AndroidTtsBridge\(\), "AndroidTtsBridge"\)/);
+  assert.match(activity, /fun speak\(text: String, requestId: String\)/);
+  assert.match(activity, /text\.take\(4_000\)/);
+  assert.match(activity, /Locale\("tr", "TR"\)/);
+  assert.match(activity, /TextToSpeech\.QUEUE_FLUSH/);
+  assert.match(activity, /fun stop\(\)/);
+  assert.match(activity, /burteks-ai-tts-result/);
+  assert.match(activity, /textToSpeech\?\.shutdown\(\)/);
+  assert.match(main, /window\.AndroidTtsBridge\.speak\(lastResponse\.slice\(0,4000\),ttsRequestId\)/);
+  assert.match(main, /window\.AndroidTtsBridge\.stop\(\)/);
+  assert.match(main, /burteks-ai-tts-result/);
+  assert.match(screen, /id="assistant-speak-response"/);
+});
