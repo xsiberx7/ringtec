@@ -81,6 +81,7 @@ jobs:
         run: gradle -p android testDebugUnitTest assembleDebug assembleRelease
 
       - name: Android emülatör testleri
+        timeout-minutes: 45
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
@@ -89,6 +90,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900
+          disable-animations: false
           script: gradle -p android connectedDebugAndroidTest
 
       - name: Android test raporlarını sakla
