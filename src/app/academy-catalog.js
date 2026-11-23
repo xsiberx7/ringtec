@@ -178,7 +178,67 @@ const textileOverviewCourse = validateAcademyCourse({
   ]
 });
 
-export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse]);
+export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse, textileQualityCourse]);
+const textileQualityCourse = validateAcademyCourse({
+  courseId: 'COURSE-TEXTILE-QUALITY-01',
+  title: 'Tekstil Kalite Testlerine Temel Bakış',
+  summary: 'Tekstil kalite değerlendirmesinde test amacı, numune, yöntem, sonuç ve standart kavramlarını operasyon dışı öğrenme bağlamında tanıtır.',
+  category: 'QUALITY_TESTING',
+  level: 'BEGINNER',
+  status: 'DRAFT',
+  modules: [{
+    moduleId: 'MODULE-TEXTILE-QUALITY-01',
+    title: 'Test ve değerlendirme kavramları',
+    lessons: [
+      {
+        lessonId: 'LESSON-TEXTILE-QUALITY-01',
+        title: 'Test sonuçlarını doğru yorumlama',
+        learningObjectives: [
+          'Test yönteminin ölçülen özelliği tanımladığını açıklamak.',
+          'Numune alma ve koşullandırmanın sonuç karşılaştırmasındaki rolünü tanımak.',
+          'Sonuç, tolerans ve uygunluk kararlarının birbirinden farklı olduğunu ayırt etmek.'
+        ],
+        contentBlocks: [
+          {
+            type: 'TEXT',
+            body: 'Tekstil testleri; kütle, boyut, dayanım, görünüm veya kullanım davranışı gibi özellikleri belirli yöntemlerle değerlendirmek için yapılır. Sonuç yalnızca ölçüm değeri değildir; kullanılan yöntem, numune, ölçüm koşulları ve raporlama bilgileriyle birlikte yorumlanmalıdır.'
+          },
+          {
+            type: 'TEXT',
+            body: 'Aynı ürün için farklı test yöntemleri veya numune hazırlama koşulları farklı sonuçlar doğurabilir. Karşılaştırma yapılırken yöntem ve koşulların eşdeğerliği kontrol edilmelidir.'
+          },
+          {
+            type: 'CAUTION',
+            body: 'Bu ders genel eğitim içeriğidir. Test prosedürü, kabul limiti veya ürün uygunluk kararı yerine geçmez. Güncel standardın tam metni ve yetkin laboratuvar değerlendirmesi gerekir.'
+          }
+        ],
+        estimatedMinutes: 18
+      },
+      {
+        lessonId: 'LESSON-TEXTILE-QUALITY-02',
+        title: 'Standart, ölçüm ve rapor',
+        learningObjectives: [
+          'Standart numarası ve sürüm bilgisinin izlenebilirlik önemini açıklamak.',
+          'Test raporunda ölçüm yöntemi ve koşullarının neden kaydedildiğini kavramak.'
+        ],
+        contentBlocks: [
+          {
+            type: 'TEXT',
+            body: 'Standartlar yöntem kapsamını, kullanılan ekipman ve ölçüm koşullarını tanımlayabilir. Standardın sürümü değişebileceğinden, teknik referanslarda yayın tarihi veya sürüm bilgisi kontrol edilmelidir.'
+          },
+          {
+            type: 'CAUTION',
+            body: 'Standartların telifli tam metni bu ders içinde yeniden yayımlanmaz. Eğitim özeti, standart metninin yerine geçmez.'
+          }
+        ],
+        estimatedMinutes: 15,
+        prerequisiteLessonIds: ['LESSON-TEXTILE-QUALITY-01']
+      }
+    ]
+  }]
+});
+
+
 
 
 import { validateAcademyAssessment } from '../core/academy.mjs';
