@@ -331,7 +331,7 @@ test('Android backup export survives Activity recreation and cleans up its stage
   assert.match(bridge, /if \(pendingExportFile != null\) return@runOnUiThread[\s\S]*?pendingExportFile = exportFile[\s\S]*?startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)/);
   assert.match(bridge, /File\.createTempFile\("burteks-export-", "\.json", directory\)/);
   assert.match(activity, /STATE_PENDING_EXPORT_FILE/);
-  assert.match(activity, /onSaveInstanceState\(outState: Bundle\)[\s\S]*?pendingExportFile\?\.takeIf \{ it\.isFile \}\.let \{ outState\.putString/);
+  assert.match(activity, /onSaveInstanceState\\(outState: Bundle\\)[\\s\\S]*?pendingExportFile\\?\\.takeIf \\{ it\\.isFile \\}\\?\\.let \\{ outState\\.putString/);
   assert.match(activity, /onCreate\(savedInstanceState: Bundle\?\)[\s\S]*?savedInstanceState\?\.getString\(STATE_PENDING_EXPORT_FILE\)/);
   assert.match(activity, /if \(requestCode == EXPORT_FILE_REQUEST_CODE\)[\s\S]*?val contentFile = pendingExportFile[\s\S]*?pendingExportFile = null[\s\S]*?contentFile\?\.delete\(\)/);
   assert.match(bridge, /catch \(_:\\s*Exception\) \{[\s\S]*?pendingExportFile = null[\s\S]*?exportFile\.delete\(\)[\s\S]*?notifyExportResult\("error"\)/);
