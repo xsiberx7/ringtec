@@ -1976,3 +1976,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android TTS köprüsü, Türkçe dil, karakter sınırı, durdurma ve yaşam döngüsü temizliği için statik sözleşme testi eklendi. Service Worker cache v40'a yükseltildi.
 - Android emülatör/cihazda gerçek ses çıkışı, ses motoru bulunabilirliği ve telaffuz kalitesi ayrıca doğrulanmalıdır; statik test tek başına gerçek ses üretimini kanıtlamaz.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 564 — Güvenli çevrim içi kullanıcı sohbeti altyapısı
+- Ana gezinmeye Sohbet alanı eklendi. Hesapla giriş/kayıt, görünen ad ve benzersiz kullanıcı adı, yalnızca bilinen kullanıcı adına iletişim isteği, istek kabul/red, onaylı kişilerle birebir mesajlaşma, engelleme ve mesaj bildirimi arayüzü eklendi.
+- Sohbet istemcisi Supabase JS `2.91.0` sürümüne sabitlendi. Anlık bildirimler private Realtime Broadcast kanalından gelir; olay gövdesi yalnızca opak mesaj kimliği taşır. İstemci mesaj metnini ayrıca RLS denetimli sorguyla alır; böylece kanal yetki önbelleği güncellenene kadar açık kalsa bile engellenen kişinin yeni mesaj metnini alması engellenir.
+- `supabase/migrations/20261123000100_secure_learning_chat.sql` şeması profiller, istekler, arkadaşlık, birebir konuşmalar, mesajlar, engelleme ve raporlama tablolarını; RLS politikalarını; sunucu tarafı istek/mesaj hız sınırlarını ve veritabanı kaynaklı Broadcast tetikleyicisini tanımlar.
+- Açık kullanıcı dizini, herkese açık oda, anonim sohbet, dosya/fotoğraf/konum paylaşımı yoktur. Kullanıcı yalnızca kullanıcı adını zaten bildiği kişiye istek gönderebilir. Mesaj metni 1.000 karakterle sınırlıdır; 1 dakikada 8, günde 300 mesaj sınırı veritabanında uygulanır.
+- `chat-config.js` yalnızca public Supabase URL ve publishable key için boş şablondur. Secret/service-role anahtarı istemciye konulmaz. CSP, sabitlenmiş SDK kaynağı ve Supabase HTTPS/WSS uçlarıyla sınırlandı; Service Worker cache v41.
+- Gerçek çevrim içi kullanım için Supabase projesi oluşturulmalı, migration uygulanmalı, Realtime public access kapatılmalı ve public proje bilgileri `src/app/chat-config.js` dosyasına girilmelidir. Bu bağlantı bilgileri bu çalışma ortamında mevcut olmadığından canlı sohbet bağlantısı henüz kurulmuş değildir.
+- CI/test/Android derlemesi ve gerçek iki hesapla uçtan uca sohbet doğrulaması beklemede. Ara APK/ZIP teslim edilmez.
