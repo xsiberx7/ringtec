@@ -33,6 +33,8 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('academy'), /Tekstil Akademisi/);
   assert.match(renderScreen('academy'), /TASLAK/);
   assert.match(renderScreen('academy'), /Tekstil Hesaplamalarına Giriş/);
+  assert.match(renderScreen('academy'), /Tekstil makinelerinde bakım ve temizlik eğitimi/);
+  assert.match(renderScreen('academy'), /Tekstil laboratuvarı işleyişi ve test prensipleri/);
   assert.match(renderScreen('academy'), /class="academy-assessment-form"/);
   assert.match(renderScreen('academy'), /BİLGİ KONTROLÜ/);
   assert.match(renderScreen('academy'), /ASSESS-TEXTILE-FLOW-01/);
