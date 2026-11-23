@@ -1,4 +1,4 @@
-import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from './academy-catalog.js';
+import { ACADEMY_COURSES } from './academy-catalog.js';
 import { MAINTENANCE_LAB_COURSES } from './maintenance-lab-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
@@ -147,28 +147,6 @@ export function renderCalculations() {
 }
 
 export function renderAcademy() {
-  const assessmentForms = ACADEMY_ASSESSMENTS.map((assessment) => `
-    <section class="panel assessment-panel">
-      <span class="eyebrow">BİLGİ KONTROLÜ</span>
-      <h2>${assessment.lessonId === 'LESSON-FORMULA-01' ? 'Hesaplama temelleri değerlendirmesi' : 'Tekstil değer zinciri değerlendirmesi'}</h2>
-      <form class="academy-assessment-form" data-assessment-id="${assessment.assessmentId}">
-        ${assessment.questions.map((question) => `
-          <fieldset class="assessment-question">
-            <legend>${question.prompt}</legend>
-            ${question.options.map((option) => `
-              <label class="assessment-option">
-                <input type="${question.type === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'}" name="${question.questionId}" value="${option.optionId}" ${question.type === 'MULTIPLE_CHOICE' ? '' : 'required'}>
-                <span>${option.text}</span>
-              </label>
-            `).join('')}
-          </fieldset>
-        `).join('')}
-        <button class="primary-button" type="submit">Yanıtları değerlendir</button>
-      </form>
-      <div class="result-panel academy-assessment-result" data-assessment-result="${assessment.assessmentId}" aria-live="polite">Yanıtlar yalnızca bu oturumda değerlendirilir; kalıcı öğrenci kaydı tutulmaz.</div>
-    </section>
-  `).join('');
-
   const competencyWidget = `
     <section class="panel competency-panel">
       <span class="eyebrow">YETKİNLİK MATRİSİ</span>
@@ -232,7 +210,7 @@ export function renderAcademy() {
   return `
     <section class="page-heading compact">
       <p class="eyebrow">TEXTILE ACADEMY</p><h1>Tekstil Akademisi</h1>
-      <p class="lead">Konu bazlı öğrenme, aşamalı dersler ve bilgi değerlendirmeleri.</p>
+      <p class="lead">Konu bazlı, anlatım ve içerik odaklı dersler.</p>
     </section>
     <section class="academy-list">
       ${courseCards}
