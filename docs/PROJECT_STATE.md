@@ -212,3 +212,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android wrapper contract testleri izin, dil, köprü ve UI bağlantısını kontrol edecek şekilde genişletildi. Service Worker cache v39.
 - CI sonuçları yeni commitlerde bekleniyor; emülatör ve fiziksel cihaz mikrofon testi henüz yapılmadı.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 562 — Android doğrudan kamera çekimi
+- Sohbet ekranındaki `capture="environment"` belge girişi artık Android WebView dosya seçici tarafından yakalanıyor; Android tarafında uygun görüntü yakalama isteği için sistem kamera uygulaması doğrudan açılıyor.
+- Çekim dosyası uygulamanın özel cache alanında oluşturuluyor ve yalnızca `FileProvider` üzerinden paylaşılabiliyor. Paylaşılan URI için okuma/yazma izinleri kamera uygulamasına geçici olarak veriliyor; uygulama dışına açık dosya yolu sunulmuyor.
+- Başarılı çekimde URI WebView dosya seçici callback'ine veriliyor ve mevcut dosya işleme/OCR hattına giriyor. İptal veya başarısızlıkta geçici dosya siliniyor; etkinlik kapanırken bekleyen çekim ve callback temizleniyor.
+- Kamera uygulaması bulunamazsa genel Android dosya seçiciye geri dönüş korunuyor. Uygulama kendi kamera iznini istemiyor; çekimi harici kamera uygulaması yaptığı için izin o uygulama tarafından yönetiliyor.
+- Manifest'te kamera intent görünürlüğü ve özel FileProvider tanımı eklendi; XML yolları yalnızca `cache/camera/` ile sınırlandı.
+- Android kamera köprüsü ve UI bağlantısı için statik sözleşme testi eklendi. Android build/emülatör ve gerçek cihaz kamera doğrulaması CI sonucu bekleniyor.
+- Ara APK/ZIP teslim edilmez.
