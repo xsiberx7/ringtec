@@ -340,3 +340,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Latest continuation checkpoint
 - Stage 580 branch: `stage-580-emulator-ci-diagnostics`. WebView instrumentation now asserts the exact HTTPS `location.origin` after the initial localStorage write and verifies the same origin plus persisted value after creating a second WebView. The pre-destroy `WebStorage.flush()` remains. Contract coverage was extended. Details: `docs/stage-580-emulator-ci-diagnostics.md`.
 - Latest CI run `45215774497` was at job startup at last inspection. Run `45215741501` was cancelled by a newer commit under the configured concurrency policy. Emulator/JUnit runtime acceptance is still pending.
+
+ 
+## Latest continuation checkpoint
+- Stage 582 branch: stage-582-integrated-webview-emulator-validation. Based on the latest Stage 580 branch tip so it retains the Stage 579/580 WebView instrumentation improvements omitted from the earlier Stage 581 branch. Includes localStorage flush before first WebView destruction, exact HTTPS origin assertion before and after WebView recreation, and Node contract coverage. Android emulator CI boot timeout is 900 seconds, emulator step timeout is 45 minutes, and post-boot animation-setting ADB command is disabled. Runtime CI/JUnit/APK and physical-device acceptance remain pending. Details: docs/stage-582-integrated-webview-emulator-validation.md.
