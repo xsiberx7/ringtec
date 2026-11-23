@@ -458,6 +458,87 @@ export function renderKnowledge() {
   `;
 }
 
+
+export function renderChat() {
+  return `
+    <section class="page-heading compact">
+      <p class="eyebrow">BURTEKS COMMUNITY</p><h1>Kullanıcı <span>Sohbeti</span></h1>
+      <p class="lead">Tekstil öğrenme konularında, onayladığınız kişilerle birebir ve anlık mesajlaşın.</p>
+    </section>
+    <section class="panel chat-safety-notice">
+      <strong>Güvenli sohbet alanı</strong>
+      <p>Yalnızca kabul ettiğiniz kişilerle birebir sohbet edebilirsiniz. Herkese açık oda, konum paylaşımı ve dosya/fotoğraf gönderimi kapalıdır. Tanımadığınız kişilere kişisel bilgilerinizi göndermeyin; rahatsız edici mesajları bildirin veya kişiyi engelleyin.</p>
+    </section>
+    <p id="chat-status" class="result-panel" role="status" aria-live="polite">Sohbet hizmeti kontrol ediliyor…</p>
+    <section id="chat-auth" class="panel chat-auth-panel" hidden>
+      <h2>Hesabınla giriş yap</h2>
+      <form id="chat-signin-form" class="knowledge-form">
+        <label class="field-label">E-posta
+          <input class="control" type="email" name="email" maxlength="254" autocomplete="email" required>
+        </label>
+        <label class="field-label">Şifre
+          <input class="control" type="password" name="password" minlength="12" maxlength="128" autocomplete="current-password" required>
+        </label>
+        <button class="primary-button" type="submit">Giriş yap</button>
+      </form>
+      <details class="chat-register-details">
+        <summary>Yeni hesap oluştur</summary>
+        <form id="chat-signup-form" class="knowledge-form">
+          <label class="field-label">Görünen ad
+            <input class="control" name="displayName" minlength="2" maxlength="40" required autocomplete="nickname">
+          </label>
+          <label class="field-label">Kullanıcı adı
+            <input class="control" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required autocomplete="username">
+          </label>
+          <label class="field-label">E-posta
+            <input class="control" type="email" name="email" maxlength="254" required autocomplete="email">
+          </label>
+          <label class="field-label">Şifre (en az 12 karakter)
+            <input class="control" type="password" name="password" minlength="12" maxlength="128" required autocomplete="new-password">
+          </label>
+          <button class="primary-button" type="submit">Hesap oluştur</button>
+          <p class="field-help">E-posta doğrulaması açıksa hesabını etkinleştirmek için gelen kutunu kontrol et.</p>
+        </form>
+      </details>
+    </section>
+    <section id="chat-workspace" class="chat-workspace" hidden>
+      <div class="panel chat-account-bar">
+        <span id="chat-account-label" class="field-help"></span>
+        <button id="chat-signout" class="secondary-button" type="button">Çıkış</button>
+      </div>
+      <section class="panel chat-contacts-panel">
+        <h2>Öğrenme arkadaşları</h2>
+        <form id="chat-contact-form" class="chat-contact-form">
+          <label class="field-label">Kullanıcı adını biliyorsan istek gönder
+            <input class="control" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required placeholder="kullanici_adi">
+          </label>
+          <button class="primary-button" type="submit">İstek gönder</button>
+        </form>
+        <h3>Gelen istekler</h3>
+        <div id="chat-requests" class="chat-list" aria-live="polite"></div>
+        <h3>Kabul edilen kişiler</h3>
+        <div id="chat-conversations" class="chat-list" aria-live="polite"></div>
+      </section>
+      <section class="panel chat-thread-panel">
+        <div class="chat-thread-header">
+          <div><h2 id="chat-peer-name">Bir sohbet seç</h2><p id="chat-peer-handle" class="field-help">Mesajlar yalnızca onaylı kişiler arasında görünür.</p></div>
+          <button id="chat-block-user" class="secondary-button" type="button" hidden>Engelle</button>
+        </div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Sohbet mesajları">
+          <p class="field-help">Sohbet listenden bir kişi seçtiğinde mesajlar burada görünür.</p>
+        </div>
+        <form id="chat-message-form" class="chat-message-form" hidden>
+          <label class="field-label" for="chat-message-input">Mesajın
+            <textarea id="chat-message-input" class="control" name="body" rows="2" maxlength="1000" required placeholder="Tekstil öğrenme konusundaki mesajını yaz…"></textarea>
+          </label>
+          <button class="primary-button" type="submit">Gönder</button>
+        </form>
+      </section>
+    </section>
+    <p class="small-note">Sohbet çevrim içi çalışır; bağlantı yokken mesajlar yerel kuyruğa alınmaz. Mesaj metni en fazla 1.000 karakterdir. İstek ve mesaj hız sınırları sunucuda uygulanır.</p>
+  `;
+}
+
 export function renderTeacher() {
   return `
     <section class="page-heading compact">
@@ -504,6 +585,7 @@ export function renderScreen(route) {
     case 'academy': return renderAcademy();
     case 'knowledge': return renderKnowledge();
     case 'teacher': return renderTeacher();
+    case 'chat': return renderChat();
     default: return renderHome();
   }
 }
