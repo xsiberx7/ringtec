@@ -19,7 +19,7 @@ class MainActivitySmokeTest {
                 "document.title + '|' + (document.querySelector('#app-main') !== null) + '|' + (document.querySelector('#app-nav') !== null) + '|' + document.querySelector('#app-version')?.textContent"
             )
             assertTrue("App shell did not render correctly: $result",
-                result.contains("BURTEKS-AI") && result.contains("0.3.78-dev") && result.contains("true"))
+                result.contains("BURTEKS-AI") && result.contains("0.3.79-dev") && result.contains("true"))
         }
     }
 
