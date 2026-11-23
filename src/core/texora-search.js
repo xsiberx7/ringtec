@@ -11,8 +11,8 @@ const GROUPS = [
  {key:'COLOR_FASTNESS',tr:'renk haslığı',en:'color fastness',variants:['colour fastness','haslık','colorfastness']},
 ];
 const normalizeText = (value) => String(value ?? '').toLocaleLowerCase('tr-TR')
- .normalize('NFKC').replace(/[\\u0300-\\u036f]/g,'')
- .replace(/[’']/g,' ').replace(/[^\\p{L}\\p{N}²]+/gu,' ').trim().replace(/\\s+/g,' ');
+ .normalize('NFKC').replace(/[\u0300-\u036f]/g,'')
+ .replace(/[’']/g,' ').replace(/[^\p{L}\p{N}²]+/gu,' ').trim().replace(/\s+/g,' ');
 export function normalizeTextileQuery(value) { return normalizeText(value); }
 export function expandTextileQuery(value) {
  const normalized = normalizeText(value);
