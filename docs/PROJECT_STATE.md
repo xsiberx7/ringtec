@@ -351,7 +351,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 
 ## Stage 584 — Android CI kanıt kapıları (uygulandı, CI bekliyor)
-- Kök `npm test` komutu `BURTEKS-AI/backend/test/*.test.mjs` sözleşme testlerini de kapsar; Stage 583 süreç kalıcılığı testi artık CI test keşif kapsamına alınmıştır.
+- Kök `npm test` komutu `BURTEKS-AI/backend/test/android-process-persistence.contract.test.mjs` sözleşme testlerini de kapsar; Stage 583 süreç kalıcılığı testi artık CI test keşif kapsamına alınmıştır.
 - Android workflow, üç instrumentation grubunun JUnit kanıtını ayrı klasörlerden doğrulayan `scripts/verify-android-test-reports.py` betiğini çalıştırır.
 - Normal suite sıfır test üretirse; seed/verify testcase'i eksik, birden fazla, başarısız veya atlanmışsa; rapor yok/bozuksa CI özeti başarısız olur.
 - Bu değişikliklerin CI'da çalıştığı henüz doğrulanmadı. Stage 584 run, Node, Android build, emulator JUnit ve APK içerik sonucu bekleniyor. Fiziksel cihaz kabulü yapılmadı; PR birleştirilmedi; ara APK/ZIP sunulmaz.
