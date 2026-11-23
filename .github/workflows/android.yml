@@ -107,6 +107,8 @@ jobs:
               for report in "${reports[@]}"; do
                 cp "$report" "$destination/$(basename "$report")"
               done
+              # Prevent a later Gradle invocation from reusing or relabeling stale XML.
+              rm -rf android/app/build/outputs/androidTest-results/connected
             }
 
             # Keep the ordinary instrumentation suite while excluding the two
