@@ -323,3 +323,5 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Latest continuation checkpoint
 - Stage 577 branch: `stage-577-ci-scope-and-secret-guard`. Android CI push runs are path-filtered to code/test/workflow inputs so docs-only commits do not trigger full emulator builds. Release keystore setup and release/model-publisher environment values are restricted to main/master; stage branches do not receive release credentials. Contract assertions cover these guards. Details: `docs/stage-577-ci-scope-and-secret-guard.md`.
 - Stage 576 Actions run `45213670843` had `npm test` successful while Android SDK setup was still in progress at inspection time; Android build and instrumentation were not yet verified. Stage 577 CI result is pending.
+
+- Latest CI evidence: Stage 576 run `45213670843` passed `npm test`, Android SDK setup, Gradle 8.9 setup, and `testDebugUnitTest assembleDebug assembleRelease`; connected instrumentation was still pending at inspection. Stage 577 run `45213932678` passed `npm test`; Android SDK setup remained in progress.
