@@ -28,6 +28,7 @@ export function applyTheme(value, documentRef, storage) {
     toggle.textContent = theme === 'dark' ? '☼' : '☾';
     toggle.setAttribute?.('aria-label', label);
     toggle.setAttribute?.('title', label);
+    toggle.setAttribute?.('aria-pressed', String(theme === 'dark'));
   }
 
   try {
