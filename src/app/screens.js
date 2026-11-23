@@ -100,7 +100,7 @@ export function renderHome() {
     <section class="page-heading assistant-home">
       <p class="eyebrow">BURTEKS-AI · TEKSTİL ASİSTANI</p>
       <h1>Bugün ne öğrenmek<br><span>veya hesaplamak istiyorsun?</span></h1>
-      <p class="lead">Tek giriş noktası. Araçlar arka planda yönlendirilir.</p>
+      <p class="lead">Tek giriş noktası. Araçlar arka planda yönlendirilir. Canlı fabrika yönetimi, stok veya üretim kaydı tutmaz; yalnızca eğitim, teknik referans ve teorik simülasyon sunar.</p>
     </section>
     <section class="panel assistant-chat-entry">
       <form id="assistant-home-form" class="knowledge-form">
