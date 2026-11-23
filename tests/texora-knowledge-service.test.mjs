@@ -17,3 +17,28 @@ test('Stage 595 rejects invalid requests and domains',async()=>{
  assert.equal((await service({query:''})).status,400);
  assert.equal((await service({query:'x',domain:'LIVE_OPERATION'})).status,400);
 });
+test('Stage 601 preserves complete source citation metadata end-to-end',async()=>{
+ const complete={...evidence,source:{
+  title:'Textile reference',locator:'Chapter 4, page 28',source_id:42,
+  publisher:'Technical Publisher',version:'Fourth edition',
+  published_at:'2025-03-01',url:'https://example.org/textile-reference'
+ }};
+ let received;
+ const service=createTexoraKnowledgeService({loadEvidence:async request=>{
+  received=request;return [complete];
+ }});
+ const result=await service({query:'cotton yarn',domain:'yarn',language:'en'});
+ assert.equal(result.status,200);
+ assert.deepEqual(received,{query:'cotton yarn',domain:'yarn',language:'en',scope:'EDUCATIONAL_REFERENCE'});
+ assert.deepEqual(result.body.evidence[0].source,complete.source);
+ assert.equal(result.body.abstain,false);
+});
+test('Stage 601 does not expose a source-less candidate as reviewed evidence',async()=>{
+ const service=createTexoraKnowledgeService({loadEvidence:async()=>[
+  {...evidence,chunk_id:'missing-source',source:{title:'',locator:''}}
+ ]});
+ const result=await service({query:'cotton',domain:'yarn'});
+ assert.equal(result.body.abstain,true);
+ assert.deepEqual(result.body.evidence,[]);
+ assert.ok(result.body.gap_candidate);
+});
