@@ -14,6 +14,7 @@ export function describeAttachment(file){return {name:file?.name||'',category:cl
 export async function extractAttachmentText(file){
  if(!file||file.size>MAX_FILE_BYTES)return {status:'size-limit',text:''};
  const name=file.name.toLowerCase(),type=file.type||'';
+ if(classifyAttachment(file)==='pdf')return {status:'pdf-pending',text:''};
  if(type.startsWith('text/')||/\.(txt|md|csv|json|xml|html|htm|rtf)$/i.test(name)||type==='application/json'){
   try{
    let text=await file.text();
@@ -28,5 +29,5 @@ export async function extractAttachmentText(file){
  return {status:'unsupported-content',text:''};
 }
 export function attachmentStatusLabel(status){
- return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor'})[status]||status;
+ return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor','pdf-pending':'PDF metin çıkarımı henüz etkin değil'})[status]||status;
 }
