@@ -92,6 +92,67 @@ class MainActivitySmokeTest {
         }
     }
 
+
+    @Test
+    fun academyProgressBackupCanBeExportedAndRestored() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Academy route did not render",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val result = evaluate(scenario, """
+                (function() {
+                  const lesson = document.querySelector('.academy-lesson-progress');
+                  const exportButton = document.querySelector('#academy-progress-export');
+                  const clearButton = document.querySelector('#academy-progress-clear');
+                  const importButton = document.querySelector('#academy-progress-import');
+                  const backup = document.querySelector('#academy-progress-backup');
+                  const status = document.querySelector('#academy-progress-status');
+                  if (!lesson || !exportButton || !clearButton || !importButton || !backup || !status) return 'MISSING_CONTROLS';
+                  window.confirm = () => true;
+                  lesson.click();
+                  const lessonId = lesson.dataset.academyLessonId;
+                  const marked = lesson.getAttribute('aria-pressed') === 'true';
+                  exportButton.click();
+                  const serialized = backup.value;
+                  const exported = serialized.includes('BURTEKS-AI-ACADEMY-PROGRESS') && serialized.includes(lessonId);
+                  clearButton.click();
+                  const cleared = lesson.getAttribute('aria-pressed') === 'false';
+                  backup.value = serialized;
+                  importButton.click();
+                  const restored = lesson.getAttribute('aria-pressed') === 'true';
+                  return [marked, exported, cleared, restored, status.textContent.includes('geri yüklendi')].map(String).join('|');
+                })()
+            """.trimIndent())
+            assertTrue("Academy backup export/restore failed: $result", result == "true|true|true|true|true")
+        }
+    }
+
+    @Test
+    fun glossarySearchFiltersByTurkishTermAndCategory() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Knowledge route did not render",
+                evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+            val result = evaluate(scenario, """
+                (function() {
+                  const search = document.querySelector('#glossary-search');
+                  const category = document.querySelector('#glossary-category');
+                  const results = document.querySelector('#glossary-results');
+                  const count = document.querySelector('#glossary-count');
+                  if (!search || !category || !results || !count) return 'MISSING_CONTROLS';
+                  search.value = 'iplik';
+                  search.dispatchEvent(new Event('input', { bubbles: true }));
+                  const queryMatched = results.textContent.toLocaleLowerCase('tr-TR').includes('iplik');
+                  category.value = 'YARN';
+                  category.dispatchEvent(new Event('change', { bubbles: true }));
+                  const categoryMatched = results.textContent.toLocaleLowerCase('tr-TR').includes('iplik');
+                  const categoryExcluded = !results.textContent.toLocaleLowerCase('tr-TR').includes('elyaf');
+                  const countUpdated = count.textContent.includes('terim bulundu');
+                  return [queryMatched, categoryMatched, categoryExcluded, countUpdated].map(String).join('|');
+                })()
+            """.trimIndent())
+            assertTrue("Glossary search/filter failed: $result", result == "true|true|true|true")
+        }
+    }
+
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
