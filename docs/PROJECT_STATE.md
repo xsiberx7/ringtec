@@ -276,3 +276,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 565: chat safety surface static review; see `docs/stage-565-chat-safety-review.md`. Deployment/moderation/age safeguards and live environment checks remain prerequisites; no live chat is configured.
+
+
+## Latest continuation checkpoint
+- Stage 566: service-worker offline cache manifest source contract test added. Execution and real WebView offline acceptance remain pending; see `docs/stage-566-offline-cache-contract.md`.
