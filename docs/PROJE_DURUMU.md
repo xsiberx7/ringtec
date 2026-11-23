@@ -1681,3 +1681,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Native trust gate imza doğrulaması sırasında metadata'nın doğrulanan snapshot'tan değişmediğini, doğrulayıcı çağrısından sonra yeniden bounded-read ile kontrol eder. Değişiklik veya sınır aşımı fail-closed reddedilir.
 - Uygulama sürümü `0.3.56-dev`, Android versionCode 50 tüm APK kimlik kontrol noktalarında eşitlendi.
 - CI test/derleme sonucu henüz doğrulanmadı; fiziksel cihaz kabulü ve gerçek publisher/model paketi halen bekleyen işlerdir.
+
+
+## Stage 507 — Manifest yarış koşulu test kapsamı
+- Trust gate JVM test fixture'ına imza doğrulama sırasında metadata dosyasını değiştiren test senaryosu eklendi; snapshot değişikliği reddedilmelidir.
+- Uygulama sürümü `0.3.57-dev`, Android versionCode 51.
+- CI ve fiziksel cihaz testleri henüz doğrulanmadı.
