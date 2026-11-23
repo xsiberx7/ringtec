@@ -1,5 +1,5 @@
--- Stage 602: live PostgreSQL smoke test fixture.
--- Executed after migrations 001-006. All fixture rows are rolled back.
+-- Stage 608: live PostgreSQL smoke test fixture.
+-- Executed after migrations 001-008. All fixture rows are rolled back.
 BEGIN;
 DO $$
 DECLARE
