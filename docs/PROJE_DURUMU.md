@@ -2070,3 +2070,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kota/yazma hatasında önceki kayıtların değişmediğini doğrulayan iki regresyon testi eklendi.
 - Kod ve testler GitHub main dalına kaydedildi; testler bu oturumda çalıştırılmadı. CI, Android derlemesi ve cihaz doğrulaması beklemede.
 - Depolama kotası cihazda artırılmaz; başarısız işlem başarı olarak raporlanmaz.
+
+
+## Stage 571 — Depolama hatalarının kullanıcı arayüzüne aktarılması
+- Akademi ilerlemesi ve Teknik Bilgi Merkezi depolama hataları erişilebilir hata durumu ve kullanıcı kontrollü yeniden deneme eylemiyle gösterilir.
+- Kota/erişim/yazma hataları yeniden denemeye yönlendirilir; sıradan doğrulama hatalarında gereksiz depolama yeniden denemesi sunulmaz.
+- Başarılı durumlarda canlı bölge bilgilendirici/polite moda döner. Yeniden deneme ekranın mevcut rotasını yeniden render ederek yapılır.
+- Yardımcı modül için sözleşme testleri eklendi; bu oturumda test, CI, Android derlemesi ve cihaz doğrulaması çalıştırılmadı.
