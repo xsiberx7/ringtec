@@ -81,12 +81,20 @@ export function createAcademyProgressStore(storage, knownLessonIds) {
       schemaVersion: 1,
       completedLessonIds: [...current]
     }, known);
-    storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (error) {
+      throw new Error('Öğrenme ilerlemesi kaydedilemedi; önceki kayıt korunuyor. ' + (error?.message || 'Depolama erişimi başarısız.'));
+    }
     return next;
   }
 
   function clear() {
-    storage.removeItem(STORAGE_KEY);
+    try {
+      storage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      throw new Error('Öğrenme ilerlemesi temizlenemedi; önceki kayıt korunuyor. ' + (error?.message || 'Depolama erişimi başarısız.'));
+    }
     return emptyProgress();
   }
 
@@ -115,7 +123,11 @@ export function createAcademyProgressStore(storage, knownLessonIds) {
       throw new TypeError('Yedek biçimi veya sürümü desteklenmiyor.');
     }
     const next = validateAcademyProgress(parsed.progress, known);
-    storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (error) {
+      throw new Error('Öğrenme ilerlemesi kaydedilemedi; önceki kayıt korunuyor. ' + (error?.message || 'Depolama erişimi başarısız.'));
+    }
     return next;
   }
 
