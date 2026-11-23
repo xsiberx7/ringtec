@@ -130,3 +130,10 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - 1,5 MB dosya / 12.000 karakter sınırı geçerlidir. Desteklenmeyen ZIP sıkıştırma yöntemi veya bozuk Office paketi açık okuma hatası döndürür.
 - Bu, tam Office uyumlu görüntüleyici değildir: biçimlendirme, grafikler, gömülü nesneler, makrolar, formül hesaplama, tüm sayfa ilişkilendirmeleri ve gelişmiş XML durumları destek garantisi dışında.
 - Otomatik test, gerçek dosya fixture testi ve Android WebView doğrulaması henüz çalıştırılmadı. Service Worker cache v33.
+
+
+## Stage 554 — Office çıkarım regresyon testleri
+- Node `node:test` test paketine gerçek ZIP merkez dizini ve DEFLATE-RAW içeriği üreten fixture yardımcıları eklendi.
+- DOCX paragraf çıkarımı, XLSX sharedStrings/sayısal hücre çıkarımı ve bozuk Office ZIP hata yönetimi için regresyon testleri eklendi.
+- XLSX inline string hücreleri ve sharedStrings içindeki birden çok metin parçası desteği iyileştirildi.
+- Kaynak ve test dosyaları GitHub'dan yeniden okundu; test çalıştırma ortamı burada mevcut olmadığından test sonucu başarılı olarak raporlanmıyor. Android WebView/cihaz doğrulaması da bekliyor. Cache v34.
