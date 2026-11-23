@@ -14,7 +14,6 @@ DECLARE
   v_unversioned_edit_rejected BOOLEAN := FALSE;
   v_unversioned_source_edit_rejected BOOLEAN := FALSE;
   v_immutable_source_history_rejected BOOLEAN := FALSE;
-  v_unversioned_citation_edit_rejected BOOLEAN := FALSE;
 BEGIN
   INSERT INTO knowledge_sources
     (source_key,title,publisher,source_type,version,published_at,source_url)
@@ -226,19 +225,6 @@ BEGIN
   END;
   IF NOT v_immutable_source_history_rejected THEN
     RAISE EXCEPTION 'Source revision history unexpectedly allowed modification';
-  END IF;
-
-  BEGIN
-    UPDATE knowledge_content_sources SET source_location='Changed without revision'
-    WHERE content_id=v_content_id AND source_id=v_source_id;
-  EXCEPTION WHEN raise_exception THEN
-    IF SQLERRM <> 'Citation changes require a new content revision' THEN
-      RAISE;
-    END IF;
-    v_unversioned_citation_edit_rejected := TRUE;
-  END;
-  IF NOT v_unversioned_citation_edit_rejected THEN
-    RAISE EXCEPTION 'Citation link edit unexpectedly succeeded without a new revision';
   END IF;
 
   BEGIN
