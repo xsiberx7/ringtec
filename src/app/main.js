@@ -647,9 +647,16 @@ function bindKnowledgeScreen() {
     }
   });
 
+  importFile.addEventListener('cancel', () => {
+    status.textContent = 'Dosya seçimi iptal edildi; mevcut teknik bilgi taslakları korundu.';
+  });
+
   importFile.addEventListener('change', async () => {
     const file = importFile.files?.[0];
-    if (!file) return;
+    if (!file) {
+      status.textContent = 'Dosya seçimi tamamlanmadı; mevcut teknik bilgi taslakları korundu.';
+      return;
+    }
     if (file.size > 2_000_000) {
       status.textContent = 'Yedek dosyası 2 MB sınırını aşamaz.';
       importFile.value = '';
