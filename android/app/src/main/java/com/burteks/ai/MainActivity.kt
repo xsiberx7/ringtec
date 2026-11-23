@@ -6,10 +6,9 @@ import android.content.pm.PackageManager
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.os.Handler
-import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfRenderer
 import android.util.Base64
@@ -21,6 +20,8 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.app.AlertDialog
 import android.content.ComponentCallbacks2
 import android.content.Intent
+import android.content.ClipData
+import android.provider.MediaStore
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -52,6 +53,8 @@ class MainActivity : Activity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var speechRecognizer: SpeechRecognizer? = null
     private var pendingSpeechRequestId: String? = null
+    private var pendingCameraCaptureFile: File? = null
+    private var pendingCameraCaptureUri: Uri? = null
     private var pendingExportContent: ByteArray? = null
     @Volatile private var modelImportInProgress = false
     private var pendingModelSha256: String? = null
@@ -70,6 +73,7 @@ class MainActivity : Activity() {
         private const val MODEL_IMPORT_REQUEST_CODE = 4103
         private const val MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104
         private const val SPEECH_PERMISSION_REQUEST_CODE = 4105
+        private const val CAMERA_CAPTURE_REQUEST_CODE = 4106
         private const val MAX_MODEL_BYTES = 1_500_000_000L
         private const val MAX_MODEL_MANIFEST_BYTES = 64 * 1024
         private const val MODEL_FILENAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
@@ -197,6 +201,40 @@ class MainActivity : Activity() {
                     }
                     filePathCallback?.onReceiveValue(null)
                     filePathCallback = callback
+                    if (fileChooserParams.isCaptureEnabled &&
+                        fileChooserParams.acceptTypes.any { it.startsWith("image/") }
+                    ) {
+                        try {
+                            val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                            if (cameraIntent.resolveActivity(packageManager) != null) {
+                                val cameraDirectory = File(cacheDir, "camera").apply { mkdirs() }
+                                val captureFile = File.createTempFile("burteks-camera-", ".jpg", cameraDirectory)
+                                val captureUri = FileProvider.getUriForFile(
+                                    this@MainActivity,
+                                    "$packageName.fileprovider",
+                                    captureFile
+                                )
+                                pendingCameraCaptureFile = captureFile
+                                pendingCameraCaptureUri = captureUri
+                                cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, captureUri)
+                                cameraIntent.clipData = ClipData.newUri(
+                                    contentResolver,
+                                    "BURTEKS-AI camera capture",
+                                    captureUri
+                                )
+                                cameraIntent.addFlags(
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                )
+                                startActivityForResult(cameraIntent, CAMERA_CAPTURE_REQUEST_CODE)
+                                return true
+                            }
+                        } catch (_: Exception) {
+                            pendingCameraCaptureFile?.delete()
+                            pendingCameraCaptureFile = null
+                            pendingCameraCaptureUri = null
+                        }
+                    }
                     return try {
                         startActivityForResult(
                             fileChooserParams.createIntent(),
@@ -966,6 +1004,22 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated by Android; retained for compatibility with older devices.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == CAMERA_CAPTURE_REQUEST_CODE) {
+            val callback = filePathCallback
+            filePathCallback = null
+            val captureUri = pendingCameraCaptureUri
+            val captureFile = pendingCameraCaptureFile
+            pendingCameraCaptureUri = null
+            pendingCameraCaptureFile = null
+            if (resultCode == RESULT_OK && captureUri != null && captureFile?.length()?.let { it > 0L } == true) {
+                callback?.onReceiveValue(arrayOf(captureUri))
+            } else {
+                callback?.onReceiveValue(null)
+                captureFile?.delete()
+            }
+            return
+        }
+
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
             val callback = filePathCallback
             filePathCallback = null
@@ -1084,6 +1138,11 @@ class MainActivity : Activity() {
         filePathCallback = null
         pendingSpeechRequestId = null
         speechRecognizer?.let { releaseSpeechRecognizer(it) }
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
+        pendingCameraCaptureFile?.delete()
+        pendingCameraCaptureFile = null
+        pendingCameraCaptureUri = null
         pendingExportContent = null
         pendingModelSha256 = null
         modelImportInProgress = false
