@@ -66,7 +66,7 @@ function bindAssistantHome() {
     event.preventDefault();const text=prompt.value.trim();if(!text&&!attachments.length)return;
     output.textContent='Dosyalar okunuyor…';let context=text, extracted=0, unsupported=[];
     for(const file of attachments){
-      const item=await extractAttachmentText(file);context+='\\n\\n[Dosya: '+file.name+' | '+attachmentStatusLabel(item.status)+']';
+      const item=await extractAttachmentText(file);context+='\\n\\n[Dosya: '+file.name+' | Tür: '+classifyAttachment(file)+' | '+attachmentStatusLabel(item.status)+']';
       if(item.text){context+='\\n'+item.text;extracted++;}
       else unsupported.push(file.name+' ('+attachmentStatusLabel(item.status)+')');
     }
