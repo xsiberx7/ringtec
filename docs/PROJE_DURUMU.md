@@ -1882,3 +1882,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kamera girişinin `main.js` olay bağlayıcısında literal `\\n` nedeniyle oluşan sözdizimi sorunu giderildi.
 - Service Worker `APP_FILES` dizisindeki bozuk literal satır sonu düzeltildi; cache v31.
 - Depoda `package.json` ve `.github/workflows/android-ci.yml` yolları bulunamadığından OCR bağımlılığı ve CI çalıştırması bu aşamada doğrulanamadı. Native Android cihaz testi bekliyor.
+
+
+## Stage 552 — OCR sağlayıcı adaptörü
+Görsel OCR hattına isteğe bağlı `window.BURTEKS_OCR.recognize(file)` native köprü arayüzü eklendi. Köprü sağlanmadığında TextDetector fallback'i denenir. Bu değişiklik tek başına OCR motoru sağlamaz; Android native ML Kit/Tesseract entegrasyonu, otomatik test ve cihaz kabulü beklemektedir. Service Worker cache v32.
