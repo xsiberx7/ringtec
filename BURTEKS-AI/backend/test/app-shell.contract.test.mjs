@@ -1049,3 +1049,45 @@ test('concept learning relationship map links existing machine family entries', 
  assert.match(knowledge, /Öğrenme konuları bağlantı haritası/);
  assert.match(knowledge, /KAVRAMSAL · DRAFT/);
 });
+
+\ntest('secure learning chat is routed through a private, authenticated one-to-one workspace', async () => {
+  const { renderScreen } = await import('../../../src/app/screens.js');
+  const { NAV_ITEMS, normalizeRoute, renderNavigation } = await import('../../../src/app/navigation.js');
+  const chat = renderScreen('chat');
+  assert.ok(NAV_ITEMS.some((item) => item.id === 'chat'));
+  assert.equal(normalizeRoute('#chat'), 'chat');
+  assert.match(renderNavigation('chat'), /Sohbet/);
+  assert.match(chat, /Yeni hesap oluştur/);
+  assert.match(chat, /Kullanıcı adını biliyorsan istek gönder/);
+  assert.match(chat, /Engelle/);
+  assert.match(chat, /Bildir/);
+  assert.match(chat, /herkese açık oda/i);
+  assert.match(chat, /maxlength="1000"/);
+});
+
+test('chat client uses pinned Supabase SDK and never exposes a service role key', async () => {
+  const config = await readFile(new URL('../../../src/app/chat-config.js', import.meta.url), 'utf8');
+  const service = await readFile(new URL('../../../src/app/chat-service.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
+  assert.match(service, /@supabase\/supabase-js@2\.91\.0/);
+  assert.match(service, /config: \{ private: true \}/);
+  assert.match(service, /opaque ID; message text is fetched under current RLS rules/);
+  assert.match(config, /sb_publishable_/);
+  assert.doesNotMatch(config, /service_role|sb_secret_/);
+  assert.match(html, /wss:\/\/\*\.supabase\.co/);
+});
+
+test('chat migration enforces accepted contacts, RLS, reporting, blocking, and server rate limits', async () => {
+  const sql = await readFile(new URL('../../../supabase/migrations/20261123000100_secure_learning_chat.sql', import.meta.url), 'utf8');
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /accept_contact_request/);
+  assert.match(sql, /send_contact_request/);
+  assert.match(sql, /block_user/);
+  assert.match(sql, /report_message/);
+  assert.match(sql, />= 8/);
+  assert.match(sql, />= 300/);
+  assert.match(sql, /realtime\.send/);
+  assert.match(sql, /jsonb_build_object\('message_id',new\.id,'conversation_id',new\.conversation_id\)/);
+  assert.match(sql, /revoke all on function public\.send_contact_request/);
+  assert.doesNotMatch(sql, /grant .*service_role/);
+});
