@@ -1102,7 +1102,7 @@ test('offline service worker cache manifest points to existing application asset
 test('application render path contains defensive screen fallback and retry affordance', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.match(main, /if \(!main \|\| !nav\)/);
-  assert.match(main, /try \{\s*const route = normalizeRoute/);
+  assert.match(main, /let route = 'home';[\s\S]*try \{\s*route = normalizeRoute/);
   assert.match(main, /role="alert"/);
   assert.match(main, /Ana sayfaya dön/);
   assert.match(main, /app-render-retry/);
