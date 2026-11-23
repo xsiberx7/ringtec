@@ -292,3 +292,6 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 569: local technical-knowledge storage read failures now produce an explicit, non-destructive error instead of escaping as an unhandled browser exception. Added a regression test proving no write or replacement occurs during a temporary read failure. Test execution, CI, Android build and device validation remain pending. See `docs/stage-569-local-storage-read-resilience.md`.
+
+## Latest continuation checkpoint
+- Stage 570: Academy progress and local technical-knowledge writes now translate storage quota/write failures into explicit errors; tests assert previous persisted data remains unchanged on failed writes. Test execution, CI, Android build and device verification remain pending. See docs/stage-570-storage-quota-resilience.md.
