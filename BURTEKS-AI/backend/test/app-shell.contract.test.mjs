@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from '../../../src/app/navigation.js';
 import { renderScreen, getFormulaSchema, getFormulaIds } from '../../../src/app/screens.js';
 
-test('mobile app shell exposes the five core educational sections', async () => {
+test('mobile app shell exposes the six core educational sections', async () => {
   const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
   const config = await readFile(new URL('../../../src/app/configuration.js', import.meta.url), 'utf8');
   assert.match(html, /<html lang="tr">/);
@@ -17,7 +17,7 @@ test('mobile app shell exposes the five core educational sections', async () => 
   assert.match(config, /version: '\d+\.\d+\.\d+-dev'/);
   assert.match(html, /type="module"/);
   assert.deepEqual(NAV_ITEMS.map((item) => item.id), [
-    'home', 'calculations', 'academy', 'knowledge', 'teacher'
+    'home', 'calculations', 'academy', 'knowledge', 'teacher', 'chat'
   ]);
 });
 
