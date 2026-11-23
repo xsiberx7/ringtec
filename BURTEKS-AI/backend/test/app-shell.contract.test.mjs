@@ -1078,3 +1078,22 @@ test('chat migration enforces accepted contacts, RLS, reporting, blocking, and s
   assert.match(sql, /revoke all on function public\.send_contact_request/);
   assert.doesNotMatch(sql, /grant .*service_role/);
 });
+
+
+test('offline service worker cache manifest points to existing application assets', async () => {
+  const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const match = worker.match(/const APP_FILES = \\[([\\s\\S]*?)\\];/);
+  assert.ok(match, 'APP_FILES manifest must be discoverable');
+  const paths = [...match[1].matchAll(/['\"]([^'\"]+)['\"]/g)].map((item) => item[1]);
+  assert.ok(paths.length > 20, 'offline cache should include the core app');
+  for (const asset of paths) {
+    const localPath = asset.replace(/^\\.\\//, '');
+    try {
+      await readFile(new URL('../../../src/' + localPath, import.meta.url));
+    } catch {
+      assert.fail('offline cache asset is missing from source tree: ' + asset);
+    }
+  }
+  assert.match(worker, /cache\\.addAll\\(APP_FILES\\)/);
+  assert.match(worker, /clients\\.claim\\(\\)/);
+});
