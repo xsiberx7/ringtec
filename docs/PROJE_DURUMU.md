@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 510 (geliştirme — son kaynak aşaması)
-v0.3.60-dev
+Stage 511 (geliştirme — son kaynak aşaması)
+v0.3.61-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1705,4 +1705,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 510 — Sürüm sözleşmesi ve durum belgesi senkronizasyonu
 - Android Gradle, uygulama yapılandırması, CI APK kimliği ve wrapper sözleşme testleri v0.3.60-dev / versionCode 54 ile eşitlendi.
 - Proje durum belgesinin üst özeti güncel aşamaya taşındı; geçmiş aşamalar korunmuştur.
+- CI ve fiziksel Android cihaz doğrulaması beklenmektedir.
+
+
+## Stage 511 — Sayısal uç değer API regresyonları
+- İplik numarası ve teorik iplik uzunluğu API hesaplarında aşırı uç girişlerden sonlu olmayan sonuç oluşması senaryoları entegrasyon testine eklendi; API'nin 400 reddi doğrulanacak.
+- Sürüm 0.3.61-dev, Android versionCode 55.
 - CI ve fiziksel Android cihaz doğrulaması beklenmektedir.
