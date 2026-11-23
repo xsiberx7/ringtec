@@ -100,6 +100,7 @@ internal class OfflineAiModelTrustGate(
             actualSha256 == expectedSha256 &&
                 modelFile.length() == initialModelBytes &&
                 metadataFile.length() <= MAX_METADATA_BYTES &&
+                readMetadataBounded(metadataFile) == metadataText &&
                 signatureVerifier.verify(keyId, payloadBytes, signatureText)
         } catch (_: Exception) {
             false
