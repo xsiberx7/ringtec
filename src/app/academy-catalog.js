@@ -330,7 +330,40 @@ const textileOverviewAssessment = validateAcademyAssessment({
   ]
 });
 
+const textileQualityAssessment = validateAcademyAssessment({
+  assessmentId: 'ASSESS-TEXTILE-QUALITY-01',
+  lessonId: 'LESSON-TEXTILE-QUALITY-01',
+  passMarkPct: 50,
+  questions: [
+    {
+      questionId: 'QUESTION-QUALITY-01',
+      type: 'SINGLE_CHOICE',
+      prompt: 'Test sonucunu yorumlarken hangi bilgi birlikte değerlendirilmelidir?',
+      options: [
+        { optionId: 'OPT-A', text: 'Yalnızca ölçüm sayısı' },
+        { optionId: 'OPT-B', text: 'Yöntem, numune ve ölçüm koşulları' },
+        { optionId: 'OPT-C', text: 'Sadece ürün rengi' }
+      ],
+      correctOptionIds: ['OPT-B'],
+      explanation: 'Test sonucu yöntem, numune ve ölçüm koşullarıyla birlikte yorumlanmalıdır.'
+    },
+    {
+      questionId: 'QUESTION-QUALITY-02',
+      type: 'SINGLE_CHOICE',
+      prompt: 'Standart referansında neden sürüm bilgisi kontrol edilir?',
+      options: [
+        { optionId: 'OPT-A', text: 'Yöntem veya koşullar sürümler arasında değişebilir.' },
+        { optionId: 'OPT-B', text: 'Sürüm bilgisi her zaman gereksizdir.' },
+        { optionId: 'OPT-C', text: 'Sürüm, numune seçimini otomatik yapar.' }
+      ],
+      correctOptionIds: ['OPT-A'],
+      explanation: 'Standartların sürümleri değişebilir; referansın güncelliği izlenmelidir.'
+    }
+  ]
+});
+
 export const ACADEMY_ASSESSMENTS = Object.freeze([
   formulaAssessment,
-  textileOverviewAssessment
+  textileOverviewAssessment,
+  textileQualityAssessment
 ]);
