@@ -193,3 +193,6 @@ button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-all
 .assistant-chat-entry textarea { min-height: 92px; resize: vertical; border-radius: 18px; }
 .assistant-tool-shortcuts { margin-top: 22px; }
 .assistant-tool-shortcuts .feature-card { border-radius: 18px; }
+
+/* Assistant processing output */
+#assistant-home-response { white-space: pre-wrap; line-height: 1.6; margin-top: 14px; }
