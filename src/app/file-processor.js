@@ -1,4 +1,4 @@
-const MAX_FILE_BYTES=1500000, MAX_EXTRACTED_CHARS=12000;
+const MAX_FILE_BYTES=1500000, MAX_EXTRACTED_CHARS=12000, MAX_ZIP_ENTRY_BYTES=6000000;
 export function classifyAttachment(file){
  const name=String(file?.name||'').toLowerCase(),type=String(file?.type||'').toLowerCase();
  if(type.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name))return 'image';
@@ -42,19 +42,19 @@ async function readZipEntries(file){
  const entries=new Map();
  for(let i=0;i<count;i++){
   if(offset+46>bytes.length||view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
-  const method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
+  const method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),uncompressedSize=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
   const name=new TextDecoder().decode(bytes.slice(offset+46,offset+46+nameLength));
-  entries.set(name,{method,compressedSize,localOffset});offset+=46+nameLength+extraLength+commentLength;
+  entries.set(name,{method,compressedSize,uncompressedSize,localOffset});offset+=46+nameLength+extraLength+commentLength;
  }
  return async(name)=>{
   const entry=entries.get(name);if(!entry)return '';
-  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
+  if(entry.uncompressedSize>MAX_ZIP_ENTRY_BYTES)throw new Error('ZIP entry exceeds expansion limit');\n  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
   const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),compressed=bytes.slice(start,start+entry.compressedSize);
   if(start+entry.compressedSize>bytes.length)throw new Error('Truncated ZIP entry');
   if(entry.method===0)return new TextDecoder().decode(compressed);
   if(entry.method!==8||typeof DecompressionStream!=='function')throw new Error('ZIP compression unsupported');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return await new Response(stream).text();
+  const expanded=await new Response(stream).arrayBuffer();if(expanded.byteLength>MAX_ZIP_ENTRY_BYTES)throw new Error('Expanded ZIP entry too large');return new TextDecoder().decode(expanded);
  };
 }
 function xmlText(xml){
