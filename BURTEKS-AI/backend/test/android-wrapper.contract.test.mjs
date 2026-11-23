@@ -43,9 +43,12 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
-  assert.match(gradle, /versionCode = 66/);
-  assert.ok(gradle.includes('versionName = "0.3.72-dev"'));
-  assert.ok(appConfig.includes("version: '0.3.72-dev'"));
+  const appVersion = appConfig.match(/version:\s*'([^']+)'/)?.[1];
+  const androidVersion = gradle.match(/versionName = "([^"]+)"/)?.[1];
+  const androidVersionCode = gradle.match(/versionCode = (\d+)/)?.[1];
+  assert.ok(appVersion, 'app version must be declared');
+  assert.equal(androidVersion, appVersion, 'Android package version must match app version');
+  assert.ok(androidVersionCode, 'Android version code must be declared');
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
@@ -55,6 +58,9 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
   const backendWorkflow = await readFile(new URL('../../../.github/workflows/test.yml', import.meta.url), 'utf8');
   const gradleProperties = await readFile(new URL('../../../android/gradle.properties', import.meta.url), 'utf8');
+  const packageVersion = gradle.match(/versionName = "([^"]+)"/)?.[1];
+  const packageCode = gradle.match(/versionCode = (\d+)/)?.[1];
+  assert.ok(packageVersion && packageCode, 'Android package version metadata must be declared');
   assert.match(gradle, /compileSdk = 35/);
   assert.match(workflow, /cancel-in-progress: true/);
   assert.match(workflow, /BURTEKS_RELEASE_KEYSTORE_BASE64/);
@@ -83,7 +89,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /RELEASE_SIGNING_STATUS/);
   assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
-  assert.ok(workflow.includes("versionCode='66' versionName='0.3.72-dev'"));
+  assert.ok(workflow.includes("versionCode='" + packageCode + "' versionName='" + packageVersion + "'"));
   assert.match(workflow, /sdkVersion:'24'/);
   assert.match(workflow, /targetSdkVersion:'35'/);
   assert.ok(workflow.includes("assets/www/app/icon.svg"));
@@ -580,6 +586,7 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   const deviceGate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiDeviceEligibility.kt', import.meta.url), 'utf8');
   const trustGate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
   const pinnedVerifier = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedEcdsaPublisherSignatureVerifier.kt', import.meta.url), 'utf8');
+  const cryptoVerifier = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/EcdsaP256SignatureVerifier.kt', import.meta.url), 'utf8');
   assert.match(engine, /com\.google\.ai\.edge\.litertlm\.Engine/);
   assert.match(engine, /EngineConfig\(/);
   assert.match(engine, /Backend\.CPU\(\)/);
@@ -587,9 +594,9 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(trustGate, /fromPinnedPublisherConfig\(\)/);
   assert.match(trustGate, /configuredPublisherSignatureVerifierOrNull\(\)/);
   assert.match(pinnedVerifier, /BuildConfig\.BURTEKS_MODEL_PUBLISHER_KEY_ID/);
-  assert.match(pinnedVerifier, /KeyFactory\.getInstance\("EC"\)/);
-  assert.match(pinnedVerifier, /Signature\.getInstance\("SHA256withECDSA"\)/);
-  assert.match(pinnedVerifier, /order\.bitLength\(\) != 256/);
+  assert.match(cryptoVerifier, /KeyFactory\.getInstance\("EC"\)/);
+  assert.match(cryptoVerifier, /Signature\.getInstance\("SHA256withECDSA"\)/);
+  assert.match(cryptoVerifier, /order\.bitLength\(\) != 256/);
   assert.match(pinnedVerifier, /pinnedKeyId\.isBlank\(\)/);
   assert.match(deviceGate, /arm64-v8a/);
   assert.match(deviceGate, /MIN_RAM_BYTES = 6L \* 1024L \* 1024L \* 1024L/);
@@ -612,7 +619,7 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   assert.match(engine, /ConversationConfig\([\s\S]*maxOutputToken = MAX_OUTPUT_TOKENS/);
   assert.match(engine, /MAX_OUTPUT_TOKENS = 512/);
   assert.match(engine, /activeConversation\.sendMessage\(prompt\)/);
-  assert.match(engine, /response\.text/);
+  assert.match(engine, /response\.contents\.toString\(\)/);
   assert.match(engine, /activeConversation\?\.close\(\)/);
   assert.match(engine, /activeEngine\?\.close\(\)/);
   assert.match(engine, /dedicated single-thread executor/);
@@ -644,7 +651,7 @@ test('Android model import requires a separate signed manifest before atomic ins
   assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
   assert.match(activity, /stageSelectedModel\(selected\)/);
   assert.match(activity, /finishSignedModelImport\(selected\)/);
-  assert.match(activity, /signatureAlgorithm\) != "SHA256withECDSA"/);
+  assert.match(activity, /optString\("signatureAlgorithm"\) != "SHA256withECDSA"/);
   assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
   assert.match(activity, /publisherAuthenticityVerified", true/);
   assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
@@ -659,7 +666,7 @@ test('signed model import stages bytes, verifies manifest and rolls back failed 
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
   assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
-  assert.match(activity, /stageSelectedModel\(selected, expected\)/);
+  assert.match(activity, /private fun stageSelectedModel\(uri: Uri\)/);
   assert.match(activity, /finishSignedModelImport\(selected\)/);
   assert.match(activity, /val actual = digest\.digest\(\)/);
   assert.match(activity, /manifest\.optInt\("schemaVersion", -1\) != 1/);

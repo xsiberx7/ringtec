@@ -106,7 +106,7 @@ internal class OfflineAiModelTrustGate(
                 modelFile.length() == initialModelBytes &&
                 metadataFile.length() <= MAX_METADATA_BYTES &&
                 signatureVerifier.verify(keyId, payloadBytes, signatureText) &&
-                readMetadataBounded(metadataFile) == metadataText)
+                readMetadataBounded(metadataFile) == metadataText
         } catch (_: Exception) {
             false
         }

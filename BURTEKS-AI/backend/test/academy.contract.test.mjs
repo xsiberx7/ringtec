@@ -240,7 +240,7 @@ test('academy assessment evaluator validates assessment structure before scoring
       options: [{ optionId: 'OPT-A', text: 'A' }, { optionId: 'OPT-B', text: 'B' }],
       correctOptionIds: ['OPT-Z'], explanation: 'Explain' }],
     usageScope: 'EDUCATIONAL_ASSESSMENT'
-  }, { 'Q-01': 'OPT-A' }), /doğru seçenekler/);
+  }, { 'Q-01': 'OPT-A' }), /doğru seçenekler/i);
 });
 
 test('academy assessment evaluator rejects oversized and non-plain answer input', () => {

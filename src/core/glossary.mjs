@@ -151,9 +151,9 @@ export function searchGlossary(catalog, query = '', includeDrafts = false) {
   }
   const trimmedQuery = query.trim();
   const normalize = (value) => value.toLocaleLowerCase('tr-TR')
-    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
-    .replace(/[ı]/g, 'i').replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
-  const tokens = normalize(trimmedQuery).split(/\\s+/).filter(Boolean);
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[ı]/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const tokens = normalize(trimmedQuery).split(/\s+/).filter(Boolean);
   const visible = catalog.entries.filter((entry) => includeDrafts || entry.reviewStatus === 'REVIEWED');
   if (!trimmedQuery) return visible;
   const ranked = visible.map((entry) => {

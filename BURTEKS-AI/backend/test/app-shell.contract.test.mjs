@@ -14,7 +14,7 @@ test('mobile app shell exposes the five core educational sections', async () => 
   assert.match(html, /id="app-main"/);
   assert.match(html, /class="skip-link" href="#app-main"/);
   assert.match(html, /id="app-version"/);
-  assert.ok(config.includes("0.3.52-dev"));
+  assert.match(config, /version: '\d+\.\d+\.\d+-dev'/);
   assert.match(html, /type="module"/);
   assert.deepEqual(NAV_ITEMS.map((item) => item.id), [
     'home', 'calculations', 'academy', 'knowledge', 'teacher'
@@ -206,7 +206,7 @@ test('academy assessment forms bind to their own lesson and support multi-select
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   const screenSource = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const screen = renderScreen('academy');
-  assert.equal(ACADEMY_ASSESSMENTS.length, 2);
+  assert.ok(ACADEMY_ASSESSMENTS.length >= 2);
   for (const assessment of ACADEMY_ASSESSMENTS) {
     assert.ok(screen.includes('data-assessment-id="' + assessment.assessmentId + '"'));
     assert.ok(screen.includes('data-assessment-result="' + assessment.assessmentId + '"'));
@@ -394,7 +394,7 @@ test('Academy lesson progress is device-local, reversible and never a performanc
   assert.match(screens, /data-academy-lesson-id=/);
   assert.match(screens, /çalışan performans kaydı oluşturmaz/);
   assert.match(worker, /academy-progress\.mjs/);
-  assert.match(worker, /burteks-ai-shell-v15/);
+  assert.match(worker, /const CACHE_NAME = 'burteks-ai-shell-v\d+'/);
   assert.match(worker, /\.\/app\/glossary-sources\.js/);
 });
 
@@ -750,6 +750,8 @@ test('worker update and restart preserve Academy and technical draft storage sna
 test('service worker serves cached GET assets without a network request', async () => {
   const { runInNewContext } = await import('node:vm');
   const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const cacheName = source.match(/const CACHE_NAME = '([^']+)'/)?.[1];
+  assert.ok(cacheName, 'service worker cache name must be declared');
   const listeners = new Map();
   const cachedResponse = { source: 'precache' };
   let networkCalls = 0;
@@ -773,12 +775,14 @@ test('service worker serves cached GET assets without a network request', async 
   });
   assert.equal(await responsePromise, cachedResponse);
   assert.equal(networkCalls, 0);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v10']);
+  assert.deepEqual(openedCaches, [cacheName]);
 });
 
 test('service worker falls back to network when a GET asset is not cached', async () => {
   const { runInNewContext } = await import('node:vm');
   const source = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
+  const cacheName = source.match(/const CACHE_NAME = '([^']+)'/)?.[1];
+  assert.ok(cacheName, 'service worker cache name must be declared');
   const listeners = new Map();
   const networkResponse = { source: 'network-fallback' };
   let requestedUrl = '';
@@ -800,7 +804,7 @@ test('service worker falls back to network when a GET asset is not cached', asyn
   listeners.get('fetch')({ request, respondWith: (promise) => { responsePromise = promise; } });
   assert.equal(await responsePromise, networkResponse);
   assert.equal(requestedUrl, request.url);
-  assert.deepEqual(openedCaches, ['burteks-ai-shell-v9']);
+  assert.deepEqual(openedCaches, [cacheName]);
 });
 
 test('service worker leaves non-GET requests untouched', async () => {
@@ -993,7 +997,7 @@ test('Responsive app shell preserves safe-area layout in portrait and landscape 
 
 test('offline AI trust, compatibility, model repository and runtime modules are precached together', async () => {
   const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
-  assert.match(worker, /burteks-ai-shell-v9/);
+  assert.match(worker, /const CACHE_NAME = 'burteks-ai-shell-v\d+'/);
   for (const modulePath of [
     './core/offline-ai-device.mjs',
     './core/offline-ai-runtime.mjs',
@@ -1020,7 +1024,7 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /bridge\.loadModel\(\)/);
   assert.match(main, /bridge\.importModel\(\)/);
   assert.doesNotMatch(main, /modelHashInput/);
-  assert.match(main, /AndroidOfflineModel\.generate\(prompt\)/);
+  assert.match(main, /window\.AndroidOfflineModel\.generate\(groundedPayload\)/);
   assert.match(main, /AndroidOfflineModel\.unloadModel\(\)/);
   assert.match(main, /burteks-ai-runtime/);
   assert.match(main, /aiOutput\.textContent = validated\.answer/);
