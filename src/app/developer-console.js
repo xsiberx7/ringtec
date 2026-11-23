@@ -1,9 +1,13 @@
+import { CHAT_CONFIG, isChatConfigured } from './chat-config.js';
+
 import * as ChatService from './chat-service.js';
 
 let boundRoot = null;
 let activeClient = null;
 let activeSession = null;
 let activeRole = null;
+let activePermissions = [];
+let userOffset = 0;
 
 export function renderDeveloperConsole() {
   if (typeof document !== 'undefined') {
@@ -107,27 +111,34 @@ function makeButton(label, action, className = 'secondary-button') {
 
 async function loadDashboard(root) {
   if (!activeClient || !activeSession) return;
-  const { data, error } = await activeClient.rpc('developer_console_overview');
-  if (error) throw error;
-  root.querySelector('#developer-total-users').textContent = String(data.total_users ?? 0);
-  root.querySelector('#developer-active-users').textContent = String(data.active_users ?? 0);
-  root.querySelector('#developer-admin-count').textContent = String(data.admin_count ?? 0);
-  root.querySelector('#developer-pending-reports').textContent = String(data.pending_reports ?? 0);
   const access = await activeClient.rpc('developer_current_access');
   if (access.error) throw access.error;
   activeRole = access.data.role;
-  root.querySelector('#developer-role-label').textContent =
-    activeRole + ' · ' + (access.data.permissions || []).join(', ');
+  activePermissions = access.data.permissions || [];
+  const can = (permission) => activeRole === 'OWNER' || activePermissions.includes(permission);
+  root.querySelector('#developer-role-label').textContent = activeRole + ' · ' + activePermissions.join(', ');
   root.querySelector('#developer-role-form').hidden = activeRole !== 'OWNER';
-  await Promise.all([loadUsers(root), loadReports(root), loadAudit(root)]);
+  root.querySelector('#developer-stats-section').hidden = !can('system.read');
+  root.querySelector('#developer-users-section').hidden = !can('users.read');
+  root.querySelector('#developer-reports-section').hidden = !can('moderation.read');
+  root.querySelector('#developer-audit-section').hidden = !can('system.read');
+  const jobs = [];
+  if (can('system.read')) jobs.push(loadDashboardCounts(root));
+  if (can('users.read')) { userOffset = 0; jobs.push(loadUsers(root, true)); }
+  if (can('moderation.read')) jobs.push(loadReports(root));
+  if (can('system.read')) jobs.push(loadAudit(root));
+  const results = await Promise.allSettled(jobs);
+  const failed = results.find((item) => item.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
-async function loadUsers(root) {
-  const { data, error } = await activeClient.rpc('developer_list_users', { p_limit: 50, p_offset: 0 });
+async function loadUsers(root, reset = false) {
+  if (reset) userOffset = 0;
+  const { data, error } = await activeClient.rpc('developer_list_users', { p_limit: 50, p_offset: userOffset });
   if (error) throw error;
   const target = root.querySelector('#developer-users');
-  target.replaceChildren();
-  if (!data.length) { target.textContent = 'Kullanıcı bulunamadı.'; return; }
+  if (reset) target.replaceChildren();
+  if (!data.length && reset) { target.textContent = 'Kullanıcı bulunamadı.'; return; }
   for (const user of data) {
     const row = document.createElement('article');
     row.className = 'developer-list-row';
@@ -150,7 +161,7 @@ async function loadUsers(root) {
         } catch (error) { setStatus(root, error.message || 'Yönetici erişimi kaldırılamadı.', true); }
       }));
     }
-    if (!user.admin_role && user.user_id !== activeSession.user.id) {
+    if (!user.admin_role && canManageUsers() && user.user_id !== activeSession.user.id) {
       const suspended = Boolean(user.banned_until && new Date(user.banned_until) > new Date());
       row.append(makeButton(suspended ? 'Yeniden etkinleştir' : 'Askıya al', async () => {
         if (!window.confirm((suspended ? 'Hesap yeniden etkinleştirilsin mi?' : 'Hesap askıya alınsın mı?'))) return;
@@ -160,7 +171,7 @@ async function loadUsers(root) {
           });
           if (result.error) throw result.error;
           setStatus(root, 'Kullanıcı hesabı güncellendi.');
-          await loadUsers(root);
+          await loadUsers(root, true);
           await loadDashboardCounts(root);
         } catch (error) { setStatus(root, error.message || 'Kullanıcı güncellenemedi.', true); }
       }));
@@ -168,6 +179,8 @@ async function loadUsers(root) {
     target.append(row);
   }
 }
+
+function canManageUsers() { return activeRole === 'OWNER' || activePermissions.includes('users.manage'); }
 
 async function loadDashboardCounts(root) {
   const { data, error } = await activeClient.rpc('developer_console_overview');
@@ -198,7 +211,7 @@ async function loadReports(root) {
       new Date(report.created_at).toLocaleString('tr-TR');
     details.append(title, meta);
     row.append(details);
-    if (report.status === 'pending') {
+    if (report.status === 'pending' && (activeRole === 'OWNER' || activePermissions.includes('moderation.manage'))) {
       row.append(makeButton('İncelendi', async () => {
         try {
           const result = await activeClient.rpc('developer_update_report', {
@@ -248,30 +261,44 @@ async function loadAudit(root) {
   }
 }
 
+async function getDeveloperClient() {
+  if (!isChatConfigured()) throw new Error('Geliştirici paneli için Supabase URL ve publishable anahtarı yapılandırılmalıdır.');
+  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2.91.0?bundle');
+  return createClient(CHAT_CONFIG.supabaseUrl, CHAT_CONFIG.supabasePublishableKey, {
+    auth: {
+      persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
+      storageKey: 'burteks-developer-auth-v1'
+    }
+  });
+}
+
 async function initializeAccess(root) {
   try {
-    const result = await ChatService.getSession();
-    activeClient = result.client;
-    activeSession = result.session;
+    activeClient = activeClient || await getDeveloperClient();
+    const sessionResult = await activeClient.auth.getSession();
+    if (sessionResult.error) throw sessionResult.error;
+    activeSession = sessionResult.data.session;
     if (!activeSession) {
       showWorkspace(root, false);
-      setStatus(root, 'Geliştirici paneli için yetkili hesabınızla giriş yapın.');
+      root.querySelector('#developer-login').hidden = false;
+      setStatus(root, 'Geliştirici hesabınızla ayrı ve güvenli oturum açın.');
       return;
     }
-    const { error } = await activeClient.rpc('developer_console_overview');
-    if (error) {
+    const access = await activeClient.rpc('developer_current_access');
+    if (access.error) {
       showWorkspace(root, false);
-      root.querySelector('#developer-login').hidden = true;
-      setStatus(root, 'Bu hesapta geliştirici paneli yetkisi bulunmuyor. Erişim veritabanı tarafından reddedildi.', true);
+      root.querySelector('#developer-login').hidden = false;
+      setStatus(root, 'Bu hesapta geliştirici yetkisi yok. Yetkili hesapla giriş yapabilirsiniz.', true);
       return;
     }
     showWorkspace(root, true);
+    root.querySelector('#developer-login').hidden = true;
     root.querySelector('#developer-account-label').textContent = activeSession.user.email || 'Geliştirici hesabı';
     await loadDashboard(root);
-    setStatus(root, 'Geliştirici paneli güvenli bağlantıyla hazır.');
+    setStatus(root, 'Geliştirici paneli veritabanı yetkileriyle doğrulandı.');
   } catch (error) {
     showWorkspace(root, false);
-    if (!activeClient) root.querySelector('#developer-login').hidden = true;
+    root.querySelector('#developer-login').hidden = !isChatConfigured();
     setStatus(root, error.message || 'Geliştirici erişimi doğrulanamadı.', true);
   }
 }
@@ -289,7 +316,8 @@ async function bindConsole(root) {
         const { data, error } = await activeClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
         activeSession = data.session;
-        await initializeAccess(root);
+        if (!isChatConfigured()) { root.querySelector('#developer-login').hidden = true; setStatus(root, 'Önce Supabase bağlantı ayarları tamamlanmalıdır.', true); return; }
+  await initializeAccess(root);
       } catch (error) { setStatus(root, error.message || 'Giriş başarısız.', true); }
     } else if (form.id === 'developer-role-form') {
       const values = new FormData(form);
@@ -317,14 +345,14 @@ async function bindConsole(root) {
         await loadDashboard(root);
         setStatus(root, 'Panel bilgileri yenilendi.');
       } else if (button.id === 'developer-load-users') {
-        await loadUsers(root);
+        await loadUsers(root, true);
       } else if (button.id === 'developer-load-reports') {
         await loadReports(root);
       } else if (button.id === 'developer-load-audit') {
         await loadAudit(root);
       } else if (button.id === 'developer-signout') {
-        await ChatService.signOut();
-        activeClient = null; activeSession = null;
+        if (activeClient) { const { error } = await activeClient.auth.signOut(); if (error) throw error; }
+        activeSession = null; activeRole = null; activePermissions = [];
         showWorkspace(root, false);
         setStatus(root, 'Geliştirici oturumu kapatıldı.');
       }
