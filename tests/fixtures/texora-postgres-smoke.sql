@@ -1,5 +1,5 @@
 -- Stage 602: live PostgreSQL smoke test fixture.
--- Executed after migrations 001-004. All fixture rows are rolled back.
+-- Executed after migrations 001-006. All fixture rows are rolled back.
 BEGIN;
 DO $$
 DECLARE
@@ -197,7 +197,7 @@ BEGIN
 
   UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE chunk_key='texora-smoke-revision-2';
   SELECT count(*) INTO v_count FROM eligible_knowledge_search_documents
-  WHERE chunk_id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-chunk');
+  WHERE chunk_id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-revision-2');
   IF v_count <> 0 THEN
     RAISE EXCEPTION 'Unreviewed chunk leaked into eligible search view';
   END IF;
