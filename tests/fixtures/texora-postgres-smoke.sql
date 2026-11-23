@@ -133,7 +133,65 @@ BEGIN
     RAISE EXCEPTION 'Expired knowledge leaked into eligible search view';
   END IF;
 
-  UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE chunk_key='texora-smoke-chunk';
+
+  -- Publishing revision 2 snapshots revision 1 and makes revision-1 chunks ineligible.
+  UPDATE knowledge_contents
+  SET title='Cotton fibre reference revised',
+      body='Revised cotton fibre educational smoke-test content.',
+      revision=2,
+      review_status='REVIEWED',
+      reviewer='automated-smoke-test',
+      reviewed_at=CURRENT_TIMESTAMP
+  WHERE id=v_content_id;
+
+  SELECT count(*) INTO v_count
+  FROM knowledge_content_revision_history
+  WHERE content_id=v_content_id AND revision=1
+    AND body='Cotton fibre educational smoke-test content.';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Knowledge revision history did not preserve the prior snapshot';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM eligible_knowledge_search_documents
+  WHERE chunk_id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-chunk');
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'Old revision remained eligible after publishing the next revision';
+  END IF;
+
+  INSERT INTO knowledge_chunks
+    (chunk_key,content_id,sequence_no,heading_path,chunk_text,language,
+     source_anchor,revision,review_status,rights_status)
+  VALUES
+    ('texora-smoke-revision-2',v_content_id,1,'["Fibres","Revision 2"]'::jsonb,
+     'Revised cotton fibre reference for yarn production.','en',
+     'Chapter 1, page 1, revision 2',2,'REVIEWED','ORIGINAL')
+  RETURNING id INTO v_chunk_id;
+
+  INSERT INTO knowledge_search_documents
+    (chunk_id,content_id,domain_id,language,title,heading_text,search_text)
+  VALUES
+    (v_chunk_id,v_content_id,'fiber','en','Cotton fibre reference revised',
+     'Fibres Revision 2','Revised cotton fibre reference yarn production');
+
+  SELECT count(*) INTO v_count
+  FROM eligible_knowledge_search_documents
+  WHERE chunk_id=v_chunk_id;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Current knowledge revision was not eligible for search';
+  END IF;
+
+  -- Content cannot be edited without incrementing its revision.
+  BEGIN
+    UPDATE knowledge_contents SET body='Unversioned edit' WHERE id=v_content_id;
+    RAISE EXCEPTION 'Unversioned content edit unexpectedly succeeded';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'Unversioned content edit unexpectedly succeeded' THEN
+      RAISE;
+    END IF;
+  END;
+
+  UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE chunk_key='texora-smoke-revision-2';
   SELECT count(*) INTO v_count FROM eligible_knowledge_search_documents
   WHERE chunk_id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-chunk');
   IF v_count <> 0 THEN
