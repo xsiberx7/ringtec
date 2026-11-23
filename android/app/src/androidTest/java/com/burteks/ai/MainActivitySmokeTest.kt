@@ -19,7 +19,7 @@ class MainActivitySmokeTest {
                 "document.title + '|' + (document.querySelector('#app-main') !== null) + '|' + (document.querySelector('#app-nav') !== null) + '|' + document.querySelector('#app-version')?.textContent"
             )
             assertTrue("App shell did not render correctly: $result",
-                result.contains("BURTEKS-AI") && result.contains("0.3.76-dev") && result.contains("true"))
+                result.contains("BURTEKS-AI") && result.contains("0.3.78-dev") && result.contains("true"))
         }
     }
 
@@ -151,6 +151,50 @@ class MainActivitySmokeTest {
                 })()
             """.trimIndent())
             assertTrue("Glossary search/filter failed: $result", result == "true|true|true|true")
+        }
+    }
+
+
+    @Test
+    fun technicalClaimRequiresSourceAndReviewCanBeRevoked() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Knowledge route did not render",
+                evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+            val result = evaluate(scenario, """
+                (function() {
+                  const set = (form, name, value) => { form.querySelector('[name="' + name + '"]').value = value; };
+                  const source = document.querySelector('#knowledge-source-form');
+                  const claim = document.querySelector('#knowledge-claim-form');
+                  const review = document.querySelector('#knowledge-review-form');
+                  if (!source || !claim || !review) return 'MISSING_FORMS';
+                  set(source, 'sourceId', 'SRC-ANDROID-527');
+                  set(source, 'title', 'Test teknik kaynak');
+                  set(source, 'publisher', 'BURTEKS-AI');
+                  source.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                  if (!document.querySelector('#knowledge-source-list').textContent.includes('SRC-ANDROID-527')) return 'SOURCE_NOT_SAVED';
+                  set(claim, 'claimId', 'CLM-ANDROID-527');
+                  set(claim, 'subjectId', 'COTTON');
+                  set(claim, 'statement', 'Pamuk lifine ilişkin eğitim amaçlı açıklama.');
+                  set(claim, 'sourceIds', 'SRC-ANDROID-527');
+                  claim.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                  const claimList = document.querySelector('#knowledge-claim-list');
+                  const linked = claimList.textContent.includes('CLM-ANDROID-527') &&
+                    claimList.textContent.includes('SRC-ANDROID-527');
+                  const reviewSelect = document.querySelector('#knowledge-review-claim');
+                  const optionPresent = [...reviewSelect.options].some(o => o.value === 'CLM-ANDROID-527');
+                  set(review, 'reviewedBy', 'Android test');
+                  set(review, 'reviewedAt', '2026-11-23');
+                  review.querySelector('[name=reviewConfirmed]').checked = true;
+                  review.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                  const reviewed = claimList.textContent.includes('CLM-ANDROID-527 · REVIEWED');
+                  const revoke = claimList.querySelector('[data-revoke-claim-id="CLM-ANDROID-527"]');
+                  if (revoke) revoke.click();
+                  const revoked = claimList.textContent.includes('CLM-ANDROID-527 · UNVERIFIED');
+                  return [linked, optionPresent, reviewed, revoked].map(String).join('|');
+                })()
+            """.trimIndent())
+            assertTrue("Technical claim source/review flow failed: $result",
+                result == "true|true|true|true")
         }
     }
 
