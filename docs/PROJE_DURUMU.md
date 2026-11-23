@@ -1890,3 +1890,7 @@ Görsel OCR hattına isteğe bağlı `window.BURTEKS_OCR.recognize(file)` native
 
 ## Stage 553 — Office dosyası metin çıkarımı
 DOCX/ODT, temel XLSX/ODS ve PPTX/ODP içerik metni için yerel ZIP/XML çıkarım hattı eklendi. DEFLATE-RAW desteği tarayıcı motoruna bağlıdır; biçimlendirme, görseller, grafikler, formül hesaplama ve gelişmiş Office özellikleri destek garantisi dışındadır. Dosya ve metin sınırları korunur. Otomatik test/Android cihaz doğrulaması beklemede. Cache v33.
+
+
+## Stage 554 — Office dosya testleri
+DOCX ve XLSX için sıkıştırılmış ZIP fixture'ları oluşturan Node regresyon testleri eklendi; bozuk Office ZIP hata yönetimi test kapsamına alındı. XLSX sharedStrings birleştirme ve inline string hücre desteği geliştirildi. Dosyalar GitHub'dan tekrar okundu ancak testler bu oturumda çalıştırılmadı; Android cihaz/WebView kabulü bekliyor. Service Worker cache v34.
