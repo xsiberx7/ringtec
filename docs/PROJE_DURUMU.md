@@ -2084,3 +2084,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Değişiklik `stage-572-android-webview-storage-persistence` dalında ve #3 taslak PR'ında izole edilmiştir.
 - Code quality CI başarılıdır. BURTEKS-AI CI ve Android CI çalışmaları sürmektedir; emülatör testi ve APK içeriği doğrulaması henüz tamamlanmamıştır.
 - Fiziksel Android cihaz kabul testi ayrıca beklemededir. Bu aşama için APK/ZIP dağıtımı yapılmamıştır.
+
+
+## Stage 573 — Yeni WebView oturumunda yerel verinin korunması
+- Android enstrümantasyon testi, Activity yeniden oluşturma kontrolüne ek olarak ilk ActivityScenario'yu tamamen kapatıp yeni MainActivity ve yeni WebView örneği başlatır.
+- Akademi ders ilerlemesi ve Teknik Bilgi Merkezi kaynak taslağı, yeni WebView açılışında aynı uygulama origin'inin localStorage alanından tekrar okunarak ekranda doğrulanır.
+- Bu test yeni Activity/WebView açılışını kapsar; Android uygulama sürecinin zorla sonlandırılıp yeniden başlatıldığını kanıtlamaz.
+- Test kodu stage-573-fresh-webview-launch-persistence dalına kaydedildi. CI/emülatör sonucu ve fiziksel cihaz kabulü beklemede. Ara APK/ZIP sunulmaz.
