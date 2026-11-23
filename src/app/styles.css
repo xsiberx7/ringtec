@@ -321,6 +321,7 @@ body {
 
 
 /* Secure one-to-one learning chat */
+.chat-workspace[hidden], .chat-auth-panel[hidden], .chat-message-form[hidden] { display: none !important; }
 .chat-safety-notice { border-color: rgba(57,214,194,.3); background: linear-gradient(145deg,#102b3f,#0b2030); }
 .chat-safety-notice strong { color: #b9f5e9; }
 .chat-safety-notice p { color: #c0d4dc; }
