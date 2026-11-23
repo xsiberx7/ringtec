@@ -356,3 +356,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Normal suite sıfır test üretirse; seed/verify testcase'i eksik, birden fazla, başarısız veya atlanmışsa; rapor yok/bozuksa CI özeti başarısız olur.
 - Bu değişikliklerin CI'da çalıştığı henüz doğrulanmadı. Stage 584 run, Node, Android build, emulator JUnit ve APK içerik sonucu bekleniyor. Fiziksel cihaz kabulü yapılmadı; PR birleştirilmedi; ara APK/ZIP sunulmaz.
 - Ayrıntı: `docs/stage-584-ci-evidence-gates.md`.
+
+
+## Stage 585 — Emulator runner Bash kabuk düzeltmesi
+- Stage 583 CI günlükleri emülatörün açıldığını, ancak emulator-runner'ın çok satırlı Bash betiğini `/usr/bin/sh -c` ile çalıştırıp `mapfile`/Bash dizi söz diziminde durduğunu kanıtladı; instrumentation testleri başlamadı.
+- Orkestrasyon `scripts/run-android-process-persistence.sh` dosyasına taşındı; workflow açıkça `bash scripts/run-android-process-persistence.sh` çağırır.
+- Contract testi Bash çağrısını ve seed → force-stop → cold launch → verify sırasını denetler.
+- Stage 585 CI henüz sonuçlanmadı. Node/build/emulator/JUnit/APK/cihaz kabulü ayrı ayrı kanıtlanmalıdır; ara APK/ZIP yok, PR birleştirilmez.
+- Ayrıntı: `docs/stage-585-bash-emulator-runner.md`.
