@@ -13,7 +13,10 @@ test('formula catalog contains supported candidates', () => {
     'count_conversion',
     'elastane_core_candidate',
     'ring_production_candidate',
-    'inventory_feasibility_candidate'
+    'inventory_feasibility_candidate',
+    'denier_conversion',
+    'twist_conversion',
+    'blend_mass_candidate'
   ]);
 });
 
