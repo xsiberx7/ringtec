@@ -1,5 +1,16 @@
 # BURTEKS-AI
 
+## Stage 536 — Akademi bakım ve laboratuvar eğitimi entegrasyonu
+- Akademi kataloglarına iki DRAFT eğitim kursu eklendi: tekstil makinelerinde bakım/temizlik eğitimi ve tekstil laboratuvarı işleyiş/test prensipleri.
+- `src/app/screens.js` bu katalogları ders kartları/lesson renderer'a bağlar; service worker yeni asset'i precache eder.
+- Akademi sözleşme testine iki ders başlığı assertion'ı eklendi.
+- İçerik eğitim/safety çerçevesinde; gerçek müdahale prosedürü, periyot talimatı, laboratuvar prosedürü veya operasyon kayıtları sunmaz.
+- Testler bu turda çalıştırılmadı; CI, Android build/emulator ve cihaz kabulü BEKLEMEDE.
+- Stage 536 kod entegrasyonu tamamlandı; test kabulü BEKLEMEDE.
+- Rieter model bazlı doğrulanmış parça verisi henüz entegre değil.
+
+# BURTEKS-AI
+
 ## Stage 534 — Güncel Android sürüm kaynaklarının uzlaştırılması
 - Doğrudan main dosyaları tekrar karşılaştırıldı: `src/app/configuration.js`, `android/app/build.gradle.kts` ve `.github/workflows/android.yml` birbiriyle eşleşen `0.3.78-dev` / versionCode `72` değerlerini kullanıyor.
 - Eski üst özetin Stage 522 / `0.3.72-dev` / code66 bilgisi güncel sürüm değildir; geçmiş aşama kaydı olarak korunur.
