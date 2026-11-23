@@ -22,6 +22,7 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - [x] Stage 523 smoke test belgesi ve Stage 532 emülatör CI düzeltme belgesi mevcut.
 - [x] Stage 534: durum üst özeti ve app/Gradle/workflow sürüm metadata'sı uzlaştırıldı (dokümantasyon; CI kabulü pending).
 - [ ] Stage 532 sonrası emülatör CI rerun ve APK içerik doğrulaması kanıtı alınsın.\n- [x] Stage 536: bakım/temizlik ve laboratuvar DRAFT eğitim kursları Akademi katalog/render katmanına bağlandı; test çalıştırılması beklemede.\n- [x] Stage 537: üniversite ve Rieter kaynak adayları kataloğu Teknik Bilgi Merkezi'ne entegre edildi; içerik doğrulaması ve test çalıştırılması pending.
+- [x] Stage 538: 12 ailelik eğitim referans haritası katalog, ekran, offline cache ve sözleşme testiyle entegre edildi; CI/QA kabulü pending.
 - [ ] Fiziksel cihaz kabulü, teknik içerik uzman incelemesi, gerçek model/publisher güvenlik kapıları, release imzalama ve paketleme.
 
 ## Her aşama protokolü
