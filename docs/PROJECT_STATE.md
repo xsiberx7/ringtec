@@ -93,3 +93,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - PDF metin çıkarımı için uygun kütüphane/yerel paketleme ve lisans/çalışma zamanı uyumluluğu incelenmeden bağımlılık eklenmedi.
 - Service Worker cache v28.
 - Test/CI/Android cihaz doğrulaması bu aşamada çalıştırılmadı; kod GitHub refetch ile kontrol edilecek.
+
+
+## Stage 549 — PDF metin çıkarımı ve test entegrasyonu
+- PDF dosyaları için sınırlı, best-effort yerel metin çıkarımı: temel Tj/TJ string operatörleri; bazı FlateDecode stream'leri Web Streams `DecompressionStream` desteği varsa açılır.
+- 1,5 MB dosya ve 12.000 karakter sınırı korunur; geçersiz, boş/taranmış veya desteklenmeyen PDF durumları açıkça raporlanır.
+- Node testleri sınıflandırma, TXT çıkarımı, basit PDF metin stream'i, invalid/boş PDF ve boyut sınırını kapsar; workflow'da çalıştırılacak.
+- CI Android workflow'una Node test adımı eklendi; cache v29.
+- PDF tam uyumlu parser/OCR değil: font kodlamaları, sayfa sıralaması, gelişmiş filter'lar ve taranmış PDF'ler destek garantisi dışında.
