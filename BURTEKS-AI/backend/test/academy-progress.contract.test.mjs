@@ -34,3 +34,16 @@ test('academy progress backup byte limit and format guard reject before writing'
   })), /biçimi/);
   assert.deepEqual(store.load().completedLessonIds, []);
 });
+
+test('academy progress store rejects duplicate lesson catalog and normalizes imported completion order', () => {
+  assert.throws(() => createAcademyProgressStore(memoryStorage(), ['LESSON-01', 'LESSON-01']), /yinelenen/);
+  const store = createAcademyProgressStore(memoryStorage(), ['LESSON-01', 'LESSON-02']);
+  const backup = JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS',
+    formatVersion: 1,
+    progress: { schemaVersion: 1, completedLessonIds: ['LESSON-02', 'LESSON-01'] }
+  });
+  const imported = store.importBackup(backup);
+  assert.deepEqual(imported.completedLessonIds, ['LESSON-01', 'LESSON-02']);
+  assert.deepEqual(store.load().completedLessonIds, ['LESSON-01', 'LESSON-02']);
+});
