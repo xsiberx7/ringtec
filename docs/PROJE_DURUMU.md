@@ -1992,3 +1992,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Akademi soru-cevap öğretim modelinin core, type declarations, catalog, renderer, style ve test katmanlarında tutarlı uygulanması için kontrollü denetim kapsamı kaydedildi.
 - Eski değerlendirme API'leri bağımlılık taraması yapılmadan kaldırılmayacak.
 - Test, CI ve Android kabulü bu aşamada çalıştırılmadı.
+
+
+## Stage 545 — Legacy Akademi assessment API envanteri
+- Ekran sözleşmesinde quiz bulunmamasına rağmen core validate/evaluate API'leri, type declarations, catalog import/data, backend testleri ve CSS referansları hâlâ mevcut.
+- Tek başına core silmenin test/import kırılmasına neden olabileceği tespit edildi; koordineli atomik temizleme bir sonraki teknik değişiklik olarak planlandı.
+- Test, CI ve Android kabul sonuçları bu aşamada çalıştırılmadı.
