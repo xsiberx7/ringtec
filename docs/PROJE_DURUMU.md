@@ -1842,3 +1842,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Tarayıcı desteklerine bağlı olarak Web Speech API, Türkçe (`tr-TR`) kullanılır.
 - Sadece sınırlı boyutlu TXT, MD, CSV, JSON dosyalarının metni yerel bağlama eklenir. PDF, resim ve Office dosyaları seçilebilir fakat bu prototip içeriklerini okuyamaz.
 - Canlı Gemini/LLM veya multimodal dosya analizi henüz bağlı değil. Test/CI ve Android cihaz doğrulaması yapılmadı.
+\n\n# Stage 545 — Dosya ekleme deneyimini genişletme\n- Dosya seçicide tüm dosya türlerine izin verildi; sürükle-bırak ve ek listesinden dosya kaldırma eklendi.\n- Metin türlerinden sınırlı yerel çıkarım; diğer türler metadata/ek olarak tanımlanıyor, analiz için multimodal backend bekleniyor.\n- Cache v25; test/CI/Android doğrulaması pending.\n
