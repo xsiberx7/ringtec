@@ -92,7 +92,36 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 900
           disable-animations: false
-          script: gradle -p android connectedDebugAndroidTest
+          script: |
+            set -euo pipefail
+
+            save_instrumentation_reports() {
+              local label="$1"
+              local destination="android/app/build/reports/process-persistence/$label"
+              mkdir -p "$destination"
+              mapfile -t reports < <(find android/app/build/outputs/androidTest-results -type f -name '*.xml' | sort)
+              if [[ ${#reports[@]} -eq 0 ]]; then
+                echo "No instrumentation JUnit XML was produced for $label." >&2
+                exit 1
+              fi
+              for report in "${reports[@]}"; do
+                cp "$report" "$destination/$(basename "$report")"
+              done
+            }
+
+            # Keep the ordinary instrumentation suite while excluding the two
+            # explicitly orchestrated process-restart methods.
+            gradle -p android connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.burteks.ai.ProcessRestartScenario"
+            save_instrumentation_reports full-suite
+
+            gradle -p android connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.burteks.ai.WebViewProcessPersistenceTest#seedRealAppLearningAndKnowledgeDataBeforeProcessStop"
+            save_instrumentation_reports process-seed
+
+            adb shell am force-stop com.burteks.ai
+            adb shell am start -W -n com.burteks.ai/.MainActivity
+
+            gradle -p android connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.burteks.ai.WebViewProcessPersistenceTest#academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart"
+            save_instrumentation_reports process-restart-verify
 
       - name: Android test raporlarını sakla
         if: always()
