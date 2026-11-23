@@ -289,18 +289,47 @@ grant insert on public.messages to authenticated;
 grant insert, delete on public.user_blocks to authenticated;
 grant insert on public.message_reports to authenticated;
 
+create or replace function public.is_chat_contact(p_other_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select auth.uid() is not null and p_other_id <> auth.uid()
+    and not exists (select 1 from public.user_blocks b where
+      (b.blocker_id=auth.uid() and b.blocked_id=p_other_id) or
+      (b.blocker_id=p_other_id and b.blocked_id=auth.uid()))
+    and (
+      exists (select 1 from public.friendships f where
+        f.user_low=least(auth.uid(),p_other_id) and f.user_high=greatest(auth.uid(),p_other_id))
+      or exists (select 1 from public.contact_requests r where
+        r.status='pending' and ((r.sender_id=auth.uid() and r.recipient_id=p_other_id)
+          or (r.sender_id=p_other_id and r.recipient_id=auth.uid())))
+    );
+$;
+
+create or replace function public.is_chat_conversation_member(p_conversation_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select auth.uid() is not null and exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id=p_conversation_id and cm.user_id=auth.uid()
+  );
+$;
+
+create or replace function public.is_chat_conversation_active(p_conversation_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (
+    select 1 from public.conversations c
+    join public.friendships f on f.user_low=c.friendship_low and f.user_high=c.friendship_high
+    where c.id=p_conversation_id
+      and not exists (select 1 from public.user_blocks b where
+        (b.blocker_id=auth.uid() and b.blocked_id=case when c.friendship_low=auth.uid() then c.friendship_high else c.friendship_low end)
+        or (b.blocker_id=case when c.friendship_low=auth.uid() then c.friendship_high else c.friendship_low end and b.blocked_id=auth.uid()))
+  );
+$;
+
 drop policy if exists "profile self or accepted contact" on public.profiles;
 create policy "profile self or accepted contact" on public.profiles for select to authenticated
-using (
-  id = (select auth.uid()) or exists (
-    select 1 from public.friendships f
-    where f.user_low = least((select auth.uid()),profiles.id)
-      and f.user_high = greatest((select auth.uid()),profiles.id)
-      and not exists (select 1 from public.user_blocks b where
-        (b.blocker_id=(select auth.uid()) and b.blocked_id=profiles.id) or
-        (b.blocker_id=profiles.id and b.blocked_id=(select auth.uid())))
-  )
-);
+using (id=(select auth.uid()) or public.is_chat_contact(id));
 
 drop policy if exists "contact request participants" on public.contact_requests;
 create policy "contact request participants" on public.contact_requests for select to authenticated
@@ -325,54 +354,30 @@ using (
 drop policy if exists "conversation members only" on public.conversations;
 create policy "conversation members only" on public.conversations for select to authenticated
 using (
-  exists (select 1 from public.conversation_members cm
-    where cm.conversation_id=conversations.id and cm.user_id=(select auth.uid()))
-  and exists (select 1 from public.friendships f
-    where f.user_low=conversations.friendship_low and f.user_high=conversations.friendship_high)
-  and not exists (select 1 from public.user_blocks b where
-    (b.blocker_id=(select auth.uid()) and b.blocked_id=case when conversations.friendship_low=(select auth.uid()) then conversations.friendship_high else conversations.friendship_low end) or
-    (b.blocker_id=case when conversations.friendship_low=(select auth.uid()) then conversations.friendship_high else conversations.friendship_low end and b.blocked_id=(select auth.uid())))
+  public.is_chat_conversation_member(id)
+  and public.is_chat_conversation_active(id)
 );
 
 drop policy if exists "conversation participant list" on public.conversation_members;
 create policy "conversation participant list" on public.conversation_members for select to authenticated
 using (
-  exists (select 1 from public.conversation_members own
-    where own.conversation_id=conversation_members.conversation_id and own.user_id=(select auth.uid()))
-  and exists (select 1 from public.conversations c join public.friendships f
-    on f.user_low=c.friendship_low and f.user_high=c.friendship_high
-    where c.id=conversation_members.conversation_id)
+  public.is_chat_conversation_member(conversation_id)
+  and public.is_chat_conversation_active(conversation_id)
 );
 
 drop policy if exists "message participants read" on public.messages;
 create policy "message participants read" on public.messages for select to authenticated
 using (
-  exists (select 1 from public.conversation_members cm
-    where cm.conversation_id=messages.conversation_id and cm.user_id=(select auth.uid()))
-  and exists (select 1 from public.conversations c join public.friendships f
-    on f.user_low=c.friendship_low and f.user_high=c.friendship_high
-    where c.id=messages.conversation_id)
-  and not exists (select 1 from public.conversation_members other
-    join public.user_blocks b on
-      (b.blocker_id=(select auth.uid()) and b.blocked_id=other.user_id) or
-      (b.blocker_id=other.user_id and b.blocked_id=(select auth.uid()))
-    where other.conversation_id=messages.conversation_id and other.user_id<>(select auth.uid()))
+  public.is_chat_conversation_member(conversation_id)
+  and public.is_chat_conversation_active(conversation_id)
 );
 
 drop policy if exists "message sender inserts in accepted chat" on public.messages;
 create policy "message sender inserts in accepted chat" on public.messages for insert to authenticated
 with check (
   sender_id=(select auth.uid())
-  and exists (select 1 from public.conversation_members cm
-    where cm.conversation_id=messages.conversation_id and cm.user_id=(select auth.uid()))
-  and exists (select 1 from public.conversations c join public.friendships f
-    on f.user_low=c.friendship_low and f.user_high=c.friendship_high
-    where c.id=messages.conversation_id)
-  and not exists (select 1 from public.conversation_members other
-    join public.user_blocks b on
-      (b.blocker_id=(select auth.uid()) and b.blocked_id=other.user_id) or
-      (b.blocker_id=other.user_id and b.blocked_id=(select auth.uid()))
-    where other.conversation_id=messages.conversation_id and other.user_id<>(select auth.uid()))
+  and public.is_chat_conversation_member(conversation_id)
+  and public.is_chat_conversation_active(conversation_id)
 );
 
 drop policy if exists "users manage own blocks" on public.user_blocks;
@@ -396,20 +401,20 @@ drop policy if exists "chat members receive private notifications" on realtime.m
 create policy "chat members receive private notifications" on realtime.messages
 for select to authenticated using (
   extension='broadcast'
-  and exists (
-    select 1 from public.conversation_members cm
-    join public.conversations c on c.id=cm.conversation_id
-    join public.friendships f on f.user_low=c.friendship_low and f.user_high=c.friendship_high
-    where cm.user_id=(select auth.uid())
-      and ('conversation:' || cm.conversation_id::text)=(select realtime.topic())
-      and not exists (select 1 from public.user_blocks b
-        join public.conversation_members peer on peer.conversation_id=cm.conversation_id
-        where peer.user_id<>cm.user_id and (
-          (b.blocker_id=cm.user_id and b.blocked_id=peer.user_id) or
-          (b.blocker_id=peer.user_id and b.blocked_id=cm.user_id)
-        ))
+  and public.is_chat_conversation_member(
+    nullif(split_part((select realtime.topic()),':',2),'')::uuid
+  )
+  and public.is_chat_conversation_active(
+    nullif(split_part((select realtime.topic()),':',2),'')::uuid
   )
 );
+
+revoke all on function public.is_chat_contact(uuid) from public, anon;
+revoke all on function public.is_chat_conversation_member(uuid) from public, anon;
+revoke all on function public.is_chat_conversation_active(uuid) from public, anon;
+grant execute on function public.is_chat_contact(uuid) to authenticated;
+grant execute on function public.is_chat_conversation_member(uuid) to authenticated;
+grant execute on function public.is_chat_conversation_active(uuid) to authenticated;
 
 revoke all on function public.find_profile_by_username(text) from public, anon;
 revoke all on function public.send_contact_request(text) from public, anon;
