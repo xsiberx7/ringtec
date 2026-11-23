@@ -1855,3 +1855,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Dosya MIME/uzantısına göre görsel, PDF, Word, Excel, sunum, metin veya diğer sınıflandırması.
 - Dosya kategori bilgisi asistan bağlamına eklenir. Bu sınıflandırma içerik analizi anlamına gelmez.
 - Cache v27. Test/CI/device acceptance pending.
+
+
+# Stage 548 — PDF içerik analizi hazırlığı
+- PDF ekleri için açık `pdf-pending` durum etiketi eklendi; içerik metin olarak çıkarılmıyor.
+- Asistan dosya bağlamı kategori ve çıkarım durumu bilgilerini birlikte içeriyor.
+- PDF kütüphane entegrasyonu, bağımlılık ve Android WebView/offline paketleme uyumluluğu incelemesi sonrasında ayrı aşamada.
+- Test/CI/Android kabulü beklemede.
