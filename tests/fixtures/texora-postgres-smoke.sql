@@ -12,6 +12,7 @@ DECLARE
   v_future_content_id BIGINT;
   v_expired_content_id BIGINT;
   v_unversioned_edit_rejected BOOLEAN := FALSE;
+  v_unversioned_source_edit_rejected BOOLEAN := FALSE;
 BEGIN
   INSERT INTO knowledge_sources
     (source_key,title,publisher,source_type,version,published_at,source_url)
@@ -180,6 +181,47 @@ BEGIN
   WHERE chunk_id=v_chunk_id;
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'Current knowledge revision was not eligible for search';
+  END IF;
+
+  -- The content revision must preserve the exact source edition and page locator.
+  SELECT count(*) INTO v_count
+  FROM knowledge_content_revision_sources
+  WHERE content_id=v_content_id AND content_revision=1
+    AND source_id=v_source_id AND source_revision=1
+    AND version='1st edition' AND source_location='Chapter 1, page 1';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Content revision did not preserve its exact source edition and locator';
+  END IF;
+
+  -- Source metadata revisions are independently versioned and immutable.
+  UPDATE knowledge_sources
+  SET version='2nd edition',revision=2
+  WHERE id=v_source_id;
+
+  SELECT count(*) INTO v_count
+  FROM knowledge_source_revision_history
+  WHERE source_id=v_source_id AND revision=1 AND version='1st edition';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Prior source edition was not preserved';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM knowledge_source_revision_history
+  WHERE source_id=v_source_id AND revision=2 AND version='2nd edition';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Current source edition was not recorded';
+  END IF;
+
+  BEGIN
+    UPDATE knowledge_sources SET publisher='Unversioned publisher' WHERE id=v_source_id;
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Source metadata changes require a new source revision' THEN
+      RAISE;
+    END IF;
+    v_unversioned_source_edit_rejected := TRUE;
+  END;
+  IF NOT v_unversioned_source_edit_rejected THEN
+    RAISE EXCEPTION 'Unversioned source metadata edit unexpectedly succeeded';
   END IF;
 
   -- Content cannot be edited without incrementing its revision.
