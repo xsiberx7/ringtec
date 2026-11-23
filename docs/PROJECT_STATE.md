@@ -154,3 +154,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - OCR köprüsü, Gradle bağımlılığı ve JS bağlantısı için statik sözleşme testi eklendi. Android CI dosyasındaki hatalı kaçışlanmış test adımı gerçek YAML satırlarına dönüştürüldü ve `npm test` adımı eklendi.
 - ZIP okuyucusundaki hatalı literal satır sonu onarıldı. Service Worker cache v36.
 - **Doğrulama:** GitHub commit'leri oluşturuldu; bu oturumda Gradle build, Android emülatör/cihaz OCR kalite testi veya GitHub Actions başarı sonucu gözlenmedi. PDF sayfalarını OCR ile tarama bu aşamada henüz yoktur.
+
+## Arayüz tasarım kararı — onaylandı
+- Kullanıcının onayladığı ana ekran konsepti BURTEKS-AI için görsel tasarım referansı olarak korunacaktır.
+- Görsel kimlik: koyu lacivert ana zemin, turkuaz/mavi vurgu renkleri, tekstil ipliği/kumaşı teması, yüksek okunabilirlik ve mobil öncelikli kart düzeni.
+- Ana ekran hiyerarşisi: markalı üst başlık; tekstil temalı AI öğretmeni karşılama alanı; Tekstil Akademisi, Teknik Bilgi Referansı, Hesaplama Laboratuvarı, Dosya Analizi, Kamera ile Belge Oku ve Sesli Soru modül kartları; sohbet kompozitörü; Ana Sayfa/Akademi/Geçmiş/Favoriler/Daha Fazla alt navigasyonu.
+- Sohbet kompozitöründe metin girişi, dosya ekleme, kamera/galeri ve mikrofon kontrolleri tasarım hedefidir; her kontrol yalnızca gerçek işlevi uygulandığında aktif kabul edilir.
+- Yeni ekranlar aynı renk, tipografi, kart, ikon ve boşluk sistemini izlemeli; ana ekranın görsel dili kullanıcı onayı olmadan keyfî biçimde değiştirilmemelidir.
+- Referans görsel bir konsept/mockup'tır; mevcut çalışan uygulama ekranı veya tamamlanmış UI uygulaması olarak sunulamaz. Android/WebView ekranlarına gerçek entegrasyon ve cihaz uyarlaması ayrıca uygulanıp test edilecektir.
