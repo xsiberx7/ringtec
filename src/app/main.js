@@ -296,7 +296,24 @@ function bindAcademyProgress() {
         ? `${error.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
         : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.',
       'Tekrar oku',
-      renderProgress
+      () => {
+        try {
+          renderProgress();
+        } catch (retryError) {
+          showStorageStatus(
+            status,
+            retryError instanceof Error
+              ? `${retryError.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
+              : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.',
+            'Tekrar oku',
+            () => {
+              try { renderProgress(); } catch (nextError) {
+                showStorageStatus(status, nextError instanceof Error ? nextError.message : 'Öğrenme ilerlemesi okunamadı.', 'Tekrar oku', renderProgress);
+              }
+            }
+          );
+        }
+      }
     );
     for (const button of lessonButtons) button.disabled = true;
     if (clearButton) clearButton.disabled = true;
