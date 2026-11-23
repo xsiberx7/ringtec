@@ -68,7 +68,7 @@ internal class OfflineAiEngine(
         }
         val metadataFile = File(modelFile.parentFile, "model-integrity.json")
         require(trustGate.verify(modelFile, metadataFile)) {
-            "Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı; inference kapalı."
+            "Model güven zinciri ve dosya bütünlüğü doğrulanamadı; inference kapalı."
         }
 
         val candidate = Engine(
