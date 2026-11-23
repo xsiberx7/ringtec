@@ -28,7 +28,7 @@ class MainActivitySmokeTest {
                 }
             }
             assertTrue("WebView JavaScript timed out", latch.await(20, TimeUnit.SECONDS))
-            assertTrue("App shell did not render correctly: $result", result.contains("BURTEKS-AI") && result.contains("0.3.73-dev") && result.contains("true"))
+            assertTrue("App shell did not render correctly: $result", result.contains("BURTEKS-AI") && result.contains("0.3.74-dev") && result.contains("true"))
         }
     }
 
