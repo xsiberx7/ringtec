@@ -324,6 +324,28 @@ test('academy clear preserves existing progress when local storage removal fails
 });
 
 
+test('Academy progress quota failure reports an error and preserves the previous record', () => {
+  let value = null;
+  let rejectWrites = false;
+  const storage = {
+    getItem() { return value; },
+    setItem(key, next) {
+      if (rejectWrites) throw new Error('storage quota exceeded');
+      value = next;
+    },
+    removeItem() { value = null; }
+  };
+  const store = createAcademyProgressStore(storage, knownLessons);
+  store.setCompleted('LESSON-ONE', true);
+  const before = value;
+  rejectWrites = true;
+
+  assert.throws(() => store.setCompleted('LESSON-TWO', true), /kaydedilemedi.*storage quota exceeded/);
+  assert.equal(value, before);
+  assert.deepEqual(store.load().completedLessonIds, ['LESSON-ONE']);
+});
+
+
 test('future Academy progress schema is rejected without rewriting the stored bytes', () => {
   const raw = JSON.stringify({ schemaVersion: 99, completedLessonIds: ['LESSON-ONE'] });
   const storage = memoryStorage(raw);
