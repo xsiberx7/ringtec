@@ -89,3 +89,15 @@ test('Android bundled OCR bridge is wired to the attachment processor',async()=>
  assert.match(processor,/window\.AndroidOcrBridge\.recognizeBase64/);
  assert.match(processor,/burteks-ai-ocr-result/);
 });
+test('Android PDF page OCR bridge is connected to the PDF attachment processor',async()=>{
+ const [activity,processor]=await Promise.all([
+  readFile(new URL('../android/app/src/main/java/com/burteks/ai/MainActivity.kt',import.meta.url),'utf8'),
+  readFile(new URL('../src/app/file-processor.js',import.meta.url),'utf8')
+ ]);
+ assert.match(activity,/fun recognizePdfBase64\\(encodedPdf: String, requestId: String\\)/);
+ assert.match(activity,/PdfRenderer\\(descriptor!!\\)/);
+ assert.match(activity,/Tasks\\.await\\(/);
+ assert.match(activity,/pagesToRead = minOf\\(renderer!!\\.pageCount, 10\\)/);
+ assert.match(processor,/window\\.AndroidOcrBridge\\.recognizePdfBase64/);
+ assert.match(processor,/pdf-ocr-/);
+});
