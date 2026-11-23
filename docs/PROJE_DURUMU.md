@@ -2156,3 +2156,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android emulator boot timeout 900 saniye, emulator adımı timeout 45 dakika; açılış sonrası ADB animasyon ayarı komutu kapalıdır. Job toplam timeout 60 dakika olarak kalır.
 - Bu test aynı süreçte WebView örneklerini yeniden oluşturur; Android process kill/force-stop/cold launch kabulü değildir.
 - CI, JUnit, APK içerik ve fiziksel cihaz doğrulamaları beklemede. Ayrıntı: docs/stage-582-integrated-webview-emulator-validation.md.
+
+
+# Stage 583 — Gerçek Android süreç yeniden başlatma kalıcılığı
+- Gerçek uygulama origin'i `https://appassets.androidplatform.net` üzerinde çalışan `MainActivity` WebView'i kullanılarak Akademi ders tamamlama kaydı ve Teknik Bilgi Merkezi kaynak taslağı uygulamanın kendi arayüzünden oluşturulur.
+- CI akışı önce normal instrumentation paketini process-restart özel testleri hariç çalıştırır. Ardından seed testi ayrı instrumentation çağrısında yürütülür; ADB ile `com.burteks.ai` force-stop edilir, `MainActivity` soğuk başlatılır ve ikinci ayrı instrumentation çağrısı iki kaydın korunduğunu doğrular.
+- Üç çağrının JUnit XML raporları farklı artifact klasörlerine kopyalanır. Node contract testi seed → force-stop → cold launch → verify sırasını korur.
+- Bu aşama kaynak kodu ve workflow değişikliğidir; Actions, Kotlin/Gradle, gerçek emülatör, JUnit ve APK doğrulaması henüz sonuçlanmadı. Fiziksel cihaz kabulü ayrıca gereklidir. PASS/kararlı sürüm iddiası yoktur; ara APK/ZIP teslim edilmez.
+- Ayrıntı: `docs/stage-583-real-process-persistence.md`.
