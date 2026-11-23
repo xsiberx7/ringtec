@@ -20,7 +20,7 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - [x] Kapsam ve teslim sınırları.
 - [x] Bölümlü geliştirme, diff incelemesi, test kanıtı ve durum kaydı protokolü.
 - [x] Stage 523 smoke test belgesi ve Stage 532 emülatör CI düzeltme belgesi mevcut.
-- [ ] Durum belgeleri ve workflow sürüm metadata'sı tutarlı hale getirilsin.
+- [x] Stage 534: durum üst özeti ve app/Gradle/workflow sürüm metadata'sı uzlaştırıldı (dokümantasyon; CI kabulü pending).
 - [ ] Stage 532 sonrası emülatör CI rerun ve APK içerik doğrulaması kanıtı alınsın.
 - [ ] Fiziksel cihaz kabulü, teknik içerik uzman incelemesi, gerçek model/publisher güvenlik kapıları, release imzalama ve paketleme.
 
