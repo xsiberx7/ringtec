@@ -77,7 +77,40 @@ function bindAssistantHome() {
   });
   speakButton?.addEventListener('click',()=>{if(!lastResponse||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastResponse);utterance.lang='tr-TR';window.speechSynthesis.speak(utterance);});
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(voiceButton){if(!SpeechRecognition){voiceButton.disabled=true;voiceButton.title='Bu tarayıcı ses tanımayı desteklemiyor.';}else{const recognition=new SpeechRecognition();recognition.lang='tr-TR';recognition.continuous=false;recognition.interimResults=true;recognition.onresult=event=>{let spoken='';for(let i=event.resultIndex;i<event.results.length;i++)spoken+=event.results[i][0].transcript;prompt.value=spoken;};recognition.onend=()=>{voiceButton.setAttribute('aria-pressed','false');voiceButton.textContent='🎙️ Sesle sor';};recognition.onerror=recognition.onend;voiceButton.addEventListener('click',()=>{if(voiceButton.getAttribute('aria-pressed')==='true'){recognition.stop();return;}voiceButton.setAttribute('aria-pressed','true');voiceButton.textContent='⏹ Dinlemeyi bitir';recognition.start();});}}
+  const nativeSpeech=window.AndroidSpeechBridge&&typeof window.AndroidSpeechBridge.startListening==='function';
+  const resetVoice=()=>{voiceButton?.setAttribute('aria-pressed','false');if(voiceButton)voiceButton.textContent='🎙️ Sesle sor';};
+  if(voiceButton){
+    if(SpeechRecognition){
+      const recognition=new SpeechRecognition();recognition.lang='tr-TR';recognition.continuous=false;recognition.interimResults=true;
+      recognition.onresult=event=>{let spoken='';for(let i=event.resultIndex;i<event.results.length;i++)spoken+=event.results[i][0].transcript;prompt.value=spoken;};
+      recognition.onend=resetVoice;recognition.onerror=resetVoice;
+      voiceButton.addEventListener('click',()=>{if(voiceButton.getAttribute('aria-pressed')==='true'){recognition.stop();return;}voiceButton.setAttribute('aria-pressed','true');voiceButton.textContent='⏹ Dinlemeyi bitir';try{recognition.start();}catch{resetVoice();}});
+    }else if(nativeSpeech){
+      let requestId=null;
+      voiceButton.title='Android sistem konuşma tanıma hizmetini kullanır; mikrofon izni ilk kullanımda istenir.';
+      const onSpeechResult=event=>{
+        if(!requestId||event.detail?.requestId!==requestId)return;
+        const detail=event.detail;
+        if(detail.status==='listening'){voiceButton.textContent='⏹ Dinlemeyi bitir';return;}
+        if(detail.status==='success'&&detail.text){prompt.value=detail.text;prompt.dispatchEvent(new Event('input',{bubbles:true}));}
+        if(detail.message)output.textContent=detail.message;
+        window.removeEventListener('burteks-ai-speech-result',onSpeechResult);
+        requestId=null;resetVoice();
+      };
+      voiceButton.addEventListener('click',()=>{
+        if(requestId){window.AndroidSpeechBridge.stopListening();return;}
+        requestId=(globalThis.crypto?.randomUUID?.()||('speech-'+Date.now())).slice(0,80);
+        window.addEventListener('burteks-ai-speech-result',onSpeechResult);
+        voiceButton.setAttribute('aria-pressed','true');voiceButton.textContent='⏹ Dinlemeyi bitir';
+        try{window.AndroidSpeechBridge.startListening(requestId);}catch(error){
+          window.removeEventListener('burteks-ai-speech-result',onSpeechResult);requestId=null;resetVoice();
+          output.textContent='Android ses girişi başlatılamadı: '+(error?.message||'bilinmeyen hata');
+        }
+      });
+    }else{
+      voiceButton.disabled=true;voiceButton.title='Bu tarayıcı veya cihaz ses tanımayı desteklemiyor.';
+    }
+  }
 }
 function getAcademyProgressStore() {
   if (academyProgressStore) return academyProgressStore;
