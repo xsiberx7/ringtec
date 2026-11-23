@@ -6,7 +6,7 @@ const boundedText=(value,max)=>{
 const validSourceDate=(value)=>{
  if(value==null||value==='')return null;
  const date=String(value);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return undefined;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return undefined;
  const parsed=new Date(date+'T00:00:00Z');
  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date?date:undefined;
 };
@@ -23,7 +23,7 @@ export function normalizeKnowledgeSource(row={}) {
  const locator=boundedText(row.source_locator,320);
  const sourceId=row.source_id;
  const sourceIdValid=(typeof sourceId==='number'&&Number.isSafeInteger(sourceId)&&sourceId>0)
-  ||(typeof sourceId==='string'&&/^\\d+$/.test(sourceId)&&!/^0+$/.test(sourceId));
+  ||(typeof sourceId==='string'&&/^\d+$/.test(sourceId)&&!/^0+$/.test(sourceId));
  const publishedAt=validSourceDate(row.source_published_at);
  const url=validSourceUrl(row.source_url);
  if(!title||!locator||!sourceIdValid||publishedAt===undefined||url===undefined)return null;
