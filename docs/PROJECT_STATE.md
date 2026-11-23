@@ -348,3 +348,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Stage 583 branch: `stage-583-real-process-persistence`. Adds Android instrumentation scenarios that seed Academy lesson completion and a Technical Knowledge Center source through the real app UI at `https://appassets.androidplatform.net`, then verify both after CI externally executes `adb shell am force-stop` and cold-launches `MainActivity`.
 - Android CI now runs the ordinary instrumentation suite with the process-restart-only methods excluded, invokes the seed method, force-stops and launches the app from ADB, then invokes the verification method in a separate instrumentation run. JUnit reports from all three invocations are copied into separate artifact subdirectories.
 - A Node contract test guards the orchestration order and the exact seed/verify selectors. This is implementation and static contract coverage only until the Stage 583 Actions run, Kotlin build, emulator test reports, APK verification, and physical-device acceptance complete. No process-persistence PASS is claimed yet. Stage 582 run `45223092730` was still in progress at the last check; its emulator step had not completed. No merge or interim package delivery.
+
+
+## Stage 584 — Android CI kanıt kapıları (uygulandı, CI bekliyor)
+- Kök `npm test` komutu `BURTEKS-AI/backend/test/*.test.mjs` sözleşme testlerini de kapsar; Stage 583 süreç kalıcılığı testi artık CI test keşif kapsamına alınmıştır.
+- Android workflow, üç instrumentation grubunun JUnit kanıtını ayrı klasörlerden doğrulayan `scripts/verify-android-test-reports.py` betiğini çalıştırır.
+- Normal suite sıfır test üretirse; seed/verify testcase'i eksik, birden fazla, başarısız veya atlanmışsa; rapor yok/bozuksa CI özeti başarısız olur.
+- Bu değişikliklerin CI'da çalıştığı henüz doğrulanmadı. Stage 584 run, Node, Android build, emulator JUnit ve APK içerik sonucu bekleniyor. Fiziksel cihaz kabulü yapılmadı; PR birleştirilmedi; ara APK/ZIP sunulmaz.
+- Ayrıntı: `docs/stage-584-ci-evidence-gates.md`.
