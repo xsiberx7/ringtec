@@ -167,3 +167,47 @@ test('Academy includes the introductory textile quality course and linked lesson
   assert.equal(course.usageScope, 'EDUCATIONAL_CONTENT');
 });
 
+
+test('Academy progress backup round-trips validated data and rejects invalid backups without changing existing data', () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  };
+  const store = createAcademyProgressStore(storage, ['LESSON-01', 'LESSON-02']);
+  store.setCompleted('LESSON-02', true);
+  const backup = store.exportBackup();
+  store.clear();
+  assert.deepEqual(store.importBackup(backup).completedLessonIds, ['LESSON-02']);
+  const before = values.get('burteks-ai:academy-progress:v1');
+  assert.throws(() => store.importBackup('{invalid'), /JSON değil/);
+  assert.throws(() => store.importBackup(JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS',
+    formatVersion: 1,
+    progress: { schemaVersion: 1, completedLessonIds: ['LESSON-UNKNOWN'] }
+  })), /Ders katalogda bulunamadı/);
+  assert.throws(() => store.importBackup(JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS',
+    formatVersion: 2,
+    progress: { schemaVersion: 1, completedLessonIds: [] }
+  })), /sürümü desteklenmiyor/);
+  assert.equal(values.get('burteks-ai:academy-progress:v1'), before);
+  assert.throws(() => store.importBackup('x'.repeat(70000)), /64 KB sınırını aşıyor/);
+});
+
+test('Academy progress backup storage failure does not claim import success', () => {
+  let value = JSON.stringify({ schemaVersion: 1, completedLessonIds: ['LESSON-01'] });
+  const store = createAcademyProgressStore({
+    getItem: () => value,
+    setItem: () => { throw new Error('storage failure'); },
+    removeItem: () => {}
+  }, ['LESSON-01', 'LESSON-02']);
+  const backup = JSON.stringify({
+    format: 'BURTEKS-AI-ACADEMY-PROGRESS',
+    formatVersion: 1,
+    progress: { schemaVersion: 1, completedLessonIds: ['LESSON-02'] }
+  });
+  assert.throws(() => store.importBackup(backup), /storage failure/);
+  assert.equal(value, JSON.stringify({ schemaVersion: 1, completedLessonIds: ['LESSON-01'] }));
+});
