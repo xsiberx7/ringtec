@@ -170,3 +170,8 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - JavaScript PDF ekleri Android köprüsü varsa sayfa OCR yolunu kullanır; köprü bulunmadığında mevcut sınırlı PDF metin akışı çıkarıcısı fallback olarak korunur. İstek/yanıt özel event ve zaman aşımı ile eşleştirilir.
 - PDF köprüsü, renderer, sayfa sınırı ve JS bağlantısı için statik sözleşme regresyon testi eklendi. Service Worker cache v37.
 - Değişiklikler GitHub main'e kaydedildi. Bu oturumda Node testleri, Gradle derlemesi, Android emülatör/cihaz çalıştırması veya gerçek PDF OCR doğruluğu çalıştırılmadı; bunlar başarılı ilan edilmez. PDF renderer cihaz API uyumluluğu ve ML Kit OCR kalitesi kabul testleri beklemededir.
+
+
+### Stage 557 CI doğrulama güncellemesi
+- GitHub Actions Code quality çalıştırması `45151901799`, kaynak commit `f64efc6cb2facb96fd40a34b1a9ac61e18c31d1d` üzerinde başarıyla tamamlandı; Node testleri geçti.
+- Android CI çalıştırması `45151901449` içinde dosya işlemci/OCR köprü test adımı başarıyla geçti. Son kontrol anında Android SDK kurulumu sürüyordu; Gradle derleme ve emülatör sonucu henüz kesinleşmemişti.
