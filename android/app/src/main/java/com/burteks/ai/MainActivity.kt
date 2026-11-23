@@ -1109,8 +1109,13 @@ class MainActivity : Activity() {
                 if (pendingExportFile != null) return@runOnUiThread
                 val exportFile = try {
                     val directory = File(cacheDir, "exports").apply { mkdirs() }
-                    File.createTempFile("burteks-export-", ".json", directory).apply {
-                        outputStream().use { stream -> stream.write(contentBytes) }
+                    File.createTempFile("burteks-export-", ".json", directory).also { staged ->
+                        try {
+                            staged.outputStream().use { stream -> stream.write(contentBytes) }
+                        } catch (error: Exception) {
+                            staged.delete()
+                            throw error
+                        }
                     }
                 } catch (_: Exception) {
                     notifyExportResult("error")
@@ -1199,8 +1204,8 @@ class MainActivity : Activity() {
                     else -> {
                         val output = contentResolver.openOutputStream(destination)
                             ?: throw IllegalStateException("The selected destination is unavailable.")
-                        contentFile.inputStream().use { input ->
-                            output.use { stream -> input.copyTo(stream) }
+                        output.use { stream ->
+                            contentFile.inputStream().use { input -> input.copyTo(stream) }
                         }
                         "success"
                     }
