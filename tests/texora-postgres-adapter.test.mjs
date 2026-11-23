@@ -1,20 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPostgresEvidenceAdapter,TEXORA_EVIDENCE_SQL} from '../src/core/texora-postgres-adapter.js';
-test('Stage 597 uses the actual view columns, source joins and indexed full-text query',async()=>{
+test('Stage 599 selects one stable, fully traceable source per eligible chunk',async()=>{
+ assert.match(TEXORA_EVIDENCE_SQL,/JOIN LATERAL/);
+ assert.match(TEXORA_EVIDENCE_SQL,/cs\.source_location IS NOT NULL/);
+ assert.match(TEXORA_EVIDENCE_SQL,/ORDER BY cs\.accessed_at DESC NULLS LAST,s\.id ASC/);
+ assert.match(TEXORA_EVIDENCE_SQL,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
  assert.match(TEXORA_EVIDENCE_SQL,/d\.search_vector @@ plainto_tsquery/);
- assert.match(TEXORA_EVIDENCE_SQL,/knowledge_content_sources/);
- assert.match(TEXORA_EVIDENCE_SQL,/knowledge_sources/);
- assert.doesNotMatch(TEXORA_EVIDENCE_SQL,/source_title.*eligible_knowledge_search_documents/);
- let params;const load=createPostgresEvidenceAdapter({query:async(sql,p)=>{assert.equal(sql,TEXORA_EVIDENCE_SQL);params=p;return [{content_id:1,chunk_id:2,title:'Cotton',heading_text:'Basics',domain_id:'fiber',chunk_text:'cotton',source_title:'Book',source_locator:'page 2',source_id:9}]}});
+ let params;const load=createPostgresEvidenceAdapter({query:async(sql,p)=>{
+  assert.equal(sql,TEXORA_EVIDENCE_SQL);params=p;
+  return [{content_id:1,chunk_id:2,title:'Cotton',heading_text:'Basics',domain_id:'fiber',chunk_text:'cotton',
+   source_title:'Book',source_locator:'page 2',source_id:9,source_publisher:'Publisher',
+   source_version:'3rd edition',source_published_at:'2024-01-01',source_url:'https://example.org/book'}];
+ }});
  const rows=await load({query:'cotton',domain:'fiber',language:'tr'});
- assert.deepEqual(params,['fiber','tr','cotton',50]);assert.equal(rows[0].source.locator,'page 2');assert.equal(rows[0].heading,'Basics');
+ assert.deepEqual(params,['fiber','tr','cotton',50]);
+ assert.equal(rows.length,1);assert.equal(rows[0].source.locator,'page 2');
+ assert.equal(rows[0].source.publisher,'Publisher');assert.equal(rows[0].source.version,'3rd edition');
+ assert.equal(rows[0].source.url,'https://example.org/book');
 });
-test('Stage 597 bounds and rejects invalid inputs and incomplete evidence',async()=>{
+test('Stage 599 bounds inputs and rejects incomplete evidence',async()=>{
  let called=0;const load=createPostgresEvidenceAdapter({query:async()=>{called++;return [{chunk_text:'incomplete'}]}});
  assert.deepEqual(await load({query:'',domain:'fiber',language:'tr'}),[]);
  assert.deepEqual(await load({query:'x',domain:'fiber',language:'xx'}),[]);
  assert.deepEqual(await load({query:'x',domain:'fiber',language:'tr'}),[]);assert.equal(called,1);
  assert.deepEqual(await load({query:'x',domain:'fiber',language:'tr',scope:'LIVE'}),[]);
 });
-test('Stage 597 requires query adapter',()=>assert.throws(()=>createPostgresEvidenceAdapter(),/query function required/));
+test('Stage 599 requires query adapter',()=>assert.throws(()=>createPostgresEvidenceAdapter(),/query function required/));
