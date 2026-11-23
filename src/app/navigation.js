@@ -9,7 +9,7 @@ export const NAV_ITEMS = Object.freeze([
 
 export function normalizeRoute(hash) {
   const candidate = String(hash ?? '').replace(/^#\/?/, '').split('?')[0];
-  return NAV_ITEMS.some((item) => item.id === candidate) ? candidate : 'home';
+  return NAV_ITEMS.some((item) => item.id === candidate) || candidate === 'about' ? candidate : 'home';
 }
 
 export function renderNavigation(activeRoute) {
