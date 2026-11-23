@@ -325,6 +325,7 @@ async function bindConsole(root) {
       const email = String(values.get('email') || '').trim();
       const password = String(values.get('password') || '');
       try {
+        activeClient = activeClient || await getDeveloperClient();
         const { data, error } = await activeClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
         activeSession = data.session;
