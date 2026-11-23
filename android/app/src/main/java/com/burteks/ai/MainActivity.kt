@@ -725,19 +725,20 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun generate(prompt: String) {
+        fun generate(prompt: String, requestId: String) {
             if (!isTrustedAppOrigin()) return
+            if (requestId.isBlank() || requestId.length > 96 || !requestId.matches(Regex("[A-Za-z0-9._:-]+"))) return
             if (prompt.isBlank() || prompt.length > 7600) {
-                notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.")
+                notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.", requestId = requestId)
                 return
             }
             offlineAiExecutor.execute {
                 try {
                     val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
                     val response = engine.generate(prompt)
-                    notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response)
+                    notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response, requestId)
                 } catch (error: Exception) {
-                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.")
+                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.", requestId = requestId)
                 }
             }
         }
@@ -832,12 +833,13 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun notifyOfflineAiRuntime(status: String, message: String, output: String? = null) {
+    private fun notifyOfflineAiRuntime(status: String, message: String, output: String? = null, requestId: String? = null) {
         if (!::webView.isInitialized) return
         val detail = org.json.JSONObject()
             .put("status", status)
             .put("message", message)
         if (output != null) detail.put("output", output)
+        if (!requestId.isNullOrBlank()) detail.put("requestId", requestId)
         runOnUiThread {
             if (::webView.isInitialized && isTrustedAppOrigin()) {
                 webView.evaluateJavascript(
