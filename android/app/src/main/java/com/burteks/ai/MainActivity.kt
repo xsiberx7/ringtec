@@ -923,6 +923,9 @@ class MainActivity : Activity() {
                 notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
             }
         } finally {
+            pendingModelStaging = null
+            pendingModelBytes = null
+            pendingModelSha256 = null
             modelImportInProgress = false
         }
     }
