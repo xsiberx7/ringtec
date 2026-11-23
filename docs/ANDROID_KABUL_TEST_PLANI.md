@@ -1106,3 +1106,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 162. Public key belleği kabulü: P-256 doğrulayıcı kurucuya verilen DER byte dizisini savunmacı biçimde kopyalamalıdır. Doğrulayıcı oluşturulduktan sonra çağıranın orijinal byte dizisini değiştirmesi doğrulama davranışını değiştirmemelidir. Bu davranış JVM unit testiyle doğrulanmalıdır.
+
+
+163. Stage 571 depolama UI kurtarma kabulü: Akademi ve Teknik Bilgi Merkezi storage erişim/yazma hatalarında hata metni yalnızca textContent ile gösterilmeli; hata içeriği HTML olarak yorumlanmamalıdır. Depo erişilemezse yeniden deneme eylemi ekranı güvenli biçimde yeniden başlatmalı; geçici okuma hatasında kayıtlar otomatik temizlenmemeli/seed edilmemelidir. Akademi ilerleme okuma hatasında tamamlanma kontrolleri devre dışı kalmalı ve geçerli yedekten geri yükleme erişilebilir olmalıdır. Liste/arama retry eylemleri tekrarlı event listener biriktirmemelidir. Node contract testleri, Android WebView testleri ve fiziksel cihazda depolama kotası/izin senaryoları ayrı ayrı doğrulanmalıdır; statik test gerçek cihaz kabulinin yerine geçmez.
