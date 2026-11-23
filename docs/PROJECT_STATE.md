@@ -295,3 +295,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 570: Academy progress and local technical-knowledge writes now translate storage quota/write failures into explicit errors; tests assert previous persisted data remains unchanged on failed writes. Test execution, CI, Android build and device verification remain pending. See docs/stage-570-storage-quota-resilience.md.
+
+
+## Latest continuation checkpoint
+- Stage 571: Academy and Technical Knowledge local-storage failures now surface through safe text-only status messages and explicit retry actions; unavailable stores can be reacquired by rerendering the route. Contract tests were added but not executed. CI, Android build, WebView and device validation remain pending. See `docs/stage-571-storage-ui-resilience.md`.
