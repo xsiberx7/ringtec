@@ -817,3 +817,16 @@ test('Formula Engine rejects arithmetic overflow instead of returning non-finite
   const integration = await readFile(new URL('./formula-api.integration.test.mjs', import.meta.url), 'utf8');
   assert.match(integration, /overflowCandidate/);
 });
+
+
+test('Android OCR waits for recognition before releasing the recognizer during activity teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /private val textRecognizerDelegate = lazy/);
+  assert.match(activity, /private val textRecognizer: TextRecognizer by textRecognizerDelegate/);
+  assert.match(activity, /Tasks\.await\([\s\S]*?textRecognizer\.process\(InputImage\.fromBitmap\(imageBitmap, 0\)\)[\s\S]*?30,[\s\S]*?TimeUnit\.SECONDS/);
+  assert.match(activity, /finally\s*\{\s*imageBitmap\.recycle\(\)\s*\}/);
+  assert.match(activity, /if \(textRecognizerDelegate\.isInitialized\(\)\)[\s\S]*?ocrExecutor\.execute \{ textRecognizer\.close\(\) \}[\s\S]*?ocrExecutor\.shutdown\(\)/);
+  assert.doesNotMatch(activity, /ocrExecutor\.shutdownNow\(\)/);
+  assert.doesNotMatch(activity, /offlineAiExecutor\.shutdown\(\)\s*textRecognizer\.close\(\)/);
+  assert.match(activity, /if \(!::webView\.isInitialized \|\| isFinishing \|\| isDestroyed\) return/);
+});
