@@ -43,9 +43,9 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
-  assert.match(gradle, /versionCode = 48/);
-  assert.ok(gradle.includes('versionName = "0.3.54-dev"'));
-  assert.ok(appConfig.includes("version: '0.3.54-dev'"));
+  assert.match(gradle, /versionCode = 49/);
+  assert.ok(gradle.includes('versionName = "0.3.55-dev"'));
+  assert.ok(appConfig.includes("version: '0.3.55-dev'"));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
@@ -781,4 +781,13 @@ test('pinned publisher adapter delegates to the JVM-tested P-256 signature core'
   assert.match(tests, /copiesPinnedPublicKeyBytesAtConstruction/);
   assert.match(tests, /rejectsChangedSignedPayload/);
   assert.match(tests, /rejectsSignatureFromDifferentP256Key/);
+});
+
+
+test('offline model metadata is read through a stream-level size bound', async () => {
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  assert.match(gate, /private fun readMetadataBounded\(file: File\): String\?/);
+  assert.match(gate, /total > MAX_METADATA_BYTES/);
+  assert.match(gate, /readMetadataBounded\(metadataFile\) \?: return false/);
+  assert.doesNotMatch(gate, /JSONObject\(metadataFile\.readText/);
 });
