@@ -94,10 +94,10 @@ test('Android PDF page OCR bridge is connected to the PDF attachment processor',
   readFile(new URL('../android/app/src/main/java/com/burteks/ai/MainActivity.kt',import.meta.url),'utf8'),
   readFile(new URL('../src/app/file-processor.js',import.meta.url),'utf8')
  ]);
- assert.match(activity,/fun recognizePdfBase64\\(encodedPdf: String, requestId: String\\)/);
- assert.match(activity,/PdfRenderer\\(descriptor!!\\)/);
- assert.match(activity,/Tasks\\.await\\(/);
- assert.match(activity,/pagesToRead = minOf\\(renderer!!\\.pageCount, 10\\)/);
- assert.match(processor,/window\\.AndroidOcrBridge\\.recognizePdfBase64/);
+ assert.match(activity,/fun recognizePdfBase64\(encodedPdf: String, requestId: String\)/);
+ assert.match(activity,/PdfRenderer\(descriptor!!\)/);
+ assert.match(activity,/Tasks\.await\(/);
+ assert.match(activity,/pagesToRead = minOf\(renderer!!\.pageCount, 10\)/);
+ assert.match(processor,/window\.AndroidOcrBridge\.recognizePdfBase64/);
  assert.match(processor,/pdf-ocr-/);
 });
