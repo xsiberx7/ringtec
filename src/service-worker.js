@@ -1,4 +1,4 @@
-const CACHE_NAME = 'texora-ai-shell-v44';
+const CACHE_NAME = 'burteks-ai-shell-v44';
 const APP_FILES = [
   './app/index.html',
   './app/styles.css',
