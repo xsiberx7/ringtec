@@ -27,6 +27,7 @@ class WebViewProcessPersistenceTest {
     @ProcessRestartScenario
     fun seedRealAppLearningAndKnowledgeDataBeforeProcessStop() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            awaitTrue(scenario, "location.origin === 'https://appassets.androidplatform.net' && document.readyState === 'complete'")
             assertEquals("\"https://appassets.androidplatform.net\"", evaluate(scenario, "location.origin"))
 
             evaluate(scenario, "location.hash = '#academy'; true")
@@ -68,6 +69,7 @@ class WebViewProcessPersistenceTest {
     @ProcessRestartScenario
     fun academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            awaitTrue(scenario, "location.origin === 'https://appassets.androidplatform.net' && document.readyState === 'complete'")
             assertEquals("\"https://appassets.androidplatform.net\"", evaluate(scenario, "location.origin"))
 
             evaluate(scenario, "location.hash = '#academy'; true")
