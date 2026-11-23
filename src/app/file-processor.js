@@ -48,7 +48,8 @@ async function readZipEntries(file){
  }
  return async(name)=>{
   const entry=entries.get(name);if(!entry)return '';
-  if(entry.uncompressedSize>MAX_ZIP_ENTRY_BYTES)throw new Error('ZIP entry exceeds expansion limit');\n  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
+  if(entry.uncompressedSize>MAX_ZIP_ENTRY_BYTES)throw new Error('ZIP entry exceeds expansion limit');
+  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
   const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),compressed=bytes.slice(start,start+entry.compressedSize);
   if(start+entry.compressedSize>bytes.length)throw new Error('Truncated ZIP entry');
   if(entry.method===0)return new TextDecoder().decode(compressed);
