@@ -38,18 +38,19 @@ async function readZipEntries(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  let eocd=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}}
  if(eocd<0)throw new Error('ZIP directory missing');
- const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);let offset=centralOffset;
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true),directorySize=view.getUint32(eocd+12,true);let offset=centralOffset;if(centralOffset+directorySize>bytes.length)throw new Error('Invalid ZIP directory');
  const entries=new Map();
  for(let i=0;i<count;i++){
-  if(view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
+  if(offset+46>bytes.length||view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
   const method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
   const name=new TextDecoder().decode(bytes.slice(offset+46,offset+46+nameLength));
   entries.set(name,{method,compressedSize,localOffset});offset+=46+nameLength+extraLength+commentLength;
  }
  return async(name)=>{
   const entry=entries.get(name);if(!entry)return '';
-  const p=entry.localOffset;if(view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
+  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
   const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),compressed=bytes.slice(start,start+entry.compressedSize);
+  if(start+entry.compressedSize>bytes.length)throw new Error('Truncated ZIP entry');
   if(entry.method===0)return new TextDecoder().decode(compressed);
   if(entry.method!==8||typeof DecompressionStream!=='function')throw new Error('ZIP compression unsupported');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
@@ -82,7 +83,7 @@ async function extractOfficeSpreadsheet(file){
   if(name.endsWith('.xlsx')){
    const shared=await read('xl/sharedStrings.xml'),strings=shared?[...shared.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(item=>[...item[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m=>m[1]).join('').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'")):[];
    const sheets=[...Array(20)].map((_,i)=>i+1);
-   const chunks=[];for(const n of sheets){const part=await read('xl/worksheets/sheet'+n+'.xml');if(!part)break;for(const row of part.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){const cells=[...row[1].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)].map(cell=>{const value=(cell[2].match(/<v>([\s\S]*?)<\/v>/)||[])[1]||'';const inline=(cell[2].match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/)||[])[1]||'';return /t="s"/.test(cell[1])?(strings[Number(value)]||''):(/t="inlineStr"/.test(cell[1])?inline:value);});chunks.push(cells.join(' | '));}}
+   const sheets=Array.from({length:20},(_,i)=>i+1);const chunks=[];for(const n of sheets){const part=await read('xl/worksheets/sheet'+n+'.xml');if(!part)break;for(const row of part.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){const cells=[...row[1].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)].map(cell=>{const value=(cell[2].match(/<v>([\s\S]*?)<\/v>/)||[])[1]||'';const inline=(cell[2].match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/)||[])[1]||'';return /t="s"/.test(cell[1])?(strings[Number(value)]||''):(/t="inlineStr"/.test(cell[1])?inline:value);});chunks.push(cells.join(' | '));}}
    xml=chunks.join('\n');
   }else if(name.endsWith('.ods'))xml=await read('content.xml');
   else return {status:'office-format-unsupported',text:''};
