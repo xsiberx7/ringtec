@@ -1869,3 +1869,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sınırlar: 1,5 MB, 12.000 karakter; tarama OCR, kompleks font encoding ve diğer PDF filtreleri yok.
 - Node regression tests eklendi; CI yürütmesi henüz kanıtlanmadı.
 - Cache v29, test/Android kabulü pending.
+
+
+## Stage 550 — Kamera belge yakalama / deneysel OCR
+- Sohbet alanına arka kamera ile fotoğraf çekip dosya eki olarak ekleme seçeneği eklendi (`capture=environment`).
+- `TextDetector` destekli tarayıcıda görüntüden metin çıkarımı denenir; API yoksa net destek durumu bildirilir. OCR, her Android/WebView sürümünde garanti edilmez.
+- Çıkarılan metin 12.000 karakter sınırında; 1,5 MB dosya sınırı geçerli. Cache v30.
+- Gerçek cihaz testi ve OCR doğruluk kabulü beklemede.
