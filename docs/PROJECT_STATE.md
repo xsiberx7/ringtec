@@ -288,3 +288,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 568: removed stale bindAcademyAssessment() invocation that could break Academy route rendering; added route/renderer/binder integration contract tests. Test execution and Android navigation acceptance remain pending. See docs/stage-568-navigation-integration-contract.md.
+
+
+## Latest continuation checkpoint
+- Stage 569: local technical-knowledge storage read failures now produce an explicit, non-destructive error instead of escaping as an unhandled browser exception. Added a regression test proving no write or replacement occurs during a temporary read failure. Test execution, CI, Android build and device validation remain pending. See `docs/stage-569-local-storage-read-resilience.md`.
