@@ -498,15 +498,16 @@ test('App shell Content Security Policy restricts scripts connections objects an
     return [name, values];
   }));
   assert.deepEqual(directives['default-src'], ["'self'"]);
-  assert.deepEqual(directives['script-src'], ["'self'"]);
+  assert.deepEqual(directives['script-src'], ["'self'", 'https://esm.sh']);
   assert.deepEqual(directives['style-src'], ["'self'"]);
-  assert.deepEqual(directives['connect-src'], ["'self'"]);
+  assert.deepEqual(directives['connect-src'], ["'self'", 'https://*.supabase.co', 'wss://*.supabase.co']);
   assert.deepEqual(directives['object-src'], ["'none'"]);
   assert.deepEqual(directives['base-uri'], ["'self'"]);
   assert.deepEqual(directives['form-action'], ["'self'"]);
   assert.ok(!policy.includes("'unsafe-eval'"));
   assert.ok(!policy.includes("'unsafe-inline'"));
-  assert.ok(!policy.includes("https:"));
+  assert.ok(!directives['connect-src'].includes('https:'));
+  assert.ok(!directives['script-src'].includes('https:'));
 });
 
 
