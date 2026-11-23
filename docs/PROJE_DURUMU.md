@@ -1886,3 +1886,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 ## Stage 552 — OCR sağlayıcı adaptörü
 Görsel OCR hattına isteğe bağlı `window.BURTEKS_OCR.recognize(file)` native köprü arayüzü eklendi. Köprü sağlanmadığında TextDetector fallback'i denenir. Bu değişiklik tek başına OCR motoru sağlamaz; Android native ML Kit/Tesseract entegrasyonu, otomatik test ve cihaz kabulü beklemektedir. Service Worker cache v32.
+
+
+## Stage 553 — Office dosyası metin çıkarımı
+DOCX/ODT, temel XLSX/ODS ve PPTX/ODP içerik metni için yerel ZIP/XML çıkarım hattı eklendi. DEFLATE-RAW desteği tarayıcı motoruna bağlıdır; biçimlendirme, görseller, grafikler, formül hesaplama ve gelişmiş Office özellikleri destek garantisi dışındadır. Dosya ve metin sınırları korunur. Otomatik test/Android cihaz doğrulaması beklemede. Cache v33.
