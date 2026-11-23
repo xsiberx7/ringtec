@@ -2091,3 +2091,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Akademi ders ilerlemesi ve Teknik Bilgi Merkezi kaynak taslağı, yeni WebView açılışında aynı uygulama origin'inin localStorage alanından tekrar okunarak ekranda doğrulanır.
 - Bu test yeni Activity/WebView açılışını kapsar; Android uygulama sürecinin zorla sonlandırılıp yeniden başlatıldığını kanıtlamaz.
 - Test kodu stage-573-fresh-webview-launch-persistence dalına kaydedildi. CI/emülatör sonucu ve fiziksel cihaz kabulü beklemede. Ara APK/ZIP sunulmaz.
+
+
+## Stage 574 — Android emülatör CI süre sınırları
+- Android CI işine 45 dakika üst sınırı, emülatör enstrümantasyon adımına 30 dakika üst sınırı eklendi.
+- Emülatör açılış beklemesi 600 saniye ile sınırlandı; UI otomasyonunda animasyonlar kapatıldı; Gradle test komutu `--no-daemon --stacktrace` ile çalışacak şekilde güncellendi.
+- Bu değişiklik CI gözlemlenebilirliği ve takılma durumunda sınırlı geri bildirim içindir; emülatör testlerinin başarılı olduğunu kanıtlamaz. Stage 572 emülatör testi hâlâ sonuçlanmamıştır; çalışan işin logları erişilebilir değildi.
+- Stage 573 yeni WebView açılış testi CI'da henüz doğrulanmadı. Fiziksel cihaz kabulü beklemede. Ara APK/ZIP sunulmaz.
