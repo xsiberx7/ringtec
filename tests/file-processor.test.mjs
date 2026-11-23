@@ -74,3 +74,18 @@ test('labels Office extraction and unsupported legacy formats',()=>{
  assert.match(attachmentStatusLabel('office-format-unsupported'),/DOCX/);
  assert.equal(classifyAttachment(mockFile('old.doc','x')),'document');
 });
+
+import { readFile } from 'node:fs/promises';
+test('Android bundled OCR bridge is wired to the attachment processor',async()=>{
+ const [activity,gradle,processor]=await Promise.all([
+  readFile(new URL('../android/app/src/main/java/com/burteks/ai/MainActivity.kt',import.meta.url),'utf8'),
+  readFile(new URL('../android/app/build.gradle.kts',import.meta.url),'utf8'),
+  readFile(new URL('../src/app/file-processor.js',import.meta.url),'utf8')
+ ]);
+ assert.match(gradle,/com\.google\.mlkit:text-recognition:16\.0\.1/);
+ assert.match(activity,/addJavascriptInterface\(AndroidOcrBridge\(\), "AndroidOcrBridge"\)/);
+ assert.match(activity,/fun recognizeBase64\(encodedImage: String, requestId: String\)/);
+ assert.match(activity,/TextRecognition\.getClient\(TextRecognizerOptions\.DEFAULT_OPTIONS\)/);
+ assert.match(processor,/window\.AndroidOcrBridge\.recognizeBase64/);
+ assert.match(processor,/burteks-ai-ocr-result/);
+});
