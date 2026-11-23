@@ -28,6 +28,9 @@ test('model import accepts only the release-pinned Qwen3 artifact before atomic 
 test('AI teacher imports the pinned model without a manually entered hash or external manifest', () => {
   assert.doesNotMatch(screen, /offline-model-sha256/);
   assert.match(screen, /offline-model-import/);
+  assert.match(screen, /offline-model-source/);
+  assert.match(main, /bridge\.openModelSource\(\)/);
+  assert.match(source, /openModelSource\(\)/);
   assert.match(main, /AndroidOfflineModel/);
   assert.match(main, /bridge\.importModel\(\)/);
   assert.doesNotMatch(main, /modelHashInput/);
