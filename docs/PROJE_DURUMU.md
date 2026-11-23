@@ -2124,3 +2124,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Stage 577 runtime sonucu henüz takip ediliyor. Ayrıntı: `docs/stage-577-ci-scope-and-secret-guard.md`.
 
 - CI takip güncellemesi: Stage 576 run `45213670843` içinde `npm test`, Android SDK, Gradle 8.9 ve `testDebugUnitTest assembleDebug assembleRelease` başarılı; `connectedDebugAndroidTest` henüz beklemede. Stage 577 run `45213932678` içinde `npm test` başarılı, Android SDK kurulumu sürüyor.
+
+
+# Stage 578 — Android test raporu ve emülatör kanıtı
+- Stage 576/577 run kayıtlarında Node testleri, Android SDK/Gradle hazırlığı ve `testDebugUnitTest assembleDebug assembleRelease` adımları başarılıydı.
+- İki run'da da son incelemede `Android emülatör testleri` sürüyordu; WebView localStorage testi için PASS kanıtı yok.
+- CI'ye `if: always()` çalışan JUnit XML özeti eklendi; test/failure/error/skipped/bozuk rapor sayıları Step Summary'ye yazılır.
+- Aynı dalda eski doğrulamaları iptal edip son commit'i test eden concurrency politikası korunmuştur.
+- Stage 578 CI sonucu ve gerçek instrumentation raporu beklemede. Ayrıntı: `docs/stage-578-android-emulator-evidence.md`.
