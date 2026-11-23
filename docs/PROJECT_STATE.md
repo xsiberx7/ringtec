@@ -242,3 +242,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - `chat-config.js` yalnızca public Supabase URL ve publishable key için boş şablondur. Secret/service-role anahtarı istemciye konulmaz. CSP, sabitlenmiş SDK kaynağı ve Supabase HTTPS/WSS uçlarıyla sınırlandı; Service Worker cache v41.
 - Gerçek çevrim içi kullanım için Supabase projesi oluşturulmalı, migration uygulanmalı, Realtime public access kapatılmalı ve public proje bilgileri `src/app/chat-config.js` dosyasına girilmelidir. Bu bağlantı bilgileri bu çalışma ortamında mevcut olmadığından canlı sohbet bağlantısı henüz kurulmuş değildir.
 - CI/test/Android derlemesi ve gerçek iki hesapla uçtan uca sohbet doğrulaması beklemede. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 563 — Güvenli birebir çevrim içi sohbet modülü (entegrasyon aşaması)
+- Supabase tabanlı e-posta doğrulamalı hesap, kullanıcı adıyla kişi bulma, iletişim isteği/ kabul, birebir konuşma ve anlık bildirim altyapısı eklendi.
+- RLS, private Realtime, engelleme, mesaj bildirme, mesaj ve iletişim isteği hız sınırları migration içinde tasarlandı; migration gerçek Supabase ortamında uygulanıp güvenlik testleri yapılmadı.
+- Mesaj metni yalnızca üye ve aktif ilişki koşullarıyla okunacak şekilde; Realtime bildirimi yalnızca mesaj kimliği taşır.
+- `chat-config.js` proje URL ve publishable key boş bırakılmıştır; yönetici yapılandırması olmadan çevrim içi hizmet çalışmaz.
+- Kurulum, gizlilik ve yayın öncesi test listesi `docs/CHAT_SETUP.md` içinde.
+- Backend CI ve Code Quality CI run 45170837446 / 45170837429 başarılı. Android debug/release derleme adımı başarılı; emülatör instrumentation süreci çöktüğü için Android CI başarısız ve APK doğrulama adımı atlandı. Fiziksel cihaz testi yok.
+- Sonuç: kod entegrasyonu mevcut; canlı hizmet ve Android kabulü BEKLEMEDE.
