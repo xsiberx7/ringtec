@@ -236,6 +236,12 @@ export function validateAcademyAssessment(input) {
 export function evaluateAcademyAssessment(assessment, answers) {
   object(assessment, 'Değerlendirme');
   object(answers, 'Yanıtlar');
+  if (Object.getPrototypeOf(answers) !== Object.prototype && Object.getPrototypeOf(answers) !== null) {
+    throw new TypeError('Yanıtlar düz bir nesne olmalıdır.');
+  }
+  if (Object.keys(answers).length > assessment.questions.length) {
+    throw new TypeError('Yanıt nesnesi soru sayısından fazla anahtar içeremez.');
+  }
   if (!Array.isArray(assessment.questions) || assessment.usageScope !== 'EDUCATIONAL_ASSESSMENT') {
     throw new TypeError('Geçerli eğitim değerlendirmesi gereklidir.');
   }
@@ -249,6 +255,9 @@ export function evaluateAcademyAssessment(assessment, answers) {
   const questionResults = assessment.questions.map((question) => {
     const raw = answers[question.questionId];
     const selected = raw === undefined ? [] : (Array.isArray(raw) ? raw : [raw]);
+    if (selected.length > question.options.length || selected.some((item) => typeof item !== 'string' || item.length > 64)) {
+      throw new TypeError('Yanıt seçenek sayısı veya kimlik uzunluğu sınırı aşıldı.');
+    }
     if (selected.some((item) => typeof item !== 'string')) {
       throw new TypeError('Yanıt seçenekleri metin kimlikleri olmalıdır.');
     }
