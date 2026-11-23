@@ -29,3 +29,35 @@ test('enforces file size and exposes status label',async()=>{
  assert.equal((await extractAttachmentText(huge)).status,'size-limit');
  assert.match(attachmentStatusLabel('pdf-text'),/PDF metni/);
 });
+
+import { deflateRawSync } from 'node:zlib';
+function zipFile(entries){
+ const local=[],central=[];let offset=0;
+ for(const [name,value] of Object.entries(entries)){
+  const n=Buffer.from(name),raw=Buffer.from(value),packed=deflateRawSync(raw);
+  const lh=Buffer.alloc(30);lh.writeUInt32LE(0x04034b50,0);lh.writeUInt16LE(20,4);lh.writeUInt16LE(8,8);lh.writeUInt32LE(packed.length,18);lh.writeUInt32LE(raw.length,22);lh.writeUInt16LE(n.length,26);
+  local.push(lh,n,packed);
+  const ch=Buffer.alloc(46);ch.writeUInt32LE(0x02014b50,0);ch.writeUInt16LE(20,4);ch.writeUInt16LE(20,6);ch.writeUInt16LE(8,10);ch.writeUInt32LE(packed.length,20);ch.writeUInt32LE(raw.length,24);ch.writeUInt16LE(n.length,28);ch.writeUInt32LE(offset,42);
+  central.push(ch,n);offset+=lh.length+n.length+packed.length;
+ }
+ const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50,0);end.writeUInt16LE(Object.keys(entries).length,8);end.writeUInt16LE(Object.keys(entries).length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);
+ return Buffer.concat([...local,directory,end]);
+}
+function mockZip(name,entries){
+ const bytes=zipFile(entries);return {name,type:'application/octet-stream',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+}
+test('extracts DOCX paragraphs from a deflated Office package',async()=>{
+ const f=mockZip('lesson.docx',{'word/document.xml':'<w:document><w:body><w:p><w:r><w:t>İplik eğitimi</w:t></w:r></w:p><w:p><w:r><w:t>Dokuma bilgisi</w:t></w:r></w:p></w:body></w:document>'});
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-text');assert.match(r.text,/İplik eğitimi/);assert.match(r.text,/Dokuma bilgisi/);
+});
+test('extracts XLSX shared-string and numeric cell values',async()=>{
+ const f=mockZip('data.xlsx',{
+  'xl/sharedStrings.xml':'<sst><si><t>Üretim değil eğitim</t></si></sst>',
+  'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row><c r="A1" t="s"><v>0</v></c><c r="B1"><v>42</v></c></row></sheetData></worksheet>'
+ });
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-text');assert.match(r.text,/Üretim değil eğitim/);assert.match(r.text,/42/);
+});
+test('reports malformed Office ZIP packages without throwing',async()=>{
+ const f=mockFile('broken.docx','not a zip');
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
+});
