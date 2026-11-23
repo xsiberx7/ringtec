@@ -2098,3 +2098,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Bu aşamada Node testleri, Gradle/Kotlin build, CI, Android WebView runtime veya fiziksel cihaz testi çalıştırılmadı. Sonuç BEKLEMEDE; statik sözleşme gerçek cihaz kalıcılığını kanıtlamaz.
 - Ayrıntı: docs/stage-573-webview-dom-storage-recreation.md. Ara APK/ZIP teslim edilmez.
 \n\n## Stage 574 — WebView DOM storage Android emülatör testi\n- Android instrumentation test eklendi: aynı HTTPS origin üzerinde ilk WebView localStorage kaydı oluşturur; ilk WebView yok edildikten sonra ikinci WebView aynı değeri okumalıdır.\n- AndroidJUnitRunner ve mevcut AndroidJUnit4/JUnit bağımlılıkları kullanıldı; CI workflow'undaki connectedDebugAndroidTest göreviyle bağlandı.\n- Node wrapper contract testine instrumentation dosyası, runner/bağımlılık ve emulator görevi bağlantı kontrolleri eklendi.\n- Bu oturumda Node/Gradle/Kotlin/emülatör testi çalıştırılmadı. CI sonucu doğrulanmadan PASS denemez; Activity process-death, update ve fiziksel cihaz testleri ayrıca beklemede.\n- Ayrıntı: docs/stage-574-webview-dom-storage-instrumentation.md. Ara APK/ZIP teslim edilmez.\n
+
+## Stage 575 — Aşama dallarında Android CI
+- Android workflow push tetikleyicisine `stage-*` eklendi; main/master push ve PR hedefleri korundu.
+- Workflow `contents: read` izniyle sınırlandı, Android job timeout 60 dakika olarak tanımlandı.
+- Mevcut npm, Gradle debug/release, emulator instrumentation ve APK içerik kontrol adımları korunuyor.
+- Android wrapper contract testine CI tetikleme/izin/iş adımları assertions eklendi.
+- Workflow yapılandırması GitHub'dan tekrar okundu. Bu oturumda Node/Gradle/emülatör testi çalıştırılmadı ve gerçek Actions run PASS kanıtı alınmadı. Sonuç BEKLEMEDE.
+- Ayrıntı: `docs/stage-575-stage-branch-android-ci.md`.
