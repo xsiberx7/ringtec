@@ -108,3 +108,10 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Görsel metin çıkarımı, tarayıcı `TextDetector` API'si destekleniyorsa deneysel olarak kullanılır; OCR API bulunmayan cihazlarda açık `image-ocr-unavailable` durumu döndürür.
 - Çıkarılan metin 12.000 karakterle sınırlandırılır; 1,5 MB dosya sınırı korunur.
 - Cache v30. API desteği cihaz/tarayıcıya bağlı; Android cihaz testi ve OCR doğruluğu henüz kabul edilmedi.
+
+
+## Stage 551 — Kamera/OCR entegrasyon kontrolü ve sözdizimi düzeltmesi
+- Önceki aşamada kamera dosya seçimi ve deneysel TextDetector OCR akışı mevcut.
+- Kaynak incelemesinde `main.js` içinde kamera change listener öncesinde literal `\\n` karakterlerinin JavaScript satırına yazıldığı ve Service Worker dosya listesinde aynı biçimde bozuk satır bulunduğu saptandı; gerçek satır sonlarıyla düzeltildi.
+- Service Worker cache v31.
+- Bu aşamada Android OCR motoru (Tesseract.js vb.) eklenmedi; depoda package.json ve bilinen Android CI workflow yolu bulunamadı. Gerçek OCR motoru ve cihaz doğrulaması sonraki entegrasyon gerektirir.
