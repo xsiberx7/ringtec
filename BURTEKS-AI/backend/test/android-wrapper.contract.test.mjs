@@ -955,3 +955,21 @@ test('Android WebView DOM storage and app-owned learning data survive Activity r
     'Academy progress and technical drafts must remain isolated in separate localStorage keys'
   );
 });
+
+
+test('Android emulator suite includes a real WebView DOM storage recreation test', async () => {
+  const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewDomStoragePersistenceTest.kt', import.meta.url), 'utf8');
+  const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+
+  assert.match(gradle, /testInstrumentationRunner = "androidx\\.test\\.runner\\.AndroidJUnitRunner"/);
+  assert.match(gradle, /androidTestImplementation\\("androidx\\.test\\.ext:junit:1\\.2\\.1"\\)/);
+  assert.match(gradle, /androidTestImplementation\\("androidx\\.test:runner:1\\.6\\.2"\\)/);
+  assert.match(instrumentation, /@RunWith\\(AndroidJUnit4::class\\)/);
+  assert.match(instrumentation, /settings\\.domStorageEnabled = true/);
+  assert.match(instrumentation, /localStorage\\.setItem/);
+  assert.match(instrumentation, /localStorage\\.getItem/);
+  assert.match(instrumentation, /firstView\\.get\\(\\)\\?\\.destroy\\(\\)/);
+  assert.match(instrumentation, /DOM storage value must survive WebView instance recreation/);
+  assert.match(workflow, /gradle -p android connectedDebugAndroidTest/);
+});
