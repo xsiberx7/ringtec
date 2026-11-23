@@ -1108,3 +1108,22 @@ test('application render path contains defensive screen fallback and retry affor
   assert.match(main, /app-render-retry/);
   assert.match(main, /catch \(error\) \{\s*console\.error\('BURTEKS-AI screen render failed:'/);
 });
+
+
+test('navigation routes and screen renderers stay connected to existing binders', async () => {
+  const navigation = await readFile(new URL('../../../src/app/navigation.js', import.meta.url), 'utf8');
+  const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  const routes = [...navigation.matchAll(/\{ id: '([^']+)'/g)].map((match) => match[1]);
+  const screenCases = new Set([...screens.matchAll(/case '([^']+)'/g)].map((match) => match[1]));
+  assert.ok(routes.length >= 5);
+  for (const route of routes) {
+    if (route !== 'home') assert.ok(screenCases.has(route), 'navigation route has no screen renderer: ' + route);
+  }
+  const binderCalls = [...main.matchAll(/^\s*(bind[A-Z]\w*)\(\);/gm)].map((match) => match[1]);
+  const binderDefinitions = new Set([...main.matchAll(/function\s+(bind[A-Z]\w*)\s*\(/g)].map((match) => match[1]));
+  for (const binder of binderCalls) {
+    assert.ok(binderDefinitions.has(binder), 'screen calls missing binder definition: ' + binder);
+  }
+  assert.doesNotMatch(main, /bindAcademyAssessment/);
+});
