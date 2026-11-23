@@ -318,3 +318,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Latest continuation checkpoint
 - Stage 576 branch: `stage-576-android-ci-test-artifacts`. Android workflow now uploads Gradle unit-test/build reports and connected Android instrumentation results with `actions/upload-artifact@v4` under `if: always()`, unique run/attempt name, warning-only missing files, and 7-day retention. Contract assertions were added. Details: `docs/stage-576-android-ci-test-artifacts.md`.
 - Workflow/test sources were re-fetched from GitHub. No Node/Gradle/emulator commands were executed and no Actions run PASS evidence is available; acceptance remains pending.
+
+
+## Latest continuation checkpoint
+- Stage 577 branch: `stage-577-ci-scope-and-secret-guard`. Android CI push runs are path-filtered to code/test/workflow inputs so docs-only commits do not trigger full emulator builds. Release keystore setup and release/model-publisher environment values are restricted to main/master; stage branches do not receive release credentials. Contract assertions cover these guards. Details: `docs/stage-577-ci-scope-and-secret-guard.md`.
+- Stage 576 Actions run `45213670843` had `npm test` successful while Android SDK setup was still in progress at inspection time; Android build and instrumentation were not yet verified. Stage 577 CI result is pending.
