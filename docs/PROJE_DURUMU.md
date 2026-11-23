@@ -1986,3 +1986,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - `chat-config.js` yalnızca public Supabase URL ve publishable key için boş şablondur. Secret/service-role anahtarı istemciye konulmaz. CSP, sabitlenmiş SDK kaynağı ve Supabase HTTPS/WSS uçlarıyla sınırlandı; Service Worker cache v41.
 - Gerçek çevrim içi kullanım için Supabase projesi oluşturulmalı, migration uygulanmalı, Realtime public access kapatılmalı ve public proje bilgileri `src/app/chat-config.js` dosyasına girilmelidir. Bu bağlantı bilgileri bu çalışma ortamında mevcut olmadığından canlı sohbet bağlantısı henüz kurulmuş değildir.
 - CI/test/Android derlemesi ve gerçek iki hesapla uçtan uca sohbet doğrulaması beklemede. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 565 — Google OAuth web giriş entegrasyonu (hazırlık)
+- Sohbet giriş ekranına Google ile giriş seçeneği eklendi; Supabase `signInWithOAuth` üzerinden Google sağlayıcısı çağrılır.
+- Auth istemcisinde OAuth dönüş URL'si algılaması etkinleştirildi; dönüş `?oauth=google#chat` olarak tasarlanır.
+- Google sağlayıcısı, Google Cloud OAuth client, Supabase callback ve redirect allowlist kurulum adımları `docs/CHAT_SETUP.md` içine eklendi.
+- Bu aşama web OAuth akışı içindir. Android WebView özel origin/deep-link ve dış tarayıcı geçişi ayrıca tasarlanıp gerçek cihazda doğrulanmalıdır; Google girişi canlı/cihazda çalışır kabul edilmez.
+- Supabase canlı yapılandırması yok; provider secret depoya eklenmez. CI doğrulaması beklemede.
