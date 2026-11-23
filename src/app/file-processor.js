@@ -103,15 +103,33 @@ async function extractOfficePresentation(file){
 
 async function extractImageText(file){
  try{
-  // Native Android host may expose an OCR bridge; browser APIs remain optional fallbacks.
-  if(typeof window!=='undefined'&&window.BURTEKS_OCR&&typeof window.BURTEKS_OCR.recognize==='function'){
-   const result=await window.BURTEKS_OCR.recognize(file);
-   const text=String(result?.text||'').trim();
-   return text?{status:'image-text',text:text.slice(0,MAX_EXTRACTED_CHARS)}:{status:'image-no-text',text:''};
+  if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizeBase64==='function'){
+   if(typeof createImageBitmap!=='function')return {status:'image-ocr-unavailable',text:''};
+   const bitmap=await createImageBitmap(file);
+   try{
+    const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext('2d',{alpha:false});
+    if(!context)return {status:'image-ocr-unavailable',text:''};
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const encoded=canvas.toDataURL('image/jpeg',0.82).split(',')[1]||'';
+    const requestId=(globalThis.crypto?.randomUUID?.()||('ocr-'+Date.now()+'-'+Math.random().toString(36).slice(2))).slice(0,80);
+    const result=await new Promise((resolve,reject)=>{
+     const timeout=setTimeout(()=>{window.removeEventListener('burteks-ai-ocr-result',onResult);reject(new Error('OCR zaman aşımı'));},45000);
+     const onResult=event=>{if(event.detail?.requestId!==requestId)return;clearTimeout(timeout);window.removeEventListener('burteks-ai-ocr-result',onResult);resolve(event.detail);};
+     window.addEventListener('burteks-ai-ocr-result',onResult);
+     try{window.AndroidOcrBridge.recognizeBase64(encoded,requestId);}catch(error){clearTimeout(timeout);window.removeEventListener('burteks-ai-ocr-result',onResult);reject(error);}
+    });
+    const text=String(result.text||'').trim();
+    if(result.status==='success'&&text)return {status:'image-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};
+    if(result.status==='empty')return {status:'image-no-text',text:''};
+    return {status:'read-error',text:''};
+   }finally{bitmap.close?.();}
   }
-  if(typeof window==='undefined'||typeof createImageBitmap!=='function')
-   return {status:'image-ocr-unavailable',text:''};
-  if(typeof window.TextDetector!=='function')
+  // Browser OCR is only a fallback where TextDetector is implemented.
+  if(typeof window==='undefined'||typeof createImageBitmap!=='function'||typeof window.TextDetector!=='function')
    return {status:'image-ocr-unavailable',text:''};
   const bitmap=await createImageBitmap(file);
   try{
