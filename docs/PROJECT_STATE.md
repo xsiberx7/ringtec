@@ -10,7 +10,7 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 
 ## Güncel doğrulanabilir durum
 - Depo: `xsiberx7/BURTEKS-AI`.
-- Son GitHub kaynaklarından görülen aşama: Stage 532 — Android emulator CI yazılım hızlandırma yapılandırmasının düzeltilmesi.
+- Son GitHub kaynaklarından görülen aşama: Stage 536 — Akademi bakım/laboratuvar eğitim katalog entegrasyonu (CI/test kabulü beklemede).
 - Stage 523 emülatör başlangıç smoke testi, Stage 532 CI düzeltmesi ve diğer sonraki aşamalar dokümante edilmiş.
 - Android workflow dosyasında paket metadata kontrolü `0.3.78-dev` / versionCode `72` istiyor; bu, `docs/PROJE_DURUMU.md` üst özetindeki Stage 522 / 0.3.72 / code66 ile uyumsuz. Bu tutarsızlık doğrulanmadan sürüm/Stage PASS ilan edilmemeli.
 - Stage 532 dokümanına göre Stage 530 debug/release build PASS, emülatör testleri başlatılamadı; Stage 531 backend PASS, Android rerun ve APK doğrulama beklemede.
@@ -21,7 +21,7 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - [x] Bölümlü geliştirme, diff incelemesi, test kanıtı ve durum kaydı protokolü.
 - [x] Stage 523 smoke test belgesi ve Stage 532 emülatör CI düzeltme belgesi mevcut.
 - [x] Stage 534: durum üst özeti ve app/Gradle/workflow sürüm metadata'sı uzlaştırıldı (dokümantasyon; CI kabulü pending).
-- [ ] Stage 532 sonrası emülatör CI rerun ve APK içerik doğrulaması kanıtı alınsın.
+- [ ] Stage 532 sonrası emülatör CI rerun ve APK içerik doğrulaması kanıtı alınsın.\n- [x] Stage 536: bakım/temizlik ve laboratuvar DRAFT eğitim kursları Akademi katalog/render katmanına bağlandı; test çalıştırılması beklemede.
 - [ ] Fiziksel cihaz kabulü, teknik içerik uzman incelemesi, gerçek model/publisher güvenlik kapıları, release imzalama ve paketleme.
 
 ## Her aşama protokolü
