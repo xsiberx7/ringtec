@@ -1036,3 +1036,14 @@ test('WebView persistence instrumentation flushes DOM storage before destroying 
   assert.ok(instrumentation.indexOf('WebStorage.getInstance().flush()') < instrumentation.indexOf('firstView.get()?.destroy()'));
   assert.ok(instrumentation.includes('DOM storage value must survive WebView instance recreation'));
 });
+
+
+test('WebView storage persistence proves the same HTTPS origin before and after recreation', async () => {
+  const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewDomStoragePersistenceTest.kt', import.meta.url), 'utf8');
+
+  assert.ok(instrumentation.includes('val origin = "https://burteks-stage574.test/"'));
+  assert.ok(instrumentation.includes("localStorage.setItem('$key', '$expected'); location.origin"));
+  assert.ok(instrumentation.includes("location.origin + '|' + localStorage.getItem('$key')"));
+  assert.ok(instrumentation.includes('"https://burteks-stage574.test|$expected"'));
+  assert.ok(instrumentation.includes('WebStorage.getInstance().flush()'));
+});
