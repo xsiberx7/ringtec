@@ -1,7 +1,6 @@
 import { processAssistantMessage } from './assistant-message-engine.js';
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { assessOfflineAiDevice } from '../core/offline-ai-device.mjs';
-import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { createAcademyProgressStore } from '../core/academy-progress.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { buildTechnicalTeacherContext, buildGroundedTeacherRequest, validateGroundedTeacherAnswer } from '../core/technical-teacher.mjs';
