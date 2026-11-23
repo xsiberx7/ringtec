@@ -12,4 +12,4 @@ Corrected the regex character class to `[\s\S]`, preserving the intended asserti
 This is a test-only correction. No Android runtime behavior, model trust policy, release configuration, or application version was changed. The model trust gate remains fail-closed and requires a configured publisher verifier.
 
 ## Verification
-The previous CI run reported 241 passing tests and one failure (test 66). The corrected test is committed; the new GitHub Actions run must complete before this correction can be marked CI-verified. No local test execution or emulator result is claimed here.
+The previous CI run reported 241 passing tests and one failure (test 66). The corrected GitHub Actions run completed successfully: backend build passed, all 242 backend tests passed (0 failed), and all 21 Textile Academy local-progress tests passed (0 failed). Android CI is tracked separately; this result does not claim an Android build or emulator pass.
