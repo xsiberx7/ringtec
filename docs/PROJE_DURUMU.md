@@ -1876,3 +1876,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `TextDetector` destekli tarayıcıda görüntüden metin çıkarımı denenir; API yoksa net destek durumu bildirilir. OCR, her Android/WebView sürümünde garanti edilmez.
 - Çıkarılan metin 12.000 karakter sınırında; 1,5 MB dosya sınırı geçerli. Cache v30.
 - Gerçek cihaz testi ve OCR doğruluk kabulü beklemede.
+
+
+## Stage 551 — Kamera/OCR entegrasyon kontrolü
+- Kamera girişinin `main.js` olay bağlayıcısında literal `\\n` nedeniyle oluşan sözdizimi sorunu giderildi.
+- Service Worker `APP_FILES` dizisindeki bozuk literal satır sonu düzeltildi; cache v31.
+- Depoda `package.json` ve `.github/workflows/android-ci.yml` yolları bulunamadığından OCR bağımlılığı ve CI çalıştırması bu aşamada doğrulanamadı. Native Android cihaz testi bekliyor.
