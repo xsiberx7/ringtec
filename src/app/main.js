@@ -73,9 +73,35 @@ function bindAssistantHome() {
     }
     const result=processAssistantMessage(context);lastResponse=(result.title?(result.title+'\\n\\n'+result.text):result.text);
     if(attachments.length)lastResponse+='\\n\\nDosya özeti: '+attachments.length+' ek seçildi, '+extracted+' dosyadan metin çıkarıldı.'+(unsupported.length?'\\nİçeriği bu sürümde çözümlenemeyen: '+unsupported.join(', '):'')+'\\nDosya metinleri yerel işlemciye bağlam olarak verildi; genel içerik anlama için canlı multimodal model henüz bağlı değil.';
-    output.textContent=lastResponse;if(speakButton)speakButton.hidden=!('speechSynthesis' in window);
+    output.textContent=lastResponse;
+    const nativeTts=window.AndroidTtsBridge&&typeof window.AndroidTtsBridge.speak==='function';
+    if(speakButton)speakButton.hidden=!(nativeTts||('speechSynthesis' in window));
   });
-  speakButton?.addEventListener('click',()=>{if(!lastResponse||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastResponse);utterance.lang='tr-TR';window.speechSynthesis.speak(utterance);});
+  const nativeTts=window.AndroidTtsBridge&&typeof window.AndroidTtsBridge.speak==='function';
+  if(speakButton&&nativeTts){
+    let ttsRequestId=null;
+    const resetTts=()=>{ttsRequestId=null;speakButton.textContent='🔊 Yanıtı seslendir';speakButton.setAttribute('aria-pressed','false');};
+    const onTtsResult=event=>{
+      if(!ttsRequestId||event.detail?.requestId!==ttsRequestId)return;
+      const detail=event.detail;
+      if(detail.status==='speaking'){speakButton.textContent='⏹ Seslendirmeyi durdur';return;}
+      if(detail.status==='done'||detail.status==='error'||detail.status==='stopped'){
+        if(detail.message&&detail.status==='error')output.textContent=detail.message;
+        window.removeEventListener('burteks-ai-tts-result',onTtsResult);resetTts();
+      }
+    };
+    speakButton.addEventListener('click',()=>{
+      if(!lastResponse)return;
+      if(ttsRequestId){window.AndroidTtsBridge.stop();return;}
+      ttsRequestId=(globalThis.crypto?.randomUUID?.()||('tts-'+Date.now())).slice(0,80);
+      window.addEventListener('burteks-ai-tts-result',onTtsResult);
+      speakButton.textContent='⏹ Seslendirmeyi durdur';speakButton.setAttribute('aria-pressed','true');
+      try{window.AndroidTtsBridge.speak(lastResponse.slice(0,4000),ttsRequestId);}
+      catch(error){window.removeEventListener('burteks-ai-tts-result',onTtsResult);resetTts();output.textContent='Android seslendirme başlatılamadı: '+(error?.message||'bilinmeyen hata');}
+    });
+  }else{
+    speakButton?.addEventListener('click',()=>{if(!lastResponse||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastResponse.slice(0,4000));utterance.lang='tr-TR';window.speechSynthesis.speak(utterance);});
+  }
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const nativeSpeech=window.AndroidSpeechBridge&&typeof window.AndroidSpeechBridge.startListening==='function';
   const resetVoice=()=>{voiceButton?.setAttribute('aria-pressed','false');if(voiceButton)voiceButton.textContent='🎙️ Sesle sor';};
