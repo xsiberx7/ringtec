@@ -805,12 +805,12 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (!isTrustedAppOrigin() || modelImportInProgress) return@runOnUiThread
                 modelImportInProgress = true
-                offlineAiExecutor.execute {
+                val accepted = enqueueOfflineAiTask {
                     try {
                         offlineAiEngine?.unload()
                         offlineAiEngine = null
                         runOnUiThread {
-                            if (!isTrustedAppOrigin()) {
+                            if (activityDestroyed || !isTrustedAppOrigin()) {
                                 modelImportInProgress = false
                                 notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
                                 return@runOnUiThread
@@ -829,6 +829,10 @@ class MainActivity : Activity() {
                         modelImportInProgress = false
                         runOnUiThread { notifyModelImportResult("error", error.message ?: "Model kapatılamadı.") }
                     }
+                }
+                if (!accepted) {
+                    modelImportInProgress = false
+                    notifyModelImportResult("error", "Model işlemi başlatılamadı. Ekranı yeniden açıp tekrar deneyin.")
                 }
             }
         }
