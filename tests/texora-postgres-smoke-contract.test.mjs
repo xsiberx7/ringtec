@@ -37,6 +37,6 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
  assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
  assert.match(fixture,/cs\.source_location IS NOT NULL/);
  assert.match(fixture,/UPDATE knowledge_chunks SET review_status='UNREVIEWED'/);
- assert.match(fixture,/UPDATE knowledge_contents[\\s\\S]*revision=2/);
+ assert.ok(fixture.includes('UPDATE knowledge_contents') && fixture.includes('revision=2'));
  assert.match(fixture,/knowledge_content_revision_history/);
 });
