@@ -852,3 +852,28 @@ test('Android native Turkish speech input is permission-gated and connected to t
   assert.match(main, /detail\.status==='success'&&detail\.text/);
   assert.match(screen, /id="assistant-voice-button"/);
 });
+
+
+test('Android camera capture uses a private FileProvider URI and returns the captured image to WebView', async () => {
+  const [activity, manifest, paths, screen, main] = await Promise.all([
+    readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8'),
+    readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8'),
+    readFile(new URL('../../../android/app/src/main/res/xml/file_paths.xml', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(screen, /id="assistant-camera-input"[^>]*accept="image\/\*"[^>]*capture="environment"/);
+  assert.match(main, /cameraInput\?\.addEventListener\('change'/);
+  assert.match(activity, /fileChooserParams\.isCaptureEnabled/);
+  assert.match(activity, /Intent\(MediaStore\.ACTION_IMAGE_CAPTURE\)/);
+  assert.match(activity, /FileProvider\.getUriForFile/);
+  assert.match(activity, /MediaStore\.EXTRA_OUTPUT/);
+  assert.match(activity, /ClipData\.newUri/);
+  assert.match(activity, /CAMERA_CAPTURE_REQUEST_CODE/);
+  assert.match(activity, /callback\?\.onReceiveValue\(arrayOf\(captureUri\)\)/);
+  assert.match(activity, /captureFile\?\.delete\(\)/);
+  assert.match(manifest, /androidx\.core\.content\.FileProvider/);
+  assert.match(manifest, /android:authorities="\$\{applicationId\}\.fileprovider"/);
+  assert.match(manifest, /android\.media\.action\.IMAGE_CAPTURE/);
+  assert.match(paths, /<cache-path name="camera_captures" path="camera\/" \/>/);
+});
