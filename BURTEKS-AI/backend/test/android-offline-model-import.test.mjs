@@ -25,6 +25,14 @@ test('model import accepts only the release-pinned Qwen3 artifact before atomic 
   assert.match(pinned, /PINNED_ARTIFACT_SHA256/);
 });
 
+test('pinned model import clears pending signed-import state on every exit path', () => {
+  const start = source.indexOf('private fun finishPinnedModelImport');
+  const end = source.indexOf('private fun stageSelectedModel', start);
+  assert.ok(start >= 0 && end > start);
+  const importer = source.slice(start, end);
+  assert.match(importer, /finally\s*\{[\s\S]*?pendingModelStaging = null[\s\S]*?pendingModelBytes = null[\s\S]*?pendingModelSha256 = null[\s\S]*?modelImportInProgress = false/);
+});
+
 test('runtime status does not mislabel a pinned SHA-256 check as a publisher signature', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
