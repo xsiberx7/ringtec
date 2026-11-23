@@ -20,3 +20,10 @@ test('Stage 593 supports bounded limits and score threshold',()=>{
  assert.equal(retrieveTextileEvidence('cotton',[good],{limit:99}).evidence.length,1);
  assert.equal(retrieveTextileEvidence('cotton',[good],{minScore:99}).abstain,true);
 });
+test('Stage 599 preserves source publisher, edition, date and URL',()=>{
+ const source={...good.source,publisher:'Publisher',version:'3rd edition',published_at:'2024-01-01',url:'https://example.org/book'};
+ const result=retrieveTextileEvidence('cotton',{length:0},{}); // invalid corpus is handled as abstention
+ assert.equal(result.abstain,true);
+ const r=retrieveTextileEvidence('cotton',[{...good,source}]);
+ assert.deepEqual(r.evidence[0].source,{title:'Textile handbook',locator:'chapter 2',source_id:'s1',publisher:'Publisher',version:'3rd edition',published_at:'2024-01-01',url:'https://example.org/book'});
+});
