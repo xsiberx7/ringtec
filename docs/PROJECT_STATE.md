@@ -284,3 +284,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 567: app route render guard, user-facing fallback and retry affordance added; static contract test added but not executed. Android/WebView validation remains pending. See `docs/stage-567-app-render-resilience.md`.
+
+
+## Latest continuation checkpoint
+- Stage 568: removed stale bindAcademyAssessment() invocation that could break Academy route rendering; added route/renderer/binder integration contract tests. Test execution and Android navigation acceptance remain pending. See docs/stage-568-navigation-integration-contract.md.
