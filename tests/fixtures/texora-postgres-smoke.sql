@@ -11,6 +11,7 @@ DECLARE
   v_publisher TEXT;
   v_future_content_id BIGINT;
   v_expired_content_id BIGINT;
+  v_unversioned_edit_rejected BOOLEAN := FALSE;
 BEGIN
   INSERT INTO knowledge_sources
     (source_key,title,publisher,source_type,version,published_at,source_url)
@@ -184,12 +185,15 @@ BEGIN
   -- Content cannot be edited without incrementing its revision.
   BEGIN
     UPDATE knowledge_contents SET body='Unversioned edit' WHERE id=v_content_id;
-    RAISE EXCEPTION 'Unversioned content edit unexpectedly succeeded';
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM = 'Unversioned content edit unexpectedly succeeded' THEN
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM <> 'Content changes require a new knowledge revision' THEN
       RAISE;
     END IF;
+    v_unversioned_edit_rejected := TRUE;
   END;
+  IF NOT v_unversioned_edit_rejected THEN
+    RAISE EXCEPTION 'Unversioned content edit unexpectedly succeeded';
+  END IF;
 
   UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE chunk_key='texora-smoke-revision-2';
   SELECT count(*) INTO v_count FROM eligible_knowledge_search_documents
