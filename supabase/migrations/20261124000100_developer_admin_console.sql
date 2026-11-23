@@ -73,7 +73,7 @@ begin
     'total_users', (select count(*) from auth.users),
     'active_users', (select count(*) from auth.users where banned_until is null or banned_until < now()),
     'admin_count', (select count(*) from public.developer_admins where is_active),
-    'pending_reports', (select count(*) from public.message_reports where status = 'pending')
+    'pending_reports', case when public.developer_has_permission('moderation.read') then (select count(*) from public.message_reports where status = 'pending') else null end
   );
 end;
 $$;
@@ -95,7 +95,7 @@ begin
   if not public.developer_has_permission('users.read') then
     raise exception 'Kullanıcıları görüntüleme yetkisi gerekli.' using errcode = '42501';
   end if;
-  if p_limit < 1 or p_limit > 100 or p_offset < 0 or p_offset > 100000 then
+  if p_limit is null or p_offset is null or p_limit < 1 or p_limit > 100 or p_offset < 0 or p_offset > 100000 then
     raise exception 'Sayfalama sınırı geçersiz.';
   end if;
   return query
@@ -219,7 +219,7 @@ begin
   if not public.developer_has_permission('moderation.read') then
     raise exception 'Bildirimleri görüntüleme yetkisi gerekli.' using errcode = '42501';
   end if;
-  if p_limit < 1 or p_limit > 100 then raise exception 'Liste sınırı geçersiz.'; end if;
+  if p_limit is null or p_limit < 1 or p_limit > 100 then raise exception 'Liste sınırı geçersiz.'; end if;
   return query
     select r.id, r.reporter_id, r.message_id, r.reason, r.status, r.created_at
     from public.message_reports r
