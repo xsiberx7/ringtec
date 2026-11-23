@@ -551,10 +551,11 @@ export function renderTeacher() {
       <div class="teacher-mark">✳</div>
       <h2>Çevrimdışı model cihaz kontrolü</h2>
       <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
-      <button id="offline-model-import" class="secondary-button" type="button">Model ve imzalı manifesti içe aktar</button>
+      <button id="offline-model-source" class="secondary-button" type="button">Resmî Qwen3 model dosyasını aç</button>
+      <button id="offline-model-import" class="secondary-button" type="button">İndirilmiş model dosyasını seç</button>
       <button id="offline-model-refresh" class="secondary-button" type="button">Kurulu model durumunu denetle</button>
       <button id="offline-model-remove" class="secondary-button" type="button">Kurulu modeli kaldır</button>
-      <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Model dosyası APK dışında tutulur. İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest. SHA-256 yalnızca dosya bütünlüğünü kontrol eder; uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz.</p>
+      <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Qwen3-1.7B INT4 dosyası yaklaşık 932 MB'tır. Modeli resmî kaynaktan indirin, ardından dosya seçiciden seçin. Kurulumda dosya boyutu ve SHA-256 özeti uygulamaya sabitlenmiş değerlerle doğrulanır; ayrı manifest gerekmez. İndirme ve kurulum için en az 3 GB boş alan bırakın.</p>
       <button id="offline-ai-load" class="secondary-button" type="button" disabled>Doğrulanmış modeli belleğe yükle</button>
       <button id="offline-ai-unload" class="secondary-button" type="button" disabled>Modeli bellekten kapat</button>
       <label class="field-label">Çevrimdışı teknik öğretmen sorusu (en fazla 120 karakter; yalnızca incelenmiş kanıtla)
