@@ -57,10 +57,10 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('knowledge'), /Yerel taslak deposu/i);
   assert.match(renderScreen('teacher'), /teacher-query-form/);
   assert.match(renderScreen('teacher'), /Canlı yapay zekâ modeli bağlı değil/i);
-  assert.match(renderScreen('teacher'), /SHA-256 yalnızca dosya bütünlüğünü kontrol eder/);
-  assert.match(renderScreen('teacher'), /İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest/);
-  assert.match(renderScreen('teacher'), /uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz/);
-  assert.match(renderScreen('teacher'), /Model ve imzalı manifesti içe aktar/);
+  assert.match(renderScreen('teacher'), /Qwen3-1.7B INT4 dosyası yaklaşık 932 MB'tır/);
+  assert.match(renderScreen('teacher'), /SHA-256 özeti uygulamaya sabitlenmiş değerlerle doğrulanır/);
+  assert.match(renderScreen('teacher'), /offline-model-source/);
+  assert.match(renderScreen('teacher'), /İndirilmiş model dosyasını seç/);
   assert.doesNotMatch(renderScreen('teacher'), /offline-model-sha256/);
   assert.match(renderScreen('teacher'), /offline-ai-load/);
   assert.match(renderScreen('teacher'), /offline-ai-unload/);
