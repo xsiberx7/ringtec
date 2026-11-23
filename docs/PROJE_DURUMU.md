@@ -1822,3 +1822,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Formula engine execution supported for basic textual prompts: yarn count Ne, yarn length, fabric width conversion, GSM.
 - Glossary term/alias matching; service worker cache v22.
 - Live LLM, CI and Android acceptance not verified.
+
+
+## Stage 542
+- Textile calculation engine için denye/Tex/dtex, TPM/TPI ve karışım kütlesi teorik hesapları eklendi.
+- Akademi ders ekranındaki soru-cevap/quiz sunumu kaldırıldı; ayrı teknik soru-cevap modülü korunur.
+- Cache v23; test, CI ve cihaz doğrulaması beklemede.
