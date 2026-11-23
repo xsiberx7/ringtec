@@ -2004,3 +2004,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Eski assessment/quiz validator/scorer API'leri, type declarations, catalog tanımları, test fixture ve assessment testleri, değerlendirme CSS paneli kaldırıldı; README Akademi tanımı güncellendi.
 - Kurs doğrulaması, ders içeriği ve yerel ders ilerleme sözleşmeleri korunmuştur.
 - GitHub kod değişiklikleri kaydedildi. Node test/CI ve Android kabul sonuçları henüz doğrulanmadı.
+
+
+## Stage 547 — Akademi regresyon test kapsamı temizliği
+- App-shell contract testindeki eski değerlendirme/scoring test bağı (929 karakterlik test bloğu) kaldırıldı.
+- Önceki aşamadaki kurs ve ders ilerleme sözleşmeleri korunuyor. Testler henüz çalıştırılmadı; bu aşama kod inceleme ve test kapsamı temizliğidir.
