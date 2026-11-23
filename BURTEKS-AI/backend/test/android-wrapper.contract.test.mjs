@@ -2,6 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+test('offline AI load and unload operations recover the UI after missing native callbacks', async () => {
+  const appMain = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(appMain, /pendingRuntimeOperationTimeout/);
+  assert.match(appMain, /startRuntimeOperationTimeout\('load'\)/);
+  assert.match(appMain, /startRuntimeOperationTimeout\('unload'\)/);
+  assert.match(appMain, /}, 180000\)/);
+  assert.match(appMain, /clearRuntimeOperationTimeout\(\)/);
+});
+
+test('offline AI bridge rejects queued work after activity teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /@Volatile private var activityDestroyed = false/);
+  assert.match(activity, /private fun enqueueOfflineAiTask\(task: \(\) -> Unit\): Boolean/);
+  assert.match(activity, /if \(activityDestroyed\) return false/);
+  assert.match(activity, /if \(!activityDestroyed\) task\(\)/);
+  assert.match(activity, /override fun onDestroy\(\) \{\s*activityDestroyed = true/);
+  assert.match(activity, /enqueueOfflineAiTask \{/);
+  assert.match(activity, /private fun notifyOfflineAiRuntime[\s\S]*?if \(activityDestroyed \|\| !::webView\.isInitialized\) return/);
+  assert.match(activity, /fun importModel\(\)[\s\S]*?val accepted = enqueueOfflineAiTask/);
+  assert.match(activity, /if \(!accepted\)[\s\S]*?modelImportInProgress = false/);
+  assert.match(activity, /private fun releaseOfflineAiForMemoryPressure\(\)\s*\{\s*enqueueOfflineAiTask/);
+  assert.match(activity, /private fun notifyModelImportResult[\s\S]*?if \(activityDestroyed \|\| !::webView\.isInitialized \|\| !isTrustedAppOrigin\(\)\) return/);
+});
+
 test('Android wrapper serves bundled web assets through a secure app origin', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
@@ -632,56 +656,52 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
 });
 
 
-test('offline model engine requires signed publisher manifest and local digest gate', async () => {
+test('offline model engine verifies the release-pinned artifact and keeps optional signature verification fail-closed', async () => {
   const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const pinned = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedOfflineModelArtifact.kt', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
   assert.match(gate, /PublisherSignatureVerifier/);
-  assert.match(gate, /signatureVerifier: PublisherSignatureVerifier\? = null/);
-  assert.match(gate, /if \(!modelFile\.isFile \|\| !metadataFile\.isFile \|\| signatureVerifier == null\) return false/);
+  assert.match(gate, /PinnedOfflineModelArtifact\.verify\(modelFile, metadataFile, expectedFilename\)/);
+  assert.match(gate, /if \(signatureVerifier == null\) return false/);
   assert.match(gate, /publisherKeyId/);
   assert.match(gate, /signedManifestPayload/);
   assert.match(gate, /publisherSignatureBase64/);
   assert.match(gate, /MessageDigest\.getInstance\("SHA-256"\)/);
   assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)/);
+  assert.match(pinned, /2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b/);
+  assert.match(pinned, /977_184_032L/);
   assert.match(engine, /private val trustGate: OfflineAiModelTrustGate/);
   assert.match(engine, /trustGate\.verify\(modelFile, metadataFile\)/);
-  assert.match(engine, /Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı/);
+  assert.match(engine, /Model güven zinciri ve dosya bütünlüğü doğrulanamadı/);
 });
 
 
-test('Android model import requires a separate signed manifest before atomic installation', async () => {
+test('Android model import accepts only the app-pinned artifact before atomic installation', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const pinned = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedOfflineModelArtifact.kt', import.meta.url), 'utf8');
+  assert.match(activity, /stageSelectedModel\(selected\)/);
+  assert.match(activity, /finishPinnedModelImport\(tempFile, actual, total\)/);
+  assert.match(activity, /PinnedOfflineModelArtifact\.matchesDigest\(actualSha256, actualBytes\)/);
+  assert.match(activity, /verify\(staging, metadataFileTemp, PinnedOfflineModelArtifact\.FILE_NAME\)/);
+  assert.match(activity, /\.put\("modelTrustVerified", modelTrustVerified\)/);
+  assert.match(activity, /newModelPlaced/);
+  assert.match(activity, /renameTo\(modelTarget!!\)/);
+  assert.match(gate, /PinnedOfflineModelArtifact\.verify/);
+  assert.match(pinned, /SOURCE_URL/);
+});
+
+
+test('legacy signed-manifest verification remains available only when a publisher key is explicitly configured', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
   assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
   assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
-  assert.match(activity, /stageSelectedModel\(selected\)/);
   assert.match(activity, /finishSignedModelImport\(selected\)/);
   assert.match(activity, /optString\("signatureAlgorithm"\) != "SHA256withECDSA"/);
-  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
   assert.match(activity, /publisherAuthenticityVerified", true/);
-  assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
-  assert.match(activity, /pendingModelStaging\?\.delete\(\)/);
-  assert.match(gate, /expectedFilename: String = modelFile\.name/);
-  assert.match(gate, /payloadSignerId != keyId/);
+  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)/);
   assert.match(gate, /sourceUrl\.scheme != "https"/);
-});
-
-
-test('signed model import stages bytes, verifies manifest and rolls back failed placement', async () => {
-  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
-  assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
-  assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
-  assert.match(activity, /private fun stageSelectedModel\(uri: Uri\)/);
-  assert.match(activity, /finishSignedModelImport\(selected\)/);
-  assert.match(activity, /val actual = digest\.digest\(\)/);
-  assert.match(activity, /manifest\.optInt\("schemaVersion", -1\) != 1/);
-  assert.match(activity, /manifest\.optString\("signatureAlgorithm"\) != "SHA256withECDSA"/);
-  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
-  assert.match(activity, /publisherAuthenticityVerified", true/);
-  assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
-  assert.match(activity, /pendingModelStaging\?\.delete\(\)/);
-  assert.match(activity, /newModelPlaced/);
-  assert.match(activity, /renameTo\(modelTarget!!\)/);
 });
 
 
@@ -692,8 +712,11 @@ test('native offline AI bridge serializes model load, generation and unload off 
   assert.match(activity, /fun loadModel\(\)/);
   assert.match(activity, /OfflineAiModelTrustGate\.fromPinnedPublisherConfig\(\)/);
   assert.match(activity, /engine\.load\(File\(filesDir, "offline-models\/" \+ MODEL_FILENAME\)\)/);
-  assert.match(activity, /fun generate\(prompt: String\)/);
+  assert.match(activity, /fun generate\(prompt: String, requestId: String\)/);
+  assert.match(activity, /requestId\.isBlank\(\).*requestId\.length > 96/);
   assert.match(activity, /engine\.generate\(prompt\)/);
+  assert.match(activity, /notifyOfflineAiRuntime\("generated", "Çevrimdışı yanıt hazır\.", response, requestId\)/);
+  assert.match(activity, /detail\.put\("requestId", requestId\)/);
   assert.match(activity, /fun unloadModel\(\)/);
   assert.match(activity, /offlineAiEngine\?\.unload\(\)/);
   assert.match(activity, /burteks-ai-runtime/);
@@ -701,14 +724,32 @@ test('native offline AI bridge serializes model load, generation and unload off 
 });
 
 
-test('signed model import calculates its own digest instead of trusting manually entered hashes', async () => {
+test('offline AI generation correlates native results and ignores stale request IDs', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(activity, /fun generate\(prompt: String, requestId: String\)/);
+  assert.match(activity, /detail\.put\("requestId", requestId\)/);
+  assert.match(main, /function createOfflineAiRequestId\(\)/);
+  assert.match(main, /bridge\.generate\(groundedPayload, requestId\)/);
+  assert.match(main, /detail\.requestId !== requestId\) return/);
+  assert.match(main, /pendingTeacherRequestId = createOfflineAiRequestId\(\)/);
+  assert.match(main, /pendingTeacherTimeout = window\.setTimeout\(/);
+  assert.match(main, /\}, 120000\)/);
+  assert.match(main, /detail\.requestId !== pendingTeacherRequestId\) return/);
+  assert.match(main, /if \(pendingTeacherRequestId && detail\.requestId !== pendingTeacherRequestId\) return/);
+});
+
+test('pinned model import calculates its own digest instead of trusting user-entered hashes', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.match(activity, /fun importModel\(\)/);
+  assert.match(activity, /fun openModelSource\(\)/);
+  assert.match(activity, /source\.host != "huggingface\.co"/);
+  assert.match(activity, /Intent\(Intent\.ACTION_VIEW, source\)/);
   assert.match(activity, /val actual = digest\.digest\(\)/);
-  assert.match(activity, /pendingModelSha256 = actual/);
-  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
+  assert.match(activity, /finishPinnedModelImport\(tempFile, actual, total\)/);
+  assert.match(activity, /PinnedOfflineModelArtifact\.matchesDigest\(actualSha256, actualBytes\)/);
   assert.doesNotMatch(activity, /fun importModel\(expectedSha256: String\)/);
   assert.doesNotMatch(screens, /offline-model-sha256/);
   assert.match(main, /bridge\.importModel\(\)/);
@@ -904,4 +945,14 @@ test('Android native Turkish speech output is explicit, bounded, stoppable, and 
   assert.match(main, /window\.AndroidTtsBridge\.stop\(\)/);
   assert.match(main, /burteks-ai-tts-result/);
   assert.match(screen, /id="assistant-speak-response"/);
+});
+
+
+test('Android model inspection and deletion tasks are guarded against Activity teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /private fun enqueueModelImportTask\(task: \(\) -> Unit\): Boolean/);
+  assert.match(activity, /private fun enqueueModelImportTask[\s\S]*?if \(activityDestroyed\) return false[\s\S]*?modelImportExecutor\.execute \{[\s\S]*?if \(!activityDestroyed\) task\(\)/);
+  assert.match(activity, /fun getModelStatus\(\)[\s\S]*?enqueueModelImportTask \{ inspectInstalledModel\(\) \}/);
+  assert.match(activity, /enqueueModelImportTask \{ deleteInstalledModel\(\) \}/);
+  assert.match(activity, /if \(activityDestroyed \|\| !::webView\.isInitialized \|\| !isTrustedAppOrigin\(\)\)/);
 });

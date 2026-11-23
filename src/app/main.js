@@ -16,9 +16,94 @@ import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
 import { getFormulaSchema, renderScreen } from './screens.js';
 import * as ChatService from './chat-service.js';
 import { setStorageStatus, reportStorageError, bindStorageRetry } from './storage-ui.js';
+import { applyTheme, readThemePreference } from './theme.js';
+
+let offlineAiRuntimeState = 'UNKNOWN';
+let offlineAiRequestSequence = 0;
+
+function createOfflineAiRequestId() {
+  const randomId = window.crypto?.randomUUID?.();
+  if (randomId) return randomId;
+  offlineAiRequestSequence += 1;
+  return `offline-${Date.now()}-${offlineAiRequestSequence}`;
+}
+
+window.addEventListener('burteks-ai-runtime', (event) => {
+  const status = event.detail?.status;
+  if (status === 'loaded' || status === 'unloaded' || status === 'error') {
+    offlineAiRuntimeState = status === 'loaded' ? 'LOADED' : status === 'unloaded' ? 'UNLOADED' : 'ERROR';
+  }
+});
+
+function isOfflineAiRuntimeLoaded() {
+  const bridge = window.AndroidOfflineModel;
+  if (!bridge || typeof bridge.getRuntimeStatus !== 'function') return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (loaded) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('burteks-ai-runtime', onStatus);
+      clearTimeout(timeout);
+      resolve(loaded);
+    };
+    const onStatus = (event) => {
+      const status = event.detail?.status;
+      if (status === 'loaded') finish(true);
+      else if (status === 'unloaded' || status === 'error') finish(false);
+    };
+    const timeout = setTimeout(() => finish(offlineAiRuntimeState === 'LOADED'), 5000);
+    window.addEventListener('burteks-ai-runtime', onStatus);
+    try {
+      bridge.getRuntimeStatus();
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+function generateWithOfflineAi(groundedPayload) {
+  const bridge = window.AndroidOfflineModel;
+  if (!bridge || typeof bridge.generate !== 'function') {
+    return Promise.reject(new Error('Android çevrimdışı model köprüsü kullanılamıyor.'));
+  }
+  const requestId = createOfflineAiRequestId();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (error, output) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('burteks-ai-runtime', onResult);
+      clearTimeout(timeout);
+      if (error) reject(error);
+      else resolve(output);
+    };
+    const onResult = (event) => {
+      const detail = event.detail || {};
+      if (detail.requestId !== requestId) return;
+      if (detail.status === 'generated') finish(null, detail.output || '');
+      else if (detail.status === 'error') finish(new Error(detail.message || 'Çevrimdışı yanıt üretilemedi.'));
+    };
+    const timeout = setTimeout(() => finish(new Error('Çevrimdışı model yanıtı zaman aşımına uğradı.')), 120000);
+    window.addEventListener('burteks-ai-runtime', onResult);
+    try {
+      bridge.generate(groundedPayload, requestId);
+    } catch (error) {
+      finish(error instanceof Error ? error : new Error('Çevrimdışı model çağrısı başlatılamadı.'));
+    }
+  });
+}
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
+let themeStorage = null;
+try { themeStorage = window.localStorage; } catch { /* Browser storage may be disabled. */ }
+let activeTheme = readThemePreference(themeStorage) || 'dark';
+applyTheme(activeTheme, document, themeStorage);
+document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+  activeTheme = activeTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(activeTheme, document, themeStorage);
+});
 
 window.addEventListener('burteks-ai-export-result', (event) => {
   const output = document.querySelector('#knowledge-status');
@@ -49,6 +134,7 @@ function render() {
     if (route !== 'chat' && cleanupChatScreen) {
       try { cleanupChatScreen(); } finally { cleanupChatScreen = null; }
     }
+    main.classList.toggle('home-dashboard', route === 'home');
     main.innerHTML = renderScreen(route);
     nav.innerHTML = renderNavigation(route);
     main.focus({ preventScroll: true });
@@ -95,7 +181,59 @@ function bindAssistantHome() {
       if(item.text){context+='\\n'+item.text;extracted++;}
       else unsupported.push(file.name+' ('+attachmentStatusLabel(item.status)+')');
     }
+    if (text && attachments.length === 0 && await isOfflineAiRuntimeLoaded()) {
+      const store = getKnowledgeStore();
+      if (!store) {
+        output.textContent = 'Çevrimdışı model hazır ancak yerel, incelenmiş teknik bilgi deposu kullanılamıyor.';
+        return;
+      }
+      try {
+        const teacherContext = buildTechnicalTeacherContext(store.load(), { query: text });
+        const teacherRequest = buildGroundedTeacherRequest(teacherContext);
+        if (teacherRequest.mode !== 'GROUNDED_GENERATION') {
+          output.textContent = teacherRequest.userMessage;
+          lastResponse = teacherRequest.userMessage;
+          return;
+        }
+        const groundedPayload = JSON.stringify({
+          ...teacherRequest,
+          outputFormat: {
+            type: 'JSON',
+            schema: { answer: 'string', citationIds: 'string[]' },
+            instruction: 'Yalnızca JSON nesnesi döndür; Markdown veya kod bloğu kullanma.'
+          }
+        });
+        if (groundedPayload.length > 7600) {
+          output.textContent = 'Kaynak bağlamı güvenli istek sınırını aşıyor. Daha dar bir soru sorun.';
+          return;
+        }
+        output.textContent = 'Qwen3 çevrimdışı modelinden kaynaklı yanıt alınıyor…';
+        const rawResponse = await generateWithOfflineAi(groundedPayload);
+        const parsedResponse = JSON.parse(rawResponse);
+        const validated = validateGroundedTeacherAnswer(teacherContext, parsedResponse);
+        const sourceLabels = validated.citations.map((citationId) => {
+          const claim = teacherContext.evidence.find((item) => item.claimId === citationId);
+          if (claim) return 'İddia ' + citationId + ': ' + claim.statement;
+          const source = teacherContext.evidence.flatMap((item) => item.sources)
+            .find((item) => item.sourceId === citationId);
+          return source ? 'Kaynak ' + citationId + ': ' + source.title : citationId;
+        });
+        lastResponse = validated.answer + '\\n\\nKaynaklar:\\n' + sourceLabels.join('\\n');
+        output.textContent = lastResponse;
+        const nativeTts = window.AndroidTtsBridge && typeof window.AndroidTtsBridge.speak === 'function';
+        if (speakButton) speakButton.hidden = !nativeTts && !('speechSynthesis' in window);
+        return;
+      } catch (error) {
+        output.textContent = error instanceof Error
+          ? 'Çevrimdışı yapay zekâ yanıtı doğrulanamadı: ' + error.message
+          : 'Çevrimdışı yapay zekâ yanıtı doğrulanamadı.';
+        return;
+      }
+    }
     const result=processAssistantMessage(context);lastResponse=(result.title?(result.title+'\\n\\n'+result.text):result.text);
+    if (text && attachments.length === 0 && window.AndroidOfflineModel) {
+      lastResponse += '\\n\\nNot: Qwen3 şu anda belleğe yüklenmediği için bu yanıt yerel hesaplama/sözlük katmanından üretildi. Offline AI ayarlarından doğrulanmış modeli yükleyebilirsiniz.';
+    }
     if(attachments.length)lastResponse+='\\n\\nDosya özeti: '+attachments.length+' ek seçildi, '+extracted+' dosyadan metin çıkarıldı.'+(unsupported.length?'\\nİçeriği bu sürümde çözümlenemeyen: '+unsupported.join(', '):'')+'\\nDosya metinleri yerel işlemciye bağlam olarak verildi; genel içerik anlama için canlı multimodal model henüz bağlı değil.';
     output.textContent=lastResponse;
     const nativeTts=window.AndroidTtsBridge&&typeof window.AndroidTtsBridge.speak==='function';
@@ -762,8 +900,17 @@ function bindTeacherScreen() {
       deviceStatus.textContent = "Cihaz tanılama bilgileri okunamadı.";
     }
   }
+  const modelSourceButton = document.querySelector('#offline-model-source');
   const modelImportButton = document.querySelector('#offline-model-import');
   const modelStatus = document.querySelector('#offline-model-status');
+  modelSourceButton?.addEventListener('click', () => {
+    const bridge = window.AndroidOfflineModel;
+    if (!bridge || typeof bridge.openModelSource !== 'function') {
+      if (modelStatus) modelStatus.textContent = 'Resmî model kaynağını açmak için Android uygulamasını kullanın.';
+      return;
+    }
+    bridge.openModelSource();
+  });
   if (modelImportButton && modelStatus) {
     modelImportButton.addEventListener('click', () => {
       const bridge = window.AndroidOfflineModel;
@@ -771,7 +918,7 @@ function bindTeacherScreen() {
         modelStatus.textContent = 'Bu işlem yalnızca Android uygulamasında kullanılabilir.';
         return;
       }
-      modelStatus.textContent = 'Önce model dosyasını seçin; uygulama SHA-256 değerini hesaplayacak ve sonraki adımda yayıncı imzalı JSON manifest isteyecek…';
+      modelStatus.textContent = 'LiteRT Community Qwen3 INT4 model dosyasını seçin. Uygulama dosya boyutunu ve SHA-256 özetini kendi sürümüne sabitlenmiş değerlerle karşılaştıracak…';
       bridge.importModel();
     });
     window.addEventListener('burteks-ai-model-import', (event) => {
@@ -802,29 +949,46 @@ function bindTeacherScreen() {
     const aiGenerateButton = document.querySelector('#offline-ai-generate');
     const aiRuntimeStatus = document.querySelector('#offline-ai-runtime-status');
     const aiOutput = document.querySelector('#offline-ai-output');
-    let publisherVerified = false;
+    let modelTrustVerified = false;
     let runtimeLoaded = false;
     let runtimeLoading = false;
     let runtimeGenerating = false;
     let runtimeUnloading = false;
     let pendingTeacherContext = null;
+    let pendingTeacherRequestId = null;
+    let pendingTeacherTimeout = null;
+    let pendingRuntimeOperationTimeout = null;
+    const clearRuntimeOperationTimeout = () => {
+      if (pendingRuntimeOperationTimeout !== null) window.clearTimeout(pendingRuntimeOperationTimeout);
+      pendingRuntimeOperationTimeout = null;
+    };
+    const startRuntimeOperationTimeout = (operation) => {
+      clearRuntimeOperationTimeout();
+      pendingRuntimeOperationTimeout = window.setTimeout(() => {
+        pendingRuntimeOperationTimeout = null;
+        if (operation === 'load') runtimeLoading = false;
+        if (operation === 'unload') runtimeUnloading = false;
+        updateRuntimeControls();
+        aiRuntimeStatus.textContent = operation === 'load'
+          ? 'Model yükleme işlemi 180 saniye içinde tamamlanmadı. Cihaz durumunu kontrol edip yeniden deneyebilirsiniz.'
+          : 'Model kapatma işlemi 180 saniye içinde tamamlanmadı. Durumu yenileyip tekrar kontrol edin.';
+      }, 180000);
+    };
     const updateRuntimeControls = () => {
-      if (aiLoadButton) aiLoadButton.disabled = !publisherVerified || runtimeLoaded || runtimeLoading;
+      if (aiLoadButton) aiLoadButton.disabled = !modelTrustVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
-      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !publisherVerified || runtimeGenerating || runtimeUnloading;
-      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !publisherVerified || runtimeGenerating || runtimeUnloading;
+      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !modelTrustVerified || runtimeGenerating || runtimeUnloading;
+      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !modelTrustVerified || runtimeGenerating || runtimeUnloading;
     };
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
-      publisherVerified = info.publisherAuthenticityVerified === true;
+      modelTrustVerified = info.modelTrustVerified === true;
       if (!info.installed) {
         modelStatus.textContent = 'Kurulu model bulunamadı.';
-      } else if (info.integrity === 'VERIFIED_LOCAL' && publisherVerified) {
-        modelStatus.textContent = `Model dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), SHA-256 ve yayıncı imzası doğrulandı.`;
-      } else if (info.integrity === 'VERIFIED_LOCAL' && info.publisherKeyConfigured !== true) {
-        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); bu uygulama sürümünde yayıncı public key tanımlı değil, model yüklenemez.`;
+      } else if (info.integrity === 'VERIFIED_LOCAL' && modelTrustVerified) {
+        modelStatus.textContent = `LiteRT Community Qwen3 dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), uygulamaya sabitlenmiş SHA-256 özetiyle doğrulandı.`;
       } else if (info.integrity === 'VERIFIED_LOCAL') {
-        modelStatus.textContent = `Yerel SHA-256 bütünlüğü doğrulandı (${(info.bytes / (1024 ** 3)).toFixed(2)} GB); yayıncı imzası doğrulanamadığı için model yüklenemez.`;
+        modelStatus.textContent = `Dosyanın yerel SHA-256 kaydı eşleşiyor ancak uygulamanın güvenilir model sürümüne ait değil; yükleme kapalı.`;
       } else {
         modelStatus.textContent = 'Model dosyası bulundu ancak yerel bütünlük kaydı doğrulanamadı. Model kullanılmamalıdır.';
       }
@@ -833,11 +997,12 @@ function bindTeacherScreen() {
 
     aiLoadButton?.addEventListener('click', () => {
       const bridge = window.AndroidOfflineModel;
-      if (!publisherVerified || typeof bridge?.loadModel !== 'function') {
-        aiRuntimeStatus.textContent = 'Önce yayıncı imzası doğrulanmış bir model kurulmalıdır.';
+      if (!modelTrustVerified || typeof bridge?.loadModel !== 'function') {
+        aiRuntimeStatus.textContent = 'Önce uygulamaya sabitlenmiş SHA-256 özetiyle doğrulanmış LiteRT Community Qwen3 modeli kurulmalıdır.';
         return;
       }
       runtimeLoading = true;
+      startRuntimeOperationTimeout('load');
       updateRuntimeControls();
       aiRuntimeStatus.textContent = 'Model arka planda belleğe yükleniyor; bu işlem zaman alabilir…';
       bridge.loadModel();
@@ -845,6 +1010,7 @@ function bindTeacherScreen() {
     aiUnloadButton?.addEventListener('click', () => {
       if (typeof window.AndroidOfflineModel?.unloadModel !== 'function') return;
       runtimeUnloading = true;
+      startRuntimeOperationTimeout('unload');
       updateRuntimeControls();
       aiRuntimeStatus.textContent = 'Model bellekten kapatılıyor…';
       window.AndroidOfflineModel.unloadModel();
@@ -887,29 +1053,49 @@ function bindTeacherScreen() {
           return;
         }
         pendingTeacherContext = context;
+        pendingTeacherRequestId = createOfflineAiRequestId();
+        const requestId = pendingTeacherRequestId;
+        pendingTeacherTimeout = window.setTimeout(() => {
+          if (pendingTeacherRequestId !== requestId) return;
+          pendingTeacherContext = null;
+          pendingTeacherRequestId = null;
+          pendingTeacherTimeout = null;
+          runtimeGenerating = false;
+          updateRuntimeControls();
+          aiOutput.textContent = 'Çevrimdışı model yanıtı 120 saniye içinde gelmedi. Modeli yeniden deneyebilir veya cihaz durumunu kontrol edebilirsiniz.';
+          aiRuntimeStatus.textContent = 'Yanıt zaman aşımına uğradı; geç gelen sonuçlar kabul edilmeyecek.';
+        }, 120000);
         runtimeGenerating = true;
         updateRuntimeControls();
         aiOutput.textContent = 'İncelenmiş kaynaklar bağlama ekleniyor; yanıt hazırlanıyor…';
         aiRuntimeStatus.textContent = 'Yanıt yalnızca geçerli, incelenmiş teknik kanıt üzerinden üretiliyor…';
-        window.AndroidOfflineModel.generate(groundedPayload);
+        window.AndroidOfflineModel.generate(groundedPayload, pendingTeacherRequestId);
       } catch (error) {
+        if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
+        pendingTeacherTimeout = null;
         pendingTeacherContext = null;
+        pendingTeacherRequestId = null;
+        runtimeGenerating = false;
+        updateRuntimeControls();
         aiRuntimeStatus.textContent = error instanceof Error ? error.message : 'Kaynaklı öğretmen bağlamı hazırlanamadı.';
       }
     });
     window.addEventListener('burteks-ai-runtime', (event) => {
       const detail = event.detail || {};
       if (detail.status === 'loaded') {
+        clearRuntimeOperationTimeout();
         runtimeLoaded = true;
         runtimeLoading = false;
         runtimeUnloading = false;
       }
       if (detail.status === 'unloaded') {
+        clearRuntimeOperationTimeout();
         runtimeLoaded = false;
         runtimeLoading = false;
         runtimeUnloading = false;
       }
       if (detail.status === 'generated') {
+        if (!detail.requestId || detail.requestId !== pendingTeacherRequestId) return;
         runtimeLoaded = true;
         runtimeGenerating = false;
         try {
@@ -932,13 +1118,22 @@ function bindTeacherScreen() {
             ? 'Yanıt güvenli kaynak/atıf denetiminden geçmedi: ' + error.message
             : 'Model yanıtı geçerli kaynaklı JSON biçiminde değil; kabul edilmedi.';
         } finally {
+          if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
+          pendingTeacherTimeout = null;
           pendingTeacherContext = null;
+          pendingTeacherRequestId = null;
         }
       } else if (detail.status === 'error') {
+        if (pendingTeacherRequestId && detail.requestId !== pendingTeacherRequestId) return;
+        if (!pendingTeacherRequestId && detail.requestId) return;
+        clearRuntimeOperationTimeout();
+        if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
+        pendingTeacherTimeout = null;
         runtimeLoading = false;
         runtimeGenerating = false;
         runtimeUnloading = false;
         pendingTeacherContext = null;
+        pendingTeacherRequestId = null;
         aiOutput.textContent = detail.message || 'Çevrimdışı işlem başarısız.';
       }
       if (aiRuntimeStatus) aiRuntimeStatus.textContent = detail.message || 'Çevrimdışı model durumu güncellendi.';

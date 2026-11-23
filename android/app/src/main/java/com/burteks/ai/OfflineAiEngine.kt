@@ -13,8 +13,11 @@ import java.io.File
  * CPU-first LiteRT-LM lifecycle wrapper.
  *
  * MainActivity exposes this engine through a guarded native bridge and a
- * dedicated single-thread executor. Publisher signature and device preflight
- * checks must pass before any model can be loaded.
+ * dedicated single-thread executor. The configured trust gate must pass before
+ * loading: this may be release-pinned SHA-256 artifact verification or a
+ * separately configured publisher-signature verifier. These are distinct trust
+ * modes; a pinned digest is not a publisher signature. Device preflight checks
+ * must also pass before loading.
  */
 internal class OfflineAiEngine(
     context: Context,
@@ -23,7 +26,7 @@ internal class OfflineAiEngine(
     private companion object {
         const val MAX_OUTPUT_TOKENS = 512
         val SYSTEM_INSTRUCTION = """
-            Sen BURTEKS-AI'nin Türkçe tekstil teknik öğretmenisin.
+            Sen TEXORA AI'nin Türkçe tekstil teknik öğretmenisin.
             Görevin tekstil mühendisliği, iplik, dokuma, örme, boya-terbiye,
             kalite kavramları, makinelerin çalışma prensipleri, teknik hesaplar
             ve eğitim amaçlı örnek senaryolar hakkında açık ve öğretici bilgi vermektir.
@@ -68,7 +71,7 @@ internal class OfflineAiEngine(
         }
         val metadataFile = File(modelFile.parentFile, "model-integrity.json")
         require(trustGate.verify(modelFile, metadataFile)) {
-            "Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı; inference kapalı."
+            "Model güven zinciri ve dosya bütünlüğü doğrulanamadı; inference kapalı."
         }
 
         val candidate = Engine(

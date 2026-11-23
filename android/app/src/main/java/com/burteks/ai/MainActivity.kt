@@ -73,6 +73,7 @@ class MainActivity : Activity() {
     private val textRecognizerDelegate = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private val textRecognizer: TextRecognizer by textRecognizerDelegate
     private var offlineAiEngine: OfflineAiEngine? = null
+    @Volatile private var activityDestroyed = false;
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
@@ -693,13 +694,13 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getModelStatus() {
             if (!isTrustedAppOrigin()) return
-            modelImportExecutor.execute { inspectInstalledModel() }
+            enqueueModelImportTask { inspectInstalledModel() }
         }
 
         @JavascriptInterface
         fun getRuntimeStatus() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 val loaded = offlineAiEngine?.isLoaded() == true
                 notifyOfflineAiRuntime(if (loaded) "loaded" else "unloaded",
                     if (loaded) "Çevrimdışı model bellekte hazır." else "Çevrimdışı model belleğe yüklenmedi.")
@@ -709,7 +710,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun loadModel() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     val engine = offlineAiEngine ?: OfflineAiEngine(
                         this@MainActivity,
@@ -717,7 +718,7 @@ class MainActivity : Activity() {
                     )
                     engine.load(File(filesDir, "offline-models/" + MODEL_FILENAME))
                     offlineAiEngine = engine
-                    notifyOfflineAiRuntime("loaded", "Yayıncı imzası doğrulandı; çevrimdışı model belleğe yüklendi.")
+                    notifyOfflineAiRuntime("loaded", "Uygulamaya sabitlenmiş SHA-256 özeti ve dosya boyutu yeniden doğrulandı; çevrimdışı model belleğe yüklendi.")
                 } catch (error: Exception) {
                     notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı model yüklenemedi.")
                 }
@@ -725,19 +726,20 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun generate(prompt: String) {
+        fun generate(prompt: String, requestId: String) {
             if (!isTrustedAppOrigin()) return
+            if (requestId.isBlank() || requestId.length > 96 || !requestId.matches(Regex("[A-Za-z0-9._:-]+"))) return
             if (prompt.isBlank() || prompt.length > 7600) {
-                notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.")
+                notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.", requestId = requestId)
                 return
             }
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
                     val response = engine.generate(prompt)
-                    notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response)
+                    notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response, requestId)
                 } catch (error: Exception) {
-                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.")
+                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.", requestId = requestId)
                 }
             }
         }
@@ -745,7 +747,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun unloadModel() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     offlineAiEngine?.unload()
                     offlineAiEngine = null
@@ -764,14 +766,14 @@ class MainActivity : Activity() {
                     .setTitle("Çevrimdışı modeli kaldır")
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
                     .setPositiveButton("Kaldır") { _, _ ->
-                        offlineAiExecutor.execute {
+                        enqueueOfflineAiTask {
                             try {
                                 offlineAiEngine?.unload()
                             } catch (_: Exception) {
                                 // Continue removal; the model file is not exposed to other apps.
                             } finally {
                                 offlineAiEngine = null
-                                modelImportExecutor.execute { deleteInstalledModel() }
+                                enqueueModelImportTask { deleteInstalledModel() }
                             }
                         }
                     }
@@ -781,17 +783,34 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun openModelSource() {
+            if (!isTrustedAppOrigin()) return
+            runOnUiThread {
+                if (!isTrustedAppOrigin()) return@runOnUiThread
+                try {
+                    val source = Uri.parse(PinnedOfflineModelArtifact.SOURCE_URL)
+                    if (source.scheme != "https" || source.host != "huggingface.co") {
+                        throw IllegalStateException("Model kaynağı güvenli değil.")
+                    }
+                    startActivity(Intent(Intent.ACTION_VIEW, source))
+                } catch (_: Exception) {
+                    notifyModelImportResult("error", "Model kaynağı açılamadı. Tarayıcınızdan sonra tekrar deneyebilirsiniz.")
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun importModel() {
             if (!isTrustedAppOrigin()) return
             runOnUiThread {
                 if (!isTrustedAppOrigin() || modelImportInProgress) return@runOnUiThread
                 modelImportInProgress = true
-                offlineAiExecutor.execute {
+                val accepted = enqueueOfflineAiTask {
                     try {
                         offlineAiEngine?.unload()
                         offlineAiEngine = null
                         runOnUiThread {
-                            if (!isTrustedAppOrigin()) {
+                            if (activityDestroyed || !isTrustedAppOrigin()) {
                                 modelImportInProgress = false
                                 notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
                                 return@runOnUiThread
@@ -811,16 +830,21 @@ class MainActivity : Activity() {
                         runOnUiThread { notifyModelImportResult("error", error.message ?: "Model kapatılamadı.") }
                     }
                 }
+                if (!accepted) {
+                    modelImportInProgress = false
+                    notifyModelImportResult("error", "Model işlemi başlatılamadı. Ekranı yeniden açıp tekrar deneyin.")
+                }
             }
         }
     }
 
-    private fun notifyOfflineAiRuntime(status: String, message: String, output: String? = null) {
-        if (!::webView.isInitialized) return
+    private fun notifyOfflineAiRuntime(status: String, message: String, output: String? = null, requestId: String? = null) {
+        if (activityDestroyed || !::webView.isInitialized) return
         val detail = org.json.JSONObject()
             .put("status", status)
             .put("message", message)
         if (output != null) detail.put("output", output)
+        if (!requestId.isNullOrBlank()) detail.put("requestId", requestId)
         runOnUiThread {
             if (::webView.isInitialized && isTrustedAppOrigin()) {
                 webView.evaluateJavascript(
@@ -832,7 +856,7 @@ class MainActivity : Activity() {
     }
 
     private fun notifyModelImportResult(status: String, message: String) {
-        if (!::webView.isInitialized || !isTrustedAppOrigin()) return
+        if (activityDestroyed || !::webView.isInitialized || !isTrustedAppOrigin()) return
         val safeStatus = when (status) {
             "success" -> "success"
             "cancelled" -> "cancelled"
@@ -841,6 +865,76 @@ class MainActivity : Activity() {
         }
         val safeMessage = org.json.JSONObject.quote(message)
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
+    }
+
+    private fun finishPinnedModelImport(staging: File, actualSha256: String, actualBytes: Long) {
+        var metadataTemp: File? = null
+        var modelBackup: File? = null
+        var metadataBackup: File? = null
+        var modelTarget: File? = null
+        var metadataTarget: File? = null
+        var newModelPlaced = false
+        var newMetadataPlaced = false
+        try {
+            if (!PinnedOfflineModelArtifact.matchesDigest(actualSha256, actualBytes)) {
+                throw IllegalStateException("Seçilen dosya, uygulamaya sabitlenmiş LiteRT Community Qwen3 modelinin SHA-256 özeti veya boyutuyla eşleşmiyor.")
+            }
+
+            val dir = File(filesDir, "offline-models")
+            val metadataFileTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
+            metadataTemp = metadataFileTemp
+            metadataFileTemp.writeText(PinnedOfflineModelArtifact.createMetadata().toString(), Charsets.UTF_8)
+            if (!OfflineAiModelTrustGate.fromPinnedPublisherConfig()
+                    .verify(staging, metadataFileTemp, PinnedOfflineModelArtifact.FILE_NAME)
+            ) {
+                throw IllegalStateException("Modelin uygulamaya sabitlenmiş SHA-256 özeti doğrulanamadı; kurulum iptal edildi.")
+            }
+
+            val target = File(dir, PinnedOfflineModelArtifact.FILE_NAME)
+            val targetMetadata = File(dir, MODEL_METADATA_FILENAME)
+            val backup = File(dir, ".previous-model.bak")
+            val metadataBackupFile = File(dir, ".previous-metadata.bak")
+            modelTarget = target
+            metadataTarget = targetMetadata
+            modelBackup = backup
+            metadataBackup = metadataBackupFile
+
+            if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
+            if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
+            if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
+            if (targetMetadata.exists() && !targetMetadata.renameTo(metadataBackupFile)) {
+                if (backup.exists()) backup.renameTo(target)
+                throw IllegalStateException("Mevcut model metadata yedeklenemedi.")
+            }
+            if (!staging.renameTo(target)) throw IllegalStateException("Model dosyası atomik olarak yerleştirilemedi.")
+            newModelPlaced = true
+            if (!metadataFileTemp.renameTo(targetMetadata)) throw IllegalStateException("Model doğrulama kaydı atomik olarak yerleştirilemedi.")
+            newMetadataPlaced = true
+
+            backup.delete()
+            metadataBackupFile.delete()
+            runOnUiThread {
+                notifyModelImportResult(
+                    "success",
+                    "LiteRT Community Qwen3 modeli, uygulamaya sabitlenmiş SHA-256 özeti ve dosya boyutuyla eşleşti; kuruldu. Model henüz bu cihazda inference testinden geçmedi."
+                )
+            }
+        } catch (error: Exception) {
+            metadataTemp?.delete()
+            if (newMetadataPlaced) metadataTarget?.delete()
+            if (newModelPlaced) modelTarget?.delete()
+            modelBackup?.takeIf { it.exists() }?.renameTo(modelTarget!!)
+            metadataBackup?.takeIf { it.exists() }?.renameTo(metadataTarget!!)
+            staging.delete()
+            runOnUiThread {
+                notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
+            }
+        } finally {
+            pendingModelStaging = null
+            pendingModelBytes = null
+            pendingModelSha256 = null
+            modelImportInProgress = false
+        }
     }
 
     private fun stageSelectedModel(uri: Uri) {
@@ -872,33 +966,10 @@ class MainActivity : Activity() {
                 } }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
 
-                runOnUiThread {
-                    if (!isTrustedAppOrigin()) {
-                        tempFile.delete()
-                        pendingModelSha256 = null
-                        modelImportInProgress = false
-                        notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
-                        return@runOnUiThread
-                    }
-                    pendingModelSha256 = actual
-                    pendingModelStaging = tempFile
-                    pendingModelBytes = total
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/json"
-                    }
-                    try {
-                        notifyModelImportResult("pending", "Model SHA-256 özeti hesaplandı. Şimdi yayıncının imzalı JSON manifest dosyasını seçin.")
-                        startActivityForResult(intent, MODEL_MANIFEST_IMPORT_REQUEST_CODE)
-                    } catch (_: Exception) {
-                        tempFile.delete()
-                        pendingModelStaging = null
-                        pendingModelBytes = null
-                        pendingModelSha256 = null
-                        modelImportInProgress = false
-                        notifyModelImportResult("error", "İmzalı manifest dosya seçicisi açılamadı.")
-                    }
+                if (!isTrustedAppOrigin()) {
+                    throw IllegalStateException("Güvenilir uygulama ekranı etkin değil.")
                 }
+                finishPinnedModelImport(tempFile, actual, total)
             } catch (error: Exception) {
                 staging?.delete()
                 pendingModelSha256 = null
@@ -1053,11 +1124,11 @@ class MainActivity : Activity() {
                 }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 val valid = expected.matches(Regex("[a-f0-9]{64}")) && actual == expected && model.length() == expectedBytes
-                val publisherVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
+                val modelTrustVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile, MODEL_FILENAME)
                 org.json.JSONObject().put("installed", true)
                     .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
                     .put("bytes", model.length()).put("sha256", actual)
-                    .put("publisherAuthenticityVerified", publisherVerified)
+                    .put("modelTrustVerified", modelTrustVerified)
                     .put("publisherKeyConfigured", publisherKeyConfigured)
             }
         } catch (_: Exception) {
@@ -1214,22 +1285,41 @@ class MainActivity : Activity() {
         releaseOfflineAiForMemoryPressure()
     }
 
-    private fun releaseOfflineAiForMemoryPressure() {
-        try {
-            offlineAiExecutor.execute {
-                val engine = offlineAiEngine
-                offlineAiEngine = null
-                try {
-                    engine?.unload()
-                    if (engine != null) {
-                        notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
-                    }
-                } catch (_: Exception) {
-                    notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı.")
-                }
+    private fun enqueueModelImportTask(task: () -> Unit): Boolean {
+        if (activityDestroyed) return false
+        return try {
+            modelImportExecutor.execute {
+                if (!activityDestroyed) task()
             }
-        } catch (_: Exception) {
-            // Teardown may already have shut down the executor.
+            true
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            false
+        }
+    }
+    private fun enqueueOfflineAiTask(task: () -> Unit): Boolean {
+        if (activityDestroyed) return false
+        return try {
+            offlineAiExecutor.execute {
+                if (!activityDestroyed) task()
+            }
+            true
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            false
+        }
+    }
+
+    private fun releaseOfflineAiForMemoryPressure() {
+        enqueueOfflineAiTask {
+            val engine = offlineAiEngine
+            offlineAiEngine = null
+            try {
+                engine?.unload()
+                if (engine != null) {
+                    notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
+                }
+            } catch (_: Exception) {
+                notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı.")
+            }
         }
     }
 
@@ -1243,6 +1333,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        activityDestroyed = true
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         pendingSpeechRequestId = null

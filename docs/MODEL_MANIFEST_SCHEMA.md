@@ -1,83 +1,40 @@
-# BURTEKS-AI çevrimdışı model imza manifesti
+# TEXORA AI çevrimdışı model güven zinciri
 
-Bu belge Android model içe aktarma akışının beklediği imzalı yan dosya biçimini tanımlar. Manifest, model dosyasından ayrı seçilir. SHA-256 yalnızca dosya bütünlüğünü; ECDSA imzası ise model yayıncısının kimliğini doğrular.
+## Varsayılan Android modeli
 
-## İmza biçimi
+Uygulamanın varsayılan çevrimdışı modeli, LiteRT Community tarafından yayımlanan Qwen3-1.7B INT4 LiteRT-LM artifact'idir:
 
-- Şema: `schemaVersion = 1`
-- Algoritma: `SHA256withECDSA`
-- Anahtar: NIST P-256 EC private/public key çifti
-- İmzalanan veri: `signedManifestPayload` alanının UTF-8 byte dizisi
-- İmza kodlaması: Base64 içinde ASN.1 DER ECDSA imzası
-- Android public key biçimi: X.509 SubjectPublicKeyInfo DER, Base64
+- Dosya: `Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm`
+- Boyut: 977,184,032 byte
+- SHA-256: `2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b`
+- Sabit upstream revision: `d9b8a9126e5ac18591306eacd4311ba43b92421e`
+- Kaynak: https://huggingface.co/litert-community/Qwen3-1.7B/resolve/d9b8a9126e5ac18591306eacd4311ba43b92421e/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm
+- Lisans: Apache-2.0 (model kartında belirtilmiştir).
 
-Örnek payload alanları:
+Bu sürümde uygulama, dosya seçildikten sonra boyutu ve SHA-256 özetini kendi Android koduna sabitlenmiş değerlerle karşılaştırır. Aynı doğrulama model yüklenirken ve kurulu model durumu okunurken yeniden yapılır. Kullanıcının seçtiği manifestteki hash, kaynak veya public key güven kaynağı olarak kabul edilmez.
 
-```json
-{
-  "schemaVersion": 1,
-  "signerId": "burteks-model-release-v1",
-  "filename": "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
-  "sha256": "64-karakterlik-kucuk-harf-sha256",
-  "bytes": 932000000,
-  "version": "1.0.0",
-  "sourceUrl": "https://trusted.example/model.litertlm"
-}
-```
+Bu yöntem, upstream model yayıncısının dosyayı ECDSA ile imzaladığı anlamına gelmez. Güven, uygulama sürümüne sabitlenmiş dosya özeti ve immutable upstream revision üzerinden kurulur. Dosya bu değerlerle eşleşmezse kurulum ve inference reddedilir.
 
-Bu nesne JSON olarak bir kez serileştirilir ve imzalanan tam metin `signedManifestPayload` içine yazılır. Alan sırası veya boşluklar sonradan değiştirilmemelidir.
+## İsteğe bağlı yayıncı imzası biçimi
 
-## Üst seviye manifest
+Uygulamada ayrıca ECDSA P-256 / SHA256withECDSA imzalı yan manifestleri doğrulayabilen ayrı bir yol korunur. Bu yol için Android uygulamasına yalnızca public key aktarılır; private key hiçbir zaman uygulamaya, APK'ya veya Git deposuna konmaz.
 
-Üst seviye JSON aşağıdaki alanları içerir:
-
-- `schemaVersion`
-- `signatureAlgorithm`
+Manifest şeması:
+- `schemaVersion = 1`
+- `signatureAlgorithm = SHA256withECDSA`
 - `publisherKeyId`
 - `signedManifestPayload`
 - `publisherSignatureBase64`
 
-Ayrıca ortak JavaScript doğrulayıcısıyla aynı imzayı denetleyebilmek için payload alanları ve `signature` alanı da üst seviyede bulunur. Android uygulaması yalnızca kendi içine sabitlenmiş public key'i kullanır; manifest içindeki bir public key hiçbir zaman güvenilir kabul edilmez.
-
-## Manifest üretimi
-
-`scripts/create-model-manifest.mjs` model dosyasını akış halinde okuyup SHA-256 ve byte boyutunu hesaplar, payload'ı P-256 anahtarıyla imzalar ve manifesti yeni bir dosya olarak yazar. Mevcut dosyanın üzerine yazmaz.
-
-Örnek kullanım:
-
-```sh
-export BURTEKS_MODEL_SIGNING_PRIVATE_KEY_PEM="$(cat /secure/path/model-signing-private-key.pem)"
-node scripts/create-model-manifest.mjs ./Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm ./model-manifest.json burteks-model-release-v1 1.0.0 https://trusted.example/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm
-unset BURTEKS_MODEL_SIGNING_PRIVATE_KEY_PEM
-```
-
-Komut satırı örneğindeki placeholder gerçek anahtar değildir. Gerçek private key:
-- Git deposuna, APK'ya veya manifest dosyasına konmaz.
-- Sohbetlere, loglara veya kaynak koduna yazılmaz.
-- Yetkili model yayıncısının kontrollü imzalama ortamında tutulur.
-- Sadece imzalama işlemi sırasında süreç ortamına aktarılır ve işlem bitince ortamdan temizlenir.
-
-Android derlemesine yalnızca public key aktarılır:
-- `BURTEKS_MODEL_PUBLISHER_KEY_ID`
-- `BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64`
-
-DER/Base64 public key, private key dosyasından aşağıdaki gibi türetilebilir; komut yalnızca public key çıktısını üretir:
-
-```sh
-openssl pkey -in /secure/path/model-signing-private-key.pem -pubout -outform DER | base64 -w0
-```
-
-Android uygulamasını imzalayan keystore ile model manifestini imzalayan P-256 key pair birbirinden tamamen ayrıdır. Birinin private key'i diğer amaçla kullanılmamalıdır.
-
-Bu iki değer birlikte verilmelidir. Biri eksikse Gradle derlemesi durur. İkisi de yoksa uygulamanın trust gate'i kapalı kalır ve model yüklenmez. CI varsayılanında henüz yayıncı anahtarı tanımlı değildir.
+Bu imza yolu varsayılan Qwen3 artifact pininin yerine geçmez; yalnızca açıkça yapılandırılmış yayıncı anahtarı bulunan özel dağıtımlar içindir.
 
 ## Android içe aktarma sırası
 
-1. Kullanıcı model dosyasını seçer.
-2. Uygulama 1,5 GB sınırını ve kullanıcının verdiği SHA-256 değerini kontrol eder.
-3. Kullanıcı imzalı JSON manifest dosyasını seçer.
-4. Uygulama şema, key ID, imza, dosya adı, byte boyutu, SHA-256, sürüm ve HTTPS kaynak adresini doğrular.
-5. İmza doğrulanırsa model ve metadata yedekleme/geri alma korumalı biçimde yerleştirilir.
-6. Kurulu modelin durumu her kontrolde yeniden hash ve yayıncı imzası doğrulamasından geçirilir.
+1. Kullanıcı tam olarak yukarıdaki model dosyasını seçer.
+2. Uygulama dosyayı geçici alana akış halinde kopyalar ve SHA-256 hesaplar.
+3. Dosya adı, byte sayısı ve hash sürüme gömülü pinle eşleşmezse dosya silinir ve kurulum durur.
+4. Eşleşme varsa uygulama doğrulama metadata'sını kendisi üretir.
+5. Model ve metadata yedekleme/geri alma korumalı biçimde atomik olarak yerleştirilir.
+6. Model yüklenirken dosyanın SHA-256 özeti tekrar hesaplanır; eşleşme yoksa LiteRT-LM motoru başlatılmaz.
 
-Gerçek yayıncı anahtarı ve doğrulanmış model kaynağı tanımlanmadan imzalama/kurulum kabulü tamamlanmış sayılmaz. Fiziksel cihazda model inference testi ayrıca zorunludur.
+Modelin kurulması, belirli bir telefonda çalıştığını kanıtlamaz. Android derlemesi, emülatör testi ve fiziksel cihazda gerçek inference testi ayrı kabul ölçütleridir.

@@ -98,14 +98,14 @@ function card(title, body, action, route) {
 export function renderHome() {
   return `
     <section class="page-heading assistant-home">
-      <p class="eyebrow">BURTEKS-AI · TEKSTİL ASİSTANI</p>
+      <p class="eyebrow">TEXORA AI · TEKSTİL ASİSTANI</p>
       <h1>Bugün ne öğrenmek<br><span>veya hesaplamak istiyorsun?</span></h1>
       <p class="lead">Tek giriş noktası. Araçlar arka planda yönlendirilir. Canlı fabrika yönetimi, stok veya üretim kaydı tutmaz; yalnızca eğitim, teknik referans ve teorik simülasyon sunar.</p>
     </section>
     <section class="panel assistant-chat-entry">
       <form id="assistant-home-form" class="knowledge-form">
-        <label class="field-label" for="assistant-home-prompt">BURTEKS-AI'ye sor</label>
-        <textarea id="assistant-home-prompt" class="control" rows="4" maxlength="1200" placeholder="BURTEKS-AI’ye yaz veya konuş…"></textarea>
+        <label class="field-label" for="assistant-home-prompt">TEXORA AI'ye sor</label>
+        <textarea id="assistant-home-prompt" class="control" rows="4" maxlength="1200" placeholder="TEXORA AI’ye yaz veya konuş…"></textarea>
         <div class="assistant-input-tools"><label class="assistant-attach-button" for="assistant-file-input">＋ Dosya ekle</label><input id="assistant-file-input" type="file" accept="*/*" multiple hidden><label class="assistant-attach-button" for="assistant-camera-input">📷 Kamerayla belge çek</label><input id="assistant-camera-input" type="file" accept="image/*" capture="environment" hidden><button type="button" id="assistant-voice-button" class="assistant-tool-button" aria-pressed="false">🎙️ Sesle sor</button><button type="submit" class="assistant-send-button" aria-label="Gönder">↑</button></div>
         <div id="assistant-file-list" class="assistant-file-list" aria-live="polite"></div>
       </form>
@@ -551,10 +551,11 @@ export function renderTeacher() {
       <div class="teacher-mark">✳</div>
       <h2>Çevrimdışı model cihaz kontrolü</h2>
       <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
-      <button id="offline-model-import" class="secondary-button" type="button">Model ve imzalı manifesti içe aktar</button>
+      <button id="offline-model-source" class="secondary-button" type="button">Resmî Qwen3 model dosyasını aç</button>
+      <button id="offline-model-import" class="secondary-button" type="button">İndirilmiş model dosyasını seç</button>
       <button id="offline-model-refresh" class="secondary-button" type="button">Kurulu model durumunu denetle</button>
       <button id="offline-model-remove" class="secondary-button" type="button">Kurulu modeli kaldır</button>
-      <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Model dosyası APK dışında tutulur. İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest. SHA-256 yalnızca dosya bütünlüğünü kontrol eder; uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz.</p>
+      <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Qwen3-1.7B INT4 dosyası yaklaşık 932 MB'tır. Modeli resmî kaynaktan indirin, ardından dosya seçiciden seçin. Kurulumda dosya boyutu ve SHA-256 özeti uygulamaya sabitlenmiş değerlerle doğrulanır; ayrı manifest gerekmez. İndirme ve kurulum için en az 3 GB boş alan bırakın.</p>
       <button id="offline-ai-load" class="secondary-button" type="button" disabled>Doğrulanmış modeli belleğe yükle</button>
       <button id="offline-ai-unload" class="secondary-button" type="button" disabled>Modeli bellekten kapat</button>
       <label class="field-label">Çevrimdışı teknik öğretmen sorusu (en fazla 120 karakter; yalnızca incelenmiş kanıtla)

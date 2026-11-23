@@ -1,0 +1,60 @@
+name: TEXORA PostgreSQL CI
+
+on:
+  pull_request:
+    paths:
+      - "BURTEKS-AI/backend/database/migrations/**"
+      - "src/core/texora-postgres-adapter.js"
+      - "tests/**"
+      - "scripts/test-texora-postgres.sh"
+      - ".github/workflows/texora-postgres-ci.yml"
+      - "package.json"
+  push:
+    branches:
+      - main
+      - stage-588-texora-knowledge-foundation
+    paths:
+      - "BURTEKS-AI/backend/database/migrations/**"
+      - "src/core/texora-postgres-adapter.js"
+      - "tests/**"
+      - "scripts/test-texora-postgres.sh"
+      - ".github/workflows/texora-postgres-ci.yml"
+      - "package.json"
+
+permissions:
+  contents: read
+
+jobs:
+  node-and-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: texora_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d texora_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/texora_test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run JavaScript test suite
+        run: npm test
+      - name: Apply migrations and run PostgreSQL smoke test
+        run: sh scripts/test-texora-postgres.sh

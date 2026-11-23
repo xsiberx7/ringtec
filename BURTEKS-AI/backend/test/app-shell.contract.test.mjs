@@ -57,10 +57,10 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('knowledge'), /Yerel taslak deposu/i);
   assert.match(renderScreen('teacher'), /teacher-query-form/);
   assert.match(renderScreen('teacher'), /Canlı yapay zekâ modeli bağlı değil/i);
-  assert.match(renderScreen('teacher'), /SHA-256 yalnızca dosya bütünlüğünü kontrol eder/);
-  assert.match(renderScreen('teacher'), /İçe aktarma iki dosya ister: model ve yayıncı imzalı JSON manifest/);
-  assert.match(renderScreen('teacher'), /uygulamaya sabitlenmiş yayıncı anahtarıyla imza doğrulanmadan model çalıştırılmaz/);
-  assert.match(renderScreen('teacher'), /Model ve imzalı manifesti içe aktar/);
+  assert.match(renderScreen('teacher'), /Qwen3-1.7B INT4 dosyası yaklaşık 932 MB'tır/);
+  assert.match(renderScreen('teacher'), /SHA-256 özeti uygulamaya sabitlenmiş değerlerle doğrulanır/);
+  assert.match(renderScreen('teacher'), /offline-model-source/);
+  assert.match(renderScreen('teacher'), /İndirilmiş model dosyasını seç/);
   assert.doesNotMatch(renderScreen('teacher'), /offline-model-sha256/);
   assert.match(renderScreen('teacher'), /offline-ai-load/);
   assert.match(renderScreen('teacher'), /offline-ai-unload/);
@@ -84,7 +84,7 @@ test('PWA metadata and responsive styles are present', async () => {
   const academyCatalog = await readFile(new URL('../../../src/app/academy-catalog.js', import.meta.url), 'utf8');
   const competencyCatalog = await readFile(new URL('../../../src/app/competency-catalog.js', import.meta.url), 'utf8');
   const localKnowledgeStore = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
-  assert.equal(manifest.short_name, 'BURTEKS-AI');
+  assert.equal(manifest.short_name, 'TEXORA AI');
   assert.equal(manifest.lang, 'tr-TR');
   assert.ok(manifest.icons.some((icon) => icon.src === './icon.svg' && icon.sizes === 'any'));
   assert.match(css, /@media \(max-width: 520px\)/);
@@ -970,9 +970,9 @@ test('offline AI trust, compatibility, model repository and runtime modules are 
 });
 
 
-test('offline teacher controls require publisher verification and render model output as text', async () => {
+test('offline teacher controls require trusted model verification and render model output as text', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
-  assert.match(main, /publisherVerified = info\.publisherAuthenticityVerified === true/);
+  assert.match(main, /modelTrustVerified = info\.modelTrustVerified === true/);
   assert.match(main, /buildGroundedTeacherRequest\(context\)/);
   assert.match(main, /validateGroundedTeacherAnswer\(pendingTeacherContext, parsed\)/);
   assert.match(main, /citationDetails/);
@@ -980,18 +980,18 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /source\.publisher/);
   assert.match(main, /source\.sourceUrl/);
   assert.match(main, /INSUFFICIENT_VERIFIED_EVIDENCE/);
-  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified/);
+  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !modelTrustVerified/);
   assert.match(main, /bridge\.loadModel\(\)/);
   assert.match(main, /bridge\.importModel\(\)/);
   assert.doesNotMatch(main, /modelHashInput/);
-  assert.match(main, /window\.AndroidOfflineModel\.generate\(groundedPayload\)/);
+  assert.match(main, /window\.AndroidOfflineModel\.generate\(groundedPayload, pendingTeacherRequestId\)/);
   assert.match(main, /AndroidOfflineModel\.unloadModel\(\)/);
   assert.match(main, /burteks-ai-runtime/);
   assert.match(main, /aiOutput\.textContent = validated\.answer/);
   assert.match(main, /runtimeLoading = true/);
   assert.match(main, /runtimeGenerating = true/);
   assert.match(main, /runtimeUnloading = true/);
-  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified \|\| runtimeGenerating/);
+  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !modelTrustVerified \|\| runtimeGenerating/);
 });
 
 
