@@ -1127,3 +1127,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 170. Stage 578 Android JUnit rapor özeti: CI, `if: always()` adımıyla unit/instrumentation XML raporlarını tarayıp GitHub Step Summary alanına toplam test, failure, error, skipped ve bozuk XML sayılarını yazmalıdır. Rapor yokluğu veya sıfır test açıkça belirtilmeli; bunlar PASS kabul edilmemelidir. WebView localStorage instrumentation kabulü yalnızca gerçek `connectedDebugAndroidTest` başarılı sonucu ve ilgili JUnit testcase raporuyla verilir.
+
+
+171. Stage 579 WebView DOM storage yazma dayanıklılığı: instrumentation testi ilk WebView'de `localStorage.setItem` callback'i tamamlandıktan sonra `WebStorage.getInstance().flush()` çağırmalı ve ancak bundan sonra ilk WebView'i yok etmelidir. Contract testi bu sıralamayı doğrular. Runtime kabulü için yine de `connectedDebugAndroidTest` başarılı sonucu ve JUnit testcase raporu gereklidir.
