@@ -1,6 +1,12 @@
 package com.burteks.ai
 
 import android.app.Activity
+import android.graphics.BitmapFactory
+import android.util.Base64
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.app.AlertDialog
 import android.content.ComponentCallbacks2
 import android.content.Intent
@@ -38,6 +44,8 @@ class MainActivity : Activity() {
     private var pendingModelBytes: Long? = null
     private val modelImportExecutor = Executors.newSingleThreadExecutor()
     private val offlineAiExecutor = Executors.newSingleThreadExecutor()
+    private val ocrExecutor = Executors.newSingleThreadExecutor()
+    private val textRecognizer: TextRecognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private var offlineAiEngine: OfflineAiEngine? = null
 
     companion object {
@@ -127,6 +135,7 @@ class MainActivity : Activity() {
             addJavascriptInterface(AndroidFileBridge(), "AndroidFileBridge")
             addJavascriptInterface(AndroidAiDiagnosticsBridge(), "AndroidAiDiagnostics")
             addJavascriptInterface(AndroidOfflineModelBridge(), "AndroidOfflineModel")
+            addJavascriptInterface(AndroidOcrBridge(), "AndroidOcrBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
@@ -260,6 +269,62 @@ class MainActivity : Activity() {
                 .toString()
         }
     }
+    private inner class AndroidOcrBridge {
+        @JavascriptInterface
+        fun recognizeBase64(encodedImage: String, requestId: String) {
+            if (!isTrustedAppOrigin()) return
+            if (requestId.length !in 1..80 || encodedImage.length > 5_500_000) {
+                notifyOcrResult(requestId, "error", "", "Görsel boyutu veya istek kimliği geçersiz.")
+                return
+            }
+            ocrExecutor.execute {
+                try {
+                    val bytes = Base64.decode(encodedImage, Base64.DEFAULT)
+                    if (bytes.isEmpty() || bytes.size > 4_000_000) {
+                        throw IllegalArgumentException("Görsel 4 MB sınırını aşıyor.")
+                    }
+                    val imageBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        ?: throw IllegalArgumentException("Görsel çözümlenemedi.")
+                    val image = InputImage.fromBitmap(imageBitmap, 0)
+                    textRecognizer.process(image)
+                        .addOnSuccessListener { result ->
+                            val extracted = result.text.take(12_000)
+                            notifyOcrResult(
+                                requestId,
+                                if (extracted.isBlank()) "empty" else "success",
+                                extracted,
+                                if (extracted.isBlank()) "Görselde okunabilir metin bulunamadı." else "Türkçe/Latin metin tanıma tamamlandı."
+                            )
+                            imageBitmap.recycle()
+                        }
+                        .addOnFailureListener { error ->
+                            notifyOcrResult(requestId, "error", "", error.message ?: "OCR işlemi başarısız.")
+                            imageBitmap.recycle()
+                        }
+                } catch (error: Exception) {
+                    notifyOcrResult(requestId, "error", "", error.message ?: "Görsel OCR işlemi başarısız.")
+                }
+            }
+        }
+    }
+
+    private fun notifyOcrResult(requestId: String, status: String, text: String, message: String) {
+        if (!::webView.isInitialized) return
+        val detail = org.json.JSONObject()
+            .put("requestId", requestId)
+            .put("status", status)
+            .put("text", text.take(12_000))
+            .put("message", message)
+        runOnUiThread {
+            if (::webView.isInitialized && isTrustedAppOrigin()) {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('burteks-ai-ocr-result',{detail:" + detail.toString() + "}))",
+                    null
+                )
+            }
+        }
+    }
+
     private inner class AndroidOfflineModelBridge {
         @JavascriptInterface
         fun getModelStatus() {
@@ -807,6 +872,7 @@ class MainActivity : Activity() {
         pendingModelStaging = null
         pendingModelBytes = null
         modelImportExecutor.shutdownNow()
+        ocrExecutor.shutdownNow()
         offlineAiExecutor.execute {
             try {
                 offlineAiEngine?.unload()
@@ -817,6 +883,7 @@ class MainActivity : Activity() {
             }
         }
         offlineAiExecutor.shutdown()
+        textRecognizer.close()
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
