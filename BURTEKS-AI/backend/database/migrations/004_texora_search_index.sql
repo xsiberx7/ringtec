@@ -28,7 +28,8 @@ SELECT d.chunk_id, d.content_id, d.domain_id, d.language, d.title,
 FROM knowledge_search_documents d
 JOIN knowledge_chunks c ON c.id = d.chunk_id
 JOIN knowledge_contents k ON k.id = d.content_id
-WHERE c.review_status = 'REVIEWED'
+WHERE c.revision = k.revision
+  AND c.review_status = 'REVIEWED'
   AND k.review_status = 'REVIEWED'
   AND c.rights_status IN ('ORIGINAL','LICENSED','PERMITTED_REFERENCE')
   AND k.rights_status IN ('ORIGINAL','LICENSED','PERMITTED_REFERENCE')
