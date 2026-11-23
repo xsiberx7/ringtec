@@ -2007,3 +2007,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Resmî Supabase Kotlin Auth SDK deeplink/PKCE ve Custom Tabs/external browser yaklaşımı araştırıldı; doğrulanmış Android App Links ayrıca değerlendirildi.
 - Android Google OAuth, WebView JS redirect ile değil native Auth adaptörü üzerinden planlanıyor. JS katmanına bearer token geniş erişimle aktarılmayacak; sohbet oturum köprüsü ayrıca tasarlanacak.
 - CI, gerçek provider ve cihaz kabulü beklemede. Ayrıntı: docs/stage-567-android-oauth-architecture.md.
+
+
+## Stage 568 — OAuth callback sözleşmesi prototipi
+- JVM bağımsız callback parser eklendi: tam callback URI ve state doğrulaması, duplicate key ve fragment/yanlış URI reddi, provider error ayrıştırma ve code uzunluk sınırı.
+- Parser için unit test senaryoları eklendi; CI'da çalıştırılmadı. Activity/Manifest/PKCE/code exchange bağlantısı henüz yok.
+- Ayrıntı: docs/stage-568-oauth-callback-contract.md. Ara paket teslimi yok.
