@@ -87,13 +87,6 @@ button, input, select { font: inherit; }
 .lesson-block { border-radius: 9px; padding: 11px 12px; background: #f1f5f6; font-size: 12px !important; }
 .lesson-block.caution { background: #fff5e8; color: #79521e; }
 
-.assessment-panel { margin-top: 18px; }
-.assessment-panel h2 { margin-top: 10px; }
-.assessment-question { min-width: 0; margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
-.assessment-question legend { padding: 0 4px; font-size: 13px; font-weight: 750; line-height: 1.5; }
-.assessment-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
-.assessment-option input { margin-top: 2px; accent-color: var(--teal); }
-
 .competency-panel { margin-top: 18px; }
 .competency-level-field { margin: 12px 0; }
 .competency-panel .primary-button { width: 100%; margin-top: 6px; }
