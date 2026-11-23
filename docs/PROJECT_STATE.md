@@ -272,3 +272,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 
 - Stage 549: Akademi katalog değişimi ve ilerleme kurtarma sözleşmesi eklendi. Değişen katalogla uyumsuz ilerleme reddedilirken ham yerel kayıt korunur; eski katalogla yedekten geri dönüş testi eklendi. Otomatik migrasyon yok; test/CI/Android doğrulaması pending.
+
+
+## Latest continuation checkpoint
+- Stage 565: chat safety surface static review; see `docs/stage-565-chat-safety-review.md`. Deployment/moderation/age safeguards and live environment checks remain prerequisites; no live chat is configured.
