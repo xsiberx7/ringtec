@@ -1,3 +1,10 @@
+# Stage 584 — Android CI kanıt kapıları
+- Stage 583 süreç kalıcılığı contract testi kök `npm test` komutuna dahil edildi.
+- Android CI rapor doğrulayıcısı üç JUnit grubunun (full-suite, process-seed, process-restart-verify) gerçek testcase içerdiğini ve beklenen seed/verify metodlarının tam bir kez başarılı çalıştığını zorunlu kılar.
+- Eksik/bozuk rapor, sıfır test, failure, error veya beklenen testcase'in skipped olması CI'ı başarısız kılar.
+- Kod ve dokümantasyon kaydedildi; Stage 584 Actions, Node, Android build, emülatör JUnit ve APK doğrulaması bekleniyor. Fiziksel cihaz kabulü yapılmadı.
+- Ayrıntı: `docs/stage-584-ci-evidence-gates.md`.
+
 # Stage 543 — Akademi soru-cevap öğretim modeli
 - Akademi dersleri soru-cevap etkileşimi, açıklamalar, örnekler ve gerektiğinde ipuçlarıyla öğretim biçiminde tasarlanacak.
 - Quiz, test, çoktan seçmeli değerlendirme ve sınav içerikleri eğitim yönteminin parçası olmayacak.
