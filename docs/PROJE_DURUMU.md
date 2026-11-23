@@ -1,13 +1,18 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 515 — Öğretmen atıf listesi sınırı
-- Kaynaklı öğretmen yanıtındaki atıf kimliği sayısı 128 ile sınırlandırıldı; aşırı büyüyen veya kötü biçimlenmiş yanıtlar doğrulama aşamasında reddedilir.
-- Regresyon testi 129 atıf kimliği sınır aşımını kontrol eder.
-- Sürüm v0.3.65-dev, Android versionCode 59; CI/cihaz testleri doğrulanmadı.
+Stage 516 — Textile Academy yedek doğrulama ve sürüm eşitlemesi
+- Öğrenme ilerlemesi yedeği içe aktarılırken geçersiz ders kimliği veya uyumsuz format nedeniyle mevcut kayıtların korunmasını denetleyen testler eklendi.
+- Yedek byte sınırı ve format koruması için sözleşme testleri eklendi.
+- Android wrapper testinde sürüm assertions ve CI/APK sürüm kimliği Stage 516 ile eşitlendi.
+- Sürüm v0.3.66-dev, Android versionCode 60; CI/cihaz testleri doğrulanmadı.
+
+Stage 515
+- Öğretmen atıf kimliği sayısı 128 ile sınırlandırıldı.
+- Sürüm v0.3.65-dev, Android versionCode 59.
 
 Stage 514 (geliştirme — son kaynak aşaması)
-v0.3.65-dev
+v0.3.66-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
