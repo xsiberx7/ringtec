@@ -2134,3 +2134,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Stage 578 CI sonucu ve gerçek instrumentation raporu beklemede. Ayrıntı: `docs/stage-578-android-emulator-evidence.md`.
 
 - Stage 578 gerçek CI kaydı: run `45214666804`, kaynak commit `e3dd69b0f0f9f8600652a171d9c58e815131c9c6`; `npm test` ve Java 17 başarılı, Android SDK kurulumu son kontrolde devam ediyordu. Emülatör ve JUnit özet sonucu bekleniyor.
+
+
+# Stage 581 — Emülatör başlangıç kararlılığı
+- Stage 580 run `45215774497` logunda ADB cihazı yaklaşık 10 dakika `offline` kaldı; emülatör yaklaşık 609 saniyede boot tamamladıktan sonra animasyon ayarı komutunda `Broken pipe` oluştu ve runner exit code 224 ile başarısız oldu.
+- JUnit özetinde 38 testcase ve sıfır failure/error görünse de emülatör runner başarısız olduğundan WebView instrumentation kabulü sağlanmış sayılmaz.
+- Android emulator boot timeout 900 saniyeye çıkarıldı, emulator adımına 45 dakika timeout verildi ve açılış sonrası animasyon ayarı ADB komutu devre dışı bırakıldı.
+- Bu bir CI yapılandırma düzeltmesidir; yeni Actions run sonucu gelmeden PASS denemez. WebView DOM-storage testcase, APK içerik kontrolü ve fiziksel cihaz kabulü beklemede.
+- Ayrıntı: `docs/stage-581-emulator-boot-stability.md`.
