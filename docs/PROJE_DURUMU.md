@@ -1815,3 +1815,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Kaynaklı öğretmen yanıtı doğrulamasında yalnızca iddia kimliği listelenmesi artık yeterli değildir; yanıtta kanıt paketindeki en az bir doğrudan kaynak kimliği de bulunmalıdır.
 - Regresyon testine iddia ID tek başına atıf edildiğinde yanıtın reddi eklendi.
 - Sürüm v0.3.65-dev, Android versionCode 59; CI/cihaz testleri doğrulanmadı.
+
+
+## Stage 541 — Local assistant processing engine
+- Assistant home submit is wired to local message-processing dispatcher.
+- Formula engine execution supported for basic textual prompts: yarn count Ne, yarn length, fabric width conversion, GSM.
+- Glossary term/alias matching; service worker cache v22.
+- Live LLM, CI and Android acceptance not verified.
