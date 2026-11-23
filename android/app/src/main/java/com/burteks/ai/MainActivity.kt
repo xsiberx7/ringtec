@@ -1101,7 +1101,7 @@ class MainActivity : Activity() {
                 org.json.JSONObject().put("installed", true)
                     .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
                     .put("bytes", model.length()).put("sha256", actual)
-                    .put("artifactPinVerified", artifactPinVerified)
+                    .put("modelTrustVerified", modelTrustVerified)
                     .put("publisherKeyConfigured", publisherKeyConfigured)
             }
         } catch (_: Exception) {
