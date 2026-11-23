@@ -920,24 +920,24 @@ function bindTeacherScreen() {
     const aiGenerateButton = document.querySelector('#offline-ai-generate');
     const aiRuntimeStatus = document.querySelector('#offline-ai-runtime-status');
     const aiOutput = document.querySelector('#offline-ai-output');
-    let artifactPinVerified = false;
+    let modelTrustVerified = false;
     let runtimeLoaded = false;
     let runtimeLoading = false;
     let runtimeGenerating = false;
     let runtimeUnloading = false;
     let pendingTeacherContext = null;
     const updateRuntimeControls = () => {
-      if (aiLoadButton) aiLoadButton.disabled = !artifactPinVerified || runtimeLoaded || runtimeLoading;
+      if (aiLoadButton) aiLoadButton.disabled = !modelTrustVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
-      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !artifactPinVerified || runtimeGenerating || runtimeUnloading;
-      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !artifactPinVerified || runtimeGenerating || runtimeUnloading;
+      if (aiPrompt) aiPrompt.disabled = !runtimeLoaded || !modelTrustVerified || runtimeGenerating || runtimeUnloading;
+      if (aiGenerateButton) aiGenerateButton.disabled = !runtimeLoaded || !modelTrustVerified || runtimeGenerating || runtimeUnloading;
     };
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
-      artifactPinVerified = info.artifactPinVerified === true;
+      modelTrustVerified = info.modelTrustVerified === true;
       if (!info.installed) {
         modelStatus.textContent = 'Kurulu model bulunamadı.';
-      } else if (info.integrity === 'VERIFIED_LOCAL' && artifactPinVerified) {
+      } else if (info.integrity === 'VERIFIED_LOCAL' && modelTrustVerified) {
         modelStatus.textContent = `LiteRT Community Qwen3 dosyası (${(info.bytes / (1024 ** 3)).toFixed(2)} GB), uygulamaya sabitlenmiş SHA-256 özetiyle doğrulandı.`;
       } else if (info.integrity === 'VERIFIED_LOCAL') {
         modelStatus.textContent = `Dosyanın yerel SHA-256 kaydı eşleşiyor ancak uygulamanın güvenilir model sürümüne ait değil; yükleme kapalı.`;
@@ -949,7 +949,7 @@ function bindTeacherScreen() {
 
     aiLoadButton?.addEventListener('click', () => {
       const bridge = window.AndroidOfflineModel;
-      if (!artifactPinVerified || typeof bridge?.loadModel !== 'function') {
+      if (!modelTrustVerified || typeof bridge?.loadModel !== 'function') {
         aiRuntimeStatus.textContent = 'Önce uygulamaya sabitlenmiş SHA-256 özetiyle doğrulanmış LiteRT Community Qwen3 modeli kurulmalıdır.';
         return;
       }
