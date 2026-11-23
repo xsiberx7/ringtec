@@ -25,6 +25,14 @@ test('model import accepts only the release-pinned Qwen3 artifact before atomic 
   assert.match(pinned, /PINNED_ARTIFACT_SHA256/);
 });
 
+test('runtime status does not mislabel a pinned SHA-256 check as a publisher signature', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+  assert.match(activity, /sabitlenmiş SHA-256 özeti ve dosya boyutu yeniden doğrulandı/);
+  assert.doesNotMatch(activity, /notifyOfflineAiRuntime\("loaded", "Yayıncı imzası doğrulandı/);
+  assert.match(engine, /release-pinned SHA-256 artifact verification or a separately/);
+});
+
 test('AI teacher imports the pinned model without a manually entered hash or external manifest', () => {
   assert.doesNotMatch(screen, /offline-model-sha256/);
   assert.match(screen, /offline-model-import/);
