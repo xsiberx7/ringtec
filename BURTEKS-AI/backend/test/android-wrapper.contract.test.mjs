@@ -316,10 +316,11 @@ test('Android backup export enforces the same byte limit as JSON import and writ
 
   assert.match(activity, /private const val MAX_EXPORT_BYTES = 2_000_000/);
   assert.match(activity, /val contentBytes = content\.toByteArray\(Charsets\.UTF_8\)/);
-  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}/);
-  assert.match(activity, /pendingExportContent: ByteArray\?/);
-  assert.match(activity, /pendingExportContent = contentBytes/);
-  assert.match(activity, /stream\.write\(content\)/);
+  assert.match(activity, /if \(contentBytes\.isEmpty\(\) \|\| contentBytes\.size > MAX_EXPORT_BYTES\)/);
+  assert.match(activity, /pendingExportFile: File\?/);
+  assert.match(activity, /pendingExportFile = exportFile/);
+  assert.match(activity, /staged\.outputStream\(\)\.use \{ stream -> stream\.write\(contentBytes\) \}/);
+  assert.match(activity, /contentFile\.inputStream\(\)\.use \{ input -> input\.copyTo\(stream\) \}/);
   assert.match(main, /if \(file\.size > 2_000_000\)/);
   assert.match(store, /const MAX_IMPORT_BYTES = 2 \* 1024 \* 1024/);
 });
