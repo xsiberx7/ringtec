@@ -80,7 +80,7 @@ function bindAssistantHome() {
   const nativeSpeech=window.AndroidSpeechBridge&&typeof window.AndroidSpeechBridge.startListening==='function';
   const resetVoice=()=>{voiceButton?.setAttribute('aria-pressed','false');if(voiceButton)voiceButton.textContent='🎙️ Sesle sor';};
   if(voiceButton){
-    if(SpeechRecognition){
+    if(SpeechRecognition&&!nativeSpeech){
       const recognition=new SpeechRecognition();recognition.lang='tr-TR';recognition.continuous=false;recognition.interimResults=true;
       recognition.onresult=event=>{let spoken='';for(let i=event.resultIndex;i<event.results.length;i++)spoken+=event.results[i][0].transcript;prompt.value=spoken;};
       recognition.onend=resetVoice;recognition.onerror=resetVoice;
