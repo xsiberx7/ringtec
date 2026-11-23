@@ -2016,3 +2016,6 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Geçersiz JSON, bilinmeyen ders kimliği, desteklenmeyen yedek sürümü ve 64 KB sınırı test kapsamına alındı; başarısız import sonrası mevcut kaydın korunması kontrol ediliyor.
 - Depolama yazma hatası sırasında import başarı iddiasının olmaması test edildi.
 - Test kodu GitHub'a kaydedildi; testler burada çalıştırılmadı. CI ve Android doğrulaması beklemede.
+
+
+- Stage 549: Akademi katalog değişimi ve ilerleme kurtarma sözleşmesi eklendi. Değişen katalogla uyumsuz ilerleme reddedilirken ham yerel kayıt korunur; eski katalogla yedekten geri dönüş testi eklendi. Otomatik migrasyon yok; test/CI/Android doğrulaması pending.
