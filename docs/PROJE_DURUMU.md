@@ -1,3 +1,10 @@
+# Stage 543 — Akademi soru-cevap öğretim modeli
+- Akademi dersleri soru-cevap etkileşimi, açıklamalar, örnekler ve gerektiğinde ipuçlarıyla öğretim biçiminde tasarlanacak.
+- Quiz, test, çoktan seçmeli değerlendirme ve sınav içerikleri eğitim yönteminin parçası olmayacak.
+- Stage 542'de değerlendirme görünümünün kaldırılması sonrasında render kodunda kalan eski `assessmentForms` referansı da temizlendi.
+- Ayrı teknik soru-cevap / AI Teknik Öğretmen modülü korunuyor.
+- GitHub kod değişiklikleri kaydedildi; test/CI/Android doğrulaması henüz çalıştırılmadı.
+
 # Stage 539 — Kavramsal öğrenme bağlantıları
 - Makine ailesi katalogları arasında 11 kavramsal öğrenme ilişkisi eklendi.
 - Teknik Bilgi Merkezi ilişkileri metinsel navigasyon olarak render ediyor.
