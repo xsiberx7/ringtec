@@ -1919,3 +1919,11 @@ Office ZIP okuyucusuna dosya/merkez dizin sınır kontrolleri ve tek ZIP girdisi
 ### Stage 557 CI doğrulama güncellemesi
 - GitHub Actions Code quality çalıştırması `45151901799`, kaynak commit `f64efc6cb2facb96fd40a34b1a9ac61e18c31d1d` üzerinde başarıyla tamamlandı; Node testleri geçti.
 - Android CI çalıştırması `45151901449` içinde dosya işlemci/OCR köprü test adımı başarıyla geçti. Son kontrol anında Android SDK kurulumu sürüyordu; Gradle derleme ve emülatör sonucu henüz kesinleşmemişti.
+
+
+## Stage 558 — CI sözleşmeleri ve eğitim kapsamı
+- Ana asistan ekranındaki açıklama, BURTEKS-AI'nin canlı fabrika yönetimi, stok veya üretim kaydı tutmadığını; eğitim, teknik referans ve teorik simülasyon sunduğunu açıkça belirtir.
+- Akademi otomatik sözleşme testleri, sınav/puanlama arayüzü beklentilerinden arındırıldı ve akademinin açıklayıcı eğitim içeriği olduğu doğrulanacak şekilde yenilendi. Bu, bağlayıcı kapsamla uyumludur: quiz/sınav yoktur.
+- Formül kataloğu sözleşme testi güncel üç desteklenen formülü (`denier_conversion`, `twist_conversion`, `blend_mass_candidate`) kapsayacak şekilde güncellendi.
+- GitHub Actions Code quality çalıştırması `45152229457` başarıyla tamamlandı. Backend CI `45152229426` TypeScript derlemesi ve backend testleri dahil başarıyla tamamlandı.
+- Android CI `45152229366` son kontrol anında Android SDK kurulum adımındaydı; Gradle ve emülatör sonuçları henüz kesinleşmedi. Bu nedenle Android derlemesi başarılı ilan edilmez.
