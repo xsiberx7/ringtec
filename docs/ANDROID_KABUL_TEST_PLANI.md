@@ -1124,3 +1124,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 169. Stage 577 CI kapsamı ve credential kabulü: Android CI push tetikleyicisi uygulama/kaynak/test/workflow dosyalarıyla path filtreli olmalı; yalnızca dokümantasyon değişikliği tam Android pipeline çalıştırmamalıdır. Release keystore hazırlama adımı ve release imzalama/model publisher ortam değişkenleri yalnızca main/master bağlamında kullanılmalıdır. Stage dalında npm test ve Android derleme/emülatör adımları çalışabilir; release imzası veya dağıtım kabulü üretmez. Gerçek CI job sonucu ayrıca doğrulanır.
+
+
+170. Stage 578 Android JUnit rapor özeti: CI, `if: always()` adımıyla unit/instrumentation XML raporlarını tarayıp GitHub Step Summary alanına toplam test, failure, error, skipped ve bozuk XML sayılarını yazmalıdır. Rapor yokluğu veya sıfır test açıkça belirtilmeli; bunlar PASS kabul edilmemelidir. WebView localStorage instrumentation kabulü yalnızca gerçek `connectedDebugAndroidTest` başarılı sonucu ve ilgili JUnit testcase raporuyla verilir.
