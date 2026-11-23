@@ -64,3 +64,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Render ekranında kalmış eski `assessmentForms` referansı kaldırıldı; önceki aşama raporunun UI kaldırma iddiasıyla kod eşleşmesi düzeltildi.
 - Teknik öğretmen / teknik soru-cevap aracı korunur.
 - Kod GitHub'a kaydedildi; test, CI ve Android cihaz kabulü bu aşamada çalıştırılmadı.
+
+
+## Stage 544 — Konuşmalı giriş, dosya ekleme ve ses etkileşimi
+- Ana asistan giriş alanı konuşmalı kompozitör biçimine dönüştürüldü: yazı, dosya seçimi, mikrofonla konuşmayı yazıya çevirme ve yanıtı seslendirme kontrolleri.
+- Tarayıcı destekliyorsa Türkçe Speech Recognition ve Speech Synthesis kullanılır.
+- TXT/MD/CSV/JSON metin dosyaları sınırlı boyutta yerel bağlama alınır; diğer dosya türleri seçilip gösterilir, ancak PDF/görsel/Office içerikleri henüz analiz edilmez.
+- Bu entegrasyon Gemini servisine bağlanmaz; mevcut yerel işlemciyle çalışır. Canlı model / multimodal analiz entegrasyonu pending.
+- Service Worker cache v24. CI, test ve Android cihaz doğrulaması pending.
