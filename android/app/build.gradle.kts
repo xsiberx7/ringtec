@@ -96,6 +96,8 @@ android {
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core-ktx:1.15.0")
+    // Bundled ML Kit Latin text recognizer; supports Turkish Latin-script text offline.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     // Pinned official LiteRT-LM Android runtime; CPU-first integration gate.
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
     testImplementation("junit:junit:4.13.2")
