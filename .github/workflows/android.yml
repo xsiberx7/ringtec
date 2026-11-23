@@ -28,7 +28,15 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: PDF ve dosya işlemci testleri\n        run: node --experimental-default-type=module --test tests/file-processor.test.mjs\n\n      - name: Java 17 kur
+      - name: Node 22 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Dosya işlemci ve Android OCR köprü testleri
+        run: npm test
+
+      - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
           distribution: temurin
