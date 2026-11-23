@@ -23,3 +23,8 @@
 
 ## Sıradaki aşama
 Yeni Stage 581 Actions run'ını kontrol et; gerçek emülatör / ADB hatası devam ederse runner logları ve test artifact'leri üzerinden teşhis et.
+
+## İlk yeniden doğrulama
+- Stage 581 workflow commit'i `4b2cdb6d4cd161fee9cba0f80e4f26231dd6d95e` için Actions run `45222269220` oluşturuldu.
+- Son kontrolde Node kurulumu sürüyordu; test, Android build ve emülatör adımları henüz başlamamıştı. Sonuç BEKLEMEDE.
+- Stage 572 PR #3 run `45220192040` aynı kontrolde Android emulator instrumentation adımında hâlâ sürüyordu; debug/release build ve önceki Node/CI iş akışları başarılıydı.
