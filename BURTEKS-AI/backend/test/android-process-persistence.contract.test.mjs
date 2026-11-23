@@ -8,8 +8,8 @@ test('Android CI orchestrates real app process-stop persistence verification', a
   const reportVerifier = await readFile(new URL('../../../scripts/verify-android-test-reports.py', import.meta.url), 'utf8');
   const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewProcessPersistenceTest.kt', import.meta.url), 'utf8');
   const screen = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
-  assert.match(packageJson.scripts.test, /BURTEKS-AI\\/backend\\/test\\/\\*\\.test\\.mjs/,
-    'npm test must include the Stage 583 contract test directory');
+  assert.ok(packageJson.scripts.test.includes('BURTEKS-AI/backend/test/android-process-persistence.contract.test.mjs'),
+    'npm test must include the Stage 583 contract test');
   assert.match(workflow, /python3 scripts\\/verify-android-test-reports\\.py/,
     'Android CI must execute the strict JUnit evidence verifier');
   for (const required of [
