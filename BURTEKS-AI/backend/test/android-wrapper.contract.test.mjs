@@ -790,4 +790,5 @@ test('offline model metadata is read through a stream-level size bound', async (
   assert.match(gate, /total > MAX_METADATA_BYTES/);
   assert.match(gate, /readMetadataBounded\(metadataFile\) \?: return false/);
   assert.doesNotMatch(gate, /JSONObject\(metadataFile\.readText/);
+  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)[\\s\\S]*?readMetadataBounded\(metadataFile\) == metadataText/);
 });
