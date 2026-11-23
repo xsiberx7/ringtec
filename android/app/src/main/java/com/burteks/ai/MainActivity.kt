@@ -717,7 +717,7 @@ class MainActivity : Activity() {
                     )
                     engine.load(File(filesDir, "offline-models/" + MODEL_FILENAME))
                     offlineAiEngine = engine
-                    notifyOfflineAiRuntime("loaded", "Yayıncı imzası doğrulandı; çevrimdışı model belleğe yüklendi.")
+                    notifyOfflineAiRuntime("loaded", "Uygulamaya sabitlenmiş SHA-256 özeti ve dosya boyutu yeniden doğrulandı; çevrimdışı model belleğe yüklendi.")
                 } catch (error: Exception) {
                     notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı model yüklenemedi.")
                 }
