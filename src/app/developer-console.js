@@ -52,7 +52,7 @@ export function renderDeveloperConsole() {
         <article class="panel"><span>Kayıtlı hesap</span><strong id="developer-total-users">—</strong></article>
         <article class="panel"><span>Etkin hesap</span><strong id="developer-active-users">—</strong></article>
         <article class="panel"><span>Etkin yönetici</span><strong id="developer-admin-count">—</strong></article>
-        <article class="panel"><span>Bekleyen bildirim</span><strong id="developer-pending-reports">—</strong></article>
+        <article id="developer-pending-report-stat" class="panel"><span>Bekleyen bildirim</span><strong id="developer-pending-reports">—</strong></article>
       </section>
       <section id="developer-users-section" class="panel">
         <div class="developer-section-heading"><div><h2>Kullanıcı yönetimi</h2><p>Hesapları inceleyin; gerekli durumda erişimi askıya alın veya yeniden etkinleştirin.</p></div><button id="developer-load-users" class="secondary-button" type="button">Yeniden yükle</button></div>
@@ -131,6 +131,7 @@ async function loadDashboard(root) {
   root.querySelector('#developer-users-section').hidden = !can('users.read');
   root.querySelector('#developer-reports-section').hidden = !can('moderation.read');
   root.querySelector('#developer-audit-section').hidden = !can('system.read');
+  root.querySelector('#developer-pending-report-stat').hidden = !can('moderation.read');
   const jobs = [];
   if (can('system.read')) jobs.push(loadDashboardCounts(root));
   if (can('users.read')) { userOffset = 0; jobs.push(loadUsers(root, true)); }
