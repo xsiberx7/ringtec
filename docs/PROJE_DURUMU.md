@@ -17,6 +17,13 @@
 
 # BURTEKS-AI
 
+## Stage 540 — Unified AI assistant entry and routing prototype
+- Home screen switched to a single assistant prompt and tool shortcut layout.
+- Local routing module matches queries to calculations, academy, knowledge, or teacher routes; not a live model.
+- Cache v21 includes routing module.
+- Live LLM/backend, tests, CI, Android acceptance remain pending.
+
+
 ## Stage 537 — Üniversite ve üretici kaynak adayları
 - 8 kaynak adayı kod kataloğunda: Ege tekstil makine envanteri; Çukurova Textile Lab I/II ve QC dersleri; Rieter Manual of Spinning, Textile Technology Services, Preventive Services ve Customer Training.
 - Teknik Bilgi Merkezi kaynak adaylarını yayıncı, açıklama/kapsam notu ve bağlantıyla gösteriyor.
