@@ -1047,3 +1047,11 @@ test('WebView storage persistence proves the same HTTPS origin before and after 
   assert.ok(instrumentation.includes('"https://burteks-stage574.test|$expected"'));
   assert.ok(instrumentation.includes('WebStorage.getInstance().flush()'));
 });
+
+
+test('Android emulator CI bounds boot and avoids post-boot ADB animation mutation', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+
+  assert.match(workflow, /jobs:\\s+android:[\\s\\S]*?timeout-minutes: 60/);
+  assert.match(workflow, /Android emülatör testleri[\\s\\S]*?timeout-minutes: 45[\\s\\S]*?emulator-boot-timeout: 900[\\s\\S]*?disable-animations: false[\\s\\S]*?script: gradle -p android connectedDebugAndroidTest/);
+});
