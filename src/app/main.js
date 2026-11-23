@@ -15,6 +15,7 @@ import { APP_CONFIG } from './configuration.js';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
 import { getFormulaSchema, renderScreen } from './screens.js';
 import * as ChatService from './chat-service.js';
+import { setStorageStatus, reportStorageError, bindStorageRetry } from './storage-ui.js';
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
@@ -32,6 +33,8 @@ window.addEventListener('burteks-ai-export-result', (event) => {
 document.querySelector('#app-version').textContent = `v${APP_CONFIG.version}`;
 let knowledgeStore;
 let academyProgressStore;
+let academyProgressStoreError = null;
+let knowledgeStoreError = null;
 let pendingGlossaryTermId = null;
 let cleanupChatScreen = null;
 
@@ -166,7 +169,8 @@ function getAcademyProgressStore() {
     );
     academyProgressStore = createAcademyProgressStore(window.localStorage, lessonIds);
     return academyProgressStore;
-  } catch {
+  } catch (error) {
+    academyProgressStoreError = error;
     return null;
   }
 }
@@ -174,13 +178,15 @@ function getAcademyProgressStore() {
 function bindAcademyProgress() {
   const store = getAcademyProgressStore();
   const status = document.querySelector('#academy-progress-status');
+  const retryButton = document.querySelector('#academy-progress-retry');
+  bindStorageRetry(retryButton, render);
   const clearButton = document.querySelector('#academy-progress-clear');
   const exportButton = document.querySelector('#academy-progress-export');
   const importButton = document.querySelector('#academy-progress-import');
   const backupField = document.querySelector('#academy-progress-backup');
   const lessonButtons = [...document.querySelectorAll('.academy-lesson-progress')];
   if (!store) {
-    if (status) status.textContent = 'Bu cihazda yerel öğrenme ilerlemesi saklanamıyor.';
+    setStorageStatus(status, retryButton, academyProgressStoreError?.message || 'Bu cihazda yerel öğrenme ilerlemesi saklanamıyor.', { error: true });
     for (const button of lessonButtons) button.disabled = true;
     if (clearButton) clearButton.disabled = true;
     if (exportButton) exportButton.disabled = true;
@@ -212,7 +218,7 @@ function bindAcademyProgress() {
     for (const button of lessonButtons) button.disabled = false;
     if (clearButton) clearButton.disabled = false;
     if (exportButton) exportButton.disabled = false;
-    if (status) status.textContent = 'İlerleme yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.';
+    setStorageStatus(status, retryButton, 'İlerleme yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.');
   }
 
   for (const button of lessonButtons) {
@@ -223,7 +229,7 @@ function bindAcademyProgress() {
         store.setCompleted(id, !current.has(id));
         renderProgress();
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Öğrenme ilerlemesi güncellenemedi.';
+        reportStorageError(status, retryButton, error, 'Öğrenme ilerlemesi güncellenemedi.');
       }
     });
   }
@@ -236,7 +242,7 @@ function bindAcademyProgress() {
         backupField.select();
         if (status) status.textContent = 'Yedek hazır ve seçildi. Metni kopyalayıp güvenli bir yerde saklayın.';
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Yedek oluşturulamadı.';
+        reportStorageError(status, retryButton, error, 'Yedek oluşturulamadı.');
       }
     });
   }
@@ -252,7 +258,7 @@ function bindAcademyProgress() {
         renderProgress();
         if (status) status.textContent = 'Yedek doğrulandı ve bu cihazdaki öğrenme ilerlemesi geri yüklendi.';
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Yedek geri yüklenemedi; mevcut ilerleme korundu.';
+        reportStorageError(status, retryButton, error, 'Yedek geri yüklenemedi; mevcut ilerleme korundu.');
       }
     });
   }
@@ -264,18 +270,16 @@ function bindAcademyProgress() {
         store.clear();
         renderProgress();
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'Öğrenme ilerlemesi sıfırlanamadı.';
+        reportStorageError(status, retryButton, error, 'Öğrenme ilerlemesi sıfırlanamadı.');
       }
     });
   }
   try {
     renderProgress();
   } catch (error) {
-    if (status) {
-      status.textContent = error instanceof Error
-        ? `${error.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
-        : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.';
-    }
+    setStorageStatus(status, retryButton, error instanceof Error
+      ? `${error.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
+      : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.', { error: true });
     for (const button of lessonButtons) button.disabled = true;
     if (clearButton) clearButton.disabled = true;
     if (exportButton) exportButton.disabled = true;
@@ -288,7 +292,8 @@ function getKnowledgeStore() {
   try {
     knowledgeStore = createLocalKnowledgeStore(window.localStorage, { seedDefaults: true });
     return knowledgeStore;
-  } catch {
+  } catch (error) {
+    knowledgeStoreError = error;
     return null;
   }
 }
@@ -301,6 +306,8 @@ function bindKnowledgeScreen() {
   const reviewClaimSelect = document.querySelector('#knowledge-review-claim');
   const machineForm = document.querySelector('#machine-reference-form');
   const status = document.querySelector('#knowledge-status');
+  const retryButton = document.querySelector('#knowledge-storage-retry');
+  bindStorageRetry(retryButton, render);
   const sourceList = document.querySelector('#knowledge-source-list');
   const claimList = document.querySelector('#knowledge-claim-list');
   const machineList = document.querySelector('#machine-reference-list');
@@ -313,7 +320,7 @@ function bindKnowledgeScreen() {
   const clearButton = document.querySelector('#knowledge-clear-button');
 
   if (!store || !sourceForm || !claimForm || !machineForm) {
-    if (status) status.textContent = 'Bu cihazda yerel depolama kullanılamıyor.';
+    setStorageStatus(status, retryButton, knowledgeStoreError?.message || 'Bu cihazda yerel depolama kullanılamıyor.', { error: true });
     return;
   }
 
@@ -405,8 +412,9 @@ function bindKnowledgeScreen() {
         }
       }
       renderKnowledgeSearch();
+      setStorageStatus(status, retryButton, 'Yerel taslaklar bu cihazda saklanır; incelenmemiş kayıtlar doğrulanmış teknik kanıt değildir.');
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Yerel kayıtlar okunamadı.';
+      reportStorageError(status, retryButton, error, 'Yerel kayıtlar okunamadı.');
     }
   }
 
@@ -476,7 +484,7 @@ function bindKnowledgeScreen() {
         status.textContent = 'Yerel inceleme kaydedildi. Bu kayıt bağımsız uzman sertifikası anlamına gelmez.';
         renderKnowledgeLists();
       } catch (error) {
-        status.textContent = error instanceof Error ? error.message : 'İnceleme kaydedilemedi.';
+        reportStorageError(status, retryButton, error, 'İnceleme kaydedilemedi.');
       }
     });
   }
@@ -489,7 +497,7 @@ function bindKnowledgeScreen() {
       status.textContent = 'Yerel inceleme geri alındı; iddia yeniden UNVERIFIED oldu.';
       renderKnowledgeLists();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'İnceleme geri alınamadı.';
+      reportStorageError(status, retryButton, error, 'İnceleme geri alınamadı.');
     }
   });
 
@@ -508,7 +516,7 @@ function bindKnowledgeScreen() {
       status.textContent = 'Kaynak bu cihazda taslak olarak kaydedildi.';
       renderKnowledgeLists();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Kaynak kaydedilemedi.';
+      reportStorageError(status, retryButton, error, 'Kaynak kaydedilemedi.');
     }
   });
 
@@ -529,7 +537,7 @@ function bindKnowledgeScreen() {
       status.textContent = 'Teknik iddia UNVERIFIED taslak durumunda kaydedildi.';
       renderKnowledgeLists();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Teknik iddia kaydedilemedi.';
+      reportStorageError(status, retryButton, error, 'Teknik iddia kaydedilemedi.');
     }
   });
 
@@ -556,7 +564,7 @@ function bindKnowledgeScreen() {
       status.textContent = 'Makine teknik referansı UNVERIFIED taslak olarak kaydedildi.';
       renderKnowledgeLists();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Makine referansı kaydedilemedi.';
+      reportStorageError(status, retryButton, error, 'Makine referansı kaydedilemedi.');
     }
   });
 
@@ -569,7 +577,7 @@ function bindKnowledgeScreen() {
       status.textContent = 'Bu cihazdaki tüm teknik bilgi taslakları silindi.';
       renderKnowledgeLists();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Yerel taslaklar silinemedi.';
+      reportStorageError(status, retryButton, error, 'Yerel taslaklar silinemedi.');
     }
   });
 
@@ -592,7 +600,7 @@ function bindKnowledgeScreen() {
       URL.revokeObjectURL(url);
       status.textContent = 'Yerel teknik bilgi yedeği oluşturuldu.';
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Yedek oluşturulamadı.';
+      reportStorageError(status, retryButton, error, 'Yedek oluşturulamadı.');
     }
   });
 
@@ -614,7 +622,7 @@ function bindKnowledgeScreen() {
       status.textContent = 'Yedek içe aktarıldı. İçe alınan iddialar UNVERIFIED durumundadır.';
       renderKnowledgeLists();
     } catch (error) {
-      status.textContent = error instanceof Error ? error.message : 'Yedek içe aktarılamadı.';
+      reportStorageError(status, retryButton, error, 'Yedek içe aktarılamadı.');
     } finally {
       importFile.value = '';
     }
