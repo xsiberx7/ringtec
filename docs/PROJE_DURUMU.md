@@ -2019,3 +2019,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 
 - Stage 549: Akademi katalog değişimi ve ilerleme kurtarma sözleşmesi eklendi. Değişen katalogla uyumsuz ilerleme reddedilirken ham yerel kayıt korunur; eski katalogla yedekten geri dönüş testi eklendi. Otomatik migrasyon yok; test/CI/Android doğrulaması pending.
+
+
+## Stage 565 — Çevrim içi sohbet güvenlik yüzeyi incelemesi
+- Sohbet istemcisi ve SQL migration statik olarak gözden geçirildi: profil arama yalnızca oturum açmış kullanıcılara; mesaj okuma/gönderme etkin birebir konuşma üyeliği ve engel kontrolüne; bildirimler opak mesaj kimliğine dayanıyor.
+- Raporlama, engelleme, iletişim isteği ve mesaj hız sınırları mevcut; bu katmanların gerçek Supabase ortamında uygulanıp çalıştığı henüz doğrulanmadı.
+- Bulgu/riski: hesap yaş doğrulaması, moderatör operasyonu, güvenli kullanım/çocuk koruma süreçleri, gerçek ortam RLS ve Realtime yapılandırma denetimleri yayın öncesi zorunlu. Şu an canlı sohbet yapılandırılmamış ve iki hesapla test edilmemiş.
+- Aşama kod değişikliği değil, statik risk incelemesi ve yayın kontrol listesi olarak kaydedildi. SQL/test/Android doğrulaması bu aşamada çalıştırılmadı.
