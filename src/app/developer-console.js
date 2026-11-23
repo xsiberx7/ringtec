@@ -1,7 +1,5 @@
 import { CHAT_CONFIG, isChatConfigured } from './chat-config.js';
 
-import * as ChatService from './chat-service.js';
-
 let boundRoot = null;
 let activeClient = null;
 let activeSession = null;
@@ -20,6 +18,7 @@ export function renderDeveloperConsole() {
     });
   }
   return `
+    <div id="developer-console" class="developer-console-root">
     <section class="page-heading compact">
       <p class="eyebrow">SYSTEM OWNER · DEVELOPER ACCESS</p>
       <h1>Geliştirici <span>Yönetim Paneli</span></h1>
@@ -55,11 +54,13 @@ export function renderDeveloperConsole() {
         <article class="panel"><span>Etkin yönetici</span><strong id="developer-admin-count">—</strong></article>
         <article class="panel"><span>Bekleyen bildirim</span><strong id="developer-pending-reports">—</strong></article>
       </section>
-      <section class="panel">
-        <div class="developer-section-heading"><div><h2>Kullanıcı yönetimi</h2><p>Hesapları inceleyin; gerekli durumda erişimi askıya alın veya yeniden etkinleştirin.</p></div><button id="developer-load-users" class="secondary-button" type="button">Hesapları yükle</button></div>
-        <div id="developer-users" class="developer-list" aria-live="polite">Kullanıcı listesi henüz yüklenmedi.</div>\n        <button id="developer-load-more-users" class="secondary-button" type="button" hidden>Daha fazla kullanıcı yükle</button>
+      <section id="developer-users-section" class="panel">
+        <div class="developer-section-heading"><div><h2>Kullanıcı yönetimi</h2><p>Hesapları inceleyin; gerekli durumda erişimi askıya alın veya yeniden etkinleştirin.</p></div><button id="developer-load-users" class="secondary-button" type="button">Yeniden yükle</button></div>
+        <label class="field-label">Kullanıcı ara <input id="developer-user-search" class="control" type="search" placeholder="E-posta, kullanıcı adı veya UUID"></label>
+        <div id="developer-users" class="developer-list" aria-live="polite">Kullanıcı listesi henüz yüklenmedi.</div>
+        <button id="developer-load-more-users" class="secondary-button" type="button" hidden>Daha fazla kullanıcı yükle</button>
       </section>
-      <section class="panel">
+      <section id="developer-role-section" class="panel">
         <h2>Yönetici rolü ve yetkileri</h2>
         <p>Yalnızca OWNER rolü yeni geliştirici/yönetici atayabilir. OWNER yetkisi bu formdan verilemez veya kaldırılamaz.</p>
         <form id="developer-role-form" class="knowledge-form">
@@ -75,16 +76,17 @@ export function renderDeveloperConsole() {
           <button class="primary-button" type="submit">Yetki ata / güncelle</button>
         </form>
       </section>
-      <section class="panel">
+      <section id="developer-audit-section" class="panel">
         <div class="developer-section-heading"><div><h2>Denetim kayıtları</h2><p>Yetki ve hesap işlemlerinin son kayıtları.</p></div><button id="developer-load-audit" class="secondary-button" type="button">Kayıtları yükle</button></div>
         <div id="developer-audit" class="developer-list" aria-live="polite">Denetim kayıtları henüz yüklenmedi.</div>
       </section>
-      <section class="panel">
+      <section id="developer-reports-section" class="panel">
         <div class="developer-section-heading"><div><h2>Güvenlik bildirimleri</h2><p>Mesaj içerikleri bu listede gösterilmez; yalnızca bildirim metaverisi görünür.</p></div><button id="developer-load-reports" class="secondary-button" type="button">Bildirimleri yükle</button></div>
         <div id="developer-reports" class="developer-list" aria-live="polite">Bildirim listesi henüz yüklenmedi.</div>
       </section>
       <section class="notice"><strong>Teknik içerik ve fabrika kapsamı</strong><p>Teknik bilgi taslakları ve akademi ilerlemesi mevcut cihaz/uygulama kapsamındadır. Bu panel gerçek stok, sipariş, üretim, kalite, bakım veya personel operasyon kayıtları oluşturmaz.</p></section>
     </section>
+    </div>
   `;
 }
 
