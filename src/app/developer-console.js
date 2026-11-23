@@ -36,7 +36,7 @@ export function renderDeveloperConsole() {
           <input class="control" type="email" name="email" maxlength="254" autocomplete="username" required>
         </label>
         <label class="field-label">Şifre
-          <input class="control" type="password" name="password" minlength="12" maxlength="128" autocomplete="current-password" required>
+          <input class="control" type="password" name="password" minlength="1" maxlength="128" autocomplete="current-password" required>
         </label>
         <button class="primary-button" type="submit">Güvenli giriş</button>
       </form>
@@ -120,6 +120,7 @@ async function loadDashboard(root) {
   const can = (permission) => activeRole === 'OWNER' || activePermissions.includes(permission);
   root.querySelector('#developer-role-label').textContent = activeRole + ' · ' + activePermissions.join(', ');
   root.querySelector('#developer-role-form').hidden = activeRole !== 'OWNER';
+  root.querySelector('#developer-role-section').hidden = activeRole !== 'OWNER';
   root.querySelector('#developer-stats-section').hidden = !can('system.read');
   root.querySelector('#developer-users-section').hidden = !can('users.read');
   root.querySelector('#developer-reports-section').hidden = !can('moderation.read');
@@ -140,6 +141,8 @@ async function loadUsers(root, reset = false) {
   if (error) throw error;
   const target = root.querySelector('#developer-users');
   if (reset) target.replaceChildren();
+  userOffset += data.length;
+  root.querySelector('#developer-load-more-users').hidden = data.length < 50;
   if (!data.length && reset) { target.textContent = 'Kullanıcı bulunamadı.'; return; }
   for (const user of data) {
     const row = document.createElement('article');
@@ -151,6 +154,7 @@ async function loadUsers(root, reset = false) {
     meta.textContent = user.user_id + ' · ' + (user.admin_role || 'Kullanıcı') +
       ' · ' + (user.banned_until && new Date(user.banned_until) > new Date() ? 'Askıda' : 'Etkin');
     details.append(title, meta);
+    row.dataset.search = [user.email, user.username, user.display_name, user.user_id, user.admin_role].filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
     row.append(details);
     if (user.admin_role && activeRole === 'OWNER' && user.admin_role !== 'OWNER') {
       row.append(makeButton('Yönetici erişimini kaldır', async () => {
@@ -174,7 +178,7 @@ async function loadUsers(root, reset = false) {
           if (result.error) throw result.error;
           setStatus(root, 'Kullanıcı hesabı güncellendi.');
           await loadUsers(root, true);
-          await loadDashboardCounts(root);
+          if (activeRole === 'OWNER' || activePermissions.includes('system.read')) await loadDashboardCounts(root);
         } catch (error) { setStatus(root, error.message || 'Kullanıcı güncellenemedi.', true); }
       }));
     }
@@ -318,8 +322,7 @@ async function bindConsole(root) {
         const { data, error } = await activeClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
         activeSession = data.session;
-        if (!isChatConfigured()) { root.querySelector('#developer-login').hidden = true; setStatus(root, 'Önce Supabase bağlantı ayarları tamamlanmalıdır.', true); return; }
-  await initializeAccess(root);
+        await initializeAccess(root);
       } catch (error) { setStatus(root, error.message || 'Giriş başarısız.', true); }
     } else if (form.id === 'developer-role-form') {
       const values = new FormData(form);
@@ -355,6 +358,8 @@ async function bindConsole(root) {
         setStatus(root, 'Panel bilgileri yenilendi.');
       } else if (button.id === 'developer-load-users') {
         await loadUsers(root, true);
+      } else if (button.id === 'developer-load-more-users') {
+        await loadUsers(root, false);
       } else if (button.id === 'developer-load-reports') {
         await loadReports(root);
       } else if (button.id === 'developer-load-audit') {
