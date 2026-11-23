@@ -23,6 +23,7 @@ test('developer console client uses existing authenticated Supabase session and 
   assert.match(client, /developer_set_user_ban/);
   assert.match(client, /developer_set_admin_role/);
   assert.match(client, /developer_list_reports/);
+  assert.match(client, /developer_list_audit_log/);
   assert.doesNotMatch(client, /service_role|sb_secret_/i);
 });
 
@@ -38,6 +39,7 @@ test('developer migration enforces server-side role checks, audit logging and le
   assert.doesNotMatch(sql, /service_role|sb_secret_/i);
   assert.match(sql, /developer_set_user_ban/);
   assert.match(sql, /developer_remove_admin/);
+  assert.match(sql, /developer_list_audit_log/);
 });
 
 test('developer panel preserves the educational-only factory scope', async () => {
