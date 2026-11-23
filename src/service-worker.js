@@ -1,4 +1,4 @@
-const CACHE_NAME = 'burteks-ai-shell-v44';
+const CACHE_NAME = 'burteks-ai-shell-v45';
 const APP_FILES = [
   './app/index.html',
   './app/styles.css',
@@ -22,6 +22,7 @@ const APP_FILES = [
   './app/configuration.js',
   './app/chat-config.js',
   './app/chat-service.js',
+  './app/developer-console.js',
   './app/manifest.webmanifest',
   './app/icon.svg',
   './core/formula-engine.mjs',

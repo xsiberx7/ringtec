@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - master
+      - stage-588-texora-knowledge-foundation
   pull_request:
     branches:
       - main
       - master
+      - stage-588-texora-knowledge-foundation
   workflow_dispatch:
 
 concurrency:

@@ -5,6 +5,7 @@ import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 import { TEXTILE_EDUCATION_SOURCE_CANDIDATES } from './education-source-catalog.js';
 import { MACHINE_FAMILY_EDUCATION_INDEX } from './machine-family-education-index.js';
 import { TEXTILE_LEARNING_RELATIONSHIPS } from './textile-learning-relationships.js';
+import { renderDeveloperConsole } from './developer-console.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -589,6 +590,7 @@ export function renderScreen(route) {
     case 'knowledge': return renderKnowledge();
     case 'teacher': return renderTeacher();
     case 'chat': return renderChat();
+    case 'developer': return renderDeveloperConsole();
     default: return renderHome();
   }
 }

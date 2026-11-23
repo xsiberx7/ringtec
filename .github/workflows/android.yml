@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - master
+      - stage-588-texora-knowledge-foundation
   pull_request:
     branches:
       - main
       - master
+      - stage-588-texora-knowledge-foundation
   workflow_dispatch:
 
 concurrency:
@@ -98,7 +100,7 @@ jobs:
           test -s "$RELEASE_APK"
           for APK in "$DEBUG_APK" "$RELEASE_APK"; do
             BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
-            grep -F "package: name='com.burteks.ai' versionCode='72' versionName='0.3.78-dev'" <<< "$BADGING"
+            grep -F "package: name='com.burteks.ai' versionCode='73' versionName='0.3.79-dev'" <<< "$BADGING"
             grep -F "sdkVersion:'24'" <<< "$BADGING"
             grep -F "targetSdkVersion:'35'" <<< "$BADGING"
             unzip -l "$APK" | grep -F "assets/www/app/index.html"
