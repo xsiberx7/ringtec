@@ -928,3 +928,30 @@ test('Android native Turkish speech output is explicit, bounded, stoppable, and 
   assert.match(main, /burteks-ai-tts-result/);
   assert.match(screen, /id="assistant-speak-response"/);
 });
+
+
+test('Android WebView DOM storage and app-owned learning data survive Activity recreation contracts', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const academy = await readFile(new URL('../../../src/core/academy-progress.mjs', import.meta.url), 'utf8');
+  const knowledge = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
+  const onCreate = activity.slice(activity.indexOf('override fun onCreate'), activity.indexOf('private fun isTrustedWebAssetUri'));
+  const onSave = activity.slice(activity.indexOf('override fun onSaveInstanceState'), activity.indexOf('override fun onPause'));
+  const onDestroy = activity.slice(activity.indexOf('override fun onDestroy'));
+
+  assert.match(onCreate, /settings\\.domStorageEnabled = true/);
+  assert.match(onCreate, /webView\\.restoreState\\(savedInstanceState\\)/);
+  assert.match(onCreate, /if \\(restoredState == null\\)\\s*\\{\\s*webView\\.loadUrl/);
+  assert.ok(onCreate.indexOf('webView.restoreState(savedInstanceState)') < onCreate.indexOf('webView.loadUrl('));
+  assert.match(onSave, /webView\\.saveState\\(outState\\)/);
+  assert.match(activity, /override fun onPause\\(\\)[\\s\\S]*?webView\\.onPause\\(\\)/);
+  assert.match(activity, /override fun onResume\\(\\)[\\s\\S]*?webView\\.onResume\\(\\)/);
+  assert.doesNotMatch(onDestroy, /webView\\.(?:clearCache|clearHistory|clearFormData)\\(/);
+  assert.doesNotMatch(activity, /WebStorage\\.getInstance\\(\\)\\.deleteAllData\\(/);
+  assert.match(academy, /burteks-ai:academy-progress:v1/);
+  assert.match(knowledge, /burteks-ai\\.knowledge\\.drafts\\.v1/);
+  assert.notEqual(
+    academy.match(/const STORAGE_KEY = '([^']+)'/)?.[1],
+    knowledge.match(/const STORAGE_KEY = '([^']+)'/)?.[1],
+    'Academy progress and technical drafts must remain isolated in separate localStorage keys'
+  );
+});
