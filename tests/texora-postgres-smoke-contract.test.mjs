@@ -27,7 +27,7 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
   'Chapter 1, page 1','TEXORA test publisher','RAISE EXCEPTION']) {
   assert.ok(fixture.includes(marker),'smoke fixture must include '+marker);
  }
- assert.match(fixture,/s\\.usage_scope='EDUCATIONAL_REFERENCE'/);
- assert.match(fixture,/cs\\.source_location IS NOT NULL/);
+ assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
+ assert.match(fixture,/cs\.source_location IS NOT NULL/);
  assert.match(fixture,/UPDATE knowledge_chunks SET review_status='UNREVIEWED'/);
 });
