@@ -49,7 +49,8 @@ class MainActivity : Activity() {
     private val modelImportExecutor = Executors.newSingleThreadExecutor()
     private val offlineAiExecutor = Executors.newSingleThreadExecutor()
     private val ocrExecutor = Executors.newSingleThreadExecutor()
-    private val textRecognizer: TextRecognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    private val textRecognizerDelegate = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+    private val textRecognizer: TextRecognizer by textRecognizerDelegate
     private var offlineAiEngine: OfflineAiEngine? = null
 
     companion object {
@@ -362,22 +363,22 @@ class MainActivity : Activity() {
                     }
                     val imageBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                         ?: throw IllegalArgumentException("Görsel çözümlenemedi.")
-                    val image = InputImage.fromBitmap(imageBitmap, 0)
-                    textRecognizer.process(image)
-                        .addOnSuccessListener { result ->
-                            val extracted = result.text.take(12_000)
-                            notifyOcrResult(
-                                requestId,
-                                if (extracted.isBlank()) "empty" else "success",
-                                extracted,
-                                if (extracted.isBlank()) "Görselde okunabilir metin bulunamadı." else "Türkçe/Latin metin tanıma tamamlandı."
-                            )
-                            imageBitmap.recycle()
-                        }
-                        .addOnFailureListener { error ->
-                            notifyOcrResult(requestId, "error", "", error.message ?: "OCR işlemi başarısız.")
-                            imageBitmap.recycle()
-                        }
+                    try {
+                        val result = Tasks.await(
+                            textRecognizer.process(InputImage.fromBitmap(imageBitmap, 0)),
+                            30,
+                            TimeUnit.SECONDS
+                        )
+                        val extracted = result.text.take(12_000)
+                        notifyOcrResult(
+                            requestId,
+                            if (extracted.isBlank()) "empty" else "success",
+                            extracted,
+                            if (extracted.isBlank()) "Görselde okunabilir metin bulunamadı." else "Türkçe/Latin metin tanıma tamamlandı."
+                        )
+                    } finally {
+                        imageBitmap.recycle()
+                    }
                 } catch (error: Exception) {
                     notifyOcrResult(requestId, "error", "", error.message ?: "Görsel OCR işlemi başarısız.")
                 }
@@ -386,14 +387,14 @@ class MainActivity : Activity() {
     }
 
     private fun notifyOcrResult(requestId: String, status: String, text: String, message: String) {
-        if (!::webView.isInitialized) return
+        if (!::webView.isInitialized || isFinishing || isDestroyed) return
         val detail = org.json.JSONObject()
             .put("requestId", requestId)
             .put("status", status)
             .put("text", text.take(12_000))
             .put("message", message)
         runOnUiThread {
-            if (::webView.isInitialized && isTrustedAppOrigin()) {
+            if (::webView.isInitialized && !isFinishing && !isDestroyed && isTrustedAppOrigin()) {
                 webView.evaluateJavascript(
                     "window.dispatchEvent(new CustomEvent('burteks-ai-ocr-result',{detail:" + detail.toString() + "}))",
                     null
@@ -949,7 +950,15 @@ class MainActivity : Activity() {
         pendingModelStaging = null
         pendingModelBytes = null
         modelImportExecutor.shutdownNow()
-        ocrExecutor.shutdownNow()
+        if (textRecognizerDelegate.isInitialized()) {
+            try {
+                // OCR jobs are serialized and awaited; close only after queued work completes.
+                ocrExecutor.execute { textRecognizer.close() }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                // The executor may already be shutting down.
+            }
+        }
+        ocrExecutor.shutdown()
         offlineAiExecutor.execute {
             try {
                 offlineAiEngine?.unload()
@@ -960,7 +969,6 @@ class MainActivity : Activity() {
             }
         }
         offlineAiExecutor.shutdown()
-        textRecognizer.close()
         if (::webView.isInitialized) {
             webView.stopLoading()
             webView.destroy()
