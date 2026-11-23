@@ -34,7 +34,7 @@ class WebViewDomStoragePersistenceTest {
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView, url: String) {
                         view.evaluateJavascript(
-                            "localStorage.setItem('$key', '$expected'); 'stored'",
+                            "localStorage.setItem('$key', '$expected'); location.origin",
                         ) { value ->
                             firstResult.set(value)
                             firstLatch.countDown()
@@ -48,7 +48,7 @@ class WebViewDomStoragePersistenceTest {
         try {
             assertTrue("Initial WebView did not finish writing localStorage",
                 firstLatch.await(20, TimeUnit.SECONDS))
-            assertEquals("\"stored\"", firstResult.get())
+            assertEquals("\"https://burteks-stage574.test\"", firstResult.get())
             instrumentation.runOnMainSync {
                 WebStorage.getInstance().flush()
             }
@@ -67,7 +67,7 @@ class WebViewDomStoragePersistenceTest {
                     settings.domStorageEnabled = true
                     webViewClient = object : WebViewClient() {
                         override fun onPageFinished(view: WebView, url: String) {
-                            view.evaluateJavascript("localStorage.getItem('$key')") { value ->
+                            view.evaluateJavascript("location.origin + '|' + localStorage.getItem('$key')") { value ->
                                 secondResult.set(value)
                                 secondLatch.countDown()
                             }
@@ -81,7 +81,7 @@ class WebViewDomStoragePersistenceTest {
                 assertTrue("Recreated WebView did not read localStorage",
                     secondLatch.await(20, TimeUnit.SECONDS))
                 assertEquals("DOM storage value must survive WebView instance recreation",
-                    "\"$expected\"", secondResult.get())
+                    "\"https://burteks-stage574.test|$expected\"", secondResult.get())
             } finally {
                 instrumentation.runOnMainSync {
                     secondView.get()?.stopLoading()
