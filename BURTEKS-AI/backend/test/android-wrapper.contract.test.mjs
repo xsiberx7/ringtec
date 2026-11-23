@@ -709,7 +709,10 @@ test('offline AI generation correlates native results and ignores stale request 
   assert.match(main, /bridge\.generate\(groundedPayload, requestId\)/);
   assert.match(main, /detail\.requestId !== requestId\) return/);
   assert.match(main, /pendingTeacherRequestId = createOfflineAiRequestId\(\)/);
+  assert.match(main, /pendingTeacherTimeout = window\.setTimeout\(/);
+  assert.match(main, /\}, 120000\)/);
   assert.match(main, /detail\.requestId !== pendingTeacherRequestId\) return/);
+  assert.match(main, /if \(pendingTeacherRequestId && detail\.requestId !== pendingTeacherRequestId\) return/);
 });
 
 test('pinned model import calculates its own digest instead of trusting user-entered hashes', async () => {
