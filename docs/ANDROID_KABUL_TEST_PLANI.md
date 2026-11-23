@@ -1143,7 +1143,7 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 ## Stage 584 — JUnit kanıtının zorunlu doğrulanması
 
-- Node test komutu, Stage 583 Android süreç kalıcılığı sözleşme testini içeren `BURTEKS-AI/backend/test/*.test.mjs` klasörünü çalıştırmalıdır.
+- Node test komutu, Stage 583 Android süreç kalıcılığı sözleşme testini içeren `BURTEKS-AI/backend/test/android-process-persistence.contract.test.mjs` klasörünü çalıştırmalıdır.
 - Android CI üç rapor grubunu ayrı ayrı doğrular: `full-suite`, `process-seed`, `process-restart-verify`.
 - Normal suite sıfır testcase üretirse CI başarısızdır. Seed ve verify raporları kendi beklenen testcase adlarını tam bir kez içermeli; bu testcase'ler failure, error veya skipped olmamalıdır.
 - Rapor bulunamaması, XML bozukluğu, failure veya error CI kabulünü engeller. Genel JUnit sayısı tek başına süreç kalıcılığı PASS kanıtı değildir.
