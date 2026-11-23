@@ -830,3 +830,25 @@ test('Android OCR waits for recognition before releasing the recognizer during a
   assert.doesNotMatch(activity, /offlineAiExecutor\.shutdown\(\)\s*textRecognizer\.close\(\)/);
   assert.match(activity, /if \(!::webView\.isInitialized \|\| isFinishing \|\| isDestroyed\) return/);
 });
+
+
+test('Android native Turkish speech input is permission-gated and connected to the assistant composer', async () => {
+  const [activity, manifest, main, screen] = await Promise.all([
+    readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8'),
+    readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(manifest, /android\.permission\.RECORD_AUDIO/);
+  assert.match(manifest, /android\.speech\.RecognitionService/);
+  assert.match(activity, /addJavascriptInterface\(AndroidSpeechBridge\(\), "AndroidSpeechBridge"\)/);
+  assert.match(activity, /ContextCompat\.checkSelfPermission\(this@MainActivity, Manifest\.permission\.RECORD_AUDIO\)/);
+  assert.match(activity, /ActivityCompat\.requestPermissions/);
+  assert.match(activity, /RecognizerIntent\.EXTRA_LANGUAGE, "tr-TR"/);
+  assert.match(activity, /fun stopListening\(\)/);
+  assert.match(activity, /burteks-ai-speech-result/);
+  assert.match(main, /window\.AndroidSpeechBridge\.startListening\(requestId\)/);
+  assert.match(main, /window\.AndroidSpeechBridge\.stopListening\(\)/);
+  assert.match(main, /detail\.status==='success'&&detail\.text/);
+  assert.match(screen, /id="assistant-voice-button"/);
+});
