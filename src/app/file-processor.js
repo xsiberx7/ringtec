@@ -60,7 +60,9 @@ function xmlText(xml){
  if(typeof DOMParser==='undefined')return xml.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'");
  const doc=new DOMParser().parseFromString(xml,'application/xml');
  if(doc.querySelector('parsererror'))throw new Error('Invalid XML');
- return [...doc.getElementsByTagName('*')].filter(el=>['t','p'].includes(el.localName)).map(el=>el.localName==='p'?[...el.getElementsByTagName('*')].filter(n=>n.localName==='t').map(n=>n.textContent).join(''):el.textContent).filter(Boolean).join('\n');
+ const paragraphs=[...doc.getElementsByTagName('*')].filter(el=>el.localName==='p');
+ if(paragraphs.length)return paragraphs.map(el=>el.textContent||'').filter(Boolean).join('\n');
+ return [...doc.getElementsByTagName('*')].filter(el=>el.localName==='t').map(el=>el.textContent||'').filter(Boolean).join('\n');
 }
 async function extractOfficeDocument(file){
  try{
