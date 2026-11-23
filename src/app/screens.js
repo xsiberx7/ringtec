@@ -3,6 +3,7 @@ import { MAINTENANCE_LAB_COURSES } from './maintenance-lab-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 import { TEXTILE_EDUCATION_SOURCE_CANDIDATES } from './education-source-catalog.js';
+import { MACHINE_FAMILY_EDUCATION_INDEX } from './machine-family-education-index.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -258,6 +259,13 @@ export function renderKnowledge() {
       <ul class="education-source-list">
         ${TEXTILE_EDUCATION_SOURCE_CANDIDATES.map((source) => `<li><strong>${source.title}</strong> — ${source.publisher}<p>${source.accessNote ?? 'Kaynak kapsamı inceleme gerektirir.'}</p>${source.sourceUrl ? `<a href="${source.sourceUrl}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ''}</li>`).join('')}
       </ul>
+    </section>
+    <section class="panel machine-family-index-panel">
+      <h2>Makine aileleri — eğitim referans haritası</h2>
+      <p>Bu katalog aile düzeyinde öğrenme başlıkları sunar. Kaynaklar aday durumundadır; belirli model, parça, bakım periyodu veya uygulama adımı doğrulanmış sayılmaz.</p>
+      <div class="knowledge-list machine-family-index">
+        ${MACHINE_FAMILY_EDUCATION_INDEX.map((family) => `<article class="knowledge-card"><h3>${family.title}</h3><p>${family.scope}</p><p class="field-help">Kaynak aday kimlikleri: ${family.sourceIds.join(', ')} · İnceleme: DRAFT</p></article>`).join('')}
+      </div>
     </section>
     <section class="panel glossary-panel">
       <span class="status-pill muted">EĞİTİM AMAÇLI TASLAK SÖZLÜK</span>
