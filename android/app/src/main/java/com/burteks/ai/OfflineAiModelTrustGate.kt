@@ -28,7 +28,7 @@ internal class OfflineAiModelTrustGate(
     }
 
     fun verify(modelFile: File, metadataFile: File, expectedFilename: String = modelFile.name): Boolean {
-        if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
+        if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false\n        if (metadataFile.length() <= 0L || metadataFile.length() > MAX_METADATA_BYTES) return false\n        val initialModelBytes = modelFile.length()\n        if (initialModelBytes <= 0L || initialModelBytes > MAX_MODEL_BYTES) return false
         return try {
             val metadata = JSONObject(metadataFile.readText(Charsets.UTF_8))
             if (metadata.optInt("schemaVersion", -1) != 1 ||
@@ -37,7 +37,7 @@ internal class OfflineAiModelTrustGate(
             val keyId = metadata.optString("publisherKeyId")
             val payloadText = metadata.optString("signedManifestPayload")
             val signatureText = metadata.optString("publisherSignatureBase64")
-            if (keyId.isBlank() || payloadText.isBlank() || signatureText.isBlank()) return false
+            if (keyId.isBlank() || payloadText.isBlank() || payloadText.length > MAX_SIGNED_PAYLOAD_CHARS ||\n                signatureText.isBlank() || signatureText.length > MAX_SIGNATURE_CHARS ||\n                !signatureText.matches(Regex("[A-Za-z0-9+/]+={0,2}"))) return false
 
             val payloadBytes = payloadText.toByteArray(Charsets.UTF_8)
             val payload = JSONObject(payloadText)
