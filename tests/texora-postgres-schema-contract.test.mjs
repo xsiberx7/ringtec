@@ -13,7 +13,8 @@ const [store,search,sources,adapter]=await Promise.all([
 test('Stage 600 migration dependencies and retrieval-view columns are consistent',()=>{
  for(const col of ['id','title','review_status','rights_status','scope']) assert.ok(store.includes(col));
  for(const col of ['chunk_id','content_id','domain_id','language','title','heading_text','search_vector','index_revision']) assert.ok(search.includes(col));
- assert.match(search,/CREATE OR REPLACE VIEW eligible_knowledge_search_documents/);\n assert.doesNotMatch(search,/CREATE VIEW IF NOT EXISTS/);
+ assert.match(search,/CREATE OR REPLACE VIEW eligible_knowledge_search_documents/);
+ assert.doesNotMatch(search,/CREATE VIEW IF NOT EXISTS/);
  for(const col of ['source_id','source_location','accessed_at']) assert.ok(store.includes(col));
  assert.match(sources,/CREATE TABLE IF NOT EXISTS knowledge_sources/);
 });
