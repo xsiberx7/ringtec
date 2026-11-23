@@ -181,6 +181,9 @@ export function validateGroundedTeacherAnswer(context, response) {
   if (!Array.isArray(response.citationIds) || response.citationIds.length === 0) {
     throw new TypeError('Kaynaklı öğretmen yanıtı en az bir atıf içermelidir.');
   }
+  if (response.citationIds.length > 128) {
+    throw new TypeError('Öğretmen yanıtı en fazla 128 atıf kimliği içerebilir.');
+  }
   const citationResult = validateTeacherCitations(context, response.citationIds);
   const sourceIds = new Set(context.evidence.flatMap((item) => item.sources.map((source) => source.sourceId)));
   if (!citationResult.citations.some((id) => sourceIds.has(id))) {
