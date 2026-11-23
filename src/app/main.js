@@ -16,6 +16,7 @@ import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
 import { getFormulaSchema, renderScreen } from './screens.js';
 import * as ChatService from './chat-service.js';
 import { setStorageStatus, reportStorageError, bindStorageRetry } from './storage-ui.js';
+import { applyTheme, readThemePreference } from './theme.js';
 
 let offlineAiRuntimeState = 'UNKNOWN';
 let offlineAiRequestSequence = 0;
@@ -95,6 +96,14 @@ function generateWithOfflineAi(groundedPayload) {
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
+let themeStorage = null;
+try { themeStorage = window.localStorage; } catch { /* Browser storage may be disabled. */ }
+let activeTheme = readThemePreference(themeStorage) || 'dark';
+applyTheme(activeTheme, document, themeStorage);
+document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+  activeTheme = activeTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(activeTheme, document, themeStorage);
+});
 
 window.addEventListener('burteks-ai-export-result', (event) => {
   const output = document.querySelector('#knowledge-status');
