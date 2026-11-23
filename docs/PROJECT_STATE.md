@@ -303,3 +303,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 572: Android technical-backup export content is staged in a bounded private cache file and its validated filename is restored through Activity saved state, allowing a pending document-picker export to survive Activity recreation without placing up to 2 MB in a Bundle. Staged files are cleaned after completion/cancellation/error and on non-configuration teardown. Knowledge backup file-picker cancellation now explicitly reports that existing drafts remain unchanged. Contract tests added/updated; Node, Gradle, Android CI, WebView and device execution remain pending. See `docs/stage-572-backup-lifecycle-resilience.md`.
+
+
+## Latest continuation checkpoint
+- Stage 573 branch: `stage-573-webview-dom-storage-recreation`. Android WebView DOM storage / Activity recreation contract test and device acceptance scenarios added; Akademi and Technical Knowledge Center localStorage key separation recorded. Stage detail: `docs/stage-573-webview-dom-storage-recreation.md`.
+- Stage 573 code inspection confirms DOM storage enabled, WebView save/restore order and no broad storage clearing in normal Activity teardown. This is static source evidence only; Node tests, Gradle/Kotlin build, CI, WebView runtime and physical device checks remain pending. Do not call this release-ready or merge to main.
