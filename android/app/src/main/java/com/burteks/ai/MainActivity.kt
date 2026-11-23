@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -29,6 +31,7 @@ import android.os.ParcelFileDescriptor
 import android.os.StatFs
 import java.io.File
 import java.security.MessageDigest
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import android.view.ViewGroup
@@ -53,6 +56,10 @@ class MainActivity : Activity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var speechRecognizer: SpeechRecognizer? = null
     private var pendingSpeechRequestId: String? = null
+    private var textToSpeech: TextToSpeech? = null
+    private var textToSpeechReady = false
+    private var pendingTtsText: String? = null
+    private var pendingTtsRequestId: String? = null
     private var pendingCameraCaptureFile: File? = null
     private var pendingCameraCaptureUri: Uri? = null
     private var pendingExportContent: ByteArray? = null
@@ -158,6 +165,7 @@ class MainActivity : Activity() {
             addJavascriptInterface(AndroidOfflineModelBridge(), "AndroidOfflineModel")
             addJavascriptInterface(AndroidOcrBridge(), "AndroidOcrBridge")
             addJavascriptInterface(AndroidSpeechBridge(), "AndroidSpeechBridge")
+            addJavascriptInterface(AndroidTtsBridge(), "AndroidTtsBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
@@ -351,6 +359,101 @@ class MainActivity : Activity() {
         }
     }
 
+    private inner class AndroidTtsBridge {
+        @JavascriptInterface
+        fun speak(text: String, requestId: String) {
+            if (!isTrustedAppOrigin() || requestId.length !in 1..80 || text.isBlank()) return
+            runOnUiThread {
+                pendingTtsText = text.take(4_000)
+                pendingTtsRequestId = requestId
+                if (textToSpeechReady) {
+                    startTtsUtterance(pendingTtsText.orEmpty(), requestId)
+                    return@runOnUiThread
+                }
+                if (textToSpeech == null) {
+                    textToSpeech = TextToSpeech(this@MainActivity) { status ->
+                        runOnUiThread {
+                            val engine = textToSpeech
+                            if (status != TextToSpeech.SUCCESS || engine == null || isFinishing || isDestroyed) {
+                                finishTtsRequest(requestId, "error", "Android Türkçe ses motoru başlatılamadı.")
+                                textToSpeechReady = false
+                                return@runOnUiThread
+                            }
+                            val languageStatus = engine.setLanguage(Locale("tr", "TR"))
+                            if (languageStatus == TextToSpeech.LANG_MISSING_DATA ||
+                                languageStatus == TextToSpeech.LANG_NOT_SUPPORTED
+                            ) {
+                                finishTtsRequest(requestId, "error", "Cihazda Türkçe ses verisi desteklenmiyor.")
+                                return@runOnUiThread
+                            }
+                            engine.setSpeechRate(1.0f)
+                            engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                                override fun onStart(utteranceId: String?) {
+                                    utteranceId?.let { finishTtsRequest(it, "speaking", "") }
+                                }
+                                override fun onDone(utteranceId: String?) {
+                                    utteranceId?.let { finishTtsRequest(it, "done", "Seslendirme tamamlandı.") }
+                                }
+                                override fun onError(utteranceId: String?) {
+                                    utteranceId?.let { finishTtsRequest(it, "error", "Yanıt seslendirilemedi.") }
+                                }
+                                override fun onError(utteranceId: String?, errorCode: Int) {
+                                    utteranceId?.let { finishTtsRequest(it, "error", "Seslendirme hatası ($errorCode).") }
+                                }
+                            })
+                            textToSpeechReady = true
+                            val queuedText = pendingTtsText.orEmpty()
+                            val queuedId = pendingTtsRequestId
+                            if (queuedId != null && queuedText.isNotBlank()) startTtsUtterance(queuedText, queuedId)
+                        }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stop() {
+            runOnUiThread { stopNativeTts() }
+        }
+    }
+
+    private fun startTtsUtterance(text: String, requestId: String) {
+        if (!isTrustedAppOrigin() || text.isBlank() || !textToSpeechReady) return
+        val result = textToSpeech?.speak(text.take(4_000), TextToSpeech.QUEUE_FLUSH, null, requestId)
+            ?: TextToSpeech.ERROR
+        if (result == TextToSpeech.ERROR) finishTtsRequest(requestId, "error", "Seslendirme başlatılamadı.")
+    }
+
+    private fun finishTtsRequest(requestId: String, status: String, message: String) {
+        if (!::webView.isInitialized || isFinishing || isDestroyed) return
+        val detail = org.json.JSONObject()
+            .put("requestId", requestId)
+            .put("status", status)
+            .put("message", message)
+        runOnUiThread {
+            if (::webView.isInitialized && !isFinishing && !isDestroyed && isTrustedAppOrigin()) {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('burteks-ai-tts-result',{detail:" + detail.toString() + "}))",
+                    null
+                )
+            }
+        }
+        if (status == "done" || status == "error" || status == "stopped") {
+            if (pendingTtsRequestId == requestId) {
+                pendingTtsRequestId = null
+                pendingTtsText = null
+            }
+        }
+    }
+
+    private fun stopNativeTts() {
+        val requestId = pendingTtsRequestId
+        pendingTtsText = null
+        pendingTtsRequestId = null
+        try { textToSpeech?.stop() } catch (_: Exception) { }
+        if (requestId != null) finishTtsRequest(requestId, "stopped", "Seslendirme durduruldu.")
+    }
+
     private fun startNativeSpeechRecognition(requestId: String) {
         if (!isTrustedAppOrigin()) return
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
@@ -409,6 +512,12 @@ class MainActivity : Activity() {
         } catch (error: Exception) {
             notifySpeechResult(requestId, "error", "", error.message ?: "Ses tanıma başlatılamadı.")
             speechRecognizer?.let { releaseSpeechRecognizer(it) }
+        try { textToSpeech?.stop() } catch (_: Exception) { }
+        try { textToSpeech?.shutdown() } catch (_: Exception) { }
+        textToSpeech = null
+        textToSpeechReady = false
+        pendingTtsText = null
+        pendingTtsRequestId = null
         }
     }
 
