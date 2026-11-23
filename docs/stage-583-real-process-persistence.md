@@ -6,7 +6,7 @@ Stage 582'nin aynı süreçte WebView örneği değiştirme testi, Android uygul
 ## Gerçek uygulama verisi
 - Test, MainActivity tarafından yüklenen gerçek uygulama origin'ini https://appassets.androidplatform.net olarak doğrular.
 - Seed instrumentation metodu gerçek Akademi ekranında LESSON-FORMULA-01 dersini tamamlar.
-- Aynı metot gerçek Teknik Bilgi Merkezi formuyla SRC-PROC-583 kaynak taslağını kaydeder.
+- Aynı metot gerçek Teknik Bilgi Merkezi formuyla SRC-PROC-583 kaynak taslağını kaydeder; ardından WebStorage.getInstance().flush() çağrısı force-stop öncesi DOM storage yazımlarını diske aktarır.
 - Test verisi yalnızca CI emülatöründeki uygulama sandbox'ına yazılır; gerçek fabrika/operasyon verisi değildir.
 
 ## Süreç orchestration sırası
