@@ -1,11 +1,13 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 516 — Textile Academy yedek doğrulama ve sürüm eşitlemesi
-- Öğrenme ilerlemesi yedeği içe aktarılırken geçersiz ders kimliği veya uyumsuz format nedeniyle mevcut kayıtların korunmasını denetleyen testler eklendi.
-- Yedek byte sınırı ve format koruması için sözleşme testleri eklendi.
-- Android wrapper testinde sürüm assertions ve CI/APK sürüm kimliği Stage 516 ile eşitlendi.
-- Sürüm v0.3.66-dev, Android versionCode 60; CI/cihaz testleri doğrulanmadı.
+Stage 517 — Textile Academy ilerleme sırası ve katalog bütünlüğü
+- Yedekten içe aktarılan tamamlanmış ders kimlikleri deterministik alfabetik sıraya normalize edilmesi test edildi.
+- Tekrarlanan katalog ders kimlikleriyle store oluşturulması reddedilmesi test edildi.
+- Sürüm v0.3.67-dev, Android versionCode 61; CI/cihaz testleri doğrulanmadı.
+
+Stage 516
+- Yedek import güvenlik regresyonları ve Android sürüm assertions eşitlendi.
 
 Stage 515
 - Öğretmen atıf kimliği sayısı 128 ile sınırlandırıldı.
