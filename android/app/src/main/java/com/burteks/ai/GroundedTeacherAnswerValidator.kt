@@ -15,7 +15,7 @@ internal object GroundedTeacherAnswerValidator {
         require(GroundedTeacherRequestValidator.isValid(requestPayload)) {
             "Geçerli ve kanıtlı öğretmen isteği olmadan yanıt kabul edilmez."
         }
-        require(responsePayload.isNotBlank() && responsePayload.length <= 12_000) {
+        require(responsePayload.isNotBlank() && responsePayload.length <= 20_000) {
             "Model yanıtı boş veya izin verilen boyut sınırının dışında."
         }
 
