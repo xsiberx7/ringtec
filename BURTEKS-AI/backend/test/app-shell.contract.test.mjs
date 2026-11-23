@@ -84,7 +84,7 @@ test('PWA metadata and responsive styles are present', async () => {
   const academyCatalog = await readFile(new URL('../../../src/app/academy-catalog.js', import.meta.url), 'utf8');
   const competencyCatalog = await readFile(new URL('../../../src/app/competency-catalog.js', import.meta.url), 'utf8');
   const localKnowledgeStore = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
-  assert.equal(manifest.short_name, 'BURTEKS-AI');
+  assert.equal(manifest.short_name, 'BURTEKS AI ONE');
   assert.equal(manifest.lang, 'tr-TR');
   assert.ok(manifest.icons.some((icon) => icon.src === './icon.svg' && icon.sizes === 'any'));
   assert.match(css, /@media \(max-width: 520px\)/);
@@ -1128,7 +1128,6 @@ test('navigation routes and screen renderers stay connected to existing binders'
   assert.doesNotMatch(main, /bindAcademyAssessment/);
 });
 
-
 test('BURTEKS AI ONE brand and developer attribution are exposed consistently', async () => {
   const html = await readFile(new URL('../../../src/app/index.html', import.meta.url), 'utf8');
   const manifest = JSON.parse(await readFile(new URL('../../../src/app/manifest.webmanifest', import.meta.url), 'utf8'));
@@ -1140,7 +1139,7 @@ test('BURTEKS AI ONE brand and developer attribution are exposed consistently', 
   assert.match(html, /BURTEKS AI ONE/);
   assert.match(html, /href="#about"/);
   assert.equal(manifest.name, 'BURTEKS AI ONE');
-  assert.equal(manifest.short_name, 'BURTEKS ONE');
+  assert.equal(manifest.short_name, 'BURTEKS AI ONE');
   assert.match(config, /name: 'BURTEKS AI ONE'/);
   assert.match(androidStrings, /<string name="app_name">BURTEKS AI ONE<\/string>/);
   assert.equal(normalizeRoute('#about'), 'about');
