@@ -1849,3 +1849,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - 1,5 MB dosya boyutu ve 12.000 karakter metin sınırları uygulanır.
 - Asistan dosya çıkarım durumunu ve desteklenmeyen içerikleri yanıtında açıkça bildirir; multimodal model hâlâ bağlı değildir.
 - Service Worker cache v26; otomatik test/cihaz doğrulaması pending.
+
+
+# Stage 547 — Dosya türü sınıflandırma
+- Dosya MIME/uzantısına göre görsel, PDF, Word, Excel, sunum, metin veya diğer sınıflandırması.
+- Dosya kategori bilgisi asistan bağlamına eklenir. Bu sınıflandırma içerik analizi anlamına gelmez.
+- Cache v27. Test/CI/device acceptance pending.
