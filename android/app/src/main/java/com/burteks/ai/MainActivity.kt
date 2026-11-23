@@ -2,8 +2,10 @@ package com.burteks.ai
 
 import android.app.Activity
 import android.graphics.BitmapFactory
+import android.graphics.pdf.PdfRenderer
 import android.util.Base64
 import com.google.mlkit.vision.common.InputImage
+import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -13,10 +15,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.os.StatFs
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
@@ -270,6 +274,79 @@ class MainActivity : Activity() {
         }
     }
     private inner class AndroidOcrBridge {
+        @JavascriptInterface
+        fun recognizePdfBase64(encodedPdf: String, requestId: String) {
+            if (!isTrustedAppOrigin()) return
+            if (requestId.length !in 1..80 || encodedPdf.length > 5_500_000) {
+                notifyOcrResult(requestId, "error", "", "PDF boyutu veya istek kimliği geçersiz.")
+                return
+            }
+            ocrExecutor.execute {
+                var tempPdf: File? = null
+                var descriptor: ParcelFileDescriptor? = null
+                var renderer: PdfRenderer? = null
+                try {
+                    val bytes = Base64.decode(encodedPdf, Base64.DEFAULT)
+                    if (bytes.isEmpty() || bytes.size > 4_000_000) {
+                        throw IllegalArgumentException("PDF 4 MB sınırını aşıyor.")
+                    }
+                    if (bytes.size < 5 || !bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII).startsWith("%PDF-")) {
+                        throw IllegalArgumentException("Geçersiz PDF dosyası.")
+                    }
+                    tempPdf = File.createTempFile("burteks-pdf-ocr-", ".pdf", cacheDir)
+                    java.io.FileOutputStream(tempPdf).use { it.write(bytes) }
+                    descriptor = ParcelFileDescriptor.open(tempPdf, ParcelFileDescriptor.MODE_READ_ONLY)
+                    renderer = PdfRenderer(descriptor!!)
+                    if (renderer!!.pageCount < 1) throw IllegalArgumentException("PDF sayfası bulunamadı.")
+                    val output = StringBuilder()
+                    val pagesToRead = minOf(renderer!!.pageCount, 10)
+                    for (index in 0 until pagesToRead) {
+                        val page = renderer!!.openPage(index)
+                        try {
+                            val scale = minOf(1f, 1600f / maxOf(page.width, page.height).toFloat())
+                            val width = maxOf(1, (page.width * scale).toInt())
+                            val height = maxOf(1, (page.height * scale).toInt())
+                            val bitmap = android.graphics.Bitmap.createBitmap(
+                                width, height, android.graphics.Bitmap.Config.ARGB_8888
+                            )
+                            try {
+                                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                val recognized = Tasks.await(
+                                    textRecognizer.process(InputImage.fromBitmap(bitmap, 0)),
+                                    30,
+                                    TimeUnit.SECONDS
+                                ).text.trim()
+                                if (recognized.isNotEmpty()) {
+                                    if (output.isNotEmpty()) output.append("\\n")
+                                    output.append("Sayfa ").append(index + 1).append(": ").append(recognized)
+                                    if (output.length >= 12_000) break
+                                }
+                            } finally {
+                                bitmap.recycle()
+                            }
+                        } finally {
+                            page.close()
+                        }
+                    }
+                    val extracted = output.toString().take(12_000)
+                    notifyOcrResult(
+                        requestId,
+                        if (extracted.isBlank()) "empty" else "success",
+                        extracted,
+                        if (extracted.isBlank()) "İlk 10 PDF sayfasında okunabilir metin bulunamadı."
+                        else if (renderer!!.pageCount > 10) "İlk 10 PDF sayfası OCR ile işlendi."
+                        else "PDF sayfa OCR işlemi tamamlandı."
+                    )
+                } catch (error: Exception) {
+                    notifyOcrResult(requestId, "error", "", error.message ?: "PDF OCR işlemi başarısız.")
+                } finally {
+                    try { renderer?.close() } catch (_: Exception) { }
+                    try { descriptor?.close() } catch (_: Exception) { }
+                    tempPdf?.delete()
+                }
+            }
+        }
+
         @JavascriptInterface
         fun recognizeBase64(encodedImage: String, requestId: String) {
             if (!isTrustedAppOrigin()) return
