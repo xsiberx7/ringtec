@@ -70,9 +70,15 @@ export function renderDeveloperConsole() {
           <label class="field-label">Rol
             <select class="control" name="role"><option value="DEVELOPER">DEVELOPER</option><option value="ADMIN">ADMIN</option></select>
           </label>
-          <label class="field-label">İzinler (virgülle ayırın)
-            <input class="control" name="permissions" maxlength="180" value="system.read,users.read,users.manage,moderation.read">
-          </label>
+          <fieldset class="developer-permission-fieldset">
+            <legend class="field-label">Verilecek izinler</legend>
+            <label><input type="checkbox" name="permissions" value="system.read" checked> Sistem özeti ve denetim kayıtları</label>
+            <label><input type="checkbox" name="permissions" value="users.read" checked> Kullanıcıları görüntüleme</label>
+            <label><input type="checkbox" name="permissions" value="users.manage" checked> Kullanıcı erişimini yönetme</label>
+            <label><input type="checkbox" name="permissions" value="admins.manage"> Yönetici izinleri (OWNER kontrolü ayrıca zorunludur)</label>
+            <label><input type="checkbox" name="permissions" value="moderation.read" checked> Güvenlik bildirimlerini görüntüleme</label>
+            <label><input type="checkbox" name="permissions" value="moderation.manage"> Güvenlik bildirimlerini yönetme</label>
+          </fieldset>
           <button class="primary-button" type="submit">Yetki ata / güncelle</button>
         </form>
       </section>
@@ -328,7 +334,7 @@ async function bindConsole(root) {
       const values = new FormData(form);
       const userId = String(values.get('userId') || '').trim();
       const role = String(values.get('role') || '');
-      const permissions = String(values.get('permissions') || '').split(',').map((value) => value.trim()).filter(Boolean);
+      const permissions = values.getAll('permissions').map((value) => String(value).trim()).filter(Boolean);
       if (!/^[0-9a-f-]{36}$/i.test(userId)) { setStatus(root, 'Kullanıcı UUID biçimi geçersiz.', true); return; }
       try {
         const { error } = await activeClient.rpc('developer_set_admin_role', {
