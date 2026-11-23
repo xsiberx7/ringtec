@@ -802,3 +802,11 @@ test('offline model hashing checks the byte count against the signed manifest an
   assert.match(gate, /hashedBytes > MAX_MODEL_BYTES \|\| hashedBytes > initialModelBytes/);
   assert.match(tests, /rejectsMetadataChangedDuringSignatureVerification/);
 });
+
+test('Formula Engine rejects arithmetic overflow instead of returning non-finite output', async () => {
+  const core = await readFile(new URL('../../../src/core/formula-engine.mjs', import.meta.url), 'utf8');
+  assert.match(core, /Number\.isFinite\(value\)/);
+  assert.match(core, /Hesaplanan/);
+  const integration = await readFile(new URL('./formula-api.integration.test.mjs', import.meta.url), 'utf8');
+  assert.match(integration, /overflowCandidate/);
+});
