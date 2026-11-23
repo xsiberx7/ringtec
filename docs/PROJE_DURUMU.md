@@ -2026,3 +2026,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Raporlama, engelleme, iletişim isteği ve mesaj hız sınırları mevcut; bu katmanların gerçek Supabase ortamında uygulanıp çalıştığı henüz doğrulanmadı.
 - Bulgu/riski: hesap yaş doğrulaması, moderatör operasyonu, güvenli kullanım/çocuk koruma süreçleri, gerçek ortam RLS ve Realtime yapılandırma denetimleri yayın öncesi zorunlu. Şu an canlı sohbet yapılandırılmamış ve iki hesapla test edilmemiş.
 - Aşama kod değişikliği değil, statik risk incelemesi ve yayın kontrol listesi olarak kaydedildi. SQL/test/Android doğrulaması bu aşamada çalıştırılmadı.
+
+
+## Stage 566 — Çevrim dışı önbellek manifesti kontrat kontrolü
+- Service Worker `src/service-worker.js` önbellek dosya manifesti için contract testi eklendi: kaynak dosya ağacında manifestteki tüm varlıkların bulunması ve temel install/activate işaretleri.
+- Test kodu commit edildi, ancak test çalıştırılmadı; sonuç doğrulanmış değildir.
+- Cache install `addAll` atomik davranış gösterdiğinden tek bir eksik varlığın kurulumun tamamını başarısız kılabileceği riskine dikkat çekildi. Bu test kaynak listesi tutarlılığını hedefler; WebView çevrim dışı davranışını kanıtlamaz.
+- Gerçek Android/WebView bağlantı kesilmesi, ilk kurulum ve güncelleme senaryoları henüz test edilmedi.
