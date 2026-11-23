@@ -9,7 +9,7 @@ Bu modül, yalnızca onaylı kişiler arasında birebir öğrenme sohbeti sağla
 4. SQL Editor'de `supabase/migrations/20261123000100_secure_learning_chat.sql` dosyasının tamamını çalıştırın.
 5. Project Settings > API bölümünden Project URL ve yalnızca **publishable key** değerini alın. Secret/service_role anahtarını hiçbir zaman uygulamaya koymayın.
 
-## Google hesabıyla giriş
+## Migration sırası\nSupabase SQL Editor'da `20261123000100_secure_learning_chat.sql`, ardından `20261123000200_oauth_profile_bootstrap.sql` dosyalarını sırayla uygulayın. İkinci migration Google/provider metadata ile gelen yeni kullanıcılar için username ve görünen ad oluşturmayı sağlar.\n\n## Google hesabıyla giriş
 1. Supabase Dashboard > Authentication > Providers bölümünde Google sağlayıcısını etkinleştirin.
 2. Google Cloud Console'da OAuth consent screen ve Web OAuth client ID oluşturun. Supabase'in gösterdiği callback adresini (genellikle `https://<project-ref>.supabase.co/auth/v1/callback`) Google Cloud'daki Authorized redirect URI listesine ekleyin.
 3. Google Client ID ve Client Secret değerlerini Supabase Google provider ayarlarına girin; secret yalnızca Supabase Dashboard'da kalmalıdır.
