@@ -36,6 +36,8 @@ test('developer database migration is syntactically balanced and server-authoriz
   assert.match(sql, /security definer set search_path = ''/i);
   assert.match(sql, /developer_has_permission/);
   assert.match(sql, /OWNER erişimi panelden değiştirilemez/);
+  assert.match(sql, /pending_reports', case when public\.developer_has_permission\('moderation\.read'\)/);
+  assert.match(sql, /p_limit is null or p_offset is null/);
   assert.match(sql, /OWNER_EMAIL@example\.com/);
   assert.match(sql, /revoke all on public\.developer_admins from anon, authenticated/i);
   assert.doesNotMatch(sql, /service_role|sb_secret_/i);
