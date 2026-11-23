@@ -1148,3 +1148,9 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 - Normal suite sıfır testcase üretirse CI başarısızdır. Seed ve verify raporları kendi beklenen testcase adlarını tam bir kez içermeli; bu testcase'ler failure, error veya skipped olmamalıdır.
 - Rapor bulunamaması, XML bozukluğu, failure veya error CI kabulünü engeller. Genel JUnit sayısı tek başına süreç kalıcılığı PASS kanıtı değildir.
 - Bu statik doğrulama tasarımıdır; Stage 584 Actions çalışması ve rapor artifact'ları görülmeden runtime PASS verilmez. Fiziksel cihaz testi ayrıca gereklidir.
+
+
+## Stage 585 — Emulator runner kabuk kabulü
+- Orkestrasyon betiği ayrı `.sh` dosyasında tutulmalı ve emulator-runner `script` alanı `bash scripts/run-android-process-persistence.sh` olarak tek satır çağrı yapmalıdır; aksi halde action'ın `/bin/sh` varsayılanı Bash'e özgü `mapfile`/dizi söz dizimini çalıştıramaz.
+- CI logunda scriptin Bash ile başladığı ve normal suite, seed, force-stop/cold-launch, verify çağrılarının tamamlandığı görülmelidir.
+- Üç JUnit raporu Stage 584 doğrulayıcısından geçmeli; APK içeriği ayrıca doğrulanmalıdır. Fiziksel cihaz kabulü yine ayrıdır.
