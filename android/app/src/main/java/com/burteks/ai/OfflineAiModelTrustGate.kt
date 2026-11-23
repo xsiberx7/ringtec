@@ -1,109 +1,210 @@
 package com.burteks.ai
 
 import org.json.JSONObject
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
 import java.io.File
-import java.io.ByteArrayOutputStream
-import java.net.URI
+import java.nio.file.Files
+import java.nio.charset.StandardCharsets
+import java.security.KeyPair
+import java.security.KeyPairGenerator
 import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.util.Base64
 
-/**
- * App-provided verifier must resolve keyId only against publisher public keys
- * pinned in the application. Never trust a key delivered by the model package.
- */
-internal fun interface PublisherSignatureVerifier {
-    fun verify(keyId: String, signedPayload: ByteArray, signatureBase64: String): Boolean
-}
-
-/**
- * Fail-closed verification of the model bytes and publisher-signed manifest.
- * The app remains fail-closed until a real publisher key is pinned in the
- * release build and the selected model has a valid signed manifest.
- */
-internal class OfflineAiModelTrustGate(
-    private val signatureVerifier: PublisherSignatureVerifier? = null
-) {
-    companion object {
-        private const val MAX_METADATA_BYTES = 64 * 1024L
-        private const val MAX_SIGNED_PAYLOAD_CHARS = 8 * 1024
-        private const val MAX_SIGNATURE_CHARS = 1024
-        private const val MAX_MODEL_BYTES = 1_500_000_000L
-
-        private fun readMetadataBounded(file: File): String? {
-            val output = ByteArrayOutputStream()
-            file.inputStream().buffered().use { input ->
-                val buffer = ByteArray(4096)
-                var total = 0
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > MAX_METADATA_BYTES) return null
-                    output.write(buffer, 0, count)
-                }
-            }
-            return output.toByteArray().toString(Charsets.UTF_8)
-        }
-
-        fun fromPinnedPublisherConfig(): OfflineAiModelTrustGate {
-            return OfflineAiModelTrustGate(configuredPublisherSignatureVerifierOrNull())
+class OfflineAiModelTrustGateTest {
+    private data class Fixture(
+        val directory: File,
+        val modelFile: File,
+        val metadataFile: File,
+        val gate: OfflineAiModelTrustGate
+    ) {
+        fun cleanup() {
+            directory.deleteRecursively()
         }
     }
 
-    fun verify(modelFile: File, metadataFile: File, expectedFilename: String = modelFile.name): Boolean {
-        if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
-        if (metadataFile.length() <= 0L || metadataFile.length() > MAX_METADATA_BYTES) return false
-        val initialModelBytes = modelFile.length()
-        if (initialModelBytes <= 0L || initialModelBytes > MAX_MODEL_BYTES) return false
-        return try {
-            val metadataText = readMetadataBounded(metadataFile) ?: return false
-            val metadata = JSONObject(metadataText)
-            if (metadata.optInt("schemaVersion", -1) != 1 ||
-                metadata.optString("signatureAlgorithm") != "SHA256withECDSA"
-            ) return false
-            val keyId = metadata.optString("publisherKeyId")
-            val payloadText = metadata.optString("signedManifestPayload")
-            val signatureText = metadata.optString("publisherSignatureBase64")
-            if (keyId.isBlank() || payloadText.isBlank() || payloadText.length > MAX_SIGNED_PAYLOAD_CHARS ||
-                signatureText.isBlank() || signatureText.length > MAX_SIGNATURE_CHARS ||
-                !signatureText.matches(Regex("[A-Za-z0-9+/]+={0,2}"))) return false
+    private fun createFixture(
+        sourceUrl: String = "https://example.org/model.litertlm",
+        verifierAvailable: Boolean = true,
+        mutateMetadataDuringVerification: Boolean = false
+    ): Fixture {
+        val directory = Files.createTempDirectory("burteks-model-trust-").toFile()
+        val modelFile = File(directory, "model.litertlm")
+        val metadataFile = File(directory, "model-integrity.json")
+        val modelBytes = "BURTEKS signed model fixture".toByteArray(StandardCharsets.UTF_8)
+        modelFile.writeBytes(modelBytes)
 
-            val payloadBytes = payloadText.toByteArray(Charsets.UTF_8)
-            val payload = JSONObject(payloadText)
-            val payloadSchemaVersion = payload.optInt("schemaVersion", -1)
-            val payloadSignerId = payload.optString("signerId")
-            val manifestFilename = payload.optString("filename")
-            val expectedSha256 = payload.optString("sha256")
-            val expectedBytes = payload.optLong("bytes", -1L)
-            val version = payload.optString("version")
-            val sourceUrl = URI(payload.optString("sourceUrl"))
-            if (payloadSchemaVersion != 1 ||
-                payloadSignerId != keyId ||
-                manifestFilename != expectedFilename ||
-                !expectedSha256.matches(Regex("[a-f0-9]{64}")) ||
-                expectedBytes <= 0L ||
-                expectedBytes != modelFile.length() ||
-                version.isBlank() || version.length > 80 ||
-                sourceUrl.scheme != "https" || sourceUrl.host.isNullOrBlank() ||
-                sourceUrl.userInfo != null
-            ) return false
+        val keyPairGenerator = KeyPairGenerator.getInstance("EC")
+        keyPairGenerator.initialize(ECGenParameterSpec("secp256r1"))
+        val keyPair = keyPairGenerator.generateKeyPair()
+        val sha256 = MessageDigest.getInstance("SHA-256")
+            .digest(modelBytes)
+            .joinToString("") { "%02x".format(it) }
 
-            val digest = MessageDigest.getInstance("SHA-256")
-            modelFile.inputStream().buffered().use { input ->
-                val buffer = ByteArray(1024 * 1024)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    digest.update(buffer, 0, count)
+        val payloadText = JSONObject()
+            .put("schemaVersion", 1)
+            .put("signerId", "BURTEKS-TEST-KEY")
+            .put("filename", modelFile.name)
+            .put("sha256", sha256)
+            .put("bytes", modelBytes.size.toLong())
+            .put("version", "1.0.0")
+            .put("sourceUrl", sourceUrl)
+            .toString()
+        val signer = Signature.getInstance("SHA256withECDSA")
+        signer.initSign(keyPair.private)
+        signer.update(payloadText.toByteArray(StandardCharsets.UTF_8))
+        val signatureBase64 = Base64.getEncoder().encodeToString(signer.sign())
+
+        metadataFile.writeText(
+            JSONObject()
+                .put("schemaVersion", 1)
+                .put("signatureAlgorithm", "SHA256withECDSA")
+                .put("publisherKeyId", "BURTEKS-TEST-KEY")
+                .put("signedManifestPayload", payloadText)
+                .put("publisherSignatureBase64", signatureBase64)
+                .toString(),
+            StandardCharsets.UTF_8
+        )
+
+        val verifier = if (verifierAvailable) {
+            PublisherSignatureVerifier { keyId, payload, encodedSignature ->
+                if (keyId != "BURTEKS-TEST-KEY") {
+                    false
+                } else {
+                    if (mutateMetadataDuringVerification) metadataFile.appendText(" ")
+                    val signatureVerifier = Signature.getInstance("SHA256withECDSA")
+                    signatureVerifier.initVerify(keyPair.public)
+                    signatureVerifier.update(payload)
+                    signatureVerifier.verify(Base64.getDecoder().decode(encodedSignature))
                 }
             }
-            val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
-            actualSha256 == expectedSha256 &&
-                modelFile.length() == initialModelBytes &&
-                metadataFile.length() <= MAX_METADATA_BYTES &&
-                signatureVerifier.verify(keyId, payloadBytes, signatureText) &&
-                readMetadataBounded(metadataFile) == metadataText)
-        } catch (_: Exception) {
-            false
+        } else null
+
+        return Fixture(directory, modelFile, metadataFile, OfflineAiModelTrustGate(verifier))
+    }
+
+    @Test
+    fun acceptsMatchingModelAndPublisherSignature() {
+        val fixture = createFixture()
+        try {
+            assertTrue(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsModelBytesChangedAfterSigning() {
+        val fixture = createFixture()
+        try {
+            fixture.modelFile.appendText("tampered")
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsManifestWithWrongExpectedFilename() {
+        val fixture = createFixture()
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile, "different.litertlm"))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsMissingPinnedSignatureVerifier() {
+        val fixture = createFixture(verifierAvailable = false)
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsNonHttpsManifestSource() {
+        val fixture = createFixture(sourceUrl = "http://example.org/model.litertlm")
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsManifestSourceWithEmbeddedCredentials() {
+        val fixture = createFixture(sourceUrl = "https://user:pass@example.org/model.litertlm")
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+    @Test
+    fun rejectsPublisherKeyIdMismatch() {
+        val fixture = createFixture()
+        try {
+            val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+                .put("publisherKeyId", "UNTRUSTED-KEY")
+            fixture.metadataFile.writeText(metadata.toString(), StandardCharsets.UTF_8)
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsTamperedPublisherSignature() {
+        val fixture = createFixture()
+        try {
+            val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+            val original = Base64.getDecoder().decode(metadata.getString("publisherSignatureBase64"))
+            original[0] = (original[0].toInt() xor 0x01).toByte()
+            metadata.put("publisherSignatureBase64", Base64.getEncoder().encodeToString(original))
+            fixture.metadataFile.writeText(metadata.toString(), StandardCharsets.UTF_8)
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsOversizedMetadataFile() {
+        val fixture = createFixture()
+        try {
+            fixture.metadataFile.writeBytes(ByteArray(64 * 1024 + 1))
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsOversizedSignedPayload() {
+        val fixture = createFixture()
+        try {
+            val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+                .put("signedManifestPayload", "x".repeat(8 * 1024 + 1))
+            fixture.metadataFile.writeText(metadata.toString(), StandardCharsets.UTF_8)
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsMetadataChangedDuringSignatureVerification() {
+        val fixture = createFixture(mutateMetadataDuringVerification = true)
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
         }
     }
 }
