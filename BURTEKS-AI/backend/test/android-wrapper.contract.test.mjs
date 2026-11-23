@@ -978,9 +978,9 @@ test('Android emulator suite includes a real WebView DOM storage recreation test
 test('Android CI runs on stage branches and keeps validation read-only', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
 
-  assert.match(workflow, /push:[\\s\\S]*?branches:[\\s\\S]*?- main[\\s\\S]*?- master[\\s\\S]*?- 'stage-\\*'/);
-  assert.match(workflow, /pull_request:[\\s\\S]*?branches:[\\s\\S]*?- main[\\s\\S]*?- master/);
-  assert.match(workflow, /permissions:[\\s\\S]*?contents: read/);
+  assert.match(workflow, /push:[\s\S]*?branches:[\s\S]*?- main[\s\S]*?- master[\s\S]*?- 'stage-\*'/);
+  assert.match(workflow, /pull_request:[\s\S]*?branches:[\s\S]*?- main[\s\S]*?- master/);
+  assert.match(workflow, /permissions:[\s\S]*?contents: read/);
   assert.match(workflow, /npm test/);
   assert.match(workflow, /gradle -p android testDebugUnitTest assembleDebug assembleRelease/);
   assert.match(workflow, /gradle -p android connectedDebugAndroidTest/);
