@@ -469,7 +469,11 @@ test('Android manifest keeps application backup and cleartext transport disabled
   assert.match(application, /android:supportsRtl="true"/);
   assert.match(activity, /android:exported="true"/);
   assert.match(activity, /android:name="\.MainActivity"/);
-  assert.doesNotMatch(manifest, /<service\b|<receiver\b|<provider\b/);
+  assert.doesNotMatch(manifest, /<service\b|<receiver\b/);
+  const provider = manifest.match(/<provider\b[\s\S]*?<\/provider>/)?.[0] || '';
+  assert.match(provider, /android:name="androidx\.core\.content\.FileProvider"/);
+  assert.match(provider, /android:exported="false"/);
+  assert.match(provider, /android:grantUriPermissions="true"/);
   assert.doesNotMatch(manifest, /uses-permission android:name="android.permission.INTERNET"/);
 });
 
