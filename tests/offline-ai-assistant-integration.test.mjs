@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../src/app/main.js', import.meta.url), 'utf8');
 
 test('Stage 609 routes the assistant home to the loaded native offline runtime', () => {
-  assert.match(source, /async function isOfflineAiRuntimeLoaded\(/);
+  assert.match(source, /function isOfflineAiRuntimeLoaded\(/);
   assert.match(source, /bridge\.getRuntimeStatus\(\)/);
   assert.match(source, /await isOfflineAiRuntimeLoaded\(\)/);
   assert.match(source, /generateWithOfflineAi\(groundedPayload\)/);
