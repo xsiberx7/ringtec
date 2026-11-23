@@ -2,6 +2,7 @@ package com.burteks.ai
 
 import org.json.JSONObject
 import java.io.File
+import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.security.MessageDigest
 
@@ -27,6 +28,22 @@ internal class OfflineAiModelTrustGate(
         private const val MAX_SIGNATURE_CHARS = 1024
         private const val MAX_MODEL_BYTES = 1_500_000_000L
 
+        private fun readMetadataBounded(file: File): String? {
+            val output = ByteArrayOutputStream()
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(4096)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > MAX_METADATA_BYTES) return null
+                    output.write(buffer, 0, count)
+                }
+            }
+            return output.toByteArray().toString(Charsets.UTF_8)
+        }
+
         fun fromPinnedPublisherConfig(): OfflineAiModelTrustGate {
             return OfflineAiModelTrustGate(configuredPublisherSignatureVerifierOrNull())
         }
@@ -38,7 +55,8 @@ internal class OfflineAiModelTrustGate(
         val initialModelBytes = modelFile.length()
         if (initialModelBytes <= 0L || initialModelBytes > MAX_MODEL_BYTES) return false
         return try {
-            val metadata = JSONObject(metadataFile.readText(Charsets.UTF_8))
+            val metadataText = readMetadataBounded(metadataFile) ?: return false
+            val metadata = JSONObject(metadataText)
             if (metadata.optInt("schemaVersion", -1) != 1 ||
                 metadata.optString("signatureAlgorithm") != "SHA256withECDSA"
             ) return false
