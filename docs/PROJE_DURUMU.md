@@ -1,10 +1,15 @@
 # BURTEKS-AI
 
 ## Proje sürümü
+Stage 522 — Akademi ilerleme verisi nesne bütünlüğü
+- İlerleme doğrulayıcısı prototip taşıyan nesneleri reddeder; normal JSON/plain nesne kabul edilir.
+- Prototipli giriş için regresyon testi eklendi.
+- Sürüm v0.3.72-dev, Android versionCode 66; CI/cihaz testleri doğrulanmadı.
+
 Stage 521 — Akademi değerlendirme yapısının puanlama öncesi doğrulanması
 - Puanlama girişinde değerlendirme şeması yeniden doğrulanır; bozuk soru/şık/doğru yanıt yapısı kabul edilmez.
 - Yapısal bütünlük için regresyon testi eklendi.
-- Sürüm v0.3.71-dev, Android versionCode 65; CI/cihaz testleri doğrulanmadı.
+- Sürüm v0.3.71-dev, Android versionCode 65.
 
 Stage 520 — Akademi sınav yanıt sınırları
 - Değerlendirme yanıtları düz nesne olmalı; soru anahtarı sayısı, seçenek sayısı ve seçenek kimliği uzunluğu sınırları uygulanır.
