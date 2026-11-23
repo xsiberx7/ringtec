@@ -1139,3 +1139,12 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 174. Stage 583 gerçek uygulama süreci yeniden başlatma kabulü: Akademi ve Teknik Bilgi Merkezi verileri test WebView'i yerine `MainActivity` içindeki gerçek uygulama origin'inde (`https://appassets.androidplatform.net`) uygulamanın kendi ekranları üzerinden oluşturulmalıdır. İlk instrumentation çağrısı `LESSON-FORMULA-01` dersini tamamlamalı ve `SRC-PROC-583` kaynak taslağını kaydetmelidir. İlk çağrı tamamen bittikten sonra CI dış orchestration ile `adb shell am force-stop com.burteks.ai` çalıştırmalı, ardından `adb shell am start -W -n com.burteks.ai/.MainActivity` ile uygulamayı yeniden başlatmalıdır. İkinci, ayrı instrumentation çağrısı aynı origin'i doğrulamalı ve iki kaydın UI'da mevcut olduğunu teyit etmelidir. Normal instrumentation paketi process-restart senaryolarını `notAnnotation` filtresiyle dışarıda tutmalı; seed ve verify ayrı ayrı yürütülmelidir. Her çağrının JUnit raporu ayrı saklanmalıdır. Runtime kabulü ancak üç instrumentation çağrısı başarılı, seed/verify testcase'leri raporda görünür ve APK içeriği doğrulanmışsa verilir. Bu emülatör kabulü fiziksel Android cihaz testinin yerine geçmez; uygulama verisini silme/kaldırıp kurma kapsam dışıdır.
+
+
+## Stage 584 — JUnit kanıtının zorunlu doğrulanması
+
+- Node test komutu, Stage 583 Android süreç kalıcılığı sözleşme testini içeren `BURTEKS-AI/backend/test/*.test.mjs` klasörünü çalıştırmalıdır.
+- Android CI üç rapor grubunu ayrı ayrı doğrular: `full-suite`, `process-seed`, `process-restart-verify`.
+- Normal suite sıfır testcase üretirse CI başarısızdır. Seed ve verify raporları kendi beklenen testcase adlarını tam bir kez içermeli; bu testcase'ler failure, error veya skipped olmamalıdır.
+- Rapor bulunamaması, XML bozukluğu, failure veya error CI kabulünü engeller. Genel JUnit sayısı tek başına süreç kalıcılığı PASS kanıtı değildir.
+- Bu statik doğrulama tasarımıdır; Stage 584 Actions çalışması ve rapor artifact'ları görülmeden runtime PASS verilmez. Fiziksel cihaz testi ayrıca gereklidir.
