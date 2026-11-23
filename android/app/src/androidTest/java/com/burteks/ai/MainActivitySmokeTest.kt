@@ -53,9 +53,12 @@ class MainActivitySmokeTest {
                   if (!lesson || !assessment) return 'MISSING_CONTROLS';
                   lesson.click();
                   const progressUpdated = lesson.getAttribute('aria-pressed') === 'true';
-                  const choice = assessment.querySelector('input[type=radio], input[type=checkbox]');
-                  if (!choice) return 'MISSING_ANSWER';
-                  choice.checked = true;
+                  const questions = [...assessment.querySelectorAll('.assessment-question')];
+                  if (!questions.length) return 'MISSING_ANSWER';
+                  for (const question of questions) {
+                    const choice = question.querySelector('input[type=radio], input[type=checkbox]');
+                    if (choice) choice.checked = true;
+                  }
                   assessment.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
                   const result = document.querySelector('.academy-assessment-result');
                   return String(progressUpdated) + '|' + String(!!result && result.textContent.includes('Sonuç:'));
