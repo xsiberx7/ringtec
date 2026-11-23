@@ -134,6 +134,7 @@ function render() {
     if (route !== 'chat' && cleanupChatScreen) {
       try { cleanupChatScreen(); } finally { cleanupChatScreen = null; }
     }
+    main.classList.toggle('home-dashboard', route === 'home');
     main.innerHTML = renderScreen(route);
     nav.innerHTML = renderNavigation(route);
     main.focus({ preventScroll: true });
