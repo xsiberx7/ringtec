@@ -1062,3 +1062,18 @@ test('machine family education index is rendered with draft source mapping', asy
   assert.match(knowledge, /RING_SPINNING/);
   assert.match(knowledge, /belirli model, parça, bakım periyodu veya uygulama adımı doğrulanmış sayılmaz/);
 });
+
+
+test('concept learning relationship map links existing machine family entries', async () => {
+ const { TEXTILE_LEARNING_RELATIONSHIPS } = await import('../../../src/app/textile-learning-relationships.js');
+ const { MACHINE_FAMILY_EDUCATION_INDEX } = await import('../../../src/app/machine-family-education-index.js');
+ const ids = new Set(MACHINE_FAMILY_EDUCATION_INDEX.map((item) => item.id));
+ assert.ok(TEXTILE_LEARNING_RELATIONSHIPS.length >= 10);
+ for (const edge of TEXTILE_LEARNING_RELATIONSHIPS) {
+   assert.ok(ids.has(edge.from), 'unknown relationship source: ' + edge.from);
+   assert.ok(ids.has(edge.to), 'unknown relationship target: ' + edge.to);
+ }
+ const knowledge = renderScreen('knowledge');
+ assert.match(knowledge, /Öğrenme konuları bağlantı haritası/);
+ assert.match(knowledge, /KAVRAMSAL · DRAFT/);
+});
