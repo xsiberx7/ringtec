@@ -145,3 +145,12 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Kök `package.json` ile Node ESM test komutu tanımlandı (`npm test`); GitHub Actions `quality.yml` Node 22 üzerinde testleri çalıştıracak şekilde eklendi.
 - Bu oturumda GitHub Actions çalıştırma sonucu bekleniyor; testler yerel ortamda çalıştırılmadı. Android WebView doğrulaması ve gerçek OCR motoru entegrasyonu hâlâ açık.
 - Service Worker cache v35.
+
+
+## Stage 556 — Android ML Kit OCR bağlantısı
+- Android uygulamasına paketlenmiş ML Kit Latin metin tanıma bağımlılığı eklendi (`com.google.mlkit:text-recognition:16.0.1`); Türkçe Latin karakterli metinler için cihaz içi OCR yolu hedeflenir.
+- `MainActivity` içine yalnızca güvenilir WebView origin'inden çağrılabilen `AndroidOcrBridge` eklendi. Görsel verisi boyut sınırıyla Base64 olarak alınır; OCR işlemi ayrı executor üzerinde yürütülür ve sonuç güvenli JSON olayıyla JavaScript'e döndürülür.
+- Web dosya işlemcisi Android köprüsünü kullanır; görseli en fazla 1800 px uzun kenara ölçekleyip JPEG olarak aktarır. Tarayıcı `TextDetector` yalnızca alternatif fallback olarak korunur.
+- OCR köprüsü, Gradle bağımlılığı ve JS bağlantısı için statik sözleşme testi eklendi. Android CI dosyasındaki hatalı kaçışlanmış test adımı gerçek YAML satırlarına dönüştürüldü ve `npm test` adımı eklendi.
+- ZIP okuyucusundaki hatalı literal satır sonu onarıldı. Service Worker cache v36.
+- **Doğrulama:** GitHub commit'leri oluşturuldu; bu oturumda Gradle build, Android emülatör/cihaz OCR kalite testi veya GitHub Actions başarı sonucu gözlenmedi. PDF sayfalarını OCR ile tarama bu aşamada henüz yoktur.
