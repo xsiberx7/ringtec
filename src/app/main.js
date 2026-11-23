@@ -1,3 +1,4 @@
+import { extractAttachmentText, attachmentStatusLabel } from './file-processor.js';
 import { processAssistantMessage } from './assistant-message-engine.js';
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { assessOfflineAiDevice } from '../core/offline-ai-device.mjs';
@@ -63,17 +64,15 @@ function bindAssistantHome() {
   if(dropZone){dropZone.addEventListener('dragover',event=>{event.preventDefault();dropZone.classList.add('assistant-drag-over');});dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('assistant-drag-over'));dropZone.addEventListener('drop',event=>{event.preventDefault();dropZone.classList.remove('assistant-drag-over');addFiles(event.dataTransfer?.files||[]);});}
   form.addEventListener('submit',async(event)=>{
     event.preventDefault();const text=prompt.value.trim();if(!text&&!attachments.length)return;
-    output.textContent='İşleniyor…';let context=text;
+    output.textContent='Dosyalar okunuyor…';let context=text, extracted=0, unsupported=[];
     for(const file of attachments){
-      context+='\\n\\n[Ek dosya: '+file.name+' | '+file.type+' | '+file.size+' bayt]';
-      if(file.size>1500000){context+=' (metin içe aktarımı için 1.5 MB sınırı aşılmış)';continue;}
-      if(/^(text\\/|application\\/(json|xml))/.test(file.type)||/\\.(txt|md|csv|json)$/i.test(file.name)){try{context+='\\n'+(await file.text()).slice(0,12000);}catch{context+=' (metin okunamadı)';}}
-      else if(file.type.startsWith('image/'))context+=' (görsel seçildi; görüntü analizi için multimodal servis bağlantısı gerekli)';
-      else if(/pdf/i.test(file.type)||/\\.pdf$/i.test(file.name))context+=' (PDF seçildi; PDF içerik çıkarımı servis bağlantısı bekliyor)';
-      else context+=' (bu dosya türünün içerik çözümlemesi henüz bağlı değil)';
+      const item=await extractAttachmentText(file);context+='\\n\\n[Dosya: '+file.name+' | '+attachmentStatusLabel(item.status)+']';
+      if(item.text){context+='\\n'+item.text;extracted++;}
+      else unsupported.push(file.name+' ('+attachmentStatusLabel(item.status)+')');
     }
-    const result=processAssistantMessage(context);lastResponse=result.title?(result.title+'\\n\\n'+result.text):result.text;output.textContent=lastResponse;
-    if(speakButton)speakButton.hidden=!('speechSynthesis' in window);
+    const result=processAssistantMessage(context);lastResponse=(result.title?(result.title+'\\n\\n'+result.text):result.text);
+    if(attachments.length)lastResponse+='\\n\\nDosya özeti: '+attachments.length+' ek seçildi, '+extracted+' dosyadan metin çıkarıldı.'+(unsupported.length?'\\nİçeriği bu sürümde çözümlenemeyen: '+unsupported.join(', '):'')+'\\nDosya metinleri yerel işlemciye bağlam olarak verildi; genel içerik anlama için canlı multimodal model henüz bağlı değil.';
+    output.textContent=lastResponse;if(speakButton)speakButton.hidden=!('speechSynthesis' in window);
   });
   speakButton?.addEventListener('click',()=>{if(!lastResponse||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastResponse);utterance.lang='tr-TR';window.speechSynthesis.speak(utterance);});
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
