@@ -222,3 +222,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Manifest'te kamera intent görünürlüğü ve özel FileProvider tanımı eklendi; XML yolları yalnızca `cache/camera/` ile sınırlandı.
 - Android kamera köprüsü ve UI bağlantısı için statik sözleşme testi eklendi. Android build/emülatör ve gerçek cihaz kamera doğrulaması CI sonucu bekleniyor.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 563 — Android yerel Türkçe yanıt seslendirme
+- Android WebView'e `AndroidTtsBridge` eklendi; yanıt metni yalnızca kullanıcı seslendirme düğmesine bastığında Android `TextToSpeech` motoruna aktarılır.
+- Seslendirme Türkçe (`tr-TR`) dil ayarıyla çalışır; metin 4.000 karakterle sınırlandırılır, yeni istek önceki konuşmayı kuyruktan çıkarır ve kullanıcı aynı düğmeyle durdurabilir.
+- Başlatma, tamamlanma, hata ve durdurma durumları istek kimliğiyle WebView'e bildirilir. Ekran kapanırken TTS durdurulur ve motor kapatılır; arka planda otomatik konuşma yoktur.
+- Android TTS hizmeti için paket görünürlüğü sorgusu eklendi. Tarayıcı ortamında mevcut `speechSynthesis` yedeği korunur.
+- Android TTS köprüsü, Türkçe dil, karakter sınırı, durdurma ve yaşam döngüsü temizliği için statik sözleşme testi eklendi. Service Worker cache v40'a yükseltildi.
+- Android emülatör/cihazda gerçek ses çıkışı, ses motoru bulunabilirliği ve telaffuz kalitesi ayrıca doğrulanmalıdır; statik test tek başına gerçek ses üretimini kanıtlamaz.
+- Ara APK/ZIP teslim edilmez.
