@@ -234,7 +234,7 @@ export function validateAcademyAssessment(input) {
 }
 
 export function evaluateAcademyAssessment(assessment, answers) {
-  object(assessment, 'Değerlendirme');
+  assessment = validateAcademyAssessment(assessment);
   object(answers, 'Yanıtlar');
   if (Object.getPrototypeOf(answers) !== Object.prototype && Object.getPrototypeOf(answers) !== null) {
     throw new TypeError('Yanıtlar düz bir nesne olmalıdır.');
