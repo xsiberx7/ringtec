@@ -17,6 +17,72 @@ import { getFormulaSchema, renderScreen } from './screens.js';
 import * as ChatService from './chat-service.js';
 import { setStorageStatus, reportStorageError, bindStorageRetry } from './storage-ui.js';
 
+let offlineAiRuntimeState = 'UNKNOWN';
+
+window.addEventListener('burteks-ai-runtime', (event) => {
+  const status = event.detail?.status;
+  if (status === 'loaded' || status === 'unloaded' || status === 'error') {
+    offlineAiRuntimeState = status === 'loaded' ? 'LOADED' : status === 'unloaded' ? 'UNLOADED' : 'ERROR';
+  }
+});
+
+function isOfflineAiRuntimeLoaded() {
+  const bridge = window.AndroidOfflineModel;
+  if (!bridge || typeof bridge.getRuntimeStatus !== 'function') return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (loaded) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('burteks-ai-runtime', onStatus);
+      clearTimeout(timeout);
+      resolve(loaded);
+    };
+    const onStatus = (event) => {
+      const status = event.detail?.status;
+      if (status === 'loaded') finish(true);
+      else if (status === 'unloaded' || status === 'error') finish(false);
+    };
+    const timeout = setTimeout(() => finish(offlineAiRuntimeState === 'LOADED'), 5000);
+    window.addEventListener('burteks-ai-runtime', onStatus);
+    try {
+      bridge.getRuntimeStatus();
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+function generateWithOfflineAi(groundedPayload) {
+  const bridge = window.AndroidOfflineModel;
+  if (!bridge || typeof bridge.generate !== 'function') {
+    return Promise.reject(new Error('Android çevrimdışı model köprüsü kullanılamıyor.'));
+  }
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (error, output) => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('burteks-ai-runtime', onResult);
+      clearTimeout(timeout);
+      if (error) reject(error);
+      else resolve(output);
+    };
+    const onResult = (event) => {
+      const detail = event.detail || {};
+      if (detail.status === 'generated') finish(null, detail.output || '');
+      else if (detail.status === 'error') finish(new Error(detail.message || 'Çevrimdışı yanıt üretilemedi.'));
+    };
+    const timeout = setTimeout(() => finish(new Error('Çevrimdışı model yanıtı zaman aşımına uğradı.')), 120000);
+    window.addEventListener('burteks-ai-runtime', onResult);
+    try {
+      bridge.generate(groundedPayload);
+    } catch (error) {
+      finish(error instanceof Error ? error : new Error('Çevrimdışı model çağrısı başlatılamadı.'));
+    }
+  });
+}
+
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
 
@@ -95,7 +161,59 @@ function bindAssistantHome() {
       if(item.text){context+='\\n'+item.text;extracted++;}
       else unsupported.push(file.name+' ('+attachmentStatusLabel(item.status)+')');
     }
+    if (text && attachments.length === 0 && await isOfflineAiRuntimeLoaded()) {
+      const store = getKnowledgeStore();
+      if (!store) {
+        output.textContent = 'Çevrimdışı model hazır ancak yerel, incelenmiş teknik bilgi deposu kullanılamıyor.';
+        return;
+      }
+      try {
+        const teacherContext = buildTechnicalTeacherContext(store.load(), { query: text });
+        const teacherRequest = buildGroundedTeacherRequest(teacherContext);
+        if (teacherRequest.mode !== 'GROUNDED_GENERATION') {
+          output.textContent = teacherRequest.userMessage;
+          lastResponse = teacherRequest.userMessage;
+          return;
+        }
+        const groundedPayload = JSON.stringify({
+          ...teacherRequest,
+          outputFormat: {
+            type: 'JSON',
+            schema: { answer: 'string', citationIds: 'string[]' },
+            instruction: 'Yalnızca JSON nesnesi döndür; Markdown veya kod bloğu kullanma.'
+          }
+        });
+        if (groundedPayload.length > 7600) {
+          output.textContent = 'Kaynak bağlamı güvenli istek sınırını aşıyor. Daha dar bir soru sorun.';
+          return;
+        }
+        output.textContent = 'Qwen3 çevrimdışı modelinden kaynaklı yanıt alınıyor…';
+        const rawResponse = await generateWithOfflineAi(groundedPayload);
+        const parsedResponse = JSON.parse(rawResponse);
+        const validated = validateGroundedTeacherAnswer(teacherContext, parsedResponse);
+        const sourceLabels = validated.citations.map((citationId) => {
+          const claim = teacherContext.evidence.find((item) => item.claimId === citationId);
+          if (claim) return 'İddia ' + citationId + ': ' + claim.statement;
+          const source = teacherContext.evidence.flatMap((item) => item.sources)
+            .find((item) => item.sourceId === citationId);
+          return source ? 'Kaynak ' + citationId + ': ' + source.title : citationId;
+        });
+        lastResponse = validated.answer + '\\n\\nKaynaklar:\\n' + sourceLabels.join('\\n');
+        output.textContent = lastResponse;
+        const nativeTts = window.AndroidTtsBridge && typeof window.AndroidTtsBridge.speak === 'function';
+        if (speakButton) speakButton.hidden = !nativeTts && !('speechSynthesis' in window);
+        return;
+      } catch (error) {
+        output.textContent = error instanceof Error
+          ? 'Çevrimdışı yapay zekâ yanıtı doğrulanamadı: ' + error.message
+          : 'Çevrimdışı yapay zekâ yanıtı doğrulanamadı.';
+        return;
+      }
+    }
     const result=processAssistantMessage(context);lastResponse=(result.title?(result.title+'\\n\\n'+result.text):result.text);
+    if (text && attachments.length === 0 && window.AndroidOfflineModel) {
+      lastResponse += '\\n\\nNot: Qwen3 şu anda belleğe yüklenmediği için bu yanıt yerel hesaplama/sözlük katmanından üretildi. Offline AI ayarlarından doğrulanmış modeli yükleyebilirsiniz.';
+    }
     if(attachments.length)lastResponse+='\\n\\nDosya özeti: '+attachments.length+' ek seçildi, '+extracted+' dosyadan metin çıkarıldı.'+(unsupported.length?'\\nİçeriği bu sürümde çözümlenemeyen: '+unsupported.join(', '):'')+'\\nDosya metinleri yerel işlemciye bağlam olarak verildi; genel içerik anlama için canlı multimodal model henüz bağlı değil.';
     output.textContent=lastResponse;
     const nativeTts=window.AndroidTtsBridge&&typeof window.AndroidTtsBridge.speak==='function';
