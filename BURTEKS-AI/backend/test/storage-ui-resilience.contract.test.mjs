@@ -11,7 +11,7 @@ test('local storage failures are announced with text-only status and explicit re
   assert.match(source, /retryButton\.addEventListener\('click', retryAction, \{ once: true \}\)/);
   assert.doesNotMatch(source, /status\.innerHTML\s*=/);
   assert.match(source, /Geçerli bir yedek dosyasından geri yükleyebilirsiniz/);
-  assert.match(source, /'Tekrar oku',\s*renderProgress/);
+  assert.match(source, /'Tekrar oku',\s*retryAcademyProgress/);
   assert.match(source, /'Kayıtları tekrar oku',\s*renderKnowledgeLists/);
   assert.match(source, /'Aramayı tekrar dene',\s*renderKnowledgeSearch/);
 });
