@@ -4,7 +4,7 @@
 Stage 583 gerçek uygulama süreci yeniden başlatma testlerinin yalnızca dosya varlığı veya genel CI yeşil sonucu üzerinden PASS sayılmasını engellemek.
 
 ## Değişiklikler
-- Kök `package.json` test komutu `BURTEKS-AI/backend/test/*.test.mjs` yolunu da kapsayacak şekilde genişletildi. Böylece Stage 583 süreç kalıcılığı contract testi CI'daki `npm test` adımında gerçekten keşfedilir.
+- Kök `package.json` test komutu `BURTEKS-AI/backend/test/android-process-persistence.contract.test.mjs` yolunu da kapsayacak şekilde genişletildi. Böylece Stage 583 süreç kalıcılığı contract testi CI'daki `npm test` adımında gerçekten keşfedilir.
 - Android workflow Node adımının adı genel Node + Android sözleşme testleri olarak güncellendi.
 - `scripts/verify-android-test-reports.py` eklendi. Rapor doğrulayıcı üç ayrı klasörü zorunlu tutar: `full-suite`, `process-seed`, `process-restart-verify`.
 - Seed ve verify raporlarında beklenen testcase adlarının tam bir kez bulunması gerekir. Beklenen testcase başarısız veya atlanmışsa, rapor yoksa/bozuksa veya normal suite sıfır testcase üretmişse doğrulayıcı CI adımını başarısız kılar.
