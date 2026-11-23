@@ -1694,3 +1694,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Hash tamamlandığında okunan byte miktarı başlangıç dosya uzunluğu ve imzalı manifest byte değeriyle eşleşmelidir.
 - Stage 507 metadata yarış testi Kotlin test sınıfının içine taşındı; önceki dosya kapanış konumu nedeniyle test derleme engeli riski giderildi.
 - Sürüm: 0.3.58-dev, Android versionCode 52. CI sonucu henüz doğrulanmamıştır.
+
+
+## Stage 509 — Formula Engine sonlu çıktı koruması
+- Ortak Formula Engine, hesaplanan sayısal sonuçlarda NaN/Infinity değerlerini kontrol eder ve sonlu olmayan sonuçları hata olarak reddeder.
+- API entegrasyon testine uç değer kaynaklı aritmetik taşma reddi senaryosu eklendi.
+- Sürüm: 0.3.59-dev, Android versionCode 53. CI doğrulaması bekleniyor.
