@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 504 (geliştirme — son kaynak aşaması)
-v0.3.54-dev
+Stage 505 (geliştirme — son kaynak aşaması)
+v0.3.55-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1667,4 +1667,11 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Metadata dosyası 64 KiB sınırını aşınca reddedilmesi ve imzalı payload'ın 8 KiB sınırını aşınca reddedilmesi için JVM unit testleri eklendi.
 - Uygulama sürümü src/app, Gradle, Android contract test ve CI APK kimliği ile eşitlendi: `0.3.54-dev`, versionCode 48.
 - Bu commit grubunun GitHub Actions sonucu henüz doğrulanmadı; test/derleme başarısı ilan edilmez.
+- Ara APK/ZIP teslim edilmez.
+
+
+## Stage 505 — Metadata akış okuma sınırı ve APK sürüm eşitlemesi
+- Offline model manifest metadata'sı artık yalnızca dosya uzunluğu ön kontrolüyle değil, akış okunurken de 64 KiB üst sınırıyla korunur; sınır aşımında fail-closed davranış sürer.
+- APK sürüm kimliği app config, Gradle, Android contract testi ve CI badging kontrolünde `0.3.55-dev`, versionCode 49 olarak eşitlendi.
+- GitHub Actions sonucu henüz doğrulanmadı; test veya APK derlemesi başarılı ilan edilmez.
 - Ara APK/ZIP teslim edilmez.
