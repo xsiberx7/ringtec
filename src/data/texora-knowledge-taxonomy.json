@@ -1,0 +1,20 @@
+{
+  "taxonomyVersion": 1,
+  "product": "TEXORA AI",
+  "tagline": "Tekstil Dünyasının Ortak Zekâsı",
+  "scope": "EDUCATIONAL_REFERENCE",
+  "domains": [
+    {"id":"FIBER_MATERIALS","label":"Elyaf ve Hammadde","topics":["natural fibers","man-made fibers","fiber morphology","blends","fiber identification overview","material properties"]},
+    {"id":"SPINNING","label":"İplik Üretimi","topics":["opening and blending","carding","drawing","combing","roving","ring spinning","rotor spinning","compact spinning","twist","yarn defects","yarn testing"]},
+    {"id":"WEAVING","label":"Dokuma","topics":["warp preparation","sizing overview","drawing-in","loom families","weave structures","fabric construction","woven defects"]},
+    {"id":"KNITTING","label":"Örme","topics":["circular knitting","flat knitting","warp knitting","stitch structures","machine concepts","knit defects"]},
+    {"id":"DYEING","label":"Boya","topics":["dye classes","color theory","dyeing process concepts","bath parameters","shade evaluation","dyeing defects"]},
+    {"id":"FINISHING","label":"Terbiye","topics":["pre-treatment","bleaching","mercerization","stenter","sanforization","mechanical finishing","chemical finishing","coating and lamination"]},
+    {"id":"TESTING_QUALITY","label":"Kalite ve Laboratuvar","topics":["mass per area","dimensional change","strength","abrasion","pilling","color fastness","test-method overviews","measurement uncertainty"]},
+    {"id":"APPAREL","label":"Konfeksiyon","topics":["pattern concepts","cutting","sewing","seam types","fabric consumption theory","garment construction","sewing defects"]},
+    {"id":"ENGINEERING","label":"Endüstriyel Teknik Eğitim","topics":["mechanical systems theory","electrical fundamentals","pneumatics overview","machine components","maintenance education","troubleshooting theory","safety education"]},
+    {"id":"SUSTAINABILITY","label":"Sürdürülebilirlik","topics":["fiber recycling","water and energy concepts","waste management","environmental assessment","sustainable materials","environmental standards overview"]},
+    {"id":"FORMULAS_UNITS","label":"Formüller ve Birimler","topics":["yarn count","mass and length","fabric mass","blend calculations","twist conversions","dimensional analysis","unit conversions"]},
+    {"id":"TEXTILE_TERMINOLOGY","label":"Tekstil Terminolojisi","topics":["Turkish terminology","English terminology","synonyms","definitions","cross-domain concepts"]}
+  ]
+}
