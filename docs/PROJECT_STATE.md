@@ -252,3 +252,30 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kurulum, gizlilik ve yayın öncesi test listesi `docs/CHAT_SETUP.md` içinde.
 - Backend CI ve Code Quality CI run 45170837446 / 45170837429 başarılı. Android debug/release derleme adımı başarılı; emülatör instrumentation süreci çöktüğü için Android CI başarısız ve APK doğrulama adımı atlandı. Fiziksel cihaz testi yok.
 - Sonuç: kod entegrasyonu mevcut; canlı hizmet ve Android kabulü BEKLEMEDE.
+
+
+## Stage 565 — Google OAuth web giriş entegrasyonu (hazırlık)
+- Sohbet giriş ekranına Google ile giriş seçeneği eklendi; Supabase `signInWithOAuth` üzerinden Google sağlayıcısı çağrılır.
+- Auth istemcisinde OAuth dönüş URL'si algılaması etkinleştirildi; dönüş `?oauth=google#chat` olarak tasarlanır.
+- Google sağlayıcısı, Google Cloud OAuth client, Supabase callback ve redirect allowlist kurulum adımları `docs/CHAT_SETUP.md` içine eklendi.
+- Bu aşama web OAuth akışı içindir. Android WebView özel origin/deep-link ve dış tarayıcı geçişi ayrıca tasarlanıp gerçek cihazda doğrulanmalıdır; Google girişi canlı/cihazda çalışır kabul edilmez.
+- Supabase canlı yapılandırması yok; provider secret depoya eklenmez. CI doğrulaması beklemede.
+
+
+## Stage 566 — Android OAuth güvenlik kapısı
+- Web OAuth hazırlığı PR #2 içinde; mevcut Android WebView güvenilir asset origin'iyle sınırlandırıldığı için sağlayıcı ve dönüş URI akışı doğrudan WebView'e eklenmedi.
+- Android için Google embedded WebView yerine dış tarayıcı/Custom Tabs, kayıtlı App Link/deep-link dönüşü, state/PKCE doğrulaması ve callback yaşam döngüsü tasarımı şartları belgelendi.
+- İptal, başarısız dönüş, mevcut oturum, e-posta giriş regresyonu, iki test hesabı ve gerçek cihaz testleri kabul kriterlerine eklendi. OAuth callback/tokens henüz Android'de implement edilmedi.
+- Ayrıntı: docs/stage-566-android-oauth-gate.md. CI ve cihaz doğrulaması pending; ara paket yok.
+
+
+## Stage 567 — Android OAuth mimari kararı
+- Resmî Supabase Kotlin Auth SDK deeplink/PKCE ve Custom Tabs/external browser yaklaşımı araştırıldı; doğrulanmış Android App Links ayrıca değerlendirildi.
+- Android Google OAuth, WebView JS redirect ile değil native Auth adaptörü üzerinden planlanıyor. JS katmanına bearer token geniş erişimle aktarılmayacak; sohbet oturum köprüsü ayrıca tasarlanacak.
+- CI, gerçek provider ve cihaz kabulü beklemede. Ayrıntı: docs/stage-567-android-oauth-architecture.md.
+
+
+## Stage 568 — OAuth callback sözleşmesi prototipi
+- JVM bağımsız callback parser eklendi: tam callback URI ve state doğrulaması, duplicate key ve fragment/yanlış URI reddi, provider error ayrıştırma ve code uzunluk sınırı.
+- Parser için unit test senaryoları eklendi; CI'da çalıştırılmadı. Activity/Manifest/PKCE/code exchange bağlantısı henüz yok.
+- Ayrıntı: docs/stage-568-oauth-callback-contract.md. Ara paket teslimi yok.

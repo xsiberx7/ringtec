@@ -472,6 +472,9 @@ export function renderChat() {
     <p id="chat-status" class="result-panel" role="status" aria-live="polite">Sohbet hizmeti kontrol ediliyor…</p>
     <section id="chat-auth" class="panel chat-auth-panel" hidden>
       <h2>Hesabınla giriş yap</h2>
+      <button id="chat-google-signin" class="primary-button chat-google-button" type="button">Google ile giriş yap</button>
+      <p class="field-help">Google giriş yönlendirmesi güvenli sağlayıcı oturumuna geçer.</p>
+      <div class="chat-auth-divider" aria-hidden="true">veya e-posta</div>
       <form id="chat-signin-form" class="knowledge-form">
         <label class="field-label">E-posta
           <input class="control" type="email" name="email" maxlength="254" autocomplete="email" required>

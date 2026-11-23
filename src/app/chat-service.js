@@ -12,7 +12,7 @@ async function getClient() {
         CHAT_CONFIG.supabaseUrl,
         CHAT_CONFIG.supabasePublishableKey,
         {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
           realtime: { params: { eventsPerSecond: 8 } }
         }
       ))
@@ -43,6 +43,12 @@ export async function signUp({ email, password, username, displayName }) {
 export async function signIn(email, password) {
   const client = await getClient();
   return client.auth.signInWithPassword({ email, password });
+}
+
+export async function signInWithGoogle() {
+  const client = await getClient();
+  const redirectTo = `${window.location.origin}${window.location.pathname}?oauth=google#chat`;
+  return client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
 }
 
 export async function signOut() {
