@@ -33,9 +33,11 @@ document.querySelector('#app-version').textContent = `v${APP_CONFIG.version}`;
 let knowledgeStore;
 let academyProgressStore;
 let pendingGlossaryTermId = null;
+let cleanupChatScreen = null;
 
 function render() {
   const route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
+  if (route !== 'chat' && cleanupChatScreen) { cleanupChatScreen(); cleanupChatScreen = null; }
   main.innerHTML = renderScreen(route);
   nav.innerHTML = renderNavigation(route);
   main.focus({ preventScroll: true });
@@ -1020,6 +1022,13 @@ async function bindChatScreen() {
   let activePeer = null;
   let activeChannel = null;
   let renderedMessageIds = new Set();
+  cleanupChatScreen = () => {
+    if (activeChannel) {
+      const channel = activeChannel;
+      activeChannel = null;
+      void ChatService.removeConversationChannel(channel).catch(() => {});
+    }
+  };
 
   const setStatus = (message, isError = false) => {
     status.textContent = message;
@@ -1076,7 +1085,11 @@ async function bindChatScreen() {
     messages.replaceChildren();
     history.forEach(renderMessage);
     if (!history.length) renderEmpty(messages, 'Henüz mesaj yok. Saygılı ve konuya uygun bir selamla başlayabilirsin.');
-    activeChannel = await ChatService.subscribeToConversation(item.id, (message) => renderMessage(message));
+    activeChannel = await ChatService.subscribeToConversation(item.id, (message) => renderMessage(message), (channelStatus) => {
+      if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT' || channelStatus === 'CLOSED') {
+        setStatus('Anlık bağlantı kesildi. İnternet bağlantını kontrol edip sohbeti yeniden aç.', true);
+      }
+    });
   };
   const refreshLists = async () => {
     const [incoming, threads] = await Promise.all([
