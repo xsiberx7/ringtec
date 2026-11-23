@@ -4,6 +4,7 @@ import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 import { TEXTILE_EDUCATION_SOURCE_CANDIDATES } from './education-source-catalog.js';
 import { MACHINE_FAMILY_EDUCATION_INDEX } from './machine-family-education-index.js';
+import { TEXTILE_LEARNING_RELATIONSHIPS } from './textile-learning-relationships.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -266,6 +267,17 @@ export function renderKnowledge() {
       <div class="knowledge-list machine-family-index">
         ${MACHINE_FAMILY_EDUCATION_INDEX.map((family) => `<article class="knowledge-card"><h3>${family.title}</h3><p>${family.scope}</p><p class="field-help">Kaynak aday kimlikleri: ${family.sourceIds.join(', ')} · İnceleme: DRAFT</p></article>`).join('')}
       </div>
+    </section>
+    <section class="panel learning-relationship-panel">
+      <h2>Öğrenme konuları bağlantı haritası</h2>
+      <p>Bağlantılar kavramsal öğrenme yollarıdır; zorunlu üretim sırası, operasyon talimatı veya reçete olarak kullanılmaz. Ürün ve proses seçenekleri değişebilir.</p>
+      <ul class="education-source-list">
+        ${TEXTILE_LEARNING_RELATIONSHIPS.map((link) => {
+          const from = MACHINE_FAMILY_EDUCATION_INDEX.find((family) => family.id === link.from);
+          const to = MACHINE_FAMILY_EDUCATION_INDEX.find((family) => family.id === link.to);
+          return `<li><strong>${from?.title ?? link.from} → ${to?.title ?? link.to}</strong><p>${link.label}</p><span class="status-pill muted">KAVRAMSAL · DRAFT</span></li>`;
+        }).join('')}
+      </ul>
     </section>
     <section class="panel glossary-panel">
       <span class="status-pill muted">EĞİTİM AMAÇLI TASLAK SÖZLÜK</span>
