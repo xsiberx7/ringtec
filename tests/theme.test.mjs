@@ -39,9 +39,11 @@ test('applyTheme updates document, browser chrome, toggle and preference', () =>
   assert.equal(documentRef.attributes['meta:content'], '#f4f7fb');
   assert.equal(documentRef.toggle.textContent, '☾');
   assert.equal(documentRef.attributes['aria-label'], 'Koyu temaya geç');
+  assert.equal(documentRef.attributes['aria-pressed'], 'false');
   assert.equal(saved[THEME_STORAGE_KEY], 'light');
   assert.equal(applyTheme('invalid', documentRef, storage), 'dark');
   assert.equal(documentRef.documentElement.dataset.theme, 'dark');
+  assert.equal(documentRef.attributes['aria-pressed'], 'true');
 });
 
 test('theme remains usable when storage write fails', () => {
