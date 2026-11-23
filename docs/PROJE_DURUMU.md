@@ -1,10 +1,13 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 517 — Textile Academy ilerleme sırası ve katalog bütünlüğü
-- Yedekten içe aktarılan tamamlanmış ders kimlikleri deterministik alfabetik sıraya normalize edilmesi test edildi.
-- Tekrarlanan katalog ders kimlikleriyle store oluşturulması reddedilmesi test edildi.
-- Sürüm v0.3.67-dev, Android versionCode 61; CI/cihaz testleri doğrulanmadı.
+Stage 518 — Akademi katalog yükleme sırası düzeltmesi
+- Akademi kurs listesi dışa aktarımı, kurs tanımları tamamlandıktan sonra konumlandırıldı; kalite kursunun tanımlanmadan referans edilmesi riskini gideren gerçek kaynak düzeltmesi.
+- Akademi sözleşme testinin katalog içe aktarması bu düzeni kapsar.
+- Sürüm v0.3.68-dev, Android versionCode 62; CI/cihaz testleri doğrulanmadı.
+
+Stage 517
+- Akademi ilerleme yedek sırası ve katalog benzersizlik regressions.
 
 Stage 516
 - Yedek import güvenlik regresyonları ve Android sürüm assertions eşitlendi.
