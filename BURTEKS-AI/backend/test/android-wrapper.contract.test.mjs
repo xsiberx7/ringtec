@@ -1019,6 +1019,7 @@ test('Android CI limits stage runs to code changes and withholds release credent
 test('Android CI publishes a JUnit instrumentation result summary even after failures', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
 
+  assert.match(workflow, /cancel-in-progress: true/);
   assert.match(workflow, /name: Android test sonucunu özetle[\\s\\S]*?if: always\\(\\)/);
   assert.match(workflow, /xml\\.etree\\.ElementTree/);
   assert.match(workflow, /android\\/app\\/build\\/outputs\\/androidTest-results/);
