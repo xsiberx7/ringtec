@@ -1998,3 +1998,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Ekran sözleşmesinde quiz bulunmamasına rağmen core validate/evaluate API'leri, type declarations, catalog import/data, backend testleri ve CSS referansları hâlâ mevcut.
 - Tek başına core silmenin test/import kırılmasına neden olabileceği tespit edildi; koordineli atomik temizleme bir sonraki teknik değişiklik olarak planlandı.
 - Test, CI ve Android kabul sonuçları bu aşamada çalıştırılmadı.
+
+
+## Stage 546 — Akademi legacy değerlendirme kodu temizliği
+- Eski assessment/quiz validator/scorer API'leri, type declarations, catalog tanımları, test fixture ve assessment testleri, değerlendirme CSS paneli kaldırıldı; README Akademi tanımı güncellendi.
+- Kurs doğrulaması, ders içeriği ve yerel ders ilerleme sözleşmeleri korunmuştur.
+- GitHub kod değişiklikleri kaydedildi. Node test/CI ve Android kabul sonuçları henüz doğrulanmadı.
