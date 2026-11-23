@@ -313,3 +313,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Latest continuation checkpoint
 - Stage 575 branch: `stage-575-stage-branch-android-ci`. Android workflow now triggers on pushes to `stage-*` in addition to main/master, keeps PR targets on main/master, grants `contents: read`, and sets a 60-minute Android job timeout. Existing Node, Gradle, emulator instrumentation, and APK checks remain. A Node contract asserts this wiring. Details: `docs/stage-575-stage-branch-android-ci.md`.
 - Workflow file was re-fetched and verified. Node/Gradle/emulator commands were not run in this session; no Actions run PASS evidence is available. Acceptance remains pending.
+
+
+## Latest continuation checkpoint
+- Stage 576 branch: `stage-576-android-ci-test-artifacts`. Android workflow now uploads Gradle unit-test/build reports and connected Android instrumentation results with `actions/upload-artifact@v4` under `if: always()`, unique run/attempt name, warning-only missing files, and 7-day retention. Contract assertions were added. Details: `docs/stage-576-android-ci-test-artifacts.md`.
+- Workflow/test sources were re-fetched from GitHub. No Node/Gradle/emulator commands were executed and no Actions run PASS evidence is available; acceptance remains pending.
