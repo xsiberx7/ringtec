@@ -2122,3 +2122,5 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Release keystore hazırlığı ve release/model-publisher ortam değerleri main/master ile sınırlandı; stage dalları release credentials almaz.
 - Contract testine filtre ve credential guard assertions eklendi.
 - Stage 577 runtime sonucu henüz takip ediliyor. Ayrıntı: `docs/stage-577-ci-scope-and-secret-guard.md`.
+
+- CI takip güncellemesi: Stage 576 run `45213670843` içinde `npm test`, Android SDK, Gradle 8.9 ve `testDebugUnitTest assembleDebug assembleRelease` başarılı; `connectedDebugAndroidTest` henüz beklemede. Stage 577 run `45213932678` içinde `npm test` başarılı, Android SDK kurulumu sürüyor.
