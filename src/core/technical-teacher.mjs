@@ -182,6 +182,10 @@ export function validateGroundedTeacherAnswer(context, response) {
     throw new TypeError('Kaynaklı öğretmen yanıtı en az bir atıf içermelidir.');
   }
   const citationResult = validateTeacherCitations(context, response.citationIds);
+  const sourceIds = new Set(context.evidence.flatMap((item) => item.sources.map((source) => source.sourceId)));
+  if (!citationResult.citations.some((id) => sourceIds.has(id))) {
+    throw new TypeError('Yanıt en az bir kaynak kimliğine doğrudan atıf yapmalıdır.');
+  }
   return Object.freeze({
     answer,
     citations: citationResult.citations,
