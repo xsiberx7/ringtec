@@ -210,7 +210,7 @@ export function renderAcademy() {
   return `
     <section class="page-heading compact">
       <p class="eyebrow">TEXTILE ACADEMY</p><h1>Tekstil Akademisi</h1>
-      <p class="lead">Konu bazlı, anlatım ve içerik odaklı dersler.</p>
+      <p class="lead">Dersler soru-cevap etkileşimi, açıklamalar ve örneklerle ilerler. Test veya sınav bulunmaz.</p>
     </section>
     <section class="academy-list">
       ${courseCards}
@@ -228,7 +228,6 @@ export function renderAcademy() {
         </div>
       </div>
     </section>
-    ${assessmentForms}
     ${competencyWidget}
     <p class="small-note">Bu katalogdaki ders planları taslaktır. Kaynak incelemesi tamamlanmadan doğrulanmış teknik eğitim olarak yayımlanmaz.</p>
   `;
