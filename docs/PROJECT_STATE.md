@@ -335,3 +335,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Latest continuation checkpoint
 - Stage 579 branch: `stage-579-webview-instrumentation-review`. The WebView DOM-storage instrumentation now calls `WebStorage.getInstance().flush()` after the localStorage write callback and before destroying the first WebView. Contract coverage asserts the ordering. Details: `docs/stage-579-webview-instrumentation-review.md`.
 - Stage 578 run `45214666804` passed Node tests, Java 17, SDK/Gradle setup, and Android unit/build tasks; emulator instrumentation was still in progress at last inspection. Stage 579 run `45215142526` was pending. Runtime persistence acceptance remains open until `connectedDebugAndroidTest` and the JUnit testcase report pass.
+
+
+## Latest continuation checkpoint
+- Stage 580 branch: `stage-580-emulator-ci-diagnostics`. WebView instrumentation now asserts the exact HTTPS `location.origin` after the initial localStorage write and verifies the same origin plus persisted value after creating a second WebView. The pre-destroy `WebStorage.flush()` remains. Contract coverage was extended. Details: `docs/stage-580-emulator-ci-diagnostics.md`.
+- Latest CI run `45215774497` was at job startup at last inspection. Run `45215741501` was cancelled by a newer commit under the configured concurrency policy. Emulator/JUnit runtime acceptance is still pending.
