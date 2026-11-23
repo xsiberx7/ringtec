@@ -1,3 +1,4 @@
+import { routeAssistantPrompt } from './assistant-tool-router.js';
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { assessOfflineAiDevice } from '../core/offline-ai-device.mjs';
 import { evaluateAcademyAssessment } from '../core/academy.mjs';
@@ -37,6 +38,7 @@ function render() {
   main.innerHTML = renderScreen(route);
   nav.innerHTML = renderNavigation(route);
   main.focus({ preventScroll: true });
+  if (route === 'home') bindAssistantHome();
   if (route === 'calculations') bindCalculator();
   if (route === 'knowledge') {
     bindKnowledgeScreen();
@@ -49,6 +51,20 @@ function render() {
     bindCompetencyPath();
     bindAcademyGlossaryLinks();
   }
+}
+
+function bindAssistantHome() {
+  const form=document.querySelector('#assistant-home-form');
+  const prompt=document.querySelector('#assistant-home-prompt');
+  const output=document.querySelector('#assistant-home-response');
+  if(!form||!prompt||!output)return;
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    const result=routeAssistantPrompt(prompt.value);
+    if(result.status==='empty')return;
+    output.textContent=`Soru ${result.label} aracına yönlendiriliyor. Bu yönlendirme yerel anahtar kelime eşleşmesidir; gerçek AI yanıtı değildir.`;
+    location.hash=result.route;
+  });
 }
 
 function getAcademyProgressStore() {
