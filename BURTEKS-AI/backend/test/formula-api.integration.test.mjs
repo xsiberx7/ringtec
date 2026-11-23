@@ -156,6 +156,14 @@ test('Formula API exposes catalog, evaluates candidates and rejects invalid requ
     });
     assert.equal(invalidInput.status, 400);
 
+
+    const overflowCandidate = await fetch(`${baseUrl}/formula/evaluate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ formulaId: 'fabric_mass_candidate', input: { areaM2: 1e308, gsm: 1e308 } })
+    });
+    assert.equal(overflowCandidate.status, 400);
+
     const unknownFormula = await fetch(`${baseUrl}/formula/evaluate`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
