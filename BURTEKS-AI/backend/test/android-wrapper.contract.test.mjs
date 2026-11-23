@@ -43,9 +43,9 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
-  assert.match(gradle, /versionCode = 51/);
-  assert.ok(gradle.includes('versionName = "0.3.57-dev"'));
-  assert.ok(appConfig.includes("version: '0.3.57-dev'"));
+  assert.match(gradle, /versionCode = 52/);
+  assert.ok(gradle.includes('versionName = "0.3.58-dev"'));
+  assert.ok(appConfig.includes("version: '0.3.58-dev'"));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
 });
@@ -83,7 +83,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   assert.match(workflow, /RELEASE_SIGNING_STATUS/);
   assert.match(workflow, /intentionally unsigned/);
   assert.match(workflow, /aapt.*dump badging/);
-  assert.ok(workflow.includes("versionCode='51' versionName='0.3.57-dev'"));
+  assert.ok(workflow.includes("versionCode='51' versionName='0.3.58-dev'"));
   assert.match(workflow, /sdkVersion:'24'/);
   assert.match(workflow, /targetSdkVersion:'35'/);
   assert.ok(workflow.includes("assets/www/app/icon.svg"));
@@ -791,4 +791,14 @@ test('offline model metadata is read through a stream-level size bound', async (
   assert.match(gate, /readMetadataBounded\(metadataFile\) \?: return false/);
   assert.doesNotMatch(gate, /JSONObject\(metadataFile\.readText/);
   assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)[\\s\\S]*?readMetadataBounded\(metadataFile\) == metadataText/);
+});
+
+test('offline model hashing checks the byte count against the signed manifest and initial snapshot', async () => {
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const tests = await readFile(new URL('../../../android/app/src/test/java/com/burteks/ai/OfflineAiModelTrustGateTest.kt', import.meta.url), 'utf8');
+  assert.match(gate, /var hashedBytes = 0L/);
+  assert.match(gate, /hashedBytes == initialModelBytes/);
+  assert.match(gate, /hashedBytes == expectedBytes/);
+  assert.match(gate, /hashedBytes > MAX_MODEL_BYTES \|\| hashedBytes > initialModelBytes/);
+  assert.match(tests, /rejectsMetadataChangedDuringSignatureVerification/);
 });
