@@ -40,10 +40,10 @@ BEGIN
     END IF;
 
     metadata_changed :=
-      ROW(NEW.title,NEW.publisher,NEW.source_type,NEW.version,
+      ROW(NEW.source_key,NEW.title,NEW.publisher,NEW.source_type,NEW.version,
           NEW.published_at,NEW.source_url,NEW.usage_scope)
       IS DISTINCT FROM
-      ROW(OLD.title,OLD.publisher,OLD.source_type,OLD.version,
+      ROW(OLD.source_key,OLD.title,OLD.publisher,OLD.source_type,OLD.version,
           OLD.published_at,OLD.source_url,OLD.usage_scope);
 
     IF metadata_changed AND NEW.revision <> OLD.revision + 1 THEN
@@ -174,3 +174,68 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- Revision snapshots are append-only: historical evidence must not be rewritten.
+CREATE OR REPLACE FUNCTION texora_reject_history_mutation()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RAISE EXCEPTION 'TEXORA revision history is immutable';
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_texora_content_revision_history_immutable
+  ON knowledge_content_revision_history;
+CREATE TRIGGER trg_texora_content_revision_history_immutable
+BEFORE UPDATE OR DELETE ON knowledge_content_revision_history
+FOR EACH ROW EXECUTE FUNCTION texora_reject_history_mutation();
+
+DROP TRIGGER IF EXISTS trg_texora_source_revision_history_immutable
+  ON knowledge_source_revision_history;
+CREATE TRIGGER trg_texora_source_revision_history_immutable
+BEFORE UPDATE OR DELETE ON knowledge_source_revision_history
+FOR EACH ROW EXECUTE FUNCTION texora_reject_history_mutation();
+
+DROP TRIGGER IF EXISTS trg_texora_content_revision_sources_immutable
+  ON knowledge_content_revision_sources;
+CREATE TRIGGER trg_texora_content_revision_sources_immutable
+BEFORE UPDATE OR DELETE ON knowledge_content_revision_sources
+FOR EACH ROW EXECUTE FUNCTION texora_reject_history_mutation();
+
+-- Citation links may be edited only after the content revision has advanced.
+CREATE OR REPLACE FUNCTION texora_require_new_revision_for_source_links()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  target_content_id BIGINT;
+  current_revision INTEGER;
+  latest_snapshot_revision INTEGER;
+BEGIN
+  target_content_id := CASE WHEN TG_OP='DELETE' THEN OLD.content_id ELSE NEW.content_id END;
+  SELECT revision INTO current_revision
+  FROM knowledge_contents WHERE id=target_content_id;
+  IF NOT FOUND THEN
+    RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;
+  END IF;
+
+  SELECT max(revision) INTO latest_snapshot_revision
+  FROM knowledge_content_revision_history
+  WHERE content_id=target_content_id;
+
+  IF latest_snapshot_revision IS NOT NULL
+     AND current_revision <= latest_snapshot_revision THEN
+    RAISE EXCEPTION 'Citation changes require a new content revision';
+  END IF;
+
+  IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_texora_require_revision_for_source_links
+  ON knowledge_content_sources;
+CREATE TRIGGER trg_texora_require_revision_for_source_links
+BEFORE INSERT OR UPDATE OR DELETE ON knowledge_content_sources
+FOR EACH ROW EXECUTE FUNCTION texora_require_new_revision_for_source_links();
