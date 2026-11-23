@@ -22,7 +22,7 @@ CREATE INDEX IF NOT EXISTS idx_knowledge_search_vector ON knowledge_search_docum
 CREATE INDEX IF NOT EXISTS idx_knowledge_search_domain_language ON knowledge_search_documents(domain_id, language);
 CREATE INDEX IF NOT EXISTS idx_knowledge_search_content ON knowledge_search_documents(content_id);
 
-CREATE VIEW IF NOT EXISTS eligible_knowledge_search_documents AS
+CREATE OR REPLACE VIEW eligible_knowledge_search_documents AS
 SELECT d.chunk_id, d.content_id, d.domain_id, d.language, d.title,
        d.heading_text, d.search_text, d.search_vector, d.index_revision
 FROM knowledge_search_documents d
