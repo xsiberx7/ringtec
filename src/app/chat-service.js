@@ -139,7 +139,7 @@ export async function sendMessage(conversationId, senderId, body) {
   return data;
 }
 
-export async function subscribeToConversation(conversationId, onMessage) {
+export async function subscribeToConversation(conversationId, onMessage, onStatus = () => {}) {
   const client = await getClient();
   await client.realtime.setAuth();
   const channel = client.channel('conversation:' + conversationId, { config: { private: true } })
@@ -154,7 +154,7 @@ export async function subscribeToConversation(conversationId, onMessage) {
         // A newly blocked participant must not receive message contents.
       }
     })
-    .subscribe();
+    .subscribe((status) => onStatus(status));
   return channel;
 }
 
