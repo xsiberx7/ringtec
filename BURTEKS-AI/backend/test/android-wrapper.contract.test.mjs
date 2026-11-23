@@ -1026,3 +1026,13 @@ test('Android CI publishes a JUnit instrumentation result summary even after fai
   assert.match(workflow, /GITHUB_STEP_SUMMARY/);
   assert.match(workflow, /testcase/);
 });
+
+
+test('WebView persistence instrumentation flushes DOM storage before destroying its first instance', async () => {
+  const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewDomStoragePersistenceTest.kt', import.meta.url), 'utf8');
+
+  assert.ok(instrumentation.includes('import android.webkit.WebStorage'));
+  assert.ok(instrumentation.includes('WebStorage.getInstance().flush()'));
+  assert.ok(instrumentation.indexOf('WebStorage.getInstance().flush()') < instrumentation.indexOf('firstView.get()?.destroy()'));
+  assert.ok(instrumentation.includes('DOM storage value must survive WebView instance recreation'));
+});
