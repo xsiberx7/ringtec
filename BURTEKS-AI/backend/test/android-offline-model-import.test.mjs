@@ -38,7 +38,8 @@ test('runtime status does not mislabel a pinned SHA-256 check as a publisher sig
   const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
   assert.match(activity, /sabitlenmiş SHA-256 özeti ve dosya boyutu yeniden doğrulandı/);
   assert.doesNotMatch(activity, /notifyOfflineAiRuntime\("loaded", "Yayıncı imzası doğrulandı/);
-  assert.match(engine, /release-pinned\s+SHA-256 artifact verification or a separately/);
+  const engineDocumentation = engine.replace(/^\s*\*\s?/gm, '');
+  assert.match(engineDocumentation, /release-pinned\s+SHA-256 artifact verification or a\s+separately/);
 });
 
 test('AI teacher imports the pinned model without a manually entered hash or external manifest', () => {
