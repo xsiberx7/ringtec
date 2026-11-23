@@ -242,7 +242,33 @@ begin
 end;
 $$;
 
+create or replace function public.developer_list_audit_log(p_limit integer default 50)
+returns table (
+  audit_id bigint,
+  actor_email text,
+  action text,
+  target_email text,
+  metadata jsonb,
+  created_at timestamptz
+)
+language plpgsql stable security definer set search_path = ''
+as $
+begin
+  if not public.developer_has_permission('system.read') then
+    raise exception 'Denetim kayıtlarını görüntüleme yetkisi gerekli.' using errcode = '42501';
+  end if;
+  if p_limit < 1 or p_limit > 100 then raise exception 'Liste sınırı geçersiz.'; end if;
+  return query
+    select l.id, actor.email::text, l.action, target.email::text, l.metadata, l.created_at
+    from public.developer_audit_log l
+    left join auth.users actor on actor.id = l.actor_id
+    left join auth.users target on target.id = l.target_user_id
+    order by l.created_at desc limit p_limit;
+end;
+$;
+
 revoke all on function public.developer_has_permission(text) from public, anon, authenticated;
+revoke all on function public.developer_list_audit_log(integer) from public, anon;
 revoke all on function public.developer_current_access() from public, anon;\nrevoke all on function public.developer_console_overview() from public, anon;
 revoke all on function public.developer_list_users(integer,integer) from public, anon;
 revoke all on function public.developer_set_user_ban(uuid,boolean) from public, anon;
@@ -251,6 +277,7 @@ revoke all on function public.developer_remove_admin(uuid) from public, anon;
 revoke all on function public.developer_list_reports(integer) from public, anon;
 revoke all on function public.developer_update_report(uuid,text) from public, anon;
 
+grant execute on function public.developer_list_audit_log(integer) to authenticated;
 grant execute on function public.developer_current_access() to authenticated;\ngrant execute on function public.developer_console_overview() to authenticated;
 grant execute on function public.developer_list_users(integer,integer) to authenticated;
 grant execute on function public.developer_set_user_ban(uuid,boolean) to authenticated;
