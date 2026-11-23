@@ -40,6 +40,27 @@ as $$
   );
 $$;
 
+create or replace function public.developer_current_access()
+returns jsonb
+language plpgsql stable security definer set search_path = ''
+as $
+declare
+  access_row public.developer_admins%rowtype;
+begin
+  select * into access_row from public.developer_admins a
+    where a.user_id = auth.uid() and a.is_active;
+  if not found then
+    raise exception 'Geliştirici paneli erişim yetkisi gerekli.' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'role', access_row.role,
+    'permissions', case when access_row.role = 'OWNER' then
+      to_jsonb(array['system.read','users.read','users.manage','admins.manage','moderation.read','moderation.manage'])
+      else to_jsonb(access_row.permissions) end
+  );
+end;
+$;
+
 create or replace function public.developer_console_overview()
 returns jsonb
 language plpgsql stable security definer set search_path = ''
@@ -222,7 +243,7 @@ end;
 $$;
 
 revoke all on function public.developer_has_permission(text) from public, anon, authenticated;
-revoke all on function public.developer_console_overview() from public, anon;
+revoke all on function public.developer_current_access() from public, anon;\nrevoke all on function public.developer_console_overview() from public, anon;
 revoke all on function public.developer_list_users(integer,integer) from public, anon;
 revoke all on function public.developer_set_user_ban(uuid,boolean) from public, anon;
 revoke all on function public.developer_set_admin_role(uuid,text,text[]) from public, anon;
@@ -230,7 +251,7 @@ revoke all on function public.developer_remove_admin(uuid) from public, anon;
 revoke all on function public.developer_list_reports(integer) from public, anon;
 revoke all on function public.developer_update_report(uuid,text) from public, anon;
 
-grant execute on function public.developer_console_overview() to authenticated;
+grant execute on function public.developer_current_access() to authenticated;\ngrant execute on function public.developer_console_overview() to authenticated;
 grant execute on function public.developer_list_users(integer,integer) to authenticated;
 grant execute on function public.developer_set_user_ban(uuid,boolean) to authenticated;
 grant execute on function public.developer_set_admin_role(uuid,text,text[]) to authenticated;
