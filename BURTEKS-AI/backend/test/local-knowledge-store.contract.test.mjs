@@ -764,6 +764,30 @@ test('local reviewer can explicitly review and later revoke a source-linked clai
 });
 
 
+
+test('local knowledge quota failure reports a save error and preserves the previous snapshot', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const values = new Map();
+  let rejectWrites = false;
+  const storage = {
+    getItem(name) { return values.get(name) ?? null; },
+    setItem(name, value) {
+      if (rejectWrites) throw new Error('storage quota exceeded');
+      values.set(name, value);
+    }
+  };
+  const store = createLocalKnowledgeStore(storage);
+  store.addSource(source);
+  const before = values.get(key);
+  rejectWrites = true;
+
+  assert.throws(() => store.addClaim(claim), /kaydedilemedi.*storage quota exceeded/);
+  assert.equal(values.get(key), before);
+  rejectWrites = false;
+  assert.equal(createLocalKnowledgeStore(storage).load().claims.length, 0);
+  assert.equal(createLocalKnowledgeStore(storage).load().sources.length, 1);
+});
+
 test('temporary local knowledge storage read failure is reported without writing or replacing saved drafts', () => {
   const key = 'burteks-ai.knowledge.drafts.v1';
   const saved = JSON.stringify({ schemaVersion: 1, sources: [], claims: [], machineReferences: [] });
