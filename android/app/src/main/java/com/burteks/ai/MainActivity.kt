@@ -1097,7 +1097,7 @@ class MainActivity : Activity() {
                 }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 val valid = expected.matches(Regex("[a-f0-9]{64}")) && actual == expected && model.length() == expectedBytes
-                val artifactPinVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile, MODEL_FILENAME)
+                val modelTrustVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile, MODEL_FILENAME)
                 org.json.JSONObject().put("installed", true)
                     .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
                     .put("bytes", model.length()).put("sha256", actual)
