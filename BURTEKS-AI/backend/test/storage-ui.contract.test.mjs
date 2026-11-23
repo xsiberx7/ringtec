@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { bindStorageRetry, reportStorageError, setStorageStatus } from '../../../src/app/storage-ui.js';
 
 function element() {
@@ -60,4 +61,16 @@ test('retry action rerenders only after explicit user activation', () => {
   retry.listeners.click();
   assert.equal(attempts, 1);
   assert.equal(retry.disabled, true);
+});
+
+test('render failure fallback keeps the active route available inside catch', async () => {
+  const mainSource = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(mainSource, /function render\(\) \{\s+let route = 'home';/);
+  assert.match(mainSource, /route = normalizeRoute\(location\.hash/);
+  assert.match(mainSource, /catch \(error\) \{[\s\S]*if \(route !== 'chat' && cleanupChatScreen\)/);
+});
+
+test('knowledge search storage failures reach the accessible retry status', async () => {
+  const mainSource = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(mainSource, /searchResults\.textContent = error instanceof Error \? error\.message : 'Arama yapılamadı\.';\s+reportStorageError\(status, retryButton, error, 'Arama yapılamadı\.'\);/);
 });
