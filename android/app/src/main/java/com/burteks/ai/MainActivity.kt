@@ -694,7 +694,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getModelStatus() {
             if (!isTrustedAppOrigin()) return
-            modelImportExecutor.execute { inspectInstalledModel() }
+            enqueueModelImportTask { inspectInstalledModel() }
         }
 
         @JavascriptInterface
@@ -773,7 +773,7 @@ class MainActivity : Activity() {
                                 // Continue removal; the model file is not exposed to other apps.
                             } finally {
                                 offlineAiEngine = null
-                                modelImportExecutor.execute { deleteInstalledModel() }
+                                enqueueModelImportTask { deleteInstalledModel() }
                             }
                         }
                     }
@@ -1285,6 +1285,17 @@ class MainActivity : Activity() {
         releaseOfflineAiForMemoryPressure()
     }
 
+    private fun enqueueModelImportTask(task: () -> Unit): Boolean {
+        if (activityDestroyed) return false
+        return try {
+            modelImportExecutor.execute {
+                if (!activityDestroyed) task()
+            }
+            true
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            false
+        }
+    }
     private fun enqueueOfflineAiTask(task: () -> Unit): Boolean {
         if (activityDestroyed) return false
         return try {
