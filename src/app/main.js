@@ -947,6 +947,23 @@ function bindTeacherScreen() {
     let pendingTeacherContext = null;
     let pendingTeacherRequestId = null;
     let pendingTeacherTimeout = null;
+    let pendingRuntimeOperationTimeout = null;
+    const clearRuntimeOperationTimeout = () => {
+      if (pendingRuntimeOperationTimeout !== null) window.clearTimeout(pendingRuntimeOperationTimeout);
+      pendingRuntimeOperationTimeout = null;
+    };
+    const startRuntimeOperationTimeout = (operation) => {
+      clearRuntimeOperationTimeout();
+      pendingRuntimeOperationTimeout = window.setTimeout(() => {
+        pendingRuntimeOperationTimeout = null;
+        if (operation === 'load') runtimeLoading = false;
+        if (operation === 'unload') runtimeUnloading = false;
+        updateRuntimeControls();
+        aiRuntimeStatus.textContent = operation === 'load'
+          ? 'Model yükleme işlemi 180 saniye içinde tamamlanmadı. Cihaz durumunu kontrol edip yeniden deneyebilirsiniz.'
+          : 'Model kapatma işlemi 180 saniye içinde tamamlanmadı. Durumu yenileyip tekrar kontrol edin.';
+      }, 180000);
+    };
     const updateRuntimeControls = () => {
       if (aiLoadButton) aiLoadButton.disabled = !modelTrustVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
@@ -975,6 +992,7 @@ function bindTeacherScreen() {
         return;
       }
       runtimeLoading = true;
+      startRuntimeOperationTimeout('load');
       updateRuntimeControls();
       aiRuntimeStatus.textContent = 'Model arka planda belleğe yükleniyor; bu işlem zaman alabilir…';
       bridge.loadModel();
@@ -982,6 +1000,7 @@ function bindTeacherScreen() {
     aiUnloadButton?.addEventListener('click', () => {
       if (typeof window.AndroidOfflineModel?.unloadModel !== 'function') return;
       runtimeUnloading = true;
+      startRuntimeOperationTimeout('unload');
       updateRuntimeControls();
       aiRuntimeStatus.textContent = 'Model bellekten kapatılıyor…';
       window.AndroidOfflineModel.unloadModel();
@@ -1054,11 +1073,13 @@ function bindTeacherScreen() {
     window.addEventListener('burteks-ai-runtime', (event) => {
       const detail = event.detail || {};
       if (detail.status === 'loaded') {
+        clearRuntimeOperationTimeout();
         runtimeLoaded = true;
         runtimeLoading = false;
         runtimeUnloading = false;
       }
       if (detail.status === 'unloaded') {
+        clearRuntimeOperationTimeout();
         runtimeLoaded = false;
         runtimeLoading = false;
         runtimeUnloading = false;
@@ -1095,6 +1116,7 @@ function bindTeacherScreen() {
       } else if (detail.status === 'error') {
         if (pendingTeacherRequestId && detail.requestId !== pendingTeacherRequestId) return;
         if (!pendingTeacherRequestId && detail.requestId) return;
+        clearRuntimeOperationTimeout();
         if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
         pendingTeacherTimeout = null;
         runtimeLoading = false;
