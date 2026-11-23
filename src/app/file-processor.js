@@ -38,7 +38,7 @@ async function extractImageText(file){
   try{
    const detector=new window.TextDetector();
    const results=await detector.detect(bitmap);
-   const text=results.map(item=>item.rawValue||'').filter(Boolean).join('\\n').trim();
+   const text=results.map(item=>item.rawValue||'').filter(Boolean).join('\n').trim();
    return text?{status:'image-text',text:text.slice(0,MAX_EXTRACTED_CHARS)}:{status:'image-no-text',text:''};
   }finally{bitmap.close?.();}
  }catch{return {status:'read-error',text:''};}
