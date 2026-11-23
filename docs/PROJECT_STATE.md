@@ -260,3 +260,5 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kurulum, gizlilik ve yayın öncesi test listesi `docs/CHAT_SETUP.md` içinde.
 - Backend CI ve Code Quality CI run 45170837446 / 45170837429 başarılı. Android debug/release derleme adımı başarılı; emülatör instrumentation süreci çöktüğü için Android CI başarısız ve APK doğrulama adımı atlandı. Fiziksel cihaz testi yok.
 - Sonuç: kod entegrasyonu mevcut; canlı hizmet ve Android kabulü BEKLEMEDE.
+
+- Stage 547: Android app-shell contract test içindeki eski tekstil değerlendirme puanlama test bloğu kaldırıldı. Akademi değerlendirme kodu kaldırıldıktan sonra kalan stale test bağı temizlendi. Node/CI/Android çalışma doğrulaması yapılmadı.
