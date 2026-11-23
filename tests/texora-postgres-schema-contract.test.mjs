@@ -19,27 +19,27 @@ test('Stage 600 migration dependencies and retrieval-view columns are consistent
 });
 test('Stage 600 search vector and view are derived from reviewed, educational content',()=>{
  assert.match(search,/GENERATED ALWAYS AS/);
- assert.match(search,/USING GIN\\(search_vector\\)/);
- assert.match(search,/c\\.review_status = 'REVIEWED'/);
- assert.match(search,/k\\.review_status = 'REVIEWED'/);
- assert.match(search,/k\\.scope = 'EDUCATIONAL_REFERENCE'/);
+ assert.match(search,/USING GIN\(search_vector\)/);
+ assert.match(search,/c\.review_status = 'REVIEWED'/);
+ assert.match(search,/k\.review_status = 'REVIEWED'/);
+ assert.match(search,/k\.scope = 'EDUCATIONAL_REFERENCE'/);
 });
 test('Stage 600 source-aware SQL uses columns actually declared by knowledge_sources',()=>{
  for(const col of ['id','title','publisher','version','published_at','source_url','usage_scope']) {
-  assert.match(sources,new RegExp('\\\\b'+col+'\\\\b'));
+  assert.match(sources,new RegExp('\\b'+col+'\\b'));
  }
  for(const col of ['content_id','source_id','source_location','accessed_at']) {
-  assert.match(store,new RegExp('\\\\b'+col+'\\\\b'));
+  assert.match(store,new RegExp('\\b'+col+'\\b'));
  }
  for(const col of ['s.id','s.title','s.publisher','s.version','s.published_at','s.source_url','s.usage_scope','cs.source_location','cs.accessed_at']) {
   assert.ok(adapter.includes(col),'adapter must reference schema-backed column '+col);
  }
- assert.match(adapter,/s\\.usage_scope='EDUCATIONAL_REFERENCE'/);
- assert.match(adapter,/cs\\.source_location IS NOT NULL/);
- assert.match(adapter,/ORDER BY cs\\.accessed_at DESC NULLS LAST,s\\.id ASC/);
+ assert.match(adapter,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
+ assert.match(adapter,/cs\.source_location IS NOT NULL/);
+ assert.match(adapter,/ORDER BY cs\.accessed_at DESC NULLS LAST,s\.id ASC/);
 });
 test('Stage 600 migrations contain source traceability and no live-operation tables',()=>{
  assert.match(store,/knowledge_content_sources/);
- assert.match(store,/REFERENCES knowledge_sources\\(id\\) ON DELETE RESTRICT/);
+ assert.match(store,/REFERENCES knowledge_sources\(id\) ON DELETE RESTRICT/);
  assert.doesNotMatch(store,/CREATE TABLE IF NOT EXISTS (orders|live_inventory|production_control|personnel)/i);
 });
