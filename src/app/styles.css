@@ -616,3 +616,44 @@ body {
   .bottom-nav { padding-left:6px; padding-right:6px; }
   .nav-item { font-size:9px; }
 }
+
+
+/* Stage 630 — editorial dashboard composition for wide screens */
+@media (min-width:980px) {
+  #app-main.home-dashboard {
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);
+    column-gap:clamp(24px,3vw,42px);
+    align-items:center;
+  }
+  #app-main.home-dashboard > .assistant-home {
+    grid-column:1;
+    grid-row:1;
+    padding:clamp(54px,6vw,82px) 0 34px;
+    max-width:640px;
+  }
+  #app-main.home-dashboard > .assistant-chat-entry {
+    grid-column:2;
+    grid-row:1;
+    width:100%;
+    max-width:none;
+    margin-top:30px;
+  }
+  #app-main.home-dashboard > .assistant-tool-shortcuts {
+    grid-column:1 / -1;
+    grid-row:2;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  #app-main.home-dashboard > .notice {
+    grid-column:1 / -1;
+    grid-row:3;
+  }
+  #app-main.home-dashboard .feature-card {
+    min-height:184px;
+    padding:22px;
+  }
+}
+@media (min-width:980px) and (max-width:1120px) {
+  #app-main.home-dashboard .feature-card h3 { font-size:18px; }
+  #app-main.home-dashboard .feature-card { padding:19px; }
+}
