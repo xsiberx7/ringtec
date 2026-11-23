@@ -97,18 +97,26 @@ function card(title, body, action, route) {
 
 export function renderHome() {
   return `
-    <section class="page-heading">
-      <p class="eyebrow">TEKSTİL BİLGİSİ · HESAPLAMA · EĞİTİM</p>
-      <h1>Teknik bilginin<br><span>öğrenme merkezi.</span></h1>
-      <p class="lead">Tekstil süreçlerini öğrenin, teknik referansları inceleyin ve teorik hesaplamaları güvenli biçimde yapın.</p>
+    <section class="page-heading assistant-home">
+      <p class="eyebrow">BURTEKS-AI · TEKSTİL ASİSTANI</p>
+      <h1>Bugün ne öğrenmek<br><span>veya hesaplamak istiyorsun?</span></h1>
+      <p class="lead">Tek giriş noktası. Araçlar arka planda yönlendirilir.</p>
     </section>
-    <section class="feature-grid" aria-label="Platform modülleri">
-      ${card('Teknik hesaplamalar', 'İplik ve kumaş için doğrulanabilir teorik hesaplama araçları.', 'FORMULA ENGINE', 'calculations')}
-      ${card('Textile Academy', 'Modüller, öğrenme hedefleri ve bilgi değerlendirmeleri.', 'EĞİTİM', 'academy')}
-      ${card('Teknik Bilgi Merkezi', 'Kaynak ve inceleme durumuyla izlenebilir teknik bilgiler.', 'REFERANS', 'knowledge')}
-      ${card('AI Teknik Öğretmen', 'Kaynaklı bilgilerle desteklenen teknik öğrenme asistanı.', 'YAPAY ZEKÂ', 'teacher')}
+    <section class="panel assistant-chat-entry">
+      <form id="assistant-home-form" class="knowledge-form">
+        <label class="field-label" for="assistant-home-prompt">BURTEKS-AI'ye sor</label>
+        <textarea id="assistant-home-prompt" class="control" rows="3" maxlength="1200" placeholder="Örn. 30 Ne ipliğin Tex karşılığı nedir? veya ring eğirmeyi açıkla." required></textarea>
+        <button class="primary-button" type="submit">Gönder →</button>
+      </form>
+      <div id="assistant-home-response" class="result-panel" role="status" aria-live="polite">Soru gönderildiğinde uygun araç belirlenir ve ilgili çalışma ekranı açılır. Bu yönlendirme katmanı henüz canlı LLM bağlantısı değildir.</div>
     </section>
-    <section class="notice"><strong>Önemli kapsam notu</strong><p>BURTEKS-AI canlı fabrika yönetimi, stok/sipariş/üretim kaydı veya makine kontrolü yapmaz. İçerik ve hesaplamalar eğitim ve teknik referans amaçlıdır.</p></section>
+    <section class="feature-grid assistant-tool-shortcuts" aria-label="Asistan araçları">
+      ${card('Hesaplama motoru','İplik ve kumaş teorik hesapları.','ENGINE','calculations')}
+      ${card('Tekstil Akademisi','Dersler ve öğrenme yolları.','ACADEMY','academy')}
+      ${card('Teknik Bilgi','Sözlük ve kaynak referansları.','KNOWLEDGE','knowledge')}
+      ${card('Teknik öğretmen','Kaynaklı soru araştırması.','AI TEACHER','teacher')}
+    </section>
+    <section class="notice"><strong>Tek bir asistan arayüzü</strong><p>Hesaplama, eğitim, referans ve öğretmen araçları ortak yönlendirme katmanına bağlanıyor. Çevrimdışı veya yerel araçlar hazır olduğunda gerçek işlem yürütür; canlı model bağlantısı olmadığı durumlarda model varmış gibi yanıt üretmez.</p></section>
   `;
 }
 
