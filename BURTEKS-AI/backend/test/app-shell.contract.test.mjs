@@ -30,16 +30,12 @@ test('navigation normalizes known and unknown routes safely', () => {
 
 test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('home'), /canlı fabrika yönetimi/i);
+  assert.match(renderScreen('home'), /stok veya üretim kaydı tutmaz/i);
   assert.match(renderScreen('academy'), /Tekstil Akademisi/);
   assert.match(renderScreen('academy'), /TASLAK/);
   assert.match(renderScreen('academy'), /Tekstil Hesaplamalarına Giriş/);
   assert.match(renderScreen('academy'), /Tekstil makinelerinde bakım ve temizlik eğitimi/);
   assert.match(renderScreen('academy'), /Tekstil laboratuvarı işleyişi ve test prensipleri/);
-  assert.match(renderScreen('academy'), /class="academy-assessment-form"/);
-  assert.match(renderScreen('academy'), /BİLGİ KONTROLÜ/);
-  assert.match(renderScreen('academy'), /ASSESS-TEXTILE-FLOW-01/);
-  assert.match(renderScreen('academy'), /data-assessment-result=/);
-  assert.match(renderScreen('academy'), /Tekstil değer zinciri değerlendirmesi/);
   assert.match(renderScreen('academy'), /competency-path-form/);
   assert.match(renderScreen('academy'), /YETKİNLİK MATRİSİ/);
   assert.match(renderScreen('knowledge'), /glossary-search/);
@@ -98,8 +94,6 @@ test('PWA metadata and responsive styles are present', async () => {
   assert.match(css, /prefers-contrast: more/);
   assert.match(css, /min-height: 44px/);
   assert.match(main, /register\('\.\.\/service-worker\.js'\)/);
-  assert.match(main, /evaluateAcademyAssessment/);
-  assert.match(academyCatalog, /validateAcademyAssessment/);
   assert.match(main, /recommendCompetencyLearningPath/);
   assert.match(competencyCatalog, /validateCompetencyFramework/);
   assert.match(main, /bindKnowledgeScreen/);
@@ -206,35 +200,13 @@ test('textile academy catalog contains a prerequisite-linked textile value-chain
 });
 
 
-test('academy assessment forms bind to their own lesson and support multi-select', async () => {
-  const { ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
+test('academy is explanatory and does not expose quizzes or scored assessments', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   const screenSource = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const screen = renderScreen('academy');
-  assert.ok(ACADEMY_ASSESSMENTS.length >= 2);
-  for (const assessment of ACADEMY_ASSESSMENTS) {
-    assert.ok(screen.includes('data-assessment-id="' + assessment.assessmentId + '"'));
-    assert.ok(screen.includes('data-assessment-result="' + assessment.assessmentId + '"'));
-  }
-  assert.match(screenSource, /question\.type === 'MULTIPLE_CHOICE' \? 'checkbox' : 'radio'/);
-  assert.match(screen, /type="checkbox"/);
-  assert.match(screen, /type="radio"/);
-  assert.match(main, /ACADEMY_ASSESSMENTS\.find/);
-  assert.match(main, /selected\.length === 0/);
-  assert.match(main, /question\.type === 'MULTIPLE_CHOICE'/);
-});
-
-
-test('academy assessments reference lessons that exist in the published draft catalog', async () => {
-  const { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
-  const lessonIds = new Set(ACADEMY_COURSES.flatMap((course) =>
-    course.modules.flatMap((module) => module.lessons.map((lesson) => lesson.lessonId))
-  ));
-  assert.equal(new Set(ACADEMY_ASSESSMENTS.map((item) => item.assessmentId)).size, ACADEMY_ASSESSMENTS.length);
-  for (const assessment of ACADEMY_ASSESSMENTS) {
-    assert.ok(lessonIds.has(assessment.lessonId), 'Assessment lesson missing: ' + assessment.lessonId);
-    assert.ok(assessment.questions.length > 0);
-  }
+  assert.doesNotMatch(screen, /academy-assessment-form|BİLGİ KONTROLÜ|data-assessment-id/);
+  assert.doesNotMatch(main, /evaluateAcademyAssessment|ACADEMY_ASSESSMENTS\.find/);
+  assert.doesNotMatch(screenSource, /academy-assessment-form/);
 });
 
 
