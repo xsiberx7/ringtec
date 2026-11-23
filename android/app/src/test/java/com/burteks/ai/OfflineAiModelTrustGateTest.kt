@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.nio.file.Files
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -29,7 +30,7 @@ class OfflineAiModelTrustGateTest {
         sourceUrl: String = "https://example.org/model.litertlm",
         verifierAvailable: Boolean = true
     ): Fixture {
-        val directory = createTempDir(prefix = "burteks-model-trust-")
+        val directory = Files.createTempDirectory("burteks-model-trust-").toFile()
         val modelFile = File(directory, "model.litertlm")
         val metadataFile = File(directory, "model-integrity.json")
         val modelBytes = "BURTEKS signed model fixture".toByteArray(StandardCharsets.UTF_8)
