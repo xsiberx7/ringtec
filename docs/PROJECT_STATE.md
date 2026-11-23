@@ -1,49 +1,46 @@
 # BURTEKS-AI — Kalıcı Proje Durum / İş Akışı
 
-Bu dosya proje geliştirme sırasında bağlam kaybını azaltan çalışma sözleşmesi ve güncel ilerleme kaydıdır. Her aşamada güncellenir; `docs/PROJE_DURUMU.md` teknik aşama geçmişinin ana kaynağıdır.
+Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama geçmişinin kaynağı `docs/PROJE_DURUMU.md`; yeni aşama belgeleri `docs/stage-*.md` biçiminde tutulur.
 
-## Değişmez proje kapsamı
-- Amaç: tekstil eğitimi, teknik referans, teorik hesaplama/simülasyon ve AI teknik öğretmeni.
-- Gerçek fabrika stok/sipariş/üretim/kalite/bakım/personel operasyon kayıtları, canlı fabrika bağlantısı ve makine kontrolü oluşturulmaz.
-- Teknik bilgi kaynakları izlenebilir olmalı; doğrulanmamış içerik doğrulanmış olarak sunulmamalıdır.
-- Nihai, kararlı ve kurulabilir Android sürümü hedeflenir.
-- Kullanıcı açıkça istemedikçe nihai sürüm tamamlanana kadar ara ZIP/APK/indirilebilir paket teslim edilmez.
+## Değişmez kapsam
+- Tekstil eğitimi, teknik referans, teorik hesaplama/simülasyon ve AI teknik öğretmeni.
+- Gerçek fabrika stok/sipariş/üretim/kalite/bakım/personel kayıtları, canlı bağlantılar ve makine kontrolü yok.
+- Kaynak izlenebilirliği; doğrulanmamış teknik bilgi doğrulanmış gibi sunulmaz.
+- Nihai kararlı Android sürümü hedeflenir; ara ZIP/APK teslim edilmez.
 
-## Son bilinen durum
-- Proje deposu: `xsiberx7/BURTEKS-AI`, ana dal: `main`.
-- Son durum belgesinde: Stage 522 — Akademi ilerleme verisi nesne bütünlüğü.
-- Sürüm: `v0.3.72-dev`; Android versionCode `66`.
-- Stage 522: prototip taşıyan ilerleme nesneleri reddedilir; JSON/plain nesneler kabul edilir; regresyon testi eklendi.
-- CI ve cihaz doğrulaması, durum belgesinde ayrıca doğrulanmadığı sürece tamamlandı kabul edilmez.
-- Stage 522 sonrası yeni geliştirme: Stage 523 (bu iş akışı ve kalıcı durum kaydı altyapısı).
+## Güncel doğrulanabilir durum
+- Depo: `xsiberx7/BURTEKS-AI`.
+- Son GitHub kaynaklarından görülen aşama: Stage 532 — Android emulator CI yazılım hızlandırma yapılandırmasının düzeltilmesi.
+- Stage 523 emülatör başlangıç smoke testi, Stage 532 CI düzeltmesi ve diğer sonraki aşamalar dokümante edilmiş.
+- Android workflow dosyasında paket metadata kontrolü `0.3.78-dev` / versionCode `72` istiyor; bu, `docs/PROJE_DURUMU.md` üst özetindeki Stage 522 / 0.3.72 / code66 ile uyumsuz. Bu tutarsızlık doğrulanmadan sürüm/Stage PASS ilan edilmemeli.
+- Stage 532 dokümanına göre Stage 530 debug/release build PASS, emülatör testleri başlatılamadı; Stage 531 backend PASS, Android rerun ve APK doğrulama beklemede.
+- Combined status sorgusunda 42f2ab1 commit için status kaydı dönmedi; CI başarısı bununla doğrulanmış sayılmaz.
 
-## İlerleme tablosu
-- [x] Proje kapsamı, güvenlik sınırları ve ara paket teslim etmeme kuralı sabitlendi.
-- [x] `docs/PROJE_DURUMU.md` ana teknik aşama geçmişi olarak belirlendi.
-- [x] Bölümlü geliştirme, kontrol ve doğrulama iş akışı tanımlandı.
-- [ ] Stage 523 — Kalıcı durum dosyası ve iş akışı yönergesi CI ile doğrulansın.
-- [ ] Sonraki teknik aşamalar — mevcut ana durum dosyası, CI ve gerçek test kanıtına göre seçilsin.
-- [ ] Nihai kabul: CI/testler, Android cihaz kabulü, teknik içerik incelemesi, imzalama ve paketleme.
+## İlerleme / engeller
+- [x] Kapsam ve teslim sınırları.
+- [x] Bölümlü geliştirme, diff incelemesi, test kanıtı ve durum kaydı protokolü.
+- [x] Stage 523 smoke test belgesi ve Stage 532 emülatör CI düzeltme belgesi mevcut.
+- [ ] Durum belgeleri ve workflow sürüm metadata'sı tutarlı hale getirilsin.
+- [ ] Stage 532 sonrası emülatör CI rerun ve APK içerik doğrulaması kanıtı alınsın.
+- [ ] Fiziksel cihaz kabulü, teknik içerik uzman incelemesi, gerçek model/publisher güvenlik kapıları, release imzalama ve paketleme.
 
-## Her aşama için çalışma protokolü
-1. **Ön kontrol:** `docs/PROJECT_STATE.md`, `docs/PROJE_DURUMU.md`, README, ilgili kaynak, test ve son CI sonuçlarını incele. Mevcut branch/commit ve dosya yapısını doğrula; eski aşamalara geri dönme.
-2. **Tek aşama/tek amaç:** Bir aşamada tek bir küçük, mantıksal ve tamamlanabilir değişiklik grubu uygula. Gerekirse değişiklikleri alt parçalara ayır.
-3. **Gerçek değişiklik:** Planı değil, erişilebilen çalışma alanında gerçek dosya değişikliklerini uygula. Erişim veya yazma yetkisi yoksa bunu açıkça bildir; yapılmış gibi davranma.
-4. **Kontrol:** İlgili birim/sözleşme/entegrasyon testlerini, statik kontrolleri ve mümkünse derlemeyi çalıştır. Testleri çalıştırmadıysan PASS deme. CI sonucu bekleniyorsa bekliyor olarak işaretle.
-5. **Kendi kendine inceleme:** Değişiklikleri diff üzerinden kontrol et; kapsam dışı operasyonel özellik, güvenlik açığı, kırık import, sürüm uyumsuzluğu, test eksikliği ve gerileme risklerini gözden geçir. Bulduğun hataları aşama tamamlanmadan düzelt.
-6. **Durum kaydı:** Her aşama sonunda bu dosyadaki tabloyu ve `docs/PROJE_DURUMU.md` özetini güncelle; stage, sürüm, Android versionCode (gerekiyorsa), değişen dosyalar, testler ve test sonucu/CI durumu yaz.
-7. **Bir sonraki aşama:** Doğrulanmış durum üzerinden bir sonraki en değerli küçük aşamayı seç. Bir mesaj/turn içinde mümkün olduğu kadar ilerle, ancak sohbet kesilirse otomatik arka plan çalışması veya tamamlanmışlık iddiasında bulunma.
-8. **Teslim:** Ara dosya, ZIP veya APK paylaşma. Yalnızca final kabul tamamlandığında final paketini hazırla ve teslim et.
+## Her aşama protokolü
+1. Önce bu dosyayı, teknik durum belgesinin üst özetini, README, ilgili kod/test/workflow, commit ve CI kanıtlarını incele.
+2. Tek aşamada küçük, mantıksal bir hedef seç ve gerçek dosyalarda uygula; erişim yoksa bunu açıkça belirt.
+3. İlgili test/derleme/statik kontrolleri çalıştır; çalıştırılmayan teste PASS deme.
+4. Diff üzerinden güvenlik, kapsam, import, sürüm, test ve regresyon incelemesi yap; hataları aşama tamamlanmadan düzelt.
+5. Aşama, değişen dosyalar, testler, kanıt ve engelleri `docs/stage-*.md` ile ana durum özetine kaydet. Stage ve sürüm numarası kaynaklarla tutarlı olmalı.
+6. Bir sonraki küçük hedefe ilerle; sohbet dışı arka plan çalışması veya sahte başarı iddiasında bulunma.
+7. Ara APK/ZIP/dosya teslim etme; yalnızca final kabul tamamlandığında final paketini teslim et.
 
-## Aşama raporu şablonu
-- **Stage / sürüm:**
-- **Amaç:**
-- **Değişiklikler ve dosyalar:**
-- **Testler/inceleme:**
-- **Sonuç:** PASS / FAIL / BEKLEMEDE (kanıtla)
-- **Bilinen riskler/engeller:**
-- **Durum tablosu güncellemesi:**
-- **Sonraki aşama:**
+## Aşama raporu
+- Stage / sürüm:
+- Amaç:
+- Değişiklikler:
+- Testler/inceleme:
+- Sonuç: PASS / FAIL / BEKLEMEDE (kanıtla):
+- Risk/engel:
+- Durum tablosu:
+- Sıradaki hedef:
 
-## Bağlam yenileme
-Yeni sohbet veya kesintiden sonra önce bu dosyayı ve `docs/PROJE_DURUMU.md` dosyasının en üst özetini oku. Eski konuşma mesajlarından tahmin yürütme; git dosyaları ve test/CI kanıtını önceliklendir.
+Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontrol et; eski sohbet tahminleri yerine repo/test/CI kanıtını önceliklendir.
