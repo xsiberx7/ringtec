@@ -17,11 +17,11 @@ import org.junit.runner.RunWith
  * com.burteks.ai between seed and verify, so these assertions cover a real
  * Android target-process restart rather than Activity/WebView recreation.
  */
-@RunWith(AndroidJUnit4::class)
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.FUNCTION)
 annotation class ProcessRestartScenario
 
+@RunWith(AndroidJUnit4::class)
 class WebViewProcessPersistenceTest {
     @Test
     @ProcessRestartScenario
