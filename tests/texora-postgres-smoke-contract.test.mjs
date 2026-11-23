@@ -26,7 +26,8 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
  for(const marker of ['BEGIN;','ROLLBACK;','knowledge_sources','knowledge_contents',
   'knowledge_content_sources','knowledge_chunks','knowledge_search_documents',
   'eligible_knowledge_search_documents','plainto_tsquery',
-  'Chapter 1, page 1','TEXORA test publisher','RAISE EXCEPTION']) {
+  'Chapter 1, page 1','TEXORA test publisher','CURRENT_DATE + 1','CURRENT_DATE - 1',
+  'Future-dated knowledge leaked','Expired knowledge leaked','RAISE EXCEPTION']) {
   assert.ok(fixture.includes(marker),'smoke fixture must include '+marker);
  }
  assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
