@@ -2077,3 +2077,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kota/erişim/yazma hataları yeniden denemeye yönlendirilir; sıradan doğrulama hatalarında gereksiz depolama yeniden denemesi sunulmaz.
 - Başarılı durumlarda canlı bölge bilgilendirici/polite moda döner. Yeniden deneme ekranın mevcut rotasını yeniden render ederek yapılır.
 - Yardımcı modül için sözleşme testleri eklendi; bu oturumda test, CI, Android derlemesi ve cihaz doğrulaması çalıştırılmadı.
+
+## Stage 572 — Android WebView yerel depolama kalıcılığı
+- Android enstrümantasyon testi eklendi: Akademi ders ilerlemesi ve Teknik Bilgi Merkezi kaynak taslağı aynı uygulama origin'indeki WebView localStorage alanına yazılır; Activity yeniden oluşturulduktan sonra tekrar okunup ekranda doğrulanır.
+- Test, mevcut ekranların gerçek `academy-lesson-progress`, `knowledge-source-form` ve `knowledge-source-list` arayüzlerini kullanır; yeni operasyonel fabrika kaydı veya canlı veri bağlantısı eklemez.
+- Değişiklik `stage-572-android-webview-storage-persistence` dalında ve #3 taslak PR'ında izole edilmiştir.
+- Code quality CI başarılıdır. BURTEKS-AI CI ve Android CI çalışmaları sürmektedir; emülatör testi ve APK içeriği doğrulaması henüz tamamlanmamıştır.
+- Fiziksel Android cihaz kabul testi ayrıca beklemededir. Bu aşama için APK/ZIP dağıtımı yapılmamıştır.
