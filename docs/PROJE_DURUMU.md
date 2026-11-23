@@ -2132,3 +2132,5 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - CI'ye `if: always()` çalışan JUnit XML özeti eklendi; test/failure/error/skipped/bozuk rapor sayıları Step Summary'ye yazılır.
 - Aynı dalda eski doğrulamaları iptal edip son commit'i test eden concurrency politikası korunmuştur.
 - Stage 578 CI sonucu ve gerçek instrumentation raporu beklemede. Ayrıntı: `docs/stage-578-android-emulator-evidence.md`.
+
+- Stage 578 gerçek CI kaydı: run `45214666804`, kaynak commit `e3dd69b0f0f9f8600652a171d9c58e815131c9c6`; `npm test` ve Java 17 başarılı, Android SDK kurulumu son kontrolde devam ediyordu. Emülatör ve JUnit özet sonucu bekleniyor.
