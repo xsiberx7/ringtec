@@ -1906,3 +1906,11 @@ Office ZIP okuyucusuna dosya/merkez dizin sınır kontrolleri ve tek ZIP girdisi
 - Android köprü / Gradle / JavaScript entegrasyonu için statik sözleşme testi eklendi.
 - Android CI içindeki bozuk kaçışlı test step'i düzeltildi; Node 22 kurulumu ve npm test eklendi. Service Worker cache v36.
 - Bu aşamada GitHub'a kod kaydedildi; Gradle derlemesi, emülatör ve fiziksel cihaz OCR kalite kabulü henüz doğrulanmadı. PDF sayfa OCR'ı sonraki aşamaya kaldı.
+
+
+## Stage 557 — Android PDF sayfa OCR
+- Android WebView köprüsüne güvenilir uygulama origin'i ile sınırlandırılmış `recognizePdfBase64` metodu eklendi. PDF geçerlilik kontrolü ve 4 MB native sınırı uygulanır; geçici dosya işlem sonunda silinir.
+- Android `PdfRenderer` ilk 10 sayfayı en fazla 1600 px uzun kenarla render eder; paketlenmiş ML Kit Latin OCR sayfaları sırayla işler ve toplam metni 12.000 karakterle sınırlar.
+- JavaScript PDF ekleri Android köprüsü varsa sayfa OCR yolunu kullanır; köprü bulunmadığında mevcut sınırlı PDF metin akışı çıkarıcısı fallback olarak korunur. İstek/yanıt özel event ve zaman aşımı ile eşleştirilir.
+- PDF köprüsü, renderer, sayfa sınırı ve JS bağlantısı için statik sözleşme regresyon testi eklendi. Service Worker cache v37.
+- Değişiklikler GitHub main'e kaydedildi. Bu oturumda Node testleri, Gradle derlemesi, Android emülatör/cihaz çalıştırması veya gerçek PDF OCR doğruluğu çalıştırılmadı; bunlar başarılı ilan edilmez. PDF renderer cihaz API uyumluluğu ve ML Kit OCR kalitesi kabul testleri beklemededir.
