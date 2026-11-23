@@ -1945,3 +1945,14 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android wrapper contract testine OCR lazy-init, await, bitmap temizliği ve teardown sıralaması kontrolleri eklendi.
 - Stage 559 CI'da Node code quality ve backend başarılı; Android SDK kurulumu, debug ve release derlemeleri başarılıydı. Yeni OCR lifecycle commitinden önceki emülatör testi daha yeni commit tarafından iptal edildi; bu nedenle emülatör sonucu henüz yok.
 - Ara APK/ZIP teslim edilmez; fiziksel cihaz doğrulaması yapılmadı.
+
+
+## Stage 561 — Android yerel Türkçe sesli giriş
+- Android WebView'e `AndroidSpeechBridge` eklendi. Kullanıcı mikrofon düğmesine bastığında `RECORD_AUDIO` izni ilk kullanımda istenir; izin yoksa tanıma başlatılmaz.
+- Android `SpeechRecognizer` Türkçe (`tr-TR`) tanıma isteğiyle kullanılır. Başlatma, sonuç, hata, izin reddi ve iptal durumları güvenli uygulama kökenine özel `burteks-ai-speech-result` olayıyla web katmanına iletilir.
+- Web arayüzü önce mevcut Web Speech API'yi kullanır; desteklenmiyorsa Android yerel köprüsüne düşer. Sonuçlar sohbet giriş alanına aktarılır. Ses yalnızca kullanıcının açık eylemiyle başlar; sürekli/arka plan dinleme yoktur.
+- Manifest'e mikrofon çalışma zamanı izni ve Android 11+ konuşma tanıma servisi görünürlüğü eklendi.
+- Android sistem konuşma tanıma hizmetinin ağ gereksinimi olabilir; bu özellik çevrimdışı konuşma tanıma olarak sunulmaz. Uygulama ses kaydı saklamaz.
+- Android wrapper contract testleri izin, dil, köprü ve UI bağlantısını kontrol edecek şekilde genişletildi. Service Worker cache v39.
+- CI sonuçları yeni commitlerde bekleniyor; emülatör ve fiziksel cihaz mikrofon testi henüz yapılmadı.
+- Ara APK/ZIP teslim edilmez.
