@@ -648,7 +648,7 @@ test('offline model engine verifies the release-pinned artifact and keeps option
   assert.match(pinned, /977_184_032L/);
   assert.match(engine, /private val trustGate: OfflineAiModelTrustGate/);
   assert.match(engine, /trustGate\.verify\(modelFile, metadataFile\)/);
-  assert.match(engine, /Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı/);
+  assert.match(engine, /Model güven zinciri ve dosya bütünlüğü doğrulanamadı/);
 });
 
 
@@ -660,6 +660,7 @@ test('Android model import accepts only the app-pinned artifact before atomic in
   assert.match(activity, /finishPinnedModelImport\(tempFile, actual, total\)/);
   assert.match(activity, /PinnedOfflineModelArtifact\.matchesDigest\(actualSha256, actualBytes\)/);
   assert.match(activity, /verify\(staging, metadataFileTemp, PinnedOfflineModelArtifact\.FILE_NAME\)/);
+  assert.match(activity, /\.put\("modelTrustVerified", modelTrustVerified\)/);
   assert.match(activity, /newModelPlaced/);
   assert.match(activity, /renameTo\(modelTarget!!\)/);
   assert.match(gate, /PinnedOfflineModelArtifact\.verify/);
