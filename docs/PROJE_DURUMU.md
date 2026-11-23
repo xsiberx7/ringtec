@@ -1927,3 +1927,12 @@ Office ZIP okuyucusuna dosya/merkez dizin sınır kontrolleri ve tek ZIP girdisi
 - Formül kataloğu sözleşme testi güncel üç desteklenen formülü (`denier_conversion`, `twist_conversion`, `blend_mass_candidate`) kapsayacak şekilde güncellendi.
 - GitHub Actions Code quality çalıştırması `45152229457` başarıyla tamamlandı. Backend CI `45152229426` TypeScript derlemesi ve backend testleri dahil başarıyla tamamlandı.
 - Android CI `45152229366` son kontrol anında Android SDK kurulum adımındaydı; Gradle ve emülatör sonuçları henüz kesinleşmedi. Bu nedenle Android derlemesi başarılı ilan edilmez.
+
+
+## Stage 559 — Android CI düzeltmesi ve onaylı görsel tema
+- Android Gradle test bağımlılığındaki Espresso Maven grup adı düzeltildi: `androidx.test.espresso:espresso-core:3.6.1`. Önceki Android CI'da debug/release APK derlemeleri başarılıydı; emülatör aşaması yanlış `androidx.espresso` grup yolundan bağımlılık aranması nedeniyle başlamamıştı.
+- Android smoke testindeki Akademi etkileşim testi, kaldırılmış quiz/sınav arayüzünü aramak yerine ders ilerleme etkileşimini ve sınav bulunmaması kapsamını doğrulayacak şekilde yenilendi.
+- Kullanıcının onayladığı koyu lacivert + turkuaz tekstil-teknoloji tasarım dili gerçek web uygulama CSS'ine uygulandı: karanlık arka plan, kontrastlı kartlar, asistan giriş alanı, teknik modül kartları ve alt gezinme.
+- Service Worker cache v38'e yükseltildi.
+- Bu commitler için yeni GitHub Actions sonuçları henüz bekleniyor. Android emülatör ve fiziksel cihaz kabulü başarılı ilan edilmez; uygulama sürüm numarası bu görsel aşamada değiştirilmedi.
+- Ara APK/ZIP teslim edilmez.
