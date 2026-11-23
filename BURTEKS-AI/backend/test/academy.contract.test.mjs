@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateAcademyCourse, validateAcademyAssessment, evaluateAcademyAssessment } from '../../../src/core/academy.mjs';
 import { createAcademyProgressStore, validateAcademyProgress } from '../../../src/core/academy-progress.mjs';
-import { ACADEMY_COURSES } from '../../../src/app/academy-catalog.js';
+import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from '../../../src/app/academy-catalog.js';
 
 function course(overrides = {}) {
   return {
@@ -222,4 +222,12 @@ test('Academy includes the introductory textile quality course and linked lesson
   assert.deepEqual(lessons[1].prerequisiteLessonIds, ['LESSON-TEXTILE-QUALITY-01']);
   assert.ok(lessons.every((lesson) => lesson.contentBlocks.some((block) => block.type === 'CAUTION')));
   assert.equal(course.usageScope, 'EDUCATIONAL_CONTENT');
+});
+
+test('Academy catalog includes a validated quality assessment linked to the quality lesson', () => {
+  const assessment = ACADEMY_ASSESSMENTS.find((item) => item.assessmentId === 'ASSESS-TEXTILE-QUALITY-01');
+  assert.ok(assessment);
+  assert.equal(assessment.lessonId, 'LESSON-TEXTILE-QUALITY-01');
+  assert.equal(assessment.questions.length, 2);
+  assert.ok(assessment.questions.every((question) => question.correctOptionIds.length > 0));
 });
