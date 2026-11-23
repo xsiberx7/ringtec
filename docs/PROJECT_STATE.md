@@ -9,6 +9,7 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - Nihai kararlı Android sürümü hedeflenir; ara ZIP/APK teslim edilmez.
 
 ## Güncel doğrulanabilir durum
+- Stage 573: geliştirici paneli, Supabase veritabanı rol/izin denetimi, kullanıcı yönetimi, bildirim iş akışı ve audit log RPC'leri ayrı `stage-573-developer-admin-console` dalında eklendi. Node/CI, Supabase migration uygulaması, OWNER bootstrap ve Android/cihaz doğrulaması beklemede.
 - Stage 546: Akademi eski assessment/quiz API'leri core validator/scorer, declarations, catalog data, contract tests, ilgili CSS ve README açıklamasından koordineli olarak kaldırıldı. Ders ilerleme ve kurs doğrulama korunuyor. Test/CI/Android doğrulaması pending.
 
 - Stage 545: Legacy Akademi değerlendirme API bağımlılıkları tespit edildi: core validator/scorer, declarations, catalog import/data, backend contract tests ve CSS. Tek atomik temizleme öncesi envanter kaydedildi; test/CI/Android doğrulaması pending.
