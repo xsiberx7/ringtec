@@ -4,11 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const root=new URL('../BURTEKS-AI/backend/database/migrations/',import.meta.url);
-const [store,search,sources,adapter]=await Promise.all([
+const [store,search,sources,adapter,revisions]=await Promise.all([
  readFile(new URL('002_texora_knowledge_store.sql',root),'utf8'),
  readFile(new URL('004_texora_search_index.sql',root),'utf8'),
  readFile(new URL('001_educational_knowledge.sql',root),'utf8'),
- readFile(new URL('../src/core/texora-postgres-adapter.js',import.meta.url),'utf8')
+ readFile(new URL('../src/core/texora-postgres-adapter.js',import.meta.url),'utf8'),
+ readFile(new URL('006_texora_content_revision_history.sql',root),'utf8')
 ]);
 test('Stage 600 migration dependencies and retrieval-view columns are consistent',()=>{
  for(const col of ['id','title','review_status','rights_status','scope']) assert.ok(store.includes(col));
@@ -26,6 +27,7 @@ test('Stage 600 search vector and view are derived from reviewed, educational co
  assert.match(search,/k\.scope = 'EDUCATIONAL_REFERENCE'/);
  assert.match(search,/k\.valid_from IS NULL OR k\.valid_from <= CURRENT_DATE/);
  assert.match(search,/k\.valid_to IS NULL OR k\.valid_to >= CURRENT_DATE/);
+ assert.match(search,/c\.revision = k\.revision/);
 });
 test('Stage 600 source-aware SQL uses columns actually declared by knowledge_sources',()=>{
  for(const col of ['id','title','publisher','version','published_at','source_url','usage_scope']) {
@@ -45,4 +47,14 @@ test('Stage 600 migrations contain source traceability and no live-operation tab
  assert.match(store,/knowledge_content_sources/);
  assert.match(store,/REFERENCES knowledge_sources\(id\) ON DELETE RESTRICT/);
  assert.doesNotMatch(store,/CREATE TABLE IF NOT EXISTS (orders|live_inventory|production_control|personnel)/i);
+});
+
+test('Stage 606 retains prior content snapshots and enforces monotonic revisions',()=>{
+ assert.match(revisions,/CREATE TABLE IF NOT EXISTS knowledge_content_revision_history/);
+ assert.match(revisions,/UNIQUE \(content_id, revision\)/);
+ assert.match(revisions,/ON DELETE RESTRICT/);
+ assert.match(revisions,/CREATE OR REPLACE FUNCTION texora_capture_knowledge_revision/);
+ assert.match(revisions,/Content changes require a new knowledge revision/);
+ assert.match(revisions,/Knowledge revision must advance by exactly one/);
+ assert.match(revisions,/CREATE TRIGGER trg_texora_capture_knowledge_revision/);
 });
