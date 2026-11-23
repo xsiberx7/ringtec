@@ -9,6 +9,8 @@ DECLARE
   v_count INTEGER;
   v_locator TEXT;
   v_publisher TEXT;
+  v_future_content_id BIGINT;
+  v_expired_content_id BIGINT;
 BEGIN
   INSERT INTO knowledge_sources
     (source_key,title,publisher,source_type,version,published_at,source_url)
@@ -19,11 +21,11 @@ BEGIN
 
   INSERT INTO knowledge_contents
     (content_key,title,body,language,domain_id,content_type,review_status,
-     rights_status,reviewer,reviewed_at,scope)
+     rights_status,reviewer,reviewed_at,valid_from,valid_to,scope)
   VALUES
     ('texora-smoke-content','Cotton fibre reference','Cotton fibre educational smoke-test content.',
      'en','fiber','TECHNICAL_REFERENCE','REVIEWED','ORIGINAL',
-     'automated-smoke-test',CURRENT_TIMESTAMP,'EDUCATIONAL_REFERENCE')
+     'automated-smoke-test',CURRENT_TIMESTAMP,CURRENT_DATE,CURRENT_DATE,'EDUCATIONAL_REFERENCE')
   RETURNING id INTO v_content_id;
 
   INSERT INTO knowledge_content_sources(content_id,source_id,source_location,accessed_at)
@@ -69,7 +71,69 @@ BEGIN
     RAISE EXCEPTION 'TEXORA source citation metadata mismatch';
   END IF;
 
-  UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE id=v_chunk_id;
+
+  -- Inclusive validity boundary: the primary record is valid on both boundary dates.
+  INSERT INTO knowledge_contents
+    (content_key,title,body,language,domain_id,content_type,review_status,
+     rights_status,reviewer,reviewed_at,valid_from,valid_to,scope)
+  VALUES
+    ('texora-future-content','Future textile reference','Not yet valid educational content.',
+     'en','fiber','TECHNICAL_REFERENCE','REVIEWED','ORIGINAL',
+     'automated-smoke-test',CURRENT_TIMESTAMP,CURRENT_DATE + 1,NULL,'EDUCATIONAL_REFERENCE')
+  RETURNING id INTO v_future_content_id;
+
+  INSERT INTO knowledge_chunks
+    (chunk_key,content_id,sequence_no,heading_path,chunk_text,language,
+     source_anchor,revision,review_status,rights_status)
+  VALUES
+    ('texora-future-chunk',v_future_content_id,0,'["Validity"]'::jsonb,
+     'Future dated cotton fibre reference.','en','Validity test',1,'REVIEWED','ORIGINAL')
+  RETURNING id INTO v_chunk_id;
+
+  INSERT INTO knowledge_search_documents
+    (chunk_id,content_id,domain_id,language,title,heading_text,search_text)
+  VALUES
+    (v_chunk_id,v_future_content_id,'fiber','en','Future textile reference',
+     'Validity','future dated cotton fibre');
+
+  INSERT INTO knowledge_contents
+    (content_key,title,body,language,domain_id,content_type,review_status,
+     rights_status,reviewer,reviewed_at,valid_from,valid_to,scope)
+  VALUES
+    ('texora-expired-content','Expired textile reference','Expired educational content.',
+     'en','fiber','TECHNICAL_REFERENCE','REVIEWED','ORIGINAL',
+     'automated-smoke-test',CURRENT_TIMESTAMP,NULL,CURRENT_DATE - 1,'EDUCATIONAL_REFERENCE')
+  RETURNING id INTO v_expired_content_id;
+
+  INSERT INTO knowledge_chunks
+    (chunk_key,content_id,sequence_no,heading_path,chunk_text,language,
+     source_anchor,revision,review_status,rights_status)
+  VALUES
+    ('texora-expired-chunk',v_expired_content_id,0,'["Validity"]'::jsonb,
+     'Expired cotton fibre reference.','en','Validity test',1,'REVIEWED','ORIGINAL')
+  RETURNING id INTO v_chunk_id;
+
+  INSERT INTO knowledge_search_documents
+    (chunk_id,content_id,domain_id,language,title,heading_text,search_text)
+  VALUES
+    (v_chunk_id,v_expired_content_id,'fiber','en','Expired textile reference',
+     'Validity','expired cotton fibre');
+
+  SELECT count(*) INTO v_count
+  FROM eligible_knowledge_search_documents
+  WHERE content_id=v_future_content_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'Future-dated knowledge leaked into eligible search view';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM eligible_knowledge_search_documents
+  WHERE content_id=v_expired_content_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'Expired knowledge leaked into eligible search view';
+  END IF;
+
+  UPDATE knowledge_chunks SET review_status='UNREVIEWED' WHERE id=(SELECT id FROM knowledge_chunks WHERE chunk_key='texora-smoke-chunk');
   SELECT count(*) INTO v_count FROM eligible_knowledge_search_documents WHERE chunk_id=v_chunk_id;
   IF v_count <> 0 THEN
     RAISE EXCEPTION 'Unreviewed chunk leaked into eligible search view';
