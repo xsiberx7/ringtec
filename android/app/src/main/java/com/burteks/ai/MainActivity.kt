@@ -62,7 +62,7 @@ class MainActivity : Activity() {
     private var pendingTtsRequestId: String? = null
     private var pendingCameraCaptureFile: File? = null
     private var pendingCameraCaptureUri: Uri? = null
-    private var pendingExportContent: ByteArray? = null
+    private var pendingExportFile: File? = null
     @Volatile private var modelImportInProgress = false
     private var pendingModelSha256: String? = null
     private var pendingModelStaging: File? = null
@@ -86,10 +86,22 @@ class MainActivity : Activity() {
         private const val MODEL_FILENAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
         private const val MODEL_METADATA_FILENAME = "model-integrity.json"
         private const val MAX_EXPORT_BYTES = 2_000_000
+        private const val STATE_PENDING_EXPORT_FILE = "burteks.pendingExportFile"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingExportFile = savedInstanceState?.getString(STATE_PENDING_EXPORT_FILE)?.let { name ->
+            if (!name.matches(Regex("burteks-export-[A-Za-z0-9_-]{1,40}\\.json"))) {
+                null
+            } else {
+                val directory = File(cacheDir, "exports")
+                val candidate = File(directory, name)
+                if (candidate.parentFile?.canonicalFile == directory.canonicalFile &&
+                    candidate.isFile && candidate.length() in 1..MAX_EXPORT_BYTES.toLong()
+                ) candidate else null
+            }
+        }
 
         val assetsPathHandler = WebViewAssetLoader.AssetsPathHandler(this)
         val assetLoader = WebViewAssetLoader.Builder()
@@ -1083,7 +1095,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun saveTextFile(filename: String, content: String) {
             val contentBytes = content.toByteArray(Charsets.UTF_8)
-            if (contentBytes.size > MAX_EXPORT_BYTES) {
+            if (contentBytes.isEmpty() || contentBytes.size > MAX_EXPORT_BYTES) {
                 runOnUiThread { notifyExportResult("error") }
                 return
             }
@@ -1094,8 +1106,17 @@ class MainActivity : Activity() {
                 } else {
                     "burteks-ai-technical-drafts.json"
                 }
-                if (pendingExportContent != null) return@runOnUiThread
-                pendingExportContent = contentBytes
+                if (pendingExportFile != null) return@runOnUiThread
+                val exportFile = try {
+                    val directory = File(cacheDir, "exports").apply { mkdirs() }
+                    File.createTempFile("burteks-export-", ".json", directory).apply {
+                        outputStream().use { stream -> stream.write(contentBytes) }
+                    }
+                } catch (_: Exception) {
+                    notifyExportResult("error")
+                    return@runOnUiThread
+                }
+                pendingExportFile = exportFile
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/json"
@@ -1104,7 +1125,8 @@ class MainActivity : Activity() {
                 try {
                     startActivityForResult(intent, EXPORT_FILE_REQUEST_CODE)
                 } catch (_: Exception) {
-                    pendingExportContent = null
+                    pendingExportFile = null
+                    exportFile.delete()
                     notifyExportResult("error")
                 }
             }
@@ -1166,20 +1188,27 @@ class MainActivity : Activity() {
             return
         }
         if (requestCode == EXPORT_FILE_REQUEST_CODE) {
-            val content = pendingExportContent
-            pendingExportContent = null
+            val contentFile = pendingExportFile
+            pendingExportFile = null
             val destination = if (resultCode == RESULT_OK) data?.data else null
-            val exportResult = when {
-                content == null -> "error"
-                destination == null -> "cancelled"
-                else -> try {
-                    val output = contentResolver.openOutputStream(destination)
-                        ?: throw IllegalStateException("The selected destination is unavailable.")
-                    output.use { stream -> stream.write(content) }
-                    "success"
-                } catch (_: Exception) {
-                    "error"
+            val exportResult = try {
+                when {
+                    contentFile == null || !contentFile.isFile ||
+                        contentFile.length() !in 1..MAX_EXPORT_BYTES.toLong() -> "error"
+                    destination == null -> "cancelled"
+                    else -> {
+                        val output = contentResolver.openOutputStream(destination)
+                            ?: throw IllegalStateException("The selected destination is unavailable.")
+                        contentFile.inputStream().use { input ->
+                            output.use { stream -> input.copyTo(stream) }
+                        }
+                        "success"
+                    }
                 }
+            } catch (_: Exception) {
+                "error"
+            } finally {
+                contentFile?.delete()
             }
             notifyExportResult(exportResult)
             return
@@ -1189,6 +1218,7 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         if (::webView.isInitialized) webView.saveState(outState)
+        pendingExportFile?.takeIf { it.isFile }?.let { outState.putString(STATE_PENDING_EXPORT_FILE, it.name) }
         super.onSaveInstanceState(outState)
     }
 
@@ -1250,7 +1280,8 @@ class MainActivity : Activity() {
         pendingCameraCaptureFile?.delete()
         pendingCameraCaptureFile = null
         pendingCameraCaptureUri = null
-        pendingExportContent = null
+        if (!isChangingConfigurations) pendingExportFile?.delete()
+        pendingExportFile = null
         pendingModelSha256 = null
         modelImportInProgress = false
         pendingModelStaging?.delete()
