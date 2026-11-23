@@ -150,15 +150,28 @@ export function searchGlossary(catalog, query = '', includeDrafts = false) {
     throw new TypeError('includeDrafts boolean olmalıdır.');
   }
   const trimmedQuery = query.trim();
-  const turkishNeedle = trimmedQuery.toLocaleLowerCase('tr-TR');
-  const generalNeedle = trimmedQuery.toLowerCase();
-  return catalog.entries.filter((entry) => {
-    if (!includeDrafts && entry.reviewStatus !== 'REVIEWED') return false;
-    if (!trimmedQuery) return true;
-    const haystack = [entry.term, entry.definition, ...entry.aliases].join(' ');
-    return haystack.toLocaleLowerCase('tr-TR').includes(turkishNeedle) ||
-      haystack.toLowerCase().includes(generalNeedle);
-  });
+  const normalize = (value) => value.toLocaleLowerCase('tr-TR')
+    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[ı]/g, 'i').replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+  const tokens = normalize(trimmedQuery).split(/\\s+/).filter(Boolean);
+  const visible = catalog.entries.filter((entry) => includeDrafts || entry.reviewStatus === 'REVIEWED');
+  if (!trimmedQuery) return visible;
+  const ranked = visible.map((entry) => {
+    const fields = [entry.term, ...entry.aliases].map(normalize);
+    const definition = normalize(entry.definition);
+    const allText = [...fields, definition].join(' ');
+    if (!tokens.every((token) => allText.includes(token))) return null;
+    let score = 0;
+    for (const field of fields) {
+      if (field === normalize(trimmedQuery)) score += 100;
+      else if (field.startsWith(normalize(trimmedQuery))) score += 60;
+      else if (field.includes(normalize(trimmedQuery))) score += 40;
+      else score += tokens.reduce((sum, token) => sum + (field.includes(token) ? 8 : 0), 0);
+    }
+    score += tokens.reduce((sum, token) => sum + (definition.includes(token) ? 1 : 0), 0);
+    return { entry, score };
+  }).filter(Boolean);
+  return ranked.sort((a, b) => b.score - a.score).map(({ entry }) => entry);
 }
 
 
