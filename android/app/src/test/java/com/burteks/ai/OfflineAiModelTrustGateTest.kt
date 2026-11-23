@@ -28,7 +28,8 @@ class OfflineAiModelTrustGateTest {
 
     private fun createFixture(
         sourceUrl: String = "https://example.org/model.litertlm",
-        verifierAvailable: Boolean = true
+        verifierAvailable: Boolean = true,
+        mutateMetadataDuringVerification: Boolean = false
     ): Fixture {
         val directory = Files.createTempDirectory("burteks-model-trust-").toFile()
         val modelFile = File(directory, "model.litertlm")
@@ -73,6 +74,7 @@ class OfflineAiModelTrustGateTest {
                 if (keyId != "BURTEKS-TEST-KEY") {
                     false
                 } else {
+                    if (mutateMetadataDuringVerification) metadataFile.appendText(" ")
                     val signatureVerifier = Signature.getInstance("SHA256withECDSA")
                     signatureVerifier.initVerify(keyPair.public)
                     signatureVerifier.update(payload)
@@ -197,3 +199,14 @@ class OfflineAiModelTrustGateTest {
     }
 
 }
+
+    @Test
+    fun rejectsMetadataChangedDuringSignatureVerification() {
+        val fixture = createFixture(mutateMetadataDuringVerification = true)
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
