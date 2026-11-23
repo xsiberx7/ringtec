@@ -946,6 +946,7 @@ function bindTeacherScreen() {
     let runtimeUnloading = false;
     let pendingTeacherContext = null;
     let pendingTeacherRequestId = null;
+    let pendingTeacherTimeout = null;
     const updateRuntimeControls = () => {
       if (aiLoadButton) aiLoadButton.disabled = !modelTrustVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
@@ -1024,12 +1025,25 @@ function bindTeacherScreen() {
         }
         pendingTeacherContext = context;
         pendingTeacherRequestId = createOfflineAiRequestId();
+        const requestId = pendingTeacherRequestId;
+        pendingTeacherTimeout = window.setTimeout(() => {
+          if (pendingTeacherRequestId !== requestId) return;
+          pendingTeacherContext = null;
+          pendingTeacherRequestId = null;
+          pendingTeacherTimeout = null;
+          runtimeGenerating = false;
+          updateRuntimeControls();
+          aiOutput.textContent = 'Çevrimdışı model yanıtı 120 saniye içinde gelmedi. Modeli yeniden deneyebilir veya cihaz durumunu kontrol edebilirsiniz.';
+          aiRuntimeStatus.textContent = 'Yanıt zaman aşımına uğradı; geç gelen sonuçlar kabul edilmeyecek.';
+        }, 120000);
         runtimeGenerating = true;
         updateRuntimeControls();
         aiOutput.textContent = 'İncelenmiş kaynaklar bağlama ekleniyor; yanıt hazırlanıyor…';
         aiRuntimeStatus.textContent = 'Yanıt yalnızca geçerli, incelenmiş teknik kanıt üzerinden üretiliyor…';
         window.AndroidOfflineModel.generate(groundedPayload, pendingTeacherRequestId);
       } catch (error) {
+        if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
+        pendingTeacherTimeout = null;
         pendingTeacherContext = null;
         pendingTeacherRequestId = null;
         runtimeGenerating = false;
@@ -1073,11 +1087,16 @@ function bindTeacherScreen() {
             ? 'Yanıt güvenli kaynak/atıf denetiminden geçmedi: ' + error.message
             : 'Model yanıtı geçerli kaynaklı JSON biçiminde değil; kabul edilmedi.';
         } finally {
+          if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
+          pendingTeacherTimeout = null;
           pendingTeacherContext = null;
           pendingTeacherRequestId = null;
         }
       } else if (detail.status === 'error') {
-        if (detail.requestId && detail.requestId !== pendingTeacherRequestId) return;
+        if (pendingTeacherRequestId && detail.requestId !== pendingTeacherRequestId) return;
+        if (!pendingTeacherRequestId && detail.requestId) return;
+        if (pendingTeacherTimeout !== null) window.clearTimeout(pendingTeacherTimeout);
+        pendingTeacherTimeout = null;
         runtimeLoading = false;
         runtimeGenerating = false;
         runtimeUnloading = false;
