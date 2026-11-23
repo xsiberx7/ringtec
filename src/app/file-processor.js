@@ -144,7 +144,42 @@ async function extractImageText(file){
 function decodePdfLiteral(value){return value.replace(/\\\\([\\\\()])/g,'$1').replace(/\\\\n/g,'\n').replace(/\\\\r/g,'\r').replace(/\\\\t/g,'\t').replace(/\\\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
 function extractPdfStrings(source){const chunks=[];for(const m of source.matchAll(/\\(((?:\\\\.|[^\\\\)])*)\\)\s*Tj/g))chunks.push(decodePdfLiteral(m[1]));for(const m of source.matchAll(/\\[(.*?)\\]\s*TJ/gs){const parts=[...m[1].matchAll(/\\(((?:\\\\.|[^\\\\)])*)\\)|<([0-9a-fA-F]+)>/g)];chunks.push(parts.map(x=>x[1]!==undefined?decodePdfLiteral(x[1]):hexPdfText(x[2])).join(''));}for(const m of source.matchAll(/<([0-9a-fA-F]{4,})>\s*Tj/g))chunks.push(hexPdfText(m[1]));return chunks.join(' ');}
-async function extractPdfText(file){try{const bytes=new Uint8Array(await file.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};const streams=[];const re=/stream\\r?\\n([\s\S]*?)\\r?\\nendstream/g;let m;while((m=re.exec(raw))!==null){let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);if(/\/FlateDecode\b/.test(preceding)&&typeof DecompressionStream==='function'){try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}}else if(/\/Filter\b/.test(preceding))continue;streams.push(data);}const text=streams.map(extractPdfStrings).join(' ').replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g,' ').replace(/\s+/g,' ').trim();if(!text)return {status:'pdf-no-text',text:''};return {status:'pdf-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};}catch{return {status:'read-error',text:''};}}
+async function extractPdfText(file){
+ try{
+  if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   if(bytes.length<5||String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-')return {status:'pdf-invalid',text:''};
+   let binary='';
+   for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+   const encoded=btoa(binary);
+   const requestId=(globalThis.crypto?.randomUUID?.()||('pdf-ocr-'+Date.now()+'-'+Math.random().toString(36).slice(2))).slice(0,80);
+   const result=await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{window.removeEventListener('burteks-ai-ocr-result',onResult);reject(new Error('PDF OCR zaman aşımı'));},90000);
+    const onResult=event=>{if(event.detail?.requestId!==requestId)return;clearTimeout(timeout);window.removeEventListener('burteks-ai-ocr-result',onResult);resolve(event.detail);};
+    window.addEventListener('burteks-ai-ocr-result',onResult);
+    try{window.AndroidOcrBridge.recognizePdfBase64(encoded,requestId);}catch(error){clearTimeout(timeout);window.removeEventListener('burteks-ai-ocr-result',onResult);reject(error);}
+   });
+   const text=String(result.text||'').trim();
+   if(result.status==='success'&&text)return {status:'pdf-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};
+   if(result.status==='empty')return {status:'pdf-no-text',text:''};
+   return {status:'read-error',text:''};
+  }
+  const bytes=new Uint8Array(await file.arrayBuffer());let raw='';
+  for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);
+  if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
+  const streams=[];const re=/stream\\r?\\n([\\s\\S]*?)\\r?\\nendstream/g;let m;
+  while((m=re.exec(raw))!==null){
+   let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);
+   if(/\\/FlateDecode\\b/.test(preceding)&&typeof DecompressionStream==='function'){
+    try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}
+   }else if(/\\/Filter\\b/.test(preceding))continue;
+   streams.push(data);
+  }
+  const text=streams.map(extractPdfStrings).join(' ').replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g,' ').replace(/\\s+/g,' ').trim();
+  if(!text)return {status:'pdf-no-text',text:''};
+  return {status:'pdf-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};
+ }catch{return {status:'read-error',text:''};}
+}const bytes=new Uint8Array(await file.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};const streams=[];const re=/stream\\r?\\n([\s\S]*?)\\r?\\nendstream/g;let m;while((m=re.exec(raw))!==null){let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);if(/\/FlateDecode\b/.test(preceding)&&typeof DecompressionStream==='function'){try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}}else if(/\/Filter\b/.test(preceding))continue;streams.push(data);}const text=streams.map(extractPdfStrings).join(' ').replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g,' ').replace(/\s+/g,' ').trim();if(!text)return {status:'pdf-no-text',text:''};return {status:'pdf-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};}catch{return {status:'read-error',text:''};}}
 
 export function attachmentStatusLabel(status){
  return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor','pdf-pending':'PDF çıkarımı beklemede','pdf-text':'PDF metni çıkarıldı','pdf-no-text':'PDF içinde çıkarılabilir metin bulunamadı','pdf-invalid':'Geçersiz PDF','image-text':'Görsel metni çıkarıldı','image-no-text':'Görselde metin bulunamadı','image-ocr-unavailable':'OCR motoru bu cihazda hazır değil','office-text':'Office metni çıkarıldı','office-no-text':'Office dosyasında metin bulunamadı','office-content-missing':'Belge içeriği bulunamadı','office-read-error':'Office dosyası okunamadı','office-format-unsupported':'Eski Office biçimi desteklenmiyor; DOCX/XLSX/PPTX kullanın'})[status]||status;
