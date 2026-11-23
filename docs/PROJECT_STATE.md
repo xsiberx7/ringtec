@@ -309,3 +309,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 573: extended Android WebView storage instrumentation beyond Activity recreation. The test now closes the first ActivityScenario, launches a fresh MainActivity/WebView, and verifies Academy progress plus Technical Knowledge Center source draft are still present in the same app origin's localStorage. This is a fresh Activity/WebView launch check, not a process-death test. Emulator CI and physical-device acceptance are pending.
+
+
+## Stage 574 — Android emulator CI time bounds
+- Android CI job now has a 45-minute hard limit; the emulator instrumentation step has a 30-minute limit.
+- Emulator boot wait is explicitly capped at 600 seconds, animations are disabled for deterministic UI automation, and Gradle instrumentation runs with `--no-daemon --stacktrace` for clearer failure diagnostics.
+- This is a CI observability/reliability guard, not evidence that emulator tests passed. Stage 572 emulator instrumentation remains unresolved; job logs were not retrievable while the run was active.
+- Stage 573 fresh-WebView test remains unverified in CI. Physical-device acceptance remains pending. No APK/ZIP is distributed.
