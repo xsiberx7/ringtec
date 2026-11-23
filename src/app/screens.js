@@ -220,6 +220,7 @@ export function renderAcademy() {
     <section class="panel academy-progress-panel">
       <h2>Öğrenme ilerlemesi</h2>
       <p id="academy-progress-status" role="status" aria-live="polite" aria-atomic="true">Ders tamamlama işaretleri yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.</p>
+      <button type="button" id="academy-progress-retry" class="secondary-button" hidden>Depolamayı yeniden dene</button>
       <div class="academy-backup-controls">
         <label class="field-label" for="academy-progress-backup">İlerleme yedeği (JSON)</label>
         <textarea id="academy-progress-backup" class="control" rows="5" maxlength="65536" spellcheck="false" aria-describedby="academy-progress-status" placeholder="Yedek oluşturduktan sonra bu metni kopyalayabilir veya mevcut yedeği buraya yapıştırabilirsiniz."></textarea>
@@ -318,6 +319,7 @@ export function renderKnowledge() {
         <button class="primary-button" type="submit">Kaynağı taslak olarak kaydet</button>
       </form>
       <div id="knowledge-status" class="result-panel" role="status" aria-live="polite" aria-atomic="true">Kaynak ve iddialar yalnızca bu cihazda saklanır.</div>
+      <button type="button" id="knowledge-storage-retry" class="secondary-button" hidden>Depolamayı yeniden dene</button>
     </section>
     <section class="panel knowledge-claims-panel">
       <h2>Makine teknik referans taslağı</h2>
