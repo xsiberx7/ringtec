@@ -23,3 +23,9 @@
 
 ## Sonraki aşama
 Stage 579 — Stage 578 GitHub Actions run'ını incele; JUnit özetini ve instrumentation raporunu al, WebView localStorage assertion sonucunu doğrula. Başarısızsa gerçek hata loguna göre düzelt.
+
+
+## Stage 578 CI run — son gözlem
+- Run ID: `45214666804`, test edilen kaynak commit: `e3dd69b0f0f9f8600652a171d9c58e815131c9c6`.
+- `npm test` başarılı tamamlandı. Java 17 kurulumu da başarılı; Android SDK kurulumu gözlem anında sürüyordu. Gradle, unit test, emulator instrumentation, JUnit artifact/summary ve APK doğrulama henüz beklemedeydi.
+- Sonuç hâlâ **BEKLEMEDE**; bu run tamamlanmadan Android kabulü verilmez.
