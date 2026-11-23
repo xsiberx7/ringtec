@@ -98,14 +98,14 @@ function card(title, body, action, route) {
 export function renderHome() {
   return `
     <section class="page-heading assistant-home">
-      <p class="eyebrow">BURTEKS-AI · TEKSTİL ASİSTANI</p>
+      <p class="eyebrow">TEXORA AI · TEKSTİL ASİSTANI</p>
       <h1>Bugün ne öğrenmek<br><span>veya hesaplamak istiyorsun?</span></h1>
       <p class="lead">Tek giriş noktası. Araçlar arka planda yönlendirilir. Canlı fabrika yönetimi, stok veya üretim kaydı tutmaz; yalnızca eğitim, teknik referans ve teorik simülasyon sunar.</p>
     </section>
     <section class="panel assistant-chat-entry">
       <form id="assistant-home-form" class="knowledge-form">
-        <label class="field-label" for="assistant-home-prompt">BURTEKS-AI'ye sor</label>
-        <textarea id="assistant-home-prompt" class="control" rows="4" maxlength="1200" placeholder="BURTEKS-AI’ye yaz veya konuş…"></textarea>
+        <label class="field-label" for="assistant-home-prompt">TEXORA AI'ye sor</label>
+        <textarea id="assistant-home-prompt" class="control" rows="4" maxlength="1200" placeholder="TEXORA AI’ye yaz veya konuş…"></textarea>
         <div class="assistant-input-tools"><label class="assistant-attach-button" for="assistant-file-input">＋ Dosya ekle</label><input id="assistant-file-input" type="file" accept="*/*" multiple hidden><label class="assistant-attach-button" for="assistant-camera-input">📷 Kamerayla belge çek</label><input id="assistant-camera-input" type="file" accept="image/*" capture="environment" hidden><button type="button" id="assistant-voice-button" class="assistant-tool-button" aria-pressed="false">🎙️ Sesle sor</button><button type="submit" class="assistant-send-button" aria-label="Gönder">↑</button></div>
         <div id="assistant-file-list" class="assistant-file-list" aria-live="polite"></div>
       </form>
