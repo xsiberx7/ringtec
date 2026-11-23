@@ -296,7 +296,7 @@ grant insert, select, update on public.message_reports to authenticated;
 
 create or replace function public.is_chat_contact(p_other_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $$
   select auth.uid() is not null and p_other_id <> auth.uid()
     and not exists (select 1 from public.user_blocks b where
       (b.blocker_id=auth.uid() and b.blocked_id=p_other_id) or
@@ -308,20 +308,20 @@ as $
         r.status='pending' and ((r.sender_id=auth.uid() and r.recipient_id=p_other_id)
           or (r.sender_id=p_other_id and r.recipient_id=auth.uid())))
     );
-$;
+$$;
 
 create or replace function public.is_chat_conversation_member(p_conversation_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $$
   select auth.uid() is not null and exists (
     select 1 from public.conversation_members cm
     where cm.conversation_id=p_conversation_id and cm.user_id=auth.uid()
   );
-$;
+$$;
 
 create or replace function public.is_chat_conversation_active(p_conversation_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.conversations c
     join public.friendships f on f.user_low=c.friendship_low and f.user_high=c.friendship_high
@@ -332,7 +332,7 @@ as $
         (b.blocker_id=auth.uid() and b.blocked_id=case when c.friendship_low=auth.uid() then c.friendship_high else c.friendship_low end)
         or (b.blocker_id=case when c.friendship_low=auth.uid() then c.friendship_high else c.friendship_low end and b.blocked_id=auth.uid()))
   );
-$;
+$$;
 
 drop policy if exists "profile self or accepted contact" on public.profiles;
 create policy "profile self or accepted contact" on public.profiles for select to authenticated
