@@ -299,3 +299,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 571: Academy and Technical Knowledge local-storage failures now surface through safe text-only status messages and explicit retry actions; unavailable stores can be reacquired by rerendering the route. Contract tests were added but not executed. CI, Android build, WebView and device validation remain pending. See `docs/stage-571-storage-ui-resilience.md`.
+
+
+## Latest continuation checkpoint
+- Stage 572: Android technical-backup export content is staged in a bounded private cache file and its validated filename is restored through Activity saved state, allowing a pending document-picker export to survive Activity recreation without placing up to 2 MB in a Bundle. Staged files are cleaned after completion/cancellation/error and on non-configuration teardown. Knowledge backup file-picker cancellation now explicitly reports that existing drafts remain unchanged. Contract tests added/updated; Node, Gradle, Android CI, WebView and device execution remain pending. See `docs/stage-572-backup-lifecycle-resilience.md`.
