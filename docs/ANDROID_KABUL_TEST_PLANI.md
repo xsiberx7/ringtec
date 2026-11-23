@@ -1130,3 +1130,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 171. Stage 579 WebView DOM storage yazma dayanıklılığı: instrumentation testi ilk WebView'de `localStorage.setItem` callback'i tamamlandıktan sonra `WebStorage.getInstance().flush()` çağırmalı ve ancak bundan sonra ilk WebView'i yok etmelidir. Contract testi bu sıralamayı doğrular. Runtime kabulü için yine de `connectedDebugAndroidTest` başarılı sonucu ve JUnit testcase raporu gereklidir.
+
+
+172. Stage 580 WebView kalıcılık testi, ilk WebView localStorage yazımından sonra `location.origin` değerinin beklenen HTTPS origin olduğunu; ikinci WebView'de ise aynı origin ile birlikte saklanan değerin korunduğunu doğrulamalıdır. Runtime kabulü için emülatör JUnit sonucu gereklidir.
