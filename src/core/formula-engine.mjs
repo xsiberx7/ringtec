@@ -29,6 +29,11 @@ function nonNegative(value, name) {
 }
 
 function result(formulaId, outputs, assumptions) {
+  for (const [name, value] of Object.entries(outputs)) {
+    if (typeof value === "number" && !Number.isFinite(value)) {
+      throw new Error(`Hesaplanan ${name} sonlu bir sayı değil; giriş aralığını kontrol edin.`);
+    }
+  }
   return Object.freeze({
     formulaId,
     status: "engineering_candidate",
