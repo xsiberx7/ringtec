@@ -234,6 +234,21 @@ function bindAcademyProgress() {
     if (status) status.textContent = 'İlerleme yalnızca bu cihazda saklanır; sunucuya gönderilmez ve çalışan performans kaydı oluşturmaz.';
   }
 
+  function retryAcademyProgress() {
+    try {
+      renderProgress();
+    } catch (error) {
+      showStorageStatus(
+        status,
+        error instanceof Error
+          ? `${error.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
+          : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.',
+        'Tekrar oku',
+        retryAcademyProgress
+      );
+    }
+  }
+
   for (const button of lessonButtons) {
     button.addEventListener('click', () => {
       try {
@@ -296,24 +311,7 @@ function bindAcademyProgress() {
         ? `${error.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
         : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.',
       'Tekrar oku',
-      () => {
-        try {
-          renderProgress();
-        } catch (retryError) {
-          showStorageStatus(
-            status,
-            retryError instanceof Error
-              ? `${retryError.message} Geçerli bir yedek dosyasından geri yükleyebilirsiniz.`
-              : 'Öğrenme ilerlemesi okunamadı. Geçerli bir yedek dosyasından geri yükleyebilirsiniz.',
-            'Tekrar oku',
-            () => {
-              try { renderProgress(); } catch (nextError) {
-                showStorageStatus(status, nextError instanceof Error ? nextError.message : 'Öğrenme ilerlemesi okunamadı.', 'Tekrar oku', renderProgress);
-              }
-            }
-          );
-        }
-      }
+      retryAcademyProgress
     );
     for (const button of lessonButtons) button.disabled = true;
     if (clearButton) clearButton.disabled = true;
