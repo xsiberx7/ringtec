@@ -1862,3 +1862,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Asistan dosya bağlamı kategori ve çıkarım durumu bilgilerini birlikte içeriyor.
 - PDF kütüphane entegrasyonu, bağımlılık ve Android WebView/offline paketleme uyumluluğu incelemesi sonrasında ayrı aşamada.
 - Test/CI/Android kabulü beklemede.
+
+
+# Stage 549 — PDF metin çıkarımı
+- Yerel PDF text stream parser prototipi eklendi: Tj/TJ text operator'ları, bazı FlateDecode stream'leri ve sınırlı string decoding.
+- Sınırlar: 1,5 MB, 12.000 karakter; tarama OCR, kompleks font encoding ve diğer PDF filtreleri yok.
+- Node regression tests eklendi; CI yürütmesi henüz kanıtlanmadı.
+- Cache v29, test/Android kabulü pending.
