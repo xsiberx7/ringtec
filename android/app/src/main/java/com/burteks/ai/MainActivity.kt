@@ -856,7 +856,7 @@ class MainActivity : Activity() {
     }
 
     private fun notifyModelImportResult(status: String, message: String) {
-        if (!::webView.isInitialized || !isTrustedAppOrigin()) return
+        if (activityDestroyed || !::webView.isInitialized || !isTrustedAppOrigin()) return
         val safeStatus = when (status) {
             "success" -> "success"
             "cancelled" -> "cancelled"
