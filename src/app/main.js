@@ -1,4 +1,4 @@
-import { extractAttachmentText, attachmentStatusLabel } from './file-processor.js';
+import { extractAttachmentText, attachmentStatusLabel, classifyAttachment } from './file-processor.js';
 import { processAssistantMessage } from './assistant-message-engine.js';
 import { evaluateFormula } from '../core/formula-engine.mjs';
 import { assessOfflineAiDevice } from '../core/offline-ai-device.mjs';
