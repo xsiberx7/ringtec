@@ -1,7 +1,5 @@
 package com.burteks.ai
 
-import android.os.Handler
-import android.os.Looper
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -14,11 +12,14 @@ import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4::class)
 class WebViewStoragePersistenceTest {
     @Test
-    fun academyProgressAndKnowledgeDraftSurviveActivityRecreation() {
+    fun academyProgressAndKnowledgeDraftSurviveActivityRecreationAndFreshLaunch() {
+        var lessonId = ""
+        var sourceId = ""
+
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             navigateAndWait(scenario, "academy", "Tekstil Akademisi")
 
-            val lessonId = evaluate(scenario, """
+            lessonId = evaluate(scenario, """
                 (function() {
                   const lesson = document.querySelector('.academy-lesson-progress');
                   if (!lesson) return '';
@@ -42,7 +43,7 @@ class WebViewStoragePersistenceTest {
                 """.trimIndent()))
 
             navigateAndWait(scenario, "knowledge", "Teknik Bilgi Merkezi")
-            val sourceId = "ANDROID-PERSIST-" + System.currentTimeMillis()
+            sourceId = "ANDROID-PERSIST-" + System.currentTimeMillis()
             val saved = evaluate(scenario, """
                 (function() {
                   const form = document.querySelector('#knowledge-source-form');
@@ -60,6 +61,26 @@ class WebViewStoragePersistenceTest {
             navigateAndWait(scenario, "knowledge", "Teknik Bilgi Merkezi")
             assertEquals("Knowledge draft did not survive Activity recreation", "true",
                 evaluateEventually(scenario, """
+                    (document.querySelector('#knowledge-source-list')?.textContent || '').includes('$sourceId')
+                """.trimIndent()))
+        }
+
+        // A new Activity creates a fresh WebView instance. This checks persistent
+        // origin storage across a complete Activity finish/launch, not process death.
+        ActivityScenario.launch(MainActivity::class.java).use { relaunched ->
+            navigateAndWait(relaunched, "academy", "Tekstil Akademisi")
+            assertEquals("Academy progress did not survive a fresh Activity/WebView launch", "true",
+                evaluateEventually(relaunched, """
+                    (function() {
+                      const lesson = [...document.querySelectorAll('.academy-lesson-progress')]
+                        .find(item => item.dataset.academyLessonId === '$lessonId');
+                      return Boolean(lesson && lesson.getAttribute('aria-pressed') === 'true');
+                    })()
+                """.trimIndent()))
+
+            navigateAndWait(relaunched, "knowledge", "Teknik Bilgi Merkezi")
+            assertEquals("Knowledge draft did not survive a fresh Activity/WebView launch", "true",
+                evaluateEventually(relaunched, """
                     (document.querySelector('#knowledge-source-list')?.textContent || '').includes('$sourceId')
                 """.trimIndent()))
         }
