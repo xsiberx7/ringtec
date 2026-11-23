@@ -11,6 +11,16 @@ test('offline AI load and unload operations recover the UI after missing native 
   assert.match(appMain, /clearRuntimeOperationTimeout\(\)/);
 });
 
+test('offline AI bridge rejects queued work after activity teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /@Volatile private var activityDestroyed = false/);
+  assert.match(activity, /private fun enqueueOfflineAiTask\(task: \(\) -> Unit\): Boolean/);
+  assert.match(activity, /if \(activityDestroyed\) return false/);
+  assert.match(activity, /if \(!activityDestroyed\) task\(\)/);
+  assert.match(activity, /override fun onDestroy\(\) \{\s*activityDestroyed = true/);
+  assert.match(activity, /enqueueOfflineAiTask \{/);
+});
+
 test('Android wrapper serves bundled web assets through a secure app origin', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
