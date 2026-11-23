@@ -186,3 +186,10 @@ button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-all
 .academy-backup-controls textarea { min-height: 112px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
 .academy-backup-controls .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .academy-backup-controls .button-row button { flex: 1 1 150px; }
+
+/* Stage 540 unified assistant entry */
+.assistant-home h1 { letter-spacing: -0.035em; }
+.assistant-chat-entry { max-width: 900px; margin: 20px auto; padding: clamp(16px,4vw,28px); border-radius: 24px; }
+.assistant-chat-entry textarea { min-height: 92px; resize: vertical; border-radius: 18px; }
+.assistant-tool-shortcuts { margin-top: 22px; }
+.assistant-tool-shortcuts .feature-card { border-radius: 18px; }
