@@ -305,3 +305,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 572: added Android instrumentation coverage proving Academy lesson progress and Technical Knowledge Center source drafts survive Android Activity recreation in the same WebView app origin. Test is committed on `stage-572-android-webview-storage-persistence`; it has not yet run in CI/emulator. Main Android CI run 45216712294 remains in progress at emulator tests. Physical-device acceptance remains pending. See `docs/stage-572-android-webview-storage-persistence.md`.
+
+
+## Latest continuation checkpoint
+- Stage 573: extended Android WebView storage instrumentation beyond Activity recreation. The test now closes the first ActivityScenario, launches a fresh MainActivity/WebView, and verifies Academy progress plus Technical Knowledge Center source draft are still present in the same app origin's localStorage. This is a fresh Activity/WebView launch check, not a process-death test. Emulator CI and physical-device acceptance are pending.
