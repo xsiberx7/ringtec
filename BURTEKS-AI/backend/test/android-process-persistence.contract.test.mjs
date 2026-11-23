@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 test('Android CI orchestrates real app process-stop persistence verification', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
   const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewProcessPersistenceTest.kt', import.meta.url), 'utf8');
+  const screen = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const scriptStart = workflow.indexOf('script: |');
   const scriptEnd = workflow.indexOf('\n      - name: Android test raporlarını sakla', scriptStart);
   assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'emulator runner must use a multi-step script');
@@ -27,9 +28,16 @@ test('Android CI orchestrates real app process-stop persistence verification', a
 
   assert.match(instrumentation, /@ProcessRestartScenario[\s\S]*?fun seedRealAppLearningAndKnowledgeDataBeforeProcessStop/);
   assert.match(instrumentation, /@ProcessRestartScenario[\s\S]*?fun academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart/);
+  assert.match(instrumentation, /@RunWith\(AndroidJUnit4::class\)\s*class WebViewProcessPersistenceTest/);
   assert.match(instrumentation, /location\.origin/);
   assert.match(instrumentation, /LESSON-FORMULA-01/);
   assert.match(instrumentation, /SRC-PROC-583/);
   assert.match(instrumentation, /WebStorage\.getInstance\(\)\.flush\(\)/);
-  assert.match(instrumentation, /@RunWith\(AndroidJUnit4::class\)\\s*class WebViewProcessPersistenceTest/);\n  assert.match(instrumentation, /getDeclaredField\("webView"\)/);
+  assert.match(instrumentation, /getDeclaredField\("webView"\)/);
+
+  assert.match(screen, /name="sourceId"[^>]*required/);
+  assert.match(screen, /name="title"[^>]*required/);
+  assert.match(screen, /name="publisher"[^>]*required/);
+  assert.match(instrumentation, /form\.elements\.namedItem\('sourceId'\)/);
+  assert.match(instrumentation, /form\.elements\.namedItem\('publisher'\)/);
 });
