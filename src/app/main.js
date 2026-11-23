@@ -53,17 +53,40 @@ function render() {
 }
 
 function bindAssistantHome() {
-  const form=document.querySelector('#assistant-home-form');
-  const prompt=document.querySelector('#assistant-home-prompt');
-  const output=document.querySelector('#assistant-home-response');
+  const form=document.querySelector('#assistant-home-form'), prompt=document.querySelector('#assistant-home-prompt'), output=document.querySelector('#assistant-home-response');
+  const fileInput=document.querySelector('#assistant-file-input'), fileList=document.querySelector('#assistant-file-list'), voiceButton=document.querySelector('#assistant-voice-button'), speakButton=document.querySelector('#assistant-speak-response');
   if(!form||!prompt||!output)return;
-  form.addEventListener('submit',(event)=>{
-    event.preventDefault();
-    const result=processAssistantMessage(prompt.value);
-    output.textContent=result.title ? result.title+'\\n'+result.text : result.text;
+  let fileContext='', lastResponse='';
+  fileInput?.addEventListener('change',async()=>{
+    const files=[...(fileInput.files||[])]; if(!fileList)return; fileList.textContent='';
+    fileContext='';
+    for(const file of files){
+      const item=document.createElement('div');item.className='assistant-file-chip';item.textContent='📎 '+file.name+' ('+Math.round(file.size/1024)+' KB)';fileList.append(item);
+      if(file.size>1500000){fileContext+='\\n[Dosya '+file.name+' 1.5 MB sınırını aştığı için metni içeri alınmadı.]';continue;}
+      if(/^(text\\/|application\\/(json|xml))/.test(file.type)||/\\.(txt|md|csv|json)$/i.test(file.name)){try{fileContext+='\\n\\n[Dosya: '+file.name+]'+(await file.text()).slice(0,12000);}catch{}}
+      else fileContext+='\\n[Ek dosya: '+file.name+'; bu prototip dosyanın içeriğini görsel/PDF olarak analiz etmiyor.]';
+    }
   });
+  form.addEventListener('submit',async(event)=>{
+    event.preventDefault();const text=prompt.value.trim();if(!text&&!fileContext)return;
+    output.textContent='İşleniyor…';const result=processAssistantMessage(text+(fileContext?'\\n\\nEk bağlam:'+fileContext:''));
+    lastResponse=result.title?(result.title+'\\n\\n'+result.text):result.text;output.textContent=lastResponse;
+    if(speakButton)speakButton.hidden=!('speechSynthesis' in window);
+  });
+  speakButton?.addEventListener('click',()=>{if(!lastResponse||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastResponse);utterance.lang='tr-TR';window.speechSynthesis.speak(utterance);});
+  let recognition=null;
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(voiceButton){
+    if(!SpeechRecognition){voiceButton.disabled=true;voiceButton.title='Bu tarayıcı ses tanımayı desteklemiyor.';}
+    else{
+      recognition=new SpeechRecognition();recognition.lang='tr-TR';recognition.continuous=false;recognition.interimResults=true;
+      recognition.onresult=(event)=>{let spoken='';for(let i=event.resultIndex;i<event.results.length;i++)spoken+=event.results[i][0].transcript;prompt.value=spoken;};
+      recognition.onend=()=>{voiceButton.setAttribute('aria-pressed','false');voiceButton.textContent='🎙️ Sesle sor';};
+      recognition.onerror=()=>{voiceButton.setAttribute('aria-pressed','false');voiceButton.textContent='🎙️ Sesle sor';};
+      voiceButton.addEventListener('click',()=>{if(voiceButton.getAttribute('aria-pressed')==='true'){recognition.stop();return;}voiceButton.setAttribute('aria-pressed','true');voiceButton.textContent='⏹ Dinlemeyi bitir';recognition.start();});
+    }
+  }
 }
-
 function getAcademyProgressStore() {
   if (academyProgressStore) return academyProgressStore;
   try {
