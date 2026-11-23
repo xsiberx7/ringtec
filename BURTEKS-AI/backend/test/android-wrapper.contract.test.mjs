@@ -946,3 +946,13 @@ test('Android native Turkish speech output is explicit, bounded, stoppable, and 
   assert.match(main, /burteks-ai-tts-result/);
   assert.match(screen, /id="assistant-speak-response"/);
 });
+
+
+test('Android model inspection and deletion tasks are guarded against Activity teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /private fun enqueueModelImportTask\(task: \(\) -> Unit\): Boolean/);
+  assert.match(activity, /private fun enqueueModelImportTask[\s\S]*?if \(activityDestroyed\) return false[\s\S]*?modelImportExecutor\.execute \{[\s\S]*?if \(!activityDestroyed\) task\(\)/);
+  assert.match(activity, /fun getModelStatus\(\)[\s\S]*?enqueueModelImportTask \{ inspectInstalledModel\(\) \}/);
+  assert.match(activity, /enqueueModelImportTask \{ deleteInstalledModel\(\) \}/);
+  assert.match(activity, /if \(activityDestroyed \|\| !::webView\.isInitialized \|\| !isTrustedAppOrigin\(\)\)/);
+});
