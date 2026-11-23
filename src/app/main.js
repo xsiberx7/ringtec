@@ -57,7 +57,6 @@ function render() {
     if (route === 'teacher') bindTeacherScreen();
     if (route === 'chat') bindChatScreen();
     if (route === 'academy') {
-      bindAcademyAssessment();
       bindAcademyProgress();
       bindCompetencyPath();
       bindAcademyGlossaryLinks();
