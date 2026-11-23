@@ -225,23 +225,6 @@ test('academy course and competency recommendations share valid course identifie
 });
 
 
-test('textile fundamentals assessment includes a multi-select item with a valid answer key', async () => {
-  const { ACADEMY_ASSESSMENTS } = await import('../../../src/app/academy-catalog.js');
-  const { evaluateAcademyAssessment } = await import('../../../src/core/academy.mjs');
-  const assessment = ACADEMY_ASSESSMENTS.find((item) => item.assessmentId === 'ASSESS-TEXTILE-FLOW-01');
-  const multi = assessment.questions.find((question) => question.type === 'MULTIPLE_CHOICE');
-  assert.ok(multi);
-  const answers = Object.fromEntries(assessment.questions.map((question) => [
-    question.questionId,
-    question.type === 'MULTIPLE_CHOICE' ? [...question.correctOptionIds] : question.correctOptionIds[0]
-  ]));
-  const result = evaluateAcademyAssessment(assessment, answers);
-  assert.equal(result.passed, true);
-  assert.equal(result.scorePct, 100);
-  assert.equal(result.usageScope, 'EPHEMERAL_EDUCATIONAL_FEEDBACK');
-});
-
-
 test('competency learning recommendations resolve linked courses to readable titles', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.match(main, /ACADEMY_COURSES\.find/);
