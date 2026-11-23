@@ -880,8 +880,17 @@ function bindTeacherScreen() {
       deviceStatus.textContent = "Cihaz tanılama bilgileri okunamadı.";
     }
   }
+  const modelSourceButton = document.querySelector('#offline-model-source');
   const modelImportButton = document.querySelector('#offline-model-import');
   const modelStatus = document.querySelector('#offline-model-status');
+  modelSourceButton?.addEventListener('click', () => {
+    const bridge = window.AndroidOfflineModel;
+    if (!bridge || typeof bridge.openModelSource !== 'function') {
+      if (modelStatus) modelStatus.textContent = 'Resmî model kaynağını açmak için Android uygulamasını kullanın.';
+      return;
+    }
+    bridge.openModelSource();
+  });
   if (modelImportButton && modelStatus) {
     modelImportButton.addEventListener('click', () => {
       const bridge = window.AndroidOfflineModel;
