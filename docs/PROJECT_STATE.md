@@ -280,3 +280,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 ## Latest continuation checkpoint
 - Stage 566: service-worker offline cache manifest source contract test added. Execution and real WebView offline acceptance remain pending; see `docs/stage-566-offline-cache-contract.md`.
+
+
+## Latest continuation checkpoint
+- Stage 567: app route render guard, user-facing fallback and retry affordance added; static contract test added but not executed. Android/WebView validation remains pending. See `docs/stage-567-app-render-resilience.md`.
