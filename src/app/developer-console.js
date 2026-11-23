@@ -3,6 +3,7 @@ import * as ChatService from './chat-service.js';
 let boundRoot = null;
 let activeClient = null;
 let activeSession = null;
+let activeRole = null;
 
 export function renderDeveloperConsole() {
   if (typeof document !== 'undefined') {
@@ -108,11 +109,12 @@ async function loadDashboard(root) {
   root.querySelector('#developer-active-users').textContent = String(data.active_users ?? 0);
   root.querySelector('#developer-admin-count').textContent = String(data.admin_count ?? 0);
   root.querySelector('#developer-pending-reports').textContent = String(data.pending_reports ?? 0);
-  const admins = await activeClient.from('developer_admins')
-    .select('role,permissions').eq('user_id', activeSession.user.id).maybeSingle();
-  if (admins.error) throw admins.error;
+  const access = await activeClient.rpc('developer_current_access');
+  if (access.error) throw access.error;
+  activeRole = access.data.role;
   root.querySelector('#developer-role-label').textContent =
-    (admins.data?.role || 'Yönetici') + ' · ' + (admins.data?.permissions || []).join(', ');
+    activeRole + ' · ' + (access.data.permissions || []).join(', ');
+  root.querySelector('#developer-role-form').hidden = activeRole !== 'OWNER';
   await Promise.all([loadUsers(root), loadReports(root)]);
 }
 
@@ -133,6 +135,17 @@ async function loadUsers(root) {
       ' · ' + (user.banned_until && new Date(user.banned_until) > new Date() ? 'Askıda' : 'Etkin');
     details.append(title, meta);
     row.append(details);
+    if (user.admin_role && activeRole === 'OWNER' && user.admin_role !== 'OWNER') {
+      row.append(makeButton('Yönetici erişimini kaldır', async () => {
+        if (!window.confirm('Bu hesabın geliştirici/yönetici erişimi kaldırılsın mı?')) return;
+        try {
+          const result = await activeClient.rpc('developer_remove_admin', { p_user_id: user.user_id });
+          if (result.error) throw result.error;
+          setStatus(root, 'Yönetici erişimi kaldırıldı.');
+          await loadDashboard(root);
+        } catch (error) { setStatus(root, error.message || 'Yönetici erişimi kaldırılamadı.', true); }
+      }));
+    }
     if (!user.admin_role && user.user_id !== activeSession.user.id) {
       const suspended = Boolean(user.banned_until && new Date(user.banned_until) > new Date());
       row.append(makeButton(suspended ? 'Yeniden etkinleştir' : 'Askıya al', async () => {
