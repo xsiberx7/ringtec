@@ -781,6 +781,23 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun openModelSource() {
+            if (!isTrustedAppOrigin()) return
+            runOnUiThread {
+                if (!isTrustedAppOrigin()) return@runOnUiThread
+                try {
+                    val source = Uri.parse(PinnedOfflineModelArtifact.SOURCE_URL)
+                    if (source.scheme != "https" || source.host != "huggingface.co") {
+                        throw IllegalStateException("Model kaynağı güvenli değil.")
+                    }
+                    startActivity(Intent(Intent.ACTION_VIEW, source))
+                } catch (_: Exception) {
+                    notifyModelImportResult("error", "Model kaynağı açılamadı. Tarayıcınızdan sonra tekrar deneyebilirsiniz.")
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun importModel() {
             if (!isTrustedAppOrigin()) return
             runOnUiThread {
