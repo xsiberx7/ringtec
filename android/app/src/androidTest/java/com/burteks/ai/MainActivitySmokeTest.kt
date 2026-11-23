@@ -51,8 +51,9 @@ class MainActivitySmokeTest {
                   const lesson = document.querySelector('.academy-lesson-progress');
                   const assessment = document.querySelector('.academy-assessment-form');
                   if (!lesson || !assessment) return 'MISSING_CONTROLS';
+                  const previousProgress = lesson.getAttribute('aria-pressed');
                   lesson.click();
-                  const progressUpdated = lesson.getAttribute('aria-pressed') === 'true';
+                  const progressUpdated = lesson.getAttribute('aria-pressed') !== previousProgress;
                   const questions = [...assessment.querySelectorAll('.assessment-question')];
                   if (!questions.length) return 'MISSING_ANSWER';
                   for (const question of questions) {
@@ -77,13 +78,14 @@ class MainActivitySmokeTest {
                 (function() {
                   const form = document.querySelector('#knowledge-source-form');
                   if (!form) return 'MISSING_FORM';
-                  form.querySelector('[name=sourceId]').value = 'ANDROID-SMOKE-526';
+                  const sourceId = 'ANDROID-SMOKE-' + Date.now();
+                  form.querySelector('[name=sourceId]').value = sourceId;
                   form.querySelector('[name=title]').value = 'Android test kaynak taslağı';
                   form.querySelector('[name=publisher]').value = 'BURTEKS-AI test';
                   form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
                   const status = document.querySelector('#knowledge-status')?.textContent || '';
                   const list = document.querySelector('#knowledge-source-list')?.textContent || '';
-                  return String(list.includes('ANDROID-SMOKE-526')) + '|' + status;
+                  return String(list.includes(sourceId)) + '|' + status;
                 })()
             """.trimIndent())
             assertTrue("Knowledge draft interaction failed: $interaction", interaction.startsWith("true|"))
