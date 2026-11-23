@@ -72,6 +72,10 @@ export function renderDeveloperConsole() {
         </form>
       </section>
       <section class="panel">
+        <div class="developer-section-heading"><div><h2>Denetim kayıtları</h2><p>Yetki ve hesap işlemlerinin son kayıtları.</p></div><button id="developer-load-audit" class="secondary-button" type="button">Kayıtları yükle</button></div>
+        <div id="developer-audit" class="developer-list" aria-live="polite">Denetim kayıtları henüz yüklenmedi.</div>
+      </section>
+      <section class="panel">
         <div class="developer-section-heading"><div><h2>Güvenlik bildirimleri</h2><p>Mesaj içerikleri bu listede gösterilmez; yalnızca bildirim metaverisi görünür.</p></div><button id="developer-load-reports" class="secondary-button" type="button">Bildirimleri yükle</button></div>
         <div id="developer-reports" class="developer-list" aria-live="polite">Bildirim listesi henüz yüklenmedi.</div>
       </section>
@@ -115,7 +119,7 @@ async function loadDashboard(root) {
   root.querySelector('#developer-role-label').textContent =
     activeRole + ' · ' + (access.data.permissions || []).join(', ');
   root.querySelector('#developer-role-form').hidden = activeRole !== 'OWNER';
-  await Promise.all([loadUsers(root), loadReports(root)]);
+  await Promise.all([loadUsers(root), loadReports(root), loadAudit(root)]);
 }
 
 async function loadUsers(root) {
@@ -222,6 +226,28 @@ async function loadReports(root) {
   }
 }
 
+async function loadAudit(root) {
+  const target = root.querySelector('#developer-audit');
+  const { data, error } = await activeClient.rpc('developer_list_audit_log', { p_limit: 50 });
+  if (error) throw error;
+  target.replaceChildren();
+  if (!data.length) { target.textContent = 'Henüz denetim kaydı yok.'; return; }
+  for (const item of data) {
+    const row = document.createElement('article');
+    row.className = 'developer-list-row';
+    const details = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = item.action;
+    const meta = document.createElement('p');
+    meta.textContent = (item.actor_email || 'Sistem') + ' · ' +
+      (item.target_email || 'Hedef yok') + ' · ' +
+      new Date(item.created_at).toLocaleString('tr-TR');
+    details.append(title, meta);
+    row.append(details);
+    target.append(row);
+  }
+}
+
 async function initializeAccess(root) {
   try {
     const result = await ChatService.getSession();
@@ -245,6 +271,7 @@ async function initializeAccess(root) {
     setStatus(root, 'Geliştirici paneli güvenli bağlantıyla hazır.');
   } catch (error) {
     showWorkspace(root, false);
+    if (!activeClient) root.querySelector('#developer-login').hidden = true;
     setStatus(root, error.message || 'Geliştirici erişimi doğrulanamadı.', true);
   }
 }
@@ -293,6 +320,8 @@ async function bindConsole(root) {
         await loadUsers(root);
       } else if (button.id === 'developer-load-reports') {
         await loadReports(root);
+      } else if (button.id === 'developer-load-audit') {
+        await loadAudit(root);
       } else if (button.id === 'developer-signout') {
         await ChatService.signOut();
         activeClient = null; activeSession = null;
