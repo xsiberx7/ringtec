@@ -75,7 +75,6 @@ export function renderDeveloperConsole() {
             <label><input type="checkbox" name="permissions" value="system.read" checked> Sistem özeti ve denetim kayıtları</label>
             <label><input type="checkbox" name="permissions" value="users.read" checked> Kullanıcıları görüntüleme</label>
             <label><input type="checkbox" name="permissions" value="users.manage" checked> Kullanıcı erişimini yönetme</label>
-            <label><input type="checkbox" name="permissions" value="admins.manage"> Yönetici izinleri (OWNER kontrolü ayrıca zorunludur)</label>
             <label><input type="checkbox" name="permissions" value="moderation.read" checked> Güvenlik bildirimlerini görüntüleme</label>
             <label><input type="checkbox" name="permissions" value="moderation.manage"> Güvenlik bildirimlerini yönetme</label>
           </fieldset>
@@ -337,6 +336,7 @@ async function bindConsole(root) {
       const role = String(values.get('role') || '');
       const permissions = values.getAll('permissions').map((value) => String(value).trim()).filter(Boolean);
       if (!/^[0-9a-f-]{36}$/i.test(userId)) { setStatus(root, 'Kullanıcı UUID biçimi geçersiz.', true); return; }
+      if (!window.confirm('Seçilen rol ve izinler bu kullanıcıya atansın mı?')) return;
       try {
         const { error } = await activeClient.rpc('developer_set_admin_role', {
           p_user_id: userId, p_role: role, p_permissions: permissions
