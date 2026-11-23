@@ -2063,3 +2063,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Geçici okuma hatasında sıfır yazma, mevcut ham verinin korunması ve depolama erişimi geri geldiğinde yeniden okuma davranışı için regresyon testi eklendi.
 - GitHub main'e kaydedildi. Node testleri, CI, Android build ve cihaz testi bu oturumda çalıştırılmadı; kabul durumu BEKLEMEDE.
 - Akademi ilerleme deposu ve teknik bilgi taslak deposu ayrı anahtarlar kullanmaya devam eder; kapsam yalnızca eğitim/referans taslaklarıdır.
+
+## Stage 570 — Yerel depolama kotası ve yazma hataları
+- Akademi ilerleme yazımı ve yedek geri yüklemesi, depolama yazma hatalarında kontrollü hata üretir; temizleme hatası da açıkça raporlanır.
+- Teknik Bilgi Merkezi taslak deposunda normal kayıt ve ilk kurulum seed yazımları depolama hatalarına karşı korumalıdır.
+- Kota/yazma hatasında önceki kayıtların değişmediğini doğrulayan iki regresyon testi eklendi.
+- Kod ve testler GitHub main dalına kaydedildi; testler bu oturumda çalıştırılmadı. CI, Android derlemesi ve cihaz doğrulaması beklemede.
+- Depolama kotası cihazda artırılmaz; başarısız işlem başarı olarak raporlanmaz.
