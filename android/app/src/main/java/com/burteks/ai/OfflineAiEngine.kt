@@ -13,8 +13,9 @@ import java.io.File
  * CPU-first LiteRT-LM lifecycle wrapper.
  *
  * MainActivity exposes this engine through a guarded native bridge and a
- * dedicated single-thread executor. Publisher signature and device preflight
- * checks must pass before any model can be loaded.
+ * dedicated single-thread executor. The configured trust gate (release-pinned
+ * SHA-256 artifact verification or a separately configured publisher-signature
+ * verifier) and device preflight checks must pass before loading.
  */
 internal class OfflineAiEngine(
     context: Context,
