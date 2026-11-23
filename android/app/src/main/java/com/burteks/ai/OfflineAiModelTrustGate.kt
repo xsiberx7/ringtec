@@ -15,9 +15,9 @@ internal fun interface PublisherSignatureVerifier {
 }
 
 /**
- * Fail-closed verification of the model bytes and publisher-signed manifest.
- * The app remains fail-closed until a real publisher key is pinned in the
- * release build and the selected model has a valid signed manifest.
+ * Fail-closed model verification. The selected release artifact is accepted
+ * only when its bytes match the SHA-256 and size pinned in the app. A separate
+ * publisher-signature path remains available for explicitly configured keys.
  */
 internal class OfflineAiModelTrustGate(
     private val signatureVerifier: PublisherSignatureVerifier? = null
