@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+test('Android CI orchestrates real app process-stop persistence verification', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewProcessPersistenceTest.kt', import.meta.url), 'utf8');
+  const scriptStart = workflow.indexOf('script: |');
+  const scriptEnd = workflow.indexOf('\n      - name: Android test raporlarını sakla', scriptStart);
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'emulator runner must use a multi-step script');
+  const script = workflow.slice(scriptStart, scriptEnd);
+
+  assert.match(script, /notAnnotation=com\.burteks\.ai\.ProcessRestartScenario/);
+  assert.match(script, /WebViewProcessPersistenceTest#seedRealAppLearningAndKnowledgeDataBeforeProcessStop/);
+  assert.match(script, /adb shell am force-stop com\.burteks\.ai/);
+  assert.match(script, /adb shell am start -W -n com\.burteks\.ai\/\.MainActivity/);
+  assert.match(script, /WebViewProcessPersistenceTest#academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart/);
+  assert.match(script, /save_instrumentation_reports full-suite/);
+  assert.match(script, /save_instrumentation_reports process-seed/);
+  assert.match(script, /save_instrumentation_reports process-restart-verify/);
+
+  const seed = script.indexOf('WebViewProcessPersistenceTest#seedRealAppLearningAndKnowledgeDataBeforeProcessStop');
+  const stop = script.indexOf('adb shell am force-stop com.burteks.ai');
+  const launch = script.indexOf('adb shell am start -W -n com.burteks.ai/.MainActivity');
+  const verify = script.indexOf('WebViewProcessPersistenceTest#academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart');
+  assert.ok(seed < stop && stop < launch && launch < verify, 'the app must be force-stopped and cold-launched between seed and verification');
+
+  assert.match(instrumentation, /@ProcessRestartScenario[\s\S]*?fun seedRealAppLearningAndKnowledgeDataBeforeProcessStop/);
+  assert.match(instrumentation, /@ProcessRestartScenario[\s\S]*?fun academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart/);
+  assert.match(instrumentation, /location\.origin/);
+  assert.match(instrumentation, /LESSON-FORMULA-01/);
+  assert.match(instrumentation, /SRC-PROC-583/);
+  assert.match(instrumentation, /getDeclaredField\("webView"\)/);
+});
