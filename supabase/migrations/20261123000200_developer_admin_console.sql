@@ -269,7 +269,8 @@ $;
 
 revoke all on function public.developer_has_permission(text) from public, anon, authenticated;
 revoke all on function public.developer_list_audit_log(integer) from public, anon;
-revoke all on function public.developer_current_access() from public, anon;\nrevoke all on function public.developer_console_overview() from public, anon;
+revoke all on function public.developer_current_access() from public, anon;
+revoke all on function public.developer_console_overview() from public, anon;
 revoke all on function public.developer_list_users(integer,integer) from public, anon;
 revoke all on function public.developer_set_user_ban(uuid,boolean) from public, anon;
 revoke all on function public.developer_set_admin_role(uuid,text,text[]) from public, anon;
@@ -278,7 +279,8 @@ revoke all on function public.developer_list_reports(integer) from public, anon;
 revoke all on function public.developer_update_report(uuid,text) from public, anon;
 
 grant execute on function public.developer_list_audit_log(integer) to authenticated;
-grant execute on function public.developer_current_access() to authenticated;\ngrant execute on function public.developer_console_overview() to authenticated;
+grant execute on function public.developer_current_access() to authenticated;
+grant execute on function public.developer_console_overview() to authenticated;
 grant execute on function public.developer_list_users(integer,integer) to authenticated;
 grant execute on function public.developer_set_user_ban(uuid,boolean) to authenticated;
 grant execute on function public.developer_set_admin_role(uuid,text,text[]) to authenticated;
