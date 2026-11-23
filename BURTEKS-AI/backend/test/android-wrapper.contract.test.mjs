@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+test('offline AI load and unload operations recover the UI after missing native callbacks', async () => {
+  const appMain = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(appMain, /pendingRuntimeOperationTimeout/);
+  assert.match(appMain, /startRuntimeOperationTimeout\('load'\)/);
+  assert.match(appMain, /startRuntimeOperationTimeout\('unload'\)/);
+  assert.match(appMain, /}, 180000\)/);
+  assert.match(appMain, /clearRuntimeOperationTimeout\(\)/);
+});
+
 test('Android wrapper serves bundled web assets through a secure app origin', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const manifest = await readFile(new URL('../../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
