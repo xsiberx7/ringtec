@@ -2009,3 +2009,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Stage 547 — Akademi regresyon test kapsamı temizliği
 - App-shell contract testindeki eski değerlendirme/scoring test bağı (929 karakterlik test bloğu) kaldırıldı.
 - Önceki aşamadaki kurs ve ders ilerleme sözleşmeleri korunuyor. Testler henüz çalıştırılmadı; bu aşama kod inceleme ve test kapsamı temizliğidir.
+
+
+## Stage 548 — Akademi ilerleme yedek bütünlüğü sözleşmeleri
+- Yerel Akademi ilerleme yedeğinin dışa aktarma/temizleme/geri yükleme round-trip senaryosu sözleşme testlerine eklendi.
+- Geçersiz JSON, bilinmeyen ders kimliği, desteklenmeyen yedek sürümü ve 64 KB sınırı test kapsamına alındı; başarısız import sonrası mevcut kaydın korunması kontrol ediliyor.
+- Depolama yazma hatası sırasında import başarı iddiasının olmaması test edildi.
+- Test kodu GitHub'a kaydedildi; testler burada çalıştırılmadı. CI ve Android doğrulaması beklemede.
