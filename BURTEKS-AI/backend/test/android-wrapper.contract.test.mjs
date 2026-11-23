@@ -1014,3 +1014,14 @@ test('Android CI limits stage runs to code changes and withholds release credent
   assert.ok(workflow.includes("        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'"));
   assert.ok(workflow.includes("      BURTEKS_MODEL_PUBLISHER_KEY_ID: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && vars.BURTEKS_MODEL_PUBLISHER_KEY_ID || '' }}"));
 });
+
+
+test('Android CI publishes a JUnit instrumentation result summary even after failures', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+
+  assert.match(workflow, /name: Android test sonucunu özetle[\\s\\S]*?if: always\\(\\)/);
+  assert.match(workflow, /xml\\.etree\\.ElementTree/);
+  assert.match(workflow, /android\\/app\\/build\\/outputs\\/androidTest-results/);
+  assert.match(workflow, /GITHUB_STEP_SUMMARY/);
+  assert.match(workflow, /testcase/);
+});
