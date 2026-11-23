@@ -43,8 +43,8 @@ test('Android wrapper serves bundled web assets through a secure app origin', as
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_KEY_ID/);
   assert.match(gradle, /BURTEKS_MODEL_PUBLISHER_PUBLIC_KEY_DER_BASE64/);
   assert.match(gradle, /modelPublisherKeyPartiallyConfigured/);
-  assert.match(gradle, /versionCode = 52/);
-  assert.ok(gradle.includes('versionName = "0.3.58-dev"'));
+  assert.match(gradle, /versionCode = 53/);
+  assert.ok(gradle.includes('versionName = "0.3.59-dev"'));
   assert.ok(appConfig.includes("version: '0.3.58-dev'"));
   assert.match(gradle, /src\/app/);
   assert.match(gradle, /src\/core/);
