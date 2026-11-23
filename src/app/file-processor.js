@@ -82,7 +82,7 @@ async function extractOfficeSpreadsheet(file){
   if(name.endsWith('.xlsx')){
    const shared=await read('xl/sharedStrings.xml'),strings=shared?[...shared.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(item=>[...item[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m=>m[1]).join('').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'")):[];
    const sheets=[...Array(20)].map((_,i)=>i+1);
-   const chunks=[];for(const n of sheets){const part=await read('xl/worksheets/sheet'+n+'.xml');if(!part)break;for(const row of part.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){const cells=[...row[1].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)].map(cell=>{const value=(cell[2].match(/<v>([\s\S]*?)<\/v>/)||[])[1]||'';return /t="s"/.test(cell[1])?(strings[Number(value)]||''):value;});chunks.push(cells.join(' | '));}}
+   const chunks=[];for(const n of sheets){const part=await read('xl/worksheets/sheet'+n+'.xml');if(!part)break;for(const row of part.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){const cells=[...row[1].matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/g)].map(cell=>{const value=(cell[2].match(/<v>([\s\S]*?)<\/v>/)||[])[1]||'';const inline=(cell[2].match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/)||[])[1]||'';return /t="s"/.test(cell[1])?(strings[Number(value)]||''):(/t="inlineStr"/.test(cell[1])?inline:value);});chunks.push(cells.join(' | '));}}
    xml=chunks.join('\n');
   }else if(name.endsWith('.ods'))xml=await read('content.xml');
   else return {status:'office-format-unsupported',text:''};
