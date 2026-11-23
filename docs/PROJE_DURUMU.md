@@ -2084,3 +2084,16 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Değişiklik `stage-572-android-webview-storage-persistence` dalında ve #3 taslak PR'ında izole edilmiştir.
 - Code quality CI başarılıdır. BURTEKS-AI CI ve Android CI çalışmaları sürmektedir; emülatör testi ve APK içeriği doğrulaması henüz tamamlanmamıştır.
 - Fiziksel Android cihaz kabul testi ayrıca beklemededir. Bu aşama için APK/ZIP dağıtımı yapılmamıştır.
+
+
+# Stage 573 — Güvenli Geliştirici Yönetim Paneli
+- Ayrı `#developer` ekranı ve mobil uyumlu yönetim arayüzü eklendi.
+- Mevcut Supabase Auth oturumu kullanılır; herkese açık geliştirici kaydı yoktur.
+- `developer_admins` rol/izin tablosu, `developer_audit_log` denetim tablosu ve RLS kapalı doğrudan istemci erişimi migration ile tanımlandı.
+- Kullanıcı listesi, hesap askıya alma/yeniden etkinleştirme, OWNER tarafından DEVELOPER/ADMIN atama ve kaldırma, güvenlik bildirimi durumu ve audit log RPC üzerinden sağlandı.
+- Yetkiler her işlemde veritabanında `auth.uid()` ile kontrol edilir; istemci rol bilgisi tek başına yetki kaynağı değildir.
+- İlk OWNER hesabı, doğrulanmış Auth hesabına e-posta üzerinden manuel SQL bootstrap adımıyla atanır. Secret/service_role anahtarı uygulamaya eklenmez.
+- Panel gerçek stok, sipariş, üretim, kalite, bakım veya personel operasyon kayıtları oluşturmaz.
+- Node sözleşme testleri eklendi; test/CI/Android build/cihaz doğrulaması henüz çalıştırılmadı.
+- Supabase migration canlı projeye uygulanmadı; OWNER bootstrap ve iki hesaplı yetki doğrulaması beklemede.
+- Ara APK/ZIP teslim edilmedi.
