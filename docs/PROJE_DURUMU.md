@@ -1835,3 +1835,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Textile calculation engine için denye/Tex/dtex, TPM/TPI ve karışım kütlesi teorik hesapları eklendi.
 - Akademi ders ekranındaki soru-cevap/quiz sunumu kaldırıldı; ayrı teknik soru-cevap modülü korunur.
 - Cache v23; test, CI ve cihaz doğrulaması beklemede.
+
+
+# Stage 544 — Konuşmalı asistan giriş ekranı
+- Gemini benzeri sohbet kompozitörü: yazı girişi, ek dosya seçme, mikrofonla konuşmayı metne çevirme ve yanıt seslendirme.
+- Tarayıcı desteklerine bağlı olarak Web Speech API, Türkçe (`tr-TR`) kullanılır.
+- Sadece sınırlı boyutlu TXT, MD, CSV, JSON dosyalarının metni yerel bağlama eklenir. PDF, resim ve Office dosyaları seçilebilir fakat bu prototip içeriklerini okuyamaz.
+- Canlı Gemini/LLM veya multimodal dosya analizi henüz bağlı değil. Test/CI ve Android cihaz doğrulaması yapılmadı.
