@@ -17,7 +17,7 @@ test('Stage 599 selects one stable, fully traceable source per eligible chunk',a
  assert.deepEqual(params,['fiber','tr','cotton',50]);
  assert.equal(rows.length,1);assert.equal(rows[0].source.locator,'page 2');
  assert.equal(rows[0].source.publisher,'Publisher');assert.equal(rows[0].source.version,'3rd edition');
- assert.equal(rows[0].source.url,'https://example.org/book/');
+ assert.equal(rows[0].source.url,'https://example.org/book');
 });
 test('Stage 599 bounds inputs and rejects incomplete evidence',async()=>{
  let called=0;const load=createPostgresEvidenceAdapter({query:async()=>{called++;return [{chunk_text:'incomplete'}]}});
@@ -36,7 +36,7 @@ test('Stage 604 validates source citation identity, date and safe URL',()=>{
  assert.deepEqual(normalized,{
   title:'Textile Handbook',locator:'Chapter 2, page 4',source_id:'42',
   publisher:'Publisher',version:'3rd edition',published_at:'2024-02-29',
-  url:'https://example.org/reference/'
+  url:'https://example.org/reference'
  });
  for(const invalid of [
   {...base,source_id:'0'},
