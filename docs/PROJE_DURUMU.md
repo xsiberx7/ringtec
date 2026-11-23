@@ -1,3 +1,9 @@
+# Stage 586 — Android WebStorage API uyumluluğu
+- Stage 585 CI run #45229141482 Node ve Android debug/release build adımlarını geçti; emülatör instrumentation derlemesi `WebStorage.getInstance().flush()` için `Unresolved reference 'flush'` hatasıyla durdu.
+- Desteklenmeyen import ve çağrılar DOM storage ve gerçek süreç kalıcılığı testlerinden kaldırıldı; localStorage yazımı evaluateJavascript callback tamamlanmasıyla bekleniyor.
+- Node sözleşme testi API bulunmayan `flush` çağrısını artık beklemiyor.
+- Stage 586 CI, JUnit raporları, force-stop sonrası doğrulama ve APK kontrolü beklemede; fiziksel cihaz kabulü yapılmadı.
+
 # Stage 584 — Android CI kanıt kapıları
 - Stage 583 süreç kalıcılığı contract testi kök `npm test` komutuna dahil edildi.
 - Android CI rapor doğrulayıcısı üç JUnit grubunun (full-suite, process-seed, process-restart-verify) gerçek testcase içerdiğini ve beklenen seed/verify metodlarının tam bir kez başarılı çalıştığını zorunlu kılar.
