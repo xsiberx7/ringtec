@@ -27,3 +27,7 @@ Stage 581 dalı, Stage 580'in sonradan eklenen 13 commit'inden önceki da6af227 
 
 ## Süreç yeniden başlatma sınırı
 Test, aynı uygulama süreci içinde iki WebView örneğini sırayla oluşturur. Process kill / force-stop / cold launch testi değildir. Gerçek süreç yeniden başlatma kabulü ayrı bir test düzeneği gerektirir.
+
+## Ek contract kapsamı
+- Node contract testine Android job 60 dakika sınırını, emülatör adımı 45 dakika sınırını, 900 saniye boot timeout değerini ve post-boot animasyon ayarı komutunun kapalı olduğunu doğrulayan assertion eklendi.
+- Bu assertion workflow metin yapılandırmasını doğrular; emülatörün gerçekten boot edebildiğinin kanıtı değildir.
