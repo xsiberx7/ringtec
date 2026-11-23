@@ -1050,7 +1050,8 @@ test('concept learning relationship map links existing machine family entries', 
  assert.match(knowledge, /KAVRAMSAL · DRAFT/);
 });
 
-\ntest('secure learning chat is routed through a private, authenticated one-to-one workspace', async () => {
+
+test('secure learning chat is routed through a private, authenticated one-to-one workspace', async () => {
   const { renderScreen } = await import('../../../src/app/screens.js');
   const { NAV_ITEMS, normalizeRoute, renderNavigation } = await import('../../../src/app/navigation.js');
   const chat = renderScreen('chat');
