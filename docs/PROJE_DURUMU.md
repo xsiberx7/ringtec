@@ -2114,3 +2114,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Wrapper contract testine artifact koşulu, yolları, action sürümü ve retention assertions eklendi.
 - Kaynaklar GitHub'dan tekrar okundu; bu oturumda Node/Gradle/emülatör testleri çalıştırılmadı. Workflow run sonucu doğrulanamadı. Kabul BEKLEMEDE.
 - Ayrıntı: `docs/stage-576-android-ci-test-artifacts.md`.
+
+
+# Stage 577 — CI kapsamı ve release credential koruması
+- Stage 576 Actions run'ı incelendi: `npm test` başarılı; Android SDK kurulumu kontrol anında devam ediyordu. Android build ve instrumentation henüz PASS değil.
+- Android CI push path filtreleri eklendi; yalnızca docs değişiklikleri tam pipeline tetiklemez.
+- Release keystore hazırlığı ve release/model-publisher ortam değerleri main/master ile sınırlandı; stage dalları release credentials almaz.
+- Contract testine filtre ve credential guard assertions eklendi.
+- Stage 577 runtime sonucu henüz takip ediliyor. Ayrıntı: `docs/stage-577-ci-scope-and-secret-guard.md`.
