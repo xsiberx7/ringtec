@@ -137,3 +137,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - DOCX paragraf çıkarımı, XLSX sharedStrings/sayısal hücre çıkarımı ve bozuk Office ZIP hata yönetimi için regresyon testleri eklendi.
 - XLSX inline string hücreleri ve sharedStrings içindeki birden çok metin parçası desteği iyileştirildi.
 - Kaynak ve test dosyaları GitHub'dan yeniden okundu; test çalıştırma ortamı burada mevcut olmadığından test sonucu başarılı olarak raporlanmıyor. Android WebView/cihaz doğrulaması da bekliyor. Cache v34.
+
+
+## Stage 555 — Dosya güvenliği ve otomatik test hattı
+- Office ZIP okuyucusuna merkez dizin, yerel başlık ve dosya sınırı kontrolleri eklendi; tek bir açılmış ZIP girdisi 6 MB ile sınırlandırıldı.
+- XLSX çalışma sayfası dolaşımı, sharedStrings ve inline string çıkarımı test kapsamına alındı.
+- Kök `package.json` ile Node ESM test komutu tanımlandı (`npm test`); GitHub Actions `quality.yml` Node 22 üzerinde testleri çalıştıracak şekilde eklendi.
+- Bu oturumda GitHub Actions çalıştırma sonucu bekleniyor; testler yerel ortamda çalıştırılmadı. Android WebView doğrulaması ve gerçek OCR motoru entegrasyonu hâlâ açık.
+- Service Worker cache v35.
