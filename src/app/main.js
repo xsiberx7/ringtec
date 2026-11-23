@@ -18,6 +18,14 @@ import * as ChatService from './chat-service.js';
 import { setStorageStatus, reportStorageError, bindStorageRetry } from './storage-ui.js';
 
 let offlineAiRuntimeState = 'UNKNOWN';
+let offlineAiRequestSequence = 0;
+
+function createOfflineAiRequestId() {
+  const randomId = window.crypto?.randomUUID?.();
+  if (randomId) return randomId;
+  offlineAiRequestSequence += 1;
+  return `offline-${Date.now()}-${offlineAiRequestSequence}`;
+}
 
 window.addEventListener('burteks-ai-runtime', (event) => {
   const status = event.detail?.status;
@@ -58,6 +66,7 @@ function generateWithOfflineAi(groundedPayload) {
   if (!bridge || typeof bridge.generate !== 'function') {
     return Promise.reject(new Error('Android çevrimdışı model köprüsü kullanılamıyor.'));
   }
+  const requestId = createOfflineAiRequestId();
   return new Promise((resolve, reject) => {
     let settled = false;
     const finish = (error, output) => {
@@ -70,13 +79,14 @@ function generateWithOfflineAi(groundedPayload) {
     };
     const onResult = (event) => {
       const detail = event.detail || {};
+      if (detail.requestId !== requestId) return;
       if (detail.status === 'generated') finish(null, detail.output || '');
       else if (detail.status === 'error') finish(new Error(detail.message || 'Çevrimdışı yanıt üretilemedi.'));
     };
     const timeout = setTimeout(() => finish(new Error('Çevrimdışı model yanıtı zaman aşımına uğradı.')), 120000);
     window.addEventListener('burteks-ai-runtime', onResult);
     try {
-      bridge.generate(groundedPayload);
+      bridge.generate(groundedPayload, requestId);
     } catch (error) {
       finish(error instanceof Error ? error : new Error('Çevrimdışı model çağrısı başlatılamadı.'));
     }
@@ -935,6 +945,7 @@ function bindTeacherScreen() {
     let runtimeGenerating = false;
     let runtimeUnloading = false;
     let pendingTeacherContext = null;
+    let pendingTeacherRequestId = null;
     const updateRuntimeControls = () => {
       if (aiLoadButton) aiLoadButton.disabled = !modelTrustVerified || runtimeLoaded || runtimeLoading;
       if (aiUnloadButton) aiUnloadButton.disabled = !runtimeLoaded || runtimeGenerating || runtimeUnloading;
@@ -1012,13 +1023,17 @@ function bindTeacherScreen() {
           return;
         }
         pendingTeacherContext = context;
+        pendingTeacherRequestId = createOfflineAiRequestId();
         runtimeGenerating = true;
         updateRuntimeControls();
         aiOutput.textContent = 'İncelenmiş kaynaklar bağlama ekleniyor; yanıt hazırlanıyor…';
         aiRuntimeStatus.textContent = 'Yanıt yalnızca geçerli, incelenmiş teknik kanıt üzerinden üretiliyor…';
-        window.AndroidOfflineModel.generate(groundedPayload);
+        window.AndroidOfflineModel.generate(groundedPayload, pendingTeacherRequestId);
       } catch (error) {
         pendingTeacherContext = null;
+        pendingTeacherRequestId = null;
+        runtimeGenerating = false;
+        updateRuntimeControls();
         aiRuntimeStatus.textContent = error instanceof Error ? error.message : 'Kaynaklı öğretmen bağlamı hazırlanamadı.';
       }
     });
@@ -1035,6 +1050,7 @@ function bindTeacherScreen() {
         runtimeUnloading = false;
       }
       if (detail.status === 'generated') {
+        if (!detail.requestId || detail.requestId !== pendingTeacherRequestId) return;
         runtimeLoaded = true;
         runtimeGenerating = false;
         try {
@@ -1058,12 +1074,15 @@ function bindTeacherScreen() {
             : 'Model yanıtı geçerli kaynaklı JSON biçiminde değil; kabul edilmedi.';
         } finally {
           pendingTeacherContext = null;
+          pendingTeacherRequestId = null;
         }
       } else if (detail.status === 'error') {
+        if (detail.requestId && detail.requestId !== pendingTeacherRequestId) return;
         runtimeLoading = false;
         runtimeGenerating = false;
         runtimeUnloading = false;
         pendingTeacherContext = null;
+        pendingTeacherRequestId = null;
         aiOutput.textContent = detail.message || 'Çevrimdışı işlem başarısız.';
       }
       if (aiRuntimeStatus) aiRuntimeStatus.textContent = detail.message || 'Çevrimdışı model durumu güncellendi.';
