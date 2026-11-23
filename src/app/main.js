@@ -14,6 +14,7 @@ import { createLocalKnowledgeStore } from './local-knowledge-store.js';
 import { APP_CONFIG } from './configuration.js';
 import { NAV_ITEMS, normalizeRoute, renderNavigation } from './navigation.js';
 import { getFormulaSchema, renderScreen } from './screens.js';
+import * as ChatService from './chat-service.js';
 
 const main = document.querySelector('#app-main');
 const nav = document.querySelector('#app-nav');
@@ -45,6 +46,7 @@ function render() {
     bindGlossarySearch();
   }
   if (route === 'teacher') bindTeacherScreen();
+  if (route === 'chat') bindChatScreen();
   if (route === 'academy') {
     bindAcademyAssessment();
     bindAcademyProgress();
@@ -998,6 +1000,223 @@ function bindCompetencyPath() {
       output.textContent = error instanceof Error ? error.message : 'Öğrenme önerisi oluşturulamadı.';
     }
   });
+}
+
+
+async function bindChatScreen() {
+  const status = document.querySelector('#chat-status');
+  const authPanel = document.querySelector('#chat-auth');
+  const workspace = document.querySelector('#chat-workspace');
+  const requests = document.querySelector('#chat-requests');
+  const conversations = document.querySelector('#chat-conversations');
+  const messages = document.querySelector('#chat-messages');
+  const messageForm = document.querySelector('#chat-message-form');
+  const blockButton = document.querySelector('#chat-block-user');
+  if (!status || !authPanel || !workspace) return;
+
+  let client = null;
+  let session = null;
+  let activeConversation = null;
+  let activePeer = null;
+  let activeChannel = null;
+  let renderedMessageIds = new Set();
+
+  const setStatus = (message, isError = false) => {
+    status.textContent = message;
+    status.classList.toggle('chat-error', isError);
+  };
+  const button = (label, action, className = 'secondary-button') => {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.className = className;
+    element.textContent = label;
+    element.addEventListener('click', action);
+    return element;
+  };
+  const renderMessage = (message) => {
+    if (!message || renderedMessageIds.has(message.id)) return;
+    renderedMessageIds.add(message.id);
+    const article = document.createElement('article');
+    article.className = message.sender_id === session.user.id ? 'chat-message own' : 'chat-message';
+    const body = document.createElement('p');
+    body.textContent = message.body;
+    const meta = document.createElement('small');
+    meta.textContent = new Date(message.created_at).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+    article.append(body, meta);
+    if (message.sender_id !== session.user.id) {
+      article.append(button('Bildir', async () => {
+        if (!window.confirm('Bu mesajı güvenlik ekibine bildirmek istiyor musun?')) return;
+        try {
+          await ChatService.reportMessage(message.id);
+          setStatus('Mesaj bildirimin alındı. Teşekkürler.');
+        } catch (error) { setStatus(error.message || 'Bildirim gönderilemedi.', true); }
+      }));
+    }
+    messages.append(article);
+    messages.scrollTop = messages.scrollHeight;
+  };
+  const renderEmpty = (target, message) => {
+    target.replaceChildren();
+    const note = document.createElement('p');
+    note.className = 'field-help';
+    note.textContent = message;
+    target.append(note);
+  };
+  const openConversation = async (item) => {
+    activeConversation = item.id;
+    activePeer = item.peer;
+    document.querySelector('#chat-peer-name').textContent = item.peer.display_name;
+    document.querySelector('#chat-peer-handle').textContent = '@' + item.peer.username + ' · Birebir sohbet';
+    blockButton.hidden = false;
+    messageForm.hidden = false;
+    renderedMessageIds = new Set();
+    renderEmpty(messages, 'Mesajlar yükleniyor…');
+    if (activeChannel) await ChatService.removeConversationChannel(activeChannel);
+    const history = await ChatService.getMessages(item.id);
+    messages.replaceChildren();
+    history.forEach(renderMessage);
+    if (!history.length) renderEmpty(messages, 'Henüz mesaj yok. Saygılı ve konuya uygun bir selamla başlayabilirsin.');
+    activeChannel = await ChatService.subscribeToConversation(item.id, (message) => renderMessage(message));
+  };
+  const refreshLists = async () => {
+    const [incoming, threads] = await Promise.all([
+      ChatService.getIncomingRequests(session.user.id),
+      ChatService.getConversations(session.user.id)
+    ]);
+    requests.replaceChildren();
+    if (!incoming.length) renderEmpty(requests, 'Bekleyen istek yok.');
+    for (const item of incoming) {
+      const row = document.createElement('div');
+      row.className = 'chat-list-row';
+      const label = document.createElement('span');
+      label.textContent = item.sender.display_name + ' · @' + item.sender.username;
+      row.append(label, button('Kabul et', async () => {
+        try { await ChatService.acceptContactRequest(item.id); setStatus('İstek kabul edildi.'); await refreshLists(); }
+        catch (error) { setStatus(error.message || 'İstek kabul edilemedi.', true); }
+      }, 'primary-button'), button('Reddet', async () => {
+        try { await ChatService.declineContactRequest(item.id); await refreshLists(); }
+        catch (error) { setStatus(error.message || 'İstek reddedilemedi.', true); }
+      }));
+      requests.append(row);
+    }
+    conversations.replaceChildren();
+    if (!threads.length) renderEmpty(conversations, 'Henüz sohbet yok. Bir kullanıcı adıyla istek gönderebilirsin.');
+    for (const item of threads) {
+      const row = button(item.peer.display_name + ' · @' + item.peer.username, async () => {
+        try { await openConversation(item); setStatus('Sohbet bağlantısı kuruldu.'); }
+        catch (error) { setStatus(error.message || 'Sohbet açılamadı.', true); }
+      }, 'chat-contact-button');
+      conversations.append(row);
+    }
+  };
+
+  document.querySelector('#chat-signin-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setStatus('Giriş yapılıyor…');
+    try {
+      const result = await ChatService.signIn(String(form.get('email')).trim(), String(form.get('password')));
+      if (result.error) throw result.error;
+      await initializeSession();
+    } catch (error) { setStatus(error.message || 'Giriş başarısız.', true); }
+  });
+  document.querySelector('#chat-signup-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const username = String(form.get('username')).trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,24}$/.test(username)) { setStatus('Kullanıcı adı 3-24 karakter olmalı; harf, rakam ve alt çizgi kullan.', true); return; }
+    setStatus('Hesap oluşturuluyor…');
+    try {
+      const result = await ChatService.signUp({
+        email: String(form.get('email')).trim(),
+        password: String(form.get('password')),
+        username,
+        displayName: String(form.get('displayName'))
+      });
+      if (result.error) throw result.error;
+      if (!result.data.session) {
+        setStatus('Hesap oluşturuldu. E-posta doğrulamasını tamamladıktan sonra giriş yap.');
+      } else {
+        await initializeSession();
+      }
+    } catch (error) { setStatus(error.message || 'Hesap oluşturulamadı.', true); }
+  });
+  document.querySelector('#chat-signout')?.addEventListener('click', async () => {
+    try {
+      if (activeChannel) await ChatService.removeConversationChannel(activeChannel);
+      await ChatService.signOut();
+      session = null; activeChannel = null; activeConversation = null; activePeer = null;
+      workspace.hidden = true; authPanel.hidden = false;
+      setStatus('Oturum kapatıldı.');
+    } catch (error) { setStatus(error.message || 'Çıkış yapılamadı.', true); }
+  });
+  document.querySelector('#chat-contact-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const username = String(form.get('username')).trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,24}$/.test(username)) { setStatus('Kullanıcı adı biçimi geçersiz.', true); return; }
+    try {
+      await ChatService.sendContactRequest(username);
+      event.currentTarget.reset();
+      setStatus('İletişim isteği gönderildi. Karşı taraf kabul ederse sohbet açılır.');
+    } catch (error) { setStatus(error.message || 'İstek gönderilemedi.', true); }
+  });
+  messageForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!activeConversation || !session) return;
+    const input = document.querySelector('#chat-message-input');
+    const body = input.value.trim();
+    if (!body || body.length > 1000) return;
+    const submit = messageForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      await ChatService.sendMessage(activeConversation, session.user.id, body);
+      input.value = '';
+      const history = await ChatService.getMessages(activeConversation);
+      messages.replaceChildren(); renderedMessageIds = new Set();
+      history.forEach(renderMessage);
+      setStatus('Mesaj gönderildi.');
+    } catch (error) { setStatus(error.message || 'Mesaj gönderilemedi.', true); }
+    finally { submit.disabled = false; }
+  });
+  blockButton?.addEventListener('click', async () => {
+    if (!activePeer || !window.confirm('@' + activePeer.username + ' engellensin mi? Bu kişiyle sohbet erişimi kapatılır.')) return;
+    try {
+      await ChatService.blockUser(activePeer.id);
+      if (activeChannel) await ChatService.removeConversationChannel(activeChannel);
+      activeChannel = null; activeConversation = null; activePeer = null;
+      blockButton.hidden = true; messageForm.hidden = true;
+      document.querySelector('#chat-peer-name').textContent = 'Bir sohbet seç';
+      document.querySelector('#chat-peer-handle').textContent = 'Engellenen kişiyle iletişim kapatıldı.';
+      renderEmpty(messages, 'Sohbet erişimi kapatıldı.');
+      setStatus('Kullanıcı engellendi.');
+      await refreshLists();
+    } catch (error) { setStatus(error.message || 'Kullanıcı engellenemedi.', true); }
+  });
+
+  async function initializeSession() {
+    const result = await ChatService.getSession();
+    client = result.client;
+    session = result.session;
+    if (!session) {
+      authPanel.hidden = false; workspace.hidden = true;
+      setStatus('Sohbet için doğrulanmış hesabınla giriş yap.');
+      return;
+    }
+    authPanel.hidden = true; workspace.hidden = false;
+    document.querySelector('#chat-account-label').textContent = 'Oturum: ' + session.user.email;
+    setStatus('Sohbet hesabın hazır. Kişi isteklerini kontrol ediyorum…');
+    await refreshLists();
+    setStatus('Çevrim içi sohbet hazır.');
+  }
+
+  try {
+    // Dynamic SDK loading keeps the rest of the textile learning app usable offline.
+    await initializeSession();
+  } catch (error) {
+    authPanel.hidden = true; workspace.hidden = true;
+    setStatus(error.message || 'Sohbet hizmetine bağlanılamadı.', true);
+  }
 }
 
 function bindCalculator() {
