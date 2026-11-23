@@ -13,9 +13,11 @@ import java.io.File
  * CPU-first LiteRT-LM lifecycle wrapper.
  *
  * MainActivity exposes this engine through a guarded native bridge and a
- * dedicated single-thread executor. The configured trust gate (release-pinned
- * SHA-256 artifact verification or a separately configured publisher-signature
- * verifier) and device preflight checks must pass before loading.
+ * dedicated single-thread executor. The configured trust gate must pass before
+ * loading: this may be release-pinned SHA-256 artifact verification or a
+ * separately configured publisher-signature verifier. These are distinct trust
+ * modes; a pinned digest is not a publisher signature. Device preflight checks
+ * must also pass before loading.
  */
 internal class OfflineAiEngine(
     context: Context,
