@@ -192,3 +192,12 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Service Worker cache v38'e yükseltildi.
 - Bu commitler için yeni GitHub Actions sonuçları henüz bekleniyor. Android emülatör ve fiziksel cihaz kabulü başarılı ilan edilmez; uygulama sürüm numarası bu görsel aşamada değiştirilmedi.
 - Ara APK/ZIP teslim edilmez.
+
+
+Stage 560 — Android OCR yaşam döngüsü güvenliği
+- Android OCR TextRecognizer lazy delegate üzerinden yönetiliyor; OCR hiç kullanılmadıysa Activity kapanırken gereksiz motor başlatılmıyor.
+- Görsel OCR, ML Kit işlemi tamamlanana kadar tek OCR executor üzerinde bekleniyor; bitmap her durumda finally bloğunda serbest bırakılıyor. PDF OCR zaten aynı executor üzerinde Tasks.await ile sıralı çalışıyor.
+- TextRecognizer kapatma işi, kuyruktaki OCR işlemlerinden sonra aynı executor'a ekleniyor ve executor orderly shutdown ile kapatılıyor. Activity kapanışından sonra OCR sonuçlarının WebView'e gönderilmesi engelleniyor.
+- Android wrapper contract testine OCR lazy-init, await, bitmap temizliği ve teardown sıralaması kontrolleri eklendi.
+- Stage 559 CI'da Node code quality ve backend başarılı; Android SDK kurulumu, debug ve release derlemeleri başarılıydı. Yeni OCR lifecycle commitinden önceki emülatör testi daha yeni commit tarafından iptal edildi; bu nedenle emülatör sonucu henüz yok.
+- Ara APK/ZIP teslim edilmez; fiziksel cihaz doğrulaması yapılmadı.
