@@ -4,13 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const root=new URL('../BURTEKS-AI/backend/database/migrations/',import.meta.url);
-const [store,search,sources,adapter,revisions,sourceRevisions]=await Promise.all([
+const [store,search,sources,adapter,revisions,sourceRevisions,sourceImpacts]=await Promise.all([
  readFile(new URL('002_texora_knowledge_store.sql',root),'utf8'),
  readFile(new URL('004_texora_search_index.sql',root),'utf8'),
  readFile(new URL('001_educational_knowledge.sql',root),'utf8'),
  readFile(new URL('../src/core/texora-postgres-adapter.js',import.meta.url),'utf8'),
  readFile(new URL('006_texora_content_revision_history.sql',root),'utf8'),
- readFile(new URL('007_texora_source_revision_history.sql',root),'utf8')
+ readFile(new URL('007_texora_source_revision_history.sql',root),'utf8'),
+ readFile(new URL('008_texora_source_revision_impacts.sql',root),'utf8')
 ]);
 test('Stage 600 migration dependencies and retrieval-view columns are consistent',()=>{
  for(const col of ['id','title','review_status','rights_status','scope']) assert.ok(store.includes(col));
@@ -73,4 +74,14 @@ test('Stage 607 preserves source editions and binds exact source snapshots to co
  assert.match(sourceRevisions,/trg_texora_content_revision_history_immutable/);
  assert.match(sourceRevisions,/trg_texora_source_revision_history_immutable/);
  assert.match(sourceRevisions,/trg_texora_content_revision_sources_immutable/);
+});
+
+test('Stage 608 source edition changes create a review queue for all affected content revisions',()=>{
+ assert.match(sourceImpacts,/knowledge_source_revision_impacts/);
+ assert.match(sourceImpacts,/UNIQUE\(source_id,previous_source_revision,current_source_revision,content_id,content_revision\)/);
+ assert.match(sourceImpacts,/FROM knowledge_content_revision_sources crs/);
+ assert.match(sourceImpacts,/FROM knowledge_content_sources cs/);
+ assert.match(sourceImpacts,/review_status IN \('OPEN','REVIEWED','NOT_APPLICABLE'\)/);
+ assert.match(sourceImpacts,/CREATE OR REPLACE VIEW open_knowledge_source_revision_impacts/);
+ assert.match(sourceImpacts,/NEW\.revision = OLD\.revision \+ 1/);
 });
