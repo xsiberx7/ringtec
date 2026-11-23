@@ -105,10 +105,12 @@ export function renderHome() {
     <section class="panel assistant-chat-entry">
       <form id="assistant-home-form" class="knowledge-form">
         <label class="field-label" for="assistant-home-prompt">BURTEKS-AI'ye sor</label>
-        <textarea id="assistant-home-prompt" class="control" rows="3" maxlength="1200" placeholder="Örn. 30 Ne ipliğin Tex karşılığı nedir? veya ring eğirmeyi açıkla." required></textarea>
-        <button class="primary-button" type="submit">Gönder →</button>
+        <textarea id="assistant-home-prompt" class="control" rows="4" maxlength="1200" placeholder="BURTEKS-AI’ye yaz veya konuş…"></textarea>
+        <div class="assistant-input-tools"><label class="assistant-attach-button" for="assistant-file-input">＋ Dosya ekle</label><input id="assistant-file-input" type="file" accept=".txt,.md,.csv,.json,.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" multiple hidden><button type="button" id="assistant-voice-button" class="assistant-tool-button" aria-pressed="false">🎙️ Sesle sor</button><button type="submit" class="assistant-send-button" aria-label="Gönder">↑</button></div>
+        <div id="assistant-file-list" class="assistant-file-list" aria-live="polite"></div>
       </form>
-      <div id="assistant-home-response" class="result-panel" role="status" aria-live="polite">Soru gönderildiğinde uygun araç belirlenir ve ilgili çalışma ekranı açılır. Bu yönlendirme katmanı henüz canlı LLM bağlantısı değildir.</div>
+      <div id="assistant-home-response" class="result-panel assistant-response" role="status" aria-live="polite">Sorunu yaz, dosya ekle veya sesli anlat. Yerel hesaplama ve sözlük araçları çalışır; canlı Gemini/LLM bağlantısı henüz kurulmadı.</div>
+      <button type="button" id="assistant-speak-response" class="assistant-tool-button" hidden>🔊 Yanıtı seslendir</button>
     </section>
     <section class="feature-grid assistant-tool-shortcuts" aria-label="Asistan araçları">
       ${card('Hesaplama motoru','İplik ve kumaş teorik hesapları.','ENGINE','calculations')}
