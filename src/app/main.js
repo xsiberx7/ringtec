@@ -39,12 +39,13 @@ let pendingGlossaryTermId = null;
 let cleanupChatScreen = null;
 
 function render() {
+  let route = 'home';
   if (!main || !nav) {
     console.error('BURTEKS-AI shell elements are missing.');
     return;
   }
   try {
-    const route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
+    route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
     if (route !== 'chat' && cleanupChatScreen) {
       try { cleanupChatScreen(); } finally { cleanupChatScreen = null; }
     }
@@ -460,6 +461,7 @@ function bindKnowledgeScreen() {
       }
     } catch (error) {
       searchResults.textContent = error instanceof Error ? error.message : 'Arama yapılamadı.';
+      reportStorageError(status, retryButton, error, 'Arama yapılamadı.');
     }
   }
 
