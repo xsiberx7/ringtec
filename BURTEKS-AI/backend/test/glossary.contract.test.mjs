@@ -191,3 +191,14 @@ test('candidate glossary sources never promote draft terms to reviewed status', 
     assert.equal(entry.reviewedAt, undefined);
   }
 });
+
+
+test('glossary search normalizes Turkish diacritics and prioritizes term matches', () => {
+  const dokuma = searchGlossary(TEXTILE_GLOSSARY, 'dokuma', true);
+  assert.equal(dokuma[0].term, 'Dokuma kumaş');
+  const asciiKumas = searchGlossary(TEXTILE_GLOSSARY, 'kumas gramaji', true);
+  assert.ok(asciiKumas.some((entry) => entry.term === 'Kumaş gramajı'));
+  const multiToken = searchGlossary(TEXTILE_GLOSSARY, 'renk hasligi', true);
+  assert.ok(multiToken.some((entry) => entry.term === 'Renk haslığı'));
+  assert.deepEqual(searchGlossary(TEXTILE_GLOSSARY, 'bulunmayan terim', true), []);
+});
