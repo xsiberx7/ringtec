@@ -1894,3 +1894,7 @@ DOCX/ODT, temel XLSX/ODS ve PPTX/ODP içerik metni için yerel ZIP/XML çıkarı
 
 ## Stage 554 — Office dosya testleri
 DOCX ve XLSX için sıkıştırılmış ZIP fixture'ları oluşturan Node regresyon testleri eklendi; bozuk Office ZIP hata yönetimi test kapsamına alındı. XLSX sharedStrings birleştirme ve inline string hücre desteği geliştirildi. Dosyalar GitHub'dan tekrar okundu ancak testler bu oturumda çalıştırılmadı; Android cihaz/WebView kabulü bekliyor. Service Worker cache v34.
+
+
+## Stage 555 — Dosya güvenliği ve CI
+Office ZIP okuyucusuna dosya/merkez dizin sınır kontrolleri ve tek ZIP girdisi için 6 MB açılma sınırı eklendi. XLSX inline string ve birden çok sayfa testleri eklendi. `npm test` komutunu tanımlayan kök package.json ve Node 22 GitHub Actions kalite iş akışı oluşturuldu. İş akışının çalıştığı henüz doğrulanmadı; Android WebView ve gerçek OCR motoru entegrasyonu bekliyor. Cache v35.
