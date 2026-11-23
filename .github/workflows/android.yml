@@ -59,7 +59,16 @@ jobs:
       - name: Android debug ve release derlemesi
         run: gradle -p android testDebugUnitTest assembleDebug assembleRelease
 
-      - name: Android emulator smoke testleri\n        uses: reactivecircus/android-emulator-runner@v2\n        with:\n          api-level: 35\n          target: google_apis\n          arch: x86_64\n          profile: pixel_2\n          script: gradle -p android connectedDebugAndroidTest\n\n      - name: APK içeriğini doğrula
+      - name: Android emülatör testleri
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: gradle -p android connectedDebugAndroidTest
+
+      - name: APK içeriğini doğrula
         shell: bash
         run: |
           DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
@@ -79,7 +88,7 @@ jobs:
           test -s "$RELEASE_APK"
           for APK in "$DEBUG_APK" "$RELEASE_APK"; do
             BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK")"
-            grep -F "package: name='com.burteks.ai' versionCode='67' versionName='0.3.73-dev'" <<< "$BADGING"
+            grep -F "package: name='com.burteks.ai' versionCode='68' versionName='0.3.74-dev'" <<< "$BADGING"
             grep -F "sdkVersion:'24'" <<< "$BADGING"
             grep -F "targetSdkVersion:'35'" <<< "$BADGING"
             unzip -l "$APK" | grep -F "assets/www/app/index.html"
