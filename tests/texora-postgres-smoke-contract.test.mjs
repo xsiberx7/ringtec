@@ -13,7 +13,8 @@ test('Stage 602 runner applies migrations in dependency order and stops on error
  assert.match(runner,/while \[ "\$pass" -le 2 \]/);
  assert.match(runner,/pass=\$\(\(pass \+ 1\)\)/);
  const ordered=['001_educational_knowledge.sql','002_texora_knowledge_store.sql',
-  '003_texora_ingestion_pipeline.sql','004_texora_search_index.sql'];
+  '003_texora_ingestion_pipeline.sql','004_texora_search_index.sql',
+  '005_texora_terminology.sql','006_texora_content_revision_history.sql'];
  let previous=-1;
  for(const name of ordered) {
   const position=runner.indexOf(name);
@@ -27,10 +28,15 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
   'knowledge_content_sources','knowledge_chunks','knowledge_search_documents',
   'eligible_knowledge_search_documents','plainto_tsquery',
   'Chapter 1, page 1','TEXORA test publisher','CURRENT_DATE + 1','CURRENT_DATE - 1',
-  'Future-dated knowledge leaked','Expired knowledge leaked','RAISE EXCEPTION']) {
+  'Future-dated knowledge leaked','Expired knowledge leaked',
+  'texora-smoke-revision-2','Knowledge revision history did not preserve the prior snapshot',
+  'Old revision remained eligible after publishing the next revision',
+  'Content changes require a new knowledge revision','RAISE EXCEPTION']) {
   assert.ok(fixture.includes(marker),'smoke fixture must include '+marker);
  }
  assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
  assert.match(fixture,/cs\.source_location IS NOT NULL/);
  assert.match(fixture,/UPDATE knowledge_chunks SET review_status='UNREVIEWED'/);
+ assert.match(fixture,/UPDATE knowledge_contents[\\s\\S]*revision=2/);
+ assert.match(fixture,/knowledge_content_revision_history/);
 });
