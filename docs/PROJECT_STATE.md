@@ -79,3 +79,9 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - 1,5 MB dosya sınırı ve 12.000 karakter metin sınırı; JSON normalize, HTML/RTF temel temizleme.
 - Dosya durumları kullanıcıya raporlanır; genel AI/multimodal analiz backend'i yok.
 - Service Worker cache v26; test ve cihaz doğrulaması pending.
+
+
+## Stage 547 — Dosya türü sınıflandırma
+- MIME ve uzantı bazlı kategoriler (image/PDF/document/spreadsheet/presentation/text/other).
+- Asistan dosya context'ine kategori bilgisi ekler; sınıflandırma içerik analizinin yerine geçmez.
+- Cache v27; test/CI/Android doğrulaması pending.
