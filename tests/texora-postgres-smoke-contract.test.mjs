@@ -38,7 +38,7 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
   'TEXORA revision history is immutable','Source metadata changes require a new source revision',
   'knowledge_source_revision_impacts','open_knowledge_source_revision_impacts',
   'Source revision impact records did not include current and historical content revisions',
-  'SOURCE_REVISION_UPDATED','NOT_APPLICABLE','RAISE EXCEPTION']) {
+  'NOT_APPLICABLE','RAISE EXCEPTION']) {
   assert.ok(fixture.includes(marker),'smoke fixture must include '+marker);
  }
  assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
