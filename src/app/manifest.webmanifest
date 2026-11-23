@@ -1,7 +1,7 @@
 {
-  "name": "BURTEKS-AI",
-  "short_name": "BURTEKS-AI",
-  "description": "Tekstil eğitimi ve teknik referans platformu",
+  "name": "BURTEKS AI ONE",
+  "short_name": "BURTEKS AI ONE",
+  "description": "Tekstil sektörünün tüm uzmanlık alanları için eğitim, teknik bilgi ve hesaplama platformu",
   "lang": "tr-TR",
   "start_url": "./index.html#home",
   "display": "standalone",

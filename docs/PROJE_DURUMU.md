@@ -2077,3 +2077,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kota/erişim/yazma hataları yeniden denemeye yönlendirilir; sıradan doğrulama hatalarında gereksiz depolama yeniden denemesi sunulmaz.
 - Başarılı durumlarda canlı bölge bilgilendirici/polite moda döner. Yeniden deneme ekranın mevcut rotasını yeniden render ederek yapılır.
 - Yardımcı modül için sözleşme testleri eklendi; bu oturumda test, CI, Android derlemesi ve cihaz doğrulaması çalıştırılmadı.
+
+
+## Stage 587 — BURTEKS AI ONE marka ve geliştirici künyesi
+- Ürün adı BURTEKS AI ONE, slogan “Tekstil Dünyasının Ortak Zekâsı” olarak uygulama arayüzü, PWA manifesti ve Android launcher etiketinde güncellendi.
+- Footer üzerinden erişilen Hakkında ekranına geliştirici Abdurrahman Çiftçi ve telif bildirimi eklendi.
+- Telif metni özgün yazılım ve özgün proje içeriği ile sınırlandırıldı; üçüncü taraf kaynak ve markalarının hakları ayrıca belirtildi.
+- Service Worker cache v44.
+- Otomatik test, CI, Android build ve cihaz doğrulaması bu commit için henüz çalıştırılmadı; BEKLEMEDE.

@@ -577,12 +577,35 @@ export function renderTeacher() {
   `;
 }
 
+export function renderAbout() {
+  return `
+    <section class="page-heading compact">
+      <p class="eyebrow">BURTEKS AI ONE</p>
+      <h1>Hakkında</h1>
+      <p class="lead">Tekstil Dünyasının Ortak Zekâsı.</p>
+    </section>
+    <section class="panel about-panel">
+      <h2>Platformun amacı</h2>
+      <p>BURTEKS AI ONE; tekstil sektörünün farklı uzmanlık alanlarında çalışanlar, öğrenciler, eğitimciler ve teknik uzmanlar için ortak bir eğitim ve teknik bilgi platformudur. İçerik ve araçlar kullanıcının kendi alanına ve öğrenme ihtiyacına göre değerlendirilir.</p>
+      <h2>Geliştirici</h2>
+      <p><strong>Abdurrahman Çiftçi</strong></p>
+      <h2>Telif bildirimi</h2>
+      <p>© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır. Bu bildirim, hak sahibine ait olan özgün yazılım ve özgün proje içerikleri için geçerlidir.</p>
+      <p>Üçüncü taraf markaları, standartları, yayınları, dokümanları, görselleri ve kaynak içerikleri kendi hak sahiplerine aittir. Bunların kullanımı ilgili lisans, izin ve kullanım koşullarına tabidir.</p>
+      <h2>Kullanım kapsamı</h2>
+      <p>Platform tekstil eğitimi, teknik referans, teorik hesaplama ve simülasyon amaçlıdır. Canlı fabrika operasyonlarını, gerçek stok/sipariş/üretim/kalite/bakım kayıtlarını veya makine kontrolünü yönetmez. Teknik sonuçlar uygulamaya alınmadan önce yetkin uzman tarafından doğrulanmalıdır.</p>
+      <p class="field-help">Marka ve telif bildirimleri, ilgili hakların resmî tescil edildiği anlamına gelmez.</p>
+    </section>
+  `;
+}
+
 export function getFormulaIds() {
   return Object.freeze(Object.keys(FORMULAS));
 }
 
 export function renderScreen(route) {
   switch (route) {
+    case 'about': return renderAbout();
     case 'calculations': return renderCalculations();
     case 'academy': return renderAcademy();
     case 'knowledge': return renderKnowledge();

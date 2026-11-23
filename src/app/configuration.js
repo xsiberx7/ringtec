@@ -1,5 +1,5 @@
 export const APP_CONFIG = Object.freeze({
-  name: 'BURTEKS-AI',
+  name: 'BURTEKS AI ONE',
   version: '0.3.78-dev',
   locale: 'tr-TR',
   defaultRoute: 'home',
