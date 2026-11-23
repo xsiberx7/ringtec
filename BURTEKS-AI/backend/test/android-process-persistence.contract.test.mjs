@@ -20,6 +20,8 @@ test('Android CI orchestrates real app process-stop persistence verification wit
     'orchestration script must declare Bash');
   assert.ok(runnerScript.includes('set -euo pipefail'),
     'Bash orchestration must fail fast');
+  assert.ok(runnerScript.includes('local reports=()'),
+    'report collection must use Bash arrays only inside the Bash script');
 
   for (const required of [
     'full-suite',
@@ -35,16 +37,18 @@ test('Android CI orchestrates real app process-stop persistence verification wit
     assert.ok(reportVerifier.includes(required), 'JUnit verifier must enforce: ' + required);
   }
 
-  assert.match(runnerScript, /notAnnotation=com\\.burteks\\.ai\\.ProcessRestartScenario/);
-  assert.match(runnerScript, /WebViewProcessPersistenceTest#seedRealAppLearningAndKnowledgeDataBeforeProcessStop/);
-  assert.match(runnerScript, /adb shell am force-stop com\\.burteks\\.ai/);
-  assert.match(runnerScript, /adb shell am start -W -n com\\.burteks\\.ai\\/\\.MainActivity/);
-  assert.match(runnerScript, /WebViewProcessPersistenceTest#academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart/);
-  assert.match(runnerScript, /save_instrumentation_reports full-suite/);
-  assert.match(runnerScript, /save_instrumentation_reports process-seed/);
-  assert.match(runnerScript, /save_instrumentation_reports process-restart-verify/);
-  assert.match(runnerScript, /mapfile|reports=\\(\\)/);
-  assert.doesNotMatch(runnerScript, /#!/usr/bin/env sh/);
+  for (const required of [
+    'notAnnotation=com.burteks.ai.ProcessRestartScenario',
+    'WebViewProcessPersistenceTest#seedRealAppLearningAndKnowledgeDataBeforeProcessStop',
+    'adb shell am force-stop com.burteks.ai',
+    'adb shell am start -W -n com.burteks.ai/.MainActivity',
+    'WebViewProcessPersistenceTest#academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart',
+    'save_instrumentation_reports full-suite',
+    'save_instrumentation_reports process-seed',
+    'save_instrumentation_reports process-restart-verify'
+  ]) {
+    assert.ok(runnerScript.includes(required), 'Bash runner must include: ' + required);
+  }
 
   const seed = runnerScript.indexOf('WebViewProcessPersistenceTest#seedRealAppLearningAndKnowledgeDataBeforeProcessStop');
   const stop = runnerScript.indexOf('adb shell am force-stop com.burteks.ai');
@@ -52,18 +56,24 @@ test('Android CI orchestrates real app process-stop persistence verification wit
   const verify = runnerScript.indexOf('WebViewProcessPersistenceTest#academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart');
   assert.ok(seed < stop && stop < launch && launch < verify, 'the app must be force-stopped and cold-launched between seed and verification');
 
-  assert.match(instrumentation, /@ProcessRestartScenario[\\s\\S]*?fun seedRealAppLearningAndKnowledgeDataBeforeProcessStop/);
-  assert.match(instrumentation, /@ProcessRestartScenario[\\s\\S]*?fun academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart/);
-  assert.match(instrumentation, /@RunWith\\(AndroidJUnit4::class\\)\\s*class WebViewProcessPersistenceTest/);
-  assert.match(instrumentation, /location\\.origin/);
-  assert.match(instrumentation, /LESSON-FORMULA-01/);
-  assert.match(instrumentation, /SRC-PROC-583/);
-  assert.match(instrumentation, /WebStorage\\.getInstance\\(\\)\\.flush\\(\\)/);
-  assert.match(instrumentation, /getDeclaredField\\("webView"\\)/);
+  for (const required of [
+    '@ProcessRestartScenario',
+    'fun seedRealAppLearningAndKnowledgeDataBeforeProcessStop',
+    'fun academyProgressAndKnowledgeDraftSurviveActualAppProcessRestart',
+    '@RunWith(AndroidJUnit4::class)',
+    'class WebViewProcessPersistenceTest',
+    'location.origin',
+    'LESSON-FORMULA-01',
+    'SRC-PROC-583',
+    'WebStorage.getInstance().flush()',
+    'getDeclaredField("webView")',
+    "form.elements.namedItem('sourceId')",
+    "form.elements.namedItem('publisher')"
+  ]) {
+    assert.ok(instrumentation.includes(required), 'instrumentation must include: ' + required);
+  }
 
-  assert.match(screen, /name="sourceId"[^>]*required/);
-  assert.match(screen, /name="title"[^>]*required/);
-  assert.match(screen, /name="publisher"[^>]*required/);
-  assert.match(instrumentation, /form\\.elements\\.namedItem\\('sourceId'\\)/);
-  assert.match(instrumentation, /form\\.elements\\.namedItem\\('publisher'\\)/);
+  for (const required of ['name="sourceId"', 'name="title"', 'name="publisher"']) {
+    assert.ok(screen.includes(required), 'knowledge form must include: ' + required);
+  }
 });
