@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateAcademyCourse, validateAcademyAssessment, evaluateAcademyAssessment } from '../../../src/core/academy.mjs';
 import { createAcademyProgressStore, validateAcademyProgress } from '../../../src/core/academy-progress.mjs';
+import { ACADEMY_COURSES } from '../../../src/app/academy-catalog.js';
 
 function course(overrides = {}) {
   return {
@@ -210,4 +211,15 @@ test('Academy progress reports when device storage is unavailable without overwr
   assert.throws(() => store.load(), /yerel depodan okunamadı/);
   assert.throws(() => store.setCompleted('LESSON-01', true), /yerel depodan okunamadı/);
   assert.throws(() => store.clear());
+});
+
+
+test('Academy includes the introductory textile quality course and linked lesson prerequisites', () => {
+  const course = ACADEMY_COURSES.find((item) => item.courseId === 'COURSE-TEXTILE-QUALITY-01');
+  assert.ok(course);
+  assert.equal(course.lessonCount, 2);
+  const lessons = course.modules.flatMap((module) => module.lessons);
+  assert.deepEqual(lessons[1].prerequisiteLessonIds, ['LESSON-TEXTILE-QUALITY-01']);
+  assert.ok(lessons.every((lesson) => lesson.contentBlocks.some((block) => block.type === 'CAUTION')));
+  assert.equal(course.usageScope, 'EDUCATIONAL_CONTENT');
 });
