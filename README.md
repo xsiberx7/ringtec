@@ -1,6 +1,6 @@
-# BURTEKS-AI
+# BURTEKS AI ONE
 
-**Advanced Textile Education, Technical Knowledge and AI Assistant Platform**
+**Tekstil Dünyasının Ortak Zekâsı — Eğitim, Teknik Bilgi, Hesaplama ve AI Platformu**
 
 - Development version: **0.3.25-dev**
 - Android application ID: `com.burteks.ai`
@@ -8,7 +8,7 @@
 
 ## Purpose
 
-BURTEKS-AI is an Android-oriented textile learning and technical reference application. It combines educational lessons, technical glossary and references, engineering calculation candidates, competency learning paths, and a grounded AI technical-teacher architecture.
+BURTEKS AI ONE is an Android-oriented textile learning and technical reference application for the full textile sector and its different professional disciplines. It combines educational lessons, technical glossary and references, engineering calculation candidates, competency learning paths, and a grounded AI technical-teacher architecture.
 
 ## Current capabilities
 
@@ -29,6 +29,14 @@ BURTEKS-AI is an Android-oriented textile learning and technical reference appli
 - Glossary terms remain DRAFT until an authorised technical reviewer checks the full sources.
 - No offline LLM is bundled or connected yet. Qwen3 1.7B LiteRT-LM INT4 is the current integration candidate; AI teacher integration remains gated by compatibility, memory, source-grounding and device acceptance tests.
 - Academy progress and technical drafts remain on the device unless the user explicitly exports a backup. No cloud sync is implemented.
+
+## Developer and copyright
+
+- Developer: **Abdurrahman Çiftçi**.
+- Copyright notice: **© 2026 Abdurrahman Çiftçi. All rights reserved** for the original software and original project content, to the extent owned by the rights holder.
+- Third-party trademarks, standards, publications, source materials and referenced content remain the property of their respective rights holders and are used subject to their own terms.
+- This attribution is not a trademark registration, copyright registration or legal determination of ownership.
+- In-app details are available under **Hakkında ve telif bilgileri**.
 
 ## Android build
 
