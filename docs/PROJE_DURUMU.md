@@ -2148,3 +2148,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Önceki aşamadaki DOM storage flush çağrısı korunuyor.
 - Stage 580 son kaynak CI run `45215774497` son kontrolde job başlangıcındaydı. Önceki run `45215741501` yeni commit nedeniyle iptal edildi; bu test başarısızlığı değildir.
 - Runtime instrumentation/JUnit kabulü hâlâ beklemede. Ayrıntı: `docs/stage-580-emulator-ci-diagnostics.md`.
+
+ 
+# Stage 582 — Bütünleşik WebView kalıcılık ve emülatör CI doğrulaması
+- Stage 581 dalının Stage 579/580 son test iyileştirmelerini içermediği tespit edildi. Stage 582, Stage 580 dalının son commit'i 49203682f3883f77b82311ad5f42fa19fc7eeb1f üzerinden oluşturularak eksik test iyileştirmelerini korur.
+- Instrumentation testi ilk WebView yazımından sonra WebStorage.getInstance().flush() çağırır; ilk ve ikinci WebView'in aynı beklenen HTTPS origin'inde olduğunu ve localStorage değerinin korunduğunu doğrular. Node contract testleri de bu kontrolleri kapsar.
+- Android emulator boot timeout 900 saniye, emulator adımı timeout 45 dakika; açılış sonrası ADB animasyon ayarı komutu kapalıdır. Job toplam timeout 60 dakika olarak kalır.
+- Bu test aynı süreçte WebView örneklerini yeniden oluşturur; Android process kill/force-stop/cold launch kabulü değildir.
+- CI, JUnit, APK içerik ve fiziksel cihaz doğrulamaları beklemede. Ayrıntı: docs/stage-582-integrated-webview-emulator-validation.md.
