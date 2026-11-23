@@ -1133,3 +1133,6 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 172. Stage 580 WebView kalıcılık testi, ilk WebView localStorage yazımından sonra `location.origin` değerinin beklenen HTTPS origin olduğunu; ikinci WebView'de ise aynı origin ile birlikte saklanan değerin korunduğunu doğrulamalıdır. Runtime kabulü için emülatör JUnit sonucu gereklidir.
+
+ 
+173. Stage 582 bütünleşik WebView/CI kabulü: ilk WebView localStorage yazımı tamamlandıktan sonra DOM storage flush edilir; ilk origin https://burteks-stage574.test olmalı; ikinci WebView aynı origin ve saklanan değeri birlikte doğrulamalıdır. CI emülatör boot timeout 900 saniye, emülatör adımı 45 dakika ve post-boot ADB animasyon ayarı kapalı olmalıdır. Runtime kabulü yalnızca başarılı connectedDebugAndroidTest ve ilgili JUnit testcase raporuyla verilir. Bu test uygulama sürecinin öldürülüp yeniden başlatıldığını kanıtlamaz.
