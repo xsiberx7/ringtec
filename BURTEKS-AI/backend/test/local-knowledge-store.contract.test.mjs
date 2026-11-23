@@ -762,3 +762,35 @@ test('local reviewer can explicitly review and later revoke a source-linked clai
   assert.equal(revoked.claims[0].reviewedBy, undefined);
   assert.equal(store.search('cotton').length, 0);
 });
+
+
+test('temporary local knowledge storage read failure is reported without writing or replacing saved drafts', () => {
+  const key = 'burteks-ai.knowledge.drafts.v1';
+  const saved = JSON.stringify({ schemaVersion: 1, sources: [], claims: [], machineReferences: [] });
+  const values = new Map([[key, saved]]);
+  let rejectReads = false;
+  let writes = 0;
+  const storage = {
+    getItem(name) {
+      if (rejectReads) throw new Error('storage temporarily unavailable');
+      return values.has(name) ? values.get(name) : null;
+    },
+    setItem(name, value) {
+      writes += 1;
+      values.set(name, value);
+    }
+  };
+  const store = createLocalKnowledgeStore(storage);
+  assert.equal(store.load().claims.length, 0);
+  const beforeFailureWrites = writes;
+  rejectReads = true;
+
+  assert.throws(() => store.load(), /depodan okunamadı/);
+  assert.throws(() => store.exportData(), /depodan okunamadı/);
+  assert.equal(writes, beforeFailureWrites);
+  assert.equal(values.get(key), saved);
+
+  rejectReads = false;
+  assert.equal(createLocalKnowledgeStore(storage).load().claims.length, 0);
+  assert.equal(values.get(key), saved);
+});
