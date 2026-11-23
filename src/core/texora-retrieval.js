@@ -1,6 +1,6 @@
 // Stage 593: evidence-first retrieval helper. It returns evidence, never a fabricated answer.
 const tokenize = (value) => String(value ?? '').toLocaleLowerCase('tr-TR')
- .normalize('NFKC').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().split(/\\s+/).filter(Boolean);
+ .normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\s+/).filter(Boolean);
 const isEligible = (item) => item && item.scope === 'EDUCATIONAL_REFERENCE'
  && item.content_review_status === 'REVIEWED' && item.chunk_review_status === 'REVIEWED'
  && item.rights_status === 'APPROVED' && item.source && item.source.title
