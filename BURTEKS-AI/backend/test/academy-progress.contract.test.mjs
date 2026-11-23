@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAcademyProgressStore } from '../../../src/core/academy-progress.mjs';
+import { createAcademyProgressStore, validateAcademyProgress } from '../../../src/core/academy-progress.mjs';
 
 function memoryStorage() {
   const data = new Map();
@@ -49,16 +49,9 @@ test('academy progress store rejects duplicate lesson catalog and normalizes imp
 });
 
 test('academy progress rejects prototype-bearing payloads before normalization', () => {
-  const storage = memoryStorage();
-  const store = createAcademyProgressStore(storage, ['LESSON-01']);
   const inherited = Object.create({ schemaVersion: 1 });
   inherited.completedLessonIds = [];
-  assert.throws(() => store.importBackup(JSON.stringify({
-    format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1, progress: inherited
-  })), /JSON|biçimi|geçerli/);
-  assert.throws(() => store.importBackup(JSON.stringify({
-    format: 'BURTEKS-AI-ACADEMY-PROGRESS', formatVersion: 1,
-    progress: { schemaVersion: 1, completedLessonIds: [] }
-  }).replace('"schemaVersion": 1', '"schemaVersion": 1')), /bozuk|uyumsuz|sürümü/);
+  assert.throws(() => validateAcademyProgress(inherited, ['LESSON-01']), /düz bir nesne/);
+  const valid = validateAcademyProgress({ schemaVersion: 1, completedLessonIds: [] }, ['LESSON-01']);
+  assert.deepEqual(valid.completedLessonIds, []);
 });
-
