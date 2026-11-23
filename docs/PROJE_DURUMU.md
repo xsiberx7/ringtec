@@ -1687,3 +1687,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Trust gate JVM test fixture'ına imza doğrulama sırasında metadata dosyasını değiştiren test senaryosu eklendi; snapshot değişikliği reddedilmelidir.
 - Uygulama sürümü `0.3.57-dev`, Android versionCode 51.
 - CI ve fiziksel cihaz testleri henüz doğrulanmadı.
+
+
+## Stage 508 — Hash okumasında byte snapshot doğrulaması ve test dosyası düzeltmesi
+- Model SHA-256 akışında okunan byte sayısı artık sayılır; başlangıç snapshot'ını veya üst sınırı aşarsa işlem fail-closed reddedilir.
+- Hash tamamlandığında okunan byte miktarı başlangıç dosya uzunluğu ve imzalı manifest byte değeriyle eşleşmelidir.
+- Stage 507 metadata yarış testi Kotlin test sınıfının içine taşındı; önceki dosya kapanış konumu nedeniyle test derleme engeli riski giderildi.
+- Sürüm: 0.3.58-dev, Android versionCode 52. CI sonucu henüz doğrulanmamıştır.
