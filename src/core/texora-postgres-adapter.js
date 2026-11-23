@@ -1,15 +1,46 @@
-// Stage 599: deterministic, source-complete evidence mapping.
-// One stable citation is selected per chunk to prevent duplicate ranking rows.
-const safeRow=(row)=>({
+// Stage 604: validate and bound source metadata before it becomes user-facing evidence.
+const boundedText=(value,max)=>{
+ const text=String(value??'').trim();
+ return text?text.slice(0,max):null;
+};
+const validSourceDate=(value)=>{
+ if(value==null||value==='')return null;
+ const date=String(value);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return undefined;
+ const parsed=new Date(date+'T00:00:00Z');
+ return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===date?date:undefined;
+};
+const validSourceUrl=(value)=>{
+ if(value==null||value==='')return null;
+ try {
+  const url=new URL(String(value));
+  if(!['http:','https:'].includes(url.protocol)||!url.hostname||url.username||url.password)return undefined;
+  return url.toString();
+ } catch { return undefined; }
+};
+export function normalizeKnowledgeSource(row={}) {
+ const title=boundedText(row.source_title,240);
+ const locator=boundedText(row.source_locator,320);
+ const sourceId=row.source_id;
+ const sourceIdValid=(typeof sourceId==='number'&&Number.isSafeInteger(sourceId)&&sourceId>0)
+  ||(typeof sourceId==='string'&&/^\\d+$/.test(sourceId)&&!/^0+$/.test(sourceId));
+ const publishedAt=validSourceDate(row.source_published_at);
+ const url=validSourceUrl(row.source_url);
+ if(!title||!locator||!sourceIdValid||publishedAt===undefined||url===undefined)return null;
+ return {
+  title,locator,source_id:sourceId,
+  publisher:boundedText(row.source_publisher,160),
+  version:boundedText(row.source_version,80),
+  ...(publishedAt?{published_at:publishedAt}:{}),
+  ...(url?{url}:{})
+ };
+}
+const safeRow=(row,source)=>({
  scope:'EDUCATIONAL_REFERENCE',content_review_status:'REVIEWED',
  chunk_review_status:'REVIEWED',rights_status:'APPROVED',
  content_id:row.content_id,chunk_id:row.chunk_id,title:row.title,
- heading:row.heading_text,domain:row.domain_id,chunk_text:row.chunk_text,
- source:{
-  title:row.source_title,locator:row.source_locator,source_id:row.source_id,
-  publisher:row.source_publisher||null,version:row.source_version||null,
-  published_at:row.source_published_at||null,url:row.source_url||null
- }
+ heading:row.heading_text,domain:row.domain_id,chunk_text:String(row.chunk_text).trim(),
+ source
 });
 export const TEXORA_EVIDENCE_SQL=`SELECT d.content_id,d.chunk_id,d.title,d.heading_text,d.domain_id,
  c.chunk_text,src.title AS source_title,src.source_location AS source_locator,
@@ -38,6 +69,9 @@ export function createPostgresEvidenceAdapter({query}={}) {
   const bounded=String(term??'').trim().slice(0,500);
   if(!bounded||!domain||!['tr','en'].includes(language))return [];
   const rows=await query(TEXORA_EVIDENCE_SQL,[domain,language,bounded,50]);
-  return Array.isArray(rows)?rows.filter(r=>r&&r.source_title&&r.source_locator&&r.chunk_text).map(safeRow):[];
+  return Array.isArray(rows)?rows.filter(r=>r&&r.chunk_text&&String(r.chunk_text).trim())
+   .map(row=>({row,source:normalizeKnowledgeSource(row)}))
+   .filter(item=>item.source)
+   .map(item=>safeRow(item.row,item.source)):[];
  };
 }
