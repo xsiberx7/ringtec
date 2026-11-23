@@ -1,7 +1,7 @@
 # Stage 577 — CI kapsamı ve release credential koruması
 
 ## Tespit
-Stage 576'nın Stage 575'teki CI ayarlarıyla tetiklenen gerçek GitHub Actions kayıtları incelendi. Birden fazla ardışık commit aynı dalda yeni workflow çalıştırdığı için `concurrency.cancel-in-progress: true` önceki çalıştırmaları iptal etti. En son Stage 576 run'ında Node 22 kurulumundan sonraki `npm test` adımı başarılıydı; Android SDK kurulumu inceleme anında sürüyordu. Dolayısıyla Android Gradle/emülatör kabulü henüz verilmedi.
+Stage 576'nın Stage 575'teki CI ayarlarıyla tetiklenen gerçek GitHub Actions kayıtları incelendi. Birden fazla ardışık commit aynı dalda yeni workflow çalıştırdığı için `concurrency.cancel-in-progress: true` önceki çalıştırmaları iptal etti. Son Stage 576 run'ında `npm test`, Android SDK kurulumu, Gradle 8.9 kurulumu ve `testDebugUnitTest assembleDebug assembleRelease` adımları başarıyla tamamlandı. Android emulator instrumentation adımı inceleme anında henüz tamamlanmamıştı; dolayısıyla WebView DOM storage testine henüz PASS denmedi.
 
 ## Değişiklikler
 - Android workflow push path filtreleri eklendi: workflow dosyası, Android kaynakları, web uygulaması kaynakları, backend testleri, package.json ve package-lock.json.
