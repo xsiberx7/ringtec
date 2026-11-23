@@ -15,6 +15,7 @@ export async function extractAttachmentText(file){
  if(!file||file.size>MAX_FILE_BYTES)return {status:'size-limit',text:''};
  const name=file.name.toLowerCase(),type=file.type||'';
  if(classifyAttachment(file)==='pdf')return await extractPdfText(file);
+ if(classifyAttachment(file)==='image')return await extractImageText(file);
  if(type.startsWith('text/')||/\.(txt|md|csv|json|xml|html|htm|rtf)$/i.test(name)||type==='application/json'){
   try{
    let text=await file.text();
@@ -29,11 +30,24 @@ export async function extractAttachmentText(file){
  return {status:'unsupported-content',text:''};
 }
 
+async function extractImageText(file){
+ try{
+  if(typeof window==='undefined'||typeof window.TextDetector!=='function'||typeof createImageBitmap!=='function')
+   return {status:'image-ocr-unavailable',text:''};
+  const bitmap=await createImageBitmap(file);
+  try{
+   const detector=new window.TextDetector();
+   const results=await detector.detect(bitmap);
+   const text=results.map(item=>item.rawValue||'').filter(Boolean).join('\\n').trim();
+   return text?{status:'image-text',text:text.slice(0,MAX_EXTRACTED_CHARS)}:{status:'image-no-text',text:''};
+  }finally{bitmap.close?.();}
+ }catch{return {status:'read-error',text:''};}
+}
 function decodePdfLiteral(value){return value.replace(/\\\\([\\\\()])/g,'$1').replace(/\\\\n/g,'\n').replace(/\\\\r/g,'\r').replace(/\\\\t/g,'\t').replace(/\\\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
 function extractPdfStrings(source){const chunks=[];for(const m of source.matchAll(/\\(((?:\\\\.|[^\\\\)])*)\\)\\s*Tj/g))chunks.push(decodePdfLiteral(m[1]));for(const m of source.matchAll(/\\[(.*?)\\]\\s*TJ/gs){const parts=[...m[1].matchAll(/\\(((?:\\\\.|[^\\\\)])*)\\)|<([0-9a-fA-F]+)>/g)];chunks.push(parts.map(x=>x[1]!==undefined?decodePdfLiteral(x[1]):hexPdfText(x[2])).join(''));}for(const m of source.matchAll(/<([0-9a-fA-F]{4,})>\\s*Tj/g))chunks.push(hexPdfText(m[1]));return chunks.join(' ');}
 async function extractPdfText(file){try{const bytes=new Uint8Array(await file.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};const streams=[];const re=/stream\\r?\\n([\\s\\S]*?)\\r?\\nendstream/g;let m;while((m=re.exec(raw))!==null){let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);if(/\\/FlateDecode\\b/.test(preceding)&&typeof DecompressionStream==='function'){try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}}else if(/\\/Filter\\b/.test(preceding))continue;streams.push(data);}const text=streams.map(extractPdfStrings).join(' ').replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g,' ').replace(/\\s+/g,' ').trim();if(!text)return {status:'pdf-no-text',text:''};return {status:'pdf-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};}catch{return {status:'read-error',text:''};}}
 
 export function attachmentStatusLabel(status){
- return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor','pdf-pending':'PDF çıkarımı beklemede','pdf-text':'PDF metni çıkarıldı','pdf-no-text':'PDF içinde çıkarılabilir metin bulunamadı','pdf-invalid':'Geçersiz PDF'})[status]||status;
+ return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor','pdf-pending':'PDF çıkarımı beklemede','pdf-text':'PDF metni çıkarıldı','pdf-no-text':'PDF içinde çıkarılabilir metin bulunamadı','pdf-invalid':'Geçersiz PDF','image-text':'Görsel metni çıkarıldı','image-no-text':'Görselde metin bulunamadı','image-ocr-unavailable':'Bu cihazda OCR desteği bulunamadı'})[status]||status;
 }
