@@ -843,6 +843,73 @@ class MainActivity : Activity() {
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
     }
 
+    private fun finishPinnedModelImport(staging: File, actualSha256: String, actualBytes: Long) {
+        var metadataTemp: File? = null
+        var modelBackup: File? = null
+        var metadataBackup: File? = null
+        var modelTarget: File? = null
+        var metadataTarget: File? = null
+        var newModelPlaced = false
+        var newMetadataPlaced = false
+        try {
+            if (!PinnedOfflineModelArtifact.matchesDigest(actualSha256, actualBytes)) {
+                throw IllegalStateException("Seçilen dosya, uygulamaya sabitlenmiş LiteRT Community Qwen3 modelinin SHA-256 özeti veya boyutuyla eşleşmiyor.")
+            }
+
+            val dir = File(filesDir, "offline-models")
+            val metadataFileTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
+            metadataTemp = metadataFileTemp
+            metadataFileTemp.writeText(PinnedOfflineModelArtifact.createMetadata().toString(), Charsets.UTF_8)
+            if (!OfflineAiModelTrustGate.fromPinnedPublisherConfig()
+                    .verify(staging, metadataFileTemp, PinnedOfflineModelArtifact.FILE_NAME)
+            ) {
+                throw IllegalStateException("Modelin uygulamaya sabitlenmiş SHA-256 özeti doğrulanamadı; kurulum iptal edildi.")
+            }
+
+            val target = File(dir, PinnedOfflineModelArtifact.FILE_NAME)
+            val targetMetadata = File(dir, MODEL_METADATA_FILENAME)
+            val backup = File(dir, ".previous-model.bak")
+            val metadataBackupFile = File(dir, ".previous-metadata.bak")
+            modelTarget = target
+            metadataTarget = targetMetadata
+            modelBackup = backup
+            metadataBackup = metadataBackupFile
+
+            if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
+            if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
+            if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
+            if (targetMetadata.exists() && !targetMetadata.renameTo(metadataBackupFile)) {
+                if (backup.exists()) backup.renameTo(target)
+                throw IllegalStateException("Mevcut model metadata yedeklenemedi.")
+            }
+            if (!staging.renameTo(target)) throw IllegalStateException("Model dosyası atomik olarak yerleştirilemedi.")
+            newModelPlaced = true
+            if (!metadataFileTemp.renameTo(targetMetadata)) throw IllegalStateException("Model doğrulama kaydı atomik olarak yerleştirilemedi.")
+            newMetadataPlaced = true
+
+            backup.delete()
+            metadataBackupFile.delete()
+            runOnUiThread {
+                notifyModelImportResult(
+                    "success",
+                    "LiteRT Community Qwen3 modeli, uygulamaya sabitlenmiş SHA-256 özeti ve dosya boyutuyla eşleşti; kuruldu. Model henüz bu cihazda inference testinden geçmedi."
+                )
+            }
+        } catch (error: Exception) {
+            metadataTemp?.delete()
+            if (newMetadataPlaced) metadataTarget?.delete()
+            if (newModelPlaced) modelTarget?.delete()
+            modelBackup?.takeIf { it.exists() }?.renameTo(modelTarget!!)
+            metadataBackup?.takeIf { it.exists() }?.renameTo(metadataTarget!!)
+            staging.delete()
+            runOnUiThread {
+                notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
+            }
+        } finally {
+            modelImportInProgress = false
+        }
+    }
+
     private fun stageSelectedModel(uri: Uri) {
         modelImportExecutor.execute {
             var staging: File? = null
@@ -872,33 +939,10 @@ class MainActivity : Activity() {
                 } }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
 
-                runOnUiThread {
-                    if (!isTrustedAppOrigin()) {
-                        tempFile.delete()
-                        pendingModelSha256 = null
-                        modelImportInProgress = false
-                        notifyModelImportResult("error", "Güvenilir uygulama ekranı etkin değil.")
-                        return@runOnUiThread
-                    }
-                    pendingModelSha256 = actual
-                    pendingModelStaging = tempFile
-                    pendingModelBytes = total
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/json"
-                    }
-                    try {
-                        notifyModelImportResult("pending", "Model SHA-256 özeti hesaplandı. Şimdi yayıncının imzalı JSON manifest dosyasını seçin.")
-                        startActivityForResult(intent, MODEL_MANIFEST_IMPORT_REQUEST_CODE)
-                    } catch (_: Exception) {
-                        tempFile.delete()
-                        pendingModelStaging = null
-                        pendingModelBytes = null
-                        pendingModelSha256 = null
-                        modelImportInProgress = false
-                        notifyModelImportResult("error", "İmzalı manifest dosya seçicisi açılamadı.")
-                    }
+                if (!isTrustedAppOrigin()) {
+                    throw IllegalStateException("Güvenilir uygulama ekranı etkin değil.")
                 }
+                finishPinnedModelImport(tempFile, actual, total)
             } catch (error: Exception) {
                 staging?.delete()
                 pendingModelSha256 = null
@@ -1053,11 +1097,11 @@ class MainActivity : Activity() {
                 }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 val valid = expected.matches(Regex("[a-f0-9]{64}")) && actual == expected && model.length() == expectedBytes
-                val publisherVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
+                val artifactPinVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile, MODEL_FILENAME)
                 org.json.JSONObject().put("installed", true)
                     .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
                     .put("bytes", model.length()).put("sha256", actual)
-                    .put("publisherAuthenticityVerified", publisherVerified)
+                    .put("artifactPinVerified", artifactPinVerified)
                     .put("publisherKeyConfigured", publisherKeyConfigured)
             }
         } catch (_: Exception) {
