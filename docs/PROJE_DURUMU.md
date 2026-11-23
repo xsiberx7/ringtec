@@ -1,8 +1,13 @@
 # BURTEKS-AI
 
 ## Proje sürümü
+Stage 515 — Öğretmen atıf listesi sınırı
+- Kaynaklı öğretmen yanıtındaki atıf kimliği sayısı 128 ile sınırlandırıldı; aşırı büyüyen veya kötü biçimlenmiş yanıtlar doğrulama aşamasında reddedilir.
+- Regresyon testi 129 atıf kimliği sınır aşımını kontrol eder.
+- Sürüm v0.3.65-dev, Android versionCode 59; CI/cihaz testleri doğrulanmadı.
+
 Stage 514 (geliştirme — son kaynak aşaması)
-v0.3.64-dev
+v0.3.65-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1731,4 +1736,4 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 514 — Öğretmen yanıtında doğrudan kaynak atfı
 - Kaynaklı öğretmen yanıtı doğrulamasında yalnızca iddia kimliği listelenmesi artık yeterli değildir; yanıtta kanıt paketindeki en az bir doğrudan kaynak kimliği de bulunmalıdır.
 - Regresyon testine iddia ID tek başına atıf edildiğinde yanıtın reddi eklendi.
-- Sürüm v0.3.64-dev, Android versionCode 58; CI/cihaz testleri doğrulanmadı.
+- Sürüm v0.3.65-dev, Android versionCode 59; CI/cihaz testleri doğrulanmadı.
