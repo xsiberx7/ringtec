@@ -2089,3 +2089,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Teknik Bilgi Merkezi yedek dosyası seçimi iptal edildiğinde mevcut taslakların korunduğu kullanıcıya bildirilir.
 - Android wrapper contract testleri lifecycle restore, cleanup, iptal ve hata yollarını kapsayacak şekilde güncellendi. Test/Gradle/CI/Android/WebView/cihaz çalıştırması bu oturumda yapılmadı; kabul BEKLEMEDE.
 - Ayrıntı: `docs/stage-572-backup-lifecycle-resilience.md`.
+
+
+## Stage 573 — Android WebView DOM storage ve Activity yeniden oluşturma
+- Android WebView DOM storage etkinliği, Activity save/restore sırası, pause/resume akışı ve normal teardown sırasında storage temizlenmemesi için wrapper contract testine ek kontroller eklendi.
+- Akademi ilerlemesi (burteks-ai:academy-progress:v1) ve Teknik Bilgi Merkezi taslaklarının (burteks-ai.knowledge.drafts.v1) ayrı localStorage anahtarları kullandığı doğrulama kapsamına alındı.
+- Android kabul planına Activity recreation, normal uygulama yeniden başlatma ve uygulama güncellemesi sonrası veri korunumu senaryoları eklendi.
+- Bu aşamada Node testleri, Gradle/Kotlin build, CI, Android WebView runtime veya fiziksel cihaz testi çalıştırılmadı. Sonuç BEKLEMEDE; statik sözleşme gerçek cihaz kalıcılığını kanıtlamaz.
+- Ayrıntı: docs/stage-573-webview-dom-storage-recreation.md. Ara APK/ZIP teslim edilmez.
