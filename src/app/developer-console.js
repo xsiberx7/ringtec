@@ -49,7 +49,7 @@ export function renderDeveloperConsole() {
         <button id="developer-refresh" class="secondary-button" type="button">Yenile</button>
         <button id="developer-signout" class="secondary-button" type="button">Çıkış</button>
       </div>
-      <section class="developer-stats" aria-label="Sistem özeti">
+      <section id="developer-stats-section" class="developer-stats" aria-label="Sistem özeti">
         <article class="panel"><span>Kayıtlı hesap</span><strong id="developer-total-users">—</strong></article>
         <article class="panel"><span>Etkin hesap</span><strong id="developer-active-users">—</strong></article>
         <article class="panel"><span>Etkin yönetici</span><strong id="developer-admin-count">—</strong></article>
@@ -57,7 +57,7 @@ export function renderDeveloperConsole() {
       </section>
       <section class="panel">
         <div class="developer-section-heading"><div><h2>Kullanıcı yönetimi</h2><p>Hesapları inceleyin; gerekli durumda erişimi askıya alın veya yeniden etkinleştirin.</p></div><button id="developer-load-users" class="secondary-button" type="button">Hesapları yükle</button></div>
-        <div id="developer-users" class="developer-list" aria-live="polite">Kullanıcı listesi henüz yüklenmedi.</div>
+        <div id="developer-users" class="developer-list" aria-live="polite">Kullanıcı listesi henüz yüklenmedi.</div>\n        <button id="developer-load-more-users" class="secondary-button" type="button" hidden>Daha fazla kullanıcı yükle</button>
       </section>
       <section class="panel">
         <h2>Yönetici rolü ve yetkileri</h2>
@@ -335,6 +335,13 @@ async function bindConsole(root) {
         await loadDashboard(root);
       } catch (error) { setStatus(root, error.message || 'Yetki atanamadı.', true); }
     }
+  });
+
+  root.querySelector('#developer-user-search')?.addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLocaleLowerCase('tr-TR');
+    root.querySelectorAll('#developer-users .developer-list-row').forEach((row) => {
+      row.hidden = query && !row.dataset.search?.includes(query);
+    });
   });
 
   root.addEventListener('click', async (event) => {
