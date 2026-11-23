@@ -162,3 +162,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Sohbet kompozitöründe metin girişi, dosya ekleme, kamera/galeri ve mikrofon kontrolleri tasarım hedefidir; her kontrol yalnızca gerçek işlevi uygulandığında aktif kabul edilir.
 - Yeni ekranlar aynı renk, tipografi, kart, ikon ve boşluk sistemini izlemeli; ana ekranın görsel dili kullanıcı onayı olmadan keyfî biçimde değiştirilmemelidir.
 - Referans görsel bir konsept/mockup'tır; mevcut çalışan uygulama ekranı veya tamamlanmış UI uygulaması olarak sunulamaz. Android/WebView ekranlarına gerçek entegrasyon ve cihaz uyarlaması ayrıca uygulanıp test edilecektir.
+
+
+## Stage 557 — Android PDF sayfa OCR
+- Android WebView köprüsüne güvenilir uygulama origin'i ile sınırlandırılmış `recognizePdfBase64` metodu eklendi. PDF geçerlilik kontrolü ve 4 MB native sınırı uygulanır; geçici dosya işlem sonunda silinir.
+- Android `PdfRenderer` ilk 10 sayfayı en fazla 1600 px uzun kenarla render eder; paketlenmiş ML Kit Latin OCR sayfaları sırayla işler ve toplam metni 12.000 karakterle sınırlar.
+- JavaScript PDF ekleri Android köprüsü varsa sayfa OCR yolunu kullanır; köprü bulunmadığında mevcut sınırlı PDF metin akışı çıkarıcısı fallback olarak korunur. İstek/yanıt özel event ve zaman aşımı ile eşleştirilir.
+- PDF köprüsü, renderer, sayfa sınırı ve JS bağlantısı için statik sözleşme regresyon testi eklendi. Service Worker cache v37.
+- Değişiklikler GitHub main'e kaydedildi. Bu oturumda Node testleri, Gradle derlemesi, Android emülatör/cihaz çalıştırması veya gerçek PDF OCR doğruluğu çalıştırılmadı; bunlar başarılı ilan edilmez. PDF renderer cihaz API uyumluluğu ve ML Kit OCR kalitesi kabul testleri beklemededir.
