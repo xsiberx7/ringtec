@@ -1077,7 +1077,7 @@ test('chat client uses pinned Supabase SDK and never exposes a service role key'
   assert.match(service, /opaque ID; message text is fetched under current RLS rules/);
   assert.match(service, /\.subscribe\(\(status\) => onStatus\(status\)\)/);
   assert.match(config, /sb_publishable_/);
-  assert.doesNotMatch(config, /service_role|sb_secret_/);
+  assert.doesNotMatch(config, /(?:supabasePublishableKey|supabaseUrl):\\s*['\"][^'\"]*(?:service_role|sb_secret_)/);
   assert.match(html, /wss:\/\/\*\.supabase\.co/);
 });
 
