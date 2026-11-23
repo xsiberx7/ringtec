@@ -2,7 +2,6 @@ package com.burteks.ai
 
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.WebStorage
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.CountDownLatch
@@ -49,10 +48,6 @@ class WebViewDomStoragePersistenceTest {
             assertTrue("Initial WebView did not finish writing localStorage",
                 firstLatch.await(20, TimeUnit.SECONDS))
             assertEquals("\"https://burteks-stage574.test\"", firstResult.get())
-            instrumentation.runOnMainSync {
-                WebStorage.getInstance().flush()
-            }
-
             instrumentation.runOnMainSync {
                 firstView.get()?.destroy()
                 firstView.set(null)
