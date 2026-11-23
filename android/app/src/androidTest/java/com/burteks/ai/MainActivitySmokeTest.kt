@@ -42,30 +42,24 @@ class MainActivitySmokeTest {
     }
 
     @Test
-    fun academyProgressAndAssessmentRespondToInteraction() {
+    fun academyProgressRespondsWithoutQuizOrAssessmentUi() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val result = evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi")
             assertTrue("Academy route did not render", result == "true")
             val interaction = evaluate(scenario, """
                 (function() {
                   const lesson = document.querySelector('.academy-lesson-progress');
-                  const assessment = document.querySelector('.academy-assessment-form');
-                  if (!lesson || !assessment) return 'MISSING_CONTROLS';
-                  const previousProgress = lesson.getAttribute('aria-pressed');
+                  if (!lesson) return 'MISSING_LESSON';
+                  const before = lesson.getAttribute('aria-pressed');
                   lesson.click();
-                  const progressUpdated = lesson.getAttribute('aria-pressed') !== previousProgress;
-                  const questions = [...assessment.querySelectorAll('.assessment-question')];
-                  if (!questions.length) return 'MISSING_ANSWER';
-                  for (const question of questions) {
-                    const choice = question.querySelector('input[type=radio], input[type=checkbox]');
-                    if (choice) choice.checked = true;
-                  }
-                  assessment.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-                  const result = document.querySelector('.academy-assessment-result');
-                  return String(progressUpdated) + '|' + String(!!result && result.textContent.includes('Sonuç:'));
+                  const progressUpdated = lesson.getAttribute('aria-pressed') !== before;
+                  const noQuiz = !document.querySelector('.academy-assessment-form, .academy-assessment-result, [data-assessment-id]');
+                  const explanatory = (document.querySelector('#app-main')?.textContent || '').includes('Test veya sınav bulunmaz');
+                  return [progressUpdated, noQuiz, explanatory].map(String).join('|');
                 })()
             """.trimIndent())
-            assertTrue("Academy interactions failed: $interaction", interaction.contains("true|true"))
+            assertTrue("Academy progress/scope contract failed: $interaction",
+                interaction == "true|true|true")
         }
     }
 
