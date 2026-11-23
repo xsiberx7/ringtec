@@ -73,6 +73,7 @@ class MainActivity : Activity() {
     private val textRecognizerDelegate = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private val textRecognizer: TextRecognizer by textRecognizerDelegate
     private var offlineAiEngine: OfflineAiEngine? = null
+    @Volatile private var activityDestroyed = false;
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
@@ -699,7 +700,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getRuntimeStatus() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 val loaded = offlineAiEngine?.isLoaded() == true
                 notifyOfflineAiRuntime(if (loaded) "loaded" else "unloaded",
                     if (loaded) "Çevrimdışı model bellekte hazır." else "Çevrimdışı model belleğe yüklenmedi.")
@@ -709,7 +710,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun loadModel() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     val engine = offlineAiEngine ?: OfflineAiEngine(
                         this@MainActivity,
@@ -732,7 +733,7 @@ class MainActivity : Activity() {
                 notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.", requestId = requestId)
                 return
             }
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
                     val response = engine.generate(prompt)
@@ -746,7 +747,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun unloadModel() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     offlineAiEngine?.unload()
                     offlineAiEngine = null
@@ -765,7 +766,7 @@ class MainActivity : Activity() {
                     .setTitle("Çevrimdışı modeli kaldır")
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
                     .setPositiveButton("Kaldır") { _, _ ->
-                        offlineAiExecutor.execute {
+                        enqueueOfflineAiTask {
                             try {
                                 offlineAiEngine?.unload()
                             } catch (_: Exception) {
@@ -1280,6 +1281,18 @@ class MainActivity : Activity() {
         releaseOfflineAiForMemoryPressure()
     }
 
+    private fun enqueueOfflineAiTask(task: () -> Unit): Boolean {
+        if (activityDestroyed) return false
+        return try {
+            offlineAiExecutor.execute {
+                if (!activityDestroyed) task()
+            }
+            true
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            false
+        }
+    }
+
     private fun releaseOfflineAiForMemoryPressure() {
         try {
             offlineAiExecutor.execute {
@@ -1309,6 +1322,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        activityDestroyed = true
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         pendingSpeechRequestId = null
