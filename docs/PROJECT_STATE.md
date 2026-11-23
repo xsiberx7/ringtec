@@ -101,3 +101,10 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Node testleri sınıflandırma, TXT çıkarımı, basit PDF metin stream'i, invalid/boş PDF ve boyut sınırını kapsar; workflow'da çalıştırılacak.
 - CI Android workflow'una Node test adımı eklendi; cache v29.
 - PDF tam uyumlu parser/OCR değil: font kodlamaları, sayfa sıralaması, gelişmiş filter'lar ve taranmış PDF'ler destek garantisi dışında.
+
+
+## Stage 550 — Kamera ile belge yakalama ve deneysel OCR
+- Ana sohbet girişine Android uyumlu `capture=environment` belge fotoğrafı seçimi eklendi; fotoğraf dosya eki olarak mevcut işleme hattına girer.
+- Görsel metin çıkarımı, tarayıcı `TextDetector` API'si destekleniyorsa deneysel olarak kullanılır; OCR API bulunmayan cihazlarda açık `image-ocr-unavailable` durumu döndürür.
+- Çıkarılan metin 12.000 karakterle sınırlandırılır; 1,5 MB dosya sınırı korunur.
+- Cache v30. API desteği cihaz/tarayıcıya bağlı; Android cihaz testi ve OCR doğruluğu henüz kabul edilmedi.
