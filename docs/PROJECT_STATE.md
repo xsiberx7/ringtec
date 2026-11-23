@@ -9,6 +9,8 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - Nihai kararlı Android sürümü hedeflenir; ara ZIP/APK teslim edilmez.
 
 ## Güncel doğrulanabilir durum
+
+- Stage 586: Android instrumentation testlerindeki mevcut olmayan `WebStorage.flush()` API çağrıları kaldırıldı; Stage 585 CI hatası Kotlin derleme hatası olarak teşhis edildi. Düzeltme CI/emülatör/süreç kalıcılığı doğrulaması bekliyor.
 - Stage 546: Akademi eski assessment/quiz API'leri core validator/scorer, declarations, catalog data, contract tests, ilgili CSS ve README açıklamasından koordineli olarak kaldırıldı. Ders ilerleme ve kurs doğrulama korunuyor. Test/CI/Android doğrulaması pending.
 
 - Stage 545: Legacy Akademi değerlendirme API bağımlılıkları tespit edildi: core validator/scorer, declarations, catalog import/data, backend contract tests ve CSS. Tek atomik temizleme öncesi envanter kaydedildi; test/CI/Android doğrulaması pending.
