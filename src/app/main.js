@@ -36,24 +36,41 @@ let pendingGlossaryTermId = null;
 let cleanupChatScreen = null;
 
 function render() {
-  const route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
-  if (route !== 'chat' && cleanupChatScreen) { cleanupChatScreen(); cleanupChatScreen = null; }
-  main.innerHTML = renderScreen(route);
-  nav.innerHTML = renderNavigation(route);
-  main.focus({ preventScroll: true });
-  if (route === 'home') bindAssistantHome();
-  if (route === 'calculations') bindCalculator();
-  if (route === 'knowledge') {
-    bindKnowledgeScreen();
-    bindGlossarySearch();
+  if (!main || !nav) {
+    console.error('BURTEKS-AI shell elements are missing.');
+    return;
   }
-  if (route === 'teacher') bindTeacherScreen();
-  if (route === 'chat') bindChatScreen();
-  if (route === 'academy') {
-    bindAcademyAssessment();
-    bindAcademyProgress();
-    bindCompetencyPath();
-    bindAcademyGlossaryLinks();
+  try {
+    const route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
+    if (route !== 'chat' && cleanupChatScreen) {
+      try { cleanupChatScreen(); } finally { cleanupChatScreen = null; }
+    }
+    main.innerHTML = renderScreen(route);
+    nav.innerHTML = renderNavigation(route);
+    main.focus({ preventScroll: true });
+    if (route === 'home') bindAssistantHome();
+    if (route === 'calculations') bindCalculator();
+    if (route === 'knowledge') {
+      bindKnowledgeScreen();
+      bindGlossarySearch();
+    }
+    if (route === 'teacher') bindTeacherScreen();
+    if (route === 'chat') bindChatScreen();
+    if (route === 'academy') {
+      bindAcademyAssessment();
+      bindAcademyProgress();
+      bindCompetencyPath();
+      bindAcademyGlossaryLinks();
+    }
+  } catch (error) {
+    console.error('BURTEKS-AI screen render failed:', error);
+    if (route !== 'chat' && cleanupChatScreen) {
+      try { cleanupChatScreen(); } catch (cleanupError) { console.error(cleanupError); }
+      cleanupChatScreen = null;
+    }
+    main.innerHTML = '<section class="knowledge-item" role="alert"><h2>Bu ekran açılamadı</h2><p>Bir görüntüleme hatası oluştu. Ana sayfaya dönüp tekrar deneyebilir veya ekranı yenileyebilirsiniz.</p><p><a href="#home">Ana sayfaya dön</a> · <button type="button" id="app-render-retry">Tekrar dene</button></p></section>';
+    nav.innerHTML = renderNavigation('home');
+    document.querySelector('#app-render-retry')?.addEventListener('click', render);
   }
 }
 
