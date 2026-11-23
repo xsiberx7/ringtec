@@ -69,4 +69,8 @@ test('Stage 607 preserves source editions and binds exact source snapshots to co
  assert.match(sourceRevisions,/FOREIGN KEY \(source_id,source_revision\)/);
  assert.match(sourceRevisions,/cs\.source_location,cs\.accessed_at/);
  assert.match(sourceRevisions,/sr\.revision=s\.revision/);
+ assert.match(sourceRevisions,/TEXORA revision history is immutable/);
+ assert.match(sourceRevisions,/trg_texora_content_revision_history_immutable/);
+ assert.match(sourceRevisions,/trg_texora_source_revision_history_immutable/);
+ assert.match(sourceRevisions,/trg_texora_content_revision_sources_immutable/);
 });
