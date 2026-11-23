@@ -17,7 +17,7 @@ test('mobile app shell exposes the six core educational sections', async () => {
   assert.match(config, /version: '\d+\.\d+\.\d+-dev'/);
   assert.match(html, /type="module"/);
   assert.deepEqual(NAV_ITEMS.map((item) => item.id), [
-    'home', 'calculations', 'academy', 'knowledge', 'teacher', 'chat'
+    'home', 'calculations', 'academy', 'knowledge', 'teacher', 'chat', 'developer'
   ]);
 });
 
