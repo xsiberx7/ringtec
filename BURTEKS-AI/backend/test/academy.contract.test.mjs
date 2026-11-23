@@ -232,6 +232,17 @@ test('Academy catalog includes a validated quality assessment linked to the qual
   assert.ok(assessment.questions.every((question) => question.correctOptionIds.length > 0));
 });
 
+test('academy assessment evaluator validates assessment structure before scoring', () => {
+  assert.throws(() => evaluateAcademyAssessment({ questions: [] }, {}), /assessmentId/);
+  assert.throws(() => evaluateAcademyAssessment({
+    assessmentId: 'ASSESS-01', lessonId: 'LESSON-01', passMarkPct: 70,
+    questions: [{ questionId: 'Q-01', type: 'SINGLE_CHOICE', prompt: 'Question',
+      options: [{ optionId: 'OPT-A', text: 'A' }, { optionId: 'OPT-B', text: 'B' }],
+      correctOptionIds: ['OPT-Z'], explanation: 'Explain' }],
+    usageScope: 'EDUCATIONAL_ASSESSMENT'
+  }, { 'Q-01': 'OPT-A' }), /doğru seçenekler/);
+});
+
 test('academy assessment evaluator rejects oversized and non-plain answer input', () => {
   const valid = validateAcademyAssessment(assessment());
   assert.throws(() => evaluateAcademyAssessment(valid, { 'Q-01': ['OPT-A', 'OPT-B', 'OPT-C'] }), /sınırı/);
