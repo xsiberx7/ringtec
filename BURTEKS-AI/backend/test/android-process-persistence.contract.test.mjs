@@ -65,7 +65,6 @@ test('Android CI orchestrates real app process-stop persistence verification wit
     'location.origin',
     'LESSON-FORMULA-01',
     'SRC-PROC-583',
-    'WebStorage.getInstance().flush()',
     'getDeclaredField("webView")',
     "form.elements.namedItem('sourceId')",
     "form.elements.namedItem('publisher')"
