@@ -555,3 +555,64 @@ body {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+
+
+/* Stage 629 — interaction polish and accessible responsive controls */
+.theme-toggle:focus-visible,
+.feature-card:focus-visible,
+.assistant-send-button:focus-visible,
+.assistant-attach-button:focus-within,
+.assistant-tool-button:focus-visible,
+.chat-contact-button:focus-visible,
+.chat-message-form :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+.theme-toggle { -webkit-tap-highlight-color: transparent; }
+.assistant-send-button {
+  min-width: 46px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 23px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.assistant-input-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.assistant-attach-button,
+.assistant-tool-button {
+  min-height: 42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:0 13px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  cursor:pointer;
+}
+.assistant-file-list { color:var(--muted); font-size:12px; }
+:root[data-theme="light"] .chat-error {
+  color:#8a2938;
+  background:#fff0f2;
+  border-color:#e5aab3;
+}
+:root[data-theme="light"] .chat-list-row button,
+:root[data-theme="light"] .chat-message button {
+  color:#17495a;
+  background:#eaf3f7;
+  border-color:#c5d9e3;
+}
+:root[data-theme="light"] .chat-message.own button {
+  color:#174b49;
+  background:#d5eee7;
+  border-color:#a9d9cd;
+}
+@media (max-width:520px) {
+  .assistant-input-tools { gap:8px; }
+  .assistant-attach-button,
+  .assistant-tool-button { min-height:40px; padding:0 10px; font-size:12px; }
+  .assistant-send-button { min-width:44px; min-height:44px; }
+  .bottom-nav { padding-left:6px; padding-right:6px; }
+  .nav-item { font-size:9px; }
+}
