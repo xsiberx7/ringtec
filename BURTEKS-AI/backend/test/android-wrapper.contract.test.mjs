@@ -938,17 +938,17 @@ test('Android WebView DOM storage and app-owned learning data survive Activity r
   const onSave = activity.slice(activity.indexOf('override fun onSaveInstanceState'), activity.indexOf('override fun onPause'));
   const onDestroy = activity.slice(activity.indexOf('override fun onDestroy'));
 
-  assert.match(onCreate, /settings\\.domStorageEnabled = true/);
-  assert.match(onCreate, /webView\\.restoreState\\(savedInstanceState\\)/);
-  assert.match(onCreate, /if \\(restoredState == null\\)\\s*\\{\\s*webView\\.loadUrl/);
+  assert.match(onCreate, /settings\.domStorageEnabled = true/);
+  assert.match(onCreate, /webView\.restoreState\(savedInstanceState\)/);
+  assert.match(onCreate, /if \(restoredState == null\)\s*\{\s*webView\.loadUrl/);
   assert.ok(onCreate.indexOf('webView.restoreState(savedInstanceState)') < onCreate.indexOf('webView.loadUrl('));
-  assert.match(onSave, /webView\\.saveState\\(outState\\)/);
-  assert.match(activity, /override fun onPause\\(\\)[\\s\\S]*?webView\\.onPause\\(\\)/);
-  assert.match(activity, /override fun onResume\\(\\)[\\s\\S]*?webView\\.onResume\\(\\)/);
-  assert.doesNotMatch(onDestroy, /webView\\.(?:clearCache|clearHistory|clearFormData)\\(/);
-  assert.doesNotMatch(activity, /WebStorage\\.getInstance\\(\\)\\.deleteAllData\\(/);
+  assert.match(onSave, /webView\.saveState\(outState\)/);
+  assert.match(activity, /override fun onPause\(\)[\s\S]*?webView\.onPause\(\)/);
+  assert.match(activity, /override fun onResume\(\)[\s\S]*?webView\.onResume\(\)/);
+  assert.doesNotMatch(onDestroy, /webView\.(?:clearCache|clearHistory|clearFormData)\(/);
+  assert.doesNotMatch(activity, /WebStorage\.getInstance\(\)\.deleteAllData\(/);
   assert.match(academy, /burteks-ai:academy-progress:v1/);
-  assert.match(knowledge, /burteks-ai\\.knowledge\\.drafts\\.v1/);
+  assert.match(knowledge, /burteks-ai\.knowledge\.drafts\.v1/);
   assert.notEqual(
     academy.match(/const STORAGE_KEY = '([^']+)'/)?.[1],
     knowledge.match(/const STORAGE_KEY = '([^']+)'/)?.[1],
