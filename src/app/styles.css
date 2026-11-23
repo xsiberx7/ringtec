@@ -54,7 +54,7 @@ button, input, select { font: inherit; }
 .empty-state { text-align: center; padding: 42px 26px; }
 .empty-icon, .teacher-mark { color: var(--teal); font-size: 32px; }
 .teacher-mark { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; background: var(--teal-soft); }
-.bottom-nav { position: fixed; z-index: 5; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 1080px); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(14px); }
+.bottom-nav { position: fixed; z-index: 5; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100%, 1080px); display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(14px); }
 .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 2px; color: #71818b; font-size: 10px; font-weight: 650; }
 .nav-item.active { color: var(--teal); }
 .nav-icon { font-size: 19px; line-height: 1; }
