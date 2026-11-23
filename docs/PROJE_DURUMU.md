@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 506 (geliştirme — son kaynak aşaması)
-v0.3.56-dev
+Stage 507 (geliştirme — son kaynak aşaması)
+v0.3.57-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
