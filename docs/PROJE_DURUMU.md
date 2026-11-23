@@ -1,5 +1,14 @@
 # BURTEKS-AI
 
+## Stage 533 — Durum kaydı ve CI sürüm uyuşmazlığının tespiti
+- Kalıcı çalışma protokolü `docs/PROJECT_STATE.md` güncel repo kanıtlarına göre revize edildi.
+- GitHub kaynaklarında Stage 532 CI emulator recovery belgesi bulundu; Stage 523 instrumentation smoke test belgesi de mevcut.
+- Android workflow dosyasında `0.3.78-dev` / versionCode `72` kontrolü görülürken bu durum belgesinin eski üst özeti Stage 522 / `0.3.72-dev` / versionCode `66` gösteriyor. Sürüm durumu kaynaklar arasında tutarsız.
+- Stage 532 belgesinde debug/release derlemesi PASS; emulator instrumentation başlatılamamış; Stage 531 backend PASS ve Android rerun/APK doğrulama beklemede olarak belirtilmiş.
+- Combined status sorgusu commit `42f2ab1` için status kaydı döndürmedi. CI başarı iddiası yok.
+- Sonraki iş: status document ve workflow/app metadata gerçek branch HEAD üzerinden eşleştirmek, emulator CI rerun kanıtını almak.
+- Stage 533 yalnızca durum tespit ve kayıt uzlaştırmasıdır; kod/Android sürümü artırımı yapılmadı.
+
 ## Proje sürümü
 Stage 522 — Akademi ilerleme verisi nesne bütünlüğü
 - İlerleme doğrulayıcısı prototip taşıyan nesneleri reddeder; normal JSON/plain nesne kabul edilir.
