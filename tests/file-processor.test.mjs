@@ -61,3 +61,16 @@ test('reports malformed Office ZIP packages without throwing',async()=>{
  const f=mockFile('broken.docx','not a zip');
  const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
 });
+
+test('extracts inline strings and later worksheets from XLSX',async()=>{
+ const f=mockZip('multi.xlsx',{
+  'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row><c r="A1" t="inlineStr"><is><t>Türkçe</t></is></c></row></sheetData></worksheet>',
+  'xl/worksheets/sheet2.xml':'<worksheet><sheetData><row><c r="A1"><v>2026</v></c></row></sheetData></worksheet>'
+ });
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-text');assert.match(r.text,/Türkçe/);assert.match(r.text,/2026/);
+});
+test('labels Office extraction and unsupported legacy formats',()=>{
+ assert.match(attachmentStatusLabel('office-text'),/Office metni/);
+ assert.match(attachmentStatusLabel('office-format-unsupported'),/DOCX/);
+ assert.equal(classifyAttachment(mockFile('old.doc','x')),'document');
+});
