@@ -1,7 +1,6 @@
 package com.burteks.ai
 
 import android.webkit.WebView
-import android.webkit.WebStorage
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.CountDownLatch
@@ -59,9 +58,6 @@ class WebViewProcessPersistenceTest {
                 scenario,
                 "document.querySelector('#knowledge-source-list').textContent.includes('SRC-PROC-583')"
             )
-            scenario.onActivity {
-                WebStorage.getInstance().flush()
-            }
         }
     }
 
