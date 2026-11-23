@@ -970,9 +970,9 @@ test('offline AI trust, compatibility, model repository and runtime modules are 
 });
 
 
-test('offline teacher controls require publisher verification and render model output as text', async () => {
+test('offline teacher controls require trusted model verification and render model output as text', async () => {
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
-  assert.match(main, /publisherVerified = info\.publisherAuthenticityVerified === true/);
+  assert.match(main, /artifactPinVerified = info\.modelTrustVerified === true/);
   assert.match(main, /buildGroundedTeacherRequest\(context\)/);
   assert.match(main, /validateGroundedTeacherAnswer\(pendingTeacherContext, parsed\)/);
   assert.match(main, /citationDetails/);
@@ -980,7 +980,7 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /source\.publisher/);
   assert.match(main, /source\.sourceUrl/);
   assert.match(main, /INSUFFICIENT_VERIFIED_EVIDENCE/);
-  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified/);
+  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !artifactPinVerified/);
   assert.match(main, /bridge\.loadModel\(\)/);
   assert.match(main, /bridge\.importModel\(\)/);
   assert.doesNotMatch(main, /modelHashInput/);
@@ -991,7 +991,7 @@ test('offline teacher controls require publisher verification and render model o
   assert.match(main, /runtimeLoading = true/);
   assert.match(main, /runtimeGenerating = true/);
   assert.match(main, /runtimeUnloading = true/);
-  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !publisherVerified \|\| runtimeGenerating/);
+  assert.match(main, /aiGenerateButton\.disabled = !runtimeLoaded \|\| !artifactPinVerified \|\| runtimeGenerating/);
 });
 
 
