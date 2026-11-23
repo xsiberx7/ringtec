@@ -48,3 +48,11 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - Sıradaki hedef:
 
 Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontrol et; eski sohbet tahminleri yerine repo/test/CI kanıtını önceliklendir.
+
+
+## Stage 542 — Genişletilmiş hesaplama ve eğitim sunumu
+- Formula Engine: denye/Tex/dtex, TPM/TPI dönüşümleri ve teorik karışım kütlesi.
+- Asistan yerel metin işlem katmanı yeni hesap sorgularını tanıyacak şekilde genişletildi.
+- Akademi içindeki quiz/soru-cevap biçimli ders değerlendirme görünümü kaldırıldı; dersler anlatım ve içerik odaklıdır. Teknik soru-cevap/öğretmen modülü korunmuştur.
+- Cache v23.
+- Test/CI/Android cihaz doğrulaması bu değişiklikte çalıştırılmadı.
