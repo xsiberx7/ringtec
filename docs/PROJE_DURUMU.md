@@ -2079,3 +2079,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Tekrar deneme kontrolleri tek kullanımlık event listener ile bağlanır; başarısız depolama işlemi başarı olarak raporlanmaz.
 - Statik contract testi eklendi. Test bu oturumda çalıştırılmadı; CI, Android derlemesi, WebView ve fiziksel cihaz doğrulaması beklemede.
 - Ayrıntı: `docs/stage-571-storage-ui-resilience.md`. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 572 — Yedekleme ve Android Activity yaşam döngüsü dayanıklılığı
+- Teknik bilgi yedeği dışa aktarılırken içerik 2 MB sınırında uygulamanın özel cache alanındaki geçici dosyaya alınır; Bundle içine yedek byte dizisi konmaz.
+- Bekleyen dosya adı saved instance state içine yazılır ve Activity yeniden oluştuğunda dosya adı biçimi, cache dizini, varlık ve boyut yeniden doğrulanır.
+- Activity recreation sırasında staged dosya korunur; dışa aktarma tamamlandığında, iptal edildiğinde veya hata verdiğinde temizlenir. Normal teardown sırasında da bekleyen dosya silinir.
+- Akışlar kapatılır ve kopyalama öncesinde dosya boyutu doğrulanır; staged dosya yazımı yarıda başarısız olursa kısmi dosya silinir.
+- Teknik Bilgi Merkezi yedek dosyası seçimi iptal edildiğinde mevcut taslakların korunduğu kullanıcıya bildirilir.
+- Android wrapper contract testleri lifecycle restore, cleanup, iptal ve hata yollarını kapsayacak şekilde güncellendi. Test/Gradle/CI/Android/WebView/cihaz çalıştırması bu oturumda yapılmadı; kabul BEKLEMEDE.
+- Ayrıntı: `docs/stage-572-backup-lifecycle-resilience.md`.
