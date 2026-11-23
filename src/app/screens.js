@@ -1,4 +1,5 @@
 import { ACADEMY_COURSES, ACADEMY_ASSESSMENTS } from './academy-catalog.js';
+import { MAINTENANCE_LAB_COURSES } from './maintenance-lab-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 
@@ -186,7 +187,7 @@ export function renderAcademy() {
     </section>
   `;
 
-  const courseCards = ACADEMY_COURSES.map((course) => `
+  const courseCards = [...ACADEMY_COURSES, ...MAINTENANCE_LAB_COURSES].map((course) => `
     <article class="course-card">
       <div class="course-card-head">
         <span class="status-pill muted">TASLAK · ${course.level}</span>
