@@ -56,3 +56,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Akademi içindeki quiz/soru-cevap biçimli ders değerlendirme görünümü kaldırıldı; dersler anlatım ve içerik odaklıdır. Teknik soru-cevap/öğretmen modülü korunmuştur.
 - Cache v23.
 - Test/CI/Android cihaz doğrulaması bu değişiklikte çalıştırılmadı.
+
+
+## Stage 543 — Akademi soru-cevap pedagojisi kararı ve ekran temizliği
+- Akademi eğitim yöntemi soru-cevap etkileşimi, öğretici açıklamalar, örnekler ve ipuçları olarak belirlenmiştir.
+- Test, sınav, çoktan seçmeli değerlendirme ve quiz pedagojisi Akademi kapsamından çıkarılmıştır.
+- Render ekranında kalmış eski `assessmentForms` referansı kaldırıldı; önceki aşama raporunun UI kaldırma iddiasıyla kod eşleşmesi düzeltildi.
+- Teknik öğretmen / teknik soru-cevap aracı korunur.
+- Kod GitHub'a kaydedildi; test, CI ve Android cihaz kabulü bu aşamada çalıştırılmadı.
