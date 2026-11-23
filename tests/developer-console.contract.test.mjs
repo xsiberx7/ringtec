@@ -26,6 +26,8 @@ test('developer auth is isolated and privileged actions use protected RPCs', asy
   ]) assert.ok(source.includes(token), 'Missing developer console feature: ' + token);
   assert.doesNotMatch(source, /service_role|sb_secret_/i);
   assert.doesNotMatch(source, /ChatService\.getSession/);
+  assert.match(source, /values.getAll\('permissions'\)/);
+  assert.match(source, /developer-pending-report-stat/);
 });
 
 test('developer database migration is syntactically balanced and server-authorized', async () => {
