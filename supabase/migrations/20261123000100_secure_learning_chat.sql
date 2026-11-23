@@ -72,6 +72,9 @@ create table if not exists public.message_reports (
   reporter_id uuid not null references public.profiles(id) on delete cascade,
   message_id uuid not null references public.messages(id) on delete cascade,
   reason text not null check (char_length(reason) between 5 and 300),
+  status text not null default 'pending' check (status in ('pending','reviewed','resolved')),
+  reviewed_at timestamptz,
+  reviewed_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now(),
   unique(reporter_id, message_id)
 );
@@ -126,6 +129,7 @@ declare
   actor uuid := auth.uid();
 begin
   if actor is null then raise exception 'Giriş gerekli.'; end if;
+  perform pg_advisory_xact_lock(hashtext(actor::text));
   select p.id into target_id from public.profiles p
     where p.username = lower(trim(p_username)) limit 1;
   if target_id is null or target_id = actor then raise exception 'Kullanıcı bulunamadı.'; end if;
@@ -227,6 +231,7 @@ create or replace function public.enforce_chat_message_rate()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
+  perform pg_advisory_xact_lock(hashtext(new.sender_id::text));
   if new.sender_id <> auth.uid() then raise exception 'Gönderen kimliği geçersiz.'; end if;
   if (select count(*) from public.messages m
       where m.sender_id=new.sender_id and m.created_at > now()-interval '1 minute') >= 8 then
@@ -287,7 +292,7 @@ grant select on public.profiles, public.contact_requests, public.friendships,
   public.conversations, public.conversation_members, public.messages, public.user_blocks to authenticated;
 grant insert on public.messages to authenticated;
 grant insert, delete on public.user_blocks to authenticated;
-grant insert on public.message_reports to authenticated;
+grant insert, select, update on public.message_reports to authenticated;
 
 create or replace function public.is_chat_contact(p_other_id uuid)
 returns boolean language sql stable security definer set search_path = ''
@@ -321,6 +326,8 @@ as $
     select 1 from public.conversations c
     join public.friendships f on f.user_low=c.friendship_low and f.user_high=c.friendship_high
     where c.id=p_conversation_id
+      and exists (select 1 from public.conversation_members own
+        where own.conversation_id=c.id and own.user_id=auth.uid())
       and not exists (select 1 from public.user_blocks b where
         (b.blocker_id=auth.uid() and b.blocked_id=case when c.friendship_low=auth.uid() then c.friendship_high else c.friendship_low end)
         or (b.blocker_id=case when c.friendship_low=auth.uid() then c.friendship_high else c.friendship_low end and b.blocked_id=auth.uid()))
@@ -386,6 +393,14 @@ drop policy if exists "users create own blocks" on public.user_blocks;
 create policy "users create own blocks" on public.user_blocks for insert to authenticated with check (blocker_id=(select auth.uid()));
 drop policy if exists "users remove own blocks" on public.user_blocks;
 create policy "users remove own blocks" on public.user_blocks for delete to authenticated using (blocker_id=(select auth.uid()));
+
+drop policy if exists "moderators review message reports" on public.message_reports;
+create policy "moderators review message reports" on public.message_reports for select to authenticated
+using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'moderator');
+drop policy if exists "moderators update message reports" on public.message_reports;
+create policy "moderators update message reports" on public.message_reports for update to authenticated
+using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'moderator')
+with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'moderator');
 
 drop policy if exists "reporter files message reports" on public.message_reports;
 create policy "reporter files message reports" on public.message_reports for insert to authenticated
