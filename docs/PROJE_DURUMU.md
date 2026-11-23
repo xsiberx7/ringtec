@@ -1994,3 +1994,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Google sağlayıcısı, Google Cloud OAuth client, Supabase callback ve redirect allowlist kurulum adımları `docs/CHAT_SETUP.md` içine eklendi.
 - Bu aşama web OAuth akışı içindir. Android WebView özel origin/deep-link ve dış tarayıcı geçişi ayrıca tasarlanıp gerçek cihazda doğrulanmalıdır; Google girişi canlı/cihazda çalışır kabul edilmez.
 - Supabase canlı yapılandırması yok; provider secret depoya eklenmez. CI doğrulaması beklemede.
+
+
+## Stage 566 — Android OAuth güvenlik kapısı
+- Web OAuth hazırlığı PR #2 içinde; mevcut Android WebView güvenilir asset origin'iyle sınırlandırıldığı için sağlayıcı ve dönüş URI akışı doğrudan WebView'e eklenmedi.
+- Android için Google embedded WebView yerine dış tarayıcı/Custom Tabs, kayıtlı App Link/deep-link dönüşü, state/PKCE doğrulaması ve callback yaşam döngüsü tasarımı şartları belgelendi.
+- İptal, başarısız dönüş, mevcut oturum, e-posta giriş regresyonu, iki test hesabı ve gerçek cihaz testleri kabul kriterlerine eklendi. OAuth callback/tokens henüz Android'de implement edilmedi.
+- Ayrıntı: docs/stage-566-android-oauth-gate.md. CI ve cihaz doğrulaması pending; ara paket yok.
