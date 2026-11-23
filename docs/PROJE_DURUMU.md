@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 511 (geliştirme — son kaynak aşaması)
-v0.3.61-dev
+Stage 512 (geliştirme — son kaynak aşaması)
+v0.3.62-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1712,3 +1712,10 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - İplik numarası ve teorik iplik uzunluğu API hesaplarında aşırı uç girişlerden sonlu olmayan sonuç oluşması senaryoları entegrasyon testine eklendi; API'nin 400 reddi doğrulanacak.
 - Sürüm 0.3.61-dev, Android versionCode 55.
 - CI ve fiziksel Android cihaz doğrulaması beklenmektedir.
+
+
+## Stage 512 — Textile Academy kalite testleri modülü
+- Tekstil kalite testlerine giriş ve standart/rapor izlenebilirliği için iki dersli eğitim kursu eklendi.
+- Numune, yöntem, koşullar, sonuç ve uygunluk kararlarının kavramsal ayrımı anlatıldı; operasyon talimatı veya kabul limitleri sunulmaz.
+- Academy katalog sözleşme testine kurs, ders ön koşulu ve eğitim kapsamı doğrulaması eklendi.
+- Sürüm 0.3.62-dev, Android versionCode 56. CI ve cihaz doğrulaması beklenmektedir.
