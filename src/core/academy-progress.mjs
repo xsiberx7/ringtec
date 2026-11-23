@@ -15,8 +15,9 @@ function emptyProgress() {
 }
 
 export function validateAcademyProgress(input, knownLessonIds) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw new TypeError('Öğrenme ilerlemesi bir nesne olmalıdır.');
+  if (!input || typeof input !== 'object' || Array.isArray(input) ||
+      (Object.getPrototypeOf(input) !== Object.prototype && Object.getPrototypeOf(input) !== null)) {
+    throw new TypeError('Öğrenme ilerlemesi düz bir nesne olmalıdır.');
   }
   if (input.schemaVersion !== 1 || !Array.isArray(input.completedLessonIds)) {
     throw new TypeError('Öğrenme ilerlemesi sürümü veya ders listesi geçersiz.');
