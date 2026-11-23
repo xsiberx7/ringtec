@@ -632,56 +632,51 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
 });
 
 
-test('offline model engine requires signed publisher manifest and local digest gate', async () => {
+test('offline model engine verifies the release-pinned artifact and keeps optional signature verification fail-closed', async () => {
   const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const pinned = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedOfflineModelArtifact.kt', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
   assert.match(gate, /PublisherSignatureVerifier/);
-  assert.match(gate, /signatureVerifier: PublisherSignatureVerifier\? = null/);
-  assert.match(gate, /if \(!modelFile\.isFile \|\| !metadataFile\.isFile \|\| signatureVerifier == null\) return false/);
+  assert.match(gate, /PinnedOfflineModelArtifact\.verify\(modelFile, metadataFile, expectedFilename\)/);
+  assert.match(gate, /if \(signatureVerifier == null\) return false/);
   assert.match(gate, /publisherKeyId/);
   assert.match(gate, /signedManifestPayload/);
   assert.match(gate, /publisherSignatureBase64/);
   assert.match(gate, /MessageDigest\.getInstance\("SHA-256"\)/);
   assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)/);
+  assert.match(pinned, /2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b/);
+  assert.match(pinned, /977_184_032L/);
   assert.match(engine, /private val trustGate: OfflineAiModelTrustGate/);
   assert.match(engine, /trustGate\.verify\(modelFile, metadataFile\)/);
   assert.match(engine, /Model yayıncı imzası ve dosya bütünlüğü doğrulanamadı/);
 });
 
 
-test('Android model import requires a separate signed manifest before atomic installation', async () => {
+test('Android model import accepts only the app-pinned artifact before atomic installation', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  const pinned = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedOfflineModelArtifact.kt', import.meta.url), 'utf8');
+  assert.match(activity, /stageSelectedModel\(selected\)/);
+  assert.match(activity, /finishPinnedModelImport\(tempFile, actual, total\)/);
+  assert.match(activity, /PinnedOfflineModelArtifact\.matchesDigest\(actualSha256, actualBytes\)/);
+  assert.match(activity, /verify\(staging, metadataFileTemp, PinnedOfflineModelArtifact\.FILE_NAME\)/);
+  assert.match(activity, /newModelPlaced/);
+  assert.match(activity, /renameTo\(modelTarget!!\)/);
+  assert.match(gate, /PinnedOfflineModelArtifact\.verify/);
+  assert.match(pinned, /SOURCE_URL/);
+});
+
+
+test('legacy signed-manifest verification remains available only when a publisher key is explicitly configured', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
   assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
   assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
-  assert.match(activity, /stageSelectedModel\(selected\)/);
   assert.match(activity, /finishSignedModelImport\(selected\)/);
   assert.match(activity, /optString\("signatureAlgorithm"\) != "SHA256withECDSA"/);
-  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
   assert.match(activity, /publisherAuthenticityVerified", true/);
-  assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
-  assert.match(activity, /pendingModelStaging\?\.delete\(\)/);
-  assert.match(gate, /expectedFilename: String = modelFile\.name/);
-  assert.match(gate, /payloadSignerId != keyId/);
+  assert.match(gate, /signatureVerifier\.verify\(keyId, payloadBytes, signatureText\)/);
   assert.match(gate, /sourceUrl\.scheme != "https"/);
-});
-
-
-test('signed model import stages bytes, verifies manifest and rolls back failed placement', async () => {
-  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
-  assert.match(activity, /MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104/);
-  assert.match(activity, /MAX_MODEL_MANIFEST_BYTES = 64 \* 1024/);
-  assert.match(activity, /private fun stageSelectedModel\(uri: Uri\)/);
-  assert.match(activity, /finishSignedModelImport\(selected\)/);
-  assert.match(activity, /val actual = digest\.digest\(\)/);
-  assert.match(activity, /manifest\.optInt\("schemaVersion", -1\) != 1/);
-  assert.match(activity, /manifest\.optString\("signatureAlgorithm"\) != "SHA256withECDSA"/);
-  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
-  assert.match(activity, /publisherAuthenticityVerified", true/);
-  assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
-  assert.match(activity, /pendingModelStaging\?\.delete\(\)/);
-  assert.match(activity, /newModelPlaced/);
-  assert.match(activity, /renameTo\(modelTarget!!\)/);
 });
 
 
@@ -701,14 +696,14 @@ test('native offline AI bridge serializes model load, generation and unload off 
 });
 
 
-test('signed model import calculates its own digest instead of trusting manually entered hashes', async () => {
+test('pinned model import calculates its own digest instead of trusting user-entered hashes', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const screens = await readFile(new URL('../../../src/app/screens.js', import.meta.url), 'utf8');
   const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
   assert.match(activity, /fun importModel\(\)/);
   assert.match(activity, /val actual = digest\.digest\(\)/);
-  assert.match(activity, /pendingModelSha256 = actual/);
-  assert.match(activity, /trustGate\.verify\(staging, metadataTemp, MODEL_FILENAME\)/);
+  assert.match(activity, /finishPinnedModelImport\(tempFile, actual, total\)/);
+  assert.match(activity, /PinnedOfflineModelArtifact\.matchesDigest\(actualSha256, actualBytes\)/);
   assert.doesNotMatch(activity, /fun importModel\(expectedSha256: String\)/);
   assert.doesNotMatch(screens, /offline-model-sha256/);
   assert.match(main, /bridge\.importModel\(\)/);
