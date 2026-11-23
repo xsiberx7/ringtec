@@ -1060,7 +1060,9 @@ test('concept learning relationship map links existing machine family entries', 
   assert.match(chat, /Yeni hesap oluştur/);
   assert.match(chat, /Kullanıcı adını biliyorsan istek gönder/);
   assert.match(chat, /Engelle/);
-  assert.match(chat, /Bildir/);
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /ChatService\.reportMessage/);
+  assert.match(main, /cleanupChatScreen/);
   assert.match(chat, /herkese açık oda/i);
   assert.match(chat, /maxlength="1000"/);
 });
@@ -1072,6 +1074,7 @@ test('chat client uses pinned Supabase SDK and never exposes a service role key'
   assert.match(service, /@supabase\/supabase-js@2\.91\.0/);
   assert.match(service, /config: \{ private: true \}/);
   assert.match(service, /opaque ID; message text is fetched under current RLS rules/);
+  assert.match(service, /\.subscribe\(\(status\) => onStatus\(status\)\)/);
   assert.match(config, /sb_publishable_/);
   assert.doesNotMatch(config, /service_role|sb_secret_/);
   assert.match(html, /wss:\/\/\*\.supabase\.co/);
