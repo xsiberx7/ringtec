@@ -4,12 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const root=new URL('../BURTEKS-AI/backend/database/migrations/',import.meta.url);
-const [store,search,sources,adapter,revisions]=await Promise.all([
+const [store,search,sources,adapter,revisions,sourceRevisions]=await Promise.all([
  readFile(new URL('002_texora_knowledge_store.sql',root),'utf8'),
  readFile(new URL('004_texora_search_index.sql',root),'utf8'),
  readFile(new URL('001_educational_knowledge.sql',root),'utf8'),
  readFile(new URL('../src/core/texora-postgres-adapter.js',import.meta.url),'utf8'),
- readFile(new URL('006_texora_content_revision_history.sql',root),'utf8')
+ readFile(new URL('006_texora_content_revision_history.sql',root),'utf8'),
+ readFile(new URL('007_texora_source_revision_history.sql',root),'utf8')
 ]);
 test('Stage 600 migration dependencies and retrieval-view columns are consistent',()=>{
  for(const col of ['id','title','review_status','rights_status','scope']) assert.ok(store.includes(col));
@@ -57,4 +58,15 @@ test('Stage 606 retains prior content snapshots and enforces monotonic revisions
  assert.match(revisions,/Content changes require a new knowledge revision/);
  assert.match(revisions,/Knowledge revision must advance by exactly one/);
  assert.match(revisions,/CREATE TRIGGER trg_texora_capture_knowledge_revision/);
+});
+
+test('Stage 607 preserves source editions and binds exact source snapshots to content revisions',()=>{
+ assert.match(sourceRevisions,/knowledge_source_revision_history/);
+ assert.match(sourceRevisions,/Source metadata changes require a new source revision/);
+ assert.match(sourceRevisions,/Source revision must advance by exactly one/);
+ assert.match(sourceRevisions,/knowledge_content_revision_sources/);
+ assert.match(sourceRevisions,/FOREIGN KEY \(content_id,content_revision\)/);
+ assert.match(sourceRevisions,/FOREIGN KEY \(source_id,source_revision\)/);
+ assert.match(sourceRevisions,/cs\.source_location,cs\.accessed_at/);
+ assert.match(sourceRevisions,/sr\.revision=s\.revision/);
 });
