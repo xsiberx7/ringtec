@@ -12,7 +12,7 @@ BURTEKS-AI is an Android-oriented textile learning and technical reference appli
 
 ## Current capabilities
 
-- Textile Academy courses, lessons and assessments.
+- Textile Academy courses and explanatory lessons.
 - Device-local lesson completion tracking with separate JSON backup and restore.
 - Textile glossary with candidate references and explicit DRAFT status.
 - Technical knowledge drafts and source provenance validation.
