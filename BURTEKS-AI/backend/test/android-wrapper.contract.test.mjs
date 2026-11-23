@@ -688,14 +688,29 @@ test('native offline AI bridge serializes model load, generation and unload off 
   assert.match(activity, /fun loadModel\(\)/);
   assert.match(activity, /OfflineAiModelTrustGate\.fromPinnedPublisherConfig\(\)/);
   assert.match(activity, /engine\.load\(File\(filesDir, "offline-models\/" \+ MODEL_FILENAME\)\)/);
-  assert.match(activity, /fun generate\(prompt: String\)/);
+  assert.match(activity, /fun generate\(prompt: String, requestId: String\)/);
+  assert.match(activity, /requestId\.isBlank\(\).*requestId\.length > 96/);
   assert.match(activity, /engine\.generate\(prompt\)/);
+  assert.match(activity, /notifyOfflineAiRuntime\("generated", "Çevrimdışı yanıt hazır\.", response, requestId\)/);
+  assert.match(activity, /detail\.put\("requestId", requestId\)/);
   assert.match(activity, /fun unloadModel\(\)/);
   assert.match(activity, /offlineAiEngine\?\.unload\(\)/);
   assert.match(activity, /burteks-ai-runtime/);
   assert.match(activity, /offlineAiExecutor\.shutdown\(\)/);
 });
 
+
+test('offline AI generation correlates native results and ignores stale request IDs', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(activity, /fun generate\(prompt: String, requestId: String\)/);
+  assert.match(activity, /detail\.put\("requestId", requestId\)/);
+  assert.match(main, /function createOfflineAiRequestId\(\)/);
+  assert.match(main, /bridge\.generate\(groundedPayload, requestId\)/);
+  assert.match(main, /detail\.requestId !== requestId\) return/);
+  assert.match(main, /pendingTeacherRequestId = createOfflineAiRequestId\(\)/);
+  assert.match(main, /detail\.requestId !== pendingTeacherRequestId\) return/);
+});
 
 test('pinned model import calculates its own digest instead of trusting user-entered hashes', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
