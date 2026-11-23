@@ -2134,3 +2134,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Stage 578 CI sonucu ve gerçek instrumentation raporu beklemede. Ayrıntı: `docs/stage-578-android-emulator-evidence.md`.
 
 - Stage 578 gerçek CI kaydı: run `45214666804`, kaynak commit `e3dd69b0f0f9f8600652a171d9c58e815131c9c6`; `npm test` ve Java 17 başarılı, Android SDK kurulumu son kontrolde devam ediyordu. Emülatör ve JUnit özet sonucu bekleniyor.
+
+
+# Stage 579 — WebView DOM storage test dayanıklılığı
+- Instrumentation testine ilk WebView yok edilmeden önce `WebStorage.getInstance().flush()` eklendi; bekleyen localStorage yazımlarının diske aktarılması bekleniyor.
+- Contract test flush çağrısını ve destroy öncesi sıralamayı doğrular.
+- Stage 578 CI run `45214666804`: Node, Java 17, SDK/Gradle ve Android unit/build adımları başarılı; emulator adımı son kontrolde sürüyordu.
+- Stage 579 CI run `45215142526` son kontrolde pending; gerçek instrumentation raporu bekleniyor. Ayrıntı: `docs/stage-579-webview-instrumentation-review.md`.
