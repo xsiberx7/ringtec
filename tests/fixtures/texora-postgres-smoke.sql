@@ -14,6 +14,7 @@ DECLARE
   v_unversioned_edit_rejected BOOLEAN := FALSE;
   v_unversioned_source_edit_rejected BOOLEAN := FALSE;
   v_immutable_source_history_rejected BOOLEAN := FALSE;
+  v_impact_count INTEGER;
 BEGIN
   INSERT INTO knowledge_sources
     (source_key,title,publisher,source_type,version,published_at,source_url)
@@ -211,6 +212,37 @@ BEGIN
   WHERE source_id=v_source_id AND revision=2 AND version='2nd edition';
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'Current source edition was not recorded';
+  END IF;
+
+  -- A new source edition queues both the historical citation and the current content revision.
+  SELECT count(*) INTO v_impact_count
+  FROM knowledge_source_revision_impacts
+  WHERE source_id=v_source_id
+    AND previous_source_revision=1 AND current_source_revision=2
+    AND review_status='OPEN';
+  IF v_impact_count <> 2 THEN
+    RAISE EXCEPTION 'Source revision impact records did not include current and historical content revisions';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM open_knowledge_source_revision_impacts
+  WHERE source_id=v_source_id AND content_id=v_content_id;
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Open source revision impact view omitted affected content';
+  END IF;
+
+  UPDATE knowledge_source_revision_impacts
+  SET review_status='NOT_APPLICABLE',
+      reviewed_by='automated-smoke-test',
+      reviewed_at=CURRENT_TIMESTAMP,
+      resolution_note='Verified as a bibliographic edition update with no technical claim change.'
+  WHERE source_id=v_source_id AND content_revision=1;
+  SELECT count(*) INTO v_count
+  FROM knowledge_source_revision_impacts
+  WHERE source_id=v_source_id AND content_revision=1
+    AND review_status='NOT_APPLICABLE';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Source impact review resolution was not retained';
   END IF;
 
   BEGIN
