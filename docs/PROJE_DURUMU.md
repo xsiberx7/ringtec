@@ -2033,3 +2033,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Test kodu commit edildi, ancak test çalıştırılmadı; sonuç doğrulanmış değildir.
 - Cache install `addAll` atomik davranış gösterdiğinden tek bir eksik varlığın kurulumun tamamını başarısız kılabileceği riskine dikkat çekildi. Bu test kaynak listesi tutarlılığını hedefler; WebView çevrim dışı davranışını kanıtlamaz.
 - Gerçek Android/WebView bağlantı kesilmesi, ilk kurulum ve güncelleme senaryoları henüz test edilmedi.
+
+
+# Stage 567 — Uygulama ekranı hata dayanıklılığı
+
+- Ana render/route akışı try/catch sınırına alındı; ekran üretimi veya bağlayıcı işlemler hata verirse kullanıcıya teknik ayrıntı sızdırmayan hata paneli gösteriliyor.
+- Panel ana sayfaya dönüş ve ekranı tekrar deneme eylemleri sunuyor; hatalı ekranın tekrar render edilmesi mümkün.
+- Eksik uygulama-shell DOM hedefleri için erken koruma eklendi. Sohbet ekranı dışına geçiş sırasında cleanup hataları da kontrol edildi.
+- Render hata fallback'i ve shell guard için statik contract test eklendi; test bu oturumda çalıştırılmadı.
+- Service Worker cache v42 oldu.
+- Gerçek tarayıcı/Android WebView testleri, Node test çalıştırması ve Android derlemesi henüz yapılmadı. Hata panelinin cihazda çalıştığı doğrulanmış değildir.
