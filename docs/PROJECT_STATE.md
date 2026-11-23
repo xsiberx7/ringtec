@@ -330,3 +330,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Latest continuation checkpoint
 - Stage 578 branch: `stage-578-android-emulator-evidence`. Android CI now emits a failure-tolerant JUnit XML summary in the GitHub Step Summary, including testcase, failure, error, skipped, and malformed-report counts. Contract tests cover the summary step and latest-commit concurrency policy. Details: `docs/stage-578-android-emulator-evidence.md`.
 - Stage 576 run `45213670843` and Stage 577 run `45213932678` had successful Node tests, SDK/Gradle setup, and `testDebugUnitTest assembleDebug assembleRelease`; connected Android instrumentation was still running at last inspection. WebView localStorage is not yet accepted until the emulator task and its JUnit testcase report complete successfully.
+
+
+## Latest continuation checkpoint
+- Stage 581 branch: `stage-581-emulator-boot-stability`. Stage 580 Android CI log showed repeated `adb: device offline`, emulator boot completion only after about 609 seconds, then an ADB `Broken pipe` while disabling animations (runner exit code 224). Stage 581 raises emulator boot timeout to 900 seconds, gives the emulator step a 45-minute timeout, and disables the post-boot animation-setting command. This is a configuration mitigation, not a verified fix; rerun evidence is pending. WebView DOM-storage runtime acceptance remains pending. Details: `docs/stage-581-emulator-boot-stability.md`.
