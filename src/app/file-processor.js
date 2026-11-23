@@ -66,7 +66,8 @@ function xmlText(xml){
 }
 async function extractOfficeDocument(file){
  try{
-  const read=await readZipEntries(file),name=file.name.toLowerCase();let xml='';
+  const name=file.name.toLowerCase();if(!name.endsWith('.docx')&&!name.endsWith('.odt'))return {status:'office-format-unsupported',text:''};
+  const read=await readZipEntries(file);let xml='';
   if(name.endsWith('.docx'))xml=await read('word/document.xml');
   else if(name.endsWith('.odt'))xml=await read('content.xml');
   else return {status:'office-format-unsupported',text:''};
@@ -76,7 +77,8 @@ async function extractOfficeDocument(file){
 }
 async function extractOfficeSpreadsheet(file){
  try{
-  const read=await readZipEntries(file),name=file.name.toLowerCase();let xml='';
+  const name=file.name.toLowerCase();if(!name.endsWith('.xlsx')&&!name.endsWith('.ods'))return {status:'office-format-unsupported',text:''};
+  const read=await readZipEntries(file);let xml='';
   if(name.endsWith('.xlsx')){
    const shared=await read('xl/sharedStrings.xml'),strings=shared?([...shared.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m=>m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'))):[];
    const sheets=[...Array(20)].map((_,i)=>i+1);
@@ -90,7 +92,8 @@ async function extractOfficeSpreadsheet(file){
 }
 async function extractOfficePresentation(file){
  try{
-  const read=await readZipEntries(file),name=file.name.toLowerCase();let text='';
+  const name=file.name.toLowerCase();if(!name.endsWith('.pptx')&&!name.endsWith('.odp'))return {status:'office-format-unsupported',text:''};
+  const read=await readZipEntries(file);let text='';
   if(name.endsWith('.pptx')){const parts=[];for(let i=1;i<=100;i++){const xml=await read('ppt/slides/slide'+i+'.xml');if(!xml)break;parts.push(xmlText(xml));}text=parts.join('\n');}
   else if(name.endsWith('.odp'))text=xmlText(await read('content.xml'));
   else return {status:'office-format-unsupported',text:''};
@@ -125,5 +128,5 @@ function extractPdfStrings(source){const chunks=[];for(const m of source.matchAl
 async function extractPdfText(file){try{const bytes=new Uint8Array(await file.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};const streams=[];const re=/stream\\r?\\n([\s\S]*?)\\r?\\nendstream/g;let m;while((m=re.exec(raw))!==null){let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);if(/\/FlateDecode\b/.test(preceding)&&typeof DecompressionStream==='function'){try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}}else if(/\/Filter\b/.test(preceding))continue;streams.push(data);}const text=streams.map(extractPdfStrings).join(' ').replace(/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/g,' ').replace(/\s+/g,' ').trim();if(!text)return {status:'pdf-no-text',text:''};return {status:'pdf-text',text:text.slice(0,MAX_EXTRACTED_CHARS)};}catch{return {status:'read-error',text:''};}}
 
 export function attachmentStatusLabel(status){
- return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor','pdf-pending':'PDF çıkarımı beklemede','pdf-text':'PDF metni çıkarıldı','pdf-no-text':'PDF içinde çıkarılabilir metin bulunamadı','pdf-invalid':'Geçersiz PDF','image-text':'Görsel metni çıkarıldı','image-no-text':'Görselde metin bulunamadı','image-ocr-unavailable':'OCR motoru bu cihazda hazır değil','office-text':'Office metni çıkarıldı','office-no-text':'Office dosyasında metin bulunamadı','office-content-missing':'Belge içeriği bulunamadı','office-format-unsupported':'Bu Office biçimi henüz desteklenmiyor','office-read-error':'Office dosyası okunamadı'})[status]||status;
+ return ({'size-limit':'Boyut sınırı: 1,5 MB','text':'Metin çıkarıldı','read-error':'Okuma hatası','unsupported-content':'İçerik çıkarımı desteklenmiyor','pdf-pending':'PDF çıkarımı beklemede','pdf-text':'PDF metni çıkarıldı','pdf-no-text':'PDF içinde çıkarılabilir metin bulunamadı','pdf-invalid':'Geçersiz PDF','image-text':'Görsel metni çıkarıldı','image-no-text':'Görselde metin bulunamadı','image-ocr-unavailable':'OCR motoru bu cihazda hazır değil','office-text':'Office metni çıkarıldı','office-no-text':'Office dosyasında metin bulunamadı','office-content-missing':'Belge içeriği bulunamadı','office-format-unsupported':'Bu Office biçimi henüz desteklenmiyor','office-read-error':'Office dosyası okunamadı','office-format-unsupported':'Eski Office biçimi desteklenmiyor; DOCX/XLSX/PPTX kullanın'})[status]||status;
 }
