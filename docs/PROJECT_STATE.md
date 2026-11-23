@@ -85,3 +85,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - MIME ve uzantı bazlı kategoriler (image/PDF/document/spreadsheet/presentation/text/other).
 - Asistan dosya context'ine kategori bilgisi ekler; sınıflandırma içerik analizinin yerine geçmez.
 - Cache v27; test/CI/Android doğrulaması pending.
+
+
+## Stage 548 — PDF analiz sınırı ve kullanıcı bildirim altyapısı
+- PDF ekleri metin dosyası gibi yanlışlıkla okunmaya çalışılmayacak; ayrı `pdf-pending` durumu döndürülür.
+- Dosya context etiketinde sınıflandırma kategorisi de görünür olacak; PDF içeriği analiz edilmiş gibi davranılmaz.
+- PDF metin çıkarımı için uygun kütüphane/yerel paketleme ve lisans/çalışma zamanı uyumluluğu incelenmeden bağımlılık eklenmedi.
+- Service Worker cache v28.
+- Test/CI/Android cihaz doğrulaması bu aşamada çalıştırılmadı; kod GitHub refetch ile kontrol edilecek.
