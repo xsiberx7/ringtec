@@ -60,7 +60,8 @@ function bindAssistantHome() {
   let attachments=[], lastResponse='';
   const renderFiles=()=>{if(!fileList)return;fileList.replaceChildren();attachments.forEach((file,index)=>{const chip=document.createElement('div');chip.className='assistant-file-chip';chip.setAttribute('role','group');chip.textContent='📎 '+file.name+' ('+Math.max(1,Math.round(file.size/1024))+' KB)';const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',file.name+' dosyasını kaldır');remove.addEventListener('click',()=>{attachments.splice(index,1);renderFiles();});chip.append(remove);fileList.append(chip);});};
   const addFiles=files=>{for(const file of files){if(!attachments.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===file.lastModified))attachments.push(file);}renderFiles();};
-  fileInput?.addEventListener('change',()=>{addFiles(fileInput.files||[]);fileInput.value='';});\n  cameraInput?.addEventListener('change',()=>{addFiles(cameraInput.files||[]);cameraInput.value='';});
+  fileInput?.addEventListener('change',()=>{addFiles(fileInput.files||[]);fileInput.value='';});
+  cameraInput?.addEventListener('change',()=>{addFiles(cameraInput.files||[]);cameraInput.value='';});
   if(dropZone){dropZone.addEventListener('dragover',event=>{event.preventDefault();dropZone.classList.add('assistant-drag-over');});dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('assistant-drag-over'));dropZone.addEventListener('drop',event=>{event.preventDefault();dropZone.classList.remove('assistant-drag-over');addFiles(event.dataTransfer?.files||[]);});}
   form.addEventListener('submit',async(event)=>{
     event.preventDefault();const text=prompt.value.trim();if(!text&&!attachments.length)return;
