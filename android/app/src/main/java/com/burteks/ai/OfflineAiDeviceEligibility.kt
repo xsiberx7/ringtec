@@ -20,18 +20,17 @@ internal object OfflineAiDeviceEligibility {
 
     fun assess(context: Context): OfflineAiDeviceAssessment {
         val appContext = context.applicationContext
-        val reasons = mutableListOf<String>()
-        val arm64 = Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
-        if (!arm64) reasons += "ARM64 cihaz mimarisi ön koşulu karşılanmadı."
-
         val activityManager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
+        val totalRamBytes: Long?
+        val lowMemory: Boolean?
         if (activityManager == null) {
-            reasons += "Android bellek bilgisi alınamadı."
+            totalRamBytes = null
+            lowMemory = null
         } else {
             activityManager.getMemoryInfo(memoryInfo)
-            if (memoryInfo.totalMem < MIN_RAM_BYTES) reasons += "Toplam RAM 6 GB ön değerlendirme sınırının altında."
-            if (memoryInfo.lowMemory) reasons += "Android düşük bellek durumunda."
+            totalRamBytes = memoryInfo.totalMem
+            lowMemory = memoryInfo.lowMemory
         }
 
         val freeStorage = try {
@@ -39,7 +38,39 @@ internal object OfflineAiDeviceEligibility {
         } catch (_: Exception) {
             0L
         }
-        if (freeStorage < MIN_FREE_STORAGE_BYTES) reasons += "Uygulama alanında 3 GB boş depolama ön koşulu karşılanmadı."
+
+        return assessSignals(
+            supportedAbis = Build.SUPPORTED_ABIS.toList(),
+            totalRamBytes = totalRamBytes,
+            lowMemory = lowMemory,
+            freeStorageBytes = freeStorage
+        )
+    }
+
+    /**
+     * Pure policy boundary so device eligibility can be verified on the JVM
+     * without Android hardware or mocked system services.
+     */
+    internal fun assessSignals(
+        supportedAbis: List<String>,
+        totalRamBytes: Long?,
+        lowMemory: Boolean?,
+        freeStorageBytes: Long
+    ): OfflineAiDeviceAssessment {
+        val reasons = mutableListOf<String>()
+        val arm64 = supportedAbis.any { it.equals("arm64-v8a", ignoreCase = true) }
+        if (!arm64) reasons += "ARM64 cihaz mimarisi ön koşulu karşılanmadı."
+
+        if (totalRamBytes == null || lowMemory == null) {
+            reasons += "Android bellek bilgisi alınamadı."
+        } else {
+            if (totalRamBytes < MIN_RAM_BYTES) reasons += "Toplam RAM 6 GB ön değerlendirme sınırının altında."
+            if (lowMemory) reasons += "Android düşük bellek durumunda."
+        }
+
+        if (freeStorageBytes < MIN_FREE_STORAGE_BYTES) {
+            reasons += "Uygulama alanında 3 GB boş depolama ön koşulu karşılanmadı."
+        }
 
         return OfflineAiDeviceAssessment(
             eligible = reasons.isEmpty(),
