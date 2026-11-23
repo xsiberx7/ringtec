@@ -317,7 +317,7 @@ class MainActivity : Activity() {
                                     TimeUnit.SECONDS
                                 ).text.trim()
                                 if (recognized.isNotEmpty()) {
-                                    if (output.isNotEmpty()) output.append("\\n")
+                                    if (output.isNotEmpty()) output.append("\n")
                                     output.append("Sayfa ").append(index + 1).append(": ").append(recognized)
                                     if (output.length >= 12_000) break
                                 }
