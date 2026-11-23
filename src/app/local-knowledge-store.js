@@ -48,7 +48,12 @@ export function createLocalKnowledgeStore(storage, { seedDefaults = false } = {}
   }
 
   function load() {
-    const raw = storage.getItem(STORAGE_KEY);
+    let raw;
+    try {
+      raw = storage.getItem(STORAGE_KEY);
+    } catch {
+      throw new Error('Yerel teknik bilgi taslakları depodan okunamadı; mevcut veri korunuyor.');
+    }
     let parsed = { schemaVersion: 1, sources: [], claims: [], machineReferences: [] };
     if (raw === null && seedDefaults) {
       const subjectTypes = {
