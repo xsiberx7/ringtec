@@ -73,3 +73,9 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Bu entegrasyon Gemini servisine bağlanmaz; mevcut yerel işlemciyle çalışır. Canlı model / multimodal analiz entegrasyonu pending.
 - Service Worker cache v24. CI, test ve Android cihaz doğrulaması pending.
 \n\n## Stage 545 — Geniş dosya ekleme deneyimi\n- Dosya seçicide tür sınırlaması kaldırıldı; kullanıcı farklı dosya türlerini seçebilir.\n- Sürükle-bırak, dosya listesi, dosya başına kaldırma ve dosya metadata bağlamı eklendi.\n- Sınırlı TXT/MD/CSV/JSON metin çıkarımı devam ediyor; PDF, görsel, Office ve diğer dosya içeriklerinin multimodal analizi servis entegrasyonu bekliyor.\n- Service Worker cache v25; test ve cihaz doğrulaması yapılmadı.\n
+
+## Stage 546 — Dosya metin çıkarımı katmanı
+- TXT, MD, CSV, JSON, XML, HTML ve RTF için sınırlandırılmış yerel metin çıkarımı modülü.
+- 1,5 MB dosya sınırı ve 12.000 karakter metin sınırı; JSON normalize, HTML/RTF temel temizleme.
+- Dosya durumları kullanıcıya raporlanır; genel AI/multimodal analiz backend'i yok.
+- Service Worker cache v26; test ve cihaz doğrulaması pending.
