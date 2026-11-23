@@ -106,7 +106,7 @@ export function renderHome() {
       <form id="assistant-home-form" class="knowledge-form">
         <label class="field-label" for="assistant-home-prompt">BURTEKS-AI'ye sor</label>
         <textarea id="assistant-home-prompt" class="control" rows="4" maxlength="1200" placeholder="BURTEKS-AI’ye yaz veya konuş…"></textarea>
-        <div class="assistant-input-tools"><label class="assistant-attach-button" for="assistant-file-input">＋ Dosya ekle</label><input id="assistant-file-input" type="file" accept=".txt,.md,.csv,.json,.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp" multiple hidden><button type="button" id="assistant-voice-button" class="assistant-tool-button" aria-pressed="false">🎙️ Sesle sor</button><button type="submit" class="assistant-send-button" aria-label="Gönder">↑</button></div>
+        <div class="assistant-input-tools"><label class="assistant-attach-button" for="assistant-file-input">＋ Dosya ekle</label><input id="assistant-file-input" type="file" accept="*/*" multiple hidden><button type="button" id="assistant-voice-button" class="assistant-tool-button" aria-pressed="false">🎙️ Sesle sor</button><button type="submit" class="assistant-send-button" aria-label="Gönder">↑</button></div>
         <div id="assistant-file-list" class="assistant-file-list" aria-live="polite"></div>
       </form>
       <div id="assistant-home-response" class="result-panel assistant-response" role="status" aria-live="polite">Sorunu yaz, dosya ekle veya sesli anlat. Yerel hesaplama ve sözlük araçları çalışır; canlı Gemini/LLM bağlantısı henüz kurulmadı.</div>
