@@ -144,6 +144,12 @@ test('grounded teacher answer requires citations supported by the supplied evide
     answer: 'Yalnızca iddia ID atıfı kaynak atıfı yerine geçmez.',
     citationIds: ['CLM-TEACH-01']
   }));
+  const oversizedCitationContext = Object.freeze({ ...context, evidence: Object.freeze([
+    Object.freeze({ ...context.evidence[0], sources: Object.freeze(Array.from({ length: 129 }, (_, i) => Object.freeze({ sourceId: `SRC-LIMIT-${i}` }))) })
+  ]) });
+  assert.throws(() => validateGroundedTeacherAnswer(oversizedCitationContext, {
+    answer: 'Limit sınırını aşan yanıt.', citationIds: Array.from({ length: 129 }, (_, i) => `SRC-LIMIT-${i}`)
+  }), /128/);
   assert.throws(() => validateGroundedTeacherAnswer(context, { answer: 'x'.repeat(8001), citationIds: ['CLM-TEACH-01'] }));
 });
 
