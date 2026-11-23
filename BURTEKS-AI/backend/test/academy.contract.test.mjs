@@ -211,3 +211,23 @@ test('Academy progress backup storage failure does not claim import success', ()
   assert.throws(() => store.importBackup(backup), /storage failure/);
   assert.equal(value, JSON.stringify({ schemaVersion: 1, completedLessonIds: ['LESSON-01'] }));
 });
+
+test('Academy progress remains recoverable through backup when course catalog changes', () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key)
+  };
+  const originalStore = createAcademyProgressStore(storage, ['LESSON-01', 'LESSON-02']);
+  originalStore.setCompleted('LESSON-02', true);
+  const backup = originalStore.exportBackup();
+
+  const changedCatalogStore = createAcademyProgressStore(storage, ['LESSON-01']);
+  assert.throws(() => changedCatalogStore.load(), /bozuk veya uyumsuz/);
+  assert.throws(() => changedCatalogStore.setCompleted('LESSON-01', true), /bozuk veya uyumsuz/);
+  assert.ok(values.get('burteks-ai:academy-progress:v1'));
+
+  const restoredWithOriginalCatalog = createAcademyProgressStore(storage, ['LESSON-01', 'LESSON-02']);
+  assert.deepEqual(restoredWithOriginalCatalog.importBackup(backup).completedLessonIds, ['LESSON-02']);
+});
