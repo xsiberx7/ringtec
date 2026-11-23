@@ -9,6 +9,8 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - Nihai kararlı Android sürümü hedeflenir; ara ZIP/APK teslim edilmez.
 
 ## Güncel doğrulanabilir durum
+- Stage 546: Akademi eski assessment/quiz API'leri core validator/scorer, declarations, catalog data, contract tests, ilgili CSS ve README açıklamasından koordineli olarak kaldırıldı. Ders ilerleme ve kurs doğrulama korunuyor. Test/CI/Android doğrulaması pending.
+
 - Stage 545: Legacy Akademi değerlendirme API bağımlılıkları tespit edildi: core validator/scorer, declarations, catalog import/data, backend contract tests ve CSS. Tek atomik temizleme öncesi envanter kaydedildi; test/CI/Android doğrulaması pending.
 
 - Stage 544: Akademi soru-cevap pedagojisinin katalog/core/render/test katmanlarına tutarlılık denetimi için kontrollü teknik plan kaydedildi; eski değerlendirme API'leri bağımlılık taraması yapılmadan kaldırılmayacak. Test/CI/Android kabulü pending.
