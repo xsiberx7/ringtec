@@ -1138,8 +1138,6 @@ class MainActivity : Activity() {
         filePathCallback = null
         pendingSpeechRequestId = null
         speechRecognizer?.let { releaseSpeechRecognizer(it) }
-        filePathCallback?.onReceiveValue(null)
-        filePathCallback = null
         pendingCameraCaptureFile?.delete()
         pendingCameraCaptureFile = null
         pendingCameraCaptureUri = null
