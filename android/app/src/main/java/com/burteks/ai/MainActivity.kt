@@ -1,6 +1,15 @@
 package com.burteks.ai
 
 import android.app.Activity
+import android.Manifest
+import android.content.pm.PackageManager
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.os.Handler
+import android.os.Looper
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfRenderer
 import android.util.Base64
@@ -41,6 +50,8 @@ import androidx.webkit.WebViewFeature
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var pendingSpeechRequestId: String? = null
     private var pendingExportContent: ByteArray? = null
     @Volatile private var modelImportInProgress = false
     private var pendingModelSha256: String? = null
@@ -58,6 +69,7 @@ class MainActivity : Activity() {
         private const val EXPORT_FILE_REQUEST_CODE = 4102
         private const val MODEL_IMPORT_REQUEST_CODE = 4103
         private const val MODEL_MANIFEST_IMPORT_REQUEST_CODE = 4104
+        private const val SPEECH_PERMISSION_REQUEST_CODE = 4105
         private const val MAX_MODEL_BYTES = 1_500_000_000L
         private const val MAX_MODEL_MANIFEST_BYTES = 64 * 1024
         private const val MODEL_FILENAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
@@ -141,6 +153,7 @@ class MainActivity : Activity() {
             addJavascriptInterface(AndroidAiDiagnosticsBridge(), "AndroidAiDiagnostics")
             addJavascriptInterface(AndroidOfflineModelBridge(), "AndroidOfflineModel")
             addJavascriptInterface(AndroidOcrBridge(), "AndroidOcrBridge")
+            addJavascriptInterface(AndroidSpeechBridge(), "AndroidSpeechBridge")
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
@@ -274,6 +287,132 @@ class MainActivity : Activity() {
                 .toString()
         }
     }
+    private inner class AndroidSpeechBridge {
+        @JavascriptInterface
+        fun startListening(requestId: String) {
+            if (!isTrustedAppOrigin() || requestId.length !in 1..80) return
+            runOnUiThread {
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED
+                ) {
+                    pendingSpeechRequestId = requestId
+                    ActivityCompat.requestPermissions(
+                        this@MainActivity,
+                        arrayOf(Manifest.permission.RECORD_AUDIO),
+                        SPEECH_PERMISSION_REQUEST_CODE
+                    )
+                } else {
+                    startNativeSpeechRecognition(requestId)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopListening() {
+            runOnUiThread { speechRecognizer?.stopListening() }
+        }
+    }
+
+    private fun startNativeSpeechRecognition(requestId: String) {
+        if (!isTrustedAppOrigin()) return
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            notifySpeechResult(requestId, "unavailable", "", "Bu cihazda sistem konuşma tanıma hizmeti bulunamadı.")
+            return
+        }
+        try {
+            speechRecognizer?.destroy()
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            speechRecognizer = recognizer
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    notifySpeechResult(requestId, "listening", "", "Dinleniyor…")
+                }
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onError(error: Int) {
+                    val message = when (error) {
+                        SpeechRecognizer.ERROR_AUDIO -> "Mikrofon sesi alınamadı."
+                        SpeechRecognizer.ERROR_CLIENT -> "Ses tanıma isteği tamamlanamadı."
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Mikrofon izni verilmedi."
+                        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Sistem konuşma hizmeti için ağ bağlantısı gerekli olabilir."
+                        SpeechRecognizer.ERROR_NO_MATCH -> "Anlaşılır bir konuşma algılanmadı."
+                        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Ses tanıma hizmeti meşgul."
+                        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Konuşma algılanmadı."
+                        else -> "Ses tanıma başarısız oldu ($error)."
+                    }
+                    notifySpeechResult(requestId, "error", "", message)
+                    releaseSpeechRecognizer(recognizer)
+                }
+                override fun onResults(results: Bundle?) {
+                    val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull().orEmpty()
+                    notifySpeechResult(
+                        requestId,
+                        if (spoken.isBlank()) "empty" else "success",
+                        spoken,
+                        if (spoken.isBlank()) "Konuşma metne dönüştürülemedi." else "Türkçe konuşma metne dönüştürüldü."
+                    )
+                    releaseSpeechRecognizer(recognizer)
+                }
+                override fun onPartialResults(partialResults: Bundle?) {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "tr-TR")
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            }
+            recognizer.startListening(intent)
+        } catch (error: Exception) {
+            notifySpeechResult(requestId, "error", "", error.message ?: "Ses tanıma başlatılamadı.")
+            speechRecognizer?.let { releaseSpeechRecognizer(it) }
+        }
+    }
+
+    private fun releaseSpeechRecognizer(recognizer: SpeechRecognizer) {
+        if (speechRecognizer === recognizer) speechRecognizer = null
+        try { recognizer.destroy() } catch (_: Exception) { }
+    }
+
+    private fun notifySpeechResult(requestId: String, status: String, text: String, message: String) {
+        if (!::webView.isInitialized || isFinishing || isDestroyed) return
+        val detail = org.json.JSONObject()
+            .put("requestId", requestId)
+            .put("status", status)
+            .put("text", text.take(4_000))
+            .put("message", message)
+        runOnUiThread {
+            if (::webView.isInitialized && !isFinishing && !isDestroyed && isTrustedAppOrigin()) {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('burteks-ai-speech-result',{detail:" + detail.toString() + "}))",
+                    null
+                )
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != SPEECH_PERMISSION_REQUEST_CODE) return
+        val requestId = pendingSpeechRequestId
+        pendingSpeechRequestId = null
+        if (requestId.isNullOrBlank()) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            startNativeSpeechRecognition(requestId)
+        } else {
+            notifySpeechResult(requestId, "permission-denied", "", "Sesle giriş için mikrofon izni verilmedi.")
+        }
+    }
+
     private inner class AndroidOcrBridge {
         @JavascriptInterface
         fun recognizePdfBase64(encodedPdf: String, requestId: String) {
@@ -943,6 +1082,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
+        pendingSpeechRequestId = null
+        speechRecognizer?.let { releaseSpeechRecognizer(it) }
         pendingExportContent = null
         pendingModelSha256 = null
         modelImportInProgress = false
