@@ -43,6 +43,9 @@ test('screen templates include scope notices and calculator schemas', () => {
   assert.match(renderScreen('academy'), /competency-path-form/);
   assert.match(renderScreen('academy'), /YETKİNLİK MATRİSİ/);
   assert.match(renderScreen('knowledge'), /glossary-search/);
+  assert.match(renderScreen('knowledge'), /Üniversite ve üretici kaynak adayları/);
+  assert.match(renderScreen('knowledge'), /Rieter Manual of Spinning/);
+  assert.match(renderScreen('knowledge'), /Ege University Textile Training Facilities/);
   assert.match(renderScreen('knowledge'), /Tekstil terimleri sözlüğü/);
   assert.match(renderScreen('knowledge'), /AI öğretmen kanıtı olarak kullanılmaz/);
   assert.match(renderScreen('knowledge'), /knowledge-source-form/);
