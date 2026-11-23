@@ -141,9 +141,21 @@ async function extractImageText(file){
   }finally{bitmap.close?.();}
  }catch{return {status:'read-error',text:''};}
 }
-function decodePdfLiteral(value){return value.replace(/\\\\([\\\\()])/g,'$1').replace(/\\\\n/g,'\n').replace(/\\\\r/g,'\r').replace(/\\\\t/g,'\t').replace(/\\\\[0-7]{1,3}/g,' ');}
+function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
-function extractPdfStrings(source){const chunks=[];for(const m of source.matchAll(/\\(((?:\\\\.|[^\\\\)])*)\\)\s*Tj/g))chunks.push(decodePdfLiteral(m[1]));for(const m of source.matchAll(/\\[(.*?)\\]\s*TJ/gs){const parts=[...m[1].matchAll(/\\(((?:\\\\.|[^\\\\)])*)\\)|<([0-9a-fA-F]+)>/g)];chunks.push(parts.map(x=>x[1]!==undefined?decodePdfLiteral(x[1]):hexPdfText(x[2])).join(''));}for(const m of source.matchAll(/<([0-9a-fA-F]{4,})>\s*Tj/g))chunks.push(hexPdfText(m[1]));return chunks.join(' ');}
+function extractPdfStrings(source){
+ const chunks=[];
+ const literalTj=new RegExp(String.raw`\(((?:\\.|[^\\)])*)\)\s*Tj`,'g');
+ const arrayTj=new RegExp(String.raw`\[(.*?)\]\s*TJ`,'gs');
+ const literalOrHex=new RegExp(String.raw`\(((?:\\.|[^\\)])*)\)|<([0-9a-fA-F]+)>`,'g');
+ for(const match of source.matchAll(literalTj))chunks.push(decodePdfLiteral(match[1]));
+ for(const match of source.matchAll(arrayTj)){
+  const parts=[...match[1].matchAll(literalOrHex)];
+  chunks.push(parts.map(part=>part[1]!==undefined?decodePdfLiteral(part[1]):hexPdfText(part[2])).join(''));
+ }
+ for(const match of source.matchAll(/<([0-9a-fA-F]{4,})>\s*Tj/g))chunks.push(hexPdfText(match[1]));
+ return chunks.join(' ');
+}
 async function extractPdfText(file){
  try{
   if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
