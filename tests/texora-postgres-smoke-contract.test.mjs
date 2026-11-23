@@ -31,7 +31,11 @@ test('Stage 602 fixture validates indexed retrieval and complete source traceabi
   'Future-dated knowledge leaked','Expired knowledge leaked',
   'texora-smoke-revision-2','Knowledge revision history did not preserve the prior snapshot',
   'Old revision remained eligible after publishing the next revision',
-  'Content changes require a new knowledge revision','RAISE EXCEPTION']) {
+  'Content changes require a new knowledge revision',
+  'knowledge_content_revision_sources','knowledge_source_revision_history',
+  'Content revision did not preserve its exact source edition and locator',
+  'Prior source edition was not preserved','Current source edition was not recorded',
+  'TEXORA revision history is immutable','Source metadata changes require a new source revision','RAISE EXCEPTION']) {
   assert.ok(fixture.includes(marker),'smoke fixture must include '+marker);
  }
  assert.match(fixture,/s\.usage_scope='EDUCATIONAL_REFERENCE'/);
