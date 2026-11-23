@@ -106,7 +106,7 @@ test('Android WebView lifecycle releases pending UI callbacks and handles naviga
   assert.match(activity, /override fun onResume\(\)[\s\S]*?webView\.onResume\(\)/);
   assert.match(activity, /override fun onSaveInstanceState\(outState: Bundle\)[\s\S]*?webView\.saveState\(outState\)/);
   assert.match(activity, /override fun onBackPressed\(\)[\s\S]*?webView\.canGoBack\(\)[\s\S]*?webView\.goBack\(\)/);
-  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportFile = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
   assert.match(activity, /onActivityResult[\s\S]*?filePathCallback = null[\s\S]*?callback\?\.onReceiveValue\(selectedFiles\)/);
   assert.match(activity, /return !isTrustedAppUri\(uri\)/);
   assert.match(activity, /private fun isTrustedAppOrigin\(\): Boolean[\s\S]*?isTrustedAppUri\(Uri\.parse\(currentUrl\)\)/);
@@ -285,7 +285,7 @@ test('Android backup bridge restricts export size, filename, origin and user-sel
   assert.match(activity, /addCategory\(Intent\.CATEGORY_OPENABLE\)/);
   assert.match(activity, /type = "application\/json"/);
   assert.match(activity, /contentResolver\.openOutputStream\(destination\)[\s\S]*?stream\.write\(content\)/);
-  assert.match(activity, /pendingExportContent = null/);
+  assert.match(activity, /pendingExportFile = null/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\)[\s\S]*?callback\.onReceiveValue\(null\)/);
   assert.match(main, /AndroidFileBridge\.saveTextFile\('burteks-ai-technical-drafts\.json', payload\)/);
   assert.match(main, /if \(file\.size > 2_000_000\)/);
@@ -419,7 +419,7 @@ test('Android launcher and PWA identity match the configured app name and Turkis
 test('Android backup export reports document picker launch failures and clears pending content', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
-  assert.match(bridge, /startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)[\s\S]*?catch \(_:\s*Exception\) \{\s*pendingExportContent = null\s*notifyExportResult\("error"\)\s*\}/);
+  assert.match(bridge, /startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)[\s\S]*?catch \(_:\s*Exception\) \{\s*pendingExportFile = null\s*notifyExportResult\("error"\)\s*\}/);
   assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)/);
 });
 
@@ -570,7 +570,7 @@ test('Android WebView recreation restores saved navigation state before loading 
   assert.match(onCreate, /if \(restoredState == null\)\s*\{\s*webView\.loadUrl/);
   assert.ok(onCreate.indexOf('webView.restoreState(savedInstanceState)') < onCreate.indexOf('webView.loadUrl('));
   assert.match(activity, /override fun onSaveInstanceState\(outState: Bundle\)[\s\S]*?webView\.saveState\(outState\)/);
-  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportContent = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
+  assert.match(activity, /override fun onDestroy\(\)[\s\S]*?filePathCallback\?\.onReceiveValue\(null\)[\s\S]*?filePathCallback = null[\s\S]*?pendingExportFile = null[\s\S]*?webView\.stopLoading\(\)[\s\S]*?webView\.destroy\(\)/);
 });
 
 
