@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 507 (geliştirme — son kaynak aşaması)
-v0.3.57-dev
+Stage 510 (geliştirme — son kaynak aşaması)
+v0.3.60-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1700,3 +1700,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Ortak Formula Engine, hesaplanan sayısal sonuçlarda NaN/Infinity değerlerini kontrol eder ve sonlu olmayan sonuçları hata olarak reddeder.
 - API entegrasyon testine uç değer kaynaklı aritmetik taşma reddi senaryosu eklendi.
 - Sürüm: 0.3.59-dev, Android versionCode 53. CI doğrulaması bekleniyor.
+
+
+## Stage 510 — Sürüm sözleşmesi ve durum belgesi senkronizasyonu
+- Android Gradle, uygulama yapılandırması, CI APK kimliği ve wrapper sözleşme testleri v0.3.60-dev / versionCode 54 ile eşitlendi.
+- Proje durum belgesinin üst özeti güncel aşamaya taşındı; geçmiş aşamalar korunmuştur.
+- CI ve fiziksel Android cihaz doğrulaması beklenmektedir.
