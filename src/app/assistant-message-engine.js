@@ -10,7 +10,11 @@ export function processAssistantMessage(raw){
  const width=q.match(/\b(\d+(?:[.,]\d+)?)\s*cm\b/i);
  const kg=q.match(/\b(\d+(?:[.,]\d+)?)\s*kg\b/i);
  const gsm=q.match(/\b(\d+(?:[.,]\d+)?)\s*(?:g\/m2|g\/m²|gsm)\b/i);
- const area=q.match(/\b(\d+(?:[.,]\d+)?)\s*m(?:2|²)\b/i);\n const denier=q.match(/\b(\d+(?:[.,]\d+)?)\s*(?:denye|denier)\b/i);\n const tpm=q.match(/\b(\d+(?:[.,]\d+)?)\s*tpm\b/i);\n const tpi=q.match(/\b(\d+(?:[.,]\d+)?)\s*tpi\b/i);\n const blend=q.match(/\b(\d+(?:[.,]\d+)?)\s*%\s*(?:oran)?\s*(?:,|ile|için)?\s*(\d+(?:[.,]\d+)?)\s*kg\b/i);
+ const area=q.match(/\b(\d+(?:[.,]\d+)?)\s*m(?:2|²)\b/i);
+ const denier=q.match(/\b(\d+(?:[.,]\d+)?)\s*(?:denye|denier)\b/i);
+ const tpm=q.match(/\b(\d+(?:[.,]\d+)?)\s*tpm\b/i);
+ const tpi=q.match(/\b(\d+(?:[.,]\d+)?)\s*tpi\b/i);
+ const blend=q.match(/\b(\d+(?:[.,]\d+)?)\s*%\s*(?:oran)?\s*(?:,|ile|için)?\s*(\d+(?:[.,]\d+)?)\s*kg\b/i);
  try{
  if(ne){const r=evaluateFormula('count_conversion',{ne:Number(ne[1].replace(',','.'))});return {type:'calculation',title:'İplik numara dönüşümü',text:`Ne: ${fmt(r.outputs.Ne)}\nNm: ${fmt(r.outputs.Nm)}\nTex: ${fmt(r.outputs.Tex)}\n${r.assumptions.join(' ')}`};}
  if(tex&&kg){const r=evaluateFormula('yarn_length_candidate',{massKg:Number(kg[1].replace(',','.')),tex:Number(tex[1].replace(',','.'))});return {type:'calculation',title:'İplik uzunluğu',text:`Teorik uzunluk: ${fmt(r.outputs.lengthKm)} km (${fmt(r.outputs.lengthM)} m)`};}
