@@ -15,6 +15,7 @@ while [ "$pass" -le 2 ]; do
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/005_texora_terminology.sql"
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/006_texora_content_revision_history.sql"
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/007_texora_source_revision_history.sql"
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$MIGRATIONS/008_texora_source_revision_impacts.sql"
   pass=$((pass + 1))
 done
 
