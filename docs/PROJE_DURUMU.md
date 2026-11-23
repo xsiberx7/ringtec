@@ -1,10 +1,13 @@
 # BURTEKS-AI
 
 ## Proje sürümü
+Stage 520 — Akademi sınav yanıt sınırları
+- Değerlendirme yanıtları düz nesne olmalı; soru anahtarı sayısı, seçenek sayısı ve seçenek kimliği uzunluğu sınırları uygulanır.
+- Aşırı seçenek, uzun kimlik ve prototipli yanıt nesneleri için regresyon testleri eklendi.
+- Sürüm v0.3.70-dev, Android versionCode 64; CI/cihaz testleri doğrulanmadı.
+
 Stage 519 — Kalite eğitim değerlendirmesi
-- Tekstil kalite giriş dersine iki soruluk öğrenme değerlendirmesi eklendi.
-- Testler assessment'ın katalogda bulunmasını ve ilgili ders kimliğine bağlanmasını denetler.
-- Sürüm v0.3.69-dev, Android versionCode 63; CI/cihaz testleri doğrulanmadı.
+- Tekstil kalite dersine bağlı iki soruluk değerlendirme eklendi.
 
 Stage 518 — Akademi katalog yükleme sırası düzeltmesi
 - Kurs tanımları tamamlanmadan katalog referansı yapılması riski giderildi.
