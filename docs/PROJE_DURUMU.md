@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 499 (geliştirme — son kaynak aşaması)
-v0.3.52-dev
+Stage 503 (geliştirme — son kaynak aşaması)
+v0.3.53-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1655,3 +1655,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - JVM testlerine doğrulayıcı oluşturulduktan sonra kaynak byte dizisinin değiştirilmesi ve doğrulamanın hâlâ orijinal public key ile yapılması senaryosu eklendi.
 - Android wrapper sözleşme testi defensive copy davranışını kontrol eder.
 - Uygulama sürümü `0.3.52-dev`, Android versionCode 46. Bu koruma bellekteki key byte dizisini değişmez kılar; uygulama paketinin kendisinin değiştirilmesine karşı imza/dağıtım güvenliği ayrıca gerekir.
+
+## Stage 503 — Offline model manifest boyut sınırları ve bütünlük kontrolü
+- Native model trust gate, metadata dosyasını 64 KiB; imzalı payload'ı 8 KiB; Base64 imzayı 1 KiB ile sınırlar ve model dosyası için 1,5 GB üst sınırı uygular.
+- İmza kontrolü sırasında model boyutunun değişmediğini tekrar kontrol ederek eşzamanlı değişiklik riskini azaltır. Trust gate fail-closed kalır.
+- Bu kaynak değişikliği GitHub main üzerinde commit edildi; CI ve Android unit test sonucu henüz doğrulanmadı.
+- Sürüm `0.3.53-dev`, Android versionCode 47. Ara APK/ZIP teslim edilmez.
