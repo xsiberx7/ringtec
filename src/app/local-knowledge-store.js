@@ -84,7 +84,11 @@ export function createLocalKnowledgeStore(storage, { seedDefaults = false } = {}
         claims: initial.claims,
         machineReferences: []
       };
-      storage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      try {
+        storage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      } catch (error) {
+        throw new Error('İlk teknik bilgi taslakları depoya kaydedilemedi; mevcut veri korunuyor. ' + (error?.message || 'Depolama erişimi başarısız.'));
+      }
     } else if (raw !== null) {
       try {
         parsed = migrateStoredSnapshot(JSON.parse(raw));
@@ -113,12 +117,16 @@ export function createLocalKnowledgeStore(storage, { seedDefaults = false } = {}
       ...knowledge,
       machineReferences: machines.machineReferences
     });
-    storage.setItem(STORAGE_KEY, JSON.stringify({
-      schemaVersion: 1,
-      sources: combined.sources,
-      claims: combined.claims,
-      machineReferences: combined.machineReferences
-    }));
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: 1,
+        sources: combined.sources,
+        claims: combined.claims,
+        machineReferences: combined.machineReferences
+      }));
+    } catch (error) {
+      throw new Error('Teknik bilgi taslakları kaydedilemedi; önceki kayıt korunuyor. ' + (error?.message || 'Depolama erişimi başarısız.'));
+    }
     return combined;
   }
 
