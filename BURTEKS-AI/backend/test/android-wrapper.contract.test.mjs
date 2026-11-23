@@ -991,11 +991,11 @@ test('Android CI runs on stage branches and keeps validation read-only', async (
 test('Android CI preserves diagnostic test reports even after failures', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
 
-  assert.match(workflow, /name: Android test raporlarını sakla[\\s\\S]*?if: always\(\)/);
+  assert.match(workflow, /name: Android test raporlarını sakla[\s\S]*?if: always\(\)/);
   assert.match(workflow, /uses: actions\/upload-artifact@v4/);
-  assert.match(workflow, /android\\/app\\/build\\/reports\\//);
-  assert.match(workflow, /android\\/app\\/build\\/outputs\\/androidTest-results\\//);
-  assert.match(workflow, /android\\/app\\/build\\/test-results\\//);
+  assert.match(workflow, /android\/app\/build\/reports\//);
+  assert.match(workflow, /android\/app\/build\/outputs\/androidTest-results\//);
+  assert.match(workflow, /android\/app\/build\/test-results\//);
   assert.match(workflow, /if-no-files-found: warn/);
   assert.match(workflow, /retention-days: 7/);
 });
