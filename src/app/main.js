@@ -5,7 +5,7 @@ import { evaluateAcademyAssessment } from '../core/academy.mjs';
 import { createAcademyProgressStore } from '../core/academy-progress.mjs';
 import { recommendCompetencyLearningPath } from '../core/competency.mjs';
 import { buildTechnicalTeacherContext, buildGroundedTeacherRequest, validateGroundedTeacherAnswer } from '../core/technical-teacher.mjs';
-import { ACADEMY_ASSESSMENTS, ACADEMY_COURSES } from './academy-catalog.js';
+import { ACADEMY_COURSES } from './academy-catalog.js';
 import { COMPETENCY_FRAMEWORK } from './competency-catalog.js';
 import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 import { TEXTILE_GLOSSARY_SOURCES } from './glossary-sources.js';
