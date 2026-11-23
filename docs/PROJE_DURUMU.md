@@ -1898,3 +1898,11 @@ DOCX ve XLSX için sıkıştırılmış ZIP fixture'ları oluşturan Node regres
 
 ## Stage 555 — Dosya güvenliği ve CI
 Office ZIP okuyucusuna dosya/merkez dizin sınır kontrolleri ve tek ZIP girdisi için 6 MB açılma sınırı eklendi. XLSX inline string ve birden çok sayfa testleri eklendi. `npm test` komutunu tanımlayan kök package.json ve Node 22 GitHub Actions kalite iş akışı oluşturuldu. İş akışının çalıştığı henüz doğrulanmadı; Android WebView ve gerçek OCR motoru entegrasyonu bekliyor. Cache v35.
+
+
+## Stage 556 — Android yerel OCR entegrasyonu
+- ML Kit paketlenmiş Latin metin tanıma bağımlılığı eklendi; MainActivity içine güvenilir WebView origin'i ile sınırlandırılmış AndroidOcrBridge bağlandı.
+- Görsel dosyaları JS tarafında 1800 px üst sınırla JPEG'e dönüştürülerek native OCR'a aktarılır; OCR sonucu özel event ile dosya işlemciye döner. İşlem ayrı executor üzerinde çalışır ve 4 MB decode sınırı vardır.
+- Android köprü / Gradle / JavaScript entegrasyonu için statik sözleşme testi eklendi.
+- Android CI içindeki bozuk kaçışlı test step'i düzeltildi; Node 22 kurulumu ve npm test eklendi. Service Worker cache v36.
+- Bu aşamada GitHub'a kod kaydedildi; Gradle derlemesi, emülatör ve fiziksel cihaz OCR kalite kabulü henüz doğrulanmadı. PDF sayfa OCR'ı sonraki aşamaya kaldı.
