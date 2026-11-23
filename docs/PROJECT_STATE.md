@@ -9,6 +9,8 @@ Bu dosya bağlam kaybını azaltan çalışma sözleşmesidir. Teknik aşama ge�
 - Nihai kararlı Android sürümü hedeflenir; ara ZIP/APK teslim edilmez.
 
 ## Güncel doğrulanabilir durum
+- Stage 544: Akademi soru-cevap pedagojisinin katalog/core/render/test katmanlarına tutarlılık denetimi için kontrollü teknik plan kaydedildi; eski değerlendirme API'leri bağımlılık taraması yapılmadan kaldırılmayacak. Test/CI/Android kabulü pending.
+
 - Stage 541: local assistant message processor connects prompt UI to formula engine for Ne/Tex, yarn length, width conversion, GSM and glossary lookup; live AI/CI/device validation pending.
 - Stage 540: unified assistant-style home screen, prompt entry and local keyword tool-routing prototype integrated; live LLM/backend orchestration and CI/device acceptance pending.
 - Stage 539: 11 kavramsal eğitim bağlantısı, Teknik Bilgi Merkezi render ve sözleşme kontrolü eklendi; CI/test kabulü pending.
