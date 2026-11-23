@@ -1,8 +1,8 @@
 # BURTEKS-AI
 
 ## Proje sürümü
-Stage 505 (geliştirme — son kaynak aşaması)
-v0.3.55-dev
+Stage 506 (geliştirme — son kaynak aşaması)
+v0.3.56-dev
 
 ## Proje amacı
 Tekstil eğitimi, teknik bilgi, hesaplama/simülasyon ve yapay zekâ teknik öğretmeni.
@@ -1675,3 +1675,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - APK sürüm kimliği app config, Gradle, Android contract testi ve CI badging kontrolünde `0.3.55-dev`, versionCode 49 olarak eşitlendi.
 - GitHub Actions sonucu henüz doğrulanmadı; test veya APK derlemesi başarılı ilan edilmez.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 506 — Manifest snapshot integrity
+- Native trust gate imza doğrulaması sırasında metadata'nın doğrulanan snapshot'tan değişmediğini, doğrulayıcı çağrısından sonra yeniden bounded-read ile kontrol eder. Değişiklik veya sınır aşımı fail-closed reddedilir.
+- Uygulama sürümü `0.3.56-dev`, Android versionCode 50 tüm APK kimlik kontrol noktalarında eşitlendi.
+- CI test/derleme sonucu henüz doğrulanmadı; fiziksel cihaz kabulü ve gerçek publisher/model paketi halen bekleyen işlerdir.
