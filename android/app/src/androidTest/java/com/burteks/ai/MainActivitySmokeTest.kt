@@ -143,8 +143,9 @@ class MainActivitySmokeTest {
                   const queryMatched = results.textContent.toLocaleLowerCase('tr-TR').includes('iplik');
                   category.value = 'YARN';
                   category.dispatchEvent(new Event('change', { bubbles: true }));
-                  const categoryMatched = results.textContent.toLocaleLowerCase('tr-TR').includes('iplik');
-                  const categoryExcluded = !results.textContent.toLocaleLowerCase('tr-TR').includes('elyaf');
+                  const headings = [...results.querySelectorAll('article strong')].map((node) => node.textContent.toLocaleLowerCase('tr-TR'));
+                  const categoryMatched = headings.length > 0 && headings.every((term) => term.includes('iplik'));
+                  const categoryExcluded = !headings.some((term) => term.includes('elyaf'));
                   const countUpdated = count.textContent.includes('terim bulundu');
                   return [queryMatched, categoryMatched, categoryExcluded, countUpdated].map(String).join('|');
                 })()
