@@ -122,3 +122,11 @@ Yeni sohbet veya kesintide önce bu dosyayı ve ana teknik durum belgesini kontr
 - Sonuç metni 12.000 karakterle sınırlandırılır; hata/boş sonuç durumları yönetilir.
 - Bu commit bir OCR motoru veya Android ML Kit/Tesseract bağımlılığı içermez. Native köprü henüz uygulama kabuğunda sağlanmadığından gerçek cihaz OCR'si aktif kabul edilmez.
 - Otomatik test/Android build doğrulaması bu aşamada çalıştırılmadı.
+
+
+## Stage 553 — Office belge çıkarımı
+- Yerel ZIP okuyucu eklendi; sıkıştırılmamış ZIP ve tarayıcıda desteklenen DEFLATE-RAW girdileri açılır.
+- DOCX ve ODT metin paragrafları; XLSX hücreleri (temel sharedStrings desteği) ve ODS içerik XML'i; PPTX slaytları ve ODP içerik metni çıkarılır.
+- 1,5 MB dosya / 12.000 karakter sınırı geçerlidir. Desteklenmeyen ZIP sıkıştırma yöntemi veya bozuk Office paketi açık okuma hatası döndürür.
+- Bu, tam Office uyumlu görüntüleyici değildir: biçimlendirme, grafikler, gömülü nesneler, makrolar, formül hesaplama, tüm sayfa ilişkilendirmeleri ve gelişmiş XML durumları destek garantisi dışında.
+- Otomatik test, gerçek dosya fixture testi ve Android WebView doğrulaması henüz çalıştırılmadı. Service Worker cache v33.
