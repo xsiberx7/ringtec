@@ -1,10 +1,13 @@
 # BURTEKS-AI
 
 ## Proje sürümü
+Stage 519 — Kalite eğitim değerlendirmesi
+- Tekstil kalite giriş dersine iki soruluk öğrenme değerlendirmesi eklendi.
+- Testler assessment'ın katalogda bulunmasını ve ilgili ders kimliğine bağlanmasını denetler.
+- Sürüm v0.3.69-dev, Android versionCode 63; CI/cihaz testleri doğrulanmadı.
+
 Stage 518 — Akademi katalog yükleme sırası düzeltmesi
-- Akademi kurs listesi dışa aktarımı, kurs tanımları tamamlandıktan sonra konumlandırıldı; kalite kursunun tanımlanmadan referans edilmesi riskini gideren gerçek kaynak düzeltmesi.
-- Akademi sözleşme testinin katalog içe aktarması bu düzeni kapsar.
-- Sürüm v0.3.68-dev, Android versionCode 62; CI/cihaz testleri doğrulanmadı.
+- Kurs tanımları tamamlanmadan katalog referansı yapılması riski giderildi.
 
 Stage 517
 - Akademi ilerleme yedek sırası ve katalog benzersizlik regressions.
