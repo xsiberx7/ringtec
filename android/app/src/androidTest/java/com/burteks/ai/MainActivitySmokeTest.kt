@@ -41,6 +41,52 @@ class MainActivitySmokeTest {
         }
     }
 
+    @Test
+    fun academyProgressAndAssessmentRespondToInteraction() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val result = evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi")
+            assertTrue("Academy route did not render", result == "true")
+            val interaction = evaluate(scenario, """
+                (function() {
+                  const lesson = document.querySelector('.academy-lesson-progress');
+                  const assessment = document.querySelector('.academy-assessment-form');
+                  if (!lesson || !assessment) return 'MISSING_CONTROLS';
+                  lesson.click();
+                  const progressUpdated = lesson.getAttribute('aria-pressed') === 'true';
+                  const choice = assessment.querySelector('input[type=radio], input[type=checkbox]');
+                  if (!choice) return 'MISSING_ANSWER';
+                  choice.checked = true;
+                  assessment.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                  const result = document.querySelector('.academy-assessment-result');
+                  return String(progressUpdated) + '|' + String(!!result && result.textContent.includes('Sonuç:'));
+                })()
+            """.trimIndent())
+            assertTrue("Academy interactions failed: $interaction", interaction.contains("true|true"))
+        }
+    }
+
+    @Test
+    fun knowledgeScreenCanSaveLocalSourceDraft() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val result = evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi")
+            assertTrue("Knowledge route did not render", result == "true")
+            val interaction = evaluate(scenario, """
+                (function() {
+                  const form = document.querySelector('#knowledge-source-form');
+                  if (!form) return 'MISSING_FORM';
+                  form.querySelector('[name=sourceId]').value = 'ANDROID-SMOKE-526';
+                  form.querySelector('[name=title]').value = 'Android test kaynak taslağı';
+                  form.querySelector('[name=publisher]').value = 'BURTEKS-AI test';
+                  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                  const status = document.querySelector('#knowledge-status')?.textContent || '';
+                  const list = document.querySelector('#knowledge-source-list')?.textContent || '';
+                  return String(list.includes('ANDROID-SMOKE-526')) + '|' + status;
+                })()
+            """.trimIndent())
+            assertTrue("Knowledge draft interaction failed: $interaction", interaction.startsWith("true|"))
+        }
+    }
+
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
