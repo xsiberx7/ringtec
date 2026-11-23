@@ -172,4 +172,28 @@ class OfflineAiModelTrustGateTest {
         }
     }
 
+    @Test
+    fun rejectsOversizedMetadataFile() {
+        val fixture = createFixture()
+        try {
+            fixture.metadataFile.writeBytes(ByteArray(64 * 1024 + 1))
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
+    @Test
+    fun rejectsOversizedSignedPayload() {
+        val fixture = createFixture()
+        try {
+            val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+                .put("signedManifestPayload", "x".repeat(8 * 1024 + 1))
+            fixture.metadataFile.writeText(metadata.toString(), StandardCharsets.UTF_8)
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
+
 }
