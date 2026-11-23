@@ -835,7 +835,7 @@ class MainActivity : Activity() {
     }
 
     private fun notifyOfflineAiRuntime(status: String, message: String, output: String? = null, requestId: String? = null) {
-        if (!::webView.isInitialized) return
+        if (activityDestroyed || !::webView.isInitialized) return
         val detail = org.json.JSONObject()
             .put("status", status)
             .put("message", message)
