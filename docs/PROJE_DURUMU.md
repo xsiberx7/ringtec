@@ -1,5 +1,14 @@
 # BURTEKS-AI
 
+## Stage 537 — Üniversite ve üretici kaynak adayları
+- 8 kaynak adayı kod kataloğunda: Ege tekstil makine envanteri; Çukurova Textile Lab I/II ve QC dersleri; Rieter Manual of Spinning, Textile Technology Services, Preventive Services ve Customer Training.
+- Teknik Bilgi Merkezi kaynak adaylarını yayıncı, açıklama/kapsam notu ve bağlantıyla gösteriyor.
+- Yeni kaynak kataloğu service worker precache'e dahil edildi; cache v18.
+- Render test assertions eklendi; test komutu çalıştırılmadı, CI/Android doğrulaması pending.
+- Kaynaklar DRAFT aday; doğrulanmış model-parça/periyot listesi olarak sunulmuyor.
+
+# BURTEKS-AI
+
 ## Stage 536 — Akademi bakım ve laboratuvar eğitimi entegrasyonu
 - Akademi kataloglarına iki DRAFT eğitim kursu eklendi: tekstil makinelerinde bakım/temizlik eğitimi ve tekstil laboratuvarı işleyiş/test prensipleri.
 - `src/app/screens.js` bu katalogları ders kartları/lesson renderer'a bağlar; service worker yeni asset'i precache eder.
