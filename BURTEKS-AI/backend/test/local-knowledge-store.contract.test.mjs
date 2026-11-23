@@ -222,8 +222,8 @@ test('storage read failures are surfaced instead of being treated as an empty dr
     setItem() {}
   };
   const store = createLocalKnowledgeStore(storage);
-  assert.throws(() => store.load(), /storage read unavailable/);
-  assert.throws(() => store.addSource(source), /storage read unavailable/);
+  assert.throws(() => store.load(), /depodan okunamadı; mevcut veri korunuyor/i);
+  assert.throws(() => store.addSource(source), /depodan okunamadı; mevcut veri korunuyor/i);
 });
 
 
