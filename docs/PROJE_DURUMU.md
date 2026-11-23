@@ -1843,3 +1843,9 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - Sadece sınırlı boyutlu TXT, MD, CSV, JSON dosyalarının metni yerel bağlama eklenir. PDF, resim ve Office dosyaları seçilebilir fakat bu prototip içeriklerini okuyamaz.
 - Canlı Gemini/LLM veya multimodal dosya analizi henüz bağlı değil. Test/CI ve Android cihaz doğrulaması yapılmadı.
 \n\n# Stage 545 — Dosya ekleme deneyimini genişletme\n- Dosya seçicide tüm dosya türlerine izin verildi; sürükle-bırak ve ek listesinden dosya kaldırma eklendi.\n- Metin türlerinden sınırlı yerel çıkarım; diğer türler metadata/ek olarak tanımlanıyor, analiz için multimodal backend bekleniyor.\n- Cache v25; test/CI/Android doğrulaması pending.\n
+
+## Stage 546 — Dosya metin çıkarımı katmanı
+- Bağımsız dosya işleme modülü: TXT, MD, CSV, JSON, XML, HTML ve RTF sınırlı yerel metin çıkarımı; JSON biçimlendirme ve HTML/RTF temel temizleme.
+- 1,5 MB dosya boyutu ve 12.000 karakter metin sınırları uygulanır.
+- Asistan dosya çıkarım durumunu ve desteklenmeyen içerikleri yanıtında açıkça bildirir; multimodal model hâlâ bağlı değildir.
+- Service Worker cache v26; otomatik test/cihaz doğrulaması pending.
