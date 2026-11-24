@@ -26,3 +26,9 @@
 - Added review status and scope records for source references and optional knowledge/source links.
 - Preserved review history and explicit review timestamps.
 - No automatic fact-checking, external retrieval, or live deployment.
+
+
+## Stage 650 — evidence assessment and source comparison
+- Added scoped qualitative support/currency assessments and human-recorded source comparisons.
+- Preserved assessment history and constrained source-pair relationships.
+- No automatic truth scoring, external retrieval, or live deployment.
