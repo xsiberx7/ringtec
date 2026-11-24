@@ -137,6 +137,17 @@ const FORMULAS = Object.freeze({
       { name: "dryMassKg", label: "Kuru kütle (kg)", min: "0.0001", step: "any" }
     ]
   },
+  knit_fabric_yarn_mass_candidate: {
+    title: 'Örme kumaş teorik ilmek ve iplik kütlesi',
+    description: 'Çubuk/sıra sıklığı, ilmek iplik uzunluğu ve Tex değerinden teorik iplik kütlesi ile gramajı hesaplar.',
+    fields: [
+      { name: 'areaM2', label: 'Kumaş alanı (m²)', min: '0.0001', step: 'any' },
+      { name: 'walesPerCm', label: 'Çubuk sıklığı (ilmek/cm)', min: '0.0001', step: 'any' },
+      { name: 'coursesPerCm', label: 'Sıra sıklığı (ilmek/cm)', min: '0.0001', step: 'any' },
+      { name: 'stitchLengthMm', label: 'İlmek iplik uzunluğu (mm/ilmek)', min: '0.0001', step: 'any' },
+      { name: 'yarnTex', label: 'İplik inceliği (Tex)', min: '0.0001', step: 'any' }
+    ]
+  },
   woven_fabric_yarn_mass_candidate: {
     title: 'Dokuma kumaş teorik iplik kütlesi ve gramajı',
     description: 'Çözgü/atkı sıklığı, Tex ve iplik kıvrım varsayımlarından teorik toplam iplik kütlesi ile gramajı hesaplar.',
