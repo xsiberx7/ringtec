@@ -1,5 +1,5 @@
 /** Offline AI runtime boundary. Native LiteRT-LM implementation is injected by Android. */
-export const OFFLINE_AI_STATES = Object.freeze(['UNAVAILABLE','READY','LOADING','LOADED','GENERATING','ERROR']);
+export const OFFLINE_AI_STATES = Object.freeze(['UNAVAILABLE','READY','LOADING','LOADED','GENERATING','UNLOADING','ERROR']);
 export const OFFLINE_AI_MODEL = Object.freeze({
   id: 'qwen3-1.7b-litertlm-int4',
   artifact: 'Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm',
@@ -81,9 +81,18 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
       return getState();
     }
     if (busy) throw new Error('İşlem sürerken model kaldırılamaz.');
-    await adapter.unloadModel?.();
-    state = 'READY';
-    return getState();
+    busy = true;
+    state = 'UNLOADING';
+    try {
+      await adapter.unloadModel?.();
+      state = 'READY';
+      return getState();
+    } catch (error) {
+      state = 'ERROR';
+      throw error;
+    } finally {
+      busy = false;
+    }
   }
 
   return Object.freeze({ getState, ensureLoaded, generate, unload });
