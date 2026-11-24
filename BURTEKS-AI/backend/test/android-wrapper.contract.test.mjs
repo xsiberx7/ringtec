@@ -593,6 +593,7 @@ test('LiteRT-LM native engine wrapper uses CPU-first initialization and closes c
   const pinnedVerifier = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/PinnedEcdsaPublisherSignatureVerifier.kt', import.meta.url), 'utf8');
   const cryptoVerifier = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/EcdsaP256SignatureVerifier.kt', import.meta.url), 'utf8');
   assert.match(engine, /com\.google\.ai\.edge\.litertlm\.Engine/);
+  assert.match(engine, /Sen TEXORA-AI'nin Türkçe tekstil teknik öğretmenisin/);
   assert.match(engine, /EngineConfig\(/);
   assert.match(engine, /Backend\.CPU\(\)/);
   assert.match(engine, /OfflineAiDeviceEligibility\.assess\(appContext\)/);
