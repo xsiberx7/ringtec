@@ -19,7 +19,7 @@ class MainActivitySmokeTest {
                 "document.title + '|' + (document.querySelector('#app-main') !== null) + '|' + (document.querySelector('#app-nav') !== null) + '|' + document.querySelector('#app-version')?.textContent"
             )
             assertTrue("App shell did not render correctly: $result",
-                result.contains("BURTEKS-AI") && result.contains("0.3.78-dev") && result.contains("true"))
+                result.contains("TEXORA AI") && result.contains("0.3.78-dev") && result.contains("true"))
         }
     }
 
@@ -31,7 +31,8 @@ class MainActivitySmokeTest {
                 "academy" to "Tekstil Akademisi",
                 "knowledge" to "Teknik Bilgi Merkezi",
                 "teacher" to "AI Teknik Öğretmen",
-                "home" to "Teknik bilginin"
+                "home" to "Teknik bilginin",
+                "about" to "Hakkında"
             )
 
             for ((route, heading) in routes) {
@@ -192,6 +193,28 @@ class MainActivitySmokeTest {
         }
     }
 
+    @Test
+    fun aboutScreenShowsTEXORABrandDeveloperCreditAndAccessibleTitle() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("About route did not render",
+                evaluateAfterRouteChange(scenario, "about", "Hakkında") == "true")
+            val result = evaluate(scenario, """
+                (function() {
+                  const main = document.querySelector("#app-main");
+                  const text = main?.textContent || "";
+                  return [
+                    document.title === "Hakkında | TEXORA AI",
+                    main?.getAttribute("aria-label") === "Hakkında ekranı",
+                    text.includes("TEXORA AI"),
+                    text.includes("Geliştirici: Abdurrahman Çiftçi"),
+                    text.includes("© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır.")
+                  ].map(String).join("|");
+                })()
+            """.trimIndent())
+            assertTrue("About screen identity/accessibility contract failed: $result",
+                result == "true|true|true|true|true")
+        }
+    }
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
@@ -227,7 +250,7 @@ class MainActivitySmokeTest {
                 webView.evaluateJavascript("location.hash = '#$route'; true") {
                     Handler(Looper.getMainLooper()).postDelayed({
                         webView.evaluateJavascript(
-                            "(document.querySelector('#app-main h1')?.textContent || '').includes('$expectedHeading') && document.querySelector('#app-nav a[aria-current=page]')?.getAttribute('href') === '#$route'"
+                            "(document.querySelector('#app-main h1')?.textContent || '').includes('$expectedHeading') && (('$route' === 'about') ? document.querySelector('#app-nav a[aria-current=page]') === null : document.querySelector('#app-nav a[aria-current=page]')?.getAttribute('href') === '#$route')"
                         ) { value ->
                             result = value ?: ""
                             latch.countDown()
