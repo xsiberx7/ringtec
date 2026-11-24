@@ -2095,3 +2095,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Stage 574 — Ekran başlığı ve erişilebilir gezinme bağlamı
 - Route değişiminde tarayıcı/WebView belge başlığı ilgili ekran adı ve TEXORA-AI markasıyla güncellenir; ekran başlıkları Ana Sayfa, Hesaplamalar, Akademi, Teknik Bilgi, AI Öğretmen, Sohbet ve Hakkında için eşleştirilir.
 - Değişiklik uygulama render akışında yapılmıştır; test ve CI/Android doğrulaması henüz çalıştırılmadı.
+
+
+## Stage 575 — Navigasyon hash normalizasyonu
+- Navigasyon rotası eşleştirilmeden önce hash içindeki sorgu bölümü ayrılır, boşluklar temizlenir ve sondaki slash karakterleri kaldırılır.
+- `#/academy/` gibi slash ile biten rotalar mevcut rota kimliğiyle eşleştirilerek gereksiz ana sayfa fallback'i önlenir.
+- Test/CI, Android build ve fiziksel cihaz doğrulaması bu aşamada çalıştırılmadı.
