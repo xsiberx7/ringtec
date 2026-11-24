@@ -163,8 +163,21 @@ jobs:
               raise SystemExit("APP_FILES is empty or could not be parsed.")
           expected = {"assets/www/" + asset[2:] for asset in assets}
           expected.add("assets/www/service-worker.js")
+          pinned_model_filename = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
           with zipfile.ZipFile(sys.argv[1]) as apk:
-              entry_counts = Counter(apk.namelist())
+              entries = apk.namelist()
+              forbidden_models = sorted({
+                  entry.rsplit("/", 1)[-1]
+                  for entry in entries
+                  if entry.rsplit("/", 1)[-1].lower().endswith(".litertlm")
+                  or entry.rsplit("/", 1)[-1].lower() == pinned_model_filename.lower()
+              })
+              if forbidden_models:
+                  raise SystemExit(
+                      "APK must not bundle offline model artifacts: "
+                      + ", ".join(forbidden_models)
+                  )
+              entry_counts = Counter(entries)
           missing = sorted(path for path in expected if entry_counts[path] == 0)
           duplicated = sorted(path for path in expected if entry_counts[path] > 1)
           if missing:
