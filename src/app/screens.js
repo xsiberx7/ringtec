@@ -554,6 +554,7 @@ export function renderTeacher() {
       <p id="ai-device-status" class="result-panel" role="status" aria-live="polite">Android cihaz özellikleri kontrol ediliyor…</p>
       <button id="offline-model-source" class="secondary-button" type="button">Resmî Qwen3 model dosyasını aç</button>
       <button id="offline-model-import" class="secondary-button" type="button">İndirilmiş model dosyasını seç</button>
+      <button id="offline-model-cancel" class="secondary-button" type="button" disabled>Model içe aktarmayı iptal et</button>
       <button id="offline-model-refresh" class="secondary-button" type="button">Kurulu model durumunu denetle</button>
       <button id="offline-model-remove" class="secondary-button" type="button">Kurulu modeli kaldır</button>
       <p id="offline-model-status" class="field-help" role="status" aria-live="polite">Qwen3-1.7B INT4 dosyası yaklaşık 932 MB'tır. Modeli resmî kaynaktan indirin, ardından dosya seçiciden seçin. Kurulumda dosya boyutu ve SHA-256 özeti uygulamaya sabitlenmiş değerlerle doğrulanır; ayrı manifest gerekmez. İndirme ve kurulum için en az 3 GB boş alan bırakın.</p>

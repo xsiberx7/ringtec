@@ -64,6 +64,7 @@ class MainActivity : Activity() {
     private var pendingCameraCaptureUri: Uri? = null
     private var pendingExportContent: ByteArray? = null
     @Volatile private var modelImportInProgress = false
+    @Volatile private var pendingModelImportSession: CancellableModelImportSession? = null
     private var pendingModelSha256: String? = null
     private var pendingModelStaging: File? = null
     private var pendingModelBytes: Long? = null
@@ -812,6 +813,12 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun cancelModelImport() {
+            if (!isTrustedAppOrigin()) return
+            pendingModelImportSession?.cancel()
+        }
+
+        @JavascriptInterface
         fun importModel() {
             if (!isTrustedAppOrigin()) return
             runOnUiThread {
@@ -879,7 +886,12 @@ class MainActivity : Activity() {
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
     }
 
-    private fun finishPinnedModelImport(staging: File, actualSha256: String, actualBytes: Long) {
+    private fun finishPinnedModelImport(
+        staging: File,
+        actualSha256: String,
+        actualBytes: Long,
+        session: CancellableModelImportSession
+    ) {
         var metadataTemp: File? = null
         var modelBackup: File? = null
         var metadataBackup: File? = null
@@ -888,6 +900,7 @@ class MainActivity : Activity() {
         var newModelPlaced = false
         var newMetadataPlaced = false
         try {
+            session.throwIfCancelled()
             if (!PinnedOfflineModelArtifact.matchesDigest(actualSha256, actualBytes)) {
                 throw IllegalStateException("Seçilen dosya, uygulamaya sabitlenmiş LiteRT Community Qwen3 modelinin SHA-256 özeti veya boyutuyla eşleşmiyor.")
             }
@@ -911,6 +924,7 @@ class MainActivity : Activity() {
             modelBackup = backup
             metadataBackup = metadataBackupFile
 
+            session.throwIfCancelled()
             if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
             if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
             if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
@@ -918,11 +932,14 @@ class MainActivity : Activity() {
                 if (backup.exists()) backup.renameTo(target)
                 throw IllegalStateException("Mevcut model metadata yedeklenemedi.")
             }
+            session.throwIfCancelled()
             if (!staging.renameTo(target)) throw IllegalStateException("Model dosyası atomik olarak yerleştirilemedi.")
             newModelPlaced = true
+            session.throwIfCancelled()
             if (!metadataFileTemp.renameTo(targetMetadata)) throw IllegalStateException("Model doğrulama kaydı atomik olarak yerleştirilemedi.")
             newMetadataPlaced = true
 
+            session.throwIfCancelled()
             backup.delete()
             metadataBackupFile.delete()
             runOnUiThread {
@@ -938,8 +955,14 @@ class MainActivity : Activity() {
             modelBackup?.takeIf { it.exists() }?.renameTo(modelTarget!!)
             metadataBackup?.takeIf { it.exists() }?.renameTo(metadataTarget!!)
             staging.delete()
-            runOnUiThread {
-                notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
+            if (session.isCancelled()) {
+                if (!activityDestroyed) runOnUiThread {
+                    notifyModelImportResult("cancelled", "Model kurulumu iptal edildi; önceki model varsa geri yüklendi.")
+                }
+            } else if (!activityDestroyed) {
+                runOnUiThread {
+                    notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
+                }
             }
         } finally {
             pendingModelStaging = null
@@ -950,9 +973,12 @@ class MainActivity : Activity() {
     }
 
     private fun stageSelectedModel(uri: Uri) {
+        val session = CancellableModelImportSession()
+        pendingModelImportSession = session
         modelImportExecutor.execute {
             var staging: File? = null
             try {
+                session.throwIfCancelled()
                 val dir = File(filesDir, "offline-models")
                 if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
                 dir.listFiles()?.filter { it.name.startsWith(".model-") && it.name.endsWith(".part") }?.forEach { it.delete() }
@@ -961,32 +987,47 @@ class MainActivity : Activity() {
                 val digest = MessageDigest.getInstance("SHA-256")
                 var total = 0L
                 val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Model dosyası okunamadı.")
-                source.use { input -> tempFile.outputStream().buffered().use { output ->
-                    val buffer = ByteArray(1024 * 1024)
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        if (total > MAX_MODEL_BYTES) throw IllegalStateException("Model 1,5 GB sınırını aşıyor.")
-                        if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) {
-                            throw IllegalStateException("Depolama alanı yetersiz.")
+                session.attach(source)
+                try {
+                    source.use { input -> tempFile.outputStream().buffered().use { output ->
+                        val buffer = ByteArray(1024 * 1024)
+                        while (true) {
+                            session.throwIfCancelled()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > MAX_MODEL_BYTES) throw IllegalStateException("Model 1,5 GB sınırını aşıyor.")
+                            if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) {
+                                throw IllegalStateException("Depolama alanı yetersiz.")
+                            }
+                            digest.update(buffer, 0, count)
+                            output.write(buffer, 0, count)
                         }
-                        digest.update(buffer, 0, count)
-                        output.write(buffer, 0, count)
-                    }
-                    output.flush()
-                } }
+                        output.flush()
+                    } }
+                } finally {
+                    session.detach(source)
+                }
+                session.throwIfCancelled()
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
 
                 if (!isTrustedAppOrigin()) {
                     throw IllegalStateException("Güvenilir uygulama ekranı etkin değil.")
                 }
-                finishPinnedModelImport(tempFile, actual, total)
+                finishPinnedModelImport(tempFile, actual, total, session)
             } catch (error: Exception) {
                 staging?.delete()
                 pendingModelSha256 = null
                 modelImportInProgress = false
-                runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
+                if (session.isCancelled()) {
+                    if (!activityDestroyed) runOnUiThread {
+                        notifyModelImportResult("cancelled", "Model içe aktarma kullanıcı tarafından iptal edildi; geçici dosya temizlendi.")
+                    }
+                } else if (!activityDestroyed) {
+                    runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
+                }
+            } finally {
+                if (pendingModelImportSession === session) pendingModelImportSession = null
             }
         }
     }
@@ -1359,6 +1400,8 @@ class MainActivity : Activity() {
         pendingExportContent = null
         pendingModelSha256 = null
         modelImportInProgress = false
+        pendingModelImportSession?.cancel()
+        pendingModelImportSession = null
         pendingModelStaging?.delete()
         pendingModelStaging = null
         pendingModelBytes = null

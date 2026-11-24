@@ -914,6 +914,7 @@ function bindTeacherScreen() {
   }
   const modelSourceButton = document.querySelector('#offline-model-source');
   const modelImportButton = document.querySelector('#offline-model-import');
+  const modelCancelButton = document.querySelector('#offline-model-cancel');
   const modelStatus = document.querySelector('#offline-model-status');
   modelSourceButton?.addEventListener('click', () => {
     const bridge = window.AndroidOfflineModel;
@@ -931,10 +932,19 @@ function bindTeacherScreen() {
         return;
       }
       modelStatus.textContent = 'LiteRT Community Qwen3 INT4 model dosyasını seçin. Uygulama dosya boyutunu ve SHA-256 özetini kendi sürümüne sabitlenmiş değerlerle karşılaştıracak…';
+      if (modelCancelButton) modelCancelButton.disabled = false;
       bridge.importModel();
+    });
+    modelCancelButton?.addEventListener('click', () => {
+      const bridge = window.AndroidOfflineModel;
+      if (typeof bridge?.cancelModelImport !== 'function') return;
+      modelCancelButton.disabled = true;
+      modelStatus.textContent = 'Model içe aktarma iptal ediliyor…';
+      bridge.cancelModelImport();
     });
     window.addEventListener('burteks-ai-model-import', (event) => {
       modelStatus.textContent = event.detail?.message || 'Model içe aktarma işlemi tamamlandı.';
+      if (modelCancelButton) modelCancelButton.disabled = true;
       if (event.detail?.status === 'success') window.AndroidOfflineModel?.getModelStatus?.();
     });
     const refreshButton = document.querySelector('#offline-model-refresh');
