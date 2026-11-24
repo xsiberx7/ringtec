@@ -25,7 +25,7 @@ test('rejects invalid and empty-text PDFs explicitly',async()=>{
  assert.equal((await extractAttachmentText(mockFile('blank.pdf',pdf))).status,'pdf-no-text');
 });
 test('enforces file size and exposes status label',async()=>{
- const huge={name:'large.txt',size:1500001,text:async()=>''};
+ const huge={name:'large.txt',size:4000001,text:async()=>''};
  assert.equal((await extractAttachmentText(huge)).status,'size-limit');
  assert.match(attachmentStatusLabel('pdf-text'),/PDF metni/);
 });
