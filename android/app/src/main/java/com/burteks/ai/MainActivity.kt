@@ -1263,7 +1263,8 @@ class MainActivity : Activity() {
         val dir = File(filesDir, "offline-models")
         val model = File(dir, MODEL_FILENAME)
         val metadata = File(dir, MODEL_METADATA_FILENAME)
-        val deleted = (!model.exists() || model.delete()) && (!metadata.exists() || metadata.delete())
+        val recovered = recoverInterruptedModelInstall(dir)
+        val deleted = recovered && (!model.exists() || model.delete()) && (!metadata.exists() || metadata.delete())
         runOnUiThread {
             notifyOfflineAiRuntime("unloaded", "Model kaldırma işlemi tamamlandı; çevrimdışı model bellekte değil.")
             notifyModelImportResult(
