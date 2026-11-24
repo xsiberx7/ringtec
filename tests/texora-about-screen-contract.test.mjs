@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
-const [navigation, screens, html, configuration] = await Promise.all([
+const [navigation, screens, html, configuration, main] = await Promise.all([
   readFile(new URL('src/app/navigation.js', root), 'utf8'),
   readFile(new URL('src/app/screens.js', root), 'utf8'),
   readFile(new URL('src/app/index.html', root), 'utf8'),
-  readFile(new URL('src/app/configuration.js', root), 'utf8')
+  readFile(new URL('src/app/configuration.js', root), 'utf8'),
+  readFile(new URL('src/app/main.js', root), 'utf8')
 ]);
 
 test('TEXORA AI About screen is reachable without expanding the bottom navigation', () => {
@@ -30,4 +31,11 @@ test('About screen states the educational scope and excludes live factory record
   assert.ok(screens.includes('Eğitim amaçlı örnekler ve teorik simülasyonlar'));
   assert.ok(screens.includes('canlı fabrika operasyonlarını yönetmez'));
   assert.ok(screens.includes('gerçek stok, sipariş, üretim, kalite, bakım veya personel kaydı tutmaz'));
+});
+
+test('Route changes update the browser title and accessible main landmark name', () => {
+  assert.ok(html.includes('aria-label="Ana Sayfa ekranı"'));
+  assert.ok(main.includes("about: 'Hakkında'"));
+  assert.ok(main.includes("document.title = route === 'home' ? APP_CONFIG.name : `${routeTitle} | ${APP_CONFIG.name}`;"));
+  assert.ok(main.includes("main.setAttribute('aria-label', `${routeTitle} ekranı`);"));
 });
