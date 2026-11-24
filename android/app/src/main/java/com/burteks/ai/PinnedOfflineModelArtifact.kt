@@ -31,6 +31,26 @@ internal object PinnedOfflineModelArtifact {
         .put("publisher", "litert-community")
         .put("license", "Apache-2.0")
 
+    internal fun readMetadataBounded(file: File): String? {
+        return try {
+            val output = ByteArrayOutputStream()
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(4096)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > MAX_METADATA_BYTES) return null
+                    output.write(buffer, 0, count)
+                }
+            }
+            output.toByteArray().toString(Charsets.UTF_8)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun verify(modelFile: File, metadataFile: File, expectedFilename: String): Boolean {
         if (!modelFile.isFile || !metadataFile.isFile ||
             expectedFilename != FILE_NAME || modelFile.name != FILE_NAME ||
@@ -38,19 +58,7 @@ internal object PinnedOfflineModelArtifact {
         ) return false
 
         return try {
-            val metadataText = metadataFile.inputStream().buffered().use { input ->
-                val output = java.io.ByteArrayOutputStream()
-                val buffer = ByteArray(4096)
-                var total = 0
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > MAX_METADATA_BYTES) return false
-                    output.write(buffer, 0, count)
-                }
-                output.toByteArray().toString(Charsets.UTF_8)
-            }
+            val metadataText = readMetadataBounded(metadataFile) ?: return false
             val metadata = JSONObject(metadataText)
             if (metadata.optInt("schemaVersion", -1) != 1 ||
                 metadata.optString("verificationMode") != "PINNED_ARTIFACT_SHA256" ||
