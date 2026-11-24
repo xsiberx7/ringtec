@@ -97,6 +97,22 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
 
+    case "cotton_ne_length_candidate": {
+      const ne = positive(input.ne, "Pamuk Ne");
+      const massKg = positive(input.massKg, "İplik kütlesi");
+      const nm = ne * CONSTANTS.NE_TO_NM;
+      const tex = CONSTANTS.COTTON_TEX / ne;
+      const dtex = tex * 10;
+      const lengthKm = massKg * 1000 / tex;
+      return result(formulaId, {
+        Ne: ne, Nm: nm, Tex: tex, dtex,
+        massKg, lengthKm, lengthM: lengthKm * 1000
+      }, [
+        "Ne, pamuk numarası (Ne) sistemi olarak yorumlanır; diğer numara sistemleri için bu formül kullanılmaz.",
+        "Uzunluk, kütle ve hesaplanan Tex değerinden teorik olarak türetilir.",
+        "Nem, büküm kaynaklı kütle farkı, proses kaybı ve ölçüm toleransları dahil değildir."
+      ]);
+    }
     case "yarn_length_candidate": {
       const massKg = positive(input.massKg, "Kütle");
       const tex = positive(input.tex, "Tex");
@@ -299,6 +315,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate"
   ];
 }
