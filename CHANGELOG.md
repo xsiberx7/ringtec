@@ -101,7 +101,7 @@
 - PostgreSQL replay must pass both ordered migration passes and the RLS/grant assertions before this change is considered validated.
 - No live database deployment or interim package delivery.
 
-## Stage 661 — PostgreSQL migration syntax sweep
+## Stage 660–661 — PostgreSQL migration syntax sweep
 - Supabase migration dosyalarının tamamında geçersiz çoğul `COMMENT ON TABLES` sözdizimini engelleyen regresyon denetimi eklendi.
 - PostgreSQL CI run #179, JavaScript testleri, legacy PostgreSQL smoke test, iki geçişli Supabase migration replay ve TEXORA RLS/grant assertions ile başarılı oldu.
 - No live database deployment or interim package delivery.
