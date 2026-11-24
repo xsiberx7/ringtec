@@ -238,6 +238,21 @@ function maskKnownPdfStreamPayloads(raw,indirectLengths){
  parts.push(raw.slice(offset));
  return parts.join('');
 }
+function findPdfStreamFallbackBoundary(raw,start){
+ let marker=raw.indexOf('endstream',start);
+ while(marker>=0){
+  const previous=raw[marker-1],beforePrevious=raw[marker-2];
+  const hasLineBreak=previous==='\n'||previous==='\r';
+  const next=raw[marker+9];
+  const hasTokenBoundary=next===undefined||/[\s()[\]<>/%]/.test(next);
+  if(hasLineBreak&&hasTokenBoundary){
+   const dataEnd=previous==='\n'&&beforePrevious==='\r'?marker-2:marker-1;
+   return {dataEnd,terminatorEnd:marker+9};
+  }
+  marker=raw.indexOf('endstream',marker+9);
+ }
+ return null;
+}
 function readPdfStreams(raw){
  const streams=[];let cursor=0;
  let indirectLengths=new Map();
@@ -271,11 +286,10 @@ function readPdfStreams(raw){
   const indirectLength=dictionary.match(/\/Length\s+(\d+)\s+(\d+)\s+R\b/);
   const length=directLength?Number(directLength[1]):indirectLength?indirectLengths.get(indirectLength[1]+' '+indirectLength[2]):undefined;
   if(length===undefined){
-   const fallback=raw.indexOf('\nendstream',start);
-   if(fallback<0)throw new Error('PDF stream terminator missing');
-   const dataEnd=fallback>start&&raw[fallback-1]==='\r'?fallback-1:fallback;
-   streams.push({data:raw.slice(start,dataEnd),dictionary});
-   cursor=fallback+10;
+   const fallback=findPdfStreamFallbackBoundary(raw,start);
+   if(!fallback)throw new Error('PDF stream terminator missing');
+   streams.push({data:raw.slice(start,fallback.dataEnd),dictionary});
+   cursor=fallback.terminatorEnd;
    continue;
   }
   const dataEnd=start+length;
