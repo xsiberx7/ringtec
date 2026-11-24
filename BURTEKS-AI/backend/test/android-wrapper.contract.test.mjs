@@ -827,8 +827,11 @@ test('offline model hashing checks the byte count against the signed manifest an
   assert.match(gate, /hashedBytes > MAX_MODEL_BYTES \|\| hashedBytes > initialModelBytes/);
   assert.match(gate, /confirmationDigest/);
   assert.match(gate, /confirmedSha256 == expectedSha256/);
+  assert.match(gate, /canonicalModel != modelFile.absoluteFile/);
+  assert.match(gate, /canonicalMetadata != metadataFile.absoluteFile/);
   assert.match(tests, /rejectsMetadataChangedDuringSignatureVerification/);
   assert.match(tests, /rejectsSameLengthModelReplacementDuringSignatureVerification/);
+  assert.match(tests, /rejectsSymbolicLinkModelAndMetadataFiles/);
 });
 
 test('Formula Engine rejects arithmetic overflow instead of returning non-finite output', async () => {
