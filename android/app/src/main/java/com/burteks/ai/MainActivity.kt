@@ -1430,7 +1430,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (::webView.isInitialized) webView.onResume()
+        if (::webView.isInitialized) {
+            webView.onResume()
+            webView.post {
+                if (!offlineAiShuttingDown && !isFinishing && !isDestroyed && isTrustedAppOrigin()) {
+                    webView.evaluateJavascript("window.AndroidOfflineModel?.getRuntimeStatus?.()", null)
+                }
+            }
+        }
     }
 
     override fun onTrimMemory(level: Int) {
