@@ -51,3 +51,27 @@ test('model import and removal are mutually exclusive across confirmation and wo
   assert.match(importBody, /modelImportInProgress \|\| modelRemovalInProgress/);
   assert.match(importBody, /modelImportInProgress = true/);
 });
+
+
+test('signed model pair installation journals and recovers interrupted replacements before trust inspection', () => {
+  const recoveryStart = source.indexOf('private fun recoverInterruptedModelInstall');
+  const recoveryEnd = source.indexOf('private fun deleteInstalledModel', recoveryStart);
+  const recovery = source.slice(recoveryStart, recoveryEnd);
+  const installStart = source.indexOf('private fun finishSignedModelImport');
+  const inspectStart = source.indexOf('private fun inspectInstalledModel', installStart);
+  const install = source.slice(installStart, inspectStart);
+  const inspect = source.slice(inspectStart, source.indexOf('private fun deleteInstalledModel', inspectStart));
+
+  assert.notEqual(recoveryStart, -1);
+  assert.match(recovery, /\.model-install\.transaction/);
+  assert.match(recovery, /hadModel=true/);
+  assert.match(recovery, /hadMetadata=true/);
+  assert.match(recovery, /modelBackup\.renameTo\(model\)/);
+  assert.match(recovery, /metadataBackup\.renameTo\(metadata\)/);
+  assert.match(recovery, /if \(!marker\.delete\(\)\) return false/);
+  assert.match(install, /markerStream\.fd\.sync\(\)/);
+  assert.match(install, /if \(!transactionMarker\.delete\(\)\)/);
+  assert.match(install, /recoverInterruptedModelInstall\(transactionDirectory!!\)/);
+  assert.match(inspect, /recoverInterruptedModelInstall\(dir\)/);
+  assert.ok(inspect.indexOf('recoverInterruptedModelInstall(dir)') < inspect.indexOf('if (!model.exists() || !metadataFile.exists())'));
+});
