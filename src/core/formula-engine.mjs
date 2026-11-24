@@ -192,6 +192,38 @@ export function evaluateFormula(formulaId, input = {}) {
 
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
+    case "yarn_blend_cost_candidate": {
+      const totalKg = positive(input.totalKg, "Toplam iplik kütlesi");
+      const cottonPct = nonNegative(input.cottonPct, "Pamuk oranı");
+      const polyesterPct = nonNegative(input.polyesterPct, "Polyester oranı");
+      const elastanePct = nonNegative(input.elastanePct, "Elastan oranı");
+      const cottonPricePerKg = nonNegative(input.cottonPricePerKg, "Pamuk birim fiyatı");
+      const polyesterPricePerKg = nonNegative(input.polyesterPricePerKg, "Polyester birim fiyatı");
+      const elastanePricePerKg = nonNegative(input.elastanePricePerKg, "Elastan birim fiyatı");
+      const processingCostPerKg = nonNegative(input.processingCostPerKg, "İşleme birim maliyeti");
+      const totalPct = cottonPct + polyesterPct + elastanePct;
+      if ([cottonPct, polyesterPct, elastanePct].some(value => value > 100)) throw new Error("Bir lif oranı yüzde 100'ü aşamaz.");
+      if (Math.abs(totalPct - 100) > 0.01) throw new Error("Lif oranlarının toplamı yüzde 100 olmalıdır (±0,01 tolerans).");
+      const cottonKg = totalKg * cottonPct / 100;
+      const polyesterKg = totalKg * polyesterPct / 100;
+      const elastaneKg = totalKg * elastanePct / 100;
+      const cottonCost = cottonKg * cottonPricePerKg;
+      const polyesterCost = polyesterKg * polyesterPricePerKg;
+      const elastaneCost = elastaneKg * elastanePricePerKg;
+      const materialCost = cottonCost + polyesterCost + elastaneCost;
+      const processingCost = totalKg * processingCostPerKg;
+      const totalCost = materialCost + processingCost;
+      return result(formulaId, {
+        totalKg, totalPct, cottonKg, polyesterKg, elastaneKg,
+        cottonCost, polyesterCost, elastaneCost, materialCost,
+        processingCost, totalCost, estimatedCostPerKg: totalCost / totalKg
+      }, [
+        "Teorik maliyet, girilen varsayımsal birim fiyatlar ve işleme maliyeti üzerinden hesaplanır.",
+        "Para birimi kullanıcı girdileriyle aynı kabul edilir; kur dönüşümü yapılmaz.",
+        "Vergi, fire, finansman, enerji, genel gider ve ticari iskonto dahil değildir.",
+        "Bu araç gerçek satın alma, stok veya üretim maliyeti kaydı tutmaz."
+      ]);
+    }
     case "fiber_blend_candidate": {
       const totalKg = positive(input.totalKg, "Toplam karışım kütlesi");
       const cottonPct = nonNegative(input.cottonPct, "Pamuk oranı");
@@ -267,6 +299,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate"
   ];
 }
