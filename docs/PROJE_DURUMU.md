@@ -2090,3 +2090,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Navigasyona Hakkında ekranı eklendi; geliştirici adı Abdurrahman Çiftçi ve © 2026 telif bilgisi uygulama içinde gösterilir.
 - Ana ekran, sohbet girişleri ve ekran metinlerinde görünür BURTEKS-AI markası TEXORA-AI ile uzlaştırıldı. Legacy Android köprü/event isimleri korunur.
 - Test, CI ve Android cihaz doğrulaması bu değişiklik için henüz yapılmadı.
+
+
+## Stage 574 — Ekran başlığı ve erişilebilir gezinme bağlamı
+- Route değişiminde tarayıcı/WebView belge başlığı ilgili ekran adı ve TEXORA-AI markasıyla güncellenir; ekran başlıkları Ana Sayfa, Hesaplamalar, Akademi, Teknik Bilgi, AI Öğretmen, Sohbet ve Hakkında için eşleştirilir.
+- Değişiklik uygulama render akışında yapılmıştır; test ve CI/Android doğrulaması henüz çalıştırılmadı.
