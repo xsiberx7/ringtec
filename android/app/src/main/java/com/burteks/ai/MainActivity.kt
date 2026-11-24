@@ -1214,11 +1214,14 @@ class MainActivity : Activity() {
 
     private fun recoverInterruptedModelInstall(dir: File): Boolean {
         val marker = File(dir, ".model-install.transaction")
+        val markerTemp = File(dir, ".model-install.transaction.part")
         val model = File(dir, MODEL_FILENAME)
         val metadata = File(dir, MODEL_METADATA_FILENAME)
         val modelBackup = File(dir, ".previous-model.bak")
         val metadataBackup = File(dir, ".previous-metadata.bak")
         if (!marker.exists()) {
+            // A crash while writing the temporary journal happens before any model mutation.
+            if (markerTemp.exists() && !markerTemp.delete()) return false
             // A completed transaction removes its marker before deleting obsolete backups.
             if (modelBackup.exists()) modelBackup.delete()
             if (metadataBackup.exists()) metadataBackup.delete()
@@ -1245,6 +1248,7 @@ class MainActivity : Activity() {
                 } else if (!metadata.exists()) return false
             } else if (metadata.exists() && !metadata.delete()) return false
             if (!marker.delete()) return false
+            if (markerTemp.exists() && !markerTemp.delete()) return false
             dir.listFiles()?.filter {
                 (it.name.startsWith(".model-") || it.name.startsWith(".metadata-")) && it.name.endsWith(".part")
             }?.forEach { if (it.exists() && !it.delete()) return false }
