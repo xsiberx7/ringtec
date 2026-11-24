@@ -119,3 +119,12 @@ The exact filename, revision, byte count and SHA-256 are pinned in Android sourc
 - Tightened resume validation so a request using `Range: bytes=<offset>-` is accepted only when `Content-Range` ends at `expectedBytes - 1`, in addition to matching the offset, total size and segment length.
 - Corrected the case-insensitive host test to compare host names without assuming `URI.host` returns a lowercased representation.
 - Fresh CI is required for this correction. No live CDN probe or full model retrieval has been performed; no production host or network permission has been enabled.
+
+## Stage 689 — strict range regression fixture correction
+
+- The first full Android CI run for the Stage 688 head compiled both debug and release Kotlin sources, but the unit-test task failed on two assertions.
+- Corrected the URL host assertion so it does not assume the Java URI implementation normalizes the returned host string's case.
+- Corrected the downloader resume fixture to declare a `Content-Range` spanning from the requested offset through the pinned final byte, with the corresponding full segment `Content-Length`. Its deliberately short fake body still exercises the incomplete-transfer path after the response headers pass strict validation.
+- The original fixture described only bytes 4–5 of a 977 MB artifact, so it correctly failed the newly tightened Stage 688 policy before reaching the incomplete-body assertion. This was a stale test fixture, not a reason to weaken the production range rule.
+- The two test corrections require a fresh Android CI run. Debug/release compilation had progressed, but Android unit tests failed; emulator tests and APK-content validation did not run.
+- No live CDN request, complete model download, independent model hash, production host allowlist, INTERNET permission, or offline inference is claimed.
