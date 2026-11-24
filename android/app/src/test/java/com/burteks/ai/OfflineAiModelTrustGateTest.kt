@@ -13,6 +13,9 @@ import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class OfflineAiModelTrustGateTest {
     private data class Fixture(
@@ -253,6 +256,39 @@ class OfflineAiModelTrustGateTest {
             assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
         } finally {
             Thread.interrupted()
+            fixture.cleanup()
+        }
+    }
+
+
+    @Test
+    fun rejectsConcurrentTrustScanAcrossVerifierInstances() {
+        val fixture = createFixture()
+        val enteredVerifier = CountDownLatch(1)
+        val releaseVerifier = CountDownLatch(1)
+        try {
+            val blockingGate = OfflineAiModelTrustGate(PublisherSignatureVerifier { keyId, payload, encoded ->
+                enteredVerifier.countDown()
+                if (!releaseVerifier.await(5, TimeUnit.SECONDS)) return@PublisherSignatureVerifier false
+                val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
+                val signatureVerifier = Signature.getInstance("SHA256withECDSA")
+                // This blocking verifier is only used to hold the process-wide
+                // verification slot; the test asserts the competing scan fails closed.
+                keyId == metadata.getString("publisherKeyId") && payload.isNotEmpty() && encoded.isNotEmpty() &&
+                    signatureVerifier != null
+            })
+            val firstResult = AtomicReference<Boolean?>(null)
+            val worker = Thread { firstResult.set(blockingGate.verify(fixture.modelFile, fixture.metadataFile)) }
+            worker.start()
+            assertTrue(enteredVerifier.await(5, TimeUnit.SECONDS))
+            assertFalse(OfflineAiModelTrustGate(PublisherSignatureVerifier { _, _, _ -> true })
+                .verify(fixture.modelFile, fixture.metadataFile))
+            releaseVerifier.countDown()
+            worker.join(5_000)
+            assertFalse(worker.isAlive)
+            assertTrue(firstResult.get() == false)
+        } finally {
+            releaseVerifier.countDown()
             fixture.cleanup()
         }
     }
