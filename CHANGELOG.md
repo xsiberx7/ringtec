@@ -56,3 +56,9 @@
 - Added a read-only detail endpoint returning report metadata, linked subject, five rubric dimensions, finding workflow counts and severity-ordered findings.
 - Unknown report identifiers return a versioned not-found envelope; execution is restricted to service_role.
 - User-facing Android detail screen and live deployment remain future work.
+
+
+## Stage 655 — quality API response contract
+- Added a shared app-side response envelope validator and stable error-code mapping for TEXORA quality-report API responses.
+- Added explicit idle/loading/error/empty/not-found/ready UI state classification and automated Node tests.
+- No network client, authentication bypass, service credential, Android screen, or live deployment was added.
