@@ -105,3 +105,20 @@ test('activity teardown never deletes model staging while import executor may st
   assert.match(destroy, /name = "texora-model-import-cleanup"/);
   assert.match(destroy, /isDaemon = true/);
 });
+
+
+test('offline model load and generation are blocked during import or removal', () => {
+  const bridgeStart = source.indexOf('private inner class AndroidOfflineModelBridge');
+  const bridgeEnd = source.indexOf('private fun notifyOfflineAiRuntime', bridgeStart);
+  const bridge = source.slice(bridgeStart, bridgeEnd);
+  const loadStart = bridge.indexOf('fun loadModel()');
+  const loadEnd = bridge.indexOf('fun generate(', loadStart);
+  const load = bridge.slice(loadStart, loadEnd);
+  const generateStart = bridge.indexOf('fun generate(');
+  const generateEnd = bridge.indexOf('fun unloadModel()', generateStart);
+  const generate = bridge.slice(generateStart, generateEnd);
+  assert.match(load, /if \(modelImportInProgress \|\| modelRemovalInProgress\)/);
+  assert.match(load, /return@enqueueOfflineAiTask/);
+  assert.match(generate, /if \(modelImportInProgress \|\| modelRemovalInProgress\)/);
+  assert.match(generate, /return@execute/);
+});
