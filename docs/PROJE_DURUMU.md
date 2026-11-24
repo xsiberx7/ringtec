@@ -2226,3 +2226,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - İki parçalı Gradle sürümü için regresyon testi eklendi.
 - Kod değişiklikleri: `2343851b`, `480c7614`; CI sonucu bekleniyor.
 - Bu kontrol yalnızca sürüm uyumluluk adayını işaretler; Android derleme/emülatör/cihaz testlerinin yerine geçmez.
+
+
+## Stage 593 — Çevrim dışı model kaldırma sonrası arayüz durumunun eşitlenmesi
+- Model kaldırma akışında Android motoru bellekten kapatılıyordu ancak WebView tarafına `unloaded` çalışma zamanı olayı gönderilmiyordu. Bu nedenle arayüz, model kaldırıldıktan sonra eski yüklü durumunu gösterebiliyordu.
+- Kaldırma tamamlandığında artık runtime `unloaded` olayı gönderiliyor; başarılı kaldırma sonucu mevcut JS akışı üzerinden model güven durumunu yeniden sorguluyor.
+- Büyük model dosyasının SHA-256 kontrolü UI thread üzerinde yapılmaması için kurulu model incelemesi model aktarım executor'ında başlatılıyor.
+- Android köprü sözleşme testine kaldırma sonrası runtime ve güven durumu eşitleme regresyonu eklendi.
+- Bu aşama kaynak ve sözleşme testi düzeyinde doğrulanmalıdır; gerçek Android derleme/emülatör/cihaz sonuçları ayrıca beklenir.
+- Ara APK/ZIP teslim edilmez.
