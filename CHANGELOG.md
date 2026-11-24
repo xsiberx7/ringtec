@@ -143,3 +143,11 @@
 - Ana içerik landmark'ına ekran adı verildi; ekran değişimlerinde yardımcı teknolojiler için bağlam daha anlaşılır hâle getirildi.
 - Hakkında ekranı ve diğer rotalar için başlık/erişilebilirlik regresyon testi eklendi.
 - Uygulama kimliği, veri modeli ve canlı servisler değiştirilmedi.
+
+
+## Stage 667 — Android WebView kimlik ve Hakkında regresyonu
+- Android açılış smoke testi eski BURTEKS-AI ürün başlığı beklentisinden TEXORA AI markasına güncellendi.
+- Android ekran testlerine Hakkında rotası eklendi; geliştirici/telif metni, sayfa başlığı ve erişilebilir ana içerik etiketi doğrulanır.
+- Hakkında rotasının alt gezinmede yeni bir sekme oluşturmadan açıldığı Android testinde doğrulanır.
+- Android CI iş akışı tüm pull request hedef dallarında çalışacak şekilde genişletildi; geliştirme dalına açılan PR'lar da Android derleme ve emülatör kontrollerinden geçebilir.
+- Bu aşamada CI sonucu henüz doğrulanmadı; APK üretildiği veya cihaz testinin geçtiği iddia edilmez.
