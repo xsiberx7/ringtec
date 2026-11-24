@@ -2280,3 +2280,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Executor kapanmışsa `RejectedExecutionException` kontrollü biçimde ele alınır; bellek temizliği callback veya uygulama kapanış hatasına dönüşmez.
 - Bellek baskısı cleanup akışını ve executor kabul kapısını denetleyen backend sözleşme testi eklendi.
 - Otomatik test/Android build/AVD/cihaz sonuçları ayrıca doğrulanmalıdır; bu commitler başarılı CI kanıtı değildir. Ara APK/ZIP paylaşılmaz.
+
+
+## Stage 599 — Model aktarımında kapanış ve iptal güvenliği
+- Model dosyası aktarımı sırasında Activity kapanır veya worker interrupt edilirse kopyalama döngüsü iptal edilir ve geçici dosya temizlenir.
+- İmzalı manifest doğrulaması ve model yerleştirme başlamadan önce kapanış/interrupt kontrolü yapılır; yarım kalan doğrulama yolunda metadata staging, model staging ve geri alma dosyaları temizlenir.
+- Kapanış sonrasında model aktarım sonucu WebView'e gönderilmez; executor görevi reddederse işlem bayrağı sıfırlanır.
+- Model aktarım/kurulum iptali ve kapanış davranışı backend Android sözleşme testine eklendi.
+- CI, Android derleme/emülatör ve fiziksel cihaz doğrulaması ayrıca beklenir; bu aşamada testlerin çalıştırıldığı iddia edilmez. Ara APK/ZIP teslim edilmez.
