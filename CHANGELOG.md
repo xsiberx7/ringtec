@@ -69,3 +69,10 @@
 - Added a regression test that enforces unique 14-digit migration version prefixes.
 - Documented the staged PR dependency chain and required pre-deployment validation gates.
 - No live database changes or production deployment.
+
+
+## Stage 657 — migration and query guard tests
+- Corrected the migration filename uniqueness test's digit matcher and added an empty-directory guard.
+- Made TEXORA catalog query validation deterministic for explicit NULL pagination and sort inputs.
+- Added static regression coverage for null-safe normalization and client-role execution revocation.
+- Reviewed the timestamped migration set and key TEXORA RLS, grants, and foreign-key dependencies; database replay and runtime tests remain pending.
