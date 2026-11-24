@@ -2426,3 +2426,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Generation single-flight AtomicBoolean finally içinde serbest bırakılmaya devam eder.
 - Android kaynak sözleşme testleri bu temizleme davranışlarını kontrol eder.
 - CI/Android cihaz doğrulaması henüz teyit edilmedi; ara paket yok.
+
+
+## Stage 617 — Tekrarlı yüklemeye karşı koruma ve unload referans temizliği
+- Executor içinde model zaten loaded ise ikinci initialization atlanır ve loaded durumu bildirilir.
+- unload işleminde Activity engine referansı teardown denemesinden önce null yapılır; teardown hata verse de eski referans yeniden kullanılmaz.
+- İki Android kaynak sözleşme regresyon testi eklendi.
+- CI/cihaz doğrulaması henüz sonuçlanmadı.
