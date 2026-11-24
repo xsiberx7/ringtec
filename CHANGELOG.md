@@ -170,3 +170,9 @@
 - `adb wait-for-device` 5 dakika ve `connectedDebugAndroidTest` 25 dakika ile sınırlandı; emülatör/Gradle kilitlenmelerinin süresiz sürmesi önlenir.
 - Hata tanı adımı başarısız işte ADB, boot durumu, logcat ve Android test raporlarını toplamayı sürdürür.
 - Bu değişiklik bir CI dayanıklılığı iyileştirmesidir; test başarısı, APK doğrulaması veya fiziksel cihaz kabulü olarak yorumlanmamalıdır.
+
+
+## Stage 673 — Android WebView reload test synchronization
+- Replaced the fixed 1.2-second post-reload delay in the Android persistence instrumentation test with bounded polling for the expected restored state.
+- Polling runs every 100 ms and stops on success or after 18 seconds; the outer instrumentation latch remains bounded.
+- This reduces emulator timing flakiness but does not itself prove persistence; the new Android CI run must pass.
