@@ -26,6 +26,7 @@ as $$
       where f.report_id = r.id and f.severity = p_finding_severity
     ))
  ),
+ filtered_count as (select count(*)::integer as total from filtered),
  page_rows as (
   select * from filtered
   order by generated_at desc, id desc
@@ -52,7 +53,7 @@ as $$
     ),'[]'::jsonb)
    ) order by p.generated_at desc,p.id desc
   ),'[]'::jsonb) as rows,
-  coalesce(max(total_count),0)::integer as total
+  (select total from filtered_count) as total
   from page_rows p
  )
  select jsonb_build_object(
