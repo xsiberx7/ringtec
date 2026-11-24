@@ -294,6 +294,26 @@ export function evaluateFormula(formulaId, input = {}) {
         "Bu hesap ölçüm veya standart koşullandırma prosedürü yerine geçmez."
       ]);
     }
+    case "knit_fabric_yarn_mass_candidate": {
+      const areaM2 = positive(input.areaM2, "Örme kumaş alanı");
+      const walesPerCm = positive(input.walesPerCm, "Çubuk sıklığı");
+      const coursesPerCm = positive(input.coursesPerCm, "Sıra sıklığı");
+      const stitchLengthMm = positive(input.stitchLengthMm, "İlmek iplik uzunluğu");
+      const yarnTex = positive(input.yarnTex, "İplik Tex");
+      const loopCount = areaM2 * 10000 * walesPerCm * coursesPerCm;
+      const yarnLengthM = loopCount * stitchLengthMm / 1000;
+      const yarnMassKg = yarnLengthM * yarnTex / 1000000;
+      return result(formulaId, {
+        areaM2, walesPerCm, coursesPerCm, stitchLengthMm, yarnTex,
+        loopCount, yarnLengthM, yarnMassKg,
+        theoreticalGsm: yarnMassKg * 1000 / areaM2
+      }, [
+        "Çubuk ve sıra sıklıkları ilmek/cm, ilmek iplik uzunluğu mm/ilmek, iplik inceliği Tex (g/km) olarak girilir.",
+        "Dikdörtgen ve homojen ilmek dağılımı varsayılır; kenar bölgeleri ve desen kaynaklı değişkenlik dahil değildir.",
+        "İplik besleme gerginliği, elastik geri toplama, terbiye, nem, fire ve ölçüm toleransları hesaba katılmaz.",
+        "Sonuç eğitim amaçlı teorik örme kumaş tahminidir; gerçek üretim veya kalite kaydı değildir."
+      ]);
+    }
     case "woven_fabric_yarn_mass_candidate": {
       const areaM2 = positive(input.areaM2, "Kumaş alanı");
       const warpEndsPerCm = positive(input.warpEndsPerCm, "Çözgü sıklığı");
@@ -386,6 +406,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate", "woven_fabric_yarn_mass_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate", "woven_fabric_yarn_mass_candidate", "knit_fabric_yarn_mass_candidate"
   ];
 }
