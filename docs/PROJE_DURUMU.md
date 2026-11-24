@@ -2619,3 +2619,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - CI incelemesinde nem hesabı switch dalının yanlışlıkla lif karışımı kimliğiyle eşleştirildiği ve Stage 641 alan testinde kayan nokta eşitliğinin katı karşılaştırıldığı görüldü.
 - Nem hesabı yalnızca `moisture_regain_candidate` kimliğine bağlandı; alan regresyonu sayısal toleransla karşılaştırılacak şekilde düzeltildi.
 - Bu düzeltmeler Stage 642 değişiklikleriyle birlikte gönderildi; yeni CI koşusu ayrıca izlenmelidir.
+
+## Stage 643 — Örme kumaş ilmek yapısı ve teorik gramaj
+- `knit_fabric_yarn_mass_candidate` eklendi. Alan, çubuk sıklığı (ilmek/cm), sıra sıklığı (ilmek/cm), ilmek iplik uzunluğu (mm/ilmek) ve iplik Tex değerinden teorik ilmek sayısı, toplam iplik uzunluğu, iplik kütlesi ve g/m² hesaplanır.
+- Örnek: 1 m², 12 çubuk/cm, 18 sıra/cm, 2,8 mm/ilmek ve 20 Tex → 2.160.000 ilmek, 6.048 m iplik, 0,12096 kg ve 120,96 g/m² teorik gramaj.
+- Hesap homojen ilmek dağılımı ve dikdörtgen alan varsayar; desen farkı, kenar bölgeleri, iplik gerginliği, elastik geri toplama, terbiye, nem ve fire dahil değildir.
+- Hesaplama ekranı, formül kataloğu ve regresyon testleri güncellendi. Yalnızca eğitim/simülasyon içindir; gerçek üretim kaydı tutmaz.
