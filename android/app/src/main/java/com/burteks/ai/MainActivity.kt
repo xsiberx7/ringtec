@@ -1539,18 +1539,20 @@ class MainActivity : Activity() {
             }
         }
         ocrExecutor.shutdown()
+        // Detach Activity ownership immediately; the executor retains only the captured engine.
+        val engineToRelease = offlineAiEngine
+        offlineAiEngine = null
         try {
             offlineAiExecutor.execute {
-            try {
-                offlineAiEngine?.unload()
-            } catch (_: Exception) {
-                // Activity teardown must continue even if native cleanup fails.
-            } finally {
-                offlineAiEngine = null
+                try {
+                    engineToRelease?.unload()
+                } catch (_: Exception) {
+                    // Activity teardown must continue even if native cleanup fails.
+                }
             }
-        }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            offlineAiEngine = null
+            // If executor admission failed, attempt best-effort release directly.
+            try { engineToRelease?.unload() } catch (_: Exception) { }
         }
         offlineAiExecutor.shutdown()
         if (::webView.isInitialized) {
