@@ -23,7 +23,8 @@ test('formula catalog contains supported candidates', () => {
     'yarn_blend_cost_candidate',
     'cotton_ne_length_candidate',
     'fabric_dimensions_mass_candidate',
-    'fabric_shrinkage_mass_candidate'
+    'fabric_shrinkage_mass_candidate',
+    'woven_fabric_yarn_mass_candidate'
   ]);
 });
 
@@ -255,7 +256,7 @@ test('fabric shrinkage mass candidate recalculates area and gsm at constant mass
   assert.equal(r.outputs.initialMassKg, 4);
   assert.equal(r.outputs.theoreticalFinalWidthM, 1.9);
   assert.equal(r.outputs.theoreticalFinalLengthM, 9);
-  assert.equal(r.outputs.theoreticalFinalAreaM2, 17.1);
+  assert.ok(Math.abs(r.outputs.theoreticalFinalAreaM2 - 17.1) < 1e-12);
   assert.ok(Math.abs(r.outputs.theoreticalFinalGsm - (4000 / 17.1)) < 1e-10);
 });
 test('fabric shrinkage mass candidate rejects invalid shrinkage and dimensions', () => {
@@ -267,4 +268,21 @@ test('fabric shrinkage mass candidate rejects invalid shrinkage and dimensions',
     initialWidthM: 2, initialLengthM: 10, initialGsm: 200,
     widthShrinkagePct: -1, lengthShrinkagePct: 10
   }));
+});
+
+test('woven fabric yarn mass candidate estimates warp, weft and theoretical GSM', () => {
+  const r = evaluateFormula('woven_fabric_yarn_mass_candidate', {
+    areaM2: 10, warpEndsPerCm: 30, weftPicksPerCm: 25,
+    warpTex: 20, weftTex: 24, warpCrimpPct: 8, weftCrimpPct: 5
+  });
+  assert.ok(Math.abs(r.outputs.warpMassKg - 0.648) < 1e-12);
+  assert.ok(Math.abs(r.outputs.weftMassKg - 0.63) < 1e-12);
+  assert.ok(Math.abs(r.outputs.totalYarnMassKg - 1.278) < 1e-12);
+  assert.ok(Math.abs(r.outputs.theoreticalGsm - 127.8) < 1e-12);
+});
+test('woven fabric yarn mass candidate rejects invalid density, tex and crimp', () => {
+  const base = { areaM2: 10, warpEndsPerCm: 30, weftPicksPerCm: 25, warpTex: 20, weftTex: 24, warpCrimpPct: 8, weftCrimpPct: 5 };
+  assert.throws(() => evaluateFormula('woven_fabric_yarn_mass_candidate', { ...base, warpTex: 0 }));
+  assert.throws(() => evaluateFormula('woven_fabric_yarn_mass_candidate', { ...base, weftPicksPerCm: -1 }));
+  assert.throws(() => evaluateFormula('woven_fabric_yarn_mass_candidate', { ...base, warpCrimpPct: -1 }));
 });
