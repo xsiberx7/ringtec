@@ -173,7 +173,7 @@ function bytesToBinaryString(bytes){
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return binary;
 }
-function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
+function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\n/g,'\n').replace(/\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
 function extractPdfStrings(source){
  const chunks=[];
@@ -224,18 +224,18 @@ function readPdfStreams(raw){
   if(marker<0)break;
   if(marker>0&&/[A-Za-z]/.test(raw[marker-1])){cursor=marker+6;continue;}
   const eol=raw[marker+6];
-  if(eol!=='\\n'&&eol!=='\\r'){cursor=marker+6;continue;}
+  if(eol!=='\n'&&eol!=='\r'){cursor=marker+6;continue;}
   let start=marker+7;
-  if(eol==='\\r'&&raw[start]==='\\n')start++;
+  if(eol==='\r'&&raw[start]==='\n')start++;
   const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
   const dictionary=dictStart>=0&&dictEnd>dictStart&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
   const directLength=dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R\b)/);
   const indirectLength=dictionary.match(/\/Length\s+(\d+)\s+(\d+)\s+R\b/);
   const length=directLength?Number(directLength[1]):indirectLength?indirectLengths.get(indirectLength[1]+' '+indirectLength[2]):undefined;
   if(length===undefined){
-   const fallback=raw.indexOf('\\nendstream',start);
+   const fallback=raw.indexOf('\nendstream',start);
    if(fallback<0)throw new Error('PDF stream terminator missing');
-   const dataEnd=fallback>start&&raw[fallback-1]==='\\r'?fallback-1:fallback;
+   const dataEnd=fallback>start&&raw[fallback-1]==='\r'?fallback-1:fallback;
    streams.push({data:raw.slice(start,dataEnd),dictionary});
    cursor=fallback+10;
    continue;
@@ -243,8 +243,8 @@ function readPdfStreams(raw){
   const dataEnd=start+length;
   if(!Number.isSafeInteger(length)||length<0||dataEnd>raw.length)throw new Error('Invalid PDF stream length');
   let terminator=dataEnd;
-  if(raw.slice(terminator,terminator+2)==='\\r\\n')terminator+=2;
-  else if(raw[terminator]==='\\n'||raw[terminator]==='\\r')terminator++;
+  if(raw.slice(terminator,terminator+2)==='\r\n')terminator+=2;
+  else if(raw[terminator]==='\n'||raw[terminator]==='\r')terminator++;
   if(raw.slice(terminator,terminator+9)!=='endstream')throw new Error('PDF stream boundary mismatch');
   streams.push({data:raw.slice(start,dataEnd),dictionary});
   cursor=terminator+9;
