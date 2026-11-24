@@ -16,6 +16,19 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.HttpsURLConnection
 
 class PinnedOfflineModelDownloaderTest {
+    private fun testDownloader(
+        connectionFactory: (URL) -> HttpsURLConnection = {
+            throw AssertionError("This test must not open a network connection.")
+        }
+    ) = PinnedOfflineModelDownloader(connectionFactory) { source, destination ->
+        Files.move(
+            source.toPath(),
+            destination.toPath(),
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+    }
+
     private fun resumeMetadataJson(sourceUrl: String) = JSONObject()
         .put("schemaVersion", 1)
         .put("sourceUrl", sourceUrl)
@@ -29,7 +42,7 @@ class PinnedOfflineModelDownloaderTest {
         val directory = Files.createTempDirectory("texora-downloader-test").toFile()
         try {
             var connectionOpened = false
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 connectionOpened = true
                 throw AssertionError("Network must not be opened for an unlisted host.")
             }
@@ -60,7 +73,7 @@ class PinnedOfflineModelDownloaderTest {
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
             metadata.writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
 
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Cancelled download must stop before opening a connection.")
             }
             try {
@@ -94,7 +107,7 @@ class PinnedOfflineModelDownloaderTest {
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
             metadata.writeText(resumeMetadataJson(oldSource), Charsets.UTF_8)
 
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Cancelled download must stop before opening a connection.")
             }
             try {
@@ -130,7 +143,7 @@ class PinnedOfflineModelDownloaderTest {
                 it.setLength(PinnedOfflineModelArtifact.BYTE_COUNT + 1L)
             }
 
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Cancelled download must stop before opening a connection.")
             }
             try {
@@ -163,7 +176,7 @@ class PinnedOfflineModelDownloaderTest {
             staging.writeBytes(byteArrayOf(9, 8, 7, 6))
             metadata.writeText("{not-json", Charsets.UTF_8)
 
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Cancelled download must stop before opening a connection.")
             }
             try {
@@ -196,7 +209,7 @@ class PinnedOfflineModelDownloaderTest {
             File(directory, "model.part.meta").writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
 
             lateinit var fake: FakeHttpsConnection
-            val downloader = PinnedOfflineModelDownloader { url ->
+            val downloader = testDownloader { url ->
                 FakeHttpsConnection(
                     url,
                     206,
@@ -232,7 +245,7 @@ class PinnedOfflineModelDownloaderTest {
         val directory = Files.createTempDirectory("texora-downloader-test").toFile()
         try {
             var openedConnections = 0
-            val downloader = PinnedOfflineModelDownloader { url ->
+            val downloader = testDownloader { url ->
                 openedConnections += 1
                 FakeHttpsConnection(
                     url,
@@ -289,7 +302,7 @@ class PinnedOfflineModelDownloaderTest {
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
             File(directory, "model.part.meta").writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
             lateinit var fake: FakeHttpsConnection
-            val downloader = PinnedOfflineModelDownloader { url ->
+            val downloader = testDownloader { url ->
                 FakeHttpsConnection(
                     url,
                     200,
@@ -327,7 +340,7 @@ class PinnedOfflineModelDownloaderTest {
             staging.writeBytes(byteArrayOf(1, 2, 3))
             File(directory, "model.part.meta").writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
             var bodyOpened = false
-            val downloader = PinnedOfflineModelDownloader { url ->
+            val downloader = testDownloader { url ->
                 object : FakeHttpsConnection(
                     url,
                     200,
@@ -379,7 +392,7 @@ class PinnedOfflineModelDownloaderTest {
                     return 42
                 }
             }
-            val downloader = PinnedOfflineModelDownloader { url ->
+            val downloader = testDownloader { url ->
                 object : FakeHttpsConnection(
                     url,
                     200,
@@ -416,7 +429,7 @@ class PinnedOfflineModelDownloaderTest {
         try {
             val metadata = File(directory, "model.part.meta")
             metadata.writeBytes(ByteArray(16 * 1024 + 1) { 0x20 })
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Metadata read must not open network.")
             }
             assertEquals(null, downloader.readResumeMetadataBounded(metadata))
@@ -432,7 +445,7 @@ class PinnedOfflineModelDownloaderTest {
             val metadata = File(directory, "model.part.meta")
             val expected = resumeMetadataJson("https://downloads.example.org/model.litertlm")
             metadata.writeText(expected, Charsets.UTF_8)
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Metadata read must not open network.")
             }
             assertEquals(expected, downloader.readResumeMetadataBounded(metadata))
@@ -449,7 +462,7 @@ class PinnedOfflineModelDownloaderTest {
             val installed = File(directory, PinnedOfflineModelArtifact.FILE_NAME)
             staging.writeBytes(byteArrayOf(1, 2, 3))
             installed.writeBytes(byteArrayOf(9, 8, 7))
-            val downloader = PinnedOfflineModelDownloader {
+            val downloader = testDownloader {
                 throw AssertionError("Promotion must not open network.")
             }
 
