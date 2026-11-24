@@ -2482,3 +2482,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kilit bekleme sırasında thread interrupt edilirse doğrulama reddedilir ve interrupt bayrağı korunur; tarama sırasında mevcut iptal kontrolleri devam eder.
 - Ayrı verifier instance'larıyla eşzamanlı tarama testi, ikinci taramanın kilidi bekleyip sonra kendi doğrulamasını tamamlamasını kontrol edecek şekilde güncellendi.
 - Kaynak sözleşme testine interruptible kilit ve unlock kontrolleri eklendi. CI/build/cihaz doğrulaması henüz beklenmektedir; ara paket sunulmaz.
+
+
+
+## Stage 625 — Kumaş boyut değişimi (çekme) hesaplama adayı
+- Formula Engine'e başlangıç boy/en ölçülerinden bağımsız boy ve en çekme oranları uygulayan teorik geometri hesabı eklendi.
+- Nihai boy/en, başlangıç ve son alan ile alan değişim yüzdesi döndürülür.
+- Giriş sınırları ve yüzde 100 altı çekme kontrolü; regresyon testleriyle kapsandı.
+- Sonuç mühendislik adayıdır; test standardı, numune ve gerçek ölçüm değerlendirmesi yerine geçmez. CI ve Android entegrasyon doğrulaması beklenir.
