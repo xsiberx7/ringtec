@@ -2101,3 +2101,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Navigasyon rotası eşleştirilmeden önce hash içindeki sorgu bölümü ayrılır, boşluklar temizlenir ve sondaki slash karakterleri kaldırılır.
 - `#/academy/` gibi slash ile biten rotalar mevcut rota kimliğiyle eşleştirilerek gereksiz ana sayfa fallback'i önlenir.
 - Test/CI, Android build ve fiziksel cihaz doğrulaması bu aşamada çalıştırılmadı.
+
+
+## Stage 576 — Navigasyon erişilebilirlik semantiği
+- Navigasyon aktif rota değeri render öncesi normalize edilir; bilinmeyen aktif rota ana sayfa durumuna düşer.
+- Bağlantılara `data-route` ve `title` tanımları eklendi; aktif bağlantının `aria-current="page"` semantiği korunup tutarlı hale getirildi.
+- Test/CI ve Android cihaz doğrulaması bu aşamada çalıştırılmadı.
