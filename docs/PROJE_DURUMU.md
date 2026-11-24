@@ -2219,3 +2219,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kod commit'i: `1a365920`. CI sonucu bekleniyor.
 - Android CI Stage 590 commit zincirinde henüz kuyruğa alınmış durumda; son emülatör kabul koşusu tamamlanmadı.
 - Model yayıncı public key'i ve gerçek imzalı model manifesti henüz sağlanmadı; trust gate kapalı kalıyor.
+
+## Stage 592 — Gradle iki parçalı sürüm biçiminin uyumluluk kontrolüne eklenmesi
+- Stage 591 CI'sinde gerçek Android yapılandırmasından gelen `8.9` Gradle sürümünün üç parçalı sürüm regex'i nedeniyle `UNKNOWN` döndürdüğü tespit edildi.
+- Sürüm ayrıştırıcısı artık `8.9` değerini `8.9.0` olarak normalize ediyor; üç parçalı sürüm ve ek tanımlayıcılar desteği korunuyor.
+- İki parçalı Gradle sürümü için regresyon testi eklendi.
+- Kod değişiklikleri: `2343851b`, `480c7614`; CI sonucu bekleniyor.
+- Bu kontrol yalnızca sürüm uyumluluk adayını işaretler; Android derleme/emülatör/cihaz testlerinin yerine geçmez.
