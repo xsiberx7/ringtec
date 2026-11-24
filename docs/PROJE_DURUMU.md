@@ -2245,3 +2245,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Değişiklikler GitHub `main` dalına kaydedildi. Bu commitler için yeni CI koşularının sonucu ayrıca kontrol edilmelidir.
 - Çevrim dışı LLM için yayıncı anahtarı, imzalı manifest, model artifact ve cihazda uçak modu inference doğrulaması hâlâ beklemededir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 595 — Yayıncı imza doğrulaması sırasında model dosyası değişim koruması
+- `OfflineAiModelTrustGate` ilk SHA-256/boyut kontrolü ve yayıncı imza doğrulamasından sonra model dosyasını ikinci kez akış halinde hash eder.
+- İkinci hash; doğrulayıcı çağrısı sırasında dosya aynı boyutta değiştirilmiş olsa bile manifest SHA-256 eşleşmesini zorunlu tutar. Boyut üst sınırları ve metadata yeniden okuma kontrolü korunur.
+- JVM testine imza doğrulayıcı callback'i sırasında aynı uzunlukta model dosyası değişimi regresyon testi eklendi.
+- Backend Android sözleşme testine ikinci hash ve regresyon testi beklentisi eklendi.
+- Test/derleme sonuçları CI üzerinde ayrıca doğrulanmalıdır; bu commit kaydı tek başına başarılı test anlamına gelmez.
+- Yayıncı anahtarı, gerçek imzalı model artifact'i ve uçak modu fiziksel cihaz inference kabulü hâlâ beklemede. Ara APK/ZIP teslim edilmez.
