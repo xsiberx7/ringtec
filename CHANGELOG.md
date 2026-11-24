@@ -121,3 +121,10 @@
 - PR #35 doğrulama kaydı bu kesin sonuçla güncellendi.
 - Android debug/release APK derlemesi ve fiziksel cihaz kabul testleri henüz bu aşamada çalıştırılmış veya doğrulanmış sayılmıyor.
 - No hosted database deployment and no interim APK/ZIP delivery.
+
+
+## Stage 664 — Geliştirici ve telif bilgileri
+- Uygulama altbilgisine “Geliştirici: Abdurrahman Çiftçi” bilgisi eklendi.
+- Uygulama altbilgisine “© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır.” telif bildirimi eklendi.
+- HTML author/copyright metadata ve README proje künyesi aynı bilgilerle güncellendi.
+- Değişiklikler Android WebView içine kopyalanan `src/app` varlıkları üzerinden uygulamada görünür; Android derlemesi henüz bu aşamada doğrulanmadı.
