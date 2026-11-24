@@ -87,6 +87,10 @@ internal class OfflineAiEngine(
             )
         )
         var candidateConversation: com.google.ai.edge.litertlm.Conversation? = null
+        // Retain ownership immediately so a failed cleanup can be retried by unload().
+        engine = candidate
+        engineClosed = false
+        conversationClosed = false
         try {
             candidate.initialize()
             candidateConversation = candidate.createConversation(
@@ -96,18 +100,26 @@ internal class OfflineAiEngine(
                     maxOutputToken = MAX_OUTPUT_TOKENS
                 )
             )
-            engine = candidate
             conversation = candidateConversation
         } catch (error: Exception) {
+            conversation = candidateConversation
             try {
                 candidateConversation?.close()
-            } catch (_: Exception) {
-                // Preserve the original initialization failure.
+                conversationClosed = candidateConversation != null
+            } catch (cleanupError: Exception) {
+                error.addSuppressed(cleanupError)
             }
             try {
                 candidate.close()
-            } catch (_: Exception) {
-                // Preserve the original initialization failure.
+                engineClosed = true
+            } catch (cleanupError: Exception) {
+                error.addSuppressed(cleanupError)
+            }
+            if (conversationClosed && engineClosed) {
+                conversation = null
+                engine = null
+                conversationClosed = false
+                engineClosed = false
             }
             throw error
         }
