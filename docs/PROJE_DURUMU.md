@@ -1,3 +1,9 @@
+# Stage 580 — Dosya boyutu sınırı regresyon testi
+- Stage 578'de ek dosya üst sınırı 1.5 MB'tan 4 MB'a çıkarılmıştı; ilgili test eski 1.5 MB varsayımında kaldığı için son CI'da başarısız oldu.
+- Test sınır örneği 4 MB üzeri dosyayı reddedecek şekilde güncellendi.
+- Stage 579 uygulama kimliği ve navigasyon sözleşme güncellemeleriyle birlikte CI yeniden çalışıyor; sonuç ayrıca doğrulanacak.
+- Offline AI model dosyası, imzalı manifest ve yayıncı anahtarı hâlâ yok; inference güvenli biçimde kapalıdır.
+
 # Stage 579 — Offline AI uygunluk kapısı ve uygulama kimliği CI düzeltmesi
 - Qwen3 1.7B LiteRT-LM adayının Android ön koşulları kaynak koddan tekrar incelendi: ARM64, en az 6 GB toplam RAM ve en az 3 GB boş uygulama depolaması gerekiyor. Bu eşikler gerçek inference başarısı garantisi değildir.
 - Android projesinde Kotlin Android Gradle Plugin 2.3.10 ve LiteRT-LM Android 0.18.1 bağımlılığı mevcut; önceki kabul planındaki Kotlin 2.0.21 uyumsuzluk notu güncel yapılandırma için eskimiş.
