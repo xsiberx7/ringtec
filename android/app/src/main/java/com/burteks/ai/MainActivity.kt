@@ -788,8 +788,18 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun unloadModel() {
-            if (!isTrustedAppOrigin()) return
+            if (!isTrustedAppOrigin() || offlineAiShuttingDown) return
+            if (modelImportInProgress || modelRemovalInProgress) {
+                notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken model kapatılamaz.")
+                return
+            }
             enqueueOfflineAiTask {
+                if (offlineAiShuttingDown) return@enqueueOfflineAiTask
+                if (modelImportInProgress || modelRemovalInProgress) {
+                    notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken model kapatılamaz.")
+                    return@enqueueOfflineAiTask
+                }
+                if (!isTrustedAppOrigin()) return@enqueueOfflineAiTask
                 val engine = offlineAiEngine
                 offlineAiEngine = null
                 try {
