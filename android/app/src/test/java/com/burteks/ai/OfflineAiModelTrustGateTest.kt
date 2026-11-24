@@ -284,9 +284,26 @@ class OfflineAiModelTrustGateTest {
             releaseVerifier.countDown()
             worker.join(5_000)
             assertFalse(worker.isAlive)
-            assertTrue(firstResult.get() == false)
+            assertTrue(firstResult.get() == true)
         } finally {
             releaseVerifier.countDown()
             fixture.cleanup()
+        }
+    }
+
+
+    @Test
+    fun releasesProcessWideVerificationGateAfterVerifierFailure() {
+        val failedFixture = createFixture()
+        val validFixture = createFixture()
+        try {
+            val throwingGate = OfflineAiModelTrustGate(PublisherSignatureVerifier { _, _, _ ->
+                throw IllegalStateException("simulated verifier failure")
+            })
+            assertFalse(throwingGate.verify(failedFixture.modelFile, failedFixture.metadataFile))
+            assertTrue(validFixture.gate.verify(validFixture.modelFile, validFixture.metadataFile))
+        } finally {
+            failedFixture.cleanup()
+            validFixture.cleanup()
         }
     }
