@@ -1,14 +1,16 @@
-# BURTEKS-AI
+# TEXORA-AI
 
 **Advanced Textile Education, Technical Knowledge and AI Assistant Platform**
 
+- Developer: **Abdurrahman Çiftçi**
+- Copyright: **© 2026 Abdurrahman Çiftçi**
 - Development version: **0.3.25-dev**
 - Android application ID: `com.burteks.ai`
 - Android versionCode: `20`
 
 ## Purpose
 
-BURTEKS-AI is an Android-oriented textile learning and technical reference application. It combines educational lessons, technical glossary and references, engineering calculation candidates, competency learning paths, and a grounded AI technical-teacher architecture.
+TEXORA-AI is an Android-oriented textile learning and technical reference application. It combines educational lessons, technical glossary and references, engineering calculation candidates, competency learning paths, and a grounded AI technical-teacher architecture.
 
 ## Current capabilities
 
