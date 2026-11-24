@@ -176,3 +176,12 @@
 - Replaced the fixed 1.2-second post-reload delay in the Android persistence instrumentation test with bounded polling for the expected restored state.
 - Polling runs every 100 ms and stops on success or after 18 seconds; the outer instrumentation latch remains bounded.
 - This reduces emulator timing flakiness but does not itself prove persistence; the new Android CI run must pass.
+
+
+## Stage 674 — Android emulator CI recovery
+- Investigated Android CI run #1879: Node tests and debug/release APK builds passed, while the emulator stage failed after the ADB transport remained offline during the slow cold boot.
+- Increased the emulator cold-boot allowance to 900 seconds and allocated four CPU cores.
+- Added bounded ADB offline-transport reconnection and a system-boot readiness check before instrumentation tests.
+- Fixed the failure-diagnostics shell grouping and targeted logcat collection to the emulator serial.
+- Added Node contract tests for emulator recovery and workflow diagnostics. The new commit's CI result is pending; emulator tests are not claimed as passed.
+- Physical-device acceptance and final signing/release validation remain outstanding. No interim APK/ZIP is delivered.
