@@ -2632,3 +2632,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Karşılaştırma; yapı girdilerini, iplik uzunluğu yaklaşımını, Tex kullanımını, teorik çıktıları ve temel varsayımları ayırır.
 - Kullanıcıya farklı yapı modellerinin girdilerinin doğrudan birbirinin yerine kullanılamayacağı ve sonuçların teorik olduğu açıkça belirtilir.
 - Gerçek üretim, kalite, stok veya proses kaydı eklenmemiştir.
+
+
+## Stage 645 — Tex tabanlı ortak iplik inceliği dönüşümü
+- `yarn_linear_density_conversion_candidate` eklendi; kullanıcı Tex değerini tek giriş olarak vererek denye, dtex, Nm ve pamuk Ne karşılıklarını alabilir.
+- Ortak referans Tex üzerinden dönüşüm katsayıları kullanılır: denye = Tex × 9, dtex = Tex × 10, Nm = 1000/Tex ve pamuk Ne = 590,5/Tex.
+- Pamuk Ne'nin lif/sistem bağımlı bir numaralandırma olduğu ve karışım ipliklerde ticari etiketle otomatik eşdeğer kabul edilmemesi gerektiği sonuç varsayımlarında belirtilir.
+- Formül kataloğu, hesaplama ekranı ve pozitif/sonlu giriş regresyon testleri güncellendi.
+- Bu hesaplama teknik eğitim ve teorik dönüşüm içindir; gerçek üretim veya kalite kaydı oluşturmaz.
