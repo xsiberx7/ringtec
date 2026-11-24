@@ -185,3 +185,11 @@
 - Fixed the failure-diagnostics shell grouping and targeted logcat collection to the emulator serial.
 - Added Node contract tests for emulator recovery and workflow diagnostics. The new commit's CI result is pending; emulator tests are not claimed as passed.
 - Physical-device acceptance and final signing/release validation remain outstanding. No interim APK/ZIP is delivered.
+
+
+## Stage 675 — Android emulator runner POSIX shell fix
+- Android CI run #2149 showed that the emulator booted successfully and reported sys.boot_completed=1 after approximately 539 seconds. Instrumentation never started: the emulator-runner executes its script with /usr/bin/sh, where Bash-specific set -o pipefail is invalid.
+- Replaced the Bash-only shell setup with POSIX-compatible set -eu and sh -c.
+- Added a Node contract test that rejects Bash-only pipefail usage in the emulator-runner script.
+- Stage 675 CI is pending; emulator instrumentation and APK content verification are not claimed as passed.
+- Physical-device acceptance and final release signing remain outstanding. No interim APK/ZIP is delivered.
