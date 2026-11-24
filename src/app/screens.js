@@ -78,6 +78,16 @@ const FORMULAS = Object.freeze({
       { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0', max: '100', step: 'any' }
     ]
   },
+  fabric_shrinkage_candidate: {
+    title: 'Kumaş boy ve en çekme senaryosu',
+    description: 'Başlangıç ölçülerine boy ve en çekme oranlarını ayrı uygulayarak teorik son ölçü ve alan değişimini hesaplar.',
+    fields: [
+      { name: 'initialLengthM', label: 'Başlangıç boyu (m)', min: '0.0001', step: 'any' },
+      { name: 'initialWidthM', label: 'Başlangıç eni (m)', min: '0.0001', step: 'any' },
+      { name: 'lengthShrinkagePct', label: 'Boy çekmesi (%)', min: '0', max: '99.9999', step: 'any' },
+      { name: 'widthShrinkagePct', label: 'En çekmesi (%)', min: '0', max: '99.9999', step: 'any' }
+    ]
+  },
   inventory_feasibility_candidate: {
     title: 'Elastan oranı senaryosu',
     description: 'Varsayımsal elastan miktarı ve oranından teorik iplik kütlesi tahmini; stok takibi yapmaz.',
