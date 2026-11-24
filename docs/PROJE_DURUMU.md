@@ -22,7 +22,7 @@
 - Sözleşme testi yazıldı; bu turda çalıştırma/CI kanıtı elde edilmedi.
 - Android/cihaz doğrulaması pending.
 
-# BURTEKS-AI
+# TEXORA-AI
 
 ## Stage 540 — Unified AI assistant entry and routing prototype
 - Home screen switched to a single assistant prompt and tool shortcut layout.
@@ -38,7 +38,7 @@
 - Render test assertions eklendi; test komutu çalıştırılmadı, CI/Android doğrulaması pending.
 - Kaynaklar DRAFT aday; doğrulanmış model-parça/periyot listesi olarak sunulmuyor.
 
-# BURTEKS-AI
+# TEXORA-AI
 
 ## Stage 536 — Akademi bakım ve laboratuvar eğitimi entegrasyonu
 - Akademi kataloglarına iki DRAFT eğitim kursu eklendi: tekstil makinelerinde bakım/temizlik eğitimi ve tekstil laboratuvarı işleyiş/test prensipleri.
@@ -49,7 +49,7 @@
 - Stage 536 kod entegrasyonu tamamlandı; test kabulü BEKLEMEDE.
 - Rieter model bazlı doğrulanmış parça verisi henüz entegre değil.
 
-# BURTEKS-AI
+# TEXORA-AI
 
 ## Stage 534 — Güncel Android sürüm kaynaklarının uzlaştırılması
 - Doğrudan main dosyaları tekrar karşılaştırıldı: `src/app/configuration.js`, `android/app/build.gradle.kts` ve `.github/workflows/android.yml` birbiriyle eşleşen `0.3.78-dev` / versionCode `72` değerlerini kullanıyor.
@@ -520,7 +520,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 
 ## Stage 336
-- PWA manifestine ölçeklenebilir BURTEKS-AI SVG uygulama simgesi eklendi.
+- PWA manifestine ölçeklenebilir TEXORA-AI SVG uygulama simgesi eklendi.
 - Simge offline service worker cache listesine dahil edildi ve Android asset kopyalama hattında otomatik paketlenir.
 - Manifest-simge eşleşmesi, SVG varlığı ve offline cache bağlantısı test edildi; CI doğrulaması bekleniyor.
 
@@ -785,7 +785,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 ## Stage 377
 - Textile Academy yerel ilerlemesi için sürümlü JSON yedek dışa/içe aktarma çekirdeği eklendi.
-- Yedek yalnızca `BURTEKS-AI-ACADEMY-PROGRESS` biçimini ve desteklenen şema sürümünü kabul eder; ders kimlikleri mevcut katalogla yeniden doğrulanır.
+- Yedek yalnızca `TEXORA-AI-ACADEMY-PROGRESS` biçimini ve desteklenen şema sürümünü kabul eder; ders kimlikleri mevcut katalogla yeniden doğrulanır.
 - İçe aktarma 64 KB ile sınırlandırılır; bozuk JSON, farklı biçim/sürüm, yinelenen veya bilinmeyen ders kimlikleri reddedilir.
 - Tüm doğrulama depolamaya yazmadan önce yapılır; geçersiz yedek mevcut ilerlemeyi değiştirmez.
 - Dışa aktarma yalnızca yerel ders tamamlanma kimliklerini içerir; öğrenci hesabı, sunucu senkronizasyonu veya çalışan performans verisi eklenmez.
@@ -1055,7 +1055,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 ## Stage 413
 - Service worker kurulumunda zorunlu uygulama dosyalarının önbelleğe alınması başarısız olursa install işleminin reddedildiği ve `skipWaiting` çağrısının yapılmadığı regresyon testi eklendi; böylece eksik kabukla yeni worker'ın erken etkinleşmesi engellenir.
-- Güncelleme/yeniden başlatma yaşam döngüsü simülasyonunda Akademi ilerleme ve teknik bilgi taslaklarının iki ayrı localStorage anahtarıyla aynen korunduğu; yalnızca eski BURTEKS-AI kabuk cache'inin silindiği test edilir.
+- Güncelleme/yeniden başlatma yaşam döngüsü simülasyonunda Akademi ilerleme ve teknik bilgi taslaklarının iki ayrı localStorage anahtarıyla aynen korunduğu; yalnızca eski TEXORA-AI kabuk cache'inin silindiği test edilir.
 - Android kabul planına 69 ve 70 numaralı testler eklendi: başarısız çevrimdışı güncellemede eski worker'ın korunması ve güncelleme/yeniden başlatma sonrası eğitim verilerinin saklanması.
 - Bunlar otomatik çalışma zamanı/sözleşme testleridir; fiziksel Android cihazda güncelleme, çevrimdışı açılış ve veri kalıcılığı henüz doğrulanmış değildir.
 - Proje kapsamı değişmedi: canlı fabrika operasyonu, gerçek stok/sipariş/üretim/kalite/bakım kaydı veya makine kontrolü eklenmedi.
@@ -1073,7 +1073,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 ## Stage 415
 - Service worker GET cache lookup işlemi genel `caches.match()` yerine yalnızca `burteks-ai-shell-v6` uygulama cache'i üzerinden yapılacak şekilde sınırlandı.
-- Böylece aynı URL'nin başka uygulama veya kullanıcı cache alanlarında bulunması BURTEKS-AI'nin çevrimdışı yanıtını yanlış içerikle değiştiremez.
+- Böylece aynı URL'nin başka uygulama veya kullanıcı cache alanlarında bulunması TEXORA-AI'nin çevrimdışı yanıtını yanlış içerikle değiştiremez.
 - Cache hit ve cache miss testleri, genel CacheStorage aramasının kullanılmadığını ve yalnızca uygulama cache'inin açıldığını doğrulayacak şekilde güncellendi.
 - Android kabul planına 74 ve 75 numaralı cache namespace izolasyon kontrolleri eklendi.
 - Stage 414 backend CI #691–#693 ve Android CI #579–#581 başarılıdır. Stage 415 değişikliklerinin CI sonuçları beklenmektedir.
@@ -1083,7 +1083,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 
 ## Stage 416
-- Service worker, BURTEKS-AI'ye ait v6 cache alanı açılamadığında veya cache lookup hata verdiğinde çevrimiçi GET isteğini aynı URL ile ağa yönlendirir.
+- Service worker, TEXORA-AI'ye ait v6 cache alanı açılamadığında veya cache lookup hata verdiğinde çevrimiçi GET isteğini aynı URL ile ağa yönlendirir.
 - Cache Storage erişim hatasının çevrimiçi uygulama erişimini gereksiz yere kesmesini önleyen çalışma zamanı regresyon testi eklendi.
 - Android kabul planına 76 numaralı cache altyapısı hata toleransı kontrolü eklendi; çevrimdışı durumda ağın da erişilememesi ayrı ve beklenen bir durumdur.
 - Stage 415 backend CI #700–#702 başarılıdır. Android CI #588–#590 son kontrol anında sürmektedir; Stage 416 CI sonuçları beklenmektedir.
@@ -1091,7 +1091,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 
 ## Stage 417
-- BURTEKS-AI v6 cache alanı açıldıktan sonra `cache.match()` işleminin hata vermesi durumunda da aynı URL için ağ yedeğine geçildiği ayrı çalışma zamanı testiyle doğrulanacak.
+- TEXORA-AI v6 cache alanı açıldıktan sonra `cache.match()` işleminin hata vermesi durumunda da aynı URL için ağ yedeğine geçildiği ayrı çalışma zamanı testiyle doğrulanacak.
 - Android kabul planına 77 numaralı cache eşleşme hatası toleransı kontrolü eklendi.
 - Stage 415 backend CI #700–#702 başarılı, Android CI #588–#590 başarılıdır. Stage 416 backend #703–#705 başarılı; #706 ve Android #591–#594 son kontrol anında devam etmektedir. Stage 417 CI sonuçları beklenmektedir.
 - Fiziksel Android cihaz testi henüz yapılmadı; eğitim amaçlı sınırlar korunuyor.
@@ -1408,7 +1408,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - AI Technical Teacher offline model candidate updated for feasibility evaluation: Qwen3 1.7B LiteRT-LM INT4 artifact (`Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm`, approximate artifact size 932 MB, 4K context metadata). The model is not bundled or installed yet.
 - Runtime candidate: LiteRT-LM Android integration; the model's documented artifact and runtime version requirements must be validated against the Android project, device memory, and build configuration before adoption.
 - Integration is gated by a model lifecycle design (download/import, integrity check, storage and memory budget, loading/error states, cancellation, model removal), offline inference tests, Turkish/textile evaluation set, grounded retrieval and Formula Engine delegation.
-- Model artifact references: LiteRT Community Qwen3-1.7B model card and Qwen project documentation. Community device measurements are not treated as BURTEKS-AI verification.
+- Model artifact references: LiteRT Community Qwen3-1.7B model card and Qwen project documentation. Community device measurements are not treated as TEXORA-AI verification.
 - No model download, native runtime code, APK build, CI or physical-device inference was executed in this stage; integration remains pending.
 - No interim ZIP/APK/file delivery.
 
@@ -1460,14 +1460,14 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 ## Stage 468 — Android özel depolamada offline model içe aktarma
 - Android WebView köprüsüne kullanıcı başlatmalı Storage Access Framework dosya seçimi eklendi. Model, APK/assets yerine uygulamanın özel `filesDir/offline-models` alanına alınır.
 - Dosya kopyalama ana UI iş parçacığı dışında yürütülür; 1,5 GB üst sınırı, kopyalama sırasında boş alan kontrolü, SHA-256 hesaplama ve eşleşme şartı uygulanır. Doğrulama başarısızsa geçici dosya silinir; doğrulama başarılıysa aynı dosya sisteminde geçici dosyadan hedefe yeniden adlandırma yapılır ve önceki model yedeklenerek korunur.
-- AI Teknik Öğretmen ekranına SHA-256 alanı ve model içe aktarma kontrolü bağlandı. Kullanıcı yalnızca güvenilir model sağlayıcısından bağımsız olarak doğruladığı özeti girmelidir; henüz BURTEKS-AI tarafından doğrulanmış resmi model hash'i veya model indirme kaynağı tanımlı değildir.
+- AI Teknik Öğretmen ekranına SHA-256 alanı ve model içe aktarma kontrolü bağlandı. Kullanıcı yalnızca güvenilir model sağlayıcısından bağımsız olarak doğruladığı özeti girmelidir; henüz TEXORA-AI tarafından doğrulanmış resmi model hash'i veya model indirme kaynağı tanımlı değildir.
 - Bu aşama model dosyasını yerel depolamaya alır; LiteRT-LM runtime, gerçek inference, indirme servisi, iptal/ilerleme UI'si ve dosya silme akışı henüz bağlanmadı.
 - GitHub kaynak commitleri yapıldı; Kotlin derlemesi, otomatik test/CI, APK ve fiziksel Android cihaz doğrulaması bu aşamada çalıştırılmadı. Ara APK/ZIP teslim edilmez.
 
 
 ## Stage 469 — Model manifest güven zinciri ve kurulu model yönetimi
 - `src/core/offline-ai-model-manifest.mjs` imzalı manifest doğrulama sınırı eklendi. Şema sürümü, imzalayıcı kimliği, güvenli dosya adı, SHA-256, boyut, sürüm, HTTPS kaynak adresi ve imza alanı doğrulanır; manifest yalnızca uygulama tarafından yapılandırılmış güvenilir imzalayıcı ve enjekte edilmiş imza doğrulayıcı başarılıysa güvenilir kabul edilir.
-- BURTEKS-AI sürümüne sabitlenmiş gerçek yayıncı açık anahtarı veya imzalı model manifesti henüz yoktur. Dolayısıyla model sağlayıcısı/indirilebilir artifact güvenilir olarak ilan edilmez; imza doğrulama fonksiyonu bağlanmadan manifest kabul edilmez.
+- TEXORA-AI sürümüne sabitlenmiş gerçek yayıncı açık anahtarı veya imzalı model manifesti henüz yoktur. Dolayısıyla model sağlayıcısı/indirilebilir artifact güvenilir olarak ilan edilmez; imza doğrulama fonksiyonu bağlanmadan manifest kabul edilmez.
 - Android içe aktarma yerel bütünlük metadata kaydı oluşturur. Kurulu model durum denetimi dosya boyutu ve SHA-256 değerini yeniden hesaplar; yerel bütünlük kontrolünü yayıncı kimlik doğrulamasından ayrı gösterir.
 - Kullanıcı onayıyla model ve yerel metadata kaydını kaldırma işlemi eklendi. Model değiştirme sırasında metadata yazımı başarısız olursa önceki modelin geri yüklenmesi için rollback akışı güçlendirildi.
 - AI Teknik Öğretmen ekranına kurulu model durumunu yenileme ve modeli kaldırma kontrolleri bağlandı. Sözleşme testleri eklendi; test çalıştırma, Kotlin/Android derlemesi, APK ve fiziksel cihaz doğrulaması henüz yapılmadı.
@@ -1475,7 +1475,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 ## Stage 470 — LiteRT-LM Kotlin sürüm kapısı
 - Resmî LiteRT-LM Android rehberinin güncel sürüm notları, 0.17.x ve 0.18.x Android paketlerinin Kotlin metadata 2.4.0 taşıdığını ve tüketici Kotlin derleyicisinin 2.3 veya daha yeni olmasını gerektirdiğini belirtiyor. Android minSdk gereksinimi 24.
-- Mevcut BURTEKS-AI Android yapılandırması Kotlin Android plugin 2.0.21 ve minSdk 24 kullanıyor. Bu nedenle LiteRT-LM 0.18.x entegrasyonu şu an BLOCKED olarak sınıflandırıldı; bağımlılık eklenmedi ve native API import edilmedi.
+- Mevcut TEXORA-AI Android yapılandırması Kotlin Android plugin 2.0.21 ve minSdk 24 kullanıyor. Bu nedenle LiteRT-LM 0.18.x entegrasyonu şu an BLOCKED olarak sınıflandırıldı; bağımlılık eklenmedi ve native API import edilmedi.
 - src/core/offline-ai-runtime-compatibility.mjs eklendi: Kotlin sürümü, LiteRT-LM sürümü ve minSdk için açık build-gate değerlendirmesi. BUILD_CANDIDATE sonucu yalnızca asgari metadata/minSdk koşullarının karşılandığını belirtir; Gradle/AGP uyumluluğu veya gerçek cihaz desteği garantisi değildir.
 - src/core/offline-ai-runtime.mjs uyumluluk sonucu BLOCKED olduğunda verilmiş olsa bile native adapter'ı devre dışı bırakır; model yükleme ve inference çağrılarını reddeder.
 - LiteRT-LM bağımlılığına geçmeden önce Kotlin/AGP/Gradle wrapper sürümleri birlikte yükseltilmeli ve CI'da assembleDebug doğrulaması yapılmalıdır. Bu aşamada toolchain yükseltmesi yapılmadı; Gradle wrapper dosyası mevcut konumda bulunamadığı için sürüm zinciri eksik kabul edildi.
@@ -1505,7 +1505,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 
 ## Stage 474 — CI kabulü ve sürüm tutarlılığı
-- Stage 473 son commit'i `2a684434f1eee8e20eab006648ee6834807c95b1` için BURTEKS-AI CI #958 ve Android CI #846 başarıyla tamamlandı.
+- Stage 473 son commit'i `2a684434f1eee8e20eab006648ee6834807c95b1` için TEXORA-AI CI #958 ve Android CI #846 başarıyla tamamlandı.
 - Backend CI'da TypeScript derlemesi, backend testleri ve Textile Academy yerel ilerleme testleri başarılı.
 - Android CI'da Java 17, Android SDK, Gradle 8.9, `assembleDebug` ve `assembleRelease` adımları başarılı; iki APK varyantının paket kimliği, SDK bilgileri ve service-worker varlıkları doğrulandı.
 - Release APK, imzalama sırları sağlanmadığı durumda unsigned üretilir; bu, dağıtıma hazır imzalı nihai paket değildir. CI çıktısı fiziksel cihaz testi veya LiteRT-LM inference kanıtı değildir.
@@ -1577,7 +1577,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 
 ## Stage 481 — Native offline AI cihaz ön koşulu
 - `OfflineAiDeviceEligibility.kt` eklendi. Model açılmadan önce native Android tarafında ARM64, en az 6 GB toplam RAM, en az 3 GB uygulama depolama boşluğu ve Android low-memory durumunun kapalı olması denetleniyor.
-- Bu koşullar sağlanmazsa yalnızca isteğe bağlı AI model yüklemesi reddedilir; BURTEKS-AI'nin eğitim, teknik referans ve hesaplama modülleri kullanılabilir kalır.
+- Bu koşullar sağlanmazsa yalnızca isteğe bağlı AI model yüklemesi reddedilir; TEXORA-AI'nin eğitim, teknik referans ve hesaplama modülleri kullanılabilir kalır.
 - Denetim bir performans garantisi değildir. Uygun cihaz sınıfı, gerçek model yükleme/yanıt testiyle ayrıca doğrulanmalıdır.
 - `OfflineAiEngine.load()` imzalı yayıncı manifesti kontrolünden önce native cihaz ön koşulunu da uygular. Test sözleşmesi mimari, RAM, depolama ve low-memory kontrollerini doğrular.
 - Uygulama sürümü `0.3.33-dev`, Android versionCode 27. Yayıncı anahtarı hâlâ yapılandırılmadığından model çalıştırma kapalıdır.
@@ -1649,7 +1649,7 @@ Kararlı, test edilebilir ve kurulabilir Android uygulaması. Ara ZIP/APK/dosya 
 - `MainActivity.onTrimMemory()` kritik Android bellek baskısında, `onLowMemory()` ise sistem düşük bellek bildirimi verdiğinde çevrimdışı AI engine'ini tek arka plan executor'ında kapatır.
 - Conversation ve Engine kaynakları `OfflineAiEngine.unload()` üzerinden serbest bırakılır; UI'ya `unloaded` runtime olayı gönderilir ve soru/yanıt kontrolleri kapanır.
 - Activity teardown sırasında executor kapanmışsa bellek temizleme callback'i uygulamayı çökertmez.
-- Bu koruma yalnızca isteğe bağlı AI modelini etkiler; BURTEKS-AI'nin temel eğitim, teknik referans ve hesaplama modüllerini kapatmaz.
+- Bu koruma yalnızca isteğe bağlı AI modelini etkiler; TEXORA-AI'nin temel eğitim, teknik referans ve hesaplama modüllerini kapatmaz.
 - Android wrapper testine bellek callback'i ve engine kapatma sözleşmesi eklendi.
 - Uygulama sürümü `0.3.41-dev`, Android versionCode 35. Fiziksel cihazda bellek baskısı ve model unload davranışı ayrıca test edilmelidir.
 
@@ -1922,7 +1922,7 @@ Office ZIP okuyucusuna dosya/merkez dizin sınır kontrolleri ve tek ZIP girdisi
 
 
 ## Stage 558 — CI sözleşmeleri ve eğitim kapsamı
-- Ana asistan ekranındaki açıklama, BURTEKS-AI'nin canlı fabrika yönetimi, stok veya üretim kaydı tutmadığını; eğitim, teknik referans ve teorik simülasyon sunduğunu açıkça belirtir.
+- Ana asistan ekranındaki açıklama, TEXORA-AI'nin canlı fabrika yönetimi, stok veya üretim kaydı tutmadığını; eğitim, teknik referans ve teorik simülasyon sunduğunu açıkça belirtir.
 - Akademi otomatik sözleşme testleri, sınav/puanlama arayüzü beklentilerinden arındırıldı ve akademinin açıklayıcı eğitim içeriği olduğu doğrulanacak şekilde yenilendi. Bu, bağlayıcı kapsamla uyumludur: quiz/sınav yoktur.
 - Formül kataloğu sözleşme testi güncel üç desteklenen formülü (`denier_conversion`, `twist_conversion`, `blend_mass_candidate`) kapsayacak şekilde güncellendi.
 - GitHub Actions Code quality çalıştırması `45152229457` başarıyla tamamlandı. Backend CI `45152229426` TypeScript derlemesi ve backend testleri dahil başarıyla tamamlandı.
