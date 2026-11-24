@@ -84,7 +84,7 @@ test('PWA metadata and responsive styles are present', async () => {
   const academyCatalog = await readFile(new URL('../../../src/app/academy-catalog.js', import.meta.url), 'utf8');
   const competencyCatalog = await readFile(new URL('../../../src/app/competency-catalog.js', import.meta.url), 'utf8');
   const localKnowledgeStore = await readFile(new URL('../../../src/app/local-knowledge-store.js', import.meta.url), 'utf8');
-  assert.equal(manifest.short_name, 'BURTEKS-AI');
+  assert.equal(manifest.short_name, 'TEXORA-AI');
   assert.equal(manifest.lang, 'tr-TR');
   assert.ok(manifest.icons.some((icon) => icon.src === './icon.svg' && icon.sizes === 'any'));
   assert.match(css, /@media \(max-width: 520px\)/);
