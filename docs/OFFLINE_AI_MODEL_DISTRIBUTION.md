@@ -105,3 +105,11 @@ The exact filename, revision, byte count and SHA-256 are pinned in Android sourc
 - Added a mid-stream cancellation test; cancellation preserves only the received prefix plus matching resume metadata, and does not promote or verify that incomplete file.
 - These are deterministic local protocol simulations. They do not prove live Hugging Face CDN behavior or complete model download. Live Range testing, exact file retrieval and independent SHA-256 verification remain outstanding.
 - The downloader remains unconnected to UI, has no production host allowlist, and has not enabled Android INTERNET permission or offline inference. CI validation is pending.
+
+## Stage 687 — URL and range boundary regression tests
+
+- Added URL-policy coverage for case-insensitive HTTPS host handling, trailing-dot host rejection, and HTTPS-only redirect targets.
+- Added resume-range boundary cases: the range must end at the pinned final byte, and a resume offset at or beyond the expected artifact size is rejected.
+- These tests exercise local policy decisions only. They do not validate a live Hugging Face redirect chain or the CDN's Range implementation.
+- Android CI for the prior Stage 686 head was still running when these tests were committed; the new head requires its own complete CI run. No successful Android result is claimed.
+- No production allowlist, INTERNET permission, remote-download UI, automatic download, or offline inference has been enabled.
