@@ -50,3 +50,9 @@
 - Added bounded, read-only server-side quality report listing with subject/status/severity filters and paginated findings.
 - Restricted function execution to service_role and preserved total counts for empty pages.
 - Server-side user authorization and live deployment remain required; no dashboard implementation claimed.
+
+
+## Stage 654 — quality report detail API
+- Added a read-only detail endpoint returning report metadata, linked subject, five rubric dimensions, finding workflow counts and severity-ordered findings.
+- Unknown report identifiers return a versioned not-found envelope; execution is restricted to service_role.
+- User-facing Android detail screen and live deployment remain future work.
