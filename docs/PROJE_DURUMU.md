@@ -2433,3 +2433,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - unload işleminde Activity engine referansı teardown denemesinden önce null yapılır; teardown hata verse de eski referans yeniden kullanılmaz.
 - İki Android kaynak sözleşme regresyon testi eklendi.
 - CI/cihaz doğrulaması henüz sonuçlanmadı.
+
+
+## Stage 618 — Inference öncesi native engine referans tutarlılığı
+- Inference çağrısında engine ve conversation referanslarının birlikte mevcut olması zorunlu hale getirildi.
+- Tutarsız durumlarda güvenli şekilde inference reddedilir ve native hata toparlanma yolu devreye girer.
+- Android kaynak regresyon testi eklendi.
+- CI sonuçları ve cihaz doğrulaması beklenmektedir.
