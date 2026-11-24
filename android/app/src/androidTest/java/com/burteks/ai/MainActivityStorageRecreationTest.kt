@@ -25,7 +25,7 @@ class MainActivityStorageRecreationTest {
                   );
                   localStorage.setItem(
                     'burteks-ai.knowledge.drafts.v1',
-                    JSON.stringify({ schemaVersion: 1, sources: [], claims: [], reviews: [], marker: 'STAGE575-KNOWLEDGE' })
+                    JSON.stringify({ schemaVersion: 1, sources: [], claims: [], machineReferences: [], marker: 'STAGE575-KNOWLEDGE' })
                   );
                   return 'seeded';
                 })()
