@@ -214,7 +214,6 @@ class OfflineAiModelTrustGateTest {
             fixture.cleanup()
         }
     }
-}
 
 
     @Test
@@ -313,3 +312,4 @@ class OfflineAiModelTrustGateTest {
             validFixture.cleanup()
         }
     }
+}
