@@ -337,3 +337,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - connectedDebugAndroidTest failed before executing any instrumentation testcase (Process crashed, JUnit tests=0). The WebView localStorage persistence testcase is not verified. APK content validation was skipped.
 - The JUnit summary was hardened to separate JVM and instrumentation counts and fail closed on zero/missing instrumentation tests or a missing/failed WebView testcase. Emulator crash/ADB diagnostics are now archived; APK validation runs independently after a successful build. The WebView test flushes DOM storage before destroying the first instance.
 - A new CI run is required; Android acceptance remains pending. Details: docs/stage-578-android-emulator-evidence.md.
+
+
+## 2026-11-24 — CI follow-up after correction
+
+- New run: 45345218331, source commit e0bb115e4b5626f2856d409513bb0868cd475fd8. The run has not completed; at the latest check the Android emulator test step remained in_progress.
+- Node contract tests, Java 17, Android SDK, Gradle 8.9, and the debug/release assembly step completed successfully.
+- Emulator instrumentation, JUnit summary/report upload, and independent APK validation are not yet complete. No artifact is available yet. Android acceptance remains pending.

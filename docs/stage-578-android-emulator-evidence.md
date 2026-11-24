@@ -44,3 +44,10 @@ Stage 579 — Stage 578 GitHub Actions run'ını incele; JUnit özetini ve instr
 - Önceki Step Summary bu ayrımı yapmadı ve 38 JVM testcase'inin sıfır hata sonucunu instrumentation hatasına rağmen genel HATA/FAILURE KAYDI YOK olarak yazdı. Bu raporlama kusuru düzeltildi.
 - Düzeltme: emülatör API 34 ve daha yüksek bellek/CPU profiline geçirildi; testten sonra ADB/crash-buffer/runtime logları artifact'e alınacak. JUnit özeti JVM ve instrumentation testcase'lerini ayrı sayıyor, beklenen WebView testcase'i yoksa/başarısızsa adımı başarısız yapıyor. APK doğrulaması artık başarılı derleme sonrasında emulator adımından bağımsız çalışıyor. WebView testinde ilk örnek kapatılmadan önce WebStorage.flush() eklendi.
 - Yeni CI çalışması bu committen sonra oluşacak; sonuç henüz bilinmiyor. Android kabulü BEKLEMEDE; yalnızca gerçek başarılı instrumentation job ve aynı isimli başarılı JUnit testcase kaydı kabul için yeterlidir.
+
+
+## 2026-11-24 — düzeltme sonrası CI takibi
+
+- Yeni run: 45345218331; kaynak commit e0bb115e4b5626f2856d409513bb0868cd475fd8. Run tamamlanmadı; son kontrolde Android emülatör test adımı in_progress.
+- Node sözleşme testleri, Java 17, Android SDK ve Gradle 8.9 adımları başarılı; debug/release derleme adımı da başarılı tamamlandı.
+- Emülatör testi, JUnit özet/rapor yükleme ve bağımsız APK doğrulaması henüz tamamlanmadı. Henüz artifact yok. Android kabulü beklemede.

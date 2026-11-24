@@ -2141,3 +2141,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - connectedDebugAndroidTest emülatör instrumentation süreci Process crashed ile başarısız oldu ve JUnit raporu sıfır testcase içerdi. WebView localStorage kalıcılık testcase'i çalışmadı. APK içerik doğrulaması atlandı.
 - JUnit özetinin sıfır instrumentation testcase ve araç hatasını genel PASS gibi göstermesi düzeltildi. Emülatör logcat/ADB tanıları artifact'e ekleniyor; APK doğrulaması başarılı derlemeden sonra bağımsız çalışıyor. WebView testine WebStorage.flush() eklendi.
 - Yeni CI sonucu bekleniyor; Android kabulü verilmedi. Ayrıntı: docs/stage-578-android-emulator-evidence.md.
+
+
+## 2026-11-24 — düzeltme sonrası CI takibi
+
+- Yeni run: 45345218331; kaynak commit e0bb115e4b5626f2856d409513bb0868cd475fd8. Run tamamlanmadı; son kontrolde Android emülatör test adımı in_progress.
+- Node sözleşme testleri, Java 17, Android SDK ve Gradle 8.9 adımları başarılı; debug/release derleme adımı da başarılı tamamlandı.
+- Emülatör testi, JUnit özet/rapor yükleme ve bağımsız APK doğrulaması henüz tamamlanmadı. Henüz artifact yok. Android kabulü beklemede.
