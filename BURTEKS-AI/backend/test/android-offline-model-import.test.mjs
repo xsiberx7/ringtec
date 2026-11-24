@@ -293,3 +293,9 @@ test('model unload rejects conflicting import/removal and load task admission is
   assert.match(loadMethod, /if \(!enqueueOfflineAiTask/);
   assert.match(loadMethod, /model yükleme görevi başlatılamadı/);
 });
+
+
+test('native engine reference uses volatile visibility across Activity worker threads', async () => {
+  const activitySource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activitySource, /@Volatile private var offlineAiEngine: OfflineAiEngine\? = null/);
+});
