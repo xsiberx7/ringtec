@@ -313,12 +313,13 @@ class MainActivitySmokeTest {
         val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
         instrumentation.uiAutomation.executeShellCommand("svc wifi disable; svc data disable").close()
         try {
-            val lessonId: String
+            var lessonId = ""
             val sourceId = "ANDROID-OFFLINE-RESTART-" + System.currentTimeMillis()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                assertTrue("Local app shell did not load without network",
-                    evaluate(scenario, "document.title + '|' + !!document.querySelector('#app-main')")
-                        .contains("TEXORA AI|true"))
+                assertTrue("Home route did not load without network",
+                    evaluateAfterRouteChange(scenario, "home", "Teknik bilginin") == "true")
+                assertTrue("Local app shell title is incorrect offline",
+                    evaluate(scenario, "document.title").contains("TEXORA AI"))
                 assertTrue("Academy route unavailable offline",
                     evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
                 lessonId = evaluate(scenario, """
@@ -351,9 +352,10 @@ class MainActivitySmokeTest {
             instrumentation.uiAutomation.executeShellCommand("am force-stop com.burteks.ai").close()
 
             ActivityScenario.launch(MainActivity::class.java).use { restarted ->
-                assertTrue("App shell did not cold-start offline after process stop",
-                    evaluate(restarted, "document.title + '|' + !!document.querySelector('#app-main')")
-                        .contains("TEXORA AI|true"))
+                assertTrue("Home route did not cold-start offline after process stop",
+                    evaluateAfterRouteChange(restarted, "home", "Teknik bilginin") == "true")
+                assertTrue("App shell title is incorrect after offline cold start",
+                    evaluate(restarted, "document.title").contains("TEXORA AI"))
                 assertTrue("Knowledge route unavailable after offline process restart",
                     evaluateAfterRouteChange(restarted, "knowledge", "Teknik Bilgi Merkezi") == "true")
                 val knowledgeRestored = evaluate(restarted, """
