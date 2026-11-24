@@ -1475,10 +1475,25 @@ class MainActivity : Activity() {
         pendingModelSha256 = null
         modelImportInProgress = false
         modelRemovalInProgress = false
-        pendingModelStaging?.delete()
+        val stagingAwaitingWorkerShutdown = pendingModelStaging
         pendingModelStaging = null
         pendingModelBytes = null
         modelImportExecutor.shutdownNow()
+        // Do not delete a staging file while the import worker may still be reading or moving it.
+        // If queued work never started, remove its staging file after the executor has stopped.
+        Thread {
+            try {
+                if (modelImportExecutor.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    stagingAwaitingWorkerShutdown?.delete()
+                }
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }.apply {
+            name = "texora-model-import-cleanup"
+            isDaemon = true
+            start()
+        }
         if (textRecognizerDelegate.isInitialized()) {
             try {
                 // OCR jobs are serialized and awaited; close only after queued work completes.
