@@ -31,14 +31,14 @@ test('rejects invalid and empty-text PDFs explicitly',async()=>{
 test('extracts text from a FlateDecode PDF stream',async()=>{
  const content=Buffer.from('BT (Flate textile text) Tj ET');
  const compressed=deflateSync(content);
- const pdf=Buffer.concat([Buffer.from('%PDF-1.4\\n1 0 obj << /Filter /FlateDecode /Length '+compressed.length+' >> stream\\n'),compressed,Buffer.from('\\nendstream\\nendobj\\n%%EOF')]);
+ const pdf=Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj << /Filter /FlateDecode /Length '+compressed.length+' >> stream\n'),compressed,Buffer.from('\nendstream\nendobj\n%%EOF')]);
  const r=await extractAttachmentText(mockBinaryFile('flate.pdf',pdf));
  assert.equal(r.status,'pdf-text');assert.match(r.text,/Flate textile text/);
 });
 test('stops PDF FlateDecode expansion when aggregate output exceeds six megabytes',async()=>{
  const content=Buffer.from('BT ('+'A'.repeat(6_100_000)+') Tj ET');
  const compressed=deflateSync(content);
- const pdf=Buffer.concat([Buffer.from('%PDF-1.4\\n1 0 obj << /Filter /FlateDecode /Length '+compressed.length+' >> stream\\n'),compressed,Buffer.from('\\nendstream\\nendobj\\n%%EOF')]);
+ const pdf=Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj << /Filter /FlateDecode /Length '+compressed.length+' >> stream\n'),compressed,Buffer.from('\nendstream\nendobj\n%%EOF')]);
  assert.ok(pdf.length<1_500_000,'compressed PDF remains within attachment size limit');
  const r=await extractAttachmentText(mockBinaryFile('flate-expansion-limit.pdf',pdf));
  assert.equal(r.status,'read-error');
