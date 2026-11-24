@@ -121,15 +121,23 @@ internal class OfflineAiEngine(
     }
 
     fun unload() = synchronized(lock) {
+        // Detach both references before releasing native resources; repeated calls are safe.
         val activeConversation = conversation
         val activeEngine = engine
         conversation = null
         engine = null
+        var closeFailure: Exception? = null
         try {
             activeConversation?.close()
-        } finally {
-            activeEngine?.close()
+        } catch (error: Exception) {
+            closeFailure = error
         }
+        try {
+            activeEngine?.close()
+        } catch (error: Exception) {
+            if (closeFailure == null) closeFailure = error
+        }
+        closeFailure?.let { throw it }
     }
 
     fun isLoaded(): Boolean = synchronized(lock) {
