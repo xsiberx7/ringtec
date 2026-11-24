@@ -2511,3 +2511,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Akademi katalogu yüklenirken sözlük bağlantıları doğrulanıyor; eksik terim bağlantısı uygulama katalog hatası olarak yakalanıyor.
 - Pozitif, negatif ve boş bağlantı durumları için regresyon testleri eklendi.
 - Eğitim içeriğinin teknik referanslara bağlantısında tutarlılık artırıldı; CI sonucu beklenmektedir.
+
+
+## Stage 629 — Öğrenme konu haritası bütünlüğü
+- Teknik Bilgi Merkezi öğrenme konu haritası için uç konu kimlikleri, boş açıklama, öz bağlantı ve yinelenen kenar doğrulaması eklendi.
+- Ekran/katalog yüklenirken mevcut öğrenme ilişkileri makine ailesi eğitim indeksine karşı kontrol ediliyor.
+- Harita bütünlüğü için olumlu ve negatif regresyon testleri eklendi.
+- Harita kavramsal eğitim bağlantısı olarak kalır; operasyon akışı veya makine talimatı değildir.
