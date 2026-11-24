@@ -2518,3 +2518,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Ekran/katalog yüklenirken mevcut öğrenme ilişkileri makine ailesi eğitim indeksine karşı kontrol ediliyor.
 - Harita bütünlüğü için olumlu ve negatif regresyon testleri eklendi.
 - Harita kavramsal eğitim bağlantısı olarak kalır; operasyon akışı veya makine talimatı değildir.
+
+
+## Stage 630 — Çevrimdışı uygulama önbelleği düzeltmesi
+- Stage 628/629 doğrulama modülleri yerel uygulama bağımlılık ağacına eklendiği için Service Worker APP_FILES listesine dahil edildi.
+- Çevrimdışı kabuk cache sürümü v43'ten v44'e yükseltildi; eski cache temizleme davranışı mevcut aktivasyon mekanizmasına bırakıldı.
+- CI'da önceki koşuda bu iki yeni modülün önbellek listesinde eksik olduğu açıkça görüldü; bu aşamada düzeltildi.
