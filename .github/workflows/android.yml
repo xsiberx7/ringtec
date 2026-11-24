@@ -67,6 +67,7 @@ jobs:
 
       - name: Android emülatör testleri
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 35
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
