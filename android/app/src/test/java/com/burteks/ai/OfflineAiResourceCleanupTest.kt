@@ -192,4 +192,31 @@ class OfflineAiResourceCleanupTest {
         assertFalse(cleanup.engineClosed)
         assertTrue(cleanup.isHealthyLoaded())
     }
+    @Test
+    fun keepsOwningReferenceWhenResourceCloseFails() {
+        val cleanup = OfflineAiResourceCleanup()
+        var released = false
+        var attempts = 0
+
+        val firstFailure = cleanup.closeBeforeRelease(
+            closeResource = {
+                attempts++
+                error("native close failed")
+            },
+            releaseReference = { released = true }
+        )
+
+        assertNotNull(firstFailure)
+        assertFalse(released)
+
+        val retryFailure = cleanup.closeBeforeRelease(
+            closeResource = { attempts++ },
+            releaseReference = { released = true }
+        )
+
+        assertNull(retryFailure)
+        assertTrue(released)
+        assertEquals(2, attempts)
+    }
+
 }

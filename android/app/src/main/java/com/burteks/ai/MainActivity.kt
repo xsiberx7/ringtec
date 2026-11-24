@@ -768,14 +768,18 @@ class MainActivity : Activity() {
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
                     .setPositiveButton("Kaldır") { _, _ ->
                         enqueueOfflineAiTask {
-                            try {
-                                offlineAiEngine?.unload()
-                            } catch (_: Exception) {
-                                // Continue removal; the model file is not exposed to other apps.
-                            } finally {
-                                offlineAiEngine = null
-                                enqueueModelImportTask { deleteInstalledModel() }
+                            val cleanupFailure = OfflineAiResourceCleanup().closeBeforeRelease(
+                                closeResource = { offlineAiEngine?.unload() },
+                                releaseReference = { offlineAiEngine = null }
+                            )
+                            if (cleanupFailure != null) {
+                                notifyOfflineAiRuntime(
+                                    "error",
+                                    "Model kaynakları kapatılamadığı için dosyalar silinmedi. Bellek temizliği tamamlandıktan sonra yeniden deneyin."
+                                )
+                                return@enqueueOfflineAiTask
                             }
+                            enqueueModelImportTask { deleteInstalledModel() }
                         }
                     }
                     .setNegativeButton("Vazgeç", null)
@@ -1311,15 +1315,18 @@ class MainActivity : Activity() {
 
     private fun releaseOfflineAiForMemoryPressure() {
         enqueueOfflineAiTask {
-            val engine = offlineAiEngine
-            offlineAiEngine = null
-            try {
-                engine?.unload()
-                if (engine != null) {
-                    notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
+            val engine = offlineAiEngine ?: return@enqueueOfflineAiTask
+            val cleanupFailure = OfflineAiResourceCleanup().closeBeforeRelease(
+                closeResource = { engine.unload() },
+                releaseReference = {
+                    if (offlineAiEngine === engine) offlineAiEngine = null
                 }
-            } catch (_: Exception) {
-                notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı.")
+            )
+            if (cleanupFailure == null) {
+                notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
+            } else {
+                // Keep the engine reference so its resource cleanup can be retried.
+                notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı; yeniden denenecek.")
             }
         }
     }
