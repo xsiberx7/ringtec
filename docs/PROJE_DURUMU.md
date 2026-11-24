@@ -2446,3 +2446,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Activity kapanışında native engine referansı hemen Activity alanından ayrılıyor.
 - Serialized executor, yalnızca yakalanmış engine nesnesini kapatıyor; executor kabul etmezse best-effort doğrudan cleanup uygulanıyor.
 - Kaynak regresyon testi eklendi; cihaz doğrulaması henüz yapılmadı.
+
+
+## Stage 620 — Model görev kabulü ve unload guard
+- Model kapatma çağrısı aktarım/kaldırma çakışmalarını başlangıçta ve queued worker içinde kontrol ediyor.
+- Kapatma worker'ı shutdown ve trusted-origin durumlarını yeniden kontrol ediyor.
+- Model yükleme görevi executor tarafından kabul edilmezse kullanıcıya hata bildirimi sağlanıyor.
+- Kaynak regresyon testleri eklendi; CI ve cihaz doğrulaması bekleniyor.
