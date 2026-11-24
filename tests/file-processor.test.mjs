@@ -5,6 +5,10 @@ function mockFile(name,content,type=''){
  const bytes=new TextEncoder().encode(content);
  return {name,type,size:bytes.length,text:async()=>content,arrayBuffer:async()=>bytes.buffer};
 }
+function mockBinaryFile(name,bytes,type='application/pdf'){
+ const data=Buffer.from(bytes);
+ return {name,type,size:data.length,arrayBuffer:async()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)};
+}
 test('classifies common attachment types',()=>{
  assert.equal(classifyAttachment(mockFile('report.pdf','x','application/pdf')),'pdf');
  assert.equal(classifyAttachment(mockFile('photo.png','x','image/png')),'image');
@@ -24,13 +28,29 @@ test('rejects invalid and empty-text PDFs explicitly',async()=>{
  const pdf='%PDF-1.4\n1 0 obj << >> stream\nq Q\nendstream\nendobj';
  assert.equal((await extractAttachmentText(mockFile('blank.pdf',pdf))).status,'pdf-no-text');
 });
+test('extracts text from a FlateDecode PDF stream',async()=>{
+ const content=Buffer.from('BT (Flate textile text) Tj ET');
+ const compressed=deflateSync(content);
+ const pdf=Buffer.concat([Buffer.from('%PDF-1.4\\n1 0 obj << /Filter /FlateDecode /Length '+compressed.length+' >> stream\\n'),compressed,Buffer.from('\\nendstream\\nendobj\\n%%EOF')]);
+ const r=await extractAttachmentText(mockBinaryFile('flate.pdf',pdf));
+ assert.equal(r.status,'pdf-text');assert.match(r.text,/Flate textile text/);
+});
+test('stops PDF FlateDecode expansion when aggregate output exceeds six megabytes',async()=>{
+ const content=Buffer.from('BT ('+'A'.repeat(6_100_000)+') Tj ET');
+ const compressed=deflateSync(content);
+ const pdf=Buffer.concat([Buffer.from('%PDF-1.4\\n1 0 obj << /Filter /FlateDecode /Length '+compressed.length+' >> stream\\n'),compressed,Buffer.from('\\nendstream\\nendobj\\n%%EOF')]);
+ assert.ok(pdf.length<1_500_000,'compressed PDF remains within attachment size limit');
+ const r=await extractAttachmentText(mockBinaryFile('flate-expansion-limit.pdf',pdf));
+ assert.equal(r.status,'read-error');
+});
+
 test('enforces file size and exposes status label',async()=>{
  const huge={name:'large.txt',size:1500001,text:async()=>''};
  assert.equal((await extractAttachmentText(huge)).status,'size-limit');
  assert.match(attachmentStatusLabel('pdf-text'),/PDF metni/);
 });
 
-import { deflateRawSync } from 'node:zlib';
+import { deflateRawSync, deflateSync } from 'node:zlib';
 function zipFile(entries,{method=8}={}){
  const local=[],central=[];let offset=0;
  for(const [name,value] of Object.entries(entries)){
