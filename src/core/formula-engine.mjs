@@ -279,7 +279,7 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
     case "blend_mass_candidate": { const totalKg=positive(input.totalKg,"Toplam kütle"); const percent=positive(input.percent,"Oran"); if(percent>100) throw new Error("Oran yüzde 100'ü aşamaz."); return result(formulaId,{totalKg,percent,componentKg:totalKg*percent/100,remainderKg:totalKg*(100-percent)/100},["Fire ve nem etkileri dahil değildir."]); }
-    case "moisture_regain_candidate", "fiber_blend_candidate": {
+    case "moisture_regain_candidate": {
       const conditionedMassKg = positive(input.conditionedMassKg, "Koşullandırılmış kütle");
       const dryMassKg = positive(input.dryMassKg, "Kuru kütle");
       if (conditionedMassKg < dryMassKg) throw new Error("Koşullandırılmış kütle kuru kütleden küçük olamaz.");
@@ -292,6 +292,29 @@ export function evaluateFormula(formulaId, input = {}) {
         "Nem alma (regain), su kütlesinin kuru kütleye oranıdır.",
         "Nem içeriği, su kütlesinin toplam koşullandırılmış kütleye oranıdır.",
         "Bu hesap ölçüm veya standart koşullandırma prosedürü yerine geçmez."
+      ]);
+    }
+    case "woven_fabric_yarn_mass_candidate": {
+      const areaM2 = positive(input.areaM2, "Kumaş alanı");
+      const warpEndsPerCm = positive(input.warpEndsPerCm, "Çözgü sıklığı");
+      const weftPicksPerCm = positive(input.weftPicksPerCm, "Atkı sıklığı");
+      const warpTex = positive(input.warpTex, "Çözgü Tex");
+      const weftTex = positive(input.weftTex, "Atkı Tex");
+      const warpCrimpPct = nonNegative(input.warpCrimpPct, "Çözgü kıvrım oranı");
+      const weftCrimpPct = nonNegative(input.weftCrimpPct, "Atkı kıvrım oranı");
+      const warpMassKg = areaM2 * warpEndsPerCm * warpTex * (1 + warpCrimpPct / 100) / 10000;
+      const weftMassKg = areaM2 * weftPicksPerCm * weftTex * (1 + weftCrimpPct / 100) / 10000;
+      const totalYarnMassKg = warpMassKg + weftMassKg;
+      return result(formulaId, {
+        areaM2, warpEndsPerCm, weftPicksPerCm, warpTex, weftTex,
+        warpCrimpPct, weftCrimpPct, warpMassKg, weftMassKg,
+        totalYarnMassKg, theoreticalGsm: totalYarnMassKg * 1000 / areaM2
+      }, [
+        "Çözgü ve atkı sıklıkları iplik/cm, iplik incelikleri Tex (g/km) olarak girilir.",
+        "Kıvrım yüzdeleri iplik uzunluğuna uygulanan teorik artış katsayısıdır.",
+        "Kenar iplikleri, kumaş kenar yapısı, haşıl, kaplama, nem, fire ve proses kayıpları dahil değildir.",
+        "Ne gibi başka numara sistemleri önce ayrı birim dönüşümüyle Tex değerine çevrilmelidir.",
+        "Bu hesap teorik dokuma kumaş kütlesidir; gerçek üretim veya kalite kaydı değildir."
       ]);
     }
     case "fabric_shrinkage_mass_candidate": {
@@ -363,6 +386,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate", "woven_fabric_yarn_mass_candidate"
   ];
 }
