@@ -410,4 +410,35 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 
+    @Test
+    fun resumeMetadataReaderRejectsOversizedFileWhileReading() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val metadata = File(directory, "model.part.meta")
+            metadata.writeBytes(ByteArray(16 * 1024 + 1) { 0x20 })
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Metadata read must not open network.")
+            }
+            assertEquals(null, downloader.readResumeMetadataBounded(metadata))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun resumeMetadataReaderAcceptsSmallValidMetadata() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val metadata = File(directory, "model.part.meta")
+            val expected = resumeMetadataJson("https://downloads.example.org/model.litertlm")
+            metadata.writeText(expected, Charsets.UTF_8)
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Metadata read must not open network.")
+            }
+            assertEquals(expected, downloader.readResumeMetadataBounded(metadata))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }

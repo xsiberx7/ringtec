@@ -161,10 +161,32 @@ internal class PinnedOfflineModelDownloader(
         }
     }
 
+    internal fun readResumeMetadataBounded(file: File): String? {
+        if (!file.isFile) return null
+        return try {
+            val output = java.io.ByteArrayOutputStream()
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(4096)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > MAX_METADATA_BYTES) return null
+                    output.write(buffer, 0, count)
+                }
+            }
+            output.toByteArray().toString(Charsets.UTF_8).takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun matchesResumeMetadata(file: File, sourceUrl: String): Boolean {
         if (!file.isFile || file.length() !in 1..MAX_METADATA_BYTES) return false
         return try {
-            val metadata = JSONObject(file.readText(Charsets.UTF_8))
+            val metadataText = readResumeMetadataBounded(file) ?: return false
+            val metadata = JSONObject(metadataText)
             metadata.optInt("schemaVersion", -1) == 1 &&
                 metadata.optString("sourceUrl") == sourceUrl &&
                 metadata.optString("artifactVersion") == PinnedOfflineModelArtifact.VERSION &&
