@@ -237,3 +237,21 @@ test('generation failure tears down native runtime for clean retry', () => {
   assert.match(generateBridge, /offlineAiEngine = null/);
   assert.match(generateBridge, /offlineAiGenerationInProgress\.set\(false\)/);
 });
+
+
+test('load bridge skips redundant initialization when native engine is already loaded', () => {
+  const start = source.indexOf('fun loadModel()');
+  const end = source.indexOf('fun generate(prompt: String)', start);
+  const bridge = source.slice(start, end);
+  assert.match(bridge, /existing != null && existing\.isLoaded\(\)/);
+  assert.match(bridge, /return@enqueueOfflineAiTask/);
+});
+
+test('unload bridge clears engine reference before attempting teardown', () => {
+  const start = source.indexOf('fun unloadModel()');
+  const end = source.indexOf('fun removeModel()', start);
+  const bridge = source.slice(start, end);
+  assert.match(bridge, /val engine = offlineAiEngine/);
+  assert.match(bridge, /offlineAiEngine = null/);
+  assert.match(bridge, /engine\?\.unload\(\)/);
+});
