@@ -2395,3 +2395,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android kaynak sözleşme testine güven iptali/bağlam kaybı sonrası çıktı reddi regresyonu eklendi.
 - Kaynak değişikliği CI tarafından doğrulanmayı bekler; gerçek Android build, emülatör ve fiziksel cihaz kabul testi bu kayıtla doğrulanmış sayılmaz.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 613 — Runtime unload sırasında öğretmen bağlamının temizlenmesi
+- Çevrimdışı runtime için unloaded olayı geldiğinde bekleyen doğrulanmış öğretmen bağlamı temizlenir ve üretim UI durum bayrağı sıfırlanır.
+- Gecikmiş generated olayı böylece temizlenmiş bağlam üzerinden doğrulama kapısına takılır; eski isteğin kaynaklı yanıtı kabul edilmez.
+- Android kaynak sözleşme testi unload olayının bağlam ve üretim durumunu sıfırlamasını denetler.
+- CI doğrulaması, Android derlemesi ve gerçek cihaz testleri ayrıca beklenmektedir.
+- Ara APK/ZIP teslim edilmez.
