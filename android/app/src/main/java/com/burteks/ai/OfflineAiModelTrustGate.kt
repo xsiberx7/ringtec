@@ -100,12 +100,34 @@ internal class OfflineAiModelTrustGate(
                 }
             }
             val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
-            actualSha256 == expectedSha256 &&
-                hashedBytes == initialModelBytes &&
-                hashedBytes == expectedBytes &&
+            if (actualSha256 != expectedSha256 ||
+                hashedBytes != initialModelBytes ||
+                hashedBytes != expectedBytes ||
+                modelFile.length() != initialModelBytes ||
+                metadataFile.length() > MAX_METADATA_BYTES
+            ) return false
+
+            if (!signatureVerifier.verify(keyId, payloadBytes, signatureText)) return false
+
+            // Re-hash after invoking the injected verifier. This closes the
+            // same-length file replacement window during signature verification.
+            val confirmationDigest = MessageDigest.getInstance("SHA-256")
+            var confirmationBytes = 0L
+            modelFile.inputStream().buffered().use { input ->
+                val buffer = ByteArray(1024 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    confirmationBytes += count.toLong()
+                    if (confirmationBytes > MAX_MODEL_BYTES || confirmationBytes > initialModelBytes) return false
+                    confirmationDigest.update(buffer, 0, count)
+                }
+            }
+            val confirmedSha256 = confirmationDigest.digest().joinToString("") { "%02x".format(it) }
+            confirmationBytes == initialModelBytes &&
+                confirmationBytes == expectedBytes &&
+                confirmedSha256 == expectedSha256 &&
                 modelFile.length() == initialModelBytes &&
-                metadataFile.length() <= MAX_METADATA_BYTES &&
-                signatureVerifier.verify(keyId, payloadBytes, signatureText) &&
                 readMetadataBounded(metadataFile) == metadataText
         } catch (_: Exception) {
             false
