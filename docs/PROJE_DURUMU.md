@@ -2333,6 +2333,6 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Model ve imzalı metadata dosyaları değiştirilmeden önce kalıcı işlem işareti geçici dosyaya yazılır, senkronize edilir ve atomik yeniden adlandırmayla yayımlanır; işaret önceki iki dosyanın varlık durumunu kaydeder.
 - Uygulama kurulumun ortasında kapanırsa sonraki model incelemesi güven kapısını çalıştırmadan önce eski model/metadata çiftini geri yükler; ilk kurulum yarım kaldıysa eksik yeni dosyalar temizlenir.
 - İşlem işareti yalnızca yeni model ve metadata birlikte yerleştirildikten sonra kaldırılır. Geri alma tamamlanamazsa işaret korunur ve model güvenilir kabul edilmez.
-- Kurulum hatası yakalandığında aynı kurtarma yordamı kullanılır; model ve metadata için ayrı ayrı sessiz geri alma denemeleri kaldırıldı.
+- Kurulum hatası yakalandığında aynı kurtarma yordamı kullanılır; model ve metadata için ayrı ayrı sessiz geri alma denemeleri kaldırıldı. Kullanıcı modeli kaldırmak istediğinde de önce bekleyen işlem günlüğü kurtarılır; başarısız kurtarma dosya silmeyi durdurur.
 - Android kaynak sözleşme testine işlem günlüğü, geri yükleme ve model incelemesinden önce kurtarma koşulları eklendi. Test/CI, Android build, emülatör ve fiziksel cihaz sonucu ayrıca doğrulanmalıdır.
 - Ara APK/ZIP teslim edilmez.
