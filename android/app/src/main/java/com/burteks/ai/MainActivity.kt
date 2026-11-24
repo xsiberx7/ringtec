@@ -1104,38 +1104,74 @@ class MainActivity : Activity() {
 
 
     private fun inspectInstalledModel() {
+        if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) return
         val dir = File(filesDir, "offline-models")
         val model = File(dir, MODEL_FILENAME)
         val metadataFile = File(dir, MODEL_METADATA_FILENAME)
         val publisherKeyConfigured = configuredPublisherSignatureVerifierOrNull() != null
         val result = try {
-            if (!model.isFile || !metadataFile.isFile) {
+            if (!model.exists() || !metadataFile.exists()) {
                 org.json.JSONObject().put("installed", false).put("integrity", "MISSING")
                     .put("publisherKeyConfigured", publisherKeyConfigured)
             } else {
-                val metadata = org.json.JSONObject(metadataFile.readText(Charsets.UTF_8))
-                val expected = metadata.optString("sha256")
-                val expectedBytes = metadata.optLong("bytes", -1L)
-                val digest = MessageDigest.getInstance("SHA-256")
-                model.inputStream().buffered().use { input ->
-                    val buffer = ByteArray(1024 * 1024)
-                    while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
+                val modelBytes = model.length()
+                val metadataBytes = metadataFile.length()
+                val canonicalDir = dir.canonicalFile
+                if (!model.isFile || !metadataFile.isFile ||
+                    model.canonicalFile != model.absoluteFile ||
+                    metadataFile.canonicalFile != metadataFile.absoluteFile ||
+                    model.canonicalFile.parentFile != canonicalDir ||
+                    metadataFile.canonicalFile.parentFile != canonicalDir ||
+                    modelBytes <= 0L || modelBytes > MAX_MODEL_BYTES ||
+                    metadataBytes <= 0L || metadataBytes > 64L * 1024L
+                ) {
+                    org.json.JSONObject().put("installed", true).put("integrity", "REJECTED")
+                        .put("publisherKeyConfigured", publisherKeyConfigured)
+                } else {
+                    val metadataText = metadataFile.readText(Charsets.UTF_8)
+                    val metadata = org.json.JSONObject(metadataText)
+                    val expected = metadata.optString("sha256")
+                    val expectedBytes = metadata.optLong("bytes", -1L)
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    var hashedBytes = 0L
+                    model.inputStream().buffered().use { input ->
+                        val buffer = ByteArray(1024 * 1024)
+                        while (true) {
+                            if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) {
+                                throw java.util.concurrent.CancellationException("Model durumu taraması kapatılıyor.")
+                            }
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            hashedBytes += count.toLong()
+                            if (hashedBytes > MAX_MODEL_BYTES || hashedBytes > modelBytes) {
+                                throw IllegalStateException("Model dosyası boyutu tarama sırasında değişti.")
+                            }
+                            digest.update(buffer, 0, count)
+                        }
+                    }
+                    val actual = digest.digest().joinToString("") { "%02x".format(it) }
+                    val valid = expected.matches(Regex("[a-f0-9]{64}")) &&
+                        actual == expected && hashedBytes == expectedBytes &&
+                        hashedBytes == modelBytes && model.length() == modelBytes &&
+                        metadataFile.length() == metadataBytes
+                    val publisherVerified = valid &&
+                        OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
+                    org.json.JSONObject().put("installed", true)
+                        .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
+                        .put("bytes", modelBytes).put("sha256", actual)
+                        .put("publisherAuthenticityVerified", publisherVerified)
+                        .put("publisherKeyConfigured", publisherKeyConfigured)
                 }
-                val actual = digest.digest().joinToString("") { "%02x".format(it) }
-                val valid = expected.matches(Regex("[a-f0-9]{64}")) && actual == expected && model.length() == expectedBytes
-                val publisherVerified = valid && OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
-                org.json.JSONObject().put("installed", true)
-                    .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
-                    .put("bytes", model.length()).put("sha256", actual)
-                    .put("publisherAuthenticityVerified", publisherVerified)
-                    .put("publisherKeyConfigured", publisherKeyConfigured)
             }
+        } catch (_: java.util.concurrent.CancellationException) {
+            return
         } catch (_: Exception) {
             org.json.JSONObject().put("installed", model.exists()).put("integrity", "ERROR")
                 .put("publisherKeyConfigured", publisherKeyConfigured)
         }
+        if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) return
         runOnUiThread {
-            if (::webView.isInitialized && isTrustedAppOrigin()) {
+            if (!offlineAiShuttingDown && ::webView.isInitialized && isTrustedAppOrigin()) {
                 webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-status',{detail:" + result.toString() + "}))", null)
             }
         }
