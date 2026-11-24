@@ -17,7 +17,8 @@ test('formula catalog contains supported candidates', () => {
     'denier_conversion',
     'twist_conversion',
     'blend_mass_candidate',
-    'fabric_shrinkage_candidate'
+    'fabric_shrinkage_candidate',
+    'moisture_regain_candidate'
   ]);
 });
 
@@ -164,4 +165,15 @@ test('moisture regain and moisture content use distinct textile mass bases', () 
 });
 test('moisture regain rejects conditioned mass below dry mass', () => {
   assert.throws(() => evaluateFormula('moisture_regain_candidate', { conditionedMassKg: 0.9, dryMassKg: 1 }));
+});
+
+
+test('blend mass candidate separates component and remainder masses', () => {
+  const r = evaluateFormula('blend_mass_candidate', { totalKg: 250, percent: 35 });
+  assert.equal(r.outputs.componentKg, 87.5);
+  assert.equal(r.outputs.remainderKg, 162.5);
+});
+test('blend mass candidate rejects percentages outside zero to one hundred', () => {
+  assert.throws(() => evaluateFormula('blend_mass_candidate', { totalKg: 250, percent: 0 }));
+  assert.throws(() => evaluateFormula('blend_mass_candidate', { totalKg: 250, percent: 100.1 }));
 });
