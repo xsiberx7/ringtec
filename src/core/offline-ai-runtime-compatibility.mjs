@@ -4,7 +4,7 @@ function parseVersion(value) {
   if (typeof value !== 'string') return null;
   const match = VERSION.exec(value.trim());
   if (!match) return null;
-  return match.slice(1, 4).map(Number);
+  return [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)];
 }
 
 function compareVersions(left, right) {
