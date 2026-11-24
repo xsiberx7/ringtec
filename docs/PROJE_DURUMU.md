@@ -2254,3 +2254,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Backend Android sözleşme testine ikinci hash ve regresyon testi beklentisi eklendi.
 - Test/derleme sonuçları CI üzerinde ayrıca doğrulanmalıdır; bu commit kaydı tek başına başarılı test anlamına gelmez.
 - Yayıncı anahtarı, gerçek imzalı model artifact'i ve uçak modu fiziksel cihaz inference kabulü hâlâ beklemede. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 596 — Çevrim dışı model dosyalarında sembolik bağlantı engeli
+- `OfflineAiModelTrustGate` model ve bütünlük metadata girdilerinin kanonik yolunu kontrol eder; sembolik bağlantı üzerinden farklı bir dosyaya yönlendirilmiş girdileri reddeder.
+- Model ve metadata dosyasının aynı kanonik özel dizinde bulunması zorunlu hale getirildi.
+- JVM regresyon testi model ve metadata sembolik bağlantılarını ayrı ayrı reddetme davranışını kapsar; sembolik bağlantı desteklemeyen test dosya sistemlerinde test güvenli biçimde atlanır.
+- Backend Android sözleşme testi yeni güvenlik kontrollerini doğrular.
+- CI/Android derleme sonuçları ayrıca doğrulanmalıdır. Gerçek yayıncı anahtarı, imzalı model artifact'i ve fiziksel cihaz çevrim dışı inference kabulü beklemededir.
+- Ara APK/ZIP teslim edilmez.
