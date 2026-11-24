@@ -20,7 +20,8 @@ test('formula catalog contains supported candidates', () => {
     'fabric_shrinkage_candidate',
     'moisture_regain_candidate',
     'fiber_blend_candidate',
-    'yarn_blend_cost_candidate'
+    'yarn_blend_cost_candidate',
+    'cotton_ne_length_candidate'
   ]);
 });
 
@@ -216,4 +217,17 @@ test('yarn blend cost candidate rejects incomplete blend and negative prices', (
     totalKg: 100, cottonPct: 60, polyesterPct: 35, elastanePct: 5,
     cottonPricePerKg: -2, polyesterPricePerKg: 1, elastanePricePerKg: 8, processingCostPerKg: 0.5
   }));
+});
+
+test('cotton Ne length candidate converts count and estimates length', () => {
+  const r = evaluateFormula('cotton_ne_length_candidate', { ne: 20, massKg: 1 });
+  assert.equal(r.outputs.Nm, 33.86);
+  assert.equal(r.outputs.Tex, 29.525);
+  assert.equal(r.outputs.dtex, 295.25);
+  assert.ok(Math.abs(r.outputs.lengthKm - (1000 / 29.525)) < 1e-12);
+  assert.ok(Math.abs(r.outputs.lengthM - (1000000 / 29.525)) < 1e-9);
+});
+test('cotton Ne length candidate rejects zero mass and count', () => {
+  assert.throws(() => evaluateFormula('cotton_ne_length_candidate', { ne: 0, massKg: 1 }));
+  assert.throws(() => evaluateFormula('cotton_ne_length_candidate', { ne: 20, massKg: 0 }));
 });
