@@ -55,6 +55,15 @@ internal class OfflineAiModelTrustGate(
         val initialModelBytes = modelFile.length()
         if (initialModelBytes <= 0L || initialModelBytes > MAX_MODEL_BYTES) return false
         return try {
+            // Model packages and integrity metadata must be regular files in
+            // the same private directory, not symlinks to mutable external paths.
+            val canonicalModel = modelFile.canonicalFile
+            val canonicalMetadata = metadataFile.canonicalFile
+            if (canonicalModel != modelFile.absoluteFile ||
+                canonicalMetadata != metadataFile.absoluteFile ||
+                canonicalModel.parentFile != canonicalMetadata.parentFile
+            ) return false
+
             val metadataText = readMetadataBounded(metadataFile) ?: return false
             val metadata = JSONObject(metadataText)
             if (metadata.optInt("schemaVersion", -1) != 1 ||
