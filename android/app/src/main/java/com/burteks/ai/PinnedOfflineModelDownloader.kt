@@ -20,6 +20,9 @@ import javax.net.ssl.HttpsURLConnection
 internal class PinnedOfflineModelDownloader(
     private val connectionFactory: (URL) -> HttpsURLConnection = {
         it.openConnection() as HttpsURLConnection
+    },
+    private val atomicRename: (File, File) -> Unit = { source, destination ->
+        Os.rename(source.absolutePath, destination.absolutePath)
     }
 ) {
     fun download(
@@ -184,7 +187,7 @@ internal class PinnedOfflineModelDownloader(
         if (stagingFile.absoluteFile != installedFile.absoluteFile) {
             // Same-directory POSIX rename is atomic and replaces an older
             // installed copy only after the incoming file has passed SHA-256.
-            Os.rename(stagingFile.absolutePath, installedFile.absolutePath)
+            atomicRename(stagingFile, installedFile)
         }
         writeVerifiedArtifactMetadata(installedFile)
         if (resumeMetadata.exists()) resumeMetadata.delete()
@@ -211,7 +214,7 @@ internal class PinnedOfflineModelDownloader(
             }
             // POSIX rename on the same app-private filesystem atomically
             // replaces an existing destination; no delete-then-rename gap.
-            Os.rename(temporary.absolutePath, metadataFile.absolutePath)
+            atomicRename(temporary, metadataFile)
             return metadataFile
         } finally {
             temporary.delete()
@@ -267,12 +270,9 @@ internal class PinnedOfflineModelDownloader(
                 output.write(json.toString().toByteArray(Charsets.UTF_8))
                 output.fd.sync()
             }
-            if (file.exists() && !file.delete()) {
-                throw IllegalStateException("İndirme devam kaydı güncellenemedi.")
-            }
-            if (!temporary.renameTo(file)) {
-                throw IllegalStateException("İndirme devam kaydı atomik olarak kaydedilemedi.")
-            }
+            // Replace the old sidecar atomically. A crash must not leave a
+            // valid partial download without its matching resume metadata.
+            atomicRename(temporary, file)
         } finally {
             temporary.delete()
         }
