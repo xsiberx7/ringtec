@@ -2490,3 +2490,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Nihai boy/en, başlangıç ve son alan ile alan değişim yüzdesi döndürülür.
 - Giriş sınırları ve yüzde 100 altı çekme kontrolü; regresyon testleriyle kapsandı.
 - Sonuç mühendislik adayıdır; test standardı, numune ve gerçek ölçüm değerlendirmesi yerine geçmez. CI ve Android entegrasyon doğrulaması beklenir.
+
+
+## Stage 626 — Kumaş çekme hesabının uygulama arayüzüne bağlanması
+- Kumaş boy/en çekme senaryosu hesaplama kataloğuna eklendi; dört giriş alanı UI form şemasında tanımlandı.
+- Hesaplama motoru sonucu mevcut ortak hesaplama formu üzerinden gösterilecek şekilde bağlandı; varsayım ve uyarılar ortak sonuç panelinde korunur.
+- Formula Engine katalog sözleşme testi yeni kimlikle eşitlendi.
+- CI ve uygulama/cihaz doğrulaması beklenir; ara paket sunulmaz.
