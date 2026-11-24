@@ -52,8 +52,9 @@ class OfflineModelDownloadPolicyTest {
     }
 
     @Test
-    fun rejectsNonStandardPort() {
+    fun rejectsNonStandardPorts() {
         assertNull(OfflineModelDownloadPolicy.validateHttpsUrl("https://downloads.example.org:8443/model", hosts))
+        assertNull(OfflineModelDownloadPolicy.validateHttpsUrl("https://downloads.example.org:80/model", hosts))
     }
 
     @Test
