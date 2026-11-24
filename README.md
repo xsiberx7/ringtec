@@ -4,9 +4,9 @@
 
 - Developer: **Abdurrahman Çiftçi**
 - Copyright: **© 2026 Abdurrahman Çiftçi**
-- Development version: **0.3.25-dev**
+- Development version: **0.3.78-dev**
 - Android application ID: `com.burteks.ai`
-- Android versionCode: `20`
+- Android versionCode: `72`
 
 ## Purpose
 
