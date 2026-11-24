@@ -12,7 +12,7 @@ const [artifact, gradle, runtime, distribution] = await Promise.all([
 
 test('offline model descriptor matches the Android-pinned Qwen3 INT4 artifact', () => {
   const filename = artifact.match(/const val FILE_NAME = "([^"]+)"/)?.[1];
-  const byteCount = artifact.match(/const val BYTE_COUNT = (\d+)L/)?.[1];
+  const byteCount = artifact.match(/const val BYTE_COUNT = ([\d_]+)L/)?.[1]?.replaceAll("_", "");
   const digest = artifact.match(/const val SHA256 = "([a-f0-9]{64})"/)?.[1];
   const revision = artifact.match(/const val VERSION = "([a-f0-9]{40})"/)?.[1];
 
