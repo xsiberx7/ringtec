@@ -983,6 +983,7 @@ class MainActivity : Activity() {
             var metadataBackup: File? = null
             var modelTarget: File? = null
             var metadataTarget: File? = null
+            var transactionDirectory: File? = null
             var newModelPlaced = false
             var newMetadataPlaced = false
             try {
@@ -1024,6 +1025,9 @@ class MainActivity : Activity() {
                 }
 
                 val dir = File(filesDir, "offline-models")
+                transactionDirectory = dir
+                if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
+                if (!recoverInterruptedModelInstall(dir)) throw IllegalStateException("Önceki model kurulumu güvenle geri alınamadı.")
                 val metadataTemp = File(dir, ".metadata-" + System.nanoTime() + ".part")
                 metadataStaging = metadataTemp
                 val metadata = org.json.JSONObject()
@@ -1061,6 +1065,12 @@ class MainActivity : Activity() {
                 modelBackup = backup
                 metadataBackup = metadataBackupFile
 
+                val transactionMarker = File(dir, ".model-install.transaction")
+                if (!transactionMarker.createNewFile()) throw IllegalStateException("Model kurulum işlemi başlatılamadı.")
+                java.io.FileOutputStream(transactionMarker).use { markerStream ->
+                    markerStream.write("TEXORA_MODEL_PAIR_V1".toByteArray(Charsets.UTF_8))
+                    markerStream.fd.sync()
+                }
                 if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
                 if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
                 if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
@@ -1073,6 +1083,7 @@ class MainActivity : Activity() {
                 if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("İmzalı metadata atomik olarak yerleştirilemedi.")
                 newMetadataPlaced = true
 
+                if (!transactionMarker.delete()) throw IllegalStateException("Model kurulum işlemi tamamlandı işareti kaldırılamadı; geri alma uygulanacak.")
                 if (backup.exists()) backup.delete()
                 if (metadataBackupFile.exists()) metadataBackupFile.delete()
                 pendingModelStaging = null
@@ -1085,10 +1096,9 @@ class MainActivity : Activity() {
                 }
             } catch (error: Exception) {
                 metadataStaging?.delete()
-                if (newMetadataPlaced) metadataTarget?.delete()
-                if (newModelPlaced) modelTarget?.delete()
-                modelBackup?.takeIf { it.exists() }?.renameTo(modelTarget!!)
-                metadataBackup?.takeIf { it.exists() }?.renameTo(metadataTarget!!)
+                // Keep the transaction marker if rollback cannot fully restore the previous pair.
+                // Startup inspection retries recovery before trusting or loading any installed model.
+                if (transactionDirectory != null) recoverInterruptedModelInstall(transactionDirectory!!)
                 staging?.delete()
                 pendingModelStaging = null
                 pendingModelBytes = null
@@ -1110,6 +1120,7 @@ class MainActivity : Activity() {
         val metadataFile = File(dir, MODEL_METADATA_FILENAME)
         val publisherKeyConfigured = configuredPublisherSignatureVerifierOrNull() != null
         val result = try {
+            if (!recoverInterruptedModelInstall(dir)) throw IllegalStateException("Önceki model kurulumu geri alınamadı; model güvenli kabul edilmedi.")
             if (!model.exists() || !metadataFile.exists()) {
                 org.json.JSONObject().put("installed", false).put("integrity", "MISSING")
                     .put("publisherKeyConfigured", publisherKeyConfigured)
@@ -1209,6 +1220,34 @@ class MainActivity : Activity() {
             }
         }
     }
+
+    private fun recoverInterruptedModelInstall(dir: File): Boolean {
+        val marker = File(dir, ".model-install.transaction")
+        val model = File(dir, MODEL_FILENAME)
+        val metadata = File(dir, MODEL_METADATA_FILENAME)
+        val modelBackup = File(dir, ".previous-model.bak")
+        val metadataBackup = File(dir, ".previous-metadata.bak")
+        if (!marker.exists()) {
+            // A completed transaction removes its marker before deleting obsolete backups.
+            if (modelBackup.exists()) modelBackup.delete()
+            if (metadataBackup.exists()) metadataBackup.delete()
+            return true
+        }
+        return try {
+            if (model.exists() && !model.delete()) return false
+            if (metadata.exists() && !metadata.delete()) return false
+            if (modelBackup.exists() && !modelBackup.renameTo(model)) return false
+            if (metadataBackup.exists() && !metadataBackup.renameTo(metadata)) return false
+            if (!marker.delete()) return false
+            dir.listFiles()?.filter {
+                (it.name.startsWith(".model-") || it.name.startsWith(".metadata-")) && it.name.endsWith(".part")
+            }?.forEach { if (it.exists() && !it.delete()) return false }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
 
     private fun deleteInstalledModel() {
         val dir = File(filesDir, "offline-models")
