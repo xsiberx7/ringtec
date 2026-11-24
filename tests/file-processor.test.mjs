@@ -51,6 +51,12 @@ test('rejects PDF streams whose declared byte length misses the terminator',asyn
  const r=await extractAttachmentText(mockFile('bad-length.pdf',pdf,'application/pdf'));
  assert.equal(r.status,'read-error');
 });
+test('supports CR-only line endings when falling back to a PDF stream terminator',async()=>{
+ const content='BT (CR-only fallback text) Tj ET';
+ const pdf='%PDF-1.4\r1 0 obj << >> stream\r'+content+'\rendstream\rendobj\r%%EOF';
+ const r=await extractAttachmentText(mockFile('cr-only-stream.pdf',pdf,'application/pdf'));
+ assert.equal(r.status,'pdf-text');assert.match(r.text,/CR-only fallback text/);
+});
 test('converts large PDF byte buffers in bounded chunks',async()=>{
  const content='A'.repeat(700_000);
  const pdf='%PDF-1.4\n1 0 obj << >> stream\nBT ('+content+') Tj ET\nendstream\nendobj\n%%EOF';
