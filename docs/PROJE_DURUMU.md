@@ -2625,3 +2625,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Örnek: 1 m², 12 çubuk/cm, 18 sıra/cm, 2,8 mm/ilmek ve 20 Tex → 2.160.000 ilmek, 6.048 m iplik, 0,12096 kg ve 120,96 g/m² teorik gramaj.
 - Hesap homojen ilmek dağılımı ve dikdörtgen alan varsayar; desen farkı, kenar bölgeleri, iplik gerginliği, elastik geri toplama, terbiye, nem ve fire dahil değildir.
 - Hesaplama ekranı, formül kataloğu ve regresyon testleri güncellendi. Yalnızca eğitim/simülasyon içindir; gerçek üretim kaydı tutmaz.
+
+
+## Stage 644 — Dokuma ve örme kumaş hesaplama modellerinin karşılaştırılması
+- Hesaplamalar ekranına dokuma/örme modellerini yan yana açıklayan erişilebilir karşılaştırma tablosu eklendi.
+- Karşılaştırma; yapı girdilerini, iplik uzunluğu yaklaşımını, Tex kullanımını, teorik çıktıları ve temel varsayımları ayırır.
+- Kullanıcıya farklı yapı modellerinin girdilerinin doğrudan birbirinin yerine kullanılamayacağı ve sonuçların teorik olduğu açıkça belirtilir.
+- Gerçek üretim, kalite, stok veya proses kaydı eklenmemiştir.
