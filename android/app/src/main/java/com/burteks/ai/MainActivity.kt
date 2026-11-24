@@ -789,22 +789,24 @@ class MainActivity : Activity() {
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
                     .setCancelable(false)
                     .setPositiveButton("Kaldır") { _, _ ->
-                        enqueueOfflineAiTask {
+                        val accepted = enqueueOfflineAiTask {
                             try {
                                 offlineAiEngine?.unload()
                             } catch (_: Exception) {
                                 // Continue removal; the model file is not exposed to other apps.
                             } finally {
                                 offlineAiEngine = null
-                                enqueueModelImportTask {
+                                val deletionAccepted = enqueueModelImportTask {
                                     try {
                                         deleteInstalledModel()
                                     } finally {
                                         modelRemovalInProgress = false
                                     }
                                 }
+                                if (!deletionAccepted) modelRemovalInProgress = false
                             }
                         }
+                        if (!accepted) modelRemovalInProgress = false
                     }
                     .setNegativeButton("Vazgeç") { _, _ ->
                         modelRemovalInProgress = false
