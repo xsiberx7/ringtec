@@ -173,7 +173,7 @@ function bytesToBinaryString(bytes){
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
  return binary;
 }
-function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
+function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\n/g,'\n').replace(/\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
 function extractPdfStrings(source){
  const chunks=[];
@@ -207,6 +207,50 @@ async function inflatePdfStream(compressed,remainingBytes){
  for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
  return {text:new TextDecoder().decode(expanded),byteLength:total};
 }
+function readPdfStreams(raw){
+ const streams=[];let cursor=0;
+ const indirectLengths=new Map();
+ const objectPattern=/(\d+)\s+(\d+)\s+obj\b([\s\S]*?)\bendobj\b/g;
+ let objectMatch;
+ while((objectMatch=objectPattern.exec(raw))){
+  const value=objectMatch[3].trim();
+  if(/^\d+$/.test(value)){
+   const length=Number(value);
+   if(Number.isSafeInteger(length))indirectLengths.set(objectMatch[1]+' '+objectMatch[2],length);
+  }
+ }
+ while(true){
+  const marker=raw.indexOf('stream',cursor);
+  if(marker<0)break;
+  if(marker>0&&/[A-Za-z]/.test(raw[marker-1])){cursor=marker+6;continue;}
+  const eol=raw[marker+6];
+  if(eol!=='\n'&&eol!=='\r'){cursor=marker+6;continue;}
+  let start=marker+7;
+  if(eol==='\r'&&raw[start]==='\n')start++;
+  const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
+  const dictionary=dictStart>=0&&dictEnd>dictStart&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
+  const directLength=dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R\b)/);
+  const indirectLength=dictionary.match(/\/Length\s+(\d+)\s+(\d+)\s+R\b/);
+  const length=directLength?Number(directLength[1]):indirectLength?indirectLengths.get(indirectLength[1]+' '+indirectLength[2]):undefined;
+  if(length===undefined){
+   const fallback=raw.indexOf('\nendstream',start);
+   if(fallback<0)throw new Error('PDF stream terminator missing');
+   const dataEnd=fallback>start&&raw[fallback-1]==='\r'?fallback-1:fallback;
+   streams.push({data:raw.slice(start,dataEnd),dictionary});
+   cursor=fallback+10;
+   continue;
+  }
+  const dataEnd=start+length;
+  if(!Number.isSafeInteger(length)||length<0||dataEnd>raw.length)throw new Error('Invalid PDF stream length');
+  let terminator=dataEnd;
+  if(raw.slice(terminator,terminator+2)==='\r\n')terminator+=2;
+  else if(raw[terminator]==='\n'||raw[terminator]==='\r')terminator++;
+  if(raw.slice(terminator,terminator+9)!=='endstream')throw new Error('PDF stream boundary mismatch');
+  streams.push({data:raw.slice(start,dataEnd),dictionary});
+  cursor=terminator+9;
+ }
+ return streams;
+}
 async function extractPdfText(file){
  try{
   if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
@@ -229,9 +273,9 @@ async function extractPdfText(file){
   const bytes=new Uint8Array(await file.arrayBuffer());
   const raw=bytesToBinaryString(bytes);
   if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
-  const streams=[];let totalStreamBytes=0;const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
-  while((m=re.exec(raw))!==null){
-   let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);
+  const streams=[];let totalStreamBytes=0;
+  for(const stream of readPdfStreams(raw)){
+   let data=stream.data;const preceding=stream.dictionary;
    if(/\/FlateDecode\b/.test(preceding)){
     if(typeof DecompressionStream!=='function')continue;
     const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));
