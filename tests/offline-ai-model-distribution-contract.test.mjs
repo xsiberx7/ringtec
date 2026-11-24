@@ -28,7 +28,7 @@ test('offline model descriptor matches the Android-pinned Qwen3 INT4 artifact', 
 test('offline model provenance and runtime requirements remain explicit', () => {
   assert.ok(artifact.includes('.put("license", "Apache-2.0")'));
   assert.ok(distribution.includes('Apache-2.0'));
-  assert.ok(distribution.includes('not an upstream cryptographic signature'));
+  assert.ok(distribution.includes('not represented as an upstream cryptographic signature'));
   assert.ok(distribution.includes('977,184,032'));
   assert.ok(gradle.includes('com.google.ai.edge.litertlm:litertlm-android:0.18.1'));
   assert.ok(distribution.includes('LiteRT-LM `0.18.1`'));
