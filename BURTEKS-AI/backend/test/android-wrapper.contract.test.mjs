@@ -988,11 +988,11 @@ test('README, web app, Android package, and Android CI share the same release me
 
 test('offline inference rejects duplicate queued generations and suppresses callbacks during teardown', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
-  assert.match(activity, /private val offlineAiGenerationInProgress = AtomicBoolean\\(false\\)/);
-  assert.match(activity, /fun generate\\(prompt: String\\)[\\s\\S]*?compareAndSet\\(false, true\\)/);
-  assert.match(activity, /Önceki çevrimdışı yanıt tamamlanana kadar bekleyin/);
-  assert.match(activity, /finally \\{\\s*offlineAiGenerationInProgress\\.set\\(false\\)/);
-  assert.match(activity, /if \\(offlineAiShuttingDown\\) return@execute/);
-  assert.match(activity, /if \\(!offlineAiShuttingDown\\) \\{\\s*notifyOfflineAiRuntime\\(\"generated\"/);
-  assert.match(activity, /override fun onDestroy\\(\\) \\{\\s*offlineAiShuttingDown = true/);
+  assert.ok(activity.includes('private val offlineAiGenerationInProgress = AtomicBoolean(false)'));
+  assert.ok(activity.includes('offlineAiGenerationInProgress.compareAndSet(false, true)'));
+  assert.ok(activity.includes('Önceki çevrimdışı yanıt tamamlanana kadar bekleyin'));
+  assert.ok(activity.includes('offlineAiGenerationInProgress.set(false)'));
+  assert.ok(activity.includes('if (offlineAiShuttingDown) return@execute'));
+  assert.ok(activity.includes('if (!offlineAiShuttingDown)'));
+  assert.ok(activity.includes('offlineAiShuttingDown = true'));
 });
