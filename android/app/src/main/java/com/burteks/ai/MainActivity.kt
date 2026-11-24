@@ -33,7 +33,6 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.TimeUnit
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -887,7 +886,12 @@ class MainActivity : Activity() {
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
     }
 
-    private fun finishPinnedModelImport(staging: File, actualSha256: String, actualBytes: Long) {
+    private fun finishPinnedModelImport(
+        staging: File,
+        actualSha256: String,
+        actualBytes: Long,
+        session: CancellableModelImportSession
+    ) {
         var metadataTemp: File? = null
         var modelBackup: File? = null
         var metadataBackup: File? = null
@@ -896,6 +900,7 @@ class MainActivity : Activity() {
         var newModelPlaced = false
         var newMetadataPlaced = false
         try {
+            session.throwIfCancelled()
             if (!PinnedOfflineModelArtifact.matchesDigest(actualSha256, actualBytes)) {
                 throw IllegalStateException("Seçilen dosya, uygulamaya sabitlenmiş LiteRT Community Qwen3 modelinin SHA-256 özeti veya boyutuyla eşleşmiyor.")
             }
@@ -919,6 +924,7 @@ class MainActivity : Activity() {
             modelBackup = backup
             metadataBackup = metadataBackupFile
 
+            session.throwIfCancelled()
             if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
             if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
             if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
@@ -926,11 +932,14 @@ class MainActivity : Activity() {
                 if (backup.exists()) backup.renameTo(target)
                 throw IllegalStateException("Mevcut model metadata yedeklenemedi.")
             }
+            session.throwIfCancelled()
             if (!staging.renameTo(target)) throw IllegalStateException("Model dosyası atomik olarak yerleştirilemedi.")
             newModelPlaced = true
+            session.throwIfCancelled()
             if (!metadataFileTemp.renameTo(targetMetadata)) throw IllegalStateException("Model doğrulama kaydı atomik olarak yerleştirilemedi.")
             newMetadataPlaced = true
 
+            session.throwIfCancelled()
             backup.delete()
             metadataBackupFile.delete()
             runOnUiThread {
@@ -946,8 +955,14 @@ class MainActivity : Activity() {
             modelBackup?.takeIf { it.exists() }?.renameTo(modelTarget!!)
             metadataBackup?.takeIf { it.exists() }?.renameTo(metadataTarget!!)
             staging.delete()
-            runOnUiThread {
-                notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
+            if (session.isCancelled()) {
+                if (!activityDestroyed) runOnUiThread {
+                    notifyModelImportResult("cancelled", "Model kurulumu iptal edildi; önceki model varsa geri yüklendi.")
+                }
+            } else if (!activityDestroyed) {
+                runOnUiThread {
+                    notifyModelImportResult("error", error.message ?: "Sabitlenmiş model kurulamadı.")
+                }
             }
         } finally {
             pendingModelStaging = null
@@ -999,7 +1014,7 @@ class MainActivity : Activity() {
                 if (!isTrustedAppOrigin()) {
                     throw IllegalStateException("Güvenilir uygulama ekranı etkin değil.")
                 }
-                finishPinnedModelImport(tempFile, actual, total)
+                finishPinnedModelImport(tempFile, actual, total, session)
             } catch (error: Exception) {
                 staging?.delete()
                 pendingModelSha256 = null
