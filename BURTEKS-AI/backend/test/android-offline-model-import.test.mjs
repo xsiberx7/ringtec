@@ -70,6 +70,8 @@ test('signed model pair installation journals and recovers interrupted replaceme
   assert.match(recovery, /metadataBackup\.renameTo\(metadata\)/);
   assert.match(recovery, /if \(!marker\.delete\(\)\) return false/);
   assert.match(install, /markerStream\.fd\.sync\(\)/);
+  assert.match(install, /markerTemp\.renameTo\(transactionMarker\)/);
+  assert.match(recovery, /model-install\.transaction\.part/);
   assert.match(install, /if \(!transactionMarker\.delete\(\)\)/);
   assert.match(install, /recoverInterruptedModelInstall\(transactionDirectory!!\)/);
   assert.match(inspect, /recoverInterruptedModelInstall\(dir\)/);
