@@ -53,6 +53,25 @@ internal object OfflineModelDownloadPolicy {
         }
     }
 
+    /**
+     * Requires enough free space for the missing bytes plus a safety reserve.
+     * Unknown/negative filesystem capacity fails closed.
+     */
+    fun hasSufficientStorage(
+        availableBytes: Long,
+        existingPartialBytes: Long,
+        expectedBytes: Long,
+        reserveBytes: Long
+    ): Boolean {
+        if (availableBytes < 0L || existingPartialBytes < 0L ||
+            expectedBytes <= 0L || reserveBytes < 0L ||
+            existingPartialBytes > expectedBytes
+        ) return false
+        val remainingBytes = expectedBytes - existingPartialBytes
+        if (remainingBytes > Long.MAX_VALUE - reserveBytes) return false
+        return availableBytes >= remainingBytes + reserveBytes
+    }
+
     /** A complete download must be a 200 response with the exact pinned size. */
     fun acceptsFullResponse(statusCode: Int, contentLength: Long?, expectedBytes: Long): Boolean =
         expectedBytes > 0L && statusCode == 200 && contentLength == expectedBytes
