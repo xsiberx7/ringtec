@@ -16,6 +16,7 @@ internal data class OfflineAiDeviceAssessment(
 
 internal object OfflineAiDeviceEligibility {
     private const val MIN_RAM_BYTES = 6L * 1024L * 1024L * 1024L
+    private const val MIN_AVAILABLE_RAM_BYTES = 3L * 1024L * 1024L * 1024L
     private const val MIN_FREE_STORAGE_BYTES = 3L * 1024L * 1024L * 1024L
 
     fun assess(context: Context): OfflineAiDeviceAssessment {
@@ -24,13 +25,16 @@ internal object OfflineAiDeviceEligibility {
         val memoryInfo = ActivityManager.MemoryInfo()
         val totalRamBytes: Long?
         val lowMemory: Boolean?
+        val availableRamBytes: Long?
         if (activityManager == null) {
             totalRamBytes = null
             lowMemory = null
+            availableRamBytes = null
         } else {
             activityManager.getMemoryInfo(memoryInfo)
             totalRamBytes = memoryInfo.totalMem
             lowMemory = memoryInfo.lowMemory
+            availableRamBytes = memoryInfo.availMem
         }
 
         val freeStorage = try {
@@ -43,6 +47,7 @@ internal object OfflineAiDeviceEligibility {
             supportedAbis = Build.SUPPORTED_ABIS.toList(),
             totalRamBytes = totalRamBytes,
             lowMemory = lowMemory,
+            availableRamBytes = availableRamBytes,
             freeStorageBytes = freeStorage
         )
     }
@@ -55,6 +60,7 @@ internal object OfflineAiDeviceEligibility {
         supportedAbis: List<String>,
         totalRamBytes: Long?,
         lowMemory: Boolean?,
+        availableRamBytes: Long?,
         freeStorageBytes: Long
     ): OfflineAiDeviceAssessment {
         val reasons = mutableListOf<String>()
@@ -66,6 +72,8 @@ internal object OfflineAiDeviceEligibility {
         } else {
             if (totalRamBytes < MIN_RAM_BYTES) reasons += "Toplam RAM 6 GB ön değerlendirme sınırının altında."
             if (lowMemory) reasons += "Android düşük bellek durumunda."
+            if (availableRamBytes == null) reasons += "Kullanılabilir RAM bilgisi alınamadı."
+            else if (availableRamBytes < MIN_AVAILABLE_RAM_BYTES) reasons += "Kullanılabilir RAM 3 GB ön değerlendirme sınırının altında."
         }
 
         if (freeStorageBytes < MIN_FREE_STORAGE_BYTES) {
