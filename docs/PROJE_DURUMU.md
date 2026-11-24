@@ -2087,3 +2087,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kota/erişim/yazma hataları yeniden denemeye yönlendirilir; sıradan doğrulama hatalarında gereksiz depolama yeniden denemesi sunulmaz.
 - Başarılı durumlarda canlı bölge bilgilendirici/polite moda döner. Yeniden deneme ekranın mevcut rotasını yeniden render ederek yapılır.
 - Yardımcı modül için sözleşme testleri eklendi; bu oturumda test, CI, Android derlemesi ve cihaz doğrulaması çalıştırılmadı.
+
+
+## Stage 672 — Android emülatör testleri için zaman sınırları
+- Android CI işi 45 dakikalık üst süreyle sınırlandı; emülatör veya Gradle adımı süresiz beklerse iş kontrollü biçimde başarısız olur.
+- ADB cihaz bekleme adımı 5 dakika, `connectedDebugAndroidTest` adımı 25 dakika ile sınırlandı.
+- Hata durumunda mevcut workflow tanı kayıtları adımı ADB/logcat ve test raporlarını toplamayı dener.
+- Değişiklik GitHub Actions yapılandırmasıyla sınırlıdır; Android uygulama davranışının düzeldiği veya emülatör testlerinin geçtiği henüz doğrulanmadı. Yeni commit CI sonucu bekleniyor.
+- Fiziksel cihaz kabul testi ve nihai imzalı dağıtım paketi doğrulaması hâlâ gereklidir.
