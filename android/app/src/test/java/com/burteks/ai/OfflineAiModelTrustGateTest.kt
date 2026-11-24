@@ -30,7 +30,8 @@ class OfflineAiModelTrustGateTest {
         sourceUrl: String = "https://example.org/model.litertlm",
         verifierAvailable: Boolean = true,
         mutateMetadataDuringVerification: Boolean = false,
-        mutateModelDuringVerification: Boolean = false
+        mutateModelDuringVerification: Boolean = false,
+        interruptDuringVerification: Boolean = false
     ): Fixture {
         val directory = Files.createTempDirectory("burteks-model-trust-").toFile()
         val modelFile = File(directory, "model.litertlm")
@@ -77,6 +78,7 @@ class OfflineAiModelTrustGateTest {
                 } else {
                     if (mutateMetadataDuringVerification) metadataFile.appendText(" ")
                     if (mutateModelDuringVerification) modelFile.writeBytes("BURTEKS signed model altered".toByteArray(StandardCharsets.UTF_8))
+                    if (interruptDuringVerification) Thread.currentThread().interrupt()
                     val signatureVerifier = Signature.getInstance("SHA256withECDSA")
                     signatureVerifier.initVerify(keyPair.public)
                     signatureVerifier.update(payload)
@@ -239,6 +241,18 @@ class OfflineAiModelTrustGateTest {
         } catch (_: java.nio.file.FileSystemException) {
             // Some Windows runners require elevated privileges for symlink creation.
         } finally {
+            fixture.cleanup()
+        }
+    }
+
+
+    @Test
+    fun rejectsVerificationWhenWorkerIsInterruptedDuringPublisherCheck() {
+        val fixture = createFixture(interruptDuringVerification = true)
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            Thread.interrupted()
             fixture.cleanup()
         }
     }
