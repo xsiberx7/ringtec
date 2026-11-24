@@ -113,3 +113,9 @@ The exact filename, revision, byte count and SHA-256 are pinned in Android sourc
 - These tests exercise local policy decisions only. They do not validate a live Hugging Face redirect chain or the CDN's Range implementation.
 - Android CI for the prior Stage 686 head was still running when these tests were committed; the new head requires its own complete CI run. No successful Android result is claimed.
 - No production allowlist, INTERNET permission, remote-download UI, automatic download, or offline inference has been enabled.
+## Stage 688 — strict remaining-range completion
+
+- Code review of the new Stage 687 boundary test exposed that the resume policy accepted a syntactically valid but incomplete `206` range ending before the pinned file's final byte. The downloader would later detect the short total, but the policy itself was weaker than its contract.
+- Tightened resume validation so a request using `Range: bytes=<offset>-` is accepted only when `Content-Range` ends at `expectedBytes - 1`, in addition to matching the offset, total size and segment length.
+- Corrected the case-insensitive host test to compare host names without assuming `URI.host` returns a lowercased representation.
+- Fresh CI is required for this correction. No live CDN probe or full model retrieval has been performed; no production host or network permission has been enabled.
