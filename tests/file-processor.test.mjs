@@ -19,9 +19,22 @@ test('extracts bounded plain text',async()=>{
  assert.equal(r.status,'text');assert.equal(r.text,'hello textile');
 });
 test('extracts literal text from a simple uncompressed PDF content stream',async()=>{
- const pdf='%PDF-1.4\n1 0 obj << /Length 45 >> stream\nBT (Textile PDF test) Tj ET\nendstream\nendobj\n%%EOF';
+ const content='BT (Textile PDF test) Tj ET';
+ const pdf='%PDF-1.4\n1 0 obj << /Length '+content.length+' >> stream\n'+content+'\nendstream\nendobj\n%%EOF';
  const r=await extractAttachmentText(mockFile('sample.pdf',pdf,'application/pdf'));
  assert.equal(r.status,'pdf-text');assert.match(r.text,/Textile PDF test/);
+});
+test('uses declared PDF stream length when payload contains endstream-like bytes',async()=>{
+ const content='BT (before\nendstream\ninside after) Tj ET';
+ const pdf='%PDF-1.4\n1 0 obj << /Length '+content.length+' >> stream\n'+content+'\nendstream\nendobj\n%%EOF';
+ const r=await extractAttachmentText(mockFile('embedded-marker.pdf',pdf,'application/pdf'));
+ assert.equal(r.status,'pdf-text');assert.match(r.text,/before\s+endstream\s+inside after/);
+});
+test('rejects PDF streams whose declared byte length misses the terminator',async()=>{
+ const content='BT (broken boundary) Tj ET';
+ const pdf='%PDF-1.4\n1 0 obj << /Length '+(content.length+3)+' >> stream\n'+content+'\nendstream\nendobj\n%%EOF';
+ const r=await extractAttachmentText(mockFile('bad-length.pdf',pdf,'application/pdf'));
+ assert.equal(r.status,'read-error');
 });
 test('converts large PDF byte buffers in bounded chunks',async()=>{
  const content='A'.repeat(700_000);
