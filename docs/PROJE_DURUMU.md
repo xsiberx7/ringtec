@@ -2173,3 +2173,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Böylece mevcut model dosyası ile geçici imzalı aktarım oturumunun eşzamanlı değişmesi önlenir. Yayıncı imzası doğrulama kapısı değiştirilmedi.
 - Bu kod değişikliği CI/Android testleriyle ayrıca doğrulanmalıdır; model dosyası ve gerçek yayıncı anahtarı hâlâ sağlanmış değildir.
 - Ara APK/ZIP teslim edilmez.
+
+## Stage 586 — LiteRT-LM Qwen3 model kaynağı ve artifact parmak izi doğrulaması
+- LiteRT Community'nin `litert-community/Qwen3-1.7B` model kartı incelendi. Mevcut INT4 aday dosya: `Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm`; yayınlanan boyut 977 MB (model kartında yaklaşık 932 MB), bağlam uzunluğu 4096 ve lisans Apache-2.0 olarak belirtiliyor.
+- Model kartındaki dosya SHA-256 özeti: `2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b`. Bu değer resmi kaynakta listelenen artifact parmak izidir; henüz indirilen yerel dosya üzerinde bağımsız olarak yeniden hesaplanmadı.
+- Kaynak: https://huggingface.co/litert-community/Qwen3-1.7B
+- Önemli güvenlik ayrımı: SHA-256 eşleşmesi dosya bütünlüğü için yararlıdır ancak mevcut uygulamanın beklediği yayıncı imzalı manifestin yerine geçmez. Model kartında uygulamamızın doğrulayıcısına uygun imzalı manifest/yayıncı public key yayımlandığı doğrulanmadı.
+- Bu nedenle model dosyası depoya eklenmedi, güven kapısı gevşetilmedi ve model çalışır ilan edilmedi. Sonraki adım, model yayıncısından doğrulanabilir imzalı dağıtım metadata'sı veya TEXORA-AI için güvenli release signing yapılandırması sağlanmasıdır.
+- Android CI run 45366522538 emülatör aşamasında hâlâ sürüyor; Stage 585 main commitinin Android CI run 45367321073 henüz kuyruğa alınmış durumda. Yeni Android kabul sonucu bekleniyor.
+- Ara APK/ZIP teslim edilmez.
