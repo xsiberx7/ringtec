@@ -278,3 +278,18 @@ test('Activity teardown detaches engine before serialized native release', async
   assert.match(method, /engineToRelease\?\.unload\(\)/);
   assert.match(method, /offlineAiExecutor\.shutdown\(\)/);
 });
+
+
+test('model unload rejects conflicting import/removal and load task admission is reported', async () => {
+  const activitySource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const unloadStart = activitySource.indexOf('fun unloadModel()');
+  const unloadEnd = activitySource.indexOf('@JavascriptInterface', unloadStart + 10);
+  const unloadMethod = activitySource.slice(unloadStart, unloadEnd);
+  assert.match(unloadMethod, /modelImportInProgress \|\| modelRemovalInProgress/);
+  assert.match(unloadMethod, /if \(!isTrustedAppOrigin\(\)\) return@enqueueOfflineAiTask/);
+  const loadStart = activitySource.indexOf('fun loadModel()');
+  const loadEnd = activitySource.indexOf('@JavascriptInterface', loadStart + 10);
+  const loadMethod = activitySource.slice(loadStart, loadEnd);
+  assert.match(loadMethod, /if \(!enqueueOfflineAiTask/);
+  assert.match(loadMethod, /model yükleme görevi başlatılamadı/);
+});
