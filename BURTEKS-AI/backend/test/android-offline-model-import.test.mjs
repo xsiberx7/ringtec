@@ -168,3 +168,17 @@ test('model status revocation unloads a stale or untrusted runtime and clears pe
   assert.match(handler, /AndroidOfflineModel\?\.unloadModel\?\./);
   assert.ok(handler.indexOf('publisherVerified =') < handler.indexOf('AndroidOfflineModel?.unloadModel?.()'));
 });
+
+
+test('generated offline answers are rejected after trust revocation or context loss', () => {
+  const runtimeStart = main.indexOf("window.addEventListener('burteks-ai-runtime'");
+  const runtimeEnd = main.indexOf('window.AndroidOfflineModel?.getRuntimeStatus?.()', runtimeStart);
+  const handler = main.slice(runtimeStart, runtimeEnd);
+  const generatedStart = handler.indexOf("if (detail.status === 'generated')");
+  const generatedEnd = handler.indexOf("else if (detail.status === 'error')", generatedStart);
+  const generated = handler.slice(generatedStart, generatedEnd);
+  assert.match(generated, /!publisherVerified \\|\\| !pendingTeacherContext/);
+  assert.match(generated, /pendingTeacherContext = null/);
+  assert.match(generated, /yanıt kabul edilmedi/);
+  assert.ok(generated.indexOf('!publisherVerified') < generated.indexOf('JSON.parse(detail.output'));
+});
