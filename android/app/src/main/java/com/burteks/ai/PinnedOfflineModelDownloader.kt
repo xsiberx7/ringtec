@@ -1,5 +1,7 @@
 package com.burteks.ai
 
+import android.system.Os
+
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -182,12 +184,9 @@ internal class PinnedOfflineModelDownloader(
                 output.write(PinnedOfflineModelArtifact.createMetadata().toString().toByteArray(Charsets.UTF_8))
                 output.fd.sync()
             }
-            if (metadataFile.exists() && !metadataFile.delete()) {
-                throw IllegalStateException("Model bütünlük metadata dosyası güncellenemedi.")
-            }
-            if (!temporary.renameTo(metadataFile)) {
-                throw IllegalStateException("Model bütünlük metadata dosyası atomik olarak kaydedilemedi.")
-            }
+            // POSIX rename on the same app-private filesystem atomically
+            // replaces an existing destination; no delete-then-rename gap.
+            Os.rename(temporary.absolutePath, metadataFile.absolutePath)
             return metadataFile
         } finally {
             temporary.delete()
