@@ -231,3 +231,13 @@ test('Academy progress remains recoverable through backup when course catalog ch
   const restoredWithOriginalCatalog = createAcademyProgressStore(storage, ['LESSON-01', 'LESSON-02']);
   assert.deepEqual(restoredWithOriginalCatalog.importBackup(backup).completedLessonIds, ['LESSON-02']);
 });
+
+test('Academy exposes the shrinkage learning course and conceptual worked example', () => {
+  const course = ACADEMY_COURSES.find(item => item.courseId === 'COURSE-FABRIC-SHRINKAGE-01');
+  assert.ok(course);
+  assert.equal(course.lessonCount, 2);
+  const lessons = course.modules.flatMap(module => module.lessons);
+  assert.deepEqual(lessons[1].prerequisiteLessonIds, ['LESSON-FABRIC-SHRINKAGE-01']);
+  assert.ok(lessons[1].contentBlocks.some(block => block.type === 'EXAMPLE'));
+  assert.ok(lessons.every(lesson => lesson.relatedTermIds.includes('GLOSSARY-SHRINKAGE')));
+});
