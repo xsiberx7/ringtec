@@ -731,7 +731,9 @@ class MainActivity : Activity() {
                     offlineAiEngine = engine
                     notifyOfflineAiRuntime("loaded", "Yayıncı imzası doğrulandı; çevrimdışı model belleğe yüklendi.")
                 } catch (error: Exception) {
-                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı model yüklenemedi.")
+                    try { offlineAiEngine?.unload() } catch (_: Exception) { }
+                    offlineAiEngine = null
+                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı model yüklenemedi; motor temizlendi.")
                 }
             }
         }
@@ -765,8 +767,10 @@ class MainActivity : Activity() {
                             notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response)
                         }
                     } catch (error: Exception) {
+                        try { offlineAiEngine?.unload() } catch (_: Exception) { }
+                        offlineAiEngine = null
                         if (!offlineAiShuttingDown) {
-                            notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.")
+                            notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi; motor temizlendi.")
                         }
                     } finally {
                         offlineAiGenerationInProgress.set(false)
