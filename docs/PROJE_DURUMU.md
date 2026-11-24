@@ -2154,3 +2154,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Backend run 45366276734 için henüz job sonucu dönmemiştir.
 - Sonraki kabul kapıları: güvenilir yayıncı anahtarının güvenli dış yapılandırılması, resmi/uyumlu model paketinin temini ve imzalı manifest üretimi, Android CI'nin tamamlanması ve gerçek cihazda uçak modu altında inference testi.
 - Ara APK/ZIP yayımlanmaz. Nihai teslim ancak kurulum ve çevrim dışı çalışma doğrulandıktan sonra yapılır.
+## Stage 583 — Android kabul koşularının iptal dayanıklılığı
+- Android CI concurrency ayarı cancel-in-progress=true değerinden false değerine alındı. Android SDK, Gradle, derleme ve emülatör kabul adımları uzun sürdüğü için sonraki doküman/kod commitlerinin çalışan Android doğrulamasını otomatik iptal etmesi önlenir; yeni koşular aynı concurrency grubunda sıraya alınır.
+- Önceki Android koşusu 45366276729, Stage 582 commitinden sonra yeni push nedeniyle derleme adımında iptal edilmişti; bu nedenle Android build sonucu alınamamıştı.
+- Yeni Android CI koşusu 45366522538 başlatıldı. Son kontrolde Node testleri başarılı, Android SDK kurulumu sürüyordu. Sonraki CI koşuları iptal yerine kuyruklanacak şekilde yapılandırıldı.
+- Bu aşama CI orkestrasyon iyileştirmesidir; Android derlemesinin, emülatör testlerinin veya çevrim dışı LLM inference'ının başarılı olduğunu kanıtlamaz.
