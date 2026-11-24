@@ -193,6 +193,21 @@ export function evaluateFormula(formulaId, input = {}) {
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
     case "blend_mass_candidate": { const totalKg=positive(input.totalKg,"Toplam kütle"); const percent=positive(input.percent,"Oran"); if(percent>100) throw new Error("Oran yüzde 100'ü aşamaz."); return result(formulaId,{totalKg,percent,componentKg:totalKg*percent/100,remainderKg:totalKg*(100-percent)/100},["Fire ve nem etkileri dahil değildir."]); }
+    case "moisture_regain_candidate": {
+      const conditionedMassKg = positive(input.conditionedMassKg, "Koşullandırılmış kütle");
+      const dryMassKg = positive(input.dryMassKg, "Kuru kütle");
+      if (conditionedMassKg < dryMassKg) throw new Error("Koşullandırılmış kütle kuru kütleden küçük olamaz.");
+      const moistureMassKg = conditionedMassKg - dryMassKg;
+      return result(formulaId, {
+        conditionedMassKg, dryMassKg, moistureMassKg,
+        moistureRegainPct: 100 * moistureMassKg / dryMassKg,
+        moistureContentPct: 100 * moistureMassKg / conditionedMassKg
+      }, [
+        "Nem alma (regain), su kütlesinin kuru kütleye oranıdır.",
+        "Nem içeriği, su kütlesinin toplam koşullandırılmış kütleye oranıdır.",
+        "Bu hesap ölçüm veya standart koşullandırma prosedürü yerine geçmez."
+      ]);
+    }
     case "fabric_shrinkage_candidate": {
       const initialLengthM = positive(input.initialLengthM, "Başlangıç boyu");
       const initialWidthM = positive(input.initialWidthM, "Başlangıç eni");
@@ -231,6 +246,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate"
   ];
 }
