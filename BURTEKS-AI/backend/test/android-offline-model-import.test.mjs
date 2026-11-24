@@ -257,8 +257,8 @@ test('unload bridge clears engine reference before attempting teardown', () => {
 });
 
 
-test('inference requires coherent initialized engine and conversation references', () => {
-  const engineSource = readFileSync(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+test('inference requires coherent initialized engine and conversation references', async () => {
+  const engineSource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
   const start = engineSource.indexOf('fun generate(prompt: String)');
   const end = engineSource.indexOf('fun unload()', start);
   const method = engineSource.slice(start, end);
