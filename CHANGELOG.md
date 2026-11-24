@@ -44,3 +44,9 @@
 - Added report snapshots linked to quality assessments and categorized findings with severity and workflow states.
 - Added resolution timestamp invariants and history-preserving references.
 - No dashboard implementation, automatic finding generation, or live deployment.
+
+
+## Stage 653 — quality report read API
+- Added bounded, read-only server-side quality report listing with subject/status/severity filters and paginated findings.
+- Restricted function execution to service_role and preserved total counts for empty pages.
+- Server-side user authorization and live deployment remain required; no dashboard implementation claimed.
