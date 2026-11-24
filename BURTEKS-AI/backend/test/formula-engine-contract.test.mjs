@@ -19,7 +19,8 @@ test('formula catalog contains supported candidates', () => {
     'blend_mass_candidate',
     'fabric_shrinkage_candidate',
     'moisture_regain_candidate',
-    'fiber_blend_candidate'
+    'fiber_blend_candidate',
+    'yarn_blend_cost_candidate'
   ]);
 });
 
@@ -190,4 +191,29 @@ test('three-fiber blend candidate calculates component masses', () => {
 test('three-fiber blend candidate requires percentages to total one hundred', () => {
   assert.throws(() => evaluateFormula('fiber_blend_candidate', { totalKg: 100, cottonPct: 60, polyesterPct: 30, elastanePct: 5 }));
   assert.throws(() => evaluateFormula('fiber_blend_candidate', { totalKg: 100, cottonPct: -1, polyesterPct: 96, elastanePct: 5 }));
+});
+
+test('yarn blend cost candidate calculates component and total costs', () => {
+  const r = evaluateFormula('yarn_blend_cost_candidate', {
+    totalKg: 100, cottonPct: 60, polyesterPct: 35, elastanePct: 5,
+    cottonPricePerKg: 2, polyesterPricePerKg: 1.5, elastanePricePerKg: 8,
+    processingCostPerKg: 0.5
+  });
+  assert.equal(r.outputs.cottonKg, 60);
+  assert.equal(r.outputs.polyesterKg, 35);
+  assert.equal(r.outputs.elastaneKg, 5);
+  assert.equal(r.outputs.materialCost, 212.5);
+  assert.equal(r.outputs.processingCost, 50);
+  assert.equal(r.outputs.totalCost, 262.5);
+  assert.equal(r.outputs.estimatedCostPerKg, 2.625);
+});
+test('yarn blend cost candidate rejects incomplete blend and negative prices', () => {
+  assert.throws(() => evaluateFormula('yarn_blend_cost_candidate', {
+    totalKg: 100, cottonPct: 60, polyesterPct: 35, elastanePct: 0,
+    cottonPricePerKg: 2, polyesterPricePerKg: 1, elastanePricePerKg: 8, processingCostPerKg: 0.5
+  }));
+  assert.throws(() => evaluateFormula('yarn_blend_cost_candidate', {
+    totalKg: 100, cottonPct: 60, polyesterPct: 35, elastanePct: 5,
+    cottonPricePerKg: -2, polyesterPricePerKg: 1, elastanePricePerKg: 8, processingCostPerKg: 0.5
+  }));
 });
