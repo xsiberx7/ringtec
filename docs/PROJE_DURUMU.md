@@ -2537,3 +2537,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Model kaldırma testinde eski UI olay sırası beklentisi, gerçek model-durumu ve runtime boşaltma olaylarına göre düzeltildi.
 - Model güven kontrolündeki byte-count eşitsizliği ve bellek baskısı temizleme testlerinin kapsam sınırları mevcut uygulama koduyla hizalandı.
 - Bu değişiklikler test sözleşmelerini günceller; Android cihazda gerçek model kurulumu veya çıkarım doğrulaması anlamına gelmez.
+
+
+## Stage 633 — Çevrimdışı model CI sözleşme düzeltmeleri
+- Backend CI'da kalan iki başarısızlığın üretim kodu arızası değil, güncel Kotlin akışından kopmuş kaynak sözleşmesi beklentileri olduğu günlüklerden doğrulandı.
+- Model içe aktarma testinde UI bildiriminin `runOnUiThread` üzerinden yapıldığı yer doğru sırada kontrol edilecek şekilde güncellendi; güven durumu taramasının başarı bildirimi sonrasında model executor akışında sürdüğü korunuyor.
+- Model hash testinde byte-count eşitliği, fail-closed `!=` kontrolü üzerinden doğrulanacak şekilde düzeltildi.
+- Bu aşama yalnızca test sözleşmesi uyumudur; CI sonucu, Android derlemesi ve fiziksel cihaz doğrulaması ayrı takip edilir.
