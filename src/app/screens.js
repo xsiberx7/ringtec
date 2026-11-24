@@ -80,6 +80,20 @@ const FORMULAS = Object.freeze({
       { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0', max: '100', step: 'any' }
     ]
   },
+  yarn_blend_cost_candidate: {
+    title: 'İplik karışımı teorik maliyet simülasyonu',
+    description: 'Pamuk, polyester ve elastan oranları ile varsayımsal birim fiyatlardan malzeme ve işleme maliyetini hesaplar. Gerçek maliyet kaydı tutmaz.',
+    fields: [
+      { name: 'totalKg', label: 'Toplam iplik kütlesi (kg)', min: '0.0001', step: 'any' },
+      { name: 'cottonPct', label: 'Pamuk oranı (%)', min: '0', max: '100', step: 'any' },
+      { name: 'polyesterPct', label: 'Polyester oranı (%)', min: '0', max: '100', step: 'any' },
+      { name: 'elastanePct', label: 'Elastan oranı (%)', min: '0', max: '100', step: 'any' },
+      { name: 'cottonPricePerKg', label: 'Pamuk varsayımsal birim fiyatı / kg', min: '0', step: 'any' },
+      { name: 'polyesterPricePerKg', label: 'Polyester varsayımsal birim fiyatı / kg', min: '0', step: 'any' },
+      { name: 'elastanePricePerKg', label: 'Elastan varsayımsal birim fiyatı / kg', min: '0', step: 'any' },
+      { name: 'processingCostPerKg', label: 'Varsayımsal işleme maliyeti / kg', min: '0', step: 'any' }
+    ]
+  },
   fiber_blend_candidate: {
     title: 'Üç bileşenli lif karışım hesabı',
     description: 'Pamuk, polyester ve elastan yüzdelerinden teorik bileşen kütlelerini hesaplar. Oranların toplamı yüzde 100 olmalıdır.',
