@@ -2166,3 +2166,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Önceki backend CI koşusunda 258 testten 256'sı başarılı, bu iki eski beklenti başarısızdı. Düzeltmeler main dalına kaydedildi; yeni CI koşusunun sonucu ayrıca doğrulanmalıdır.
 - Android build ve emülatör testi ayrı kabul kapılarıdır. Çevrim dışı LLM için imzalı model, güvenilir yayıncı anahtarı ve cihaz üzerinde inference doğrulaması hâlâ gereklidir.
 - Ara APK/ZIP teslim edilmez.
+
+## Stage 585 — Çevrimdışı model içe aktarma/kaldırma işlemlerinin karşılıklı kilitlenmesi
+- Android köprüsünde model aktarımı devam ederken kaldırma işlemi başlatılması ve kaldırma onayı açıkken yeni model aktarımı başlatılması engellendi.
+- Kaldırma onay penceresi dışarı dokunarak kapatılamaz; kullanıcı vazgeçerse işlem kilidi serbest bırakılır, kaldırma tamamlanınca da kilit `finally` ile bırakılır.
+- Böylece mevcut model dosyası ile geçici imzalı aktarım oturumunun eşzamanlı değişmesi önlenir. Yayıncı imzası doğrulama kapısı değiştirilmedi.
+- Bu kod değişikliği CI/Android testleriyle ayrıca doğrulanmalıdır; model dosyası ve gerçek yayıncı anahtarı hâlâ sağlanmış değildir.
+- Ara APK/ZIP teslim edilmez.
