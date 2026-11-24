@@ -122,3 +122,17 @@ test('offline model load and generation are blocked during import or removal', (
   assert.match(generate, /if \(modelImportInProgress \|\| modelRemovalInProgress\)/);
   assert.match(generate, /return@execute/);
 });
+
+
+test('successful signed model import refreshes installed trust status on the model executor', () => {
+  const installStart = source.indexOf('private fun finishSignedModelImport');
+  const inspectStart = source.indexOf('private fun inspectInstalledModel', installStart);
+  const install = source.slice(installStart, inspectStart);
+  const successNotify = install.indexOf('notifyModelImportResult("success"');
+  const refresh = install.indexOf('inspectInstalledModel()', successNotify);
+  assert.notEqual(successNotify, -1);
+  assert.notEqual(refresh, -1);
+  assert.ok(refresh > successNotify);
+  assert.match(install.slice(successNotify, refresh), /runOnUiThread/);
+  assert.match(install.slice(refresh), /modelImportExecutor.execute/);
+});
