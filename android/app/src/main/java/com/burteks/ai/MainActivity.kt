@@ -697,13 +697,13 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getModelStatus() {
             if (!isTrustedAppOrigin()) return
-            modelImportExecutor.execute { inspectInstalledModel() }
+            enqueueModelImportTask { inspectInstalledModel() }
         }
 
         @JavascriptInterface
         fun getRuntimeStatus() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 val loaded = offlineAiEngine?.isLoaded() == true
                 notifyOfflineAiRuntime(if (loaded) "loaded" else "unloaded",
                     if (loaded) "Çevrimdışı model bellekte hazır." else "Çevrimdışı model belleğe yüklenmedi.")
@@ -713,7 +713,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun loadModel() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     val engine = offlineAiEngine ?: OfflineAiEngine(
                         this@MainActivity,
@@ -764,7 +764,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun unloadModel() {
             if (!isTrustedAppOrigin()) return
-            offlineAiExecutor.execute {
+            enqueueOfflineAiTask {
                 try {
                     offlineAiEngine?.unload()
                     offlineAiEngine = null
@@ -789,14 +789,14 @@ class MainActivity : Activity() {
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
                     .setCancelable(false)
                     .setPositiveButton("Kaldır") { _, _ ->
-                        offlineAiExecutor.execute {
+                        enqueueOfflineAiTask {
                             try {
                                 offlineAiEngine?.unload()
                             } catch (_: Exception) {
                                 // Continue removal; the model file is not exposed to other apps.
                             } finally {
                                 offlineAiEngine = null
-                                modelImportExecutor.execute {
+                                enqueueModelImportTask {
                                     try {
                                         deleteInstalledModel()
                                     } finally {
@@ -819,7 +819,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (!isTrustedAppOrigin() || modelImportInProgress || modelRemovalInProgress) return@runOnUiThread
                 modelImportInProgress = true
-                offlineAiExecutor.execute {
+                if (!enqueueOfflineAiTask {
                     try {
                         offlineAiEngine?.unload()
                         offlineAiEngine = null
@@ -843,6 +843,9 @@ class MainActivity : Activity() {
                         modelImportInProgress = false
                         runOnUiThread { notifyModelImportResult("error", error.message ?: "Model kapatılamadı.") }
                     }
+                }) {
+                    modelImportInProgress = false
+                    notifyModelImportResult("error", "Çevrimdışı model görevi başlatılamadı.")
                 }
             }
         }
@@ -874,6 +877,18 @@ class MainActivity : Activity() {
         }
         val safeMessage = org.json.JSONObject.quote(message)
         webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('burteks-ai-model-import',{detail:{status:'" + safeStatus + "',message:" + safeMessage + "}}))", null)
+    }
+
+    private fun enqueueModelImportTask(task: () -> Unit): Boolean {
+        if (offlineAiShuttingDown) return false
+        return try {
+            modelImportExecutor.execute {
+                if (!offlineAiShuttingDown) task()
+            }
+            true
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            false
+        }
     }
 
     private fun stageSelectedModel(uri: Uri) {
@@ -1338,7 +1353,8 @@ class MainActivity : Activity() {
             }
         }
         ocrExecutor.shutdown()
-        offlineAiExecutor.execute {
+        try {
+            offlineAiExecutor.execute {
             try {
                 offlineAiEngine?.unload()
             } catch (_: Exception) {
@@ -1346,6 +1362,9 @@ class MainActivity : Activity() {
             } finally {
                 offlineAiEngine = null
             }
+        }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            offlineAiEngine = null
         }
         offlineAiExecutor.shutdown()
         if (::webView.isInitialized) {
