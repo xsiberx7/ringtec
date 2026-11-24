@@ -76,7 +76,7 @@ class OfflineAiModelTrustGateTest {
                     false
                 } else {
                     if (mutateMetadataDuringVerification) metadataFile.appendText(" ")
-                    if (mutateModelDuringVerification) modelFile.writeBytes("BURTEKS signed model tampered".toByteArray(StandardCharsets.UTF_8))
+                    if (mutateModelDuringVerification) modelFile.writeBytes("BURTEKS signed model altered".toByteArray(StandardCharsets.UTF_8))
                     val signatureVerifier = Signature.getInstance("SHA256withECDSA")
                     signatureVerifier.initVerify(keyPair.public)
                     signatureVerifier.update(payload)
