@@ -80,7 +80,7 @@ internal object OfflineModelDownloadPolicy {
             val total = match.groupValues[3].toLong()
             start == requestedOffset &&
                 end >= start &&
-                end < total &&
+                end == total - 1L &&
                 total == expectedBytes &&
                 contentLength == end - start + 1L
         } catch (_: NumberFormatException) {
