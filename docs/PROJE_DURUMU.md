@@ -2551,3 +2551,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Regex aralığı tüm kurulum fonksiyonunu kapsayacak şekilde düzeltildi; başarı bildiriminin `runOnUiThread` içinde bulunması ve güven durumu yenilemesinin bildirimden sonra gelmesi ayrı kontrollerle korunuyor.
 - Model hash byte-count sözleşmesi Stage 633 düzeltmesiyle artık geçiyor.
 - Android CI bu incelemede henüz tamamlanmadı; cihaz testi yapılmış sayılmaz.
+
+
+## Stage 635 — Tekstil nem hesaplama modülü
+- Formula Engine'e `moisture_regain_candidate` eklendi: koşullandırılmış kütle ile kuru kütleden su kütlesi, nem alma (regain) yüzdesi ve nem içeriği yüzdesi ayrı ayrı hesaplanır.
+- Nem alma yüzdesinin kuru kütleyi, nem içeriğinin toplam koşullandırılmış kütleyi baz aldığı açıkça belirtilir; iki kavram karıştırılmaz.
+- Formül arayüz şeması ve regresyon testleri eklendi. Kuru kütleden düşük koşullandırılmış kütle reddedilir.
+- Bu modül yalnızca eğitim ve teorik hesap içindir; laboratuvar ölçümü veya standart prosedürün yerine geçmez.
