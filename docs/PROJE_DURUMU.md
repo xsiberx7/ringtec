@@ -2590,3 +2590,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Hesaplama ekranına Ne ve kg giriş alanları bağlandı.
 - Regresyon testleri dönüşüm/uzunluk sonuçlarını ve sıfır girişlerin reddini kapsar.
 - Nem, büküm kaynaklı kütle farkı, proses kaybı ve ölçüm toleransları hesap dışında bırakıldı.
+
+
+## Stage 640 — Kumaş ölçülerinden teorik alan ve kütle
+- `fabric_dimensions_mass_candidate` eklendi. Kumaş eni (m), uzunluğu (m) ve gramajından toplam alan, teorik gram ve kilogram kütlesi hesaplanır.
+- Hesaplama ekranına üç giriş alanı bağlandı; formül kataloğu ve regresyon sözleşmesi güncellendi.
+- Testler 1,8 m × 50 m × 180 g/m² örneğinde 90 m² ve 16,2 kg sonucunu, ayrıca sıfır/negatif giriş reddini kapsar.
+- Sabit gramaj ve dikdörtgen alan varsayılır; kenar kaybı, fire, nem, sarım ve ölçüm toleransları kapsam dışıdır.
+- Bu eğitim amaçlı teorik tahmindir; gerçek üretim veya stok kaydı tutulmaz.
