@@ -137,6 +137,17 @@ const FORMULAS = Object.freeze({
       { name: "dryMassKg", label: "Kuru kütle (kg)", min: "0.0001", step: "any" }
     ]
   },
+  fabric_shrinkage_mass_candidate: {
+    title: 'Çekme sonrası kumaş gramajı ve kütlesi',
+    description: 'Başlangıç eni, boyu ve gramajıyla çekme sonrası ölçüleri, alanı ve sabit kütle varsayımındaki teorik gramajı hesaplar.',
+    fields: [
+      { name: 'initialWidthM', label: 'Başlangıç eni (m)', min: '0.0001', step: 'any' },
+      { name: 'initialLengthM', label: 'Başlangıç boyu (m)', min: '0.0001', step: 'any' },
+      { name: 'initialGsm', label: 'Başlangıç gramajı (g/m²)', min: '0.0001', step: 'any' },
+      { name: 'widthShrinkagePct', label: 'En çekmesi (%)', min: '0', max: '99.9999', step: 'any' },
+      { name: 'lengthShrinkagePct', label: 'Boy çekmesi (%)', min: '0', max: '99.9999', step: 'any' }
+    ]
+  },
   fabric_shrinkage_candidate: {
     title: 'Kumaş boy ve en çekme senaryosu',
     description: 'Başlangıç ölçülerine boy ve en çekme oranlarını ayrı uygulayarak teorik son ölçü ve alan değişimini hesaplar.',
