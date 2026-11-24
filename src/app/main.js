@@ -816,6 +816,12 @@ function bindTeacherScreen() {
     window.addEventListener('burteks-ai-model-status', (event) => {
       const info = event.detail || {};
       publisherVerified = info.publisherAuthenticityVerified === true;
+      if (!publisherVerified && (runtimeLoaded || runtimeLoading || runtimeGenerating) && !runtimeUnloading) {
+        runtimeUnloading = true;
+        pendingTeacherContext = null;
+        aiRuntimeStatus.textContent = 'Model güven durumu doğrulanamadı; çalışma zamanı güvenli biçimde kapatılıyor…';
+        window.AndroidOfflineModel?.unloadModel?.();
+      }
       if (!info.installed) {
         modelStatus.textContent = 'Kurulu model bulunamadı.';
       } else if (info.integrity === 'VERIFIED_LOCAL' && publisherVerified) {
