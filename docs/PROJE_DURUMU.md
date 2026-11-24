@@ -2474,3 +2474,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Her kaynaklı inference çağrısında native mesaj gönderiminden hemen önce güven kapısı yeniden çalıştırılır; model dosyası veya yayıncı doğrulaması artık geçerli değilse inference durdurulur.
 - Güven doğrulaması başarısız olduğunda native conversation/engine kaynakları best-effort kapatılır ve model/metadata referansları unload sırasında temizlenir.
 - Android kaynak sözleşme regresyon testi eklendi. CI/Android build/cihaz doğrulaması ayrıca beklenmelidir; ara APK/ZIP teslim edilmez.
+
+
+
+## Stage 624 — Eşzamanlı güven taramalarında beklemeli kilit
+- Process-wide trust gate, eşzamanlı taramaları fail-closed biçimde birbirini düşürmek yerine interruptible ReentrantLock ile sıralar.
+- Kilit bekleme sırasında thread interrupt edilirse doğrulama reddedilir ve interrupt bayrağı korunur; tarama sırasında mevcut iptal kontrolleri devam eder.
+- Ayrı verifier instance'larıyla eşzamanlı tarama testi, ikinci taramanın kilidi bekleyip sonra kendi doğrulamasını tamamlamasını kontrol edecek şekilde güncellendi.
+- Kaynak sözleşme testine interruptible kilit ve unlock kontrolleri eklendi. CI/build/cihaz doğrulaması henüz beklenmektedir; ara paket sunulmaz.
