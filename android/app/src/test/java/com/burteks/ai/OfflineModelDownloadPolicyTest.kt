@@ -142,4 +142,55 @@ class OfflineModelDownloadPolicyTest {
             )
         )
     }
+
+    @Test
+    fun acceptsCaseInsensitiveHttpsSchemeAndHost() {
+        val uri = OfflineModelDownloadPolicy.validateHttpsUrl(
+            "HTTPS://DOWNLOADS.EXAMPLE.ORG/model.litertlm",
+            hosts
+        )
+        assertNotNull(uri)
+        assertEquals("downloads.example.org", uri?.host)
+    }
+
+    @Test
+    fun rejectsTrailingDotHostAndUntrustedRedirectScheme() {
+        assertNull(
+            OfflineModelDownloadPolicy.validateHttpsUrl(
+                "https://downloads.example.org./model.litertlm",
+                hosts
+            )
+        )
+        assertNull(
+            OfflineModelDownloadPolicy.resolveAllowedRedirect(
+                "https://downloads.example.org/model.litertlm",
+                "http://cdn.example.org/model.litertlm",
+                hosts
+            )
+        )
+    }
+
+    @Test
+    fun rejectsResumeRangeThatDoesNotEndAtPinnedFinalByte() {
+        assertFalse(
+            OfflineModelDownloadPolicy.acceptsResumeResponse(
+                206, 400L, "bytes 400-998/1000", 599L, expectedBytes
+            )
+        )
+    }
+
+    @Test
+    fun rejectsResumeOffsetAtOrBeyondExpectedFileSize() {
+        assertFalse(
+            OfflineModelDownloadPolicy.acceptsResumeResponse(
+                206, expectedBytes, "bytes 1000-1000/1000", 1L, expectedBytes
+            )
+        )
+        assertFalse(
+            OfflineModelDownloadPolicy.acceptsResumeResponse(
+                206, expectedBytes + 1L, "bytes 1001-1001/1000", 1L, expectedBytes
+            )
+        )
+    }
+
 }
