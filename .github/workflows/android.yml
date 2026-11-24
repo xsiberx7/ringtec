@@ -1,4 +1,4 @@
-name: BURTEKS-AI Android CI
+name: TEXORA AI Android CI
 
 on:
   push:
@@ -6,9 +6,6 @@ on:
       - main
       - master
   pull_request:
-    branches:
-      - main
-      - master
   workflow_dispatch:
 
 concurrency:
