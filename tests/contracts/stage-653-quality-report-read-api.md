@@ -1,0 +1,11 @@
+# Stage 653 contract checklist
+- [ ] API is read-only and returns schema_version.
+- [ ] Report status and subject filters are optional exact matches.
+- [ ] Severity filter selects reports with at least one matching finding.
+- [ ] Limit is clamped to 1–50 and offset to 0–10,000.
+- [ ] Findings are ordered critical-to-info, then newest first.
+- [ ] Response includes total, limit, offset and has_more.
+- [ ] Function is SECURITY INVOKER with fixed search_path.
+- [ ] Execute is revoked from public, anon and authenticated.
+- [ ] Execute is granted only to service_role.
+- [ ] Calling server authenticates/authorizes users and never exposes service-role credentials.
