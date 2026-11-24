@@ -984,3 +984,15 @@ test('README, web app, Android package, and Android CI share the same release me
     'Android CI APK metadata assertion must match the package version'
   );
 });
+
+
+test('offline inference rejects duplicate queued generations and suppresses callbacks during teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  assert.match(activity, /private val offlineAiGenerationInProgress = AtomicBoolean\\(false\\)/);
+  assert.match(activity, /fun generate\\(prompt: String\\)[\\s\\S]*?compareAndSet\\(false, true\\)/);
+  assert.match(activity, /Önceki çevrimdışı yanıt tamamlanana kadar bekleyin/);
+  assert.match(activity, /finally \\{\\s*offlineAiGenerationInProgress\\.set\\(false\\)/);
+  assert.match(activity, /if \\(offlineAiShuttingDown\\) return@execute/);
+  assert.match(activity, /if \\(!offlineAiShuttingDown\\) \\{\\s*notifyOfflineAiRuntime\\(\"generated\"/);
+  assert.match(activity, /override fun onDestroy\\(\\) \\{\\s*offlineAiShuttingDown = true/);
+});
