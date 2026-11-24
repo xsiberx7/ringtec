@@ -23,7 +23,7 @@ test('README Android version metadata matches the Gradle application configurati
   const versionCode = appGradle.match(/versionCode\s*=\s*(\d+)/)?.[1];
   const versionName = appGradle.match(/versionName\s*=\s*"([^"]+)"/)?.[1];
   assert.ok(versionCode && versionName, 'Gradle version metadata must be present');
-  assert.ok(readme.includes('Android versionCode: **' + versionCode + '**'));
+  assert.ok(readme.includes('Android versionCode: `' + versionCode + '`'));
   assert.ok(readme.includes('Development version: **' + versionName + '**'));
 });
 
