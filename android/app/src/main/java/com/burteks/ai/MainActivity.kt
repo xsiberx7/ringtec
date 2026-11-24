@@ -1366,12 +1366,20 @@ class MainActivity : Activity() {
         }
         ocrExecutor.shutdown()
         offlineAiExecutor.execute {
-            try {
-                offlineAiEngine?.unload()
-            } catch (_: Exception) {
-                // Activity teardown must continue even if native cleanup fails.
-            } finally {
-                offlineAiEngine = null
+            val engine = offlineAiEngine ?: return@execute
+            val cleanupFailure = OfflineAiResourceCleanup().closeBeforeRelease(
+                closeResource = { engine.unload() },
+                releaseReference = {
+                    if (offlineAiEngine === engine) offlineAiEngine = null
+                }
+            )
+            if (cleanupFailure != null) {
+                // Keep ownership until Activity teardown; never claim native resources were released.
+                android.util.Log.e(
+                    "TEXORA-AI",
+                    "Offline model cleanup failed during Activity destruction; engine reference retained.",
+                    cleanupFailure
+                )
             }
         }
         offlineAiExecutor.shutdown()
