@@ -207,17 +207,55 @@ async function inflatePdfStream(compressed,remainingBytes){
  for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
  return {text:new TextDecoder().decode(expanded),byteLength:total};
 }
+function maskKnownPdfStreamPayloads(raw,indirectLengths){
+ const spans=[];let cursor=0;
+ while(true){
+  const marker=raw.indexOf('stream',cursor);
+  if(marker<0)break;
+  if(marker>0&&/[A-Za-z]/.test(raw[marker-1])){cursor=marker+6;continue;}
+  const eol=raw[marker+6];
+  if(eol!=='\n'&&eol!=='\r'){cursor=marker+6;continue;}
+  let start=marker+7;
+  if(eol==='\r'&&raw[start]==='\n')start++;
+  const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
+  const dictionary=dictStart>=0&&dictEnd>dictStart&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
+  const directLength=dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R\b)/);
+  const indirectLength=dictionary.match(/\/Length\s+(\d+)\s+(\d+)\s+R\b/);
+  const length=directLength?Number(directLength[1]):indirectLength?indirectLengths.get(indirectLength[1]+' '+indirectLength[2]):undefined;
+  if(length===undefined||!Number.isSafeInteger(length)||length<0){cursor=marker+6;continue;}
+  const dataEnd=start+length;
+  if(dataEnd>raw.length){cursor=marker+6;continue;}
+  let terminator=dataEnd;
+  if(raw.slice(terminator,terminator+2)==='\r\n')terminator+=2;
+  else if(raw[terminator]==='\n'||raw[terminator]==='\r')terminator++;
+  if(raw.slice(terminator,terminator+9)!=='endstream'){cursor=marker+6;continue;}
+  if(dataEnd>start)spans.push([start,dataEnd]);
+  cursor=terminator+9;
+ }
+ if(!spans.length)return raw;
+ const parts=[];let offset=0;
+ for(const [start,end] of spans){parts.push(raw.slice(offset,start),' '.repeat(end-start));offset=end;}
+ parts.push(raw.slice(offset));
+ return parts.join('');
+}
 function readPdfStreams(raw){
  const streams=[];let cursor=0;
- const indirectLengths=new Map();
+ let indirectLengths=new Map();
  const objectPattern=/(\d+)\s+(\d+)\s+obj\b([\s\S]*?)\bendobj\b/g;
- let objectMatch;
- while((objectMatch=objectPattern.exec(raw))){
-  const value=objectMatch[3].trim();
-  if(/^\d+$/.test(value)){
-   const length=Number(value);
-   if(Number.isSafeInteger(length))indirectLengths.set(objectMatch[1]+' '+objectMatch[2],length);
+ // Mask known stream payloads before scanning object bodies. Payload text must
+ // not be mistaken for a standalone indirect /Length object.
+ for(let pass=0;pass<3;pass++){
+  const searchable=maskKnownPdfStreamPayloads(raw,indirectLengths);
+  const resolved=new Map();let objectMatch;
+  objectPattern.lastIndex=0;
+  while((objectMatch=objectPattern.exec(searchable))){
+   const value=objectMatch[3].trim();
+   if(/^\d+$/.test(value)){
+    const length=Number(value);
+    if(Number.isSafeInteger(length))resolved.set(objectMatch[1]+' '+objectMatch[2],length);
+   }
   }
+  indirectLengths=resolved;
  }
  while(true){
   const marker=raw.indexOf('stream',cursor);
