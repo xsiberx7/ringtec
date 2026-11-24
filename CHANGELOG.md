@@ -9,3 +9,8 @@
 - Added standardized result envelope helper for educational catalog search.
 - Added documentation and contract checklist.
 - No live database deployment performed.
+
+
+## Stage 647 — source reference metadata
+- Added educational source-reference metadata schema and contract documentation.
+- No source retrieval, verification, or live deployment.
