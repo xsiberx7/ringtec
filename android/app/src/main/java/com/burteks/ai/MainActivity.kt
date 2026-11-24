@@ -865,7 +865,7 @@ class MainActivity : Activity() {
     }
 
     private fun notifyModelImportResult(status: String, message: String) {
-        if (!::webView.isInitialized || !isTrustedAppOrigin()) return
+        if (offlineAiShuttingDown || !::webView.isInitialized || !isTrustedAppOrigin()) return
         val safeStatus = when (status) {
             "success" -> "success"
             "cancelled" -> "cancelled"
@@ -877,7 +877,9 @@ class MainActivity : Activity() {
     }
 
     private fun stageSelectedModel(uri: Uri) {
-        modelImportExecutor.execute {
+        if (offlineAiShuttingDown) return
+        try {
+            modelImportExecutor.execute {
             var staging: File? = null
             try {
                 val dir = File(filesDir, "offline-models")
@@ -891,6 +893,9 @@ class MainActivity : Activity() {
                 source.use { input -> tempFile.outputStream().buffered().use { output ->
                     val buffer = ByteArray(1024 * 1024)
                     while (true) {
+                        if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) {
+                            throw java.util.concurrent.CancellationException("Uygulama kapanırken model aktarımı iptal edildi.")
+                        }
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
@@ -905,8 +910,12 @@ class MainActivity : Activity() {
                 } }
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
 
+                if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) {
+                    tempFile.delete()
+                    return@execute
+                }
                 runOnUiThread {
-                    if (!isTrustedAppOrigin()) {
+                    if (offlineAiShuttingDown || !isTrustedAppOrigin()) {
                         tempFile.delete()
                         pendingModelSha256 = null
                         modelImportInProgress = false
@@ -936,14 +945,19 @@ class MainActivity : Activity() {
                 staging?.delete()
                 pendingModelSha256 = null
                 modelImportInProgress = false
-                runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
+                if (!offlineAiShuttingDown) runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
             }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            modelImportInProgress = false
         }
     }
 
 
     private fun finishSignedModelImport(manifestUri: Uri) {
-        modelImportExecutor.execute {
+        if (offlineAiShuttingDown) return
+        try {
+            modelImportExecutor.execute {
             val staging = pendingModelStaging
             val expectedSha256 = pendingModelSha256
             val expectedBytes = pendingModelBytes
@@ -959,6 +973,7 @@ class MainActivity : Activity() {
                     throw IllegalStateException("Bekleyen model içe aktarma oturumu bulunamadı.")
                 }
 
+                if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) throw java.util.concurrent.CancellationException("Uygulama kapanırken model doğrulaması iptal edildi.")
                 val manifestBytes = java.io.ByteArrayOutputStream().use { output ->
                     val input = contentResolver.openInputStream(manifestUri)
                         ?: throw IllegalStateException("Manifest dosyası okunamadı.")
@@ -1011,6 +1026,7 @@ class MainActivity : Activity() {
                 if (configuredPublisherSignatureVerifierOrNull() == null) {
                     throw IllegalStateException("Bu Android sürümünde yayıncı public key tanımlı değil; model kurulumu kapalı.")
                 }
+                if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) throw java.util.concurrent.CancellationException("Uygulama kapanırken model doğrulaması iptal edildi.")
                 val trustGate = OfflineAiModelTrustGate.fromPinnedPublisherConfig()
                 if (!trustGate.verify(staging, metadataTemp, MODEL_FILENAME)) {
                     throw IllegalStateException("Yayıncı imzası veya imzalı manifest doğrulanamadı. Model kurulmadı.")
@@ -1018,6 +1034,7 @@ class MainActivity : Activity() {
                 metadata.put("publisherAuthenticityVerified", true)
                 metadataTemp.writeText(metadata.toString(), Charsets.UTF_8)
 
+                if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) throw java.util.concurrent.CancellationException("Uygulama kapanırken model kurulumu iptal edildi.")
                 val target = File(dir, MODEL_FILENAME)
                 val metadataFile = File(dir, MODEL_METADATA_FILENAME)
                 val backup = File(dir, ".previous-model.bak")
@@ -1060,8 +1077,11 @@ class MainActivity : Activity() {
                 pendingModelBytes = null
                 pendingModelSha256 = null
                 modelImportInProgress = false
-                runOnUiThread { notifyModelImportResult("error", error.message ?: "İmzalı model içe aktarılamadı.") }
+                if (!offlineAiShuttingDown) runOnUiThread { notifyModelImportResult("error", error.message ?: "İmzalı model içe aktarılamadı.") }
             }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            modelImportInProgress = false
         }
     }
 
