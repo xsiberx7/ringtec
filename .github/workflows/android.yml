@@ -80,10 +80,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio -camera-back none -camera-front none
           disable-animations: true
           script: |
+            bash -euo pipefail <<'TEXORA_BASH'
             set -eu
             timeout 300s sh -c 'until adb -s emulator-5554 get-state 2>/dev/null | grep -qx device; do adb reconnect offline >/dev/null 2>&1 || true; sleep 5; done'
             timeout 180s bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 3; done'
-            set -Eeuo pipefail
             diagnostics_dir="$RUNNER_TEMP/texora-android-emulator-diagnostics"
             collect_emulator_diagnostics() {
               status=$?
@@ -112,6 +112,7 @@ jobs:
             }
             trap collect_emulator_diagnostics EXIT
             timeout 1500s gradle -p android connectedDebugAndroidTest
+            TEXORA_BASH
 
       - name: Emülatör hata tanı kayıtlarını yükle
         if: failure()
