@@ -2263,3 +2263,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Backend Android sözleşme testi yeni güvenlik kontrollerini doğrular.
 - CI/Android derleme sonuçları ayrıca doğrulanmalıdır. Gerçek yayıncı anahtarı, imzalı model artifact'i ve fiziksel cihaz çevrim dışı inference kabulü beklemededir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 597 — Çevrim dışı inference kuyruğu ve Activity kapanış güvenliği
+- Android native köprü aynı anda yalnızca bir inference isteğinin kuyruğa alınmasına izin verir; yinelenen istekler busy durumuyla geri çevrilir.
+- İşlem başarı, hata veya kapanış yoluyla bittiğinde istek kilidi finally içinde serbest bırakılır.
+- Activity kapanışında offlineAiShuttingDown işaretlenir; henüz başlamamış inference işi atlanır ve kapanıştan sonra WebView'e yanıt olayı gönderilmez.
+- Executor'ın kapanış sırasında yeni işi reddetmesi durumunda istek kilidi güvenli biçimde sıfırlanır.
+- Backend Android sözleşme testi kuyruk sınırı ve kapanış davranışını kapsar.
+- CI, Android emülatör ve fiziksel cihaz sonuçları ayrıca doğrulanmalıdır; bu aşamada çalıştırılmış test sonucu iddia edilmez. Ara APK/ZIP teslim edilmez.
