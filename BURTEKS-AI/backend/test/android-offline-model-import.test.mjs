@@ -312,3 +312,20 @@ test('engine unload detaches both resources and attempts both closes', async () 
   assert.match(method, /activeEngine\?\.close\(\)/);
   assert.match(method, /closeFailure/);
 });
+
+test('inference revalidates trust before native message and clears trusted file references on unload', async () => {
+  const engineSource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+  const start = engineSource.indexOf('fun generate(prompt: String)');
+  const end = engineSource.indexOf('fun unload()', start);
+  const method = engineSource.slice(start, end);
+  assert.ok(engineSource.includes('private var loadedModelFile: File? = null'));
+  assert.ok(engineSource.includes('private var loadedMetadataFile: File? = null'));
+  assert.ok(method.includes('trustGate.verify(modelFile, metadataFile)'));
+  assert.ok(method.indexOf('trustGate.verify') < method.indexOf('activeConversation.sendMessage'));
+  assert.ok(method.includes('unload()'));
+  const unloadStart = engineSource.indexOf('fun unload()');
+  const unloadEnd = engineSource.indexOf('fun isLoaded()', unloadStart);
+  const unload = engineSource.slice(unloadStart, unloadEnd);
+  assert.ok(unload.includes('loadedModelFile = null'));
+  assert.ok(unload.includes('loadedMetadataFile = null'));
+});
