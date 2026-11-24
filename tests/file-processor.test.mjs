@@ -31,20 +31,28 @@ test('enforces file size and exposes status label',async()=>{
 });
 
 import { deflateRawSync } from 'node:zlib';
-function zipFile(entries){
+function zipFile(entries,{method=8}={}){
  const local=[],central=[];let offset=0;
  for(const [name,value] of Object.entries(entries)){
-  const n=Buffer.from(name),raw=Buffer.from(value),packed=deflateRawSync(raw);
-  const lh=Buffer.alloc(30);lh.writeUInt32LE(0x04034b50,0);lh.writeUInt16LE(20,4);lh.writeUInt16LE(8,8);lh.writeUInt32LE(packed.length,18);lh.writeUInt32LE(raw.length,22);lh.writeUInt16LE(n.length,26);
+  const n=Buffer.from(name),raw=Buffer.from(value),packed=method===0?raw:deflateRawSync(raw);
+  const lh=Buffer.alloc(30);lh.writeUInt32LE(0x04034b50,0);lh.writeUInt16LE(20,4);lh.writeUInt16LE(method,8);lh.writeUInt32LE(packed.length,18);lh.writeUInt32LE(raw.length,22);lh.writeUInt16LE(n.length,26);
   local.push(lh,n,packed);
-  const ch=Buffer.alloc(46);ch.writeUInt32LE(0x02014b50,0);ch.writeUInt16LE(20,4);ch.writeUInt16LE(20,6);ch.writeUInt16LE(8,10);ch.writeUInt32LE(packed.length,20);ch.writeUInt32LE(raw.length,24);ch.writeUInt16LE(n.length,28);ch.writeUInt32LE(offset,42);
+  const ch=Buffer.alloc(46);ch.writeUInt32LE(0x02014b50,0);ch.writeUInt16LE(20,4);ch.writeUInt16LE(20,6);ch.writeUInt16LE(method,10);ch.writeUInt32LE(packed.length,20);ch.writeUInt32LE(raw.length,24);ch.writeUInt16LE(n.length,28);ch.writeUInt32LE(offset,42);
   central.push(ch,n);offset+=lh.length+n.length+packed.length;
  }
  const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50,0);end.writeUInt16LE(Object.keys(entries).length,8);end.writeUInt16LE(Object.keys(entries).length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);
  return Buffer.concat([...local,directory,end]);
 }
-function mockZip(name,entries){
- const bytes=zipFile(entries);return {name,type:'application/octet-stream',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+function mockZip(name,entries,options){
+ const bytes=zipFile(entries,options);return {bytes,name,type:'application/octet-stream',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+}
+function mutateCentralUncompressedSize(file,size){
+ const bytes=Buffer.from(file.bytes||[]);
+ let central=-1;
+ for(let i=0;i<=bytes.length-4;i++)if(bytes.readUInt32LE(i)===0x02014b50){central=i;break;}
+ assert.ok(central>=0,'ZIP central directory entry exists');
+ bytes.writeUInt32LE(size,central+24);
+ return {name:file.name,type:file.type,size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
 }
 test('extracts DOCX paragraphs from a deflated Office package',async()=>{
  const f=mockZip('lesson.docx',{'word/document.xml':'<w:document><w:body><w:p><w:r><w:t>İplik eğitimi</w:t></w:r></w:p><w:p><w:r><w:t>Dokuma bilgisi</w:t></w:r></w:p></w:body></w:document>'});
@@ -115,4 +123,27 @@ test('rejects ZIP payloads that point into the central directory',async()=>{
  for(let i=0;i<bytes.length-4;i++)if(bytes[i]===0x50&&bytes[i+1]===0x4b&&bytes[i+2]===0x01&&bytes[i+3]===0x02){central=i;break;}
  assert.ok(central>=0);bytes[central+42]=0xff;bytes[central+43]=0xff;bytes[central+44]=0xff;bytes[central+45]=0xff;
  f.arrayBuffer=async()=>bytes.buffer;const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
+});
+
+test('extracts DOCX content from a stored ZIP entry with consistent sizes',async()=>{
+ const f=mockZip('stored.docx',{'word/document.xml':'<w:document><w:p><w:t>Depolanmış metin</w:t></w:p></w:document>'},{method:0});
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-text');assert.match(r.text,/Depolanmış metin/);
+});
+test('rejects stored ZIP entries when compressed and declared sizes disagree',async()=>{
+ const original=mockZip('stored-mismatch.docx',{'word/document.xml':'<doc>size check</doc>'},{method:0});
+ const f=mutateCentralUncompressedSize(original,original.bytes.length);
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
+});
+test('rejects deflate ZIP entries when actual expansion differs from declared size',async()=>{
+ const original=mockZip('deflate-mismatch.docx',{'word/document.xml':'<doc>size check</doc>'});
+ const raw=Buffer.from('<doc>size check</doc>');
+ const f=mutateCentralUncompressedSize(original,raw.length+1);
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
+});
+test('stops streaming ZIP expansion as soon as the actual output exceeds the cap',async()=>{
+ const expanded='<w:document><w:p><w:t>'+'A'.repeat(6_100_000)+'</w:t></w:p></w:document>';
+ const original=mockZip('expansion-limit.docx',{'word/document.xml':expanded});
+ assert.ok(original.size<1_500_000,'compressed fixture remains within attachment size limit');
+ const f=mutateCentralUncompressedSize(original,6_000_000);
+ const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
 });
