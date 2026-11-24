@@ -2354,3 +2354,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android kaynak sözleşme testine erken silmenin yapılmadığı ve temizliğin executor sonlanmasından sonra gerçekleştiği kontroller eklendi.
 - Bu aşamada gerçek Android cihazda kapanış/kurulum yarışı testi yapılmış değildir; GitHub Actions sonuçları ayrıca izlenmelidir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 608 — Model kullanımının aktarım ve kaldırma sırasında kilitlenmesi
+- Android köprüsündeki model yükleme isteği, model içe aktarma veya kaldırma sürerken hem çağrı anında hem de model yürütücüsündeki görev çalışmaya başladığında reddedilir.
+- Çevrimdışı yanıt üretimi de aynı işlem durumlarında başlatılmaz; görev kuyruğa girdikten sonra aktarım/kaldırma başlamışsa worker ikinci kontrolle üretimi durdurur.
+- Böylece kullanıcı arayüzünden gelen gecikmiş veya eşzamanlı isteklerin değiştirilmekte/silinmekte olan model dosyasını kullanması önlenir. İşlem sürerken durum kullanıcıya busy olarak bildirilir.
+- Android kaynak sözleşme testine yükleme ve üretim için işlem kilidi kontrolleri eklendi.
+- CI ve Android cihaz doğrulaması ayrıca izlenmelidir; bu aşama fiziksel cihaz testi değildir.
+- Ara APK/ZIP teslim edilmez.
