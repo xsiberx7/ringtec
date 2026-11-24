@@ -329,3 +329,11 @@ test('inference revalidates trust before native message and clears trusted file 
   assert.ok(unload.includes('loadedModelFile = null'));
   assert.ok(unload.includes('loadedMetadataFile = null'));
 });
+
+test('trust gate serializes concurrent scans with an interruptible lock', async () => {
+  const gateSource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
+  assert.ok(gateSource.includes('private val verificationLock = ReentrantLock()'));
+  assert.ok(gateSource.includes('verificationLock.lockInterruptibly()'));
+  assert.ok(gateSource.includes('verificationLock.unlock()'));
+  assert.ok(!gateSource.includes('verificationInProgress.compareAndSet'));
+});
