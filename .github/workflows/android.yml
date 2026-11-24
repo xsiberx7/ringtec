@@ -137,7 +137,7 @@ jobs:
           from collections import Counter
 
           worker = pathlib.Path("src/service-worker.js").read_text(encoding="utf-8")
-          assets = re.findall(r"'(\\./(?:app|core)/[^']+)'", worker)
+          assets = re.findall(r"'(\./(?:app|core)/[^']+)'", worker)
           if not assets:
               raise SystemExit("APP_FILES is empty or could not be parsed.")
           expected = {"assets/www/" + asset[2:] for asset in assets}
