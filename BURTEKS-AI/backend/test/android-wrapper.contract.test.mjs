@@ -959,11 +959,11 @@ test('README, web app, Android package, and Android CI share the same release me
     readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8')
   ]);
 
-  const appVersion = appConfig.match(/version:\\s*'([^']+)'/)?.[1];
+  const appVersion = appConfig.match(/version:\s*'([^']+)'/)?.[1];
   const androidVersion = gradle.match(/versionName = "([^"]+)"/)?.[1];
-  const androidVersionCode = gradle.match(/versionCode = (\\d+)/)?.[1];
-  const readmeVersion = readme.match(/Development version: \\*\\*([^*]+)\\*\\*/)?.[1];
-  const readmeVersionCode = readme.match(/Android versionCode: `(\\d+)`/)?.[1];
+  const androidVersionCode = gradle.match(/versionCode = (\d+)/)?.[1];
+  const readmeVersion = readme.match(/Development version: \*\*([^*]+)\\*\\*/)?.[1];
+  const readmeVersionCode = readme.match(/Android versionCode: `(\d+)`/)?.[1];
 
   assert.ok(appVersion, 'web app version must be declared');
   assert.ok(androidVersion, 'Android versionName must be declared');
