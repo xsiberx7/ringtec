@@ -255,6 +255,59 @@ class MainActivitySmokeTest {
             assertTrue("Knowledge draft did not survive WebView reload: $knowledgeRestored", knowledgeRestored == "true")
         }
     }
+    @Test
+    fun academyAndKnowledgeDataSurviveActivityRecreation() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Academy route did not render",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val academyLessonId = evaluate(scenario, """
+                (function() {
+                  const lesson = document.querySelector(".academy-lesson-progress");
+                  if (!lesson) return "";
+                  if (lesson.getAttribute("aria-pressed") !== "true") lesson.click();
+                  return lesson.getAttribute("aria-pressed") === "true"
+                    ? lesson.dataset.academyLessonId || "" : "";
+                })()
+            """.trimIndent()).trim('"')
+            assertTrue("Academy progress could not be marked before recreation", academyLessonId.isNotBlank())
+
+            assertTrue("Knowledge route did not render",
+                evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+            val sourceId = "ANDROID-ACTIVITY-RECREATE-" + System.currentTimeMillis()
+            val sourceSaved = evaluate(scenario, """
+                (function() {
+                  const form = document.querySelector("#knowledge-source-form");
+                  if (!form) return false;
+                  form.querySelector("[name=sourceId]").value = "$sourceId";
+                  form.querySelector("[name=title]").value = "Activity yeniden oluşturma test kaynağı";
+                  form.querySelector("[name=publisher]").value = "TEXORA AI Android test";
+                  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+                  return document.querySelector("#knowledge-source-list")?.textContent.includes("$sourceId") === true;
+                })()
+            """.trimIndent())
+            assertTrue("Knowledge source draft was not saved before recreation", sourceSaved == "true")
+
+            scenario.recreate()
+
+            val knowledgeRestored = reloadAndEvaluate(scenario, """
+                location.hash === "#knowledge" &&
+                  (document.querySelector("#knowledge-source-list")?.textContent || "").includes("$sourceId")
+            """.trimIndent())
+            assertTrue("Knowledge source draft or route did not survive Activity recreation: $knowledgeRestored",
+                knowledgeRestored == "true")
+
+            assertTrue("Academy route did not render after Activity recreation",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val academyRestored = evaluate(scenario, """
+                [...document.querySelectorAll(".academy-lesson-progress")]
+                  .some(lesson => lesson.dataset.academyLessonId === "$academyLessonId" &&
+                    lesson.getAttribute("aria-pressed") === "true")
+            """.trimIndent())
+            assertTrue("Academy progress did not survive Activity recreation: $academyRestored",
+                academyRestored == "true")
+        }
+    }
+
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
