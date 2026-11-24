@@ -271,11 +271,9 @@ class OfflineAiModelTrustGateTest {
                 enteredVerifier.countDown()
                 if (!releaseVerifier.await(5, TimeUnit.SECONDS)) return@PublisherSignatureVerifier false
                 val metadata = JSONObject(fixture.metadataFile.readText(StandardCharsets.UTF_8))
-                val signatureVerifier = Signature.getInstance("SHA256withECDSA")
                 // This blocking verifier is only used to hold the process-wide
                 // verification slot; the test asserts the competing scan fails closed.
-                keyId == metadata.getString("publisherKeyId") && payload.isNotEmpty() && encoded.isNotEmpty() &&
-                    signatureVerifier != null
+                keyId == metadata.getString("publisherKeyId") && payload.isNotEmpty() && encoded.isNotEmpty()
             })
             val firstResult = AtomicReference<Boolean?>(null)
             val worker = Thread { firstResult.set(blockingGate.verify(fixture.modelFile, fixture.metadataFile)) }
