@@ -2327,3 +2327,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - İmza doğrulayıcısı exception fırlattığında process-wide kilidin finally üzerinden bırakıldığını ve sonraki geçerli doğrulamanın çalışabildiğini denetleyen regresyon testi eklendi.
 - Bu aşama test kodunu düzeltir ve ek kapsam sağlar; testler bu ortamda çalıştırılmış sayılmaz. CI/Android build/emülatör ve fiziksel cihaz kabulü ayrıca doğrulanmalıdır.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 605 — Çevrim dışı model çiftinin kesintili kurulumdan kurtarılması
+- Model ve imzalı metadata dosyaları değiştirilmeden önce kalıcı işlem işareti oluşturulur; işaret, önceki iki dosyanın varlık durumunu kaydeder ve dosya tanımlayıcısı senkronize edilir.
+- Uygulama kurulumun ortasında kapanırsa sonraki model incelemesi güven kapısını çalıştırmadan önce eski model/metadata çiftini geri yükler; ilk kurulum yarım kaldıysa eksik yeni dosyalar temizlenir.
+- İşlem işareti yalnızca yeni model ve metadata birlikte yerleştirildikten sonra kaldırılır. Geri alma tamamlanamazsa işaret korunur ve model güvenilir kabul edilmez.
+- Kurulum hatası yakalandığında aynı kurtarma yordamı kullanılır; model ve metadata için ayrı ayrı sessiz geri alma denemeleri kaldırıldı.
+- Android kaynak sözleşme testine işlem günlüğü, geri yükleme ve model incelemesinden önce kurtarma koşulları eklendi. Test/CI, Android build, emülatör ve fiziksel cihaz sonucu ayrıca doğrulanmalıdır.
+- Ara APK/ZIP teslim edilmez.
