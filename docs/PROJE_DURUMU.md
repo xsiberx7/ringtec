@@ -2544,3 +2544,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Model içe aktarma testinde UI bildiriminin `runOnUiThread` üzerinden yapıldığı yer doğru sırada kontrol edilecek şekilde güncellendi; güven durumu taramasının başarı bildirimi sonrasında model executor akışında sürdüğü korunuyor.
 - Model hash testinde byte-count eşitliği, fail-closed `!=` kontrolü üzerinden doğrulanacak şekilde düzeltildi.
 - Bu aşama yalnızca test sözleşmesi uyumudur; CI sonucu, Android derlemesi ve fiziksel cihaz doğrulaması ayrı takip edilir.
+
+
+## Stage 634 — CI test sözleşmesi ince ayarı
+- Stage 633 sonrası Backend CI'da tek kalan hata, test regex'inin başarı bildirimi satırını aradığı metin aralığının bildirimin hemen öncesinde bitmesinden kaynaklandı.
+- Regex aralığı tüm kurulum fonksiyonunu kapsayacak şekilde düzeltildi; başarı bildiriminin `runOnUiThread` içinde bulunması ve güven durumu yenilemesinin bildirimden sonra gelmesi ayrı kontrollerle korunuyor.
+- Model hash byte-count sözleşmesi Stage 633 düzeltmesiyle artık geçiyor.
+- Android CI bu incelemede henüz tamamlanmadı; cihaz testi yapılmış sayılmaz.
