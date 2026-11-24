@@ -713,7 +713,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun loadModel() {
             if (!isTrustedAppOrigin()) return
+            if (modelImportInProgress || modelRemovalInProgress) {
+                notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken model yüklenemez.")
+                return
+            }
             enqueueOfflineAiTask {
+                if (modelImportInProgress || modelRemovalInProgress) {
+                    notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken model yüklenemez.")
+                    return@enqueueOfflineAiTask
+                }
                 try {
                     val engine = offlineAiEngine ?: OfflineAiEngine(
                         this@MainActivity,
@@ -731,6 +739,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun generate(prompt: String) {
             if (!isTrustedAppOrigin() || offlineAiShuttingDown) return
+            if (modelImportInProgress || modelRemovalInProgress) {
+                notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken yanıt üretilemez.")
+                return
+            }
             if (prompt.isBlank() || prompt.length > 7600) {
                 notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.")
                 return
@@ -743,6 +755,10 @@ class MainActivity : Activity() {
                 offlineAiExecutor.execute {
                     try {
                         if (offlineAiShuttingDown) return@execute
+                        if (modelImportInProgress || modelRemovalInProgress) {
+                            notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken yanıt üretilemez.")
+                            return@execute
+                        }
                         val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
                         val response = engine.generate(prompt)
                         if (!offlineAiShuttingDown) {
