@@ -2345,3 +2345,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Geri alma tamamlandığında yedeklerin kalmadığı doğrulanır; geçici parça dosyaları da aynı klasör sınırında kontrol edilerek temizlenir.
 - Android kaynak sözleşme testine günlük biçimi, boyut sınırı, canonical yol ve yedek temizliği kontrolleri eklendi. Test/CI ve Android cihaz doğrulaması sonuçları ayrıca beklenmektedir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 607 — Activity kapanışında model içe aktarma dosyası sahipliği
+- Activity kapanırken bekleyen model staging dosyası artık UI thread üzerinden anında silinmez; içe aktarma worker'ı dosyayı hâlâ okuyor veya hedefe taşıyor olabilir.
+- Model import executor durdurulur; daemon temizlik görevi executor'ın en fazla beş saniye içinde sonlanmasını bekler ve ancak worker durduysa bekleyen staging dosyasını siler.
+- Worker çalışırken sonlanamazsa temizlik görevi dosyaya dokunmaz; aktif worker'ın iptal/hata temizliği kendi akışında kalır. Böylece kapanış ile dosya taşıma arasında yarış durumu azaltılır.
+- Android kaynak sözleşme testine erken silmenin yapılmadığı ve temizliğin executor sonlanmasından sonra gerçekleştiği kontroller eklendi.
+- Bu aşamada gerçek Android cihazda kapanış/kurulum yarışı testi yapılmış değildir; GitHub Actions sonuçları ayrıca izlenmelidir.
+- Ara APK/ZIP teslim edilmez.
