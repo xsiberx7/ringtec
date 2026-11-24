@@ -682,8 +682,12 @@ test('signed model import stages bytes, verifies manifest and rolls back failed 
   assert.match(activity, /publisherAuthenticityVerified", true/);
   assert.match(activity, /publisherAuthenticityVerified", publisherVerified/);
   assert.match(activity, /pendingModelStaging\?\.delete\(\)/);
-  assert.match(activity, /newModelPlaced/);
-  assert.match(activity, /renameTo\(modelTarget!!\)/);
+  assert.match(activity, /\.model-install\.transaction/);
+  assert.match(activity, /markerStream\.fd\.sync\(\)/);
+  assert.match(activity, /markerTemp\.renameTo\(transactionMarker\)/);
+  assert.match(activity, /staging\.renameTo\(target\)/);
+  assert.match(activity, /metadataTemp\.renameTo\(metadataFile\)/);
+  assert.match(activity, /recoverInterruptedModelInstall\(transactionDirectory!!\)/);
 });
 
 
@@ -693,7 +697,8 @@ test('removing the installed offline model clears runtime UI state and refreshes
   assert.match(activity, /private fun deleteInstalledModel\(\)[\s\S]*?notifyOfflineAiRuntime\("unloaded"/);
   assert.match(activity, /notifyOfflineAiRuntime\("unloaded"[\s\S]*?notifyModelImportResult/);
   assert.match(activity, /notifyModelImportResult\([\s\S]*?inspectInstalledModel\(\)/);
-  assert.match(main, /burteks-ai-model-import[\s\S]*?if \(event\.detail\?\.status === 'success'\) window\.AndroidOfflineModel\?\.getModelStatus\?\.\(\)/);
+  assert.match(main, /burteks-ai-model-status/);
+  assert.match(main, /burteks-ai-runtime[\s\S]*?if \(detail\.status === 'unloaded'\)[\s\S]*?runtimeLoaded = false/);
   assert.match(main, /burteks-ai-runtime[\s\S]*?if \(detail\.status === 'unloaded'\)[\s\S]*?runtimeLoaded = false/);
 });
 
@@ -822,7 +827,7 @@ test('offline model hashing checks the byte count against the signed manifest an
   const gate = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiModelTrustGate.kt', import.meta.url), 'utf8');
   const tests = await readFile(new URL('../../../android/app/src/test/java/com/burteks/ai/OfflineAiModelTrustGateTest.kt', import.meta.url), 'utf8');
   assert.match(gate, /var hashedBytes = 0L/);
-  assert.match(gate, /hashedBytes == initialModelBytes/);
+  assert.match(gate, /hashedBytes != initialModelBytes/);
   assert.match(gate, /hashedBytes == expectedBytes/);
   assert.match(gate, /hashedBytes > MAX_MODEL_BYTES \|\| hashedBytes > initialModelBytes/);
   assert.match(gate, /confirmationDigest/);
@@ -1001,7 +1006,7 @@ test('offline inference rejects duplicate queued generations and suppresses call
 test('Android memory-pressure cleanup uses guarded offline executor admission', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const helper = activity.slice(activity.indexOf('private fun enqueueOfflineAiTask'), activity.indexOf('private fun releaseOfflineAiForMemoryPressure'));
-  const cleanup = activity.slice(activity.indexOf('private fun releaseOfflineAiForMemoryPressure'), activity.indexOf('@Deprecated'));
+  const cleanup = activity.slice(activity.indexOf('private fun releaseOfflineAiForMemoryPressure'), activity.indexOf('override fun onBackPressed'));
   assert.ok(helper.includes('if (offlineAiShuttingDown) return false'));
   assert.ok(helper.includes('offlineAiExecutor.execute'));
   assert.ok(helper.includes('if (!offlineAiShuttingDown) task()'));
