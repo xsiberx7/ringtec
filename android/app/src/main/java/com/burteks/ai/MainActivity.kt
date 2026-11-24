@@ -979,13 +979,7 @@ class MainActivity : Activity() {
             val expectedSha256 = pendingModelSha256
             val expectedBytes = pendingModelBytes
             var metadataStaging: File? = null
-            var modelBackup: File? = null
-            var metadataBackup: File? = null
-            var modelTarget: File? = null
-            var metadataTarget: File? = null
             var transactionDirectory: File? = null
-            var newModelPlaced = false
-            var newMetadataPlaced = false
             try {
                 if (staging == null || expectedSha256 == null || expectedBytes == null || !staging.isFile) {
                     throw IllegalStateException("Bekleyen model içe aktarma oturumu bulunamadı.")
@@ -1060,15 +1054,12 @@ class MainActivity : Activity() {
                 val metadataFile = File(dir, MODEL_METADATA_FILENAME)
                 val backup = File(dir, ".previous-model.bak")
                 val metadataBackupFile = File(dir, ".previous-metadata.bak")
-                modelTarget = target
-                metadataTarget = metadataFile
-                modelBackup = backup
-                metadataBackup = metadataBackupFile
 
                 val transactionMarker = File(dir, ".model-install.transaction")
                 if (!transactionMarker.createNewFile()) throw IllegalStateException("Model kurulum işlemi başlatılamadı.")
                 java.io.FileOutputStream(transactionMarker).use { markerStream ->
-                    markerStream.write("TEXORA_MODEL_PAIR_V1".toByteArray(Charsets.UTF_8))
+                    val markerState = "TEXORA_MODEL_PAIR_V1\nhadModel=${target.exists()}\nhadMetadata=${metadataFile.exists()}"
+                    markerStream.write(markerState.toByteArray(Charsets.UTF_8))
                     markerStream.fd.sync()
                 }
                 if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
@@ -1079,9 +1070,7 @@ class MainActivity : Activity() {
                     throw IllegalStateException("Mevcut model metadata yedeklenemedi.")
                 }
                 if (!staging.renameTo(target)) throw IllegalStateException("Model dosyası atomik olarak yerleştirilemedi.")
-                newModelPlaced = true
                 if (!metadataTemp.renameTo(metadataFile)) throw IllegalStateException("İmzalı metadata atomik olarak yerleştirilemedi.")
-                newMetadataPlaced = true
 
                 if (!transactionMarker.delete()) throw IllegalStateException("Model kurulum işlemi tamamlandı işareti kaldırılamadı; geri alma uygulanacak.")
                 if (backup.exists()) backup.delete()
@@ -1234,10 +1223,25 @@ class MainActivity : Activity() {
             return true
         }
         return try {
-            if (model.exists() && !model.delete()) return false
-            if (metadata.exists() && !metadata.delete()) return false
-            if (modelBackup.exists() && !modelBackup.renameTo(model)) return false
-            if (metadataBackup.exists() && !metadataBackup.renameTo(metadata)) return false
+            val markerState = marker.readText(Charsets.UTF_8)
+            val hadModel = markerState.contains("hadModel=true")
+            val hadMetadata = markerState.contains("hadMetadata=true")
+            if (!markerState.contains("TEXORA_MODEL_PAIR_V1") ||
+                (!hadModel && !markerState.contains("hadModel=false")) ||
+                (!hadMetadata && !markerState.contains("hadMetadata=false"))
+            ) return false
+            if (hadModel) {
+                if (modelBackup.exists()) {
+                    if (model.exists() && !model.delete()) return false
+                    if (!modelBackup.renameTo(model)) return false
+                } else if (!model.exists()) return false
+            } else if (model.exists() && !model.delete()) return false
+            if (hadMetadata) {
+                if (metadataBackup.exists()) {
+                    if (metadata.exists() && !metadata.delete()) return false
+                    if (!metadataBackup.renameTo(metadata)) return false
+                } else if (!metadata.exists()) return false
+            } else if (metadata.exists() && !metadata.delete()) return false
             if (!marker.delete()) return false
             dir.listFiles()?.filter {
                 (it.name.startsWith(".model-") || it.name.startsWith(".metadata-")) && it.name.endsWith(".part")
