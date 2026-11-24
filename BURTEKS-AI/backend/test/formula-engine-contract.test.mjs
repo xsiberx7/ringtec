@@ -154,3 +154,14 @@ test('fabric shrinkage candidate rejects invalid dimensional inputs and percenta
   assert.throws(() => evaluateFormula('fabric_shrinkage_candidate', {initialLengthM:0,initialWidthM:2,lengthShrinkagePct:5,widthShrinkagePct:3}));
   assert.throws(() => evaluateFormula('fabric_shrinkage_candidate', {initialLengthM:10,initialWidthM:2,lengthShrinkagePct:100,widthShrinkagePct:3}));
 });
+
+
+test('moisture regain and moisture content use distinct textile mass bases', () => {
+  const r = evaluateFormula('moisture_regain_candidate', { conditionedMassKg: 1.08, dryMassKg: 1 });
+  assert.ok(Math.abs(r.outputs.moistureMassKg - 0.08) < 1e-12);
+  assert.ok(Math.abs(r.outputs.moistureRegainPct - 8) < 1e-12);
+  assert.ok(Math.abs(r.outputs.moistureContentPct - (100 * 0.08 / 1.08)) < 1e-12);
+});
+test('moisture regain rejects conditioned mass below dry mass', () => {
+  assert.throws(() => evaluateFormula('moisture_regain_candidate', { conditionedMassKg: 0.9, dryMassKg: 1 }));
+});
