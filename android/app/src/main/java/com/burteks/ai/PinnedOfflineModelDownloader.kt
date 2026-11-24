@@ -50,6 +50,7 @@ internal class PinnedOfflineModelDownloader(
 
         if (stagingFile.isFile && stagingFile.length() == expectedBytes) {
             verifyDigestOrDiscard(stagingFile, metadataFile)
+            writeVerifiedArtifactMetadata(stagingFile)
             return stagingFile
         }
 
@@ -152,12 +153,44 @@ internal class PinnedOfflineModelDownloader(
                     throw IllegalStateException("Model indirmesi eksik; geçici dosya kaldığı yerden sürdürülebilir.")
                 }
                 verifyDigestOrDiscard(stagingFile, metadataFile)
+                writeVerifiedArtifactMetadata(stagingFile)
                 return stagingFile
             }
         } catch (cancelledError: DownloadCancelledException) {
             throw cancelledError
         } finally {
             connection?.disconnect()
+        }
+    }
+
+
+    /**
+     * Called only after the complete artifact has passed its pinned size and
+     * SHA-256 check. Publishes the exact metadata contract consumed by
+     * OfflineAiEngine's trust gate using a same-directory atomic rename.
+     */
+    internal fun writeVerifiedArtifactMetadata(modelFile: File): File {
+        require(modelFile.isFile &&
+            modelFile.name == PinnedOfflineModelArtifact.FILE_NAME &&
+            modelFile.length() == PinnedOfflineModelArtifact.BYTE_COUNT
+        ) { "Doğrulanmış model dosyası beklenen ad ve boyutta değil." }
+
+        val metadataFile = File(modelFile.parentFile, "model-integrity.json")
+        val temporary = File(modelFile.parentFile, metadataFile.name + ".tmp")
+        try {
+            FileOutputStream(temporary).use { output ->
+                output.write(PinnedOfflineModelArtifact.createMetadata().toString().toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+            if (metadataFile.exists() && !metadataFile.delete()) {
+                throw IllegalStateException("Model bütünlük metadata dosyası güncellenemedi.")
+            }
+            if (!temporary.renameTo(metadataFile)) {
+                throw IllegalStateException("Model bütünlük metadata dosyası atomik olarak kaydedilemedi.")
+            }
+            return metadataFile
+        } finally {
+            temporary.delete()
         }
     }
 
