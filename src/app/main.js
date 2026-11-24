@@ -915,6 +915,12 @@ function bindTeacherScreen() {
         runtimeUnloading = false;
       }
       if (detail.status === 'generated') {
+        runtimeGenerating = false;
+        if (!publisherVerified || !pendingTeacherContext) {
+          runtimeLoaded = publisherVerified && runtimeLoaded;
+          pendingTeacherContext = null;
+          aiOutput.textContent = 'Model güven durumu veya doğrulanmış öğretmen bağlamı geçersiz; yanıt kabul edilmedi.';
+        } else {
         runtimeLoaded = true;
         runtimeGenerating = false;
         try {
@@ -938,6 +944,7 @@ function bindTeacherScreen() {
             : 'Model yanıtı geçerli kaynaklı JSON biçiminde değil; kabul edilmedi.';
         } finally {
           pendingTeacherContext = null;
+        }
         }
       } else if (detail.status === 'error') {
         runtimeLoading = false;
