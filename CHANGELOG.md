@@ -20,3 +20,9 @@
 - Added constrained metadata links between educational subjects and Stage 647 source references.
 - Added role, locator override, duplicate prevention, and source deletion restriction.
 - No source ingestion, verification claim, or live deployment.
+
+
+## Stage 649 — scoped source validation review
+- Added review status and scope records for source references and optional knowledge/source links.
+- Preserved review history and explicit review timestamps.
+- No automatic fact-checking, external retrieval, or live deployment.
