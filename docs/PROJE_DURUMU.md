@@ -2403,3 +2403,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android kaynak sözleşme testi unload olayının bağlam ve üretim durumunu sıfırlamasını denetler.
 - CI doğrulaması, Android derlemesi ve gerçek cihaz testleri ayrıca beklenmektedir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 614 — Uygulama ön plana döndüğünde runtime durum eşitlemesi
+- Activity yeniden ön plana geldiğinde WebView resume edilir ve güvenilir/aktif Activity koşulları sağlanıyorsa runtime durum sorgusu yeniden gönderilir.
+- WebView görev kuyruğu üzerinden yapılan sorgu, uygulama kapanışı veya güvenilir olmayan ekran durumunda çalıştırılmaz.
+- Android kaynak sözleşme testine lifecycle yeniden sorgusu ve güvenlik koşulları eklendi.
+- CI, Android derleme ve fiziksel cihaz kabul testi ayrıca doğrulanmalıdır.
+- Ara APK/ZIP teslim edilmez.
