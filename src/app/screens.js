@@ -38,6 +38,14 @@ const FORMULAS = Object.freeze({
       { name: 'gsm', label: 'Gramaj (g/m²)', min: '0.0001', step: 'any' }
     ]
   },
+  cotton_ne_length_candidate: {
+    title: 'Pamuk Ne numarası ve iplik uzunluğu',
+    description: 'Pamuk Ne değerinden Nm, Tex ve dtex dönüşümlerini; iplik kütlesinden teorik uzunluğu birlikte hesaplar.',
+    fields: [
+      { name: 'ne', label: 'Pamuk Ne numarası', min: '0.0001', step: 'any' },
+      { name: 'massKg', label: 'İplik kütlesi (kg)', min: '0.0001', step: 'any' }
+    ]
+  },
   yarn_length_candidate: {
     title: 'Teorik iplik uzunluğu',
     description: 'Kütle ve Tex değerinden teorik uzunluk.',
