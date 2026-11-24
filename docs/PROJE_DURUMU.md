@@ -2084,3 +2084,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Ana uygulama render hata mesajları ve log metinlerindeki eski marka adı TEXORA-AI ile uyumlaştırıldı.
 - Legacy Android application ID `com.burteks.ai` ve köprü/event isimleri uyumluluk için değiştirilmedi.
 - Test, CI ve Android cihaz doğrulaması henüz yapılmadı.
+
+
+## Stage 573 — Uygulama içi geliştirici bilgisi
+- Navigasyona Hakkında ekranı eklendi; geliştirici adı Abdurrahman Çiftçi ve © 2026 telif bilgisi uygulama içinde gösterilir.
+- Ana ekran, sohbet girişleri ve ekran metinlerinde görünür BURTEKS-AI markası TEXORA-AI ile uzlaştırıldı. Legacy Android köprü/event isimleri korunur.
+- Test, CI ve Android cihaz doğrulaması bu değişiklik için henüz yapılmadı.
