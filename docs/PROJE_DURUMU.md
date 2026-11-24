@@ -1,3 +1,9 @@
+# Stage 581 — Çevrimdışı öğretmen kimliği tutarlılığı
+- Android LiteRT-LM sistem talimatında kalan eski BURTEKS-AI ürün adı TEXORA-AI olarak düzeltildi.
+- Android native sözleşme testine çevrimdışı öğretmenin TEXORA-AI kimliğini kullandığını doğrulayan kontrol eklendi.
+- Model adayı Qwen3 1.7B INT4 ve LiteRT-LM olarak kayıtlı; dosya ve yayıncı imza anahtarı hâlâ depoda yok. Model doğrulama kapısı güvenlik nedeniyle kapalı kalıyor.
+- Gerçek cihaz testi ve Android derleme kabulü beklemede.
+
 # Stage 580 — Dosya boyutu sınırı regresyon testi
 - Stage 578'de ek dosya üst sınırı 1.5 MB'tan 4 MB'a çıkarılmıştı; ilgili test eski 1.5 MB varsayımında kaldığı için son CI'da başarısız oldu.
 - Test sınır örneği 4 MB üzeri dosyayı reddedecek şekilde güncellendi.
