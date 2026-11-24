@@ -21,7 +21,8 @@ test('formula catalog contains supported candidates', () => {
     'moisture_regain_candidate',
     'fiber_blend_candidate',
     'yarn_blend_cost_candidate',
-    'cotton_ne_length_candidate'
+    'cotton_ne_length_candidate',
+    'fabric_dimensions_mass_candidate'
   ]);
 });
 
@@ -230,4 +231,16 @@ test('cotton Ne length candidate converts count and estimates length', () => {
 test('cotton Ne length candidate rejects zero mass and count', () => {
   assert.throws(() => evaluateFormula('cotton_ne_length_candidate', { ne: 0, massKg: 1 }));
   assert.throws(() => evaluateFormula('cotton_ne_length_candidate', { ne: 20, massKg: 0 }));
+});
+
+test('fabric dimensions mass candidate calculates area and theoretical mass', () => {
+  const r = evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 1.8, lengthM: 50, gsm: 180 });
+  assert.equal(r.outputs.areaM2, 90);
+  assert.equal(r.outputs.theoreticalMassGrams, 16200);
+  assert.equal(r.outputs.theoreticalMassKg, 16.2);
+});
+test('fabric dimensions mass candidate rejects non-positive dimensions and gsm', () => {
+  assert.throws(() => evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 0, lengthM: 50, gsm: 180 }));
+  assert.throws(() => evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 1.8, lengthM: -1, gsm: 180 }));
+  assert.throws(() => evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 1.8, lengthM: 50, gsm: 0 }));
 });
