@@ -1106,7 +1106,7 @@ test('application render path contains defensive screen fallback and retry affor
   assert.match(main, /role="alert"/);
   assert.match(main, /Ana sayfaya dön/);
   assert.match(main, /app-render-retry/);
-  assert.match(main, /catch \(error\) \{\s*console\.error\('BURTEKS-AI screen render failed:'/);
+  assert.match(main, /catch \(error\) \{\s*console\.error\('TEXORA-AI screen render failed:'/);
 });
 
 
