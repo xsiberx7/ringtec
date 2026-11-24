@@ -2159,3 +2159,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Önceki Android koşusu 45366276729, Stage 582 commitinden sonra yeni push nedeniyle derleme adımında iptal edilmişti; bu nedenle Android build sonucu alınamamıştı.
 - Yeni Android CI koşusu 45366522538 başlatıldı. Son kontrolde Node testleri başarılı, Android SDK kurulumu sürüyordu. Sonraki CI koşuları iptal yerine kuyruklanacak şekilde yapılandırıldı.
 - Bu aşama CI orkestrasyon iyileştirmesidir; Android derlemesinin, emülatör testlerinin veya çevrim dışı LLM inference'ının başarılı olduğunu kanıtlamaz.
+
+## Stage 584 — Marka ve CI concurrency sözleşme testlerinin güncellenmesi
+- Stage 572–583 değişikliklerinden sonra iki eski backend contract beklentisi güncelliğini yitirmişti: Android workflow testi `cancel-in-progress: true` bekliyor, PWA testi manifestte `BURTEKS-AI` bekliyordu.
+- Test beklentileri mevcut gerçek yapılandırmayla eşitlendi: Android kabul workflow'u için `false`, PWA kısa adı için `TEXORA-AI` doğrulanır.
+- Önceki backend CI koşusunda 258 testten 256'sı başarılı, bu iki eski beklenti başarısızdı. Düzeltmeler main dalına kaydedildi; yeni CI koşusunun sonucu ayrıca doğrulanmalıdır.
+- Android build ve emülatör testi ayrı kabul kapılarıdır. Çevrim dışı LLM için imzalı model, güvenilir yayıncı anahtarı ve cihaz üzerinde inference doğrulaması hâlâ gereklidir.
+- Ara APK/ZIP teslim edilmez.
