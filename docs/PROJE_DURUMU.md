@@ -1,3 +1,13 @@
+# TEXORA AI — Güncel proje kimliği
+
+- Resmî ürün adı: **TEXORA AI**.
+- Eğitim, teknik referans, teorik hesaplama/simülasyon ve yapay zekâ teknik öğretmeni kapsamı korunur.
+- Canlı fabrika operasyonu, stok/sipariş/üretim/kalite/bakım/personel kayıt yönetimi kapsam dışıdır.
+- Android launcher adı TEXORA AI'dır.
+- Android applicationId `com.burteks.ai` olarak korunur; bu teknik kimliğin sabit kalması mevcut Android kurulumlarının güncellenebilmesi içindir.
+- Node paket adı `texora-ai` olarak güncellenmiştir.
+- GitHub depo adı/slug'ı mevcut bağlantı ve PR zincirini bozmamak için henüz değiştirilmemiştir; depo adresi bu aşamada eski slug'ı taşımaktadır.
+
 # Stage 543 — Akademi soru-cevap öğretim modeli
 - Akademi dersleri soru-cevap etkileşimi, açıklamalar, örnekler ve gerektiğinde ipuçlarıyla öğretim biçiminde tasarlanacak.
 - Quiz, test, çoktan seçmeli değerlendirme ve sınav içerikleri eğitim yönteminin parçası olmayacak.
