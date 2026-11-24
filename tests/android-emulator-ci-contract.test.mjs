@@ -11,10 +11,14 @@ test('Android emulator CI allows slow cold boots and recovers an offline ADB tra
   assert.ok(workflow.includes('timeout 1500s gradle -p android connectedDebugAndroidTest'));
 });
 
-test('Android CI failure diagnostics use valid shell grouping and target the emulator', () => {
-  assert.ok(workflow.includes("find android/app/build -type f \\( -name '*.xml' -o -name '*.txt' \\)"));
-  assert.ok(workflow.includes('adb -s emulator-5554 logcat -d -t 5000'));
-  assert.ok(!workflow.includes("find android/app/build -type f \\\\( "));
+test('Android CI captures emulator diagnostics before teardown and uploads the report bundle', () => {
+  assert.ok(workflow.includes('diagnostics_dir="$RUNNER_TEMP/texora-android-emulator-diagnostics"'));
+  assert.ok(workflow.includes('trap collect_emulator_diagnostics EXIT'));
+  assert.ok(workflow.includes('adb -s emulator-5554 logcat -b all -d -t 10000'));
+  assert.ok(workflow.includes('adb -s emulator-5554 bugreport'));
+  assert.ok(workflow.includes("uses: actions/upload-artifact@v4"));
+  assert.ok(workflow.includes('retention-days: 7'));
+  assert.ok(workflow.includes("-name '*.xml' -o -name '*.log' -o -name '*.txt' -o -name '*.textproto'"));
 });
 
 test('APK asset verification uses a single-escaped service-worker path matcher', () => {
