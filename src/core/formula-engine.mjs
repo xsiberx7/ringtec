@@ -87,6 +87,23 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
 
+    case "fabric_dimensions_mass_candidate": {
+      const widthM = positive(input.widthM, "Kumaş eni");
+      const lengthM = positive(input.lengthM, "Kumaş uzunluğu");
+      const gsm = positive(input.gsm, "Kumaş gramajı");
+      const areaM2 = widthM * lengthM;
+      const theoreticalMassGrams = areaM2 * gsm;
+      const theoreticalMassKg = theoreticalMassGrams / 1000;
+      return result(formulaId, {
+        widthM, lengthM, gsm, areaM2,
+        theoreticalMassGrams, theoreticalMassKg
+      }, [
+        "Kumaş eni ve uzunluğunun dikdörtgen alan oluşturduğu varsayılır.",
+        "Gramajın tüm yüzeyde sabit olduğu kabul edilir.",
+        "Kenar kaybı, fire, nem, sarım ve ölçüm toleransları dahil değildir.",
+        "Bu sonuç eğitim amaçlı teorik tahmindir; gerçek üretim kaydı değildir."
+      ]);
+    }
     case "fabric_gsm_candidate": {
       const massGrams = positive(input.massGrams, "Numune kütlesi");
       const areaM2 = positive(input.areaM2, "Numune alanı");
@@ -315,6 +332,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate"
   ];
 }
