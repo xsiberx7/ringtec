@@ -59,10 +59,29 @@ async function readZipEntries(file){
   const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),end=start+entry.compressedSize;
   if(start>centralOffset||end>centralOffset||end<start)throw new Error('ZIP payload outside data region');
   const compressed=bytes.slice(start,end);
-  if(entry.method===0)return new TextDecoder().decode(compressed);
+  if(entry.method===0){
+   if(entry.compressedSize!==entry.uncompressedSize)throw new Error('ZIP stored size mismatch');
+   return new TextDecoder().decode(compressed);
+  }
   if(entry.method!==8||typeof DecompressionStream!=='function')throw new Error('ZIP compression unsupported');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  const expanded=await new Response(stream).arrayBuffer();if(expanded.byteLength>MAX_ZIP_ENTRY_BYTES)throw new Error('Expanded ZIP entry too large');return new TextDecoder().decode(expanded);
+  const reader=stream.getReader(),chunks=[];let total=0;
+  try{
+   while(true){
+    const part=await reader.read();
+    if(part.done)break;
+    total+=part.value.byteLength;
+    if(total>MAX_ZIP_ENTRY_BYTES){
+     try{await reader.cancel();}catch{}
+     throw new Error('Expanded ZIP entry too large');
+    }
+    chunks.push(part.value);
+   }
+  }finally{reader.releaseLock();}
+  if(total!==entry.uncompressedSize)throw new Error('ZIP expanded size mismatch');
+  const expanded=new Uint8Array(total);let cursor=0;
+  for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
+  return new TextDecoder().decode(expanded);
  };
 }
 function xmlText(xml){
