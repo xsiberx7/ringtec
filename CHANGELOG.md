@@ -128,3 +128,11 @@
 - Uygulama altbilgisine “© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır.” telif bildirimi eklendi.
 - HTML author/copyright metadata ve README proje künyesi aynı bilgilerle güncellendi.
 - Değişiklikler Android WebView içine kopyalanan `src/app` varlıkları üzerinden uygulamada görünür; Android derlemesi henüz bu aşamada doğrulanmadı.
+
+
+## Stage 665 — Uygulama içi Hakkında ekranı
+- Altbilgideki Hakkında bağlantısı eklendi; bağlantı yeni bir alt gezinme öğesi oluşturmadan uygulama içi Hakkında ekranını açar.
+- Hakkında ekranı ürün adını, yapılandırmadan okunan sürümü, geliştirici/telif bilgisini ve uygulamanın eğitim-simülasyon kapsamını gösterir.
+- Canlı fabrika operasyonları ve gerçek işletme kayıtlarının kapsam dışı olduğu açıkça belirtildi.
+- Rota, ekran içeriği ve uygulama künyesi için statik regresyon testi eklendi.
+- Android derlemesi ve cihaz doğrulaması bu aşamada çalıştırılmış sayılmaz; canlı servis veya veritabanı dağıtımı yapılmadı.
