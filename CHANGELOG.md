@@ -209,3 +209,11 @@
 - Network connectivity is re-enabled in a `finally` block to avoid leaving the emulator offline for subsequent tests.
 - Added Node CI contract tests for the offline launch, force-stop/relaunch sequence and both persistence assertions.
 - Runtime verification remains pending the current-head Android emulator job. Physical-device acceptance and final release signing remain outstanding. No interim APK/ZIP is delivered.
+
+
+## Stage 679 — Offline model artifact pin and trust-boundary correction
+- Pinned the LiteRT Community Qwen3-1.7B INT4 artifact identity in the Android application: filename, upstream revision, expected byte count and SHA-256.
+- Updated the JavaScript offline-model descriptor to the exact app-pinned size of 977,184,032 bytes (about 932 MiB), replacing the earlier approximate byte estimate.
+- Corrected distribution documentation to distinguish app-pinned SHA-256 integrity checking from a cryptographic signature issued by the upstream publisher.
+- Added a Node contract test for model artifact identity, license metadata and Android LiteRT-LM dependency alignment.
+- Independent upstream artifact re-hash, GitHub Release publication, automated download and real-device inference remain outstanding; no offline runtime success is claimed.
