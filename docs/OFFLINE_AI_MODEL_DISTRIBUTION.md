@@ -61,6 +61,16 @@ A separate ECDSA publisher-signature verification path exists in the Android tru
 - The supplied Google Drive URL is a viewer-page link; its direct-download behavior, redirect chain, content length and range support have not been verified. It is therefore not accepted as an app download endpoint.
 - The model binary, verified release asset, downloader, on-device runtime acceptance and real offline inference remain outstanding.
 
+## Stage 683 — resumable downloader implementation (not yet activated)
+
+- Added `PinnedOfflineModelDownloader` as a standalone Android component. It requires a caller-supplied HTTPS URL and exact-host allowlist; there is no built-in production URL or host.
+- Redirects are handled manually and each target is revalidated. Only identity-encoded responses with exact pinned size are accepted; resume requires a matching HTTP 206 byte range.
+- Partial downloads are kept in app-private staging with metadata bound to the source URL, pinned model revision, expected size and SHA-256. Cancellation and transient I/O interruption preserve the partial file for a later validated resume.
+- A complete staging file is SHA-256 checked against the app pin before the downloader returns it. A mismatch deletes the partial artifact and resume metadata.
+- The downloader is not connected to the WebView bridge or UI. No INTERNET permission, production host allowlist, automatic network request or model activation has been added.
+- The Google Drive viewer URL still needs a real direct-download/redirect/range/size test and independent file hash verification before it can be considered as a source.
+- Fresh Code Quality, PostgreSQL and Android CI runs for this change are pending. Device inference and actual model loading remain unverified.
+
 ## Current status
 
 The exact filename, revision, byte count and SHA-256 are pinned in Android source, and the app currently supports selecting/importing a local model file with integrity checks. The GitHub Release asset, automated download flow, independent upstream hash re-check, device/runtime acceptance and real offline inference are not yet complete or verified. No interim APK/ZIP is delivered.
