@@ -13,7 +13,6 @@ class OfflineAiDeviceEligibilityTest {
     fun acceptsDeviceAtExactMinimumThresholds() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
-           processIs64Bit = true,
             processIs64Bit = true,
             totalRamBytes = sixGb,
             lowMemory = false,
@@ -27,12 +26,10 @@ class OfflineAiDeviceEligibilityTest {
         )
     }
 
-
     @Test
     fun rejects32BitAppProcessOnArm64CapableDevice() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
-           processIs64Bit = true,
             processIs64Bit = false,
             totalRamBytes = sixGb,
             lowMemory = false,
