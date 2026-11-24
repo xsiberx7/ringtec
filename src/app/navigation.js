@@ -14,11 +14,15 @@ export function normalizeRoute(hash) {
 }
 
 export function renderNavigation(activeRoute) {
-  return NAV_ITEMS.map((item) => `
-    <a class="nav-item ${item.id === activeRoute ? 'active' : ''}"
-       href="#${item.id}" ${item.id === activeRoute ? 'aria-current="page"' : ''}>
+  const normalizedActiveRoute = normalizeRoute(`#${String(activeRoute ?? '')}`);
+  return NAV_ITEMS.map((item) => {
+    const active = item.id === normalizedActiveRoute;
+    return `
+    <a class="nav-item ${active ? 'active' : ''}"
+       href="#${item.id}" data-route="${item.id}" title="${item.label}" ${active ? 'aria-current="page"' : ''}>
       <span class="nav-icon" aria-hidden="true">${item.icon}</span>
       <span>${item.label}</span>
     </a>
-  `).join('');
+  `;
+  }).join('');
 }
