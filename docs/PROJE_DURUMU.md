@@ -2598,3 +2598,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Testler 1,8 m × 50 m × 180 g/m² örneğinde 90 m² ve 16,2 kg sonucunu, ayrıca sıfır/negatif giriş reddini kapsar.
 - Sabit gramaj ve dikdörtgen alan varsayılır; kenar kaybı, fire, nem, sarım ve ölçüm toleransları kapsam dışıdır.
 - Bu eğitim amaçlı teorik tahmindir; gerçek üretim veya stok kaydı tutulmaz.
+
+
+## Stage 641 — Çekme sonrası teorik gramaj ve kütle senaryosu
+- `fabric_shrinkage_mass_candidate` eklendi. Başlangıç eni, boyu, gramajı ve ayrı boy/en çekme yüzdeleriyle başlangıç kütlesi, son ölçüler, son alan ve sabit kütle varsayımındaki teorik son gramaj hesaplanır.
+- Çekme sonrası kumaş kütlesinin sabit kaldığı varsayılır; alan küçüldüğü için teorik g/m² artar. Fire, nem değişimi ve terbiye kaynaklı kütle değişimi dahil değildir.
+- Hesaplama ekranı, formül kataloğu ve regresyon testleri güncellendi.
+- Test örneği: 2 m × 10 m, 200 g/m²; %5 en ve %10 boy çekmesiyle 4 kg başlangıç kütlesi, 17,1 m² son alan ve yaklaşık 233,92 g/m² son gramaj.
+- Yalnızca eğitim/simülasyon amaçlıdır; gerçek kalite veya üretim kaydı oluşturmaz.
