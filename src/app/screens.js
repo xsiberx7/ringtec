@@ -248,6 +248,24 @@ export function renderCalculations() {
       </form>
       <div id="formula-result" class="result-panel" role="status" aria-live="polite" aria-atomic="true">Sonuç burada görüntülenecek.</div>
     </section>
+    <section class="panel fabric-model-comparison" aria-labelledby="fabric-model-comparison-title">
+      <p class="eyebrow">TEKNİK KARŞILAŞTIRMA</p>
+      <h2 id="fabric-model-comparison-title">Dokuma ve örme kumaş hesaplama modelleri</h2>
+      <p>İki model farklı kumaş yapılarını temel alır. Sonuçları karşılaştırırken aynı alan birimini ve aynı kütle birimini kullanın; girdiler doğrudan birbirinin yerine geçmez.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Özellik</th><th scope="col">Dokuma kumaş</th><th scope="col">Örme kumaş</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Yapı girdisi</th><td>Çözgü ve atkı sıklığı (iplik/cm)</td><td>Çubuk ve sıra sıklığı (ilmek/cm)</td></tr>
+            <tr><th scope="row">İplik uzunluğu</th><td>Alan × sıklık × kıvrım katsayısı ile iki yönde hesaplanır</td><td>Toplam ilmek sayısı × ilmek iplik uzunluğu</td></tr>
+            <tr><th scope="row">İplik inceliği</th><td>Çözgü ve atkı için ayrı Tex</td><td>Girilen iplik Tex değeri</td></tr>
+            <tr><th scope="row">Teorik çıktı</th><td>Çözgü/atkı kütlesi, toplam kütle ve g/m²</td><td>İlmek sayısı, iplik uzunluğu, kütle ve g/m²</td></tr>
+            <tr><th scope="row">Önemli varsayım</th><td>Kıvrım yüzdesi iplik uzunluğuna uygulanır</td><td>Homojen ilmek dağılımı ve sabit ilmek uzunluğu</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small-note">Bu modeller teorik eğitim simülasyonudur. Desen, kenar yapısı, kaplama/haşıl, nem, terbiye ve proses kayıpları sonuçları değiştirebilir. Gerçek üretim veya kalite kaydı oluşturulmaz.</p>
+    </section>
     <p class="small-note">Tüm çıktılar engineering_candidate niteliğindedir; varsayımlar ve uyarılar sonuçla birlikte gösterilir.</p>
   `;
 }
