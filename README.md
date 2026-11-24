@@ -2,6 +2,9 @@
 
 **Advanced Textile Education, Technical Knowledge and AI Assistant Platform**
 
+- Developer: **Abdurrahman Çiftçi**
+- Copyright: **© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır.**
+
 - Development version: **0.3.78-dev**
 - Android application ID: `com.burteks.ai`
 - Android versionCode: `72`
