@@ -2140,3 +2140,17 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Yerel dosya metin çıkarma katmanının dosya boyutu üst sınırı 1,5 MB'tan 4 MB'a yükseltildi; fotoğraf ve PDF ekleme akışlarında daha geniş kaynak dosyası kabulünü destekler.
 - Native OCR köprüleri kendi 4 MB işlenmiş payload sınırlarını ve sayfa/çıktı sınırlarını korur.
 - Kod GitHub'a kaydedildi. Test, CI, Android build ve cihaz kabulü bu aşamada çalıştırılmadı.
+## Stage 579–581 — Marka uyumu ve Android sözleşme kontrolleri
+- PWA manifesti ve uygulama kabuğundaki görünür marka TEXORA-AI ile eşitlendi; Android çevrim dışı öğretmen sistem talimatındaki eski marka ifadesi düzeltildi.
+- Navigasyon/Hakkında ve render hata sözleşmesi testleri yeni marka ve mevcut 7. rota ile uyumlandı.
+- 4 MB dosya sınırı değişikliğinden sonra eski 1,5 MB beklentili regresyon testi güncellendi.
+- Bu aşamaların kaynak değişiklikleri main dalına kaydedildi. Testlerin başarılı olduğu yalnızca ilgili CI adımları için geçerlidir; Android paketleme ve cihaz doğrulaması ayrı kabul kapılarıdır.
+
+## Stage 582 — Çevrim dışı model yayıncı güveni ve CI durum denetimi
+- PinnedEcdsaPublisherSignatureVerifier.kt, android/app/build.gradle.kts ve model manifest üretim betiği incelendi.
+- Model yayıncı doğrulaması yalnızca release/build ortamına dışarıdan verilen key ID ve DER biçimli P-256 public key ile etkinleşir. Eksik veya kısmi yapılandırmada model kurulumu/çalıştırılması kapalı kalır; bu güvenlik davranışı korunacaktır.
+- Depoda gerçek yayıncı public key yapılandırması, imzalı model manifesti veya model ağırlık dosyası bulunduğuna dair kanıt yoktur. Bu nedenle cihazda çalışan çevrim dışı LLM henüz tamamlanmış değildir.
+- Android CI run 45366276729 denetiminde Node tabanlı dosya işlemci/OCR köprü test adımı başarılıdır. Android SDK kurulumu halen sürüyor; Gradle, unit test, debug/release derleme, emulator ve APK içerik doğrulama adımları henüz başlamamıştır. Android build başarılı olarak raporlanamaz.
+- Backend run 45366276734 için henüz job sonucu dönmemiştir.
+- Sonraki kabul kapıları: güvenilir yayıncı anahtarının güvenli dış yapılandırılması, resmi/uyumlu model paketinin temini ve imzalı manifest üretimi, Android CI'nin tamamlanması ve gerçek cihazda uçak modu altında inference testi.
+- Ara APK/ZIP yayımlanmaz. Nihai teslim ancak kurulum ve çevrim dışı çalışma doğrulandıktan sonra yapılır.
