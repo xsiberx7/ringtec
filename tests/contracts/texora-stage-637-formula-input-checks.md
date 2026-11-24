@@ -1,0 +1,11 @@
+# Stage 637 contract
+- [ ] Formula version positive.
+- [ ] Required/optional inputs and assumptions are JSON arrays.
+- [ ] Formula output dimension is explicit.
+- [ ] Input snapshot captured.
+- [ ] Missing input list explicit.
+- [ ] Dimension validation has defined state.
+- [ ] Result state uses allowed values.
+- [ ] Issues JSON is array.
+- [ ] RLS and direct access restriction.
+- [ ] Runtime behavior not claimed as integrated.
