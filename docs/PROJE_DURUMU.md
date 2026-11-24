@@ -2272,3 +2272,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Executor'ın kapanış sırasında yeni işi reddetmesi durumunda istek kilidi güvenli biçimde sıfırlanır.
 - Backend Android sözleşme testi kuyruk sınırı ve kapanış davranışını kapsar.
 - CI, Android emülatör ve fiziksel cihaz sonuçları ayrıca doğrulanmalıdır; bu aşamada çalıştırılmış test sonucu iddia edilmez. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 598 — Bellek baskısında güvenli executor kabulü
+- Çevrim dışı modelin bellek baskısı sırasında kapatılması ortak `enqueueOfflineAiTask` kapısından geçirilir.
+- Activity kapanış işareti varsa yeni görev kuyruğa alınmaz; görev kuyruktayken kapanış başlarsa görev gövdesi çalıştırılmaz.
+- Executor kapanmışsa `RejectedExecutionException` kontrollü biçimde ele alınır; bellek temizliği callback veya uygulama kapanış hatasına dönüşmez.
+- Bellek baskısı cleanup akışını ve executor kabul kapısını denetleyen backend sözleşme testi eklendi.
+- Otomatik test/Android build/AVD/cihaz sonuçları ayrıca doğrulanmalıdır; bu commitler başarılı CI kanıtı değildir. Ara APK/ZIP paylaşılmaz.
