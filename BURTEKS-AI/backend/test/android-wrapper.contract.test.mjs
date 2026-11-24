@@ -62,7 +62,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   const packageCode = gradle.match(/versionCode = (\d+)/)?.[1];
   assert.ok(packageVersion && packageCode, 'Android package version metadata must be declared');
   assert.match(gradle, /compileSdk = 35/);
-  assert.match(workflow, /cancel-in-progress: true/);
+  assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /BURTEKS_RELEASE_KEYSTORE_BASE64/);
   assert.match(workflow, /BURTEKS_RELEASE_STORE_PASSWORD/);
   assert.match(workflow, /BURTEKS_RELEASE_KEY_ALIAS/);
