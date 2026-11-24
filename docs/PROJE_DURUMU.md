@@ -2102,3 +2102,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - WebView reload sonrasında beklenen kayıt/ilerleme görünene veya 18 saniyelik test içi süre sınırına ulaşılana kadar 100 ms aralıklarla kontrollü sorgulama yapılır.
 - Bu, yavaş emülatörlerde erken false-negative riskini azaltır; gerçek kalıcılık sonucu yeni Android CI çalışmasıyla doğrulanacaktır.
 - Uygulama çalışma zamanı kodu veya kullanıcı verisi değiştirilmedi. Fiziksel cihaz kabul testi hâlâ gereklidir.
+
+
+## Stage 674 — Android emülatör açılışı ve ADB tanılama dayanıklılığı
+- PR #35 Android CI run #1879 incelendi: Node testleri, Android debug/release derlemeleri ve SDK kurulumu başarılı; emülatör testi aşaması ADB taşımasının çevrimdışı kalması nedeniyle tamamlanmadı.
+- Emülatör soğuk açılış üst sınırı 600 saniyeden 900 saniyeye çıkarıldı ve emülatöre dört çekirdek ayrıldı.
+- Instrumentation öncesi ADB durumu kontrollü olarak sorgulanır; çevrimdışı taşıma için `adb reconnect offline` denenir ve sistem açılış özelliği sınırlı süreyle beklenir.
+- Hata tanılama adımındaki çift kaçışlı `find` parantezleri düzeltildi; logcat komutu doğrudan ilgili emülatör seri numarasını hedefler.
+- Android CI sözleşme testleri eklendi. Yeni CI çalışması bu commit için henüz sonuçlanmadığından emülatör testi başarılı kabul edilmez.
+- Fiziksel Android cihaz kabulü, nihai imzalama ve dağıtım doğrulaması beklemededir; ara APK/ZIP teslim edilmez.
