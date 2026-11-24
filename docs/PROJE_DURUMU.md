@@ -2118,3 +2118,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - CI sözleşme testine Bash'e özgü pipefail kullanımının engellenmesi ve POSIX script biçiminin zorunlu olması eklendi.
 - Stage 675 CI henüz sonuçlanmadı; emülatör instrumentation ve APK içeriği doğrulaması başarılı ilan edilmez.
 - Fiziksel Android cihaz kabulü, nihai imzalama ve dağıtım doğrulaması beklemededir. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 676 — Android Activity yeniden oluşturma kalıcılık testi
+- Android enstrümantasyon testine gerçek `ActivityScenario.recreate()` yaşam döngüsü senaryosu eklendi.
+- Test, Akademi ders ilerlemesini ve Teknik Bilgi Merkezi kaynak taslağını Activity yeniden oluşturulmadan önce kaydeder; Android'in kaydedilmiş Activity durumundan WebView'i geri yüklemesini ve yerel verilerin korunmasını kontrol eder.
+- Yeniden oluşturma sonrasında önce WebView'in `#knowledge` rotası ve kaynak taslağı, ardından Akademi rotasına dönüldüğünde ders ilerlemesi doğrulanır.
+- Testin statik CI sözleşmesi eklendi; gerçek emülatör instrumentation sonucu Stage 676 CI tamamlanmadan başarılı sayılmaz.
+- MainActivity'nin mevcut `onSaveInstanceState` / `restoreState` davranışı korunmuştur; yeni canlı servis veya operasyonel veri katmanı eklenmemiştir.
+- Fiziksel cihaz kabulü ve nihai release imzalama beklemededir. Ara APK/ZIP teslim edilmez.
