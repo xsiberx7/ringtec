@@ -2418,3 +2418,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Bekleyen teknik öğretmen bağlamı geçersiz kılınır; sonradan gelen generated olayı doğrulanmış bağlam olmadan kabul edilmez.
 - Kaynak sözleşme regresyon testi eklendi.
 - CI ve Android cihaz doğrulaması bekleniyor; ara paket teslim edilmez.
+
+
+## Stage 616 — Native runtime hata toparlanması
+- Model yükleme başarısızlığında kısmi motor için unload denemesi yapılır ve Activity motor referansı temizlenir.
+- Inference üretim hatasında da motor kapatılır ve referans temizlenir; yeni denemeler temiz yaşam döngüsünden başlar.
+- Generation single-flight AtomicBoolean finally içinde serbest bırakılmaya devam eder.
+- Android kaynak sözleşme testleri bu temizleme davranışlarını kontrol eder.
+- CI/Android cihaz doğrulaması henüz teyit edilmedi; ara paket yok.
