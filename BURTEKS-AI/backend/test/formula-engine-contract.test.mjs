@@ -27,7 +27,8 @@ test('formula catalog contains supported candidates', () => {
     'woven_fabric_yarn_mass_candidate',
     'knit_fabric_yarn_mass_candidate',
     'yarn_linear_density_conversion_candidate',
-    'yarn_twist_factor_candidate'
+    'yarn_twist_factor_candidate',
+    'yarn_twist_contraction_candidate'
   ]);
 });
 
@@ -336,4 +337,31 @@ test('yarn twist factor rejects non-positive inputs', () => {
   assert.throws(() => evaluateFormula('yarn_twist_factor_candidate', { tex: 0, tpm: 800 }));
   assert.throws(() => evaluateFormula('yarn_twist_factor_candidate', { tex: 20, tpm: -1 }));
   assert.throws(() => evaluateFormula('yarn_twist_factor_candidate', { tex: 20, tpm: Infinity }));
+});
+
+test('yarn twist contraction conserves theoretical mass and increases effective Tex', () => {
+  const r = evaluateFormula('yarn_twist_contraction_candidate', {
+    initialLengthM: 1000, tex: 20, contractionPct: 5
+  });
+  assert.equal(r.outputs.finalLengthM, 950);
+  assert.equal(r.outputs.theoreticalMassGrams, 20);
+  assert.ok(Math.abs(r.outputs.effectiveTex - 21.05263157894737) < 1e-12);
+  assert.equal(r.outputs.lengthChangeM, -50);
+  assert.equal(r.status, 'engineering_candidate');
+});
+
+test('yarn twist contraction rejects impossible contraction and invalid measurements', () => {
+  const base = { initialLengthM: 1000, tex: 20, contractionPct: 5 };
+  assert.throws(() => evaluateFormula('yarn_twist_contraction_candidate', { ...base, contractionPct: 100 }));
+  assert.throws(() => evaluateFormula('yarn_twist_contraction_candidate', { ...base, contractionPct: -1 }));
+  assert.throws(() => evaluateFormula('yarn_twist_contraction_candidate', { ...base, initialLengthM: 0 }));
+  assert.throws(() => evaluateFormula('yarn_twist_contraction_candidate', { ...base, tex: Infinity }));
+});
+
+test('yarn twist factor remains independently dispatched from linear density conversion', () => {
+  const r = evaluateFormula('yarn_twist_factor_candidate', { tex: 20, tpm: 800 });
+  assert.equal(r.outputs.tpm, 800);
+  assert.ok(Math.abs(r.outputs.tpi - 20.32) < 1e-10);
+  assert.ok(Math.abs(r.outputs.metricTwistFactor - 3.5777087639996634) < 1e-12);
+  assert.equal(r.outputs.denier, undefined);
 });
