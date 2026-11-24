@@ -962,7 +962,7 @@ test('README, web app, Android package, and Android CI share the same release me
   const appVersion = appConfig.match(/version:\s*'([^']+)'/)?.[1];
   const androidVersion = gradle.match(/versionName = "([^"]+)"/)?.[1];
   const androidVersionCode = gradle.match(/versionCode = (\d+)/)?.[1];
-  const readmeVersion = readme.match(/Development version: \*\*([^*]+)\\*\\*/)?.[1];
+  const readmeVersion = readme.split('Development version: **')[1]?.split('**')[0];
   const readmeVersionCode = readme.match(/Android versionCode: `(\d+)`/)?.[1];
 
   assert.ok(appVersion, 'web app version must be declared');
