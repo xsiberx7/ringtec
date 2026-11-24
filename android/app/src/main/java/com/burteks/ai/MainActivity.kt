@@ -1256,22 +1256,30 @@ class MainActivity : Activity() {
         releaseOfflineAiForMemoryPressure()
     }
 
-    private fun releaseOfflineAiForMemoryPressure() {
-        try {
+    private fun enqueueOfflineAiTask(task: () -> Unit): Boolean {
+        if (offlineAiShuttingDown) return false
+        return try {
             offlineAiExecutor.execute {
-                val engine = offlineAiEngine
-                offlineAiEngine = null
-                try {
-                    engine?.unload()
-                    if (engine != null) {
-                        notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
-                    }
-                } catch (_: Exception) {
-                    notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı.")
-                }
+                if (!offlineAiShuttingDown) task()
             }
-        } catch (_: Exception) {
-            // Teardown may already have shut down the executor.
+            true
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            false
+        }
+    }
+
+    private fun releaseOfflineAiForMemoryPressure() {
+        enqueueOfflineAiTask {
+            val engine = offlineAiEngine
+            offlineAiEngine = null
+            try {
+                engine?.unload()
+                if (engine != null) {
+                    notifyOfflineAiRuntime("unloaded", "Android bellek baskısı nedeniyle çevrimdışı model güvenli biçimde kapatıldı.")
+                }
+            } catch (_: Exception) {
+                notifyOfflineAiRuntime("error", "Bellek baskısı sırasında model kaynakları tamamen kapatılamadı.")
+            }
         }
     }
 
