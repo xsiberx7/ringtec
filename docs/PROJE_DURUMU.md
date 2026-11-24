@@ -2459,3 +2459,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Activity alanındaki native engine referansı worker ve Activity thread'leri arasındaki görünürlük için volatile olarak tanımlandı.
 - Referansın güvenilir biçimde görünmesi, yaşam döngüsü kontrolü için gerekli temel Java memory visibility önlemini sağlar; tek başına thread-safety garantisi değildir.
 - Kaynak regresyon testi eklendi; CI ve cihaz doğrulaması bekleniyor.
+
+
+## Stage 622 — Native kaynakların bağımsız kapatılması
+- Unload sırasında engine ve conversation referansları önce ayrılıyor.
+- Conversation kapanış hatası engine kapatma girişimini engellemiyor; iki kapatma da deneniyor.
+- İlk cleanup exception korunup iki kaynak için girişim tamamlandıktan sonra bildiriliyor.
+- Kaynak regresyon testi eklendi; CI ve cihaz doğrulaması bekleniyor.
