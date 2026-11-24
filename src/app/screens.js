@@ -80,6 +80,16 @@ const FORMULAS = Object.freeze({
       { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0', max: '100', step: 'any' }
     ]
   },
+  fiber_blend_candidate: {
+    title: 'Üç bileşenli lif karışım hesabı',
+    description: 'Pamuk, polyester ve elastan yüzdelerinden teorik bileşen kütlelerini hesaplar. Oranların toplamı yüzde 100 olmalıdır.',
+    fields: [
+      { name: 'totalKg', label: 'Toplam karışım kütlesi (kg)', min: '0.0001', step: 'any' },
+      { name: 'cottonPct', label: 'Pamuk oranı (%)', min: '0', max: '100', step: 'any' },
+      { name: 'polyesterPct', label: 'Polyester oranı (%)', min: '0', max: '100', step: 'any' },
+      { name: 'elastanePct', label: 'Elastan oranı (%)', min: '0', max: '100', step: 'any' }
+    ]
+  },
   blend_mass_candidate: {
     title: 'Tekstil karışım bileşeni kütle hesabı',
     description: 'Toplam teorik karışım kütlesi ve bileşen yüzdesinden bileşen ile kalan kütleyi hesaplar.',
