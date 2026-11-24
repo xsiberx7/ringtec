@@ -2558,3 +2558,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Nem alma yüzdesinin kuru kütleyi, nem içeriğinin toplam koşullandırılmış kütleyi baz aldığı açıkça belirtilir; iki kavram karıştırılmaz.
 - Formül arayüz şeması ve regresyon testleri eklendi. Kuru kütleden düşük koşullandırılmış kütle reddedilir.
 - Bu modül yalnızca eğitim ve teorik hesap içindir; laboratuvar ölçümü veya standart prosedürün yerine geçmez.
+
+
+## Stage 636 — Karışım bileşeni hesaplama ve Stage 635 CI düzeltmesi
+- Stage 635 Backend CI incelemesinde tek başarısız testin formül kataloğu beklenen listesinde yeni `moisture_regain_candidate` kimliğinin unutulması olduğu doğrulandı. Üretim formül davranışı doğruydu; katalog sözleşmesi güncellendi.
+- `blend_mass_candidate` için kullanıcı arayüzü alan şeması eklendi: toplam karışım kütlesi ve bileşen yüzdesi.
+- Karışım hesabı regresyon testleri eklendi; bileşen kütlesi ve kalan kütle ayrı doğrulanıyor, sıfır veya yüzde 100 üzeri oran reddediliyor.
+- Bu özellik yalnızca teorik/eğitsel hesap içindir; gerçek stok, üretim veya reçete kaydı tutmaz.
