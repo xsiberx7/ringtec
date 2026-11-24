@@ -2320,3 +2320,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Ayrı verifier örnekleriyle eşzamanlı doğrulama girişimini kapsayan JVM regresyon testi eklendi.
 - Bu kilit, uygulama içi güven taramalarını seri hale getirir; harici dosya değişikliklerine karşı hash, metadata yeniden okuma ve canonical-path kontrollerinin yerine geçmez.
 - CI, Android derleme/emülatör ve fiziksel cihaz kabul sonuçları ayrıca doğrulanmalıdır. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 604 — Model doğrulama kilidi regresyonlarının sağlamlaştırılması
+- Stage 603 eşzamanlı doğrulama testinde ilk worker'ın imza doğrulayıcısı başarılı sonuç verdiği halde test beklentisinin yanlışlıkla false olduğu tespit edildi; beklenti true olarak düzeltildi.
+- İmza doğrulayıcısı exception fırlattığında process-wide kilidin finally üzerinden bırakıldığını ve sonraki geçerli doğrulamanın çalışabildiğini denetleyen regresyon testi eklendi.
+- Bu aşama test kodunu düzeltir ve ek kapsam sağlar; testler bu ortamda çalıştırılmış sayılmaz. CI/Android build/emülatör ve fiziksel cihaz kabulü ayrıca doğrulanmalıdır.
+- Ara APK/ZIP teslim edilmez.
