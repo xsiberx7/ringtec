@@ -133,8 +133,8 @@ test('successful signed model import refreshes installed trust status on the mod
   assert.notEqual(successNotify, -1);
   assert.notEqual(refresh, -1);
   assert.ok(refresh > successNotify);
-  assert.match(install.slice(successNotify, refresh), /runOnUiThread/);
-  assert.match(install.slice(refresh), /modelImportExecutor.execute/);
+  assert.match(install.slice(0, successNotify), /runOnUiThread\s*\{[\s\S]*?notifyModelImportResult\("success"/);
+  assert.match(install.slice(refresh), /inspectInstalledModel\(\)/);
 });
 
 
