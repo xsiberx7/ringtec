@@ -74,10 +74,14 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          cores: 4
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio -camera-back none -camera-front none
           disable-animations: true
           script: |
-            timeout 300s adb wait-for-device
+            set -euo pipefail
+            timeout 300s bash -c 'until adb -s emulator-5554 get-state 2>/dev/null | grep -qx device; do adb reconnect offline >/dev/null 2>&1 || true; sleep 5; done'
+            timeout 180s bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 3; done'
             timeout 1500s gradle -p android connectedDebugAndroidTest
 
       - name: Emülatör hata tanı kayıtlarını topla
@@ -88,13 +92,13 @@ jobs:
           echo "=== ADB devices ==="
           timeout 30s adb devices -l
           echo "=== Emulator boot state ==="
-          timeout 30s adb shell getprop sys.boot_completed
+          timeout 30s adb -s emulator-5554 shell getprop sys.boot_completed
           echo "=== Android logcat (last 5000 lines) ==="
-          timeout 45s adb logcat -d -t 5000
+          timeout 45s adb -s emulator-5554 logcat -d -t 5000
           echo "=== Instrumentation test reports ==="
-          find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests -type f -maxdepth 6 -print 2>/dev/null | head -200
+          find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests -maxdepth 6 -type f -print 2>/dev/null | head -200
           echo "=== Gradle test result files ==="
-          find android/app/build -type f \\( -name '*.xml' -o -name '*.txt' \\) -path '*androidTest*' -print 2>/dev/null | head -200
+          find android/app/build -type f \( -name '*.xml' -o -name '*.txt' \) -path '*androidTest*' -print 2>/dev/null | head -200
 
       - name: APK içeriğini doğrula
         shell: bash
@@ -133,7 +137,7 @@ jobs:
           from collections import Counter
 
           worker = pathlib.Path("src/service-worker.js").read_text(encoding="utf-8")
-          assets = re.findall(r"'(\./(?:app|core)/[^']+)'", worker)
+          assets = re.findall(r"'(\\./(?:app|core)/[^']+)'", worker)
           if not assets:
               raise SystemExit("APP_FILES is empty or could not be parsed.")
           expected = {"assets/www/" + asset[2:] for asset in assets}
