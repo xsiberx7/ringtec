@@ -260,7 +260,7 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 
-    private class FakeHttpsConnection(
+    private open class FakeHttpsConnection(
         url: URL,
         private val status: Int,
         private val headers: Map<String, String>,
@@ -279,4 +279,135 @@ class PinnedOfflineModelDownloaderTest {
         override fun getPeerPrincipal(): Principal? = null
         override fun getLocalPrincipal(): Principal? = null
     }
+
+    @Test
+    fun fullResponseAfterResumeRequestRestartsFromZeroInsteadOfAppending() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            staging.writeBytes(byteArrayOf(1, 2, 3, 4))
+            File(directory, "model.part.meta").writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
+            lateinit var fake: FakeHttpsConnection
+            val downloader = PinnedOfflineModelDownloader { url ->
+                FakeHttpsConnection(
+                    url,
+                    200,
+                    mapOf("Content-Length" to PinnedOfflineModelArtifact.BYTE_COUNT.toString()),
+                    byteArrayOf(8, 9)
+                ).also { fake = it }
+            }
+
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(false)
+                )
+                throw AssertionError("Short full response must not be accepted.")
+            } catch (error: IllegalStateException) {
+                assertTrue(error.message.orEmpty().contains("eksik"))
+            }
+
+            assertEquals("bytes=4-", fake.getRequestProperty("Range"))
+            assertTrue("HTTP 200 fallback must truncate the old partial before writing.", 
+                staging.readBytes().contentEquals(byteArrayOf(8, 9)))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun compressedResponseIsRejectedBeforeWritingAnyBodyBytes() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            staging.writeBytes(byteArrayOf(1, 2, 3))
+            File(directory, "model.part.meta").writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
+            var bodyOpened = false
+            val downloader = PinnedOfflineModelDownloader { url ->
+                object : FakeHttpsConnection(
+                    url,
+                    200,
+                    mapOf(
+                        "Content-Length" to PinnedOfflineModelArtifact.BYTE_COUNT.toString(),
+                        "Content-Encoding" to "gzip"
+                    ),
+                    byteArrayOf(7, 7)
+                ) {
+                    override fun getInputStream(): InputStream {
+                        bodyOpened = true
+                        return super.getInputStream()
+                    }
+                }
+            }
+
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(false)
+                )
+                throw AssertionError("Compressed model response must be rejected.")
+            } catch (_: SecurityException) {
+                // Expected: only identity-encoded artifact bytes are accepted.
+            }
+
+            assertFalse(bodyOpened)
+            assertTrue(staging.readBytes().contentEquals(byteArrayOf(1, 2, 3)))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun cancellationDuringStreamingKeepsOnlyTheReceivedPartialForResume() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            val cancelled = AtomicBoolean(false)
+            val body = object : InputStream() {
+                private var sent = false
+                override fun read(): Int {
+                    if (sent) return -1
+                    sent = true
+                    cancelled.set(true)
+                    return 42
+                }
+            }
+            val downloader = PinnedOfflineModelDownloader { url ->
+                object : FakeHttpsConnection(
+                    url,
+                    200,
+                    mapOf("Content-Length" to PinnedOfflineModelArtifact.BYTE_COUNT.toString()),
+                    byteArrayOf()
+                ) {
+                    override fun getInputStream(): InputStream = body
+                }
+            }
+
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    cancelled
+                )
+                throw AssertionError("Cancellation during streaming must be reported.")
+            } catch (_: PinnedOfflineModelDownloader.DownloadCancelledException) {
+                // Expected: the received prefix is retained in staging.
+            }
+
+            assertTrue(staging.isFile)
+            assertTrue(staging.readBytes().contentEquals(byteArrayOf(42)))
+            assertTrue(File(directory, "model.part.meta").isFile)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }
