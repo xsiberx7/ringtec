@@ -1028,3 +1028,23 @@ test('model import staging and signature installation stop safely during activit
   assert.ok(finish.includes('if (!offlineAiShuttingDown) runOnUiThread'));
   assert.ok(notifier.includes('if (offlineAiShuttingDown || !::webView.isInitialized'));
 });
+
+
+test('Android model lifecycle routes bridge work through guarded executor admission', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const bridge = activity.slice(activity.indexOf('private inner class AndroidOfflineModelBridge'), activity.indexOf('private fun notifyOfflineAiRuntime'));
+  const modelQueue = activity.slice(activity.indexOf('private fun enqueueModelImportTask'), activity.indexOf('private fun stageSelectedModel'));
+  const offlineQueue = activity.slice(activity.indexOf('private fun enqueueOfflineAiTask'), activity.indexOf('private fun releaseOfflineAiForMemoryPressure'));
+  const destroy = activity.slice(activity.indexOf('override fun onDestroy()'));
+  assert.ok(modelQueue.includes('if (offlineAiShuttingDown) return false'));
+  assert.ok(modelQueue.includes('if (!offlineAiShuttingDown) task()'));
+  assert.ok(modelQueue.includes('RejectedExecutionException'));
+  assert.ok(offlineQueue.includes('offlineAiExecutor.execute'));
+  assert.ok(bridge.includes('enqueueModelImportTask { inspectInstalledModel() }'));
+  assert.ok(bridge.includes('enqueueOfflineAiTask {'));
+  assert.ok(!bridge.includes('offlineAiExecutor.execute {'));
+  assert.ok(!bridge.includes('modelImportExecutor.execute {'));
+  assert.ok(destroy.includes('offlineAiShuttingDown = true'));
+  assert.ok(destroy.includes('catch (_: java.util.concurrent.RejectedExecutionException)'));
+  assert.ok(bridge.includes('if (!accepted) modelRemovalInProgress = false'));
+});
