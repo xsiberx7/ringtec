@@ -485,4 +485,32 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 
+    @Test
+    fun promotionRejectsIncompleteStagingWithoutReplacingInstalledModel() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val staging = File(directory, ".model.part")
+            val installed = File(directory, PinnedOfflineModelArtifact.FILE_NAME)
+            staging.writeBytes(byteArrayOf(1, 2, 3))
+            installed.writeBytes(byteArrayOf(9, 8, 7))
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Promotion must not open network.")
+            }
+
+            try {
+                downloader.promoteVerifiedArtifact(staging)
+                throw AssertionError("Incomplete staging file must not be promoted.")
+            } catch (_: IllegalArgumentException) {
+                // Expected fail-closed result.
+            }
+
+            assertTrue(staging.isFile)
+            assertEquals(byteArrayOf(1, 2, 3).toList(), staging.readBytes().toList())
+            assertEquals(byteArrayOf(9, 8, 7).toList(), installed.readBytes().toList())
+            assertFalse(File(directory, "model-integrity.json").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }
