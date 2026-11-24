@@ -9,6 +9,11 @@ import { validateLearningRelationshipCatalog } from '../core/learning-relationsh
 validateLearningRelationshipCatalog(TEXTILE_LEARNING_RELATIONSHIPS, MACHINE_FAMILY_EDUCATION_INDEX);
 
 const FORMULAS = Object.freeze({
+  yarn_linear_density_conversion_candidate: {
+    title: 'Tex tabanlı iplik inceliği dönüşümü',
+    description: 'Tek bir Tex değerinden denye, dtex, Nm ve pamuk Ne karşılıklarını hesaplar.',
+    fields: [{ name: 'tex', label: 'İplik inceliği (Tex)', min: '0.0001', step: 'any' }]
+  },
   count_conversion: {
     title: 'İplik numara dönüşümü',
     description: 'Pamuk Ne değerinden Nm ve Tex karşılıklarını hesaplar.',
