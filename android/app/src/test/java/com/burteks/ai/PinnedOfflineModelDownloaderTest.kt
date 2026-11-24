@@ -1,0 +1,114 @@
+package com.burteks.ai
+
+import org.json.JSONObject
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.net.URL
+import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.HttpsURLConnection
+
+class PinnedOfflineModelDownloaderTest {
+    private fun metadata(sourceUrl: String) = JSONObject()
+        .put("schemaVersion", 1)
+        .put("sourceUrl", sourceUrl)
+        .put("artifactVersion", PinnedOfflineModelArtifact.VERSION)
+        .put("expectedBytes", PinnedOfflineModelArtifact.BYTE_COUNT)
+        .put("expectedSha256", PinnedOfflineModelArtifact.SHA256)
+        .toString()
+
+    @Test
+    fun rejectsUnlistedHostBeforeOpeningNetworkConnection() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            var connectionOpened = false
+            val downloader = PinnedOfflineModelDownloader {
+                connectionOpened = true
+                throw AssertionError("Network must not be opened for an unlisted host.")
+            }
+            try {
+                downloader.download(
+                    "https://untrusted.example.net/model.litertlm",
+                    setOf("downloads.example.org"),
+                    File(directory, "model.part"),
+                    AtomicBoolean(false)
+                )
+                throw AssertionError("Unlisted host should be rejected.")
+            } catch (_: IllegalArgumentException) {
+                // Expected fail-closed result.
+            }
+            assertFalse(connectionOpened)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun cancellationPreservesPartialFileOnlyWhenResumeMetadataMatches() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            val metadata = File(directory, "model.part.meta")
+            staging.writeBytes(byteArrayOf(1, 2, 3, 4))
+            metadata.writeText(metadata(sourceUrl), Charsets.UTF_8)
+
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Cancelled download must stop before opening a connection.")
+            }
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(true)
+                )
+                throw AssertionError("Cancellation should be reported.")
+            } catch (_: PinnedOfflineModelDownloader.DownloadCancelledException) {
+                // Expected; resumable partial remains in private staging.
+            }
+
+            assertTrue(staging.isFile)
+            assertTrue(staging.length() == 4L)
+            assertTrue(metadata.isFile)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun sourceChangeDiscardsOldPartialBeforeStartingNewDownload() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val oldSource = "https://downloads.example.org/old-model.litertlm"
+            val newSource = "https://downloads.example.org/new-model.litertlm"
+            val staging = File(directory, "model.part")
+            val metadata = File(directory, "model.part.meta")
+            staging.writeBytes(byteArrayOf(1, 2, 3, 4))
+            metadata.writeText(metadata(oldSource), Charsets.UTF_8)
+
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Cancelled download must stop before opening a connection.")
+            }
+            try {
+                downloader.download(
+                    newSource,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(true)
+                )
+                throw AssertionError("Cancellation should be reported.")
+            } catch (_: PinnedOfflineModelDownloader.DownloadCancelledException) {
+                // Expected after old partial state is discarded.
+            }
+
+            assertFalse(staging.exists())
+            assertTrue(metadata.isFile)
+            assertTrue(metadata.readText(Charsets.UTF_8).contains(newSource))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+}
