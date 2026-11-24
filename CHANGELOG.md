@@ -32,3 +32,9 @@
 - Added scoped qualitative support/currency assessments and human-recorded source comparisons.
 - Preserved assessment history and constrained source-pair relationships.
 - No automatic truth scoring, external retrieval, or live deployment.
+
+
+## Stage 651 — knowledge quality rubric
+- Added versioned five-dimension, human-entered quality assessment records.
+- Preserved rubric version, rationale, review state, timestamp and assessment history.
+- No automatic weighted score, truth guarantee, or live deployment.
