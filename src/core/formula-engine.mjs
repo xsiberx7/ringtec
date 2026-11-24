@@ -294,6 +294,37 @@ export function evaluateFormula(formulaId, input = {}) {
         "Bu hesap ölçüm veya standart koşullandırma prosedürü yerine geçmez."
       ]);
     }
+    case "fabric_shrinkage_mass_candidate": {
+      const initialWidthM = positive(input.initialWidthM, "Başlangıç eni");
+      const initialLengthM = positive(input.initialLengthM, "Başlangıç boyu");
+      const initialGsm = positive(input.initialGsm, "Başlangıç gramajı");
+      const widthShrinkagePct = nonNegative(input.widthShrinkagePct, "En çekmesi");
+      const lengthShrinkagePct = nonNegative(input.lengthShrinkagePct, "Boy çekmesi");
+      if (widthShrinkagePct >= 100 || lengthShrinkagePct >= 100) {
+        throw new Error("Çekme oranları yüzde 100'den küçük olmalıdır.");
+      }
+      const initialAreaM2 = initialWidthM * initialLengthM;
+      const initialMassKg = initialAreaM2 * initialGsm / 1000;
+      const finalWidthM = initialWidthM * (1 - widthShrinkagePct / 100);
+      const finalLengthM = initialLengthM * (1 - lengthShrinkagePct / 100);
+      const finalAreaM2 = finalWidthM * finalLengthM;
+      const finalGsmAtConstantMass = initialMassKg * 1000 / finalAreaM2;
+      const areaChangePct = (finalAreaM2 / initialAreaM2 - 1) * 100;
+      return result(formulaId, {
+        initialWidthM, initialLengthM, initialGsm,
+        widthShrinkagePct, lengthShrinkagePct,
+        initialAreaM2, initialMassKg,
+        theoreticalFinalWidthM: finalWidthM,
+        theoreticalFinalLengthM: finalLengthM,
+        theoreticalFinalAreaM2: finalAreaM2,
+        areaChangePct, theoreticalFinalGsm: finalGsmAtConstantMass
+      }, [
+        "Çekme sonrası kumaş kütlesinin değişmediği varsayılır; bu nedenle teorik gramaj alan azaldıkça artar.",
+        "Kenar kaybı, fire, nem değişimi, kaplama/terbiye kaynaklı kütle değişimi ve ölçüm toleransları dahil değildir.",
+        "Çekme oranları başlangıç ölçülerine ayrı ayrı uygulanır.",
+        "Bu sonuç eğitim amaçlı senaryodur; gerçek üretim veya kalite kaydı değildir."
+      ]);
+    }
     case "fabric_shrinkage_candidate": {
       const initialLengthM = positive(input.initialLengthM, "Başlangıç boyu");
       const initialWidthM = positive(input.initialWidthM, "Başlangıç eni");
@@ -332,6 +363,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate"
   ];
 }
