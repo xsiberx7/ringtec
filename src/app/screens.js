@@ -9,6 +9,15 @@ import { validateLearningRelationshipCatalog } from '../core/learning-relationsh
 validateLearningRelationshipCatalog(TEXTILE_LEARNING_RELATIONSHIPS, MACHINE_FAMILY_EDUCATION_INDEX);
 
 const FORMULAS = Object.freeze({
+  yarn_twist_contraction_candidate: {
+    title: 'Büküm sonrası iplik uzunluğu ve etkin Tex',
+    description: 'Büküm öncesi uzunluk, Tex ve ölçülmüş/varsayılan kısalma oranından teorik son uzunluğu, kütleyi ve etkin Tex değerini hesaplar.',
+    fields: [
+      { name: 'initialLengthM', label: 'Büküm öncesi iplik uzunluğu (m)', min: '0.0001', step: 'any' },
+      { name: 'tex', label: 'Büküm öncesi iplik inceliği (Tex)', min: '0.0001', step: 'any' },
+      { name: 'contractionPct', label: 'Uzunluk kısalması (%)', min: '0', max: '99.9999', step: 'any' }
+    ]
+  },
   yarn_twist_factor_candidate: {
     title: 'İplik büküm faktörü ve TPM/TPI',
     description: 'Tex ve TPM değerinden TPI ile metrik büküm faktörünü hesaplar.',
