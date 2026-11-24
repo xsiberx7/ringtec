@@ -18,7 +18,8 @@ test('formula catalog contains supported candidates', () => {
     'twist_conversion',
     'blend_mass_candidate',
     'fabric_shrinkage_candidate',
-    'moisture_regain_candidate'
+    'moisture_regain_candidate',
+    'fiber_blend_candidate'
   ]);
 });
 
@@ -176,4 +177,17 @@ test('blend mass candidate separates component and remainder masses', () => {
 test('blend mass candidate rejects percentages outside zero to one hundred', () => {
   assert.throws(() => evaluateFormula('blend_mass_candidate', { totalKg: 250, percent: 0 }));
   assert.throws(() => evaluateFormula('blend_mass_candidate', { totalKg: 250, percent: 100.1 }));
+});
+
+ 
+test('three-fiber blend candidate calculates component masses', () => {
+  const r = evaluateFormula('fiber_blend_candidate', { totalKg: 100, cottonPct: 60, polyesterPct: 35, elastanePct: 5 });
+  assert.equal(r.outputs.cottonKg, 60);
+  assert.equal(r.outputs.polyesterKg, 35);
+  assert.equal(r.outputs.elastaneKg, 5);
+  assert.equal(r.outputs.totalPct, 100);
+});
+test('three-fiber blend candidate requires percentages to total one hundred', () => {
+  assert.throws(() => evaluateFormula('fiber_blend_candidate', { totalKg: 100, cottonPct: 60, polyesterPct: 30, elastanePct: 5 }));
+  assert.throws(() => evaluateFormula('fiber_blend_candidate', { totalKg: 100, cottonPct: -1, polyesterPct: 96, elastanePct: 5 }));
 });
