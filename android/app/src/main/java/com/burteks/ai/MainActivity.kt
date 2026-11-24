@@ -64,6 +64,7 @@ class MainActivity : Activity() {
     private var pendingCameraCaptureUri: Uri? = null
     private var pendingExportContent: ByteArray? = null
     @Volatile private var modelImportInProgress = false
+    @Volatile private var modelRemovalInProgress = false
     private var pendingModelSha256: String? = null
     private var pendingModelStaging: File? = null
     private var pendingModelBytes: Long? = null
@@ -760,9 +761,15 @@ class MainActivity : Activity() {
         fun removeModel() {
             runOnUiThread {
                 if (!isTrustedAppOrigin()) return@runOnUiThread
+                if (modelImportInProgress || modelRemovalInProgress) {
+                    notifyModelImportResult("error", "Model aktarımı veya kaldırma işlemi sürerken yeni bir işlem başlatılamaz.")
+                    return@runOnUiThread
+                }
+                modelRemovalInProgress = true
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("Çevrimdışı modeli kaldır")
                     .setMessage("Model dosyası ve yerel bütünlük kaydı silinecek. Devam edilsin mi?")
+                    .setCancelable(false)
                     .setPositiveButton("Kaldır") { _, _ ->
                         offlineAiExecutor.execute {
                             try {
@@ -771,11 +778,19 @@ class MainActivity : Activity() {
                                 // Continue removal; the model file is not exposed to other apps.
                             } finally {
                                 offlineAiEngine = null
-                                modelImportExecutor.execute { deleteInstalledModel() }
+                                modelImportExecutor.execute {
+                                    try {
+                                        deleteInstalledModel()
+                                    } finally {
+                                        modelRemovalInProgress = false
+                                    }
+                                }
                             }
                         }
                     }
-                    .setNegativeButton("Vazgeç", null)
+                    .setNegativeButton("Vazgeç") { _, _ ->
+                        modelRemovalInProgress = false
+                    }
                     .show()
             }
         }
@@ -784,7 +799,7 @@ class MainActivity : Activity() {
         fun importModel() {
             if (!isTrustedAppOrigin()) return
             runOnUiThread {
-                if (!isTrustedAppOrigin() || modelImportInProgress) return@runOnUiThread
+                if (!isTrustedAppOrigin() || modelImportInProgress || modelRemovalInProgress) return@runOnUiThread
                 modelImportInProgress = true
                 offlineAiExecutor.execute {
                     try {
@@ -1253,6 +1268,7 @@ class MainActivity : Activity() {
         pendingExportContent = null
         pendingModelSha256 = null
         modelImportInProgress = false
+        modelRemovalInProgress = false
         pendingModelStaging?.delete()
         pendingModelStaging = null
         pendingModelBytes = null
