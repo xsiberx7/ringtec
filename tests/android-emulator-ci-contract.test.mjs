@@ -25,7 +25,7 @@ test('APK asset verification uses a single-escaped service-worker path matcher',
 });
 
 test('Android emulator runner script is POSIX sh compatible', () => {
-  assert.ok(workflow.includes('            set -eu\\n'));
+  assert.ok(workflow.includes('            set -eu\n'));
   assert.ok(!workflow.includes('            set -euo pipefail'));
   assert.ok(workflow.includes("timeout 300s sh -c 'until adb -s emulator-5554 get-state"));
 });
