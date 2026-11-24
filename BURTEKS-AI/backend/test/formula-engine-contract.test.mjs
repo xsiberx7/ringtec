@@ -24,7 +24,8 @@ test('formula catalog contains supported candidates', () => {
     'cotton_ne_length_candidate',
     'fabric_dimensions_mass_candidate',
     'fabric_shrinkage_mass_candidate',
-    'woven_fabric_yarn_mass_candidate'
+    'woven_fabric_yarn_mass_candidate',
+    'knit_fabric_yarn_mass_candidate'
   ]);
 });
 
@@ -285,4 +286,21 @@ test('woven fabric yarn mass candidate rejects invalid density, tex and crimp', 
   assert.throws(() => evaluateFormula('woven_fabric_yarn_mass_candidate', { ...base, warpTex: 0 }));
   assert.throws(() => evaluateFormula('woven_fabric_yarn_mass_candidate', { ...base, weftPicksPerCm: -1 }));
   assert.throws(() => evaluateFormula('woven_fabric_yarn_mass_candidate', { ...base, warpCrimpPct: -1 }));
+});
+
+test('knitted fabric yarn mass candidate calculates loop count, yarn length and GSM', () => {
+  const r = evaluateFormula('knit_fabric_yarn_mass_candidate', {
+    areaM2: 1, walesPerCm: 12, coursesPerCm: 18,
+    stitchLengthMm: 2.8, yarnTex: 20
+  });
+  assert.equal(r.outputs.loopCount, 2160000);
+  assert.equal(r.outputs.yarnLengthM, 6048);
+  assert.ok(Math.abs(r.outputs.yarnMassKg - 0.12096) < 1e-12);
+  assert.ok(Math.abs(r.outputs.theoreticalGsm - 120.96) < 1e-10);
+});
+test('knitted fabric yarn mass candidate rejects non-positive structural inputs', () => {
+  const base = { areaM2: 1, walesPerCm: 12, coursesPerCm: 18, stitchLengthMm: 2.8, yarnTex: 20 };
+  assert.throws(() => evaluateFormula('knit_fabric_yarn_mass_candidate', { ...base, stitchLengthMm: 0 }));
+  assert.throws(() => evaluateFormula('knit_fabric_yarn_mass_candidate', { ...base, coursesPerCm: -1 }));
+  assert.throws(() => evaluateFormula('knit_fabric_yarn_mass_candidate', { ...base, yarnTex: 0 }));
 });
