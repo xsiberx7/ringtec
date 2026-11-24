@@ -122,6 +122,15 @@ let academyProgressStoreError = null;
 let knowledgeStoreError = null;
 let pendingGlossaryTermId = null;
 let cleanupChatScreen = null;
+const ROUTE_TITLES = Object.freeze({
+  home: 'Ana Sayfa',
+  calculations: 'Hesaplamalar',
+  academy: 'Akademi',
+  knowledge: 'Teknik Bilgi',
+  teacher: 'AI Öğretmen',
+  chat: 'Sohbet',
+  about: 'Hakkında'
+});
 
 function render() {
   let route = 'home';
@@ -131,6 +140,9 @@ function render() {
   }
   try {
     route = normalizeRoute(location.hash || `#${APP_CONFIG.defaultRoute}`);
+    const routeTitle = ROUTE_TITLES[route] || ROUTE_TITLES.home;
+    document.title = route === 'home' ? APP_CONFIG.name : `${routeTitle} | ${APP_CONFIG.name}`;
+    main.setAttribute('aria-label', `${routeTitle} ekranı`);
     if (route !== 'chat' && cleanupChatScreen) {
       try { cleanupChatScreen(); } finally { cleanupChatScreen = null; }
     }
