@@ -240,4 +240,52 @@ const textileQualityCourse = validateAcademyCourse({
 
 
 
-export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse, textileQualityCourse]);
+
+const shrinkageLearningCourse = validateAcademyCourse({
+  courseId: 'COURSE-FABRIC-SHRINKAGE-01',
+  title: 'Kumaş Boyut Değişimi ve Çekme',
+  summary: 'Kumaş boy ve en değişimini kavramsal olarak anlamayı, teorik hesap çıktısını ve ölçüm belirsizliklerini öğrenmeye yönelik taslak ders.',
+  category: 'TEXTILE_CALCULATIONS',
+  level: 'BEGINNER',
+  status: 'DRAFT',
+  modules: [{
+    moduleId: 'MODULE-FABRIC-SHRINKAGE-01',
+    title: 'Boyut değişiminin temel kavramları',
+    lessons: [
+      {
+        lessonId: 'LESSON-FABRIC-SHRINKAGE-01',
+        relatedTermIds: ['GLOSSARY-SHRINKAGE'],
+        title: 'Boy ve en çekmesini anlamak',
+        learningObjectives: [
+          'Boy ve en değişiminin ayrı ölçülen boyutlar olduğunu açıklamak.',
+          'Başlangıç ölçüsü ile ölçüm sonrası ölçüyü ayırt etmek.',
+          'Ölçüm koşullarının karşılaştırmayı etkileyebileceğini tanımak.'
+        ],
+        contentBlocks: [
+          { type: 'TEXT', body: 'Boyut değişimi, bir tekstil numunesinin başlangıç ölçüleri ile belirli koşullardan sonra ölçülen boyutlarının karşılaştırılmasıdır. Boy yönü ve en yönü ayrı değerlendirilebilir; sonuçlar ölçüm koşullarıyla birlikte raporlanmalıdır.' },
+          { type: 'CAUTION', body: 'Numune hazırlama, koşullandırma, ölçüm yöntemi ve ilgili standardın sürümü sonucu etkiler. Bu ders bir test prosedürü veya kabul kriteri sunmaz.' }
+        ],
+        estimatedMinutes: 15
+      },
+      {
+        lessonId: 'LESSON-FABRIC-SHRINKAGE-02',
+        prerequisiteLessonIds: ['LESSON-FABRIC-SHRINKAGE-01'],
+        relatedTermIds: ['GLOSSARY-SHRINKAGE'],
+        title: 'Teorik çekme hesabını yorumlama',
+        learningObjectives: [
+          'Boy ve en oranlarını teorik son ölçü hesabında kullanmanın mantığını kavramak.',
+          'Alan değişiminin iki boyutun birlikte değişimine bağlı olduğunu açıklamak.',
+          'Teorik hesap ile ölçüm sonucu arasındaki farkı belirtmek.'
+        ],
+        contentBlocks: [
+          { type: 'EXAMPLE', body: 'Örnek: 10 m başlangıç boyunda yüzde 5 teorik çekme, 9,5 m son boy verir. 2 m başlangıç eninde yüzde 3 teorik çekme, 1,94 m son en verir. Bu ölçüler yalnızca matematiksel örnektir.' },
+          { type: 'FORMULA_REFERENCE', body: 'TEXORA-AI fabric_shrinkage_candidate formülü başlangıç boyu ve eni ile ayrı çekme yüzdelerini kullanarak teorik son ölçüler ve alan değişimini hesaplar.' },
+          { type: 'CAUTION', body: 'Teorik geometri hesabı test sonucu değildir; gerçek numune, ölçüm koşulları ve standarda göre doğrulama gerekir.' }
+        ],
+        estimatedMinutes: 20
+      }
+    ]
+  }]
+});
+
+export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse, textileQualityCourse, shrinkageLearningCourse]);
