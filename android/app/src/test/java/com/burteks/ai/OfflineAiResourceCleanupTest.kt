@@ -150,6 +150,37 @@ class OfflineAiResourceCleanupTest {
     }
 
     @Test
+    fun doesNotCloseResourcesThatWereNeverCreated() {
+        val cleanup = OfflineAiResourceCleanup()
+        var closeCalls = 0
+
+        val failure = cleanup.close(
+            conversationPresent = false,
+            enginePresent = false,
+            closeConversation = { closeCalls++ },
+            closeEngine = { closeCalls++ }
+        )
+
+        assertNull(failure)
+        assertEquals(0, closeCalls)
+        assertTrue(cleanup.isComplete(false, false))
+    }
+
+    @Test
+    fun successfulCloseIsIdempotentAcrossRepeatedCleanupCalls() {
+        val cleanup = OfflineAiResourceCleanup()
+        val calls = mutableListOf<String>()
+        val closeConversation = { calls += "conversation" }
+        val closeEngine = { calls += "engine" }
+
+        assertNull(cleanup.close(true, true, closeConversation, closeEngine))
+        assertNull(cleanup.close(true, true, closeConversation, closeEngine))
+
+        assertEquals(listOf("conversation", "engine"), calls)
+        assertTrue(cleanup.isComplete(true, true))
+    }
+
+    @Test
     fun resetStartsANewResourceLifecycle() {
         val cleanup = OfflineAiResourceCleanup()
         cleanup.close(true, true, {}, {})
