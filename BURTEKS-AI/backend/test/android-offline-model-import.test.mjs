@@ -299,3 +299,16 @@ test('native engine reference uses volatile visibility across Activity worker th
   const activitySource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   assert.match(activitySource, /@Volatile private var offlineAiEngine: OfflineAiEngine\? = null/);
 });
+
+
+test('engine unload detaches both resources and attempts both closes', async () => {
+  const engineSource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/OfflineAiEngine.kt', import.meta.url), 'utf8');
+  const start = engineSource.indexOf('fun unload()');
+  const end = engineSource.indexOf('fun isLoaded()', start);
+  const method = engineSource.slice(start, end);
+  assert.match(method, /conversation = null/);
+  assert.match(method, /engine = null/);
+  assert.match(method, /activeConversation\?\.close\(\)/);
+  assert.match(method, /activeEngine\?\.close\(\)/);
+  assert.match(method, /closeFailure/);
+});
