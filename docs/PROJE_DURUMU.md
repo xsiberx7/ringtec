@@ -2095,3 +2095,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Hata durumunda mevcut workflow tanı kayıtları adımı ADB/logcat ve test raporlarını toplamayı dener.
 - Değişiklik GitHub Actions yapılandırmasıyla sınırlıdır; Android uygulama davranışının düzeldiği veya emülatör testlerinin geçtiği henüz doğrulanmadı. Yeni commit CI sonucu bekleniyor.
 - Fiziksel cihaz kabul testi ve nihai imzalı dağıtım paketi doğrulaması hâlâ gereklidir.
+
+
+## Stage 673 — Android WebView yeniden yükleme testinin kararlılığı
+- Android kalıcılık enstrümantasyon testinde sabit 1,2 saniyelik bekleme kaldırıldı.
+- WebView reload sonrasında beklenen kayıt/ilerleme görünene veya 18 saniyelik test içi süre sınırına ulaşılana kadar 100 ms aralıklarla kontrollü sorgulama yapılır.
+- Bu, yavaş emülatörlerde erken false-negative riskini azaltır; gerçek kalıcılık sonucu yeni Android CI çalışmasıyla doğrulanacaktır.
+- Uygulama çalışma zamanı kodu veya kullanıcı verisi değiştirilmedi. Fiziksel cihaz kabul testi hâlâ gereklidir.
