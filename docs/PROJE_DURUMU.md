@@ -2211,3 +2211,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Önceki Stage 589 CI: backend başarılı, kod kalitesi başarılı; Android koşusu hâlâ emülatör aşamasında/pending zincirinde.
 - Kod commit'i: `98029d78`. Sonraki CI koşuları bu değişikliği doğrulayacak.
 - Gerçek cihazda model çıkarımı ve güvenilir imzalı model henüz doğrulanmadı.
+
+## Stage 591 — Gerçek Android toolchain ile LiteRT-LM uyumluluk kapısının bağlanması
+- Backend Android sözleşme testine gerçek `android/build.gradle.kts`, `android/app/build.gradle.kts` ve CI workflow dosyalarından AGP, Kotlin plugin, LiteRT-LM runtime, minSdk ve Gradle sürümlerini okuyan kontrol eklendi.
+- Test, bu gerçek değerleri mevcut `assessLiteRtLmBuildCompatibility` kapısından geçiriyor; Gradle veya eklenti sürümleri değişip uyumluluk varsayımı güncellenmezse CI yakalayacak.
+- Kontrol sonucu yalnızca `BUILD_CANDIDATE` olabilir; gerçek derleme, ABI ve fiziksel cihaz inference doğrulamasının yerine geçmediği ayrıca assert ediliyor.
+- Kod commit'i: `1a365920`. CI sonucu bekleniyor.
+- Android CI Stage 590 commit zincirinde henüz kuyruğa alınmış durumda; son emülatör kabul koşusu tamamlanmadı.
+- Model yayıncı public key'i ve gerçek imzalı model manifesti henüz sağlanmadı; trust gate kapalı kalıyor.
