@@ -2312,3 +2312,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Yayıncı imza doğrulayıcısı çalışırken görev iptal edilirse doğrulama başarısız kapalı sonuç verir; kesilmiş bir doğrulama güvenilir model olarak kabul edilmez.
 - İmza kontrolü sırasında worker interrupt edilmesi için JVM regresyon testi eklendi; test sonunda thread interrupt bayrağı temizlenir.
 - Bu aşama kod ve test kapsamı değişikliğidir; CI, Android derleme/emülatör ve fiziksel cihaz sonuçları ayrıca doğrulanmalıdır. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 603 — Model güven kapısında eşzamanlı doğrulama kilidi
+- OfflineAiModelTrustGate, ayrı doğrulayıcı nesneleri üzerinden aynı süreçte eşzamanlı model/metadata güven taraması başlatılmasını process-wide AtomicBoolean kilidiyle engeller.
+- Kilit doluyken ikinci doğrulama bekletilmeden fail-closed sonuç verir; ilk doğrulama başarı, hata veya iptal ile bittiğinde kilit finally içinde serbest bırakılır.
+- Ayrı verifier örnekleriyle eşzamanlı doğrulama girişimini kapsayan JVM regresyon testi eklendi.
+- Bu kilit, uygulama içi güven taramalarını seri hale getirir; harici dosya değişikliklerine karşı hash, metadata yeniden okuma ve canonical-path kontrollerinin yerine geçmez.
+- CI, Android derleme/emülatör ve fiziksel cihaz kabul sonuçları ayrıca doğrulanmalıdır. Ara APK/ZIP teslim edilmez.
