@@ -137,3 +137,19 @@ test('numeric inputs reject coercion and ring scenario accepts zero efficiency o
   });
   assert.equal(stoppedScenario.outputs.estimatedNetKg, 0);
 });
+
+test('fabric shrinkage candidate calculates independent dimensional and area changes', () => {
+  const r = evaluateFormula('fabric_shrinkage_candidate', {
+    initialLengthM: 10, initialWidthM: 2, lengthShrinkagePct: 5, widthShrinkagePct: 3
+  });
+  assert.equal(r.outputs.theoreticalFinalLengthM, 9.5);
+  assert.equal(r.outputs.theoreticalFinalWidthM, 1.94);
+  assert.equal(r.outputs.initialAreaM2, 20);
+  assert.equal(r.outputs.theoreticalFinalAreaM2, 18.43);
+  assert.ok(r.outputs.areaChangePct < 0);
+  assert.ok(r.warnings.length);
+});
+test('fabric shrinkage candidate rejects invalid dimensional inputs and percentages', () => {
+  assert.throws(() => evaluateFormula('fabric_shrinkage_candidate', {initialLengthM:0,initialWidthM:2,lengthShrinkagePct:5,widthShrinkagePct:3}));
+  assert.throws(() => evaluateFormula('fabric_shrinkage_candidate', {initialLengthM:10,initialWidthM:2,lengthShrinkagePct:100,widthShrinkagePct:3}));
+});
