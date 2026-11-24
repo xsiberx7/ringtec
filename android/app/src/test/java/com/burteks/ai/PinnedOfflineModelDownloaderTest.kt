@@ -20,7 +20,7 @@ class PinnedOfflineModelDownloaderTest {
         connectionFactory: (URL) -> HttpsURLConnection = {
             throw AssertionError("This test must not open a network connection.")
         }
-    ) = PinnedOfflineModelDownloader(connectionFactory) { source, destination ->
+    ) = PinnedOfflineModelDownloader(connectionFactory, { Long.MAX_VALUE }) { source, destination ->
         Files.move(
             source.toPath(),
             destination.toPath(),

@@ -21,6 +21,7 @@ internal class PinnedOfflineModelDownloader(
     private val connectionFactory: (URL) -> HttpsURLConnection = {
         it.openConnection() as HttpsURLConnection
     },
+    private val storageAvailableBytes: (File) -> Long = { it.usableSpace },
     private val atomicRename: (File, File) -> Unit = { source, destination ->
         Os.rename(source.absolutePath, destination.absolutePath)
     }
@@ -68,11 +69,22 @@ internal class PinnedOfflineModelDownloader(
                 discardPartial(stagingFile, metadataFile)
             }
         }
-        writeResumeMetadata(metadataFile, initialUri.toASCIIString())
-
         if (stagingFile.isFile && stagingFile.length() == expectedBytes) {
             return promoteVerifiedArtifact(stagingFile)
         }
+
+        val partialBytes = stagingFile.takeIf { it.isFile }?.length() ?: 0L
+        val availableBytes = storageAvailableBytes(parent)
+        if (!OfflineModelDownloadPolicy.hasSufficientStorage(
+                availableBytes,
+                partialBytes,
+                expectedBytes,
+                MIN_FREE_SPACE_RESERVE_BYTES
+            )
+        ) {
+            throw java.io.IOException("Model indirmek için yeterli boş alan yok; en azından indirme payı ve güvenlik rezervi gerekli.")
+        }
+        writeResumeMetadata(metadataFile, initialUri.toASCIIString())
 
         var currentUri = initialUri
         var redirects = 0
@@ -364,6 +376,7 @@ internal class PinnedOfflineModelDownloader(
         const val READ_TIMEOUT_MS = 45_000
         const val MAX_REDIRECTS = 5
         const val MAX_METADATA_BYTES = 16 * 1024L
+        const val MIN_FREE_SPACE_RESERVE_BYTES = 128L * 1024L * 1024L
         const val BUFFER_SIZE = 256 * 1024
         val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
     }

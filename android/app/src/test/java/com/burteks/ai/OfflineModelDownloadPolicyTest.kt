@@ -193,4 +193,14 @@ class OfflineModelDownloadPolicyTest {
         )
     }
 
+    @Test
+    fun storagePreflightAccountsForPartialBytesAndSafetyReserve() {
+        assertTrue(OfflineModelDownloadPolicy.hasSufficientStorage(800L, 400L, 1_000L, 200L))
+        assertFalse(OfflineModelDownloadPolicy.hasSufficientStorage(599L, 400L, 1_000L, 200L))
+        assertFalse(OfflineModelDownloadPolicy.hasSufficientStorage(-1L, 0L, 1_000L, 0L))
+        assertFalse(OfflineModelDownloadPolicy.hasSufficientStorage(1_000L, -1L, 1_000L, 0L))
+        assertFalse(OfflineModelDownloadPolicy.hasSufficientStorage(1_000L, 0L, 1_000L, -1L))
+        assertFalse(OfflineModelDownloadPolicy.hasSufficientStorage(Long.MAX_VALUE, 0L, Long.MAX_VALUE, 1L))
+    }
+
 }
