@@ -38,20 +38,27 @@ async function readZipEntries(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  let eocd=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}}
  if(eocd<0)throw new Error('ZIP directory missing');
- const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true),directorySize=view.getUint32(eocd+12,true);let offset=centralOffset;if(centralOffset+directorySize>bytes.length)throw new Error('Invalid ZIP directory');
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true),directorySize=view.getUint32(eocd+12,true);let offset=centralOffset;
+ if(count>512||directorySize>1000000||centralOffset+directorySize>eocd||centralOffset+directorySize>bytes.length)throw new Error('ZIP directory exceeds structural limits');
+ if(count===0xffff||centralOffset===0xffffffff||directorySize===0xffffffff)throw new Error('ZIP64 unsupported');
  const entries=new Map();
  for(let i=0;i<count;i++){
-  if(offset+46>bytes.length||view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
-  const method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),uncompressedSize=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
+  if(offset+46>centralOffset+directorySize||view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
+  const flags=view.getUint16(offset+8,true),method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),uncompressedSize=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
+  if(flags&1)throw new Error('Encrypted ZIP unsupported');
+  if(localOffset>=centralOffset||offset+46+nameLength+extraLength+commentLength>centralOffset+directorySize)throw new Error('Invalid ZIP entry bounds');
   const name=new TextDecoder().decode(bytes.slice(offset+46,offset+46+nameLength));
+  if(!name||entries.has(name))throw new Error('Invalid or duplicate ZIP entry');
   entries.set(name,{method,compressedSize,uncompressedSize,localOffset});offset+=46+nameLength+extraLength+commentLength;
  }
+ if(offset!==centralOffset+directorySize)throw new Error('ZIP directory length mismatch');
  return async(name)=>{
   const entry=entries.get(name);if(!entry)return '';
   if(entry.uncompressedSize>MAX_ZIP_ENTRY_BYTES)throw new Error('ZIP entry exceeds expansion limit');
-  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
-  const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),compressed=bytes.slice(start,start+entry.compressedSize);
-  if(start+entry.compressedSize>bytes.length)throw new Error('Truncated ZIP entry');
+  const p=entry.localOffset;if(p+30>centralOffset||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
+  const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),end=start+entry.compressedSize;
+  if(start>centralOffset||end>centralOffset||end<start)throw new Error('ZIP payload outside data region');
+  const compressed=bytes.slice(start,end);
   if(entry.method===0)return new TextDecoder().decode(compressed);
   if(entry.method!==8||typeof DecompressionStream!=='function')throw new Error('ZIP compression unsupported');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
