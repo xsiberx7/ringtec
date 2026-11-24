@@ -1,3 +1,9 @@
+# Stage 611 — Model güven durumu değişince çalışma zamanı senkronizasyonu
+- Model durumu yenilendiğinde yayıncı imzası artık doğrulanmıyorsa ve çevrimdışı çalışma zamanı yüklü/yükleniyor/yanıt üretiyorsa, UI eski güven durumuna dayanarak modeli kullanılabilir bırakmaz.
+- Bekleyen öğretmen bağlamı temizlenir ve native model köprüsünden güvenli bellekten çıkarma istenir; işlem Android'in tekil çalışma zamanı kuyruğunda sıralanır.
+- Böylece model kaldırma, bozuk/eksik dosya veya imza doğrulamasının kaybolması sonrasında eski runtime durumunun ekranda kullanılabilir görünmesi engellenir.
+- Modelin yayıncı anahtarı ve imzalı model dosyası hâlâ sağlanmadığından gerçek inference kabulü kapalıdır. Kaynak sözleşme testi eklendi; CI/Android derleme ve cihaz doğrulaması sonuçları ayrıca izlenecek.
+
 # Stage 581 — Çevrimdışı öğretmen kimliği tutarlılığı
 - Android LiteRT-LM sistem talimatında kalan eski BURTEKS-AI ürün adı TEXORA-AI olarak düzeltildi.
 - Android native sözleşme testine çevrimdışı öğretmenin TEXORA-AI kimliğini kullandığını doğrulayan kontrol eklendi.
