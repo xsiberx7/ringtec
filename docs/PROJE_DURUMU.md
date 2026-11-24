@@ -2573,3 +2573,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Hesaplama ekranına dört giriş alanı eklendi ve formül kataloğu sözleşmesi güncellendi.
 - Regresyon testleri geçerli dağılımı ve hatalı toplam/negatif oran senaryolarını kapsar.
 - Hesap teoriktir; nem, fire, proses kaybı veya gerçek üretim reçetesi yönetimi içermez.
+
+
+## Stage 638 — İplik karışımı teorik maliyet simülasyonu
+- yarn_blend_cost_candidate eklendi: pamuk/polyester/elastan yüzdeleri ve varsayımsal kg birim fiyatlarından bileşen kütleleri, malzeme maliyetleri, işleme maliyeti, toplam maliyet ve tahmini kg maliyeti hesaplanır.
+- Yüzde toplamı yüzde 100 (±0,01 tolerans) olmalı; negatif fiyat ve maliyetler reddedilir.
+- Hesaplama ekranına yeni simülasyon formu eklendi; para birimi kullanıcı girdileriyle aynı kabul edilir.
+- Regresyon testleri geçerli maliyet dağılımı, eksik yüzde ve negatif fiyat durumlarını kapsar.
+- Stage 637 kataloğundaki eksik fiber_blend_candidate kayıt hatası da düzeltilerek iki formül listFormulaIds kataloğuna eklendi.
+- Vergi, fire, enerji, finansman, genel gider ve ticari iskonto kapsam dışıdır; gerçek maliyet/üretim kaydı tutulmaz.
