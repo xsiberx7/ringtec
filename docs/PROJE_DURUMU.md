@@ -2114,3 +2114,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android tarafındaki mevcut ML Kit OCR köprüsü fotoğraf ve PDF OCR akışlarıyla birlikte kullanılmaya devam ediyor; OCR metni dosya işlemcisi üzerinden asistan bağlamına alınır.
 - OCR sonuçları, canlı multimodal model bağlantısı olmadığı sürece yerel metin çıkarımı ve sınırlı yerel işlem katmanı kapsamında değerlendirilir; genel AI analizi garanti edilmez.
 - Kod GitHub'a kaydedildi. Test, CI, Android derlemesi ve fiziksel cihaz kabulü bu aşamada çalıştırılmadı.
+
+
+# Stage 578 — Belge ve fotoğraf giriş boyut sınırı
+- Yerel dosya metin çıkarma katmanının dosya boyutu üst sınırı 1,5 MB'tan 4 MB'a yükseltildi; fotoğraf ve PDF ekleme akışlarında daha geniş kaynak dosyası kabulünü destekler.
+- Native OCR köprüleri kendi 4 MB işlenmiş payload sınırlarını ve sayfa/çıktı sınırlarını korur.
+- Kod GitHub'a kaydedildi. Test, CI, Android build ve cihaz kabulü bu aşamada çalıştırılmadı.
