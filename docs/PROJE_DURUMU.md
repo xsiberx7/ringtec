@@ -2565,3 +2565,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - `blend_mass_candidate` için kullanıcı arayüzü alan şeması eklendi: toplam karışım kütlesi ve bileşen yüzdesi.
 - Karışım hesabı regresyon testleri eklendi; bileşen kütlesi ve kalan kütle ayrı doğrulanıyor, sıfır veya yüzde 100 üzeri oran reddediliyor.
 - Bu özellik yalnızca teorik/eğitsel hesap içindir; gerçek stok, üretim veya reçete kaydı tutmaz.
+
+
+## Stage 637 — Üç bileşenli lif karışım hesaplama
+- Formula Engine'e fiber_blend_candidate eklendi. Toplam teorik karışım kütlesi ile pamuk, polyester ve elastan yüzdelerinden ayrı bileşen kütleleri hesaplanır.
+- Yüzdelerin toplamı yüzde 100 (±0,01 tolerans) değilse hesaplama reddedilir; negatif ve yüzde 100 üzeri bileşen oranları kabul edilmez.
+- Hesaplama ekranına dört giriş alanı eklendi ve formül kataloğu sözleşmesi güncellendi.
+- Regresyon testleri geçerli dağılımı ve hatalı toplam/negatif oran senaryolarını kapsar.
+- Hesap teoriktir; nem, fire, proses kaybı veya gerçek üretim reçetesi yönetimi içermez.
