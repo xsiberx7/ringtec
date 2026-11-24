@@ -53,7 +53,7 @@ test('all Supabase migrations avoid invalid plural PostgreSQL COMMENT ON TABLES 
   assert.ok(sqlFiles.length > 0, 'Supabase migration directory must not be empty');
   for (const name of sqlFiles) {
     const sql = await readFile(new URL('supabase/migrations/' + name, root), 'utf8');
-    assert.doesNotMatch(sql, /comment\\s+on\\s+tables\\b/i, name + ' must use singular COMMENT ON TABLE statements');
+    assert.doesNotMatch(sql, /comment\s+on\s+tables\b/i, name + ' must use singular COMMENT ON TABLE statements');
   }
 });
 
