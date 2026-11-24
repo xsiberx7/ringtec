@@ -23,4 +23,5 @@ alter table public.texora_formula_source_links enable row level security;
 alter table public.texora_report_integrity_reviews enable row level security;
 revoke all on public.texora_formula_source_links from anon, authenticated;
 revoke all on public.texora_report_integrity_reviews from anon, authenticated;
-comment on tables public.texora_formula_source_links, public.texora_report_integrity_reviews is 'Educational traceability/review metadata; trusted API and human review required, not operational records.';
+comment on table public.texora_formula_source_links is 'Educational traceability/review metadata; trusted API and human review required, not operational records.';
+comment on table public.texora_report_integrity_reviews is 'Educational traceability/review metadata; trusted API and human review required, not operational records.';
