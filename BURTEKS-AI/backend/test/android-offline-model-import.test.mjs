@@ -206,3 +206,15 @@ test('app resume rechecks offline runtime status only while trusted activity is 
   assert.match(resume, /!offlineAiShuttingDown && !isFinishing && !isDestroyed && isTrustedAppOrigin\(\)/);
   assert.match(resume, /getRuntimeStatus/);
 });
+
+
+test('busy runtime events invalidate pending teacher context and reset generation controls', () => {
+  const runtimeStart = main.indexOf("window.addEventListener('burteks-ai-runtime'");
+  const runtimeEnd = main.indexOf('window.AndroidOfflineModel?.getRuntimeStatus?.()', runtimeStart);
+  const handler = main.slice(runtimeStart, runtimeEnd);
+  assert.match(handler, /detail\.status === 'error' \|\| detail\.status === 'busy'/);
+  const busyHandling = handler.slice(handler.indexOf("detail.status === 'error' || detail.status === 'busy'"));
+  assert.match(busyHandling, /pendingTeacherContext = null/);
+  assert.match(busyHandling, /runtimeGenerating = false/);
+  assert.match(busyHandling, /detail\.status === 'busy'/);
+});
