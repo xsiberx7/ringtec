@@ -59,9 +59,14 @@ internal class OfflineAiEngine(
     private val lock = Any()
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
+    private var conversationClosed = false
+    private var engineClosed = false
 
     fun load(modelFile: File) = synchronized(lock) {
-        if (engine != null && conversation != null) return@synchronized
+        if (engine != null || conversation != null) {
+            if (engine != null && conversation != null && !conversationClosed && !engineClosed) return@synchronized
+            throw IllegalStateException("Önceki model kaldırma işlemi tamamlanmadı; yeniden yüklemeden önce kaldırmayı tekrar deneyin.")
+        }
         val deviceAssessment = OfflineAiDeviceEligibility.assess(appContext)
         require(deviceAssessment.eligible) {
             deviceAssessment.reasons.joinToString(" ")
@@ -121,13 +126,32 @@ internal class OfflineAiEngine(
     fun unload() = synchronized(lock) {
         val activeConversation = conversation
         val activeEngine = engine
+        var failure: Exception? = null
+
+        if (activeConversation != null && !conversationClosed) {
+            try {
+                activeConversation.close()
+                conversationClosed = true
+            } catch (error: Exception) {
+                failure = error
+            }
+        }
+
+        if (activeEngine != null && !engineClosed) {
+            try {
+                activeEngine.close()
+                engineClosed = true
+            } catch (error: Exception) {
+                if (failure == null) failure = error else failure.addSuppressed(error)
+            }
+        }
+
+        if (failure != null) throw failure
+
         conversation = null
         engine = null
-        try {
-            activeConversation?.close()
-        } finally {
-            activeEngine?.close()
-        }
+        conversationClosed = false
+        engineClosed = false
     }
 
     fun isLoaded(): Boolean = synchronized(lock) {
