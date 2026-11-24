@@ -80,39 +80,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio -camera-back none -camera-front none
           disable-animations: true
           script: |
-            bash -euo pipefail <<'TEXORA_BASH'
-            set -eu
-            timeout 300s sh -c 'until adb -s emulator-5554 get-state 2>/dev/null | grep -qx device; do adb reconnect offline >/dev/null 2>&1 || true; sleep 5; done'
-            timeout 180s bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 3; done'
-            diagnostics_dir="$RUNNER_TEMP/texora-android-emulator-diagnostics"
-            collect_emulator_diagnostics() {
-              status=$?
-              trap - EXIT
-              if [[ "$status" -ne 0 ]]; then
-                mkdir -p "$diagnostics_dir"
-                {
-                  echo "=== ADB devices ==="
-                  timeout 20s adb devices -l || true
-                  echo "=== Emulator boot state ==="
-                  timeout 20s adb -s emulator-5554 shell getprop sys.boot_completed || true
-                  echo "=== Android logcat (all buffers, last 10000 lines) ==="
-                  timeout 60s adb -s emulator-5554 logcat -b all -d -t 10000 || true
-                } > "$diagnostics_dir/emulator-diagnostics.txt" 2>&1
-                timeout 120s adb -s emulator-5554 bugreport "$diagnostics_dir/bugreport.zip" \
-                  > "$diagnostics_dir/bugreport-command.txt" 2>&1 || true
-                while IFS= read -r -d '' report; do
-                  relative="${report#android/app/build/}"
-                  mkdir -p "$diagnostics_dir/test-output/$(dirname "$relative")"
-                  cp "$report" "$diagnostics_dir/test-output/$relative" || true
-                done < <(find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests \
-                  -maxdepth 6 -type f \( -name '*.xml' -o -name '*.log' -o -name '*.txt' -o -name '*.textproto' \) -print0 2>/dev/null)
-                find "$diagnostics_dir" -maxdepth 8 -type f -print > "$diagnostics_dir/collected-files.txt" 2>&1 || true
-              fi
-              exit "$status"
-            }
-            trap collect_emulator_diagnostics EXIT
-            timeout 1500s gradle -p android connectedDebugAndroidTest
-            TEXORA_BASH
+            printf '%s' 'c2V0IC1ldQp0aW1lb3V0IDMwMHMgc2ggLWMgJ3VudGlsIGFkYiAtcyBlbXVsYXRvci01NTU0IGdldC1zdGF0ZSAyPi9kZXYvbnVsbCB8IGdyZXAgLXF4IGRldmljZTsgZG8gYWRiIHJlY29ubmVjdCBvZmZsaW5lID4vZGV2L251bGwgMj4mMSB8fCB0cnVlOyBzbGVlcCA1OyBkb25lJwp0aW1lb3V0IDE4MHMgYmFzaCAtYyAndW50aWwgWyAiJChhZGIgLXMgZW11bGF0b3ItNTU1NCBzaGVsbCBnZXRwcm9wIHN5cy5ib290X2NvbXBsZXRlZCAyPi9kZXYvbnVsbCB8IHRyIC1kICJcciIpIiA9ICIxIiBdOyBkbyBzbGVlcCAzOyBkb25lJwpkaWFnbm9zdGljc19kaXI9IiRSVU5ORVJfVEVNUC90ZXhvcmEtYW5kcm9pZC1lbXVsYXRvci1kaWFnbm9zdGljcyIKY29sbGVjdF9lbXVsYXRvcl9kaWFnbm9zdGljcygpIHsKICBzdGF0dXM9JD8KICB0cmFwIC0gRVhJVAogIGlmIFtbICIkc3RhdHVzIiAtbmUgMCBdXTsgdGhlbgogICAgbWtkaXIgLXAgIiRkaWFnbm9zdGljc19kaXIiCiAgICB7CiAgICAgIGVjaG8gIj09PSBBREIgZGV2aWNlcyA9PT0iCiAgICAgIHRpbWVvdXQgMjBzIGFkYiBkZXZpY2VzIC1sIHx8IHRydWUKICAgICAgZWNobyAiPT09IEVtdWxhdG9yIGJvb3Qgc3RhdGUgPT09IgogICAgICB0aW1lb3V0IDIwcyBhZGIgLXMgZW11bGF0b3ItNTU1NCBzaGVsbCBnZXRwcm9wIHN5cy5ib290X2NvbXBsZXRlZCB8fCB0cnVlCiAgICAgIGVjaG8gIj09PSBBbmRyb2lkIGxvZ2NhdCAoYWxsIGJ1ZmZlcnMsIGxhc3QgMTAwMDAgbGluZXMpID09PSIKICAgICAgdGltZW91dCA2MHMgYWRiIC1zIGVtdWxhdG9yLTU1NTQgbG9nY2F0IC1iIGFsbCAtZCAtdCAxMDAwMCB8fCB0cnVlCiAgICB9ID4gIiRkaWFnbm9zdGljc19kaXIvZW11bGF0b3ItZGlhZ25vc3RpY3MudHh0IiAyPiYxCiAgICB0aW1lb3V0IDEyMHMgYWRiIC1zIGVtdWxhdG9yLTU1NTQgYnVncmVwb3J0ICIkZGlhZ25vc3RpY3NfZGlyL2J1Z3JlcG9ydC56aXAiIFwKICAgICAgPiAiJGRpYWdub3N0aWNzX2Rpci9idWdyZXBvcnQtY29tbWFuZC50eHQiIDI+JjEgfHwgdHJ1ZQogICAgd2hpbGUgSUZTPSByZWFkIC1yIC1kICcnIHJlcG9ydDsgZG8KICAgICAgcmVsYXRpdmU9IiR7cmVwb3J0I2FuZHJvaWQvYXBwL2J1aWxkL30iCiAgICAgIG1rZGlyIC1wICIkZGlhZ25vc3RpY3NfZGlyL3Rlc3Qtb3V0cHV0LyQoZGlybmFtZSAiJHJlbGF0aXZlIikiCiAgICAgIGNwICIkcmVwb3J0IiAiJGRpYWdub3N0aWNzX2Rpci90ZXN0LW91dHB1dC8kcmVsYXRpdmUiIHx8IHRydWUKICAgIGRvbmUgPCA8KGZpbmQgYW5kcm9pZC9hcHAvYnVpbGQvb3V0cHV0cy9hbmRyb2lkVGVzdC1yZXN1bHRzIGFuZHJvaWQvYXBwL2J1aWxkL3JlcG9ydHMvYW5kcm9pZFRlc3RzIFwKICAgICAgLW1heGRlcHRoIDYgLXR5cGUgZiBcKCAtbmFtZSAnKi54bWwnIC1vIC1uYW1lICcqLmxvZycgLW8gLW5hbWUgJyoudHh0JyAtbyAtbmFtZSAnKi50ZXh0cHJvdG8nIFwpIC1wcmludDAgMj4vZGV2L251bGwpCiAgICBmaW5kICIkZGlhZ25vc3RpY3NfZGlyIiAtbWF4ZGVwdGggOCAtdHlwZSBmIC1wcmludCA+ICIkZGlhZ25vc3RpY3NfZGlyL2NvbGxlY3RlZC1maWxlcy50eHQiIDI+JjEgfHwgdHJ1ZQogIGZpCiAgZXhpdCAiJHN0YXR1cyIKfQp0cmFwIGNvbGxlY3RfZW11bGF0b3JfZGlhZ25vc3RpY3MgRVhJVAp0aW1lb3V0IDE1MDBzIGdyYWRsZSAtcCBhbmRyb2lkIGNvbm5lY3RlZERlYnVnQW5kcm9pZFRlc3Q=' | base64 --decode | bash -euo pipefail
 
       - name: Emülatör hata tanı kayıtlarını yükle
         if: failure()
