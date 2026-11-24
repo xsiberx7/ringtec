@@ -28,8 +28,10 @@ test('APK asset verification uses a single-escaped service-worker path matcher',
   assert.ok(!matcher.includes("\\\\./"), 'path matcher must not escape the literal dot twice');
 });
 
-test('Android emulator runner script is POSIX sh compatible', () => {
-  assert.ok(workflow.includes('            set -eu\n'));
-  assert.ok(!workflow.includes('            set -euo pipefail'));
-  assert.ok(workflow.includes("timeout 300s sh -c 'until adb -s emulator-5554 get-state"));
+test('Android emulator runner sends its complete script to one Bash process', () => {
+  assert.match(
+    workflow,
+    /script: \|\n\s+printf '%s' '[A-Za-z0-9+/=]+' \| base64 --decode \| bash -euo pipefail/
+  );
+  assert.ok(!workflow.includes("bash -euo pipefail <<'TEXORA_BASH'"));
 });
