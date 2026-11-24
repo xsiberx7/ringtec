@@ -219,7 +219,7 @@ function readPdfStreams(raw){
   if(eol==='\r'&&raw[start]==='\n')start++;
   const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
   const dictionary=dictStart>=0&&dictEnd>dictStart&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
-  const lengthMatch=dictionary.match(/\/Length\s+(\d+)\b/);
+  const lengthMatch=dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R\b)/);
   if(!lengthMatch){
    const fallback=raw.indexOf('\nendstream',start);
    if(fallback<0)throw new Error('PDF stream terminator missing');
