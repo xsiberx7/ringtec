@@ -37,8 +37,9 @@ class OfflineAiDeviceEligibilityTest {
         )
 
         assertFalse(result.eligible)
-        assertEquals(2, result.reasons.size)
+        assertEquals(3, result.reasons.size)
         assertTrue(result.reasons.any { it.contains("RAM 6 GB") })
+        assertTrue(result.reasons.any { it.contains("Kullanılabilir RAM 3 GB") })
         assertTrue(result.reasons.any { it.contains("3 GB boş depolama") })
     }
 
@@ -48,6 +49,7 @@ class OfflineAiDeviceEligibilityTest {
             supportedAbis = listOf("x86_64", "armeabi-v7a"),
             totalRamBytes = sixGb,
             lowMemory = false,
+            availableRamBytes = threeGb,
             freeStorageBytes = threeGb
         )
 
@@ -62,6 +64,7 @@ class OfflineAiDeviceEligibilityTest {
             supportedAbis = listOf("arm64-v8a"),
             totalRamBytes = sixGb,
             lowMemory = true,
+            availableRamBytes = threeGb,
             freeStorageBytes = threeGb
         )
 
@@ -75,6 +78,7 @@ class OfflineAiDeviceEligibilityTest {
             supportedAbis = listOf("arm64-v8a"),
             totalRamBytes = null,
             lowMemory = null,
+            availableRamBytes = null,
             freeStorageBytes = threeGb
         )
 
@@ -83,11 +87,25 @@ class OfflineAiDeviceEligibilityTest {
     }
 
     @Test
+    fun rejectsAvailableRamBelowThreeGbEvenWhenTotalRamIsSufficient() {
+        val result = OfflineAiDeviceEligibility.assessSignals(
+            supportedAbis = listOf("arm64-v8a"),
+            totalRamBytes = sixGb,
+            lowMemory = false,
+            availableRamBytes = threeGb - 1,
+            freeStorageBytes = threeGb
+        )
+        assertFalse(result.eligible)
+        assertTrue(result.reasons.any { it.contains("Kullanılabilir RAM 3 GB") })
+    }
+
+    @Test
     fun accumulatesIndependentDeviceEligibilityReasons() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("x86_64"),
             totalRamBytes = null,
             lowMemory = null,
+            availableRamBytes = null,
             freeStorageBytes = 0L
         )
 
