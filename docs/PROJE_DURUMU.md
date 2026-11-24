@@ -2288,3 +2288,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kapanış sonrasında model aktarım sonucu WebView'e gönderilmez; executor görevi reddederse işlem bayrağı sıfırlanır.
 - Model aktarım/kurulum iptali ve kapanış davranışı backend Android sözleşme testine eklendi.
 - CI, Android derleme/emülatör ve fiziksel cihaz doğrulaması ayrıca beklenir; bu aşamada testlerin çalıştırıldığı iddia edilmez. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 600 — Android model yaşam döngüsünde görev kabul güvenliği
+- Model durumu sorguları, çevrimdışı çalışma zamanı sorguları, model yükleme/boşaltma ve kaldırma akışları korumalı executor yardımcılarına taşındı.
+- Model içe aktarma executor'ı için kapanış denetimli görev kabulü eklendi; Activity kapanırken yeni iş kabul edilmiyor ve kuyruktaki iş gövdesi çalıştırılmıyor.
+- Model kaldırma sırasında çevrimdışı görev veya dosya silme görevi reddedilirse kaldırma kilidi açık kalmıyor.
+- Activity kapanışındaki native model boşaltma görevi reddedilse de kapanış akışı devam ediyor.
+- Android köprü çağrılarının doğrudan executor kullanımını engelleyen backend sözleşme testi eklendi.
+- CI/Android derleme/emülatör/fiziksel cihaz sonuçları henüz doğrulanmış değildir; ara APK/ZIP teslim edilmez.
