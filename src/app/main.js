@@ -1283,7 +1283,10 @@ function bindCalculator() {
   select.addEventListener('change', () => {
     const schema = getFormulaSchema(select.value);
     description.textContent = schema.description;
-    form.innerHTML = `${schema.fields.map((field) => `
+    form.innerHTML = `${schema.fields.map((field) => field.type === 'select' ? `
+      <label class="field-label">${field.label}
+        <select class="control" name="${field.name}" required>${field.options.map((option) => `<option value="${option.value}">${option.label}</option>`).join('')}</select>
+      </label>` : `
       <label class="field-label">${field.label}
         <input class="control" type="number" name="${field.name}" min="${field.min}" ${field.max ? "max=\"" + field.max + "\"" : ""} step="${field.step}" required inputmode="decimal">
       </label>`).join('')}
@@ -1293,7 +1296,7 @@ function bindCalculator() {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const input = Object.fromEntries([...form.querySelectorAll('input[name]')].map((field) => [field.name, Number(field.value)]));
+    const input = Object.fromEntries([...form.querySelectorAll('[name]')].map((field) => [field.name, field.tagName === 'SELECT' ? field.value : Number(field.value)]));
     try {
       const output = evaluateFormula(select.value, input);
       result.innerHTML = `<strong>Teorik sonuç</strong><pre></pre><p class="result-status">${output.status}</p><ul>${output.warnings.map((warning) => `<li>${warning}</li>`).join('')}</ul>`;
