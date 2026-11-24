@@ -221,3 +221,24 @@ class OfflineAiModelTrustGateTest {
             fixture.cleanup()
         }
     }
+
+
+    @Test
+    fun rejectsSymbolicLinkModelAndMetadataFiles() {
+        val fixture = createFixture()
+        try {
+            val modelLink = File(fixture.directory, "model-link.litertlm")
+            Files.createSymbolicLink(modelLink.toPath(), fixture.modelFile.toPath())
+            assertFalse(fixture.gate.verify(modelLink, fixture.metadataFile, fixture.modelFile.name))
+
+            val metadataLink = File(fixture.directory, "metadata-link.json")
+            Files.createSymbolicLink(metadataLink.toPath(), fixture.metadataFile.toPath())
+            assertFalse(fixture.gate.verify(fixture.modelFile, metadataLink))
+        } catch (_: UnsupportedOperationException) {
+            // Symbolic links are not available on every host filesystem.
+        } catch (_: java.nio.file.FileSystemException) {
+            // Some Windows runners require elevated privileges for symlink creation.
+        } finally {
+            fixture.cleanup()
+        }
+    }
