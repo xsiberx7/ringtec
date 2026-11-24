@@ -687,6 +687,17 @@ test('signed model import stages bytes, verifies manifest and rolls back failed 
 });
 
 
+test('removing the installed offline model clears runtime UI state and refreshes trust status', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
+  assert.match(activity, /private fun deleteInstalledModel\(\)[\s\S]*?notifyOfflineAiRuntime\("unloaded"/);
+  assert.match(activity, /notifyOfflineAiRuntime\("unloaded"[\s\S]*?notifyModelImportResult/);
+  assert.match(activity, /notifyModelImportResult\([\s\S]*?inspectInstalledModel\(\)/);
+  assert.match(main, /burteks-ai-model-import[\s\S]*?if \(event\.detail\?\.status === 'success'\) window\.AndroidOfflineModel\?\.getModelStatus\?\.\(\)/);
+  assert.match(main, /burteks-ai-runtime[\s\S]*?if \(detail\.status === 'unloaded'\)[\s\S]*?runtimeLoaded = false/);
+});
+
+
 test('native offline AI bridge serializes model load, generation and unload off the UI thread', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   assert.match(activity, /private val offlineAiExecutor = Executors\.newSingleThreadExecutor\(\)/);
