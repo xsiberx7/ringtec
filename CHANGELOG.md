@@ -158,3 +158,8 @@
 - Aynı testte Teknik Bilgi Merkezi kaynak taslağının WebView yeniden yüklemesinden sonra tekrar görünmesi doğrulanır.
 - Testler uygulamanın mevcut yerel depolama anahtarlarını ve kullanıcı verisini kullanır; yeni veri sunucusu veya canlı işletme entegrasyonu eklenmedi.
 - Test, Android emülatör CI tamamlanmadan başarılı kabul edilmez; fiziksel cihaz testi ayrıca gereklidir.
+
+
+## Stage 669 — Android kalıcılık test verisi izolasyonu
+- WebView yeniden yükleme testindeki yerel kaynak kimliği her test çalıştırmasında benzersiz üretilir; önceki emülatör test çalıştırmalarından kalan kayıtlarla çakışmaz.
+- Değişiklik yalnızca Android enstrümantasyon test verisini etkiler; kullanıcı verisi veya uygulama depolama anahtarları değiştirilmez.
