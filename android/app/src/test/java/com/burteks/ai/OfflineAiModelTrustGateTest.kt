@@ -262,7 +262,7 @@ class OfflineAiModelTrustGateTest {
 
 
     @Test
-    fun rejectsConcurrentTrustScanAcrossVerifierInstances() {
+    fun serializesConcurrentTrustScansAcrossVerifierInstances() {
         val fixture = createFixture()
         val enteredVerifier = CountDownLatch(1)
         val releaseVerifier = CountDownLatch(1)
@@ -279,12 +279,18 @@ class OfflineAiModelTrustGateTest {
             val worker = Thread { firstResult.set(blockingGate.verify(fixture.modelFile, fixture.metadataFile)) }
             worker.start()
             assertTrue(enteredVerifier.await(5, TimeUnit.SECONDS))
-            assertFalse(OfflineAiModelTrustGate(PublisherSignatureVerifier { _, _, _ -> true })
-                .verify(fixture.modelFile, fixture.metadataFile))
+            val secondResult = AtomicReference<Boolean?>(null)
+            val secondWorker = Thread { secondResult.set(OfflineAiModelTrustGate(PublisherSignatureVerifier { _, _, _ -> true }).verify(fixture.modelFile, fixture.metadataFile)) }
+            secondWorker.start()
+            Thread.sleep(100)
+            assertTrue(secondWorker.isAlive)
             releaseVerifier.countDown()
             worker.join(5_000)
+            secondWorker.join(5_000)
             assertFalse(worker.isAlive)
+            assertFalse(secondWorker.isAlive)
             assertTrue(firstResult.get() == true)
+            assertTrue(secondResult.get() == true)
         } finally {
             releaseVerifier.countDown()
             fixture.cleanup()
