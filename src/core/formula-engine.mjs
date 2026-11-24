@@ -236,7 +236,7 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
-    case "yarn_twist_factor_candidate": {
+    case "yarn_twist_factor_candidate", "yarn_twist_contraction_candidate": {
       const tex = positive(input.tex, "İplik inceliği Tex");
       const tpm = positive(input.tpm, "Büküm TPM");
       const tpi = tpm / 39.3700787402;
@@ -245,6 +245,26 @@ export function evaluateFormula(formulaId, input = {}) {
         "TPM, metre başına tur; TPI, inç başına turdur. TPI = TPM / 39,3700787402 dönüşümü kullanılır.",
         "Metrik büküm faktörü αm = TPM × √Tex / 1000 konvansiyonuyla hesaplanır; farklı kaynaklardaki katsayı tanımları ve birim ölçekleri kontrol edilmelidir.",
         "Büküm faktörü mukavemet, uzama, tüylenme veya üretim uygunluğunu tek başına tahmin etmez."
+      ]);
+    }
+    case "yarn_twist_contraction_candidate": {
+      const initialLengthM = positive(input.initialLengthM, "Büküm öncesi iplik uzunluğu");
+      const tex = positive(input.tex, "Büküm öncesi iplik inceliği Tex");
+      const contractionPct = nonNegative(input.contractionPct, "Uzunluk kısalması");
+      if (contractionPct >= 100) throw new Error("Uzunluk kısalması yüzde 100'den küçük olmalıdır.");
+      const finalLengthM = initialLengthM * (1 - contractionPct / 100);
+      const massGrams = initialLengthM * tex / 1000;
+      const effectiveTex = tex / (1 - contractionPct / 100);
+      return result(formulaId, {
+        initialLengthM, finalLengthM, contractionPct, tex,
+        theoreticalMassGrams: massGrams,
+        effectiveTex,
+        lengthChangeM: finalLengthM - initialLengthM
+      }, [
+        "Kısalma yüzdesi büküm öncesi uzunluğa uygulanır; bu değer ölçülmüş veya kullanıcı tarafından varsayılmış bir girdidir.",
+        "İplik kütlesinin büküm sırasında değişmediği ve yalnızca uzunluğun azaldığı kabul edilir.",
+        "Kısalma TPM'den evrensel bir katsayıyla türetilmez; lif, yapı, büküm yönü, gerilim ve proses koşullarına bağlıdır. Bu nedenle hesaplanan etkin Tex teorik kütle/son uzunluk oranıdır.",
+        "Nem, yağ/haşıl, fire, proses kaybı ve ölçüm toleransları dahil değildir; üretim veya kalite kaydı oluşturmaz."
       ]);
     }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
