@@ -218,3 +218,22 @@ test('busy runtime events invalidate pending teacher context and reset generatio
   assert.match(busyHandling, /runtimeGenerating = false/);
   assert.match(busyHandling, /detail\.status === 'busy'/);
 });
+
+
+test('load failure clears and unloads potentially partial native runtime', () => {
+  const loadStart = source.indexOf('fun loadModel()');
+  const generateStart = source.indexOf('fun generate(prompt: String)', loadStart);
+  const loadBridge = source.slice(loadStart, generateStart);
+  assert.match(loadBridge, /offlineAiEngine\?\.unload\(\)/);
+  assert.match(loadBridge, /offlineAiEngine = null/);
+});
+
+test('generation failure tears down native runtime for clean retry', () => {
+  const generateStart = source.indexOf('fun generate(prompt: String)');
+  const unloadStart = source.indexOf('fun unloadModel()', generateStart);
+  const generateBridge = source.slice(generateStart, unloadStart);
+  assert.match(generateBridge, /catch \(error: Exception\)/);
+  assert.match(generateBridge, /offlineAiEngine\?\.unload\(\)/);
+  assert.match(generateBridge, /offlineAiEngine = null/);
+  assert.match(generateBridge, /offlineAiGenerationInProgress\.set\(false\)/);
+});
