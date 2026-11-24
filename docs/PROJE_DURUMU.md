@@ -2453,3 +2453,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kapatma worker'ı shutdown ve trusted-origin durumlarını yeniden kontrol ediyor.
 - Model yükleme görevi executor tarafından kabul edilmezse kullanıcıya hata bildirimi sağlanıyor.
 - Kaynak regresyon testleri eklendi; CI ve cihaz doğrulaması bekleniyor.
+
+
+## Stage 621 — Engine referans görünürlüğü
+- Activity alanındaki native engine referansı worker ve Activity thread'leri arasındaki görünürlük için volatile olarak tanımlandı.
+- Referansın güvenilir biçimde görünmesi, yaşam döngüsü kontrolü için gerekli temel Java memory visibility önlemini sağlar; tek başına thread-safety garantisi değildir.
+- Kaynak regresyon testi eklendi; CI ve cihaz doğrulaması bekleniyor.
