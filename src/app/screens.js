@@ -80,6 +80,14 @@ const FORMULAS = Object.freeze({
       { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0', max: '100', step: 'any' }
     ]
   },
+  blend_mass_candidate: {
+    title: 'Tekstil karışım bileşeni kütle hesabı',
+    description: 'Toplam teorik karışım kütlesi ve bileşen yüzdesinden bileşen ile kalan kütleyi hesaplar.',
+    fields: [
+      { name: 'totalKg', label: 'Toplam karışım kütlesi (kg)', min: '0.0001', step: 'any' },
+      { name: 'percent', label: 'Bileşen oranı (%)', min: '0.0001', max: '100', step: 'any' }
+    ]
+  },
   moisture_regain_candidate: {
     title: "Tekstil nem alma ve nem içeriği",
     description: "Koşullandırılmış ve kuru kütlelerden nem alma (regain) ile nem içeriğini ayrı bazlarda hesaplar.",
