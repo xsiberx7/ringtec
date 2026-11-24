@@ -5,6 +5,8 @@ import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 import { TEXTILE_EDUCATION_SOURCE_CANDIDATES } from './education-source-catalog.js';
 import { MACHINE_FAMILY_EDUCATION_INDEX } from './machine-family-education-index.js';
 import { TEXTILE_LEARNING_RELATIONSHIPS } from './textile-learning-relationships.js';
+import { validateLearningRelationshipCatalog } from '../core/learning-relationship-validation.mjs';
+validateLearningRelationshipCatalog(TEXTILE_LEARNING_RELATIONSHIPS, MACHINE_FAMILY_EDUCATION_INDEX);
 
 const FORMULAS = Object.freeze({
   count_conversion: {
