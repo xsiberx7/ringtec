@@ -14,3 +14,9 @@
 ## Stage 647 — source reference metadata
 - Added educational source-reference metadata schema and contract documentation.
 - No source retrieval, verification, or live deployment.
+
+
+## Stage 648 — knowledge/source linkage
+- Added constrained metadata links between educational subjects and Stage 647 source references.
+- Added role, locator override, duplicate prevention, and source deletion restriction.
+- No source ingestion, verification claim, or live deployment.
