@@ -16,7 +16,8 @@ test('formula catalog contains supported candidates', () => {
     'inventory_feasibility_candidate',
     'denier_conversion',
     'twist_conversion',
-    'blend_mass_candidate'
+    'blend_mass_candidate',
+    'fabric_shrinkage_candidate'
   ]);
 });
 
