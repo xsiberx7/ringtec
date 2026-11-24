@@ -83,3 +83,11 @@ The exact filename, revision, byte count and SHA-256 are pinned in Android sourc
 - This stage changes test coverage only; it does not activate networking, configure a production host, add INTERNET permission or connect the downloader to the UI.
 - Validation is pending on the new commit. The latest Android workflow must complete emulator instrumentation before this stage is considered fully verified.
 
+## Stage 685 — downloader HTTP protocol regression tests
+
+- Added a fake HTTPS connection to exercise the downloader's real response-handling path without downloading the 977 MB model in CI.
+- A valid HTTP 206 response must receive the exact `Range: bytes=4-` request, pass Content-Range and segment-length validation, and append only the validated segment to the existing partial file.
+- The short-body fixture confirms that a syntactically valid partial response is still not mistaken for a complete model; the downloader reports an incomplete transfer and leaves the staged bytes available for a later validated resume.
+- A redirect to a host outside the caller-supplied exact allowlist is rejected before a second connection is opened.
+- These are protocol simulation tests, not proof that the public Hugging Face CDN currently supports range requests from Android. A live small-range probe, complete artifact retrieval and independent SHA-256 re-hash remain required.
+- No production host allowlist, INTERNET permission, UI wiring, automatic download, model activation or offline inference has been enabled. CI validation for this stage is pending.
