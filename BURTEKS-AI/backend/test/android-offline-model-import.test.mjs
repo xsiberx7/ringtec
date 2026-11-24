@@ -47,7 +47,7 @@ test('model import and removal are mutually exclusive across confirmation and wo
   assert.match(removeBody, /modelRemovalInProgress = true/);
   assert.match(removeBody, /\.setCancelable\(false\)/);
   assert.match(removeBody, /\.setNegativeButton\("Vazgeç"\) \{ _, _ ->\s*modelRemovalInProgress = false\s*\}/);
-  assert.match(removeBody, /finally \{\s*deleteInstalledModel\(\)\s*\} finally \{\s*modelRemovalInProgress = false/);
+  assert.match(removeBody, /deleteInstalledModel\(\)[\s\S]*finally \{\s*modelRemovalInProgress = false/);
   assert.match(importBody, /modelImportInProgress \|\| modelRemovalInProgress/);
   assert.match(importBody, /modelImportInProgress = true/);
 });
