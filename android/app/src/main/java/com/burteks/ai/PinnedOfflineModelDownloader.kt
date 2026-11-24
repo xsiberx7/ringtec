@@ -267,12 +267,9 @@ internal class PinnedOfflineModelDownloader(
                 output.write(json.toString().toByteArray(Charsets.UTF_8))
                 output.fd.sync()
             }
-            if (file.exists() && !file.delete()) {
-                throw IllegalStateException("İndirme devam kaydı güncellenemedi.")
-            }
-            if (!temporary.renameTo(file)) {
-                throw IllegalStateException("İndirme devam kaydı atomik olarak kaydedilemedi.")
-            }
+            // Replace the old sidecar atomically. A crash must not leave a
+            // valid partial download without its matching resume metadata.
+            Os.rename(temporary.absolutePath, file.absolutePath)
         } finally {
             temporary.delete()
         }
