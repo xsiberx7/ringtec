@@ -30,6 +30,12 @@ test('uses declared PDF stream length when payload contains endstream-like bytes
  const r=await extractAttachmentText(mockFile('embedded-marker.pdf',pdf,'application/pdf'));
  assert.equal(r.status,'pdf-text');assert.match(r.text,/before\s+endstream\s+inside after/);
 });
+test('extracts PDF streams using an indirect length fallback',async()=>{
+ const content='BT (indirect length text) Tj ET';
+ const pdf='%PDF-1.4\n1 0 obj << /Length 5 0 R >> stream\n'+content+'\nendstream\nendobj\n5 0 obj '+content.length+' endobj\n%%EOF';
+ const r=await extractAttachmentText(mockFile('indirect-length.pdf',pdf,'application/pdf'));
+ assert.equal(r.status,'pdf-text');assert.match(r.text,/indirect length text/);
+});
 test('rejects PDF streams whose declared byte length misses the terminator',async()=>{
  const content='BT (broken boundary) Tj ET';
  const pdf='%PDF-1.4\n1 0 obj << /Length '+(content.length+3)+' >> stream\n'+content+'\nendstream\nendobj\n%%EOF';
