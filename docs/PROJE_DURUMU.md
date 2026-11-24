@@ -2305,3 +2305,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Büyük model özeti çıkarılırken kapanış/interrupt kontrolü ve azami model boyutu uygulanır; Activity kapanırken geç sonuç WebView'e gönderilmez.
 - Yerel SHA-256 bütünlüğü ile yayıncı imzası doğrulaması ayrı durumlar olarak raporlanmaya devam eder; imza anahtarı yapılandırılmamışsa yayıncı doğrulaması başarılı gösterilmez.
 - Android sözleşme testine yeniden keşif güvenlik kontrolleri eklendi. CI ve gerçek cihaz doğrulaması ayrıca beklenmektedir.
+
+
+## Stage 602 — İmzalı model doğrulamasında iptal güvenliği
+- OfflineAiModelTrustGate, metadata okuma ve modelin ilk/ikinci SHA-256 taraması boyunca worker interrupt durumunu kontrol eder.
+- Yayıncı imza doğrulayıcısı çalışırken görev iptal edilirse doğrulama başarısız kapalı sonuç verir; kesilmiş bir doğrulama güvenilir model olarak kabul edilmez.
+- İmza kontrolü sırasında worker interrupt edilmesi için JVM regresyon testi eklendi; test sonunda thread interrupt bayrağı temizlenir.
+- Bu aşama kod ve test kapsamı değişikliğidir; CI, Android derleme/emülatör ve fiziksel cihaz sonuçları ayrıca doğrulanmalıdır. Ara APK/ZIP teslim edilmez.
