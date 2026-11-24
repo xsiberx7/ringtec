@@ -115,7 +115,7 @@ internal class OfflineAiEngine(
             } catch (cleanupError: Exception) {
                 error.addSuppressed(cleanupError)
             }
-            if (conversationClosed && engineClosed) {
+            if ((candidateConversation == null || conversationClosed) && engineClosed) {
                 conversation = null
                 engine = null
                 conversationClosed = false
