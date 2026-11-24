@@ -14,6 +14,15 @@ const FORMULAS = Object.freeze({
     description: 'Pamuk Ne değerinden Nm ve Tex karşılıklarını hesaplar.',
     fields: [{ name: 'ne', label: 'Pamuk Ne', min: '0.0001', step: 'any' }]
   },
+  fabric_dimensions_mass_candidate: {
+    title: 'Kumaş eni, uzunluğu ve teorik kütle',
+    description: 'Kumaş eni, top uzunluğu ve gramajından alanı ve teorik kütleyi hesaplar.',
+    fields: [
+      { name: 'widthM', label: 'Kumaş eni (m)', min: '0.0001', step: 'any' },
+      { name: 'lengthM', label: 'Kumaş uzunluğu (m)', min: '0.0001', step: 'any' },
+      { name: 'gsm', label: 'Kumaş gramajı (g/m²)', min: '0.0001', step: 'any' }
+    ]
+  },
   fabric_gsm_candidate: {
     title: 'Kumaş gramajı',
     description: 'Numune kütlesi ve alanından teorik g/m² hesabı.',
