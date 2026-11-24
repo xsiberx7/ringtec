@@ -9,6 +9,14 @@ import { validateLearningRelationshipCatalog } from '../core/learning-relationsh
 validateLearningRelationshipCatalog(TEXTILE_LEARNING_RELATIONSHIPS, MACHINE_FAMILY_EDUCATION_INDEX);
 
 const FORMULAS = Object.freeze({
+  yarn_twist_factor_candidate: {
+    title: 'İplik büküm faktörü ve TPM/TPI',
+    description: 'Tex ve TPM değerinden TPI ile metrik büküm faktörünü hesaplar.',
+    fields: [
+      { name: 'tex', label: 'İplik inceliği (Tex)', min: '0.0001', step: 'any' },
+      { name: 'tpm', label: 'Büküm (TPM · tur/metre)', min: '0.0001', step: 'any' }
+    ]
+  },
   yarn_linear_density_conversion_candidate: {
     title: 'Tex tabanlı iplik inceliği dönüşümü',
     description: 'Tek bir Tex değerinden denye, dtex, Nm ve pamuk Ne karşılıklarını hesaplar.',
