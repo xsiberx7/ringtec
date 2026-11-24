@@ -38,3 +38,9 @@
 - Added versioned five-dimension, human-entered quality assessment records.
 - Preserved rubric version, rationale, review state, timestamp and assessment history.
 - No automatic weighted score, truth guarantee, or live deployment.
+
+
+## Stage 652 — knowledge quality report contract
+- Added report snapshots linked to quality assessments and categorized findings with severity and workflow states.
+- Added resolution timestamp invariants and history-preserving references.
+- No dashboard implementation, automatic finding generation, or live deployment.
