@@ -948,12 +948,14 @@ function bindTeacherScreen() {
           pendingTeacherContext = null;
         }
         }
-      } else if (detail.status === 'error') {
+      } else if (detail.status === 'error' || detail.status === 'busy') {
         runtimeLoading = false;
         runtimeGenerating = false;
         runtimeUnloading = false;
         pendingTeacherContext = null;
-        aiOutput.textContent = detail.message || 'Çevrimdışı işlem başarısız.';
+        aiOutput.textContent = detail.message || (detail.status === 'busy'
+          ? 'Çevrimdışı işlem meşgul; istek bağlamı iptal edildi.'
+          : 'Çevrimdışı işlem başarısız.');
       }
       if (aiRuntimeStatus) aiRuntimeStatus.textContent = detail.message || 'Çevrimdışı model durumu güncellendi.';
       updateRuntimeControls();
