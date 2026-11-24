@@ -915,10 +915,10 @@ test('declared Android toolchain is checked against the LiteRT-LM compatibility 
     readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8')
   ]);
 
-  const agpVersion = rootGradle.match(/id\\("com\\.android\\.application"\\) version "([^"]+)"/)?.[1];
-  const kotlinPluginVersion = rootGradle.match(/id\\("org\\.jetbrains\\.kotlin\\.android"\\) version "([^"]+)"/)?.[1];
-  const runtimeVersion = appGradle.match(/com\\.google\\.ai\\.edge\\.litertlm:litertlm-android:([^"]+)/)?.[1];
-  const minSdk = Number(appGradle.match(/minSdk = (\\d+)/)?.[1]);
+  const agpVersion = rootGradle.match(/id\("com\.android\.application"\) version "([^"]+)"/)?.[1];
+  const kotlinPluginVersion = rootGradle.match(/id\("org\.jetbrains\.kotlin\.android"\) version "([^"]+)"/)?.[1];
+  const runtimeVersion = appGradle.match(/com\.google\.ai\.edge\.litertlm:litertlm-android:([^"]+)/)?.[1];
+  const minSdk = Number(appGradle.match(/minSdk = (\d+)/)?.[1]);
   const gradleVersion = workflow.match(/gradle-version: '([^']+)'/)?.[1];
 
   assert.ok(agpVersion, 'Android Gradle Plugin version must be declared');
