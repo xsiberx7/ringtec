@@ -482,4 +482,36 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 
+    @Test
+    fun artifactDownloadLockRejectsConcurrentDownloaderInstances() {
+        val directory = Files.createTempDirectory("texora-downloader-lock-test").toFile()
+        try {
+            val first = testDownloader {
+                throw AssertionError("Lock test must not open network.")
+            }
+            val second = testDownloader {
+                throw AssertionError("Lock test must not open network.")
+            }
+
+            var blocked = false
+            first.withArtifactDownloadLock(directory) {
+                try {
+                    second.withArtifactDownloadLock(directory) {
+                        throw AssertionError("A concurrent downloader must not enter the critical section.")
+                    }
+                } catch (_: IllegalStateException) {
+                    blocked = true
+                }
+            }
+
+            assertTrue(blocked)
+            // The OS lock is released after the first critical section exits.
+            second.withArtifactDownloadLock(directory) {
+                assertTrue(true)
+            }
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }

@@ -32,6 +32,23 @@ internal class PinnedOfflineModelDownloader(
         cancelled: AtomicBoolean,
         onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
     ): File {
+        val parent = stagingFile.absoluteFile.parentFile
+            ?: throw IllegalArgumentException("Model geçici klasörü bulunamadı.")
+        if (!parent.isDirectory && !parent.mkdirs()) {
+            throw IllegalStateException("Model geçici klasörü oluşturulamadı.")
+        }
+        return withArtifactDownloadLock(parent) {
+            downloadLocked(sourceUrl, allowedHosts, stagingFile, cancelled, onProgress)
+        }
+    }
+
+    private fun downloadLocked(
+        sourceUrl: String,
+        allowedHosts: Set<String>,
+        stagingFile: File,
+        cancelled: AtomicBoolean,
+        onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit
+    ): File {
         val initialUri = OfflineModelDownloadPolicy.validateHttpsUrl(sourceUrl, allowedHosts)
             ?: throw IllegalArgumentException("Model indirme adresi izin verilen HTTPS kaynağı değil.")
 
@@ -164,6 +181,32 @@ internal class PinnedOfflineModelDownloader(
         }
     }
 
+
+    /**
+     * Serializes downloads targeting the same pinned artifact, even when callers
+     * create separate downloader instances. The OS lock is released on process
+     * death, so a stale lock file never blocks a later retry.
+     */
+    internal fun <T> withArtifactDownloadLock(directory: File, action: () -> T): T {
+        require(directory.isDirectory) { "Model klasörü bulunamadı." }
+        val lockFile = File(directory, PinnedOfflineModelArtifact.FILE_NAME + ".download.lock")
+        java.nio.channels.FileChannel.open(
+            lockFile.toPath(),
+            java.nio.file.StandardOpenOption.CREATE,
+            java.nio.file.StandardOpenOption.WRITE
+        ).use { channel ->
+            val lock = try {
+                channel.tryLock()
+            } catch (_: java.nio.channels.OverlappingFileLockException) {
+                null
+            } ?: throw IllegalStateException("Bu model için başka bir indirme işlemi zaten sürüyor.")
+            try {
+                return action()
+            } finally {
+                lock.release()
+            }
+        }
+    }
 
     /**
      * Atomically promotes a fully verified temporary download to the canonical
