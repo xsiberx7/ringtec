@@ -76,4 +76,9 @@ test('signed model pair installation journals and recovers interrupted replaceme
   assert.match(install, /recoverInterruptedModelInstall\(transactionDirectory!!\)/);
   assert.match(inspect, /recoverInterruptedModelInstall\(dir\)/);
   assert.ok(inspect.indexOf('recoverInterruptedModelInstall(dir)') < inspect.indexOf('if (!model.exists() || !metadataFile.exists())'));
+  const removeStart = source.indexOf('private fun deleteInstalledModel');
+  const removeEnd = source.indexOf('private inner class AndroidFileBridge', removeStart);
+  const remove = source.slice(removeStart, removeEnd);
+  assert.match(remove, /val recovered = recoverInterruptedModelInstall\(dir\)/);
+  assert.ok(remove.indexOf('recoverInterruptedModelInstall(dir)') < remove.indexOf('val deleted = recovered'));
 });
