@@ -91,3 +91,9 @@ The exact filename, revision, byte count and SHA-256 are pinned in Android sourc
 - A redirect to a host outside the caller-supplied exact allowlist is rejected before a second connection is opened.
 - These are protocol simulation tests, not proof that the public Hugging Face CDN currently supports range requests from Android. A live small-range probe, complete artifact retrieval and independent SHA-256 re-hash remain required.
 - No production host allowlist, INTERNET permission, UI wiring, automatic download, model activation or offline inference has been enabled. CI validation for this stage is pending.
+
+### Stage 685 follow-up — Android unit-test compile correction
+
+- The first Android workflow exposed a Kotlin test-source name collision: a local `metadata` file variable shadowed the helper function used to create resume metadata JSON.
+- Renamed the helper to `resumeMetadataJson` so the JVM tests compile without ambiguity.
+- The Android workflow that exposed this issue ran against the preceding PR merge ref; the corrected test source still requires a fresh Android CI run. No test pass is claimed yet.
