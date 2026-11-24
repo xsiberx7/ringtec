@@ -9,6 +9,14 @@ import { validateLearningRelationshipCatalog } from '../core/learning-relationsh
 validateLearningRelationshipCatalog(TEXTILE_LEARNING_RELATIONSHIPS, MACHINE_FAMILY_EDUCATION_INDEX);
 
 const FORMULAS = Object.freeze({
+  yarn_twist_direction_candidate: {
+    title: 'İplik büküm yönü S/Z',
+    description: 'Büküm yönünü standart S/Z gösterimiyle ve işaretli TPM karşılığıyla açıklar.',
+    fields: [
+      { name: 'direction', label: 'Büküm yönü', type: 'select', options: [{ value: 'S', label: 'S yönü' }, { value: 'Z', label: 'Z yönü' }] },
+      { name: 'tpm', label: 'Büküm (TPM · tur/metre)', min: '0.0001', step: 'any' }
+    ]
+  },
   yarn_twist_contraction_candidate: {
     title: 'Büküm sonrası iplik uzunluğu ve etkin Tex',
     description: 'Büküm öncesi uzunluk, Tex ve ölçülmüş/varsayılan kısalma oranından teorik son uzunluğu, kütleyi ve etkin Tex değerini hesaplar.',
