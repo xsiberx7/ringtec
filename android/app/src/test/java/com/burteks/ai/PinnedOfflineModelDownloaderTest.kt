@@ -1,12 +1,17 @@
 package com.burteks.ai
 
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.InputStream
 import java.net.URL
 import java.nio.file.Files
+import java.security.Principal
+import java.security.cert.Certificate
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.HttpsURLConnection
 
@@ -111,7 +116,6 @@ class PinnedOfflineModelDownloaderTest {
             directory.deleteRecursively()
         }
     }
-}
 
     @Test
     fun oversizedPartialIsDiscardedBeforeAnyNetworkRequest() {
@@ -182,3 +186,97 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 
+    @Test
+    fun validResumeResponseUsesRangeAndAppendsOnlyTheValidatedSegment() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            staging.writeBytes(byteArrayOf(1, 2, 3, 4))
+            File(directory, "model.part.meta").writeText(metadata(sourceUrl), Charsets.UTF_8)
+
+            lateinit var fake: FakeHttpsConnection
+            val downloader = PinnedOfflineModelDownloader { url ->
+                FakeHttpsConnection(
+                    url,
+                    206,
+                    mapOf(
+                        "Content-Length" to "2",
+                        "Content-Range" to "bytes 4-5/${PinnedOfflineModelArtifact.BYTE_COUNT}"
+                    ),
+                    byteArrayOf(5, 6)
+                ).also { fake = it }
+            }
+
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(false)
+                )
+                throw AssertionError("A deliberately short response must not be accepted as a complete model.")
+            } catch (error: IllegalStateException) {
+                assertTrue(error.message.orEmpty().contains("eksik"))
+            }
+
+            assertEquals("bytes=4-", fake.getRequestProperty("Range"))
+            assertTrue(staging.readBytes().contentEquals(byteArrayOf(1, 2, 3, 4, 5, 6)))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun redirectToUnlistedHostIsRejectedWithoutFollowingIt() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            var openedConnections = 0
+            val downloader = PinnedOfflineModelDownloader { url ->
+                openedConnections += 1
+                FakeHttpsConnection(
+                    url,
+                    302,
+                    mapOf("Location" to "https://untrusted.example.net/model.litertlm"),
+                    byteArrayOf()
+                )
+            }
+
+            try {
+                downloader.download(
+                    "https://downloads.example.org/model.litertlm",
+                    setOf("downloads.example.org"),
+                    File(directory, "model.part"),
+                    AtomicBoolean(false)
+                )
+                throw AssertionError("An unlisted redirect target must be rejected.")
+            } catch (_: SecurityException) {
+                // Expected fail-closed redirect handling.
+            }
+
+            assertEquals(1, openedConnections)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    private class FakeHttpsConnection(
+        url: URL,
+        private val status: Int,
+        private val headers: Map<String, String>,
+        private val body: ByteArray
+    ) : HttpsURLConnection(url) {
+        override fun connect() = Unit
+        override fun disconnect() = Unit
+        override fun usingProxy(): Boolean = false
+        override fun getResponseCode(): Int = status
+        override fun getHeaderField(name: String?): String? =
+            headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
+        override fun getInputStream(): InputStream = ByteArrayInputStream(body)
+        override fun getCipherSuite(): String = "TLS_FAKE"
+        override fun getLocalCertificates(): Array<Certificate>? = null
+        override fun getServerCertificates(): Array<Certificate> = emptyArray()
+        override fun getPeerPrincipal(): Principal? = null
+        override fun getLocalPrincipal(): Principal? = null
+    }
+}
