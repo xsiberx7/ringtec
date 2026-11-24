@@ -2127,3 +2127,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Testin statik CI sözleşmesi eklendi; gerçek emülatör instrumentation sonucu Stage 676 CI tamamlanmadan başarılı sayılmaz.
 - MainActivity'nin mevcut `onSaveInstanceState` / `restoreState` davranışı korunmuştur; yeni canlı servis veya operasyonel veri katmanı eklenmemiştir.
 - Fiziksel cihaz kabulü ve nihai release imzalama beklemededir. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 677 — Çevrimdışı soğuk açılış ve süreç yeniden başlatma
+- Android enstrümantasyon testine ağ bağlantısı kapalıyken yerel WebView uygulama kabuğunun açılış senaryosu eklendi.
+- Akademi ilerlemesi ve Teknik Bilgi Merkezi kaynak taslağı çevrimdışıyken kaydedilir; uygulama süreci `am force-stop` ile durdurulup yeniden açılır.
+- Yeni süreçte uygulama ana sayfası, teknik bilgi kaydı ve akademi ilerlemesi doğrulanır.
+- Test sonunda emülatör Wi-Fi ve mobil veri bağlantısını yeniden etkinleştirir; test ortamının ağ durumunu bırakmaması hedeflenir.
+- CI sözleşme testleri çevrimdışı açılış, süreç durdurma ve iki yerel veri alanının doğrulandığını kontrol eder.
+- Android emülatör sonucu tamamlanmadan bu senaryo runtime doğrulanmış sayılmaz. Fiziksel cihaz kabulü ve final imzalama beklemededir; ara APK/ZIP teslim edilmez.
