@@ -1,4 +1,4 @@
-name: BURTEKS-AI Android CI
+name: TEXORA AI Android CI
 
 on:
   push:
@@ -6,9 +6,6 @@ on:
       - main
       - master
   pull_request:
-    branches:
-      - main
-      - master
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +14,8 @@ concurrency:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       BURTEKS_RELEASE_STORE_PASSWORD: ${{ secrets.BURTEKS_RELEASE_STORE_PASSWORD }}
       BURTEKS_RELEASE_KEY_ALIAS: ${{ secrets.BURTEKS_RELEASE_KEY_ALIAS }}
@@ -69,6 +67,7 @@ jobs:
 
       - name: Android emülatör testleri
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 35
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
@@ -76,7 +75,21 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          script: gradle -p android connectedDebugAndroidTest
+          cores: 4
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            printf '%s' 'c2V0IC1ldQp0aW1lb3V0IDMwMHMgc2ggLWMgJ3VudGlsIGFkYiAtcyBlbXVsYXRvci01NTU0IGdldC1zdGF0ZSAyPi9kZXYvbnVsbCB8IGdyZXAgLXF4IGRldmljZTsgZG8gYWRiIHJlY29ubmVjdCBvZmZsaW5lID4vZGV2L251bGwgMj4mMSB8fCB0cnVlOyBzbGVlcCA1OyBkb25lJwp0aW1lb3V0IDE4MHMgYmFzaCAtYyAndW50aWwgWyAiJChhZGIgLXMgZW11bGF0b3ItNTU1NCBzaGVsbCBnZXRwcm9wIHN5cy5ib290X2NvbXBsZXRlZCAyPi9kZXYvbnVsbCB8IHRyIC1kICJcciIpIiA9ICIxIiBdOyBkbyBzbGVlcCAzOyBkb25lJwpkaWFnbm9zdGljc19kaXI9IiRSVU5ORVJfVEVNUC90ZXhvcmEtYW5kcm9pZC1lbXVsYXRvci1kaWFnbm9zdGljcyIKY29sbGVjdF9lbXVsYXRvcl9kaWFnbm9zdGljcygpIHsKICBzdGF0dXM9JD8KICB0cmFwIC0gRVhJVAogIGlmIFtbICIkc3RhdHVzIiAtbmUgMCBdXTsgdGhlbgogICAgbWtkaXIgLXAgIiRkaWFnbm9zdGljc19kaXIiCiAgICB7CiAgICAgIGVjaG8gIj09PSBBREIgZGV2aWNlcyA9PT0iCiAgICAgIHRpbWVvdXQgMjBzIGFkYiBkZXZpY2VzIC1sIHx8IHRydWUKICAgICAgZWNobyAiPT09IEVtdWxhdG9yIGJvb3Qgc3RhdGUgPT09IgogICAgICB0aW1lb3V0IDIwcyBhZGIgLXMgZW11bGF0b3ItNTU1NCBzaGVsbCBnZXRwcm9wIHN5cy5ib290X2NvbXBsZXRlZCB8fCB0cnVlCiAgICAgIGVjaG8gIj09PSBBbmRyb2lkIGxvZ2NhdCAoYWxsIGJ1ZmZlcnMsIGxhc3QgMTAwMDAgbGluZXMpID09PSIKICAgICAgdGltZW91dCA2MHMgYWRiIC1zIGVtdWxhdG9yLTU1NTQgbG9nY2F0IC1iIGFsbCAtZCAtdCAxMDAwMCB8fCB0cnVlCiAgICB9ID4gIiRkaWFnbm9zdGljc19kaXIvZW11bGF0b3ItZGlhZ25vc3RpY3MudHh0IiAyPiYxCiAgICB0aW1lb3V0IDEyMHMgYWRiIC1zIGVtdWxhdG9yLTU1NTQgYnVncmVwb3J0ICIkZGlhZ25vc3RpY3NfZGlyL2J1Z3JlcG9ydC56aXAiIFwKICAgICAgPiAiJGRpYWdub3N0aWNzX2Rpci9idWdyZXBvcnQtY29tbWFuZC50eHQiIDI+JjEgfHwgdHJ1ZQogICAgd2hpbGUgSUZTPSByZWFkIC1yIC1kICcnIHJlcG9ydDsgZG8KICAgICAgcmVsYXRpdmU9IiR7cmVwb3J0I2FuZHJvaWQvYXBwL2J1aWxkL30iCiAgICAgIG1rZGlyIC1wICIkZGlhZ25vc3RpY3NfZGlyL3Rlc3Qtb3V0cHV0LyQoZGlybmFtZSAiJHJlbGF0aXZlIikiCiAgICAgIGNwICIkcmVwb3J0IiAiJGRpYWdub3N0aWNzX2Rpci90ZXN0LW91dHB1dC8kcmVsYXRpdmUiIHx8IHRydWUKICAgIGRvbmUgPCA8KGZpbmQgYW5kcm9pZC9hcHAvYnVpbGQvb3V0cHV0cy9hbmRyb2lkVGVzdC1yZXN1bHRzIGFuZHJvaWQvYXBwL2J1aWxkL3JlcG9ydHMvYW5kcm9pZFRlc3RzIFwKICAgICAgLW1heGRlcHRoIDYgLXR5cGUgZiBcKCAtbmFtZSAnKi54bWwnIC1vIC1uYW1lICcqLmxvZycgLW8gLW5hbWUgJyoudHh0JyAtbyAtbmFtZSAnKi50ZXh0cHJvdG8nIFwpIC1wcmludDAgMj4vZGV2L251bGwpCiAgICBmaW5kICIkZGlhZ25vc3RpY3NfZGlyIiAtbWF4ZGVwdGggOCAtdHlwZSBmIC1wcmludCA+ICIkZGlhZ25vc3RpY3NfZGlyL2NvbGxlY3RlZC1maWxlcy50eHQiIDI+JjEgfHwgdHJ1ZQogIGZpCiAgZXhpdCAiJHN0YXR1cyIKfQp0cmFwIGNvbGxlY3RfZW11bGF0b3JfZGlhZ25vc3RpY3MgRVhJVAp0aW1lb3V0IDE1MDBzIGdyYWRsZSAtcCBhbmRyb2lkIGNvbm5lY3RlZERlYnVnQW5kcm9pZFRlc3Q=' | base64 --decode | bash -euo pipefail
+
+      - name: Emülatör hata tanı kayıtlarını yükle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: texora-android-emulator-diagnostics
+          path: ${{ runner.temp }}/texora-android-emulator-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: APK içeriğini doğrula
         shell: bash
@@ -120,8 +133,21 @@ jobs:
               raise SystemExit("APP_FILES is empty or could not be parsed.")
           expected = {"assets/www/" + asset[2:] for asset in assets}
           expected.add("assets/www/service-worker.js")
+          pinned_model_filename = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
           with zipfile.ZipFile(sys.argv[1]) as apk:
-              entry_counts = Counter(apk.namelist())
+              entries = apk.namelist()
+              forbidden_models = sorted({
+                  entry.rsplit("/", 1)[-1]
+                  for entry in entries
+                  if entry.rsplit("/", 1)[-1].lower().endswith(".litertlm")
+                  or entry.rsplit("/", 1)[-1].lower() == pinned_model_filename.lower()
+              })
+              if forbidden_models:
+                  raise SystemExit(
+                      "APK must not bundle offline model artifacts: "
+                      + ", ".join(forbidden_models)
+                  )
+              entry_counts = Counter(entries)
           missing = sorted(path for path in expected if entry_counts[path] == 0)
           duplicated = sorted(path for path in expected if entry_counts[path] > 1)
           if missing:

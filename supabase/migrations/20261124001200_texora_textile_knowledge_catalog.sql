@@ -28,4 +28,5 @@ alter table public.texora_knowledge_catalog_nodes enable row level security;
 alter table public.texora_knowledge_catalog_links enable row level security;
 revoke all on public.texora_knowledge_catalog_nodes from anon, authenticated;
 revoke all on public.texora_knowledge_catalog_links from anon, authenticated;
-comment on tables public.texora_knowledge_catalog_nodes, public.texora_knowledge_catalog_links is 'Educational textile knowledge taxonomy and relationships only.';
+comment on table public.texora_knowledge_catalog_nodes is 'Educational textile knowledge taxonomy only.';
+comment on table public.texora_knowledge_catalog_links is 'Educational textile knowledge relationships only.';

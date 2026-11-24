@@ -1,4 +1,5 @@
 const MAX_FILE_BYTES=1500000, MAX_EXTRACTED_CHARS=12000, MAX_ZIP_ENTRY_BYTES=6000000;
+const MAX_PDF_STREAM_BYTES=6000000;
 export function classifyAttachment(file){
  const name=String(file?.name||'').toLowerCase(),type=String(file?.type||'').toLowerCase();
  if(type.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name))return 'image';
@@ -38,24 +39,50 @@ async function readZipEntries(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  let eocd=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}}
  if(eocd<0)throw new Error('ZIP directory missing');
- const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true),directorySize=view.getUint32(eocd+12,true);let offset=centralOffset;if(centralOffset+directorySize>bytes.length)throw new Error('Invalid ZIP directory');
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true),directorySize=view.getUint32(eocd+12,true);let offset=centralOffset;
+ if(count>512||directorySize>1000000||centralOffset+directorySize>eocd||centralOffset+directorySize>bytes.length)throw new Error('ZIP directory exceeds structural limits');
+ if(count===0xffff||centralOffset===0xffffffff||directorySize===0xffffffff)throw new Error('ZIP64 unsupported');
  const entries=new Map();
  for(let i=0;i<count;i++){
-  if(offset+46>bytes.length||view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
-  const method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),uncompressedSize=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
+  if(offset+46>centralOffset+directorySize||view.getUint32(offset,true)!==0x02014b50)throw new Error('Invalid ZIP entry');
+  const flags=view.getUint16(offset+8,true),method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),uncompressedSize=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
+  if(flags&1)throw new Error('Encrypted ZIP unsupported');
+  if(localOffset>=centralOffset||offset+46+nameLength+extraLength+commentLength>centralOffset+directorySize)throw new Error('Invalid ZIP entry bounds');
   const name=new TextDecoder().decode(bytes.slice(offset+46,offset+46+nameLength));
+  if(!name||entries.has(name))throw new Error('Invalid or duplicate ZIP entry');
   entries.set(name,{method,compressedSize,uncompressedSize,localOffset});offset+=46+nameLength+extraLength+commentLength;
  }
+ if(offset!==centralOffset+directorySize)throw new Error('ZIP directory length mismatch');
  return async(name)=>{
   const entry=entries.get(name);if(!entry)return '';
   if(entry.uncompressedSize>MAX_ZIP_ENTRY_BYTES)throw new Error('ZIP entry exceeds expansion limit');
-  const p=entry.localOffset;if(p+30>bytes.length||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
-  const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),compressed=bytes.slice(start,start+entry.compressedSize);
-  if(start+entry.compressedSize>bytes.length)throw new Error('Truncated ZIP entry');
-  if(entry.method===0)return new TextDecoder().decode(compressed);
+  const p=entry.localOffset;if(p+30>centralOffset||view.getUint32(p,true)!==0x04034b50)throw new Error('Invalid ZIP local header');
+  const start=p+30+view.getUint16(p+26,true)+view.getUint16(p+28,true),end=start+entry.compressedSize;
+  if(start>centralOffset||end>centralOffset||end<start)throw new Error('ZIP payload outside data region');
+  const compressed=bytes.slice(start,end);
+  if(entry.method===0){
+   if(entry.compressedSize!==entry.uncompressedSize)throw new Error('ZIP stored size mismatch');
+   return new TextDecoder().decode(compressed);
+  }
   if(entry.method!==8||typeof DecompressionStream!=='function')throw new Error('ZIP compression unsupported');
   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  const expanded=await new Response(stream).arrayBuffer();if(expanded.byteLength>MAX_ZIP_ENTRY_BYTES)throw new Error('Expanded ZIP entry too large');return new TextDecoder().decode(expanded);
+  const reader=stream.getReader(),chunks=[];let total=0;
+  try{
+   while(true){
+    const part=await reader.read();
+    if(part.done)break;
+    total+=part.value.byteLength;
+    if(total>MAX_ZIP_ENTRY_BYTES){
+     try{await reader.cancel();}catch{}
+     throw new Error('Expanded ZIP entry too large');
+    }
+    chunks.push(part.value);
+   }
+  }finally{reader.releaseLock();}
+  if(total!==entry.uncompressedSize)throw new Error('ZIP expanded size mismatch');
+  const expanded=new Uint8Array(total);let cursor=0;
+  for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
+  return new TextDecoder().decode(expanded);
  };
 }
 function xmlText(xml){
@@ -156,6 +183,25 @@ function extractPdfStrings(source){
  for(const match of source.matchAll(/<([0-9a-fA-F]{4,})>\s*Tj/g))chunks.push(hexPdfText(match[1]));
  return chunks.join(' ');
 }
+async function inflatePdfStream(compressed,remainingBytes){
+ const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+ const reader=stream.getReader(),chunks=[];let total=0;
+ try{
+  while(true){
+   const part=await reader.read();
+   if(part.done)break;
+   total+=part.value.byteLength;
+   if(total>remainingBytes){
+    try{await reader.cancel();}catch{}
+    throw new Error('PDF stream expansion limit exceeded');
+   }
+   chunks.push(part.value);
+  }
+ }finally{reader.releaseLock();}
+ const expanded=new Uint8Array(total);let cursor=0;
+ for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
+ return {text:new TextDecoder().decode(expanded),byteLength:total};
+}
 async function extractPdfText(file){
  try{
   if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
@@ -179,12 +225,19 @@ async function extractPdfText(file){
   const bytes=new Uint8Array(await file.arrayBuffer());let raw='';
   for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);
   if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
-  const streams=[];const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
+  const streams=[];let totalStreamBytes=0;const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
   while((m=re.exec(raw))!==null){
    let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);
-   if(/\/FlateDecode\b/.test(preceding)&&typeof DecompressionStream==='function'){
-    try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}
+   if(/\/FlateDecode\b/.test(preceding)){
+    if(typeof DecompressionStream!=='function')continue;
+    const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));
+    const expanded=await inflatePdfStream(compressed,MAX_PDF_STREAM_BYTES-totalStreamBytes);
+    data=expanded.text;totalStreamBytes+=expanded.byteLength;
    }else if(/\/Filter\b/.test(preceding))continue;
+   else{
+    totalStreamBytes+=data.length;
+    if(totalStreamBytes>MAX_PDF_STREAM_BYTES)throw new Error('PDF stream size limit exceeded');
+   }
    streams.push(data);
   }
   const text=streams.map(extractPdfStrings).join(' ').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,' ').replace(/\s+/g,' ').trim();

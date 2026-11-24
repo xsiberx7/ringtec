@@ -1,9 +1,9 @@
 /** Offline AI runtime boundary. Native LiteRT-LM implementation is injected by Android. */
-export const OFFLINE_AI_STATES = Object.freeze(['UNAVAILABLE','READY','LOADING','LOADED','GENERATING','ERROR']);
+export const OFFLINE_AI_STATES = Object.freeze(['UNAVAILABLE','READY','LOADING','LOADED','GENERATING','UNLOADING','ERROR']);
 export const OFFLINE_AI_MODEL = Object.freeze({
   id: 'qwen3-1.7b-litertlm-int4',
   artifact: 'Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm',
-  estimatedBytes: 932_000_000,
+  bytes: 977_184_032,
   contextTokens: 4096,
   runtime: 'LiteRT-LM'
 });
@@ -16,6 +16,7 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
   const adapter = compatibilityBlocked || missingVerifier ? null : nativeAdapter;
   let state = adapter ? 'READY' : 'UNAVAILABLE';
   let busy = false;
+  let unloadRecoveryRequired = false;
   const getState = () => Object.freeze({
     state,
     model: OFFLINE_AI_MODEL.id,
@@ -35,6 +36,7 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
       if (missingVerifier) throw new Error('Model yayıncı imza doğrulaması olmadan model yüklenemez.');
       throw new Error('Android LiteRT-LM native adapter bağlı değil.');
     }
+    if (unloadRecoveryRequired) throw new Error('Önce başarısız model kaldırma işlemi yeniden denenmelidir.');
     if (busy) throw new Error('Model yaşam döngüsü işlemi devam ediyor.');
     if (state === 'LOADED') return getState();
     busy = true;
@@ -81,9 +83,20 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
       return getState();
     }
     if (busy) throw new Error('İşlem sürerken model kaldırılamaz.');
-    await adapter.unloadModel?.();
-    state = 'READY';
-    return getState();
+    busy = true;
+    state = 'UNLOADING';
+    try {
+      await adapter.unloadModel?.();
+      unloadRecoveryRequired = false;
+      state = 'READY';
+      return getState();
+    } catch (error) {
+      unloadRecoveryRequired = true;
+      state = 'ERROR';
+      throw error;
+    } finally {
+      busy = false;
+    }
   }
 
   return Object.freeze({ getState, ensureLoaded, generate, unload });

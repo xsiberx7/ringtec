@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BURTEKS-AI"
+rootProject.name = "TEXORA AI"
 include(":app")

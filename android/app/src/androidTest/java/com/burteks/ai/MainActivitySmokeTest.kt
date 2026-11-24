@@ -19,7 +19,7 @@ class MainActivitySmokeTest {
                 "document.title + '|' + (document.querySelector('#app-main') !== null) + '|' + (document.querySelector('#app-nav') !== null) + '|' + document.querySelector('#app-version')?.textContent"
             )
             assertTrue("App shell did not render correctly: $result",
-                result.contains("BURTEKS-AI") && result.contains("0.3.78-dev") && result.contains("true"))
+                result.contains("TEXORA AI") && result.contains("0.3.78-dev") && result.contains("true"))
         }
     }
 
@@ -31,7 +31,8 @@ class MainActivitySmokeTest {
                 "academy" to "Tekstil Akademisi",
                 "knowledge" to "Teknik Bilgi Merkezi",
                 "teacher" to "AI Teknik Öğretmen",
-                "home" to "Teknik bilginin"
+                "home" to "Teknik bilginin",
+                "about" to "Hakkında"
             )
 
             for ((route, heading) in routes) {
@@ -192,6 +193,192 @@ class MainActivitySmokeTest {
         }
     }
 
+    @Test
+    fun aboutScreenShowsTEXORABrandDeveloperCreditAndAccessibleTitle() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("About route did not render",
+                evaluateAfterRouteChange(scenario, "about", "Hakkında") == "true")
+            val result = evaluate(scenario, """
+                (function() {
+                  const main = document.querySelector("#app-main");
+                  const text = main?.textContent || "";
+                  return [
+                    document.title === "Hakkında | TEXORA AI",
+                    main?.getAttribute("aria-label") === "Hakkında ekranı",
+                    text.includes("TEXORA AI"),
+                    text.includes("Geliştirici: Abdurrahman Çiftçi"),
+                    text.includes("© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır.")
+                  ].map(String).join("|");
+                })()
+            """.trimIndent())
+            assertTrue("About screen identity/accessibility contract failed: $result",
+                result == "true|true|true|true|true")
+        }
+    }
+    @Test
+    fun localAcademyAndKnowledgeDataSurviveWebViewReload() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Academy route did not render",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val academySaved = evaluate(scenario, """
+                (function() {
+                  const lesson = document.querySelector(".academy-lesson-progress");
+                  if (!lesson) return "MISSING_LESSON";
+                  lesson.click();
+                  return lesson.getAttribute("aria-pressed") === "true" ? "SAVED" : "NOT_SAVED";
+                })()
+            """.trimIndent())
+            assertTrue("Academy progress was not saved before reload: $academySaved", academySaved == "\"SAVED\"")
+            val academyRestored = reloadAndEvaluate(scenario, """
+                document.querySelector(".academy-lesson-progress")?.getAttribute("aria-pressed") === "true"
+            """.trimIndent())
+            assertTrue("Academy progress did not survive WebView reload: $academyRestored", academyRestored == "true")
+
+            assertTrue("Knowledge route did not render",
+                evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+            val sourceId = "ANDROID-RELOAD-PERSISTENCE-" + System.currentTimeMillis()
+            val knowledgeSaved = evaluate(scenario, """
+                (function() {
+                  const form = document.querySelector("#knowledge-source-form");
+                  if (!form) return "MISSING_FORM";
+                  form.querySelector("[name=sourceId]").value = "$sourceId";
+                  form.querySelector("[name=title]").value = "WebView yeniden yükleme test kaynağı";
+                  form.querySelector("[name=publisher]").value = "TEXORA AI Android test";
+                  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+                  return document.querySelector("#knowledge-source-list")?.textContent.includes("$sourceId") ? "SAVED" : "NOT_SAVED";
+                })()
+            """.trimIndent())
+            assertTrue("Knowledge draft was not saved before reload ($sourceId): $knowledgeSaved", knowledgeSaved == "\"SAVED\"")
+            val knowledgeRestored = reloadAndEvaluate(scenario, """
+                (document.querySelector("#knowledge-source-list")?.textContent || "").includes("$sourceId")
+            """.trimIndent())
+            assertTrue("Knowledge draft did not survive WebView reload: $knowledgeRestored", knowledgeRestored == "true")
+        }
+    }
+    @Test
+    fun academyAndKnowledgeDataSurviveActivityRecreation() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Academy route did not render",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val academyLessonId = evaluate(scenario, """
+                (function() {
+                  const lesson = document.querySelector(".academy-lesson-progress");
+                  if (!lesson) return "";
+                  if (lesson.getAttribute("aria-pressed") !== "true") lesson.click();
+                  return lesson.getAttribute("aria-pressed") === "true"
+                    ? lesson.dataset.academyLessonId || "" : "";
+                })()
+            """.trimIndent()).trim('"')
+            assertTrue("Academy progress could not be marked before recreation", academyLessonId.isNotBlank())
+
+            assertTrue("Knowledge route did not render",
+                evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+            val sourceId = "ANDROID-ACTIVITY-RECREATE-" + System.currentTimeMillis()
+            val sourceSaved = evaluate(scenario, """
+                (function() {
+                  const form = document.querySelector("#knowledge-source-form");
+                  if (!form) return false;
+                  form.querySelector("[name=sourceId]").value = "$sourceId";
+                  form.querySelector("[name=title]").value = "Activity yeniden oluşturma test kaynağı";
+                  form.querySelector("[name=publisher]").value = "TEXORA AI Android test";
+                  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+                  return document.querySelector("#knowledge-source-list")?.textContent.includes("$sourceId") === true;
+                })()
+            """.trimIndent())
+            assertTrue("Knowledge source draft was not saved before recreation", sourceSaved == "true")
+
+            scenario.recreate()
+
+            val knowledgeRestored = reloadAndEvaluate(scenario, """
+                location.hash === "#knowledge" &&
+                  (document.querySelector("#knowledge-source-list")?.textContent || "").includes("$sourceId")
+            """.trimIndent())
+            assertTrue("Knowledge source draft or route did not survive Activity recreation: $knowledgeRestored",
+                knowledgeRestored == "true")
+
+            assertTrue("Academy route did not render after Activity recreation",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val academyRestored = evaluate(scenario, """
+                [...document.querySelectorAll(".academy-lesson-progress")]
+                  .some(lesson => lesson.dataset.academyLessonId === "$academyLessonId" &&
+                    lesson.getAttribute("aria-pressed") === "true")
+            """.trimIndent())
+            assertTrue("Academy progress did not survive Activity recreation: $academyRestored",
+                academyRestored == "true")
+        }
+    }
+
+    @Test
+    fun localLearningAndKnowledgeDataSurviveOfflineProcessRestart() {
+        val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        instrumentation.uiAutomation.executeShellCommand("svc wifi disable; svc data disable").close()
+        try {
+            var lessonId = ""
+            val sourceId = "ANDROID-OFFLINE-RESTART-" + System.currentTimeMillis()
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                assertTrue("Home route did not load without network",
+                    evaluateAfterRouteChange(scenario, "home", "Teknik bilginin") == "true")
+                assertTrue("Local app shell title is incorrect offline",
+                    evaluate(scenario, "document.title").contains("TEXORA AI"))
+                assertTrue("Academy route unavailable offline",
+                    evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+                lessonId = evaluate(scenario, """
+                    (function() {
+                      const lesson = document.querySelector('.academy-lesson-progress');
+                      if (!lesson) return '';
+                      lesson.click();
+                      return lesson.getAttribute('aria-pressed') === 'true'
+                        ? lesson.dataset.academyLessonId || '' : '';
+                    })()
+                """.trimIndent()).trim('"')
+                assertTrue("Academy progress could not be saved offline", lessonId.isNotBlank())
+
+                assertTrue("Knowledge route unavailable offline",
+                    evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+                val saved = evaluate(scenario, """
+                    (function() {
+                      const form = document.querySelector('#knowledge-source-form');
+                      if (!form) return false;
+                      form.querySelector('[name=sourceId]').value = "$sourceId";
+                      form.querySelector('[name=title]').value = "Çevrimdışı yeniden başlatma kaynağı";
+                      form.querySelector('[name=publisher]').value = "TEXORA AI Android";
+                      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                      return (document.querySelector('#knowledge-source-list')?.textContent || '').includes("$sourceId");
+                    })()
+                """.trimIndent())
+                assertTrue("Knowledge draft could not be saved offline", saved == "true")
+            }
+
+            instrumentation.uiAutomation.executeShellCommand("am force-stop com.burteks.ai").close()
+
+            ActivityScenario.launch(MainActivity::class.java).use { restarted ->
+                assertTrue("Home route did not cold-start offline after process stop",
+                    evaluateAfterRouteChange(restarted, "home", "Teknik bilginin") == "true")
+                assertTrue("App shell title is incorrect after offline cold start",
+                    evaluate(restarted, "document.title").contains("TEXORA AI"))
+                assertTrue("Knowledge route unavailable after offline process restart",
+                    evaluateAfterRouteChange(restarted, "knowledge", "Teknik Bilgi Merkezi") == "true")
+                val knowledgeRestored = evaluate(restarted, """
+                    (document.querySelector('#knowledge-source-list')?.textContent || '').includes("$sourceId")
+                """.trimIndent())
+                assertTrue("Knowledge draft was lost after offline process restart: $knowledgeRestored",
+                    knowledgeRestored == "true")
+
+                assertTrue("Academy route unavailable after offline process restart",
+                    evaluateAfterRouteChange(restarted, "academy", "Tekstil Akademisi") == "true")
+                val academyRestored = evaluate(restarted, """
+                    [...document.querySelectorAll('.academy-lesson-progress')]
+                      .some(item => item.dataset.academyLessonId === "$lessonId" &&
+                        item.getAttribute('aria-pressed') === 'true')
+                """.trimIndent())
+                assertTrue("Academy progress was lost after offline process restart: $academyRestored",
+                    academyRestored == "true")
+            }
+        } finally {
+            instrumentation.uiAutomation.executeShellCommand("svc wifi enable; svc data enable").close()
+        }
+    }
+
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
@@ -211,6 +398,35 @@ class MainActivitySmokeTest {
         return result
     }
 
+    private fun reloadAndEvaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
+        val latch = CountDownLatch(1)
+        var result = ""
+        scenario.onActivity { activity ->
+            val webView = findWebView(activity.window.decorView)
+            if (webView == null) {
+                result = "NO_WEBVIEW"
+                latch.countDown()
+            } else {
+                webView.reload()
+                val deadline = System.currentTimeMillis() + 18_000
+                val poll = object : Runnable {
+                    override fun run() {
+                        webView.evaluateJavascript(script) { value ->
+                            result = value ?: ""
+                            if (result == "true" || System.currentTimeMillis() >= deadline) {
+                                latch.countDown()
+                            } else {
+                                Handler(Looper.getMainLooper()).postDelayed(this, 100)
+                            }
+                        }
+                    }
+                }
+                Handler(Looper.getMainLooper()).postDelayed(poll, 100)
+            }
+        }
+        assertTrue("WebView reload JavaScript timed out", latch.await(20, TimeUnit.SECONDS))
+        return result
+    }
     private fun evaluateAfterRouteChange(
         scenario: ActivityScenario<MainActivity>,
         route: String,
@@ -227,7 +443,7 @@ class MainActivitySmokeTest {
                 webView.evaluateJavascript("location.hash = '#$route'; true") {
                     Handler(Looper.getMainLooper()).postDelayed({
                         webView.evaluateJavascript(
-                            "(document.querySelector('#app-main h1')?.textContent || '').includes('$expectedHeading') && document.querySelector('#app-nav a[aria-current=page]')?.getAttribute('href') === '#$route'"
+                            "(document.querySelector('#app-main h1')?.textContent || '').includes('$expectedHeading') && (('$route' === 'about') ? document.querySelector('#app-nav a[aria-current=page]') === null : document.querySelector('#app-nav a[aria-current=page]')?.getAttribute('href') === '#$route')"
                         ) { value ->
                             result = value ?: ""
                             latch.countDown()

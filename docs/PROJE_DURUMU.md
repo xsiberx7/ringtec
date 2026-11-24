@@ -1,3 +1,13 @@
+# TEXORA AI — Güncel proje kimliği
+
+- Resmî ürün adı: **TEXORA AI**.
+- Eğitim, teknik referans, teorik hesaplama/simülasyon ve yapay zekâ teknik öğretmeni kapsamı korunur.
+- Canlı fabrika operasyonu, stok/sipariş/üretim/kalite/bakım/personel kayıt yönetimi kapsam dışıdır.
+- Android launcher adı TEXORA AI'dır.
+- Android applicationId `com.burteks.ai` olarak korunur; bu teknik kimliğin sabit kalması mevcut Android kurulumlarının güncellenebilmesi içindir.
+- Node paket adı `texora-ai` olarak güncellenmiştir.
+- GitHub depo adı/slug'ı mevcut bağlantı ve PR zincirini bozmamak için henüz değiştirilmemiştir; depo adresi bu aşamada eski slug'ı taşımaktadır.
+
 # Stage 543 — Akademi soru-cevap öğretim modeli
 - Akademi dersleri soru-cevap etkileşimi, açıklamalar, örnekler ve gerektiğinde ipuçlarıyla öğretim biçiminde tasarlanacak.
 - Quiz, test, çoktan seçmeli değerlendirme ve sınav içerikleri eğitim yönteminin parçası olmayacak.
@@ -2077,3 +2087,61 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kota/erişim/yazma hataları yeniden denemeye yönlendirilir; sıradan doğrulama hatalarında gereksiz depolama yeniden denemesi sunulmaz.
 - Başarılı durumlarda canlı bölge bilgilendirici/polite moda döner. Yeniden deneme ekranın mevcut rotasını yeniden render ederek yapılır.
 - Yardımcı modül için sözleşme testleri eklendi; bu oturumda test, CI, Android derlemesi ve cihaz doğrulaması çalıştırılmadı.
+
+
+## Stage 672 — Android emülatör testleri için zaman sınırları
+- Android CI işi 45 dakikalık üst süreyle sınırlandı; emülatör veya Gradle adımı süresiz beklerse iş kontrollü biçimde başarısız olur.
+- ADB cihaz bekleme adımı 5 dakika, `connectedDebugAndroidTest` adımı 25 dakika ile sınırlandı.
+- Hata durumunda mevcut workflow tanı kayıtları adımı ADB/logcat ve test raporlarını toplamayı dener.
+- Değişiklik GitHub Actions yapılandırmasıyla sınırlıdır; Android uygulama davranışının düzeldiği veya emülatör testlerinin geçtiği henüz doğrulanmadı. Yeni commit CI sonucu bekleniyor.
+- Fiziksel cihaz kabul testi ve nihai imzalı dağıtım paketi doğrulaması hâlâ gereklidir.
+
+
+## Stage 673 — Android WebView yeniden yükleme testinin kararlılığı
+- Android kalıcılık enstrümantasyon testinde sabit 1,2 saniyelik bekleme kaldırıldı.
+- WebView reload sonrasında beklenen kayıt/ilerleme görünene veya 18 saniyelik test içi süre sınırına ulaşılana kadar 100 ms aralıklarla kontrollü sorgulama yapılır.
+- Bu, yavaş emülatörlerde erken false-negative riskini azaltır; gerçek kalıcılık sonucu yeni Android CI çalışmasıyla doğrulanacaktır.
+- Uygulama çalışma zamanı kodu veya kullanıcı verisi değiştirilmedi. Fiziksel cihaz kabul testi hâlâ gereklidir.
+
+
+## Stage 674 — Android emülatör açılışı ve ADB tanılama dayanıklılığı
+- PR #35 Android CI run #2149 incelendi: Node testleri, Android debug/release derlemeleri ve APK oluşturma adımları başarılı oldu.
+- Emülatör yaklaşık 539 saniyede başarıyla açıldı ve sys.boot_completed=1 oldu. Instrumentation başlamadan hemen önce workflow script'i /usr/bin/sh ile çalıştırıldı; Bash'e özgü set -o pipefail seçeneği nedeniyle test komutu başlamadan iş başarısız oldu.
+- Emülatör boot süresi üst sınırı 900 saniyeye çıkarıldı; ADB çevrimdışı taşıma kurtarma denemesi ve hata tanılama adımları korundu.
+- Hata tanılama adımındaki çift kaçışlı find parantezleri düzeltildi; logcat komutu emülatör seri numarasını hedefler.
+- Bu run emülatör instrumentation başarısı değildir; Stage 675'te POSIX shell uyumluluğu düzeltilmiştir.
+- Fiziksel Android cihaz kabulü, nihai imzalama ve dağıtım doğrulaması beklemededir; ara APK/ZIP teslim edilmez.
+
+## Stage 675 — Android emülatör runner POSIX shell düzeltmesi
+- Run #2149 logları kök nedeni gösterdi: emülatör çevrimiçi duruma gelmiş ve sistem açılışını tamamlamıştı; android-emulator-runner komut gövdesini /usr/bin/sh ile çalıştırdığı için set -euo pipefail geçersizdi.
+- Runner script'i POSIX uyumlu set -eu ve sh -c kullanacak şekilde düzeltildi.
+- CI sözleşme testine Bash'e özgü pipefail kullanımının engellenmesi ve POSIX script biçiminin zorunlu olması eklendi.
+- Stage 675 CI henüz sonuçlanmadı; emülatör instrumentation ve APK içeriği doğrulaması başarılı ilan edilmez.
+- Fiziksel Android cihaz kabulü, nihai imzalama ve dağıtım doğrulaması beklemededir. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 676 — Android Activity yeniden oluşturma kalıcılık testi
+- Android enstrümantasyon testine gerçek `ActivityScenario.recreate()` yaşam döngüsü senaryosu eklendi.
+- Test, Akademi ders ilerlemesini ve Teknik Bilgi Merkezi kaynak taslağını Activity yeniden oluşturulmadan önce kaydeder; Android'in kaydedilmiş Activity durumundan WebView'i geri yüklemesini ve yerel verilerin korunmasını kontrol eder.
+- Yeniden oluşturma sonrasında önce WebView'in `#knowledge` rotası ve kaynak taslağı, ardından Akademi rotasına dönüldüğünde ders ilerlemesi doğrulanır.
+- Testin statik CI sözleşmesi eklendi; gerçek emülatör instrumentation sonucu Stage 676 CI tamamlanmadan başarılı sayılmaz.
+- MainActivity'nin mevcut `onSaveInstanceState` / `restoreState` davranışı korunmuştur; yeni canlı servis veya operasyonel veri katmanı eklenmemiştir.
+- Fiziksel cihaz kabulü ve nihai release imzalama beklemededir. Ara APK/ZIP teslim edilmez.
+
+
+## Stage 677 — Çevrimdışı soğuk açılış ve süreç yeniden başlatma
+- Android enstrümantasyon testine ağ bağlantısı kapalıyken yerel WebView uygulama kabuğunun açılış senaryosu eklendi.
+- Akademi ilerlemesi ve Teknik Bilgi Merkezi kaynak taslağı çevrimdışıyken kaydedilir; uygulama süreci `am force-stop` ile durdurulup yeniden açılır.
+- Yeni süreçte uygulama ana sayfası, teknik bilgi kaydı ve akademi ilerlemesi doğrulanır.
+- Test sonunda emülatör Wi-Fi ve mobil veri bağlantısını yeniden etkinleştirir; test ortamının ağ durumunu bırakmaması hedeflenir.
+- CI sözleşme testleri çevrimdışı açılış, süreç durdurma ve iki yerel veri alanının doğrulandığını kontrol eder.
+- Android emülatör sonucu tamamlanmadan bu senaryo runtime doğrulanmış sayılmaz. Fiziksel cihaz kabulü ve final imzalama beklemededir; ara APK/ZIP teslim edilmez.
+
+
+## Stage 679 — Offline model artifact pin and trust-boundary correction
+- Resolved the selected upstream artifact to the LiteRT Community Qwen3-1.7B INT4 file and recorded its app-pinned revision, exact expected byte count and SHA-256 from `PinnedOfflineModelArtifact.kt`.
+- Corrected the JavaScript model metadata from the earlier approximate 932,000,000-byte value to the exact app-pinned 977,184,032-byte value (approximately 932 MiB).
+- Clarified that an app-pinned SHA-256 detects mismatch against the app's accepted artifact but is not an upstream publisher signature. The separate ECDSA signature path is only usable when a trusted publisher key is securely provisioned.
+- Added a Node contract test to keep model filename, size, digest, upstream revision, Apache-2.0 notice and Android LiteRT-LM dependency aligned.
+- The artifact has not yet been independently downloaded and re-hashed in this stage; no GitHub Release binary or automatic downloader has been published. Runtime/device inference remains unverified.
+- Current-head CI results are pending. No interim APK/ZIP is delivered.

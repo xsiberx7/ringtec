@@ -27,4 +27,5 @@ alter table public.texora_quality_audit_followups enable row level security;
 alter table public.texora_quality_audit_comparisons enable row level security;
 revoke all on public.texora_quality_audit_followups from anon, authenticated;
 revoke all on public.texora_quality_audit_comparisons from anon, authenticated;
-comment on tables public.texora_quality_audit_followups, public.texora_quality_audit_comparisons is 'Human-managed educational quality audit follow-up and comparison metadata.';
+comment on table public.texora_quality_audit_followups is 'Human-managed educational quality audit follow-up metadata.';
+comment on table public.texora_quality_audit_comparisons is 'Human-managed educational quality audit comparison metadata.';

@@ -59,9 +59,13 @@ internal class OfflineAiEngine(
     private val lock = Any()
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
+    private val resourceCleanup = OfflineAiResourceCleanup()
 
     fun load(modelFile: File) = synchronized(lock) {
-        if (engine != null && conversation != null) return@synchronized
+        if (engine != null || conversation != null) {
+            if (engine != null && conversation != null && resourceCleanup.isHealthyLoaded()) return@synchronized
+            throw IllegalStateException("Önceki model kaldırma işlemi tamamlanmadı; yeniden yüklemeden önce kaldırmayı tekrar deneyin.")
+        }
         val deviceAssessment = OfflineAiDeviceEligibility.assess(appContext)
         require(deviceAssessment.eligible) {
             deviceAssessment.reasons.joinToString(" ")
@@ -82,6 +86,9 @@ internal class OfflineAiEngine(
             )
         )
         var candidateConversation: com.google.ai.edge.litertlm.Conversation? = null
+        // Retain ownership immediately so a failed cleanup can be retried by unload().
+        engine = candidate
+        resourceCleanup.reset()
         try {
             candidate.initialize()
             candidateConversation = candidate.createConversation(
@@ -91,18 +98,20 @@ internal class OfflineAiEngine(
                     maxOutputToken = MAX_OUTPUT_TOKENS
                 )
             )
-            engine = candidate
             conversation = candidateConversation
         } catch (error: Exception) {
-            try {
-                candidateConversation?.close()
-            } catch (_: Exception) {
-                // Preserve the original initialization failure.
-            }
-            try {
-                candidate.close()
-            } catch (_: Exception) {
-                // Preserve the original initialization failure.
+            conversation = candidateConversation
+            val cleanupFailure = resourceCleanup.close(
+                conversationPresent = candidateConversation != null,
+                enginePresent = true,
+                closeConversation = { candidateConversation?.close() },
+                closeEngine = { candidate.close() }
+            )
+            cleanupFailure?.let(error::addSuppressed)
+            if (resourceCleanup.isComplete(candidateConversation != null, enginePresent = true)) {
+                conversation = null
+                engine = null
+                resourceCleanup.reset()
             }
             throw error
         }
@@ -121,16 +130,24 @@ internal class OfflineAiEngine(
     fun unload() = synchronized(lock) {
         val activeConversation = conversation
         val activeEngine = engine
+        val failure = resourceCleanup.close(
+            conversationPresent = activeConversation != null,
+            enginePresent = activeEngine != null,
+            closeConversation = { activeConversation?.close() },
+            closeEngine = { activeEngine?.close() }
+        )
+
+        if (failure != null) throw failure
+        if (!resourceCleanup.isComplete(activeConversation != null, activeEngine != null)) {
+            throw IllegalStateException("LiteRT-LM kaynak temizliği tamamlanamadı.")
+        }
+
         conversation = null
         engine = null
-        try {
-            activeConversation?.close()
-        } finally {
-            activeEngine?.close()
-        }
+        resourceCleanup.reset()
     }
 
     fun isLoaded(): Boolean = synchronized(lock) {
-        engine != null && conversation != null
+        engine != null && conversation != null && resourceCleanup.isHealthyLoaded()
     }
 }

@@ -5,6 +5,7 @@ import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 import { TEXTILE_EDUCATION_SOURCE_CANDIDATES } from './education-source-catalog.js';
 import { MACHINE_FAMILY_EDUCATION_INDEX } from './machine-family-education-index.js';
 import { TEXTILE_LEARNING_RELATIONSHIPS } from './textile-learning-relationships.js';
+import { APP_CONFIG } from './configuration.js';
 
 const FORMULAS = Object.freeze({
   count_conversion: {
@@ -578,6 +579,36 @@ export function renderTeacher() {
   `;
 }
 
+
+export function renderAbout() {
+  return `
+    <section class="page-heading compact">
+      <p class="eyebrow">TEXORA AI · UYGULAMA KÜNYESİ</p>
+      <h1>Hakkında</h1>
+      <p class="lead">Tekstil alanında öğrenme, teknik başvuru, hesaplama ve kontrollü teorik simülasyon için geliştirilen yardımcı platform.</p>
+    </section>
+    <section class="panel about-panel">
+      <div class="about-brand-mark" aria-hidden="true">T</div>
+      <h2>TEXORA AI</h2>
+      <p class="about-version">Sürüm v${APP_CONFIG.version}</p>
+      <div class="about-divider"></div>
+      <p><strong>Geliştirici: Abdurrahman Çiftçi</strong></p>
+      <p>© 2026 Abdurrahman Çiftçi. Tüm hakları saklıdır.</p>
+    </section>
+    <section class="panel about-scope-panel">
+      <h2>Uygulamanın kapsamı</h2>
+      <ul>
+        <li>Tekstil eğitimi ve öğrenme içerikleri</li>
+        <li>Teknik sözlük ve kaynak referansları</li>
+        <li>İplik, kumaş ve birim hesaplamaları</li>
+        <li>Eğitim amaçlı örnekler ve teorik simülasyonlar</li>
+      </ul>
+      <p class="small-note">TEXORA AI canlı fabrika operasyonlarını yönetmez; gerçek stok, sipariş, üretim, kalite, bakım veya personel kaydı tutmaz. Hesaplama ve teknik çıktılar karar veya üretim talimatı değildir; uygun uzman doğrulaması gerekir.</p>
+    </section>
+    <p class="small-note"><a href="#home">Ana sayfaya dön</a></p>
+  `;
+}
+
 export function getFormulaIds() {
   return Object.freeze(Object.keys(FORMULAS));
 }
@@ -589,6 +620,7 @@ export function renderScreen(route) {
     case 'knowledge': return renderKnowledge();
     case 'teacher': return renderTeacher();
     case 'chat': return renderChat();
+    case 'about': return renderAbout();
     default: return renderHome();
   }
 }

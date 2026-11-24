@@ -657,3 +657,11 @@ body {
   #app-main.home-dashboard .feature-card h3 { font-size:18px; }
   #app-main.home-dashboard .feature-card { padding:19px; }
 }
+
+.about-panel, .about-scope-panel { max-width: 760px; margin-bottom: 16px; }
+.about-brand-mark { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; color: white; background: var(--navy); font-size: 28px; font-weight: 850; }
+.about-panel h2 { margin: 16px 0 4px; }
+.about-version { margin-top: 0; }
+.about-divider { height: 1px; background: var(--line); margin: 18px 0; }
+.about-scope-panel ul { padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.app-footer a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
