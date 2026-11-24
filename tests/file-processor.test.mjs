@@ -25,7 +25,7 @@ test('extracts literal text from a simple uncompressed PDF content stream',async
 });
 test('converts large PDF byte buffers in bounded chunks',async()=>{
  const content='A'.repeat(700_000);
- const pdf='%PDF-1.4\\n1 0 obj << >> stream\\nBT ('+content+') Tj ET\\nendstream\\nendobj\\n%%EOF';
+ const pdf='%PDF-1.4\n1 0 obj << >> stream\nBT ('+content+') Tj ET\nendstream\nendobj\n%%EOF';
  const bytes=Buffer.from(pdf,'latin1');
  assert.ok(bytes.length<1_500_000,'fixture remains within attachment size limit');
  const r=await extractAttachmentText(mockBinaryFile('large-text.pdf',bytes));
