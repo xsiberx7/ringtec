@@ -1042,7 +1042,7 @@ test('Android model lifecycle routes bridge work through guarded executor admiss
   assert.ok(offlineQueue.includes('offlineAiExecutor.execute'));
   assert.ok(bridge.includes('enqueueModelImportTask { inspectInstalledModel() }'));
   assert.ok(bridge.includes('enqueueOfflineAiTask {'));
-  assert.equal((bridge.match(/offlineAiExecutor\\.execute\\s*\\{/g) || []).length, 1, 'only single-flight generation may submit directly and it must catch rejection');
+  assert.equal((bridge.match(/offlineAiExecutor\.execute\s*\{/g) || []).length, 1, 'only single-flight generation may submit directly and it must catch rejection');
   assert.ok(bridge.includes('catch (_: java.util.concurrent.RejectedExecutionException)'));
   assert.ok(!bridge.includes('modelImportExecutor.execute {'));
   assert.ok(destroy.includes('offlineAiShuttingDown = true'));
