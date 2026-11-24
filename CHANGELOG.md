@@ -201,3 +201,11 @@
 - Added Node CI contract tests that verify the Android save/restore hooks and both persistence assertions are present.
 - The emulator instrumentation result is pending; this stage is not considered runtime-verified until Android CI passes.
 - No live services or operational recordkeeping were introduced. Physical-device acceptance and final release signing remain outstanding. No interim APK/ZIP is delivered.
+
+
+## Stage 677 — Offline cold start and process restart coverage
+- Added Android instrumentation coverage that disables emulator Wi-Fi/mobile data and verifies the app shell opens from bundled local WebView assets.
+- The test writes Academy progress and a Technical Knowledge source draft while offline, force-stops the app process, relaunches it offline, and verifies both records remain available.
+- Network connectivity is re-enabled in a `finally` block to avoid leaving the emulator offline for subsequent tests.
+- Added Node CI contract tests for the offline launch, force-stop/relaunch sequence and both persistence assertions.
+- Runtime verification remains pending the current-head Android emulator job. Physical-device acceptance and final release signing remain outstanding. No interim APK/ZIP is delivered.
