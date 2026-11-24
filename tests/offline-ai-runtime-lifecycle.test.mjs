@@ -33,7 +33,7 @@ test('unload marks the runtime as unloading and blocks overlapping lifecycle ope
   assert.equal(runtime.getState().state, 'READY');
 });
 
-test('failed unload enters ERROR and releases the lifecycle lock for a verified retry', async () => {
+test('failed unload blocks model reload until native cleanup succeeds', async () => {
   let failUnload = true;
   const runtime = createOfflineAiRuntime(createAdapter({
     unloadModel: async () => {
@@ -45,7 +45,12 @@ test('failed unload enters ERROR and releases the lifecycle lock for a verified 
   await assert.rejects(runtime.unload(), /native unload failed/);
   assert.equal(runtime.getState().state, 'ERROR');
 
+  await assert.rejects(runtime.ensureLoaded(), /Önce başarısız model kaldırma işlemi yeniden denenmelidir/);
+  assert.equal(runtime.getState().state, 'ERROR');
+
   failUnload = false;
+  await runtime.unload();
+  assert.equal(runtime.getState().state, 'READY');
   await runtime.ensureLoaded();
   assert.equal(runtime.getState().state, 'LOADED');
 });
