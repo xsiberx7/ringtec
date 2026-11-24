@@ -1,4 +1,4 @@
-const VERSION = /^(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:[-+][0-9A-Za-z.-]+)?$/;
+const VERSION = /^(\d+)\.(\d+)(?:\.(\d+))?(?:[-+][0-9A-Za-z.-]+)?$/;
 
 function parseVersion(value) {
   if (typeof value !== 'string') return null;
