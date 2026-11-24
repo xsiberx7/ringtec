@@ -1,4 +1,5 @@
--- Stage 645: bounded catalog-query contract helpers (no search execution or user tracking).
+-- Stage 645 (reconciled in Stage 656): bounded catalog-query contract helpers.
+-- Moved to a unique migration version to avoid colliding with Stage 643's catalog tables.
 create or replace function public.texora_catalog_query_contract(
   p_query text default null,
   p_limit integer default 20,

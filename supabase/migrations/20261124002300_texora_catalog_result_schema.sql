@@ -1,4 +1,5 @@
--- Stage 646: standard educational catalog result envelope.
+-- Stage 646 (reconciled in Stage 656): standard educational catalog result envelope.
+-- Moved to a unique migration version to avoid colliding with Stage 644's indexes.
 create or replace function public.texora_catalog_result_envelope(
  p_items jsonb default '[]'::jsonb,
  p_total integer default 0,

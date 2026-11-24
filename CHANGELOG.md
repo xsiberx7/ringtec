@@ -62,3 +62,10 @@
 - Added a shared app-side response envelope validator and stable error-code mapping for TEXORA quality-report API responses.
 - Added explicit idle/loading/error/empty/not-found/ready UI state classification and automated Node tests.
 - No network client, authentication bypass, service credential, Android screen, or live deployment was added.
+
+
+## Stage 656 — migration and integration reconciliation
+- Re-sequenced two duplicate-version Supabase migrations while preserving dependency order and SQL function bodies.
+- Added a regression test that enforces unique 14-digit migration version prefixes.
+- Documented the staged PR dependency chain and required pre-deployment validation gates.
+- No live database changes or production deployment.
