@@ -2640,3 +2640,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Pamuk Ne'nin lif/sistem bağımlı bir numaralandırma olduğu ve karışım ipliklerde ticari etiketle otomatik eşdeğer kabul edilmemesi gerektiği sonuç varsayımlarında belirtilir.
 - Formül kataloğu, hesaplama ekranı ve pozitif/sonlu giriş regresyon testleri güncellendi.
 - Bu hesaplama teknik eğitim ve teorik dönüşüm içindir; gerçek üretim veya kalite kaydı oluşturmaz.
+
+
+## Stage 646 — İplik büküm faktörü ve TPM/TPI ilişkisi
+- `yarn_twist_factor_candidate` eklendi. Tex ve TPM girdilerinden TPI ve metrik büküm faktörü hesaplanır.
+- Kullanılan dönüşümler: TPI = TPM / 39,3700787402; metrik büküm faktörü αm = TPM × √Tex / 1000.
+- Formülün katsayı konvansiyonu ve birim ölçeğinin kaynaklar arasında değişebileceği açıklanır. Büküm faktörünün mukavemet veya kaliteyi tek başına tahmin etmediği özellikle belirtilir.
+- Hesaplama ekranı, formül kataloğu ve pozitif/sonlu giriş regresyon testleri güncellendi.
+- Araç eğitim amaçlı teorik hesaplamadır; gerçek makine ayarı, üretim kontrolü veya kalite kaydı değildir.
