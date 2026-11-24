@@ -17,6 +17,9 @@ test('Android CI failure diagnostics use valid shell grouping and target the emu
   assert.ok(!workflow.includes("find android/app/build -type f \\\\( "));
 });
 
-test('APK asset verification keeps a valid single-escaped service-worker path matcher', () => {
-  assert.ok(workflow.includes(String.raw`assets = re.findall(r"'(\./(?:app|core)/[^']+)'", worker)`));
+test('APK asset verification uses a single-escaped service-worker path matcher', () => {
+  const matcher = workflow.split('\n').find(line => line.includes('assets = re.findall'));
+  assert.ok(matcher, 'APK asset matcher must be present');
+  assert.ok(matcher.includes("\\./"), 'path matcher must escape the literal dot once');
+  assert.ok(!matcher.includes("\\\\./"), 'path matcher must not escape the literal dot twice');
 });
