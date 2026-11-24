@@ -26,7 +26,7 @@ internal object OfflineModelDownloadPolicy {
             if (!uri.scheme.equals("https", ignoreCase = true) ||
                 uri.isOpaque ||
                 uri.rawUserInfo != null ||
-                uri.port !in -1..443 ||
+                (uri.port != -1 && uri.port != 443) ||
                 uri.rawFragment != null ||
                 uri.rawPath.isNullOrBlank() ||
                 !allowed
