@@ -28,7 +28,8 @@ test('formula catalog contains supported candidates', () => {
     'knit_fabric_yarn_mass_candidate',
     'yarn_linear_density_conversion_candidate',
     'yarn_twist_factor_candidate',
-    'yarn_twist_contraction_candidate'
+    'yarn_twist_contraction_candidate',
+    'yarn_twist_direction_candidate'
   ]);
 });
 
@@ -364,4 +365,25 @@ test('yarn twist factor remains independently dispatched from linear density con
   assert.ok(Math.abs(r.outputs.tpi - 20.32) < 1e-10);
   assert.ok(Math.abs(r.outputs.metricTwistFactor - 3.5777087639996634) < 1e-12);
   assert.equal(r.outputs.denier, undefined);
+});
+
+test('yarn twist contraction dispatch returns length and conserved mass outputs', () => {
+  const r = evaluateFormula('yarn_twist_contraction_candidate', {
+    initialLengthM: 1000, tex: 20, contractionPct: 5
+  });
+  assert.equal(r.outputs.finalLengthM, 950);
+  assert.equal(r.outputs.theoreticalMassGrams, 20);
+  assert.ok(Math.abs(r.outputs.effectiveTex - 20 / 0.95) < 1e-12);
+  assert.equal(r.outputs.tpm, undefined);
+});
+
+test('S/Z twist direction returns signed TPM with explicit direction', () => {
+  const s = evaluateFormula('yarn_twist_direction_candidate', { direction: 'S', tpm: 800 });
+  const z = evaluateFormula('yarn_twist_direction_candidate', { direction: 'Z', tpm: 800 });
+  assert.equal(s.outputs.signedTpm, 800);
+  assert.equal(z.outputs.signedTpm, -800);
+  assert.equal(s.outputs.direction, 'S');
+  assert.equal(z.outputs.direction, 'Z');
+  assert.throws(() => evaluateFormula('yarn_twist_direction_candidate', { direction: 'X', tpm: 800 }));
+  assert.throws(() => evaluateFormula('yarn_twist_direction_candidate', { direction: 'S', tpm: 0 }));
 });
