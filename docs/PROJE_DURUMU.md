@@ -2107,3 +2107,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Navigasyon aktif rota değeri render öncesi normalize edilir; bilinmeyen aktif rota ana sayfa durumuna düşer.
 - Bağlantılara `data-route` ve `title` tanımları eklendi; aktif bağlantının `aria-current="page"` semantiği korunup tutarlı hale getirildi.
 - Test/CI ve Android cihaz doğrulaması bu aşamada çalıştırılmadı.
+
+
+# Stage 577 — Kamera belge okuma akışının asistan girişine bağlanması
+- Ana ekrandaki kamera/dosya ekleme akışı, kullanıcı ayrıca soru yazmasa da eklenen belgeyi okuma ve özetleme isteğiyle gönderim bağlamı oluşturacak şekilde iyileştirildi.
+- Android tarafındaki mevcut ML Kit OCR köprüsü fotoğraf ve PDF OCR akışlarıyla birlikte kullanılmaya devam ediyor; OCR metni dosya işlemcisi üzerinden asistan bağlamına alınır.
+- OCR sonuçları, canlı multimodal model bağlantısı olmadığı sürece yerel metin çıkarımı ve sınırlı yerel işlem katmanı kapsamında değerlendirilir; genel AI analizi garanti edilmez.
+- Kod GitHub'a kaydedildi. Test, CI, Android derlemesi ve fiziksel cihaz kabulü bu aşamada çalıştırılmadı.
