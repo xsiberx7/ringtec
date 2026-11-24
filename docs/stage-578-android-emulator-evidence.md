@@ -51,3 +51,10 @@ Stage 579 — Stage 578 GitHub Actions run'ını incele; JUnit özetini ve instr
 - Yeni run: 45345218331; kaynak commit e0bb115e4b5626f2856d409513bb0868cd475fd8. Run tamamlanmadı; son kontrolde Android emülatör test adımı in_progress.
 - Node sözleşme testleri, Java 17, Android SDK ve Gradle 8.9 adımları başarılı; debug/release derleme adımı da başarılı tamamlandı.
 - Emülatör testi, JUnit özet/rapor yükleme ve bağımsız APK doğrulaması henüz tamamlanmadı. Henüz artifact yok. Android kabulü beklemede.
+
+
+## 2026-11-24 — Node sözleşme test kapsamı düzeltmesi
+
+- CI denetiminde kök package.json içindeki npm test komutunun yalnızca tests/*.test.mjs dosyalarını çalıştırdığı, Android wrapper sözleşme testinin ise BURTEKS-AI/backend/test altında kaldığı ve bu komut tarafından kapsanmadığı belirlendi.
+- Android CI Node adımı artık hem kök npm test kümesini hem de backend içindeki *.contract.test.mjs sözleşme testlerini doğrudan çalıştırıyor.
+- Bu değişiklik yeni bir CI run tetiklediğinde backend Android wrapper sözleşmesi ilk kez gerçek CI'da çalışmış olacak. Önceki 12/12 sonucu yalnızca kök dosya işlemci/OCR test kümesine aittir; backend sözleşme testleri için PASS kanıtı değildir.

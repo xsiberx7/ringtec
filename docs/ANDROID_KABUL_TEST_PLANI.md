@@ -1136,3 +1136,10 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 - Emülatör hata durumunda ADB cihaz listesi, crash buffer, AndroidRuntime/ActivityManager hata kayıtları ve cihaz özellikleri CI artifact'ine eklenir.
 - APK içerik doğrulaması, Android derleme adımı başarılıysa emülatör testinin sonucundan bağımsız çalıştırılır. Debug/release derleme başarısı tek başına APK içerik doğrulaması sayılmaz.
 - 2026-11-23 tarihli run 45214666804: JVM unit testleri 38/38 başarılı, instrumentation 0 testcase ve process crash; WebView localStorage testi çalışmadı, APK doğrulaması atlandı. Android kabulü verilmedi.
+
+
+## 2026-11-24 — Node sözleşme test kapsamı düzeltmesi
+
+- CI denetiminde kök package.json içindeki npm test komutunun yalnızca tests/*.test.mjs dosyalarını çalıştırdığı, Android wrapper sözleşme testinin ise BURTEKS-AI/backend/test altında kaldığı ve bu komut tarafından kapsanmadığı belirlendi.
+- Android CI Node adımı artık hem kök npm test kümesini hem de backend içindeki *.contract.test.mjs sözleşme testlerini doğrudan çalıştırıyor.
+- Bu değişiklik yeni bir CI run tetiklediğinde backend Android wrapper sözleşmesi ilk kez gerçek CI'da çalışmış olacak. Önceki 12/12 sonucu yalnızca kök dosya işlemci/OCR test kümesine aittir; backend sözleşme testleri için PASS kanıtı değildir.

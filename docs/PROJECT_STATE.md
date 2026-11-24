@@ -344,3 +344,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - New run: 45345218331, source commit e0bb115e4b5626f2856d409513bb0868cd475fd8. The run has not completed; at the latest check the Android emulator test step remained in_progress.
 - Node contract tests, Java 17, Android SDK, Gradle 8.9, and the debug/release assembly step completed successfully.
 - Emulator instrumentation, JUnit summary/report upload, and independent APK validation are not yet complete. No artifact is available yet. Android acceptance remains pending.
+
+
+## Node contract coverage correction — 2026-11-24
+- The root npm test script only ran tests/*.test.mjs; it did not include BURTEKS-AI/backend/test/*.contract.test.mjs. The previous 12/12 result covered the root file-processor/OCR suite only.
+- Android CI now runs both the root Node suite and the backend *.contract.test.mjs suite. The backend Android wrapper contracts will be considered verified only after the new CI step completes successfully.

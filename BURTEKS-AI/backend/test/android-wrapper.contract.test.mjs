@@ -1047,3 +1047,9 @@ test('Android emulator acceptance requires a real WebView testcase and preserves
     'DOM storage must be flushed before the first WebView is destroyed'
   );
 });
+
+
+test('Android CI executes the backend Node contract suite', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes('node --test BURTEKS-AI/backend/test/*.contract.test.mjs'));
+});

@@ -45,8 +45,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Dosya işlemci ve Android OCR köprü testleri
-        run: npm test
+      - name: Node ve Android sözleşme testleri
+        run: |
+          npm test
+          node --test BURTEKS-AI/backend/test/*.contract.test.mjs
 
       - name: Java 17 kur
         uses: actions/setup-java@v4
