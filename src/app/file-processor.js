@@ -1,4 +1,4 @@
-const MAX_FILE_BYTES=1500000, MAX_EXTRACTED_CHARS=12000, MAX_ZIP_ENTRY_BYTES=6000000;
+const MAX_FILE_BYTES=4000000, MAX_EXTRACTED_CHARS=12000, MAX_ZIP_ENTRY_BYTES=6000000;
 export function classifyAttachment(file){
  const name=String(file?.name||'').toLowerCase(),type=String(file?.type||'').toLowerCase();
  if(type.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name))return 'image';
