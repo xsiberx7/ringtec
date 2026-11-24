@@ -2197,3 +2197,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Regresyon testi, bu eşzamansız iç içe akışı doğru biçimde kontrol edecek şekilde düzeltildi; üretim kodunun güvenlik davranışı değiştirilmedi.
 - Düzeltme commit'i: `5d16b2c88aa3a419364de39221fb0e0669f0057a`. Yeni CI koşusunun sonucu bekleniyor.
 - Ara APK/ZIP teslim edilmez.
+
+## Stage 589 — LiteRT-LM için 64 bit süreç ön koşulu
+- Cihaz denetimi artık yalnızca cihazın ARM64 ABI desteğine bakmıyor; uygulamanın gerçekten 64 bit Android sürecinde çalıştığını da doğruluyor (`Process.is64Bit()`).
+- ARM64 donanımda 32 bit süreçle çalışan kurulumlar model başlatılmadan önce açıklayıcı nedenle reddediliyor; ana uygulama kullanılabilir kalıyor.
+- JVM birim testlerine 32 bit süreç reddi ve birleşik ön koşul kontrolleri eklendi.
+- Kod commit'leri: `97708ef9`, `e18793de`, `af8a1623`, `8c8e619d`.
+- Android CI ve yeni birim test sonuçları bekleniyor; cihazda gerçek model çıkarımı henüz doğrulanmadı.
