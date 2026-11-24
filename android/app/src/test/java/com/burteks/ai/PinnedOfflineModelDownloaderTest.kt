@@ -125,7 +125,7 @@ class PinnedOfflineModelDownloaderTest {
             val staging = File(directory, "model.part")
             val metadata = File(directory, "model.part.meta")
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
-            metadata.writeText(metadata(sourceUrl), Charsets.UTF_8)
+            metadata.writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
             java.io.RandomAccessFile(staging, "rw").use {
                 it.setLength(PinnedOfflineModelArtifact.BYTE_COUNT + 1L)
             }
@@ -193,7 +193,7 @@ class PinnedOfflineModelDownloaderTest {
             val sourceUrl = "https://downloads.example.org/model.litertlm"
             val staging = File(directory, "model.part")
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
-            File(directory, "model.part.meta").writeText(metadata(sourceUrl), Charsets.UTF_8)
+            File(directory, "model.part.meta").writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
 
             lateinit var fake: FakeHttpsConnection
             val downloader = PinnedOfflineModelDownloader { url ->
