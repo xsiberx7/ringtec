@@ -1,6 +1,7 @@
 package com.burteks.ai
 
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,4 +40,16 @@ class PinnedOfflineModelArtifactTest {
         assertTrue(metadata.getString("license") == "Apache-2.0")
         assertTrue(metadata.getString("verificationMode") == "PINNED_ARTIFACT_SHA256")
     }
+    @Test
+    fun rejectsOversizedMetadataBeforeParsing() {
+        val directory = java.nio.file.Files.createTempDirectory("burteks-pinned-metadata-").toFile()
+        try {
+            val metadata = java.io.File(directory, "model-integrity.json")
+            metadata.writeBytes(ByteArray(64 * 1024 + 1) { 0x20 })
+            assertNull(PinnedOfflineModelArtifact.readMetadataBounded(metadata))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }

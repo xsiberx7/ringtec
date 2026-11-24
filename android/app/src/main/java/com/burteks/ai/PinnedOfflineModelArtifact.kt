@@ -1,6 +1,7 @@
 package com.burteks.ai
 
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
 
@@ -14,6 +15,7 @@ internal object PinnedOfflineModelArtifact {
     const val BYTE_COUNT = 977_184_032L
     const val SHA256 = "2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b"
     const val VERSION = "d9b8a9126e5ac18591306eacd4311ba43b92421e"
+    private const val MAX_METADATA_BYTES = 64 * 1024L
     const val SOURCE_URL = "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/d9b8a9126e5ac18591306eacd4311ba43b92421e/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
 
     fun matchesDigest(sha256: String, bytes: Long): Boolean =
@@ -30,6 +32,26 @@ internal object PinnedOfflineModelArtifact {
         .put("publisher", "litert-community")
         .put("license", "Apache-2.0")
 
+    internal fun readMetadataBounded(file: File): String? {
+        return try {
+            val output = ByteArrayOutputStream()
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(4096)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > MAX_METADATA_BYTES) return null
+                    output.write(buffer, 0, count)
+                }
+            }
+            output.toByteArray().toString(Charsets.UTF_8)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun verify(modelFile: File, metadataFile: File, expectedFilename: String): Boolean {
         if (!modelFile.isFile || !metadataFile.isFile ||
             expectedFilename != FILE_NAME || modelFile.name != FILE_NAME ||
@@ -37,7 +59,8 @@ internal object PinnedOfflineModelArtifact {
         ) return false
 
         return try {
-            val metadata = JSONObject(metadataFile.readText(Charsets.UTF_8))
+            val metadataText = readMetadataBounded(metadataFile) ?: return false
+            val metadata = JSONObject(metadataText)
             if (metadata.optInt("schemaVersion", -1) != 1 ||
                 metadata.optString("verificationMode") != "PINNED_ARTIFACT_SHA256" ||
                 metadata.optString("filename") != FILE_NAME ||
