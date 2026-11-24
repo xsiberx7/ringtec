@@ -284,12 +284,20 @@ class MainActivitySmokeTest {
                 latch.countDown()
             } else {
                 webView.reload()
-                Handler(Looper.getMainLooper()).postDelayed({
-                    webView.evaluateJavascript(script) { value ->
-                        result = value ?: ""
-                        latch.countDown()
+                val deadline = System.currentTimeMillis() + 18_000
+                val poll = object : Runnable {
+                    override fun run() {
+                        webView.evaluateJavascript(script) { value ->
+                            result = value ?: ""
+                            if (result == "true" || System.currentTimeMillis() >= deadline) {
+                                latch.countDown()
+                            } else {
+                                Handler(Looper.getMainLooper()).postDelayed(this, 100)
+                            }
+                        }
                     }
-                }, 1200)
+                }
+                Handler(Looper.getMainLooper()).postDelayed(poll, 100)
             }
         }
         assertTrue("WebView reload JavaScript timed out", latch.await(20, TimeUnit.SECONDS))
