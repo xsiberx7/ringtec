@@ -101,13 +101,9 @@
 - PostgreSQL replay must pass both ordered migration passes and the RLS/grant assertions before this change is considered validated.
 - No live database deployment or interim package delivery.
 
-## Stage 662 — TEXORA AI marka ve paket metadatası
-- README başlığı ve ürün tanımı TEXORA AI adıyla eşitlendi.
-- Node proje paket adı `texora-ai` olarak güncellendi.
-- Android launcher adı zaten TEXORA AI idi; doğrulandı.
-- Android applicationId `com.burteks.ai` mevcut kurulumların güncellenebilirliğini korumak için değiştirilmedi; görünen ürün adıyla teknik paket kimliği ayrı tutuldu.
-- GitHub depo slug'ı bu entegrasyonun sunduğu repository-rename işlemiyle değiştirilemiyor; mevcut depo adresi korunuyor. Depo slug'ı hâlâ eski adı içeriyor.
-- Stage 661 Supabase PostgreSQL migration replay, ikinci tekrar oynatma, JavaScript testleri ve RLS/grant assertions GitHub Actions run #179 üzerinde başarılı.
+## Stage 661 — PostgreSQL migration syntax sweep
+- Supabase migration dosyalarının tamamında geçersiz çoğul `COMMENT ON TABLES` sözdizimini engelleyen regresyon denetimi eklendi.
+- PostgreSQL CI run #179, JavaScript testleri, legacy PostgreSQL smoke test, iki geçişli Supabase migration replay ve TEXORA RLS/grant assertions ile başarılı oldu.
 - No live database deployment or interim package delivery.
 
 ## Stage 662 — TEXORA AI marka ve paket metadatası
@@ -118,3 +114,10 @@
 - GitHub depo slug'ı bu entegrasyonun sunduğu repository-rename işlemiyle değiştirilemiyor; mevcut depo adresi korunuyor.
 - Stage 661 Supabase PostgreSQL migration replay, ikinci tekrar oynatma, JavaScript testleri ve RLS/grant assertions GitHub Actions run #179 üzerinde başarılı.
 - No live database deployment or interim package delivery.
+
+
+## Stage 663 — CI evidence reconciliation
+- Stage 662 PostgreSQL CI run #186 tamamlandı ve başarılı oldu: JavaScript testleri, legacy PostgreSQL smoke test, iki geçişli Supabase migration replay ve TEXORA RLS/grant assertions.
+- PR #35 doğrulama kaydı bu kesin sonuçla güncellendi.
+- Android debug/release APK derlemesi ve fiziksel cihaz kabul testleri henüz bu aşamada çalıştırılmış veya doğrulanmış sayılmıyor.
+- No hosted database deployment and no interim APK/ZIP delivery.
