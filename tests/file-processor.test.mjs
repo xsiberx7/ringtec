@@ -59,7 +59,7 @@ test('supports CR-only line endings when falling back to a PDF stream terminator
 });
 test('does not accept endstream keyword prefixes as PDF stream terminators',async()=>{
  const content='BT (payload contains endstreamFake but remains text) Tj ET';
- const pdf='%PDF-1.4\\n1 0 obj << >> stream\\n'+content+'\\nendstream\\nendobj\\n%%EOF';
+ const pdf='%PDF-1.4\n1 0 obj << >> stream\n'+content+'\nendstream\nendobj\n%%EOF';
  const r=await extractAttachmentText(mockFile('keyword-prefix.pdf',pdf,'application/pdf'));
  assert.equal(r.status,'pdf-text');assert.match(r.text,/endstreamFake/);
 });
