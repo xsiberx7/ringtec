@@ -52,6 +52,15 @@ A separate ECDSA publisher-signature verification path exists in the Android tru
 - Test clean install, interrupted download, cancellation, low-storage rejection, corrupted asset rejection, replacement rollback and offline inference.
 - Preserve Android application ID `com.burteks.ai` and the educational/simulation-only product boundary.
 
+## Stage 682 — download policy groundwork (not yet wired to networking)
+
+- Added a fail-closed HTTPS URL policy that requires an exact app-supplied host allowlist; wildcard hosts, credentials, fragments and non-default HTTPS ports are rejected.
+- Redirect targets are resolved and checked against the same exact allowlist. Full responses must be HTTP 200 with the exact pinned content length. Resumed responses must be HTTP 206 with a matching byte offset, content range, segment length and pinned total size.
+- Added JVM tests for URL validation, redirect rejection, full-response size checks and resume-range validation.
+- This policy is not connected to a downloader. No production download host has been allowlisted, no Android INTERNET permission has been added, and no network request is initiated.
+- The supplied Google Drive URL is a viewer-page link; its direct-download behavior, redirect chain, content length and range support have not been verified. It is therefore not accepted as an app download endpoint.
+- The model binary, verified release asset, downloader, on-device runtime acceptance and real offline inference remain outstanding.
+
 ## Current status
 
 The exact filename, revision, byte count and SHA-256 are pinned in Android source, and the app currently supports selecting/importing a local model file with integrity checks. The GitHub Release asset, automated download flow, independent upstream hash re-check, device/runtime acceptance and real offline inference are not yet complete or verified. No interim APK/ZIP is delivered.
