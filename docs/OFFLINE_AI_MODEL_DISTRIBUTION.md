@@ -97,3 +97,11 @@ The exact filename, revision, byte count and SHA-256 are pinned in Android sourc
 - The first Android workflow exposed a Kotlin test-source name collision: a local `metadata` file variable shadowed the helper function used to create resume metadata JSON.
 - Renamed the helper to `resumeMetadataJson` so the JVM tests compile without ambiguity.
 - The Android workflow that exposed this issue ran against the preceding PR merge ref; the corrected test source still requires a fresh Android CI run. No test pass is claimed yet.
+
+### Stage 686 — HTTP fallback, encoding and cancellation coverage
+
+- Added a fake-HTTPS regression test proving that when a resumed request receives HTTP 200, the old partial is truncated and the response is written from byte zero rather than appended.
+- Added a compressed-response rejection test; a non-identity Content-Encoding must be rejected before the response body is opened or staged bytes are changed.
+- Added a mid-stream cancellation test; cancellation preserves only the received prefix plus matching resume metadata, and does not promote or verify that incomplete file.
+- These are deterministic local protocol simulations. They do not prove live Hugging Face CDN behavior or complete model download. Live Range testing, exact file retrieval and independent SHA-256 verification remain outstanding.
+- The downloader remains unconnected to UI, has no production host allowlist, and has not enabled Android INTERNET permission or offline inference. CI validation is pending.
