@@ -910,6 +910,8 @@ function bindTeacherScreen() {
         runtimeUnloading = false;
       }
       if (detail.status === 'unloaded') {
+        pendingTeacherContext = null;
+        runtimeGenerating = false;
         runtimeLoaded = false;
         runtimeLoading = false;
         runtimeUnloading = false;
