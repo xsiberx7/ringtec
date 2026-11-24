@@ -2182,3 +2182,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Bu nedenle model dosyası depoya eklenmedi, güven kapısı gevşetilmedi ve model çalışır ilan edilmedi. Sonraki adım, model yayıncısından doğrulanabilir imzalı dağıtım metadata'sı veya TEXORA-AI için güvenli release signing yapılandırması sağlanmasıdır.
 - Android CI run 45366522538 emülatör aşamasında hâlâ sürüyor; Stage 585 main commitinin Android CI run 45367321073 henüz kuyruğa alınmış durumda. Yeni Android kabul sonucu bekleniyor.
 - Ara APK/ZIP teslim edilmez.
+
+## Stage 587 — Model yaşam döngüsü karşılıklı dışlama regresyon testleri
+- Android model aktarımı ve kaldırma akışları için backend sözleşme testlerine ek regresyon kapsamı eklendi.
+- Testler iki işlem bayrağının volatile tanımını, kaldırma sırasında aktarımın ve aktarım sırasında kaldırmanın engellenmesini, onay penceresinin iptal davranışını ve kaldırma işlemi finally bloğunda kilidin serbest bırakılmasını doğrular.
+- Testler kaynak sözleşmesi seviyesindedir; gerçek Android Activity/SAF etkileşimi ve cihaz testi yerine geçmez.
+- Stage 586 commitindeki backend CI ve kod kalitesi kontrolleri başarılıdır. Android CI Stage 586 için henüz başlamamıştı; yeni koşu Stage 587 değişiklikleriyle tetiklenecektir.
+- Çevrimdışı LLM için model ağırlıkları ve yayıncı imza anahtarı hâlâ uygulamaya güvenli biçimde bağlanmamıştır; inference doğrulanmış değildir.
+- Ara APK/ZIP teslim edilmez.
