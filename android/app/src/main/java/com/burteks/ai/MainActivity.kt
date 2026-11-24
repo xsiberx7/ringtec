@@ -91,6 +91,13 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Retry native cleanup retained by a previous Activity instance before loading a new model.
+        offlineAiExecutor.execute {
+            val cleanupFailure = OfflineAiDeferredCleanup.retry()
+            if (cleanupFailure != null) {
+                android.util.Log.e("TEXORA-AI", "Deferred offline model cleanup retry failed.", cleanupFailure)
+            }
+        }
 
         val assetsPathHandler = WebViewAssetLoader.AssetsPathHandler(this)
         val assetLoader = WebViewAssetLoader.Builder()
@@ -1374,10 +1381,11 @@ class MainActivity : Activity() {
                 }
             )
             if (cleanupFailure != null) {
-                // Keep ownership until Activity teardown; never claim native resources were released.
+                // Transfer ownership to process scope so a later Activity can retry cleanup.
+                OfflineAiDeferredCleanup.retain(engine)
                 android.util.Log.e(
                     "TEXORA-AI",
-                    "Offline model cleanup failed during Activity destruction; engine reference retained.",
+                    "Offline model cleanup failed during Activity destruction; process-level retry retained the engine.",
                     cleanupFailure
                 )
             }
