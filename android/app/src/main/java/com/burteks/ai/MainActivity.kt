@@ -1056,12 +1056,14 @@ class MainActivity : Activity() {
                 val metadataBackupFile = File(dir, ".previous-metadata.bak")
 
                 val transactionMarker = File(dir, ".model-install.transaction")
-                if (!transactionMarker.createNewFile()) throw IllegalStateException("Model kurulum işlemi başlatılamadı.")
-                java.io.FileOutputStream(transactionMarker).use { markerStream ->
+                val markerTemp = File(dir, ".model-install.transaction.part")
+                if (transactionMarker.exists() || markerTemp.exists()) throw IllegalStateException("Önceki model kurulum günlüğü temizlenemedi.")
+                java.io.FileOutputStream(markerTemp).use { markerStream ->
                     val markerState = "TEXORA_MODEL_PAIR_V1\nhadModel=${target.exists()}\nhadMetadata=${metadataFile.exists()}"
                     markerStream.write(markerState.toByteArray(Charsets.UTF_8))
                     markerStream.fd.sync()
                 }
+                if (!markerTemp.renameTo(transactionMarker)) throw IllegalStateException("Model kurulum günlüğü atomik olarak kaydedilemedi.")
                 if (backup.exists() && !backup.delete()) throw IllegalStateException("Önceki model yedeği temizlenemedi.")
                 if (metadataBackupFile.exists() && !metadataBackupFile.delete()) throw IllegalStateException("Önceki metadata yedeği temizlenemedi.")
                 if (target.exists() && !target.renameTo(backup)) throw IllegalStateException("Mevcut model yedeklenemedi.")
