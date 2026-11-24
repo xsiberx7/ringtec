@@ -5,7 +5,7 @@ import java.io.File
 import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.security.MessageDigest
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
 
 /**
  * App-provided verifier must resolve keyId only against publisher public keys
@@ -30,7 +30,7 @@ internal class OfflineAiModelTrustGate(
         private const val MAX_MODEL_BYTES = 1_500_000_000L
         // A process-wide gate prevents concurrent trust scans from racing over
         // the same installed model directory through separate verifier instances.
-        private val verificationInProgress = AtomicBoolean(false)
+        private val verificationLock = ReentrantLock()
 
         private fun readMetadataBounded(file: File): String? {
             val output = ByteArrayOutputStream()
@@ -55,11 +55,17 @@ internal class OfflineAiModelTrustGate(
     }
 
     fun verify(modelFile: File, metadataFile: File, expectedFilename: String = modelFile.name): Boolean {
-        if (Thread.currentThread().isInterrupted || !verificationInProgress.compareAndSet(false, true)) return false
+        if (Thread.currentThread().isInterrupted) return false
+        try {
+            verificationLock.lockInterruptibly()
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            return false
+        }
         return try {
             verifyExclusive(modelFile, metadataFile, expectedFilename)
         } finally {
-            verificationInProgress.set(false)
+            verificationLock.unlock()
         }
     }
 
