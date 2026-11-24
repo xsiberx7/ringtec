@@ -828,7 +828,7 @@ test('offline model hashing checks the byte count against the signed manifest an
   const tests = await readFile(new URL('../../../android/app/src/test/java/com/burteks/ai/OfflineAiModelTrustGateTest.kt', import.meta.url), 'utf8');
   assert.match(gate, /var hashedBytes = 0L/);
   assert.match(gate, /hashedBytes != initialModelBytes/);
-  assert.match(gate, /hashedBytes == expectedBytes/);
+  assert.match(gate, /hashedBytes != expectedBytes/);
   assert.match(gate, /hashedBytes > MAX_MODEL_BYTES \|\| hashedBytes > initialModelBytes/);
   assert.match(gate, /confirmationDigest/);
   assert.match(gate, /confirmedSha256 == expectedSha256/);
