@@ -2136,3 +2136,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Test sonunda emülatör Wi-Fi ve mobil veri bağlantısını yeniden etkinleştirir; test ortamının ağ durumunu bırakmaması hedeflenir.
 - CI sözleşme testleri çevrimdışı açılış, süreç durdurma ve iki yerel veri alanının doğrulandığını kontrol eder.
 - Android emülatör sonucu tamamlanmadan bu senaryo runtime doğrulanmış sayılmaz. Fiziksel cihaz kabulü ve final imzalama beklemededir; ara APK/ZIP teslim edilmez.
+
+
+## Stage 679 — Offline model artifact pin and trust-boundary correction
+- Resolved the selected upstream artifact to the LiteRT Community Qwen3-1.7B INT4 file and recorded its app-pinned revision, exact expected byte count and SHA-256 from `PinnedOfflineModelArtifact.kt`.
+- Corrected the JavaScript model metadata from the earlier approximate 932,000,000-byte value to the exact app-pinned 977,184,032-byte value (approximately 932 MiB).
+- Clarified that an app-pinned SHA-256 detects mismatch against the app's accepted artifact but is not an upstream publisher signature. The separate ECDSA signature path is only usable when a trusted publisher key is securely provisioned.
+- Added a Node contract test to keep model filename, size, digest, upstream revision, Apache-2.0 notice and Android LiteRT-LM dependency aligned.
+- The artifact has not yet been independently downloaded and re-hashed in this stage; no GitHub Release binary or automatic downloader has been published. Runtime/device inference remains unverified.
+- Current-head CI results are pending. No interim APK/ZIP is delivered.
