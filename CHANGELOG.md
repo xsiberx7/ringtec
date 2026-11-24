@@ -136,3 +136,10 @@
 - Canlı fabrika operasyonları ve gerçek işletme kayıtlarının kapsam dışı olduğu açıkça belirtildi.
 - Rota, ekran içeriği ve uygulama künyesi için statik regresyon testi eklendi.
 - Android derlemesi ve cihaz doğrulaması bu aşamada çalıştırılmış sayılmaz; canlı servis veya veritabanı dağıtımı yapılmadı.
+
+
+## Stage 666 — Ekran başlığı ve erişilebilir gezinme
+- Her uygulama rotası için anlamlı tarayıcı/WebView başlığı eklendi; ekran değiştikçe başlık güncellenir.
+- Ana içerik landmark'ına ekran adı verildi; ekran değişimlerinde yardımcı teknolojiler için bağlam daha anlaşılır hâle getirildi.
+- Hakkında ekranı ve diğer rotalar için başlık/erişilebilirlik regresyon testi eklendi.
+- Uygulama kimliği, veri modeli ve canlı servisler değiştirilmedi.
