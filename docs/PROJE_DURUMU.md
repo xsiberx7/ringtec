@@ -2411,3 +2411,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android kaynak sözleşme testine lifecycle yeniden sorgusu ve güvenlik koşulları eklendi.
 - CI, Android derleme ve fiziksel cihaz kabul testi ayrıca doğrulanmalıdır.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 615 — Meşgul runtime olaylarında eski bağlamın temizlenmesi
+- Runtime busy olayları hata olaylarıyla aynı kontrol sıfırlama yoluna alınarak yükleme/üretim/kaldırma UI durumları temizlenir.
+- Bekleyen teknik öğretmen bağlamı geçersiz kılınır; sonradan gelen generated olayı doğrulanmış bağlam olmadan kabul edilmez.
+- Kaynak sözleşme regresyon testi eklendi.
+- CI ve Android cihaz doğrulaması bekleniyor; ara paket teslim edilmez.
