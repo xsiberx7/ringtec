@@ -193,6 +193,28 @@ export function evaluateFormula(formulaId, input = {}) {
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
     case "blend_mass_candidate": { const totalKg=positive(input.totalKg,"Toplam kütle"); const percent=positive(input.percent,"Oran"); if(percent>100) throw new Error("Oran yüzde 100'ü aşamaz."); return result(formulaId,{totalKg,percent,componentKg:totalKg*percent/100,remainderKg:totalKg*(100-percent)/100},["Fire ve nem etkileri dahil değildir."]); }
+    case "fabric_shrinkage_candidate": {
+      const initialLengthM = positive(input.initialLengthM, "Başlangıç boyu");
+      const initialWidthM = positive(input.initialWidthM, "Başlangıç eni");
+      const lengthShrinkagePct = nonNegative(input.lengthShrinkagePct, "Boy çekme oranı");
+      const widthShrinkagePct = nonNegative(input.widthShrinkagePct, "En çekme oranı");
+      if (lengthShrinkagePct >= 100 || widthShrinkagePct >= 100) {
+        throw new Error("Çekme oranları yüzde 100'den küçük olmalıdır.");
+      }
+      const finalLengthM = initialLengthM * (1 - lengthShrinkagePct / 100);
+      const finalWidthM = initialWidthM * (1 - widthShrinkagePct / 100);
+      return result(formulaId, {
+        initialLengthM, initialWidthM, lengthShrinkagePct, widthShrinkagePct,
+        theoreticalFinalLengthM: finalLengthM,
+        theoreticalFinalWidthM: finalWidthM,
+        initialAreaM2: initialLengthM * initialWidthM,
+        theoreticalFinalAreaM2: finalLengthM * finalWidthM,
+        areaChangePct: 100 * ((finalLengthM * finalWidthM) / (initialLengthM * initialWidthM) - 1)
+      }, [
+        "Boy ve en çekme oranları başlangıç ölçülerine ayrı ayrı uygulanır.",
+        "Bu teorik geometri hesabı; gerçek numune, ölçüm yöntemi ve standardın yerine geçmez."
+      ]);
+    }
     default:
       throw new Error(`Bilinmeyen formül: ${formulaId}`);
   }
@@ -209,6 +231,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate"
   ];
 }
