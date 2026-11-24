@@ -59,3 +59,8 @@ test('blocked compatibility prevents an injected native adapter from loading or 
   await assert.rejects(runtime.generate('test'), /uyumluluğu engellendi/);
   assert.equal(calls, 0);
 });
+
+test('two-component Gradle versions are parsed as patch zero', () => {
+  const result = assessLiteRtLmBuildCompatibility({ ...currentToolchain, gradleVersion: '8.9' });
+  assert.equal(result.status, 'BUILD_CANDIDATE');
+});
