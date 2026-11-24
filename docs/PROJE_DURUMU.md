@@ -2336,3 +2336,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kurulum hatası yakalandığında aynı kurtarma yordamı kullanılır; model ve metadata için ayrı ayrı sessiz geri alma denemeleri kaldırıldı. Kullanıcı modeli kaldırmak istediğinde de önce bekleyen işlem günlüğü kurtarılır; başarısız kurtarma dosya silmeyi durdurur.
 - Android kaynak sözleşme testine işlem günlüğü, geri yükleme ve model incelemesinden önce kurtarma koşulları eklendi. Test/CI, Android build, emülatör ve fiziksel cihaz sonucu ayrıca doğrulanmalıdır.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 606 — Model kurtarma günlüğü ve yedek temizliği güvenliği
+- Kurtarma günlüğü en fazla 256 bayt ve tam üç satırlı sabit şema ile kabul edilir; ek, yinelenen, eksik veya bozuk alanlar güvenli biçimde reddedilir.
+- Günlük, model, metadata ve yedek dosyalarının canonical konumları model klasörünün doğrudan çocukları olmalıdır; başka konuma yönlenen sembolik bağlantı/kanonik yol sapmaları reddedilir.
+- İşlem günlüğü yoksa tamamlanmış işlemden kalan yedekler ancak gerçekten silinebildiklerinde temizlik başarılı sayılır. Silme hataları artık sessizce geçilmez.
+- Geri alma tamamlandığında yedeklerin kalmadığı doğrulanır; geçici parça dosyaları da aynı klasör sınırında kontrol edilerek temizlenir.
+- Android kaynak sözleşme testine günlük biçimi, boyut sınırı, canonical yol ve yedek temizliği kontrolleri eklendi. Test/CI ve Android cihaz doğrulaması sonuçları ayrıca beklenmektedir.
+- Ara APK/ZIP teslim edilmez.
