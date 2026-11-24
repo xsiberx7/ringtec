@@ -15,6 +15,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       BURTEKS_RELEASE_STORE_PASSWORD: ${{ secrets.BURTEKS_RELEASE_STORE_PASSWORD }}
       BURTEKS_RELEASE_KEY_ALIAS: ${{ secrets.BURTEKS_RELEASE_KEY_ALIAS }}
@@ -76,8 +77,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio -camera-back none -camera-front none
           disable-animations: true
           script: |
-            adb wait-for-device
-            gradle -p android connectedDebugAndroidTest
+            timeout 300s adb wait-for-device
+            timeout 1500s gradle -p android connectedDebugAndroidTest
 
       - name: Emülatör hata tanı kayıtlarını topla
         if: failure()
