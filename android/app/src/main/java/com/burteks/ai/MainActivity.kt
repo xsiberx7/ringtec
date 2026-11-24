@@ -723,7 +723,12 @@ class MainActivity : Activity() {
                     return@enqueueOfflineAiTask
                 }
                 try {
-                    val engine = offlineAiEngine ?: OfflineAiEngine(
+                    val existing = offlineAiEngine
+                    if (existing != null && existing.isLoaded()) {
+                        notifyOfflineAiRuntime("loaded", "Çevrimdışı model zaten bellekte hazır; tekrar yükleme yapılmadı.")
+                        return@enqueueOfflineAiTask
+                    }
+                    val engine = existing ?: OfflineAiEngine(
                         this@MainActivity,
                         OfflineAiModelTrustGate.fromPinnedPublisherConfig()
                     )
@@ -785,12 +790,13 @@ class MainActivity : Activity() {
         fun unloadModel() {
             if (!isTrustedAppOrigin()) return
             enqueueOfflineAiTask {
+                val engine = offlineAiEngine
+                offlineAiEngine = null
                 try {
-                    offlineAiEngine?.unload()
-                    offlineAiEngine = null
+                    engine?.unload()
                     notifyOfflineAiRuntime("unloaded", "Model bellekten kapatıldı.")
                 } catch (error: Exception) {
-                    notifyOfflineAiRuntime("error", error.message ?: "Model kapatılamadı.")
+                    notifyOfflineAiRuntime("error", error.message ?: "Model kapatılamadı; motor referansı temizlendi.")
                 }
             }
         }
