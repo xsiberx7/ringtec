@@ -23,6 +23,14 @@ test('extracts literal text from a simple uncompressed PDF content stream',async
  const r=await extractAttachmentText(mockFile('sample.pdf',pdf,'application/pdf'));
  assert.equal(r.status,'pdf-text');assert.match(r.text,/Textile PDF test/);
 });
+test('converts large PDF byte buffers in bounded chunks',async()=>{
+ const content='A'.repeat(700_000);
+ const pdf='%PDF-1.4\\n1 0 obj << >> stream\\nBT ('+content+') Tj ET\\nendstream\\nendobj\\n%%EOF';
+ const bytes=Buffer.from(pdf,'latin1');
+ assert.ok(bytes.length<1_500_000,'fixture remains within attachment size limit');
+ const r=await extractAttachmentText(mockBinaryFile('large-text.pdf',bytes));
+ assert.equal(r.status,'pdf-text');assert.equal(r.text.length,12_000);assert.equal(r.text,'A'.repeat(12_000));
+});
 test('rejects invalid and empty-text PDFs explicitly',async()=>{
  assert.equal((await extractAttachmentText(mockFile('bad.pdf','not pdf'))).status,'pdf-invalid');
  const pdf='%PDF-1.4\n1 0 obj << >> stream\nq Q\nendstream\nendobj';
