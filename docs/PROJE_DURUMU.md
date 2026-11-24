@@ -2077,3 +2077,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kota/erişim/yazma hataları yeniden denemeye yönlendirilir; sıradan doğrulama hatalarında gereksiz depolama yeniden denemesi sunulmaz.
 - Başarılı durumlarda canlı bölge bilgilendirici/polite moda döner. Yeniden deneme ekranın mevcut rotasını yeniden render ederek yapılır.
 - Yardımcı modül için sözleşme testleri eklendi; bu oturumda test, CI, Android derlemesi ve cihaz doğrulaması çalıştırılmadı.
+
+
+# Stage 572 — TEXORA-AI marka uyumlaştırması
+- Uygulama yapılandırmasındaki görünür marka adı ve Android launcher uygulama etiketi TEXORA-AI olarak güncellendi.
+- Ana uygulama render hata mesajları ve log metinlerindeki eski marka adı TEXORA-AI ile uyumlaştırıldı.
+- Legacy Android application ID `com.burteks.ai` ve köprü/event isimleri uyumluluk için değiştirilmedi.
+- Test, CI ve Android cihaz doğrulaması henüz yapılmadı.
