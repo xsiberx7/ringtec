@@ -168,6 +168,13 @@ async function extractImageText(file){
   }finally{bitmap.close?.();}
  }catch{return {status:'read-error',text:''};}
 }
+function bytesToBinaryString(bytes){
+ const parts=[];
+ for(let i=0;i<bytes.length;i+=0x8000){
+  parts.push(String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length))));
+ }
+ return parts.join('');
+}
 function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
 function extractPdfStrings(source){
@@ -222,8 +229,8 @@ async function extractPdfText(file){
    if(result.status==='empty')return {status:'pdf-no-text',text:''};
    return {status:'read-error',text:''};
   }
-  const bytes=new Uint8Array(await file.arrayBuffer());let raw='';
-  for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const raw=bytesToBinaryString(bytes);
   if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
   const streams=[];let totalStreamBytes=0;const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
   while((m=re.exec(raw))!==null){
