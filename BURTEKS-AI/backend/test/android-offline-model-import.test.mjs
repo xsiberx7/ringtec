@@ -182,3 +182,16 @@ test('generated offline answers are rejected after trust revocation or context l
   assert.match(generated, /yanıt kabul edilmedi/);
   assert.ok(generated.indexOf('!publisherVerified') < generated.indexOf('JSON.parse(detail.output'));
 });
+
+
+test('runtime unload clears pending offline teacher context and generation UI state', () => {
+  const runtimeStart = main.indexOf("window.addEventListener('burteks-ai-runtime'");
+  const runtimeEnd = main.indexOf('window.AndroidOfflineModel?.getRuntimeStatus?.()', runtimeStart);
+  const handler = main.slice(runtimeStart, runtimeEnd);
+  const unloadStart = handler.indexOf("if (detail.status === 'unloaded')");
+  const unloadEnd = handler.indexOf("if (detail.status === 'generated')", unloadStart);
+  const unload = handler.slice(unloadStart, unloadEnd);
+  assert.match(unload, /pendingTeacherContext = null/);
+  assert.match(unload, /runtimeGenerating = false/);
+  assert.match(unload, /runtimeLoaded = false/);
+});
