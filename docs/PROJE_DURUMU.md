@@ -2235,3 +2235,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Android köprü sözleşme testine kaldırma sonrası runtime ve güven durumu eşitleme regresyonu eklendi.
 - Bu aşama kaynak ve sözleşme testi düzeyinde doğrulanmalıdır; gerçek Android derleme/emülatör/cihaz sonuçları ayrıca beklenir.
 - Ara APK/ZIP teslim edilmez.
+
+
+
+## Stage 594 — Sürüm metadata bütünlüğünün README ve CI arasında doğrulanması
+- README üst bilgisinde tarihsel kalan geliştirme sürümü `0.3.25-dev` / versionCode `20` + değerleri gerçek uygulama yapılandırmasıyla eşitlendi: `0.3.78-dev` / versionCode `72`.
+- Android backend sözleşme testine README, `src/app/configuration.js`, `android/app/build.gradle.kts` ve Android workflow APK metadata kontrolünü aynı testte karşılaştıran regresyon kapsamı eklendi.
+- Test yalnızca sürüm tanımlarının tutarlılığını doğrular; Android derlemesi, emülatör, APK artifact veya fiziksel cihaz kabulü yerine geçmez.
+- Değişiklikler GitHub `main` dalına kaydedildi. Bu commitler için yeni CI koşularının sonucu ayrıca kontrol edilmelidir.
+- Çevrim dışı LLM için yayıncı anahtarı, imzalı manifest, model artifact ve cihazda uçak modu inference doğrulaması hâlâ beklemededir.
+- Ara APK/ZIP teslim edilmez.
