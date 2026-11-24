@@ -56,6 +56,8 @@ internal class OfflineAiEngine(
     private val lock = Any()
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
+    private var loadedModelFile: File? = null
+    private var loadedMetadataFile: File? = null
 
     fun load(modelFile: File) = synchronized(lock) {
         if (engine != null && conversation != null) return@synchronized
@@ -90,6 +92,8 @@ internal class OfflineAiEngine(
             )
             engine = candidate
             conversation = candidateConversation
+            loadedModelFile = modelFile
+            loadedMetadataFile = metadataFile
         } catch (error: Exception) {
             try {
                 candidateConversation?.close()
@@ -116,6 +120,14 @@ internal class OfflineAiEngine(
         require(activeEngine != null && activeConversation != null) {
             "LiteRT-LM motor/konuşma durumu tutarsız; güvenli inference kapalı."
         }
+        val modelFile = loadedModelFile
+            ?: throw IllegalStateException("Yüklü model yolu bulunamadı; inference kapalı.")
+        val metadataFile = loadedMetadataFile
+            ?: throw IllegalStateException("Model doğrulama kaydı bulunamadı; inference kapalı.")
+        if (!trustGate.verify(modelFile, metadataFile)) {
+            try { unload() } catch (_: Exception) { }
+            throw IllegalStateException("Model güven doğrulaması inference öncesinde başarısız oldu; motor kapatıldı.")
+        }
         val response = activeConversation.sendMessage(prompt)
         response.contents.toString()
     }
@@ -126,6 +138,8 @@ internal class OfflineAiEngine(
         val activeEngine = engine
         conversation = null
         engine = null
+        loadedModelFile = null
+        loadedMetadataFile = null
         var closeFailure: Exception? = null
         try {
             activeConversation?.close()
