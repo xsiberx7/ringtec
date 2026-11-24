@@ -2330,7 +2330,7 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 
 ## Stage 605 — Çevrim dışı model çiftinin kesintili kurulumdan kurtarılması
-- Model ve imzalı metadata dosyaları değiştirilmeden önce kalıcı işlem işareti oluşturulur; işaret, önceki iki dosyanın varlık durumunu kaydeder ve dosya tanımlayıcısı senkronize edilir.
+- Model ve imzalı metadata dosyaları değiştirilmeden önce kalıcı işlem işareti geçici dosyaya yazılır, senkronize edilir ve atomik yeniden adlandırmayla yayımlanır; işaret önceki iki dosyanın varlık durumunu kaydeder.
 - Uygulama kurulumun ortasında kapanırsa sonraki model incelemesi güven kapısını çalıştırmadan önce eski model/metadata çiftini geri yükler; ilk kurulum yarım kaldıysa eksik yeni dosyalar temizlenir.
 - İşlem işareti yalnızca yeni model ve metadata birlikte yerleştirildikten sonra kaldırılır. Geri alma tamamlanamazsa işaret korunur ve model güvenilir kabul edilmez.
 - Kurulum hatası yakalandığında aynı kurtarma yordamı kullanılır; model ve metadata için ayrı ayrı sessiz geri alma denemeleri kaldırıldı.
