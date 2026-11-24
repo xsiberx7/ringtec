@@ -13,6 +13,7 @@ class OfflineAiDeviceEligibilityTest {
     fun acceptsDeviceAtExactMinimumThresholds() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
+           processIs64Bit = true,
             processIs64Bit = true,
             totalRamBytes = sixGb,
             lowMemory = false,
@@ -31,6 +32,7 @@ class OfflineAiDeviceEligibilityTest {
     fun rejects32BitAppProcessOnArm64CapableDevice() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
+           processIs64Bit = true,
             processIs64Bit = false,
             totalRamBytes = sixGb,
             lowMemory = false,
@@ -46,6 +48,7 @@ class OfflineAiDeviceEligibilityTest {
     fun rejectsRamAndStorageJustBelowMinimumThresholds() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
+            processIs64Bit = true,
             totalRamBytes = sixGb - 1,
             lowMemory = false,
             freeStorageBytes = threeGb - 1
@@ -76,6 +79,7 @@ class OfflineAiDeviceEligibilityTest {
     fun rejectsAndroidLowMemoryState() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
+            processIs64Bit = true,
             totalRamBytes = sixGb,
             lowMemory = true,
             freeStorageBytes = threeGb
@@ -89,6 +93,7 @@ class OfflineAiDeviceEligibilityTest {
     fun rejectsMissingSystemMemoryInformation() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
+            processIs64Bit = true,
             totalRamBytes = null,
             lowMemory = null,
             freeStorageBytes = threeGb
@@ -109,6 +114,6 @@ class OfflineAiDeviceEligibilityTest {
         )
 
         assertFalse(result.eligible)
-        assertEquals(3, result.reasons.size)
+        assertEquals(4, result.reasons.size)
     }
 }
