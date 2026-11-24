@@ -1,4 +1,5 @@
 const MAX_FILE_BYTES=1500000, MAX_EXTRACTED_CHARS=12000, MAX_ZIP_ENTRY_BYTES=6000000;
+const MAX_PDF_STREAM_BYTES=6000000;
 export function classifyAttachment(file){
  const name=String(file?.name||'').toLowerCase(),type=String(file?.type||'').toLowerCase();
  if(type.startsWith('image/')||/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name))return 'image';
@@ -182,6 +183,25 @@ function extractPdfStrings(source){
  for(const match of source.matchAll(/<([0-9a-fA-F]{4,})>\s*Tj/g))chunks.push(hexPdfText(match[1]));
  return chunks.join(' ');
 }
+async function inflatePdfStream(compressed,remainingBytes){
+ const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+ const reader=stream.getReader(),chunks=[];let total=0;
+ try{
+  while(true){
+   const part=await reader.read();
+   if(part.done)break;
+   total+=part.value.byteLength;
+   if(total>remainingBytes){
+    try{await reader.cancel();}catch{}
+    throw new Error('PDF stream expansion limit exceeded');
+   }
+   chunks.push(part.value);
+  }
+ }finally{reader.releaseLock();}
+ const expanded=new Uint8Array(total);let cursor=0;
+ for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
+ return {text:new TextDecoder().decode(expanded),byteLength:total};
+}
 async function extractPdfText(file){
  try{
   if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
@@ -205,12 +225,19 @@ async function extractPdfText(file){
   const bytes=new Uint8Array(await file.arrayBuffer());let raw='';
   for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);
   if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
-  const streams=[];const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
+  const streams=[];let totalStreamBytes=0;const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
   while((m=re.exec(raw))!==null){
    let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);
-   if(/\/FlateDecode\b/.test(preceding)&&typeof DecompressionStream==='function'){
-    try{const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const writer=ds.writable.getWriter();await writer.write(compressed);await writer.close();data=await new Response(ds.readable).text();}catch{continue;}
+   if(/\/FlateDecode\b/.test(preceding)){
+    if(typeof DecompressionStream!=='function')continue;
+    const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));
+    const expanded=await inflatePdfStream(compressed,MAX_PDF_STREAM_BYTES-totalStreamBytes);
+    data=expanded.text;totalStreamBytes+=expanded.byteLength;
    }else if(/\/Filter\b/.test(preceding))continue;
+   else{
+    totalStreamBytes+=data.length;
+    if(totalStreamBytes>MAX_PDF_STREAM_BYTES)throw new Error('PDF stream size limit exceeded');
+   }
    streams.push(data);
   }
   const text=streams.map(extractPdfStrings).join(' ').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,' ').replace(/\s+/g,' ').trim();
