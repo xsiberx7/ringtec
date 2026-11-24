@@ -137,6 +137,19 @@ const FORMULAS = Object.freeze({
       { name: "dryMassKg", label: "Kuru kütle (kg)", min: "0.0001", step: "any" }
     ]
   },
+  woven_fabric_yarn_mass_candidate: {
+    title: 'Dokuma kumaş teorik iplik kütlesi ve gramajı',
+    description: 'Çözgü/atkı sıklığı, Tex ve iplik kıvrım varsayımlarından teorik toplam iplik kütlesi ile gramajı hesaplar.',
+    fields: [
+      { name: 'areaM2', label: 'Kumaş alanı (m²)', min: '0.0001', step: 'any' },
+      { name: 'warpEndsPerCm', label: 'Çözgü sıklığı (iplik/cm)', min: '0.0001', step: 'any' },
+      { name: 'weftPicksPerCm', label: 'Atkı sıklığı (iplik/cm)', min: '0.0001', step: 'any' },
+      { name: 'warpTex', label: 'Çözgü ipliği (Tex)', min: '0.0001', step: 'any' },
+      { name: 'weftTex', label: 'Atkı ipliği (Tex)', min: '0.0001', step: 'any' },
+      { name: 'warpCrimpPct', label: 'Çözgü kıvrımı (%)', min: '0', step: 'any' },
+      { name: 'weftCrimpPct', label: 'Atkı kıvrımı (%)', min: '0', step: 'any' }
+    ]
+  },
   fabric_shrinkage_mass_candidate: {
     title: 'Çekme sonrası kumaş gramajı ve kütlesi',
     description: 'Başlangıç eni, boyu ve gramajıyla çekme sonrası ölçüleri, alanı ve sabit kütle varsayımındaki teorik gramajı hesaplar.',
