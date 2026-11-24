@@ -441,4 +441,48 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 
+    @Test
+    fun verifiedArtifactMetadataUsesTheExactTrustGateContract() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val model = File(directory, PinnedOfflineModelArtifact.FILE_NAME)
+            model.writeBytes(byteArrayOf(1, 2, 3))
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Metadata publication must not open network.")
+            }
+
+            try {
+                downloader.writeVerifiedArtifactMetadata(model)
+                throw AssertionError("Wrong-sized model must not receive trusted metadata.")
+            } catch (_: IllegalArgumentException) {
+                // Expected fail-closed behavior.
+            }
+            assertFalse(File(directory, "model-integrity.json").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun verifiedArtifactMetadataRejectsWrongFilename() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val model = File(directory, "renamed-model.litertlm")
+            model.writeBytes(byteArrayOf(1, 2, 3))
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Metadata publication must not open network.")
+            }
+
+            try {
+                downloader.writeVerifiedArtifactMetadata(model)
+                throw AssertionError("Renamed model must not receive trusted metadata.")
+            } catch (_: IllegalArgumentException) {
+                // Expected fail-closed behavior.
+            }
+            assertFalse(File(directory, "model-integrity.json").exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }
