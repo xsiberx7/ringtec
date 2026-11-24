@@ -1,4 +1,6 @@
 import { validateAcademyCourse } from '../core/academy.mjs';
+import { validateAcademyGlossaryLinks } from '../core/academy-glossary-links.mjs';
+import { TEXTILE_GLOSSARY } from './glossary-catalog.js';
 
 const draftCourse = validateAcademyCourse({
   courseId: 'COURSE-TEXTILE-CALC-01',
@@ -289,3 +291,4 @@ const shrinkageLearningCourse = validateAcademyCourse({
 });
 
 export const ACADEMY_COURSES = Object.freeze([draftCourse, textileOverviewCourse, textileQualityCourse, shrinkageLearningCourse]);
+validateAcademyGlossaryLinks(ACADEMY_COURSES, TEXTILE_GLOSSARY);
