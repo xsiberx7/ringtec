@@ -207,6 +207,31 @@ async function inflatePdfStream(compressed,remainingBytes){
  for(const chunk of chunks){expanded.set(chunk,cursor);cursor+=chunk.byteLength;}
  return {text:new TextDecoder().decode(expanded),byteLength:total};
 }
+function readPdfStreams(raw){
+ const streams=[];let cursor=0;
+ while(true){
+  const marker=raw.indexOf('stream',cursor);
+  if(marker<0)break;
+  if(marker>0&&/[A-Za-z]/.test(raw[marker-1])){cursor=marker+6;continue;}
+  const eol=raw[marker+6];
+  if(eol!=='\n'&&eol!=='\r'){cursor=marker+6;continue;}
+  let start=marker+7;
+  if(eol==='\r'&&raw[start]==='\n')start++;
+  const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
+  const dictionary=dictStart>dictEnd&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
+  const lengthMatch=dictionary.match(/\/Length\s+(\d+)\b/);
+  if(!lengthMatch){cursor=marker+6;continue;}
+  const length=Number(lengthMatch[1]),end=start+length;
+  if(!Number.isSafeInteger(length)||length<0||end>raw.length)throw new Error('Invalid PDF stream length');
+  let terminator=end;
+  if(raw.slice(terminator,terminator+2)==='\r\n')terminator+=2;
+  else if(raw[terminator]==='\n'||raw[terminator]==='\r')terminator++;
+  if(raw.slice(terminator,terminator+9)!=='endstream')throw new Error('PDF stream boundary mismatch');
+  streams.push({data:raw.slice(start,end),dictionary});
+  cursor=terminator+9;
+ }
+ return streams;
+}
 async function extractPdfText(file){
  try{
   if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
@@ -229,9 +254,9 @@ async function extractPdfText(file){
   const bytes=new Uint8Array(await file.arrayBuffer());
   const raw=bytesToBinaryString(bytes);
   if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
-  const streams=[];let totalStreamBytes=0;const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
-  while((m=re.exec(raw))!==null){
-   let data=m[1];const preceding=raw.slice(Math.max(0,m.index-180),m.index);
+  const streams=[];let totalStreamBytes=0;
+  for(const stream of readPdfStreams(raw)){
+   let data=stream.data;const preceding=stream.dictionary;
    if(/\/FlateDecode\b/.test(preceding)){
     if(typeof DecompressionStream!=='function')continue;
     const compressed=Uint8Array.from(data,c=>c.charCodeAt(0));
