@@ -195,3 +195,14 @@ test('runtime unload clears pending offline teacher context and generation UI st
   assert.match(unload, /runtimeGenerating = false/);
   assert.match(unload, /runtimeLoaded = false/);
 });
+
+
+test('app resume rechecks offline runtime status only while trusted activity is active', () => {
+  const resumeStart = source.indexOf('override fun onResume()');
+  const resumeEnd = source.indexOf('override fun onTrimMemory', resumeStart);
+  const resume = source.slice(resumeStart, resumeEnd);
+  assert.match(resume, /webView\.onResume\(\)/);
+  assert.match(resume, /webView\.post/);
+  assert.match(resume, /!offlineAiShuttingDown && !isFinishing && !isDestroyed && isTrustedAppOrigin\(\)/);
+  assert.match(resume, /getRuntimeStatus/);
+});
