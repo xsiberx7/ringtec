@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.HttpsURLConnection
 
 class PinnedOfflineModelDownloaderTest {
-    private fun metadata(sourceUrl: String) = JSONObject()
+    private fun resumeMetadataJson(sourceUrl: String) = JSONObject()
         .put("schemaVersion", 1)
         .put("sourceUrl", sourceUrl)
         .put("artifactVersion", PinnedOfflineModelArtifact.VERSION)
@@ -58,7 +58,7 @@ class PinnedOfflineModelDownloaderTest {
             val staging = File(directory, "model.part")
             val metadata = File(directory, "model.part.meta")
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
-            metadata.writeText(metadata(sourceUrl), Charsets.UTF_8)
+            metadata.writeText(resumeMetadataJson(sourceUrl), Charsets.UTF_8)
 
             val downloader = PinnedOfflineModelDownloader {
                 throw AssertionError("Cancelled download must stop before opening a connection.")
@@ -92,7 +92,7 @@ class PinnedOfflineModelDownloaderTest {
             val staging = File(directory, "model.part")
             val metadata = File(directory, "model.part.meta")
             staging.writeBytes(byteArrayOf(1, 2, 3, 4))
-            metadata.writeText(metadata(oldSource), Charsets.UTF_8)
+            metadata.writeText(resumeMetadataJson(oldSource), Charsets.UTF_8)
 
             val downloader = PinnedOfflineModelDownloader {
                 throw AssertionError("Cancelled download must stop before opening a connection.")
