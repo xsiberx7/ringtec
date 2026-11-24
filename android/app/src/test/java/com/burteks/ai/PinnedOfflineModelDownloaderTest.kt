@@ -442,43 +442,27 @@ class PinnedOfflineModelDownloaderTest {
     }
 
     @Test
-    fun verifiedArtifactMetadataUsesTheExactTrustGateContract() {
+    fun promotionRejectsIncompleteStagingWithoutReplacingInstalledModel() {
         val directory = Files.createTempDirectory("texora-downloader-test").toFile()
         try {
-            val model = File(directory, PinnedOfflineModelArtifact.FILE_NAME)
-            model.writeBytes(byteArrayOf(1, 2, 3))
+            val staging = File(directory, ".model.part")
+            val installed = File(directory, PinnedOfflineModelArtifact.FILE_NAME)
+            staging.writeBytes(byteArrayOf(1, 2, 3))
+            installed.writeBytes(byteArrayOf(9, 8, 7))
             val downloader = PinnedOfflineModelDownloader {
-                throw AssertionError("Metadata publication must not open network.")
+                throw AssertionError("Promotion must not open network.")
             }
 
             try {
-                downloader.writeVerifiedArtifactMetadata(model)
-                throw AssertionError("Wrong-sized model must not receive trusted metadata.")
+                downloader.promoteVerifiedArtifact(staging)
+                throw AssertionError("Incomplete staging file must not be promoted.")
             } catch (_: IllegalArgumentException) {
-                // Expected fail-closed behavior.
-            }
-            assertFalse(File(directory, "model-integrity.json").exists())
-        } finally {
-            directory.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun verifiedArtifactMetadataRejectsWrongFilename() {
-        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
-        try {
-            val model = File(directory, "renamed-model.litertlm")
-            model.writeBytes(byteArrayOf(1, 2, 3))
-            val downloader = PinnedOfflineModelDownloader {
-                throw AssertionError("Metadata publication must not open network.")
+                // Expected fail-closed result.
             }
 
-            try {
-                downloader.writeVerifiedArtifactMetadata(model)
-                throw AssertionError("Renamed model must not receive trusted metadata.")
-            } catch (_: IllegalArgumentException) {
-                // Expected fail-closed behavior.
-            }
+            assertTrue(staging.isFile)
+            assertEquals(byteArrayOf(1, 2, 3).toList(), staging.readBytes().toList())
+            assertEquals(byteArrayOf(9, 8, 7).toList(), installed.readBytes().toList())
             assertFalse(File(directory, "model-integrity.json").exists())
         } finally {
             directory.deleteRecursively()

@@ -51,9 +51,7 @@ internal class PinnedOfflineModelDownloader(
         writeResumeMetadata(metadataFile, initialUri.toASCIIString())
 
         if (stagingFile.isFile && stagingFile.length() == expectedBytes) {
-            verifyDigestOrDiscard(stagingFile, metadataFile)
-            writeVerifiedArtifactMetadata(stagingFile)
-            return stagingFile
+            return promoteVerifiedArtifact(stagingFile)
         }
 
         var currentUri = initialUri
@@ -154,9 +152,7 @@ internal class PinnedOfflineModelDownloader(
                 if (downloaded != expectedBytes || stagingFile.length() != expectedBytes) {
                     throw IllegalStateException("Model indirmesi eksik; geçici dosya kaldığı yerden sürdürülebilir.")
                 }
-                verifyDigestOrDiscard(stagingFile, metadataFile)
-                writeVerifiedArtifactMetadata(stagingFile)
-                return stagingFile
+                return promoteVerifiedArtifact(stagingFile)
             }
         } catch (cancelledError: DownloadCancelledException) {
             throw cancelledError
@@ -167,11 +163,40 @@ internal class PinnedOfflineModelDownloader(
 
 
     /**
+     * Atomically promotes a fully verified temporary download to the canonical
+     * model filename, then publishes the loader metadata. The staging file and
+     * destination are deliberately kept in the same app-private directory.
+     */
+    internal fun promoteVerifiedArtifact(stagingFile: File): File {
+        require(stagingFile.isFile &&
+            stagingFile.length() == PinnedOfflineModelArtifact.BYTE_COUNT
+        ) { "Geçici model dosyası beklenen boyutta değil; kalıcı konuma aktarılamaz." }
+
+        val parent = stagingFile.absoluteFile.parentFile
+            ?: throw IllegalArgumentException("Model klasörü bulunamadı.")
+        val installedFile = File(parent, PinnedOfflineModelArtifact.FILE_NAME)
+        val resumeMetadata = File(parent, stagingFile.name + ".meta")
+
+        // Keep this verification inside the promotion boundary so no caller
+        // can publish trusted metadata for a same-sized but untrusted file.
+        verifyDigestOrDiscard(stagingFile, resumeMetadata)
+
+        if (stagingFile.absoluteFile != installedFile.absoluteFile) {
+            // Same-directory POSIX rename is atomic and replaces an older
+            // installed copy only after the incoming file has passed SHA-256.
+            Os.rename(stagingFile.absolutePath, installedFile.absolutePath)
+        }
+        writeVerifiedArtifactMetadata(installedFile)
+        if (resumeMetadata.exists()) resumeMetadata.delete()
+        return installedFile
+    }
+
+    /**
      * Called only after the complete artifact has passed its pinned size and
      * SHA-256 check. Publishes the exact metadata contract consumed by
      * OfflineAiEngine's trust gate using a same-directory atomic rename.
      */
-    internal fun writeVerifiedArtifactMetadata(modelFile: File): File {
+    private fun writeVerifiedArtifactMetadata(modelFile: File): File {
         require(modelFile.isFile &&
             modelFile.name == PinnedOfflineModelArtifact.FILE_NAME &&
             modelFile.length() == PinnedOfflineModelArtifact.BYTE_COUNT
