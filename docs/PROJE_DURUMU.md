@@ -2204,3 +2204,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - JVM birim testlerine 32 bit süreç reddi ve birleşik ön koşul kontrolleri eklendi.
 - Kod commit'leri: `97708ef9`, `e18793de`, `af8a1623`, `8c8e619d`.
 - Android CI ve yeni birim test sonuçları bekleniyor; cihazda gerçek model çıkarımı henüz doğrulanmadı.
+
+## Stage 590 — Android emülatör sözleşmesinin güncellenmesi
+- Android smoke testindeki uygulama başlığı kontrolü güncel TEXORA-AI markasıyla eşitlendi; eski BURTEKS-AI başlık beklentisi kaldırıldı.
+- Enstrümantasyon testlerine test sürecinin 64 bit çalıştığını doğrulayan kontrol eklendi. Bu kontrol LiteRT-LM için cihaz ön koşulunu doğrular; model çıkarımını tek başına kanıtlamaz.
+- Önceki Stage 589 CI: backend başarılı, kod kalitesi başarılı; Android koşusu hâlâ emülatör aşamasında/pending zincirinde.
+- Kod commit'i: `98029d78`. Sonraki CI koşuları bu değişikliği doğrulayacak.
+- Gerçek cihazda model çıkarımı ve güvenilir imzalı model henüz doğrulanmadı.
