@@ -38,9 +38,10 @@ test('resolves indirect PDF stream lengths before scanning stream terminators',a
 });
 test('does not resolve indirect PDF lengths from fake objects embedded in another stream',async()=>{
  const payload='BT (payload has fake object\\n5 0 obj\\n999\\nendobj\\nmarker) Tj ET';
- const actualLength=payload.length;
+ const indirectPayload='BT (indirect boundary remains valid) Tj ET';
+ const actualLength=indirectPayload.length;
  const first='%PDF-1.4\\n5 0 obj\\n'+actualLength+'\\nendobj\\n1 0 obj << /Length '+payload.length+' >> stream\\n'+payload+'\\nendstream\\nendobj\\n';
- const second='2 0 obj << /Length 5 0 R >> stream\\nBT (indirect boundary remains valid) Tj ET\\nendstream\\nendobj\\n%%EOF';
+ const second='2 0 obj << /Length 5 0 R >> stream\\n'+indirectPayload+'\\nendstream\\nendobj\\n%%EOF';
  const r=await extractAttachmentText(mockFile('isolated-length.pdf',first+second,'application/pdf'));
  assert.equal(r.status,'pdf-text');assert.match(r.text,/indirect boundary remains valid/);
 });
