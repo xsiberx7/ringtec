@@ -3,7 +3,7 @@ export const OFFLINE_AI_STATES = Object.freeze(['UNAVAILABLE','READY','LOADING',
 export const OFFLINE_AI_MODEL = Object.freeze({
   id: 'qwen3-1.7b-litertlm-int4',
   artifact: 'Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm',
-  estimatedBytes: 932_000_000,
+  bytes: 977_184_032,
   contextTokens: 4096,
   runtime: 'LiteRT-LM'
 });
