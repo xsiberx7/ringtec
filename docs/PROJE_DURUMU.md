@@ -2105,9 +2105,16 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 
 
 ## Stage 674 — Android emülatör açılışı ve ADB tanılama dayanıklılığı
-- PR #35 Android CI run #1879 incelendi: Node testleri, Android debug/release derlemeleri ve SDK kurulumu başarılı; emülatör testi aşaması ADB taşımasının çevrimdışı kalması nedeniyle tamamlanmadı.
-- Emülatör soğuk açılış üst sınırı 600 saniyeden 900 saniyeye çıkarıldı ve emülatöre dört çekirdek ayrıldı.
-- Instrumentation öncesi ADB durumu kontrollü olarak sorgulanır; çevrimdışı taşıma için `adb reconnect offline` denenir ve sistem açılış özelliği sınırlı süreyle beklenir.
-- Hata tanılama adımındaki çift kaçışlı `find` parantezleri düzeltildi; logcat komutu doğrudan ilgili emülatör seri numarasını hedefler.
-- Android CI sözleşme testleri eklendi. Yeni CI çalışması bu commit için henüz sonuçlanmadığından emülatör testi başarılı kabul edilmez.
+- PR #35 Android CI run #2149 incelendi: Node testleri, Android debug/release derlemeleri ve APK oluşturma adımları başarılı oldu.
+- Emülatör yaklaşık 539 saniyede başarıyla açıldı ve sys.boot_completed=1 oldu. Instrumentation başlamadan hemen önce workflow script'i /usr/bin/sh ile çalıştırıldı; Bash'e özgü set -o pipefail seçeneği nedeniyle test komutu başlamadan iş başarısız oldu.
+- Emülatör boot süresi üst sınırı 900 saniyeye çıkarıldı; ADB çevrimdışı taşıma kurtarma denemesi ve hata tanılama adımları korundu.
+- Hata tanılama adımındaki çift kaçışlı find parantezleri düzeltildi; logcat komutu emülatör seri numarasını hedefler.
+- Bu run emülatör instrumentation başarısı değildir; Stage 675'te POSIX shell uyumluluğu düzeltilmiştir.
 - Fiziksel Android cihaz kabulü, nihai imzalama ve dağıtım doğrulaması beklemededir; ara APK/ZIP teslim edilmez.
+
+## Stage 675 — Android emülatör runner POSIX shell düzeltmesi
+- Run #2149 logları kök nedeni gösterdi: emülatör çevrimiçi duruma gelmiş ve sistem açılışını tamamlamıştı; android-emulator-runner komut gövdesini /usr/bin/sh ile çalıştırdığı için set -euo pipefail geçersizdi.
+- Runner script'i POSIX uyumlu set -eu ve sh -c kullanacak şekilde düzeltildi.
+- CI sözleşme testine Bash'e özgü pipefail kullanımının engellenmesi ve POSIX script biçiminin zorunlu olması eklendi.
+- Stage 675 CI henüz sonuçlanmadı; emülatör instrumentation ve APK içeriği doğrulaması başarılı ilan edilmez.
+- Fiziksel Android cihaz kabulü, nihai imzalama ve dağıtım doğrulaması beklemededir. Ara APK/ZIP teslim edilmez.
