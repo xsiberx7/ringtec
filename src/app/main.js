@@ -819,7 +819,7 @@ function bindTeacherScreen() {
       if (!publisherVerified && (runtimeLoaded || runtimeLoading || runtimeGenerating) && !runtimeUnloading) {
         runtimeUnloading = true;
         pendingTeacherContext = null;
-        aiRuntimeStatus.textContent = 'Model güven durumu doğrulanamadı; çalışma zamanı güvenli biçimde kapatılıyor…';
+        if (aiRuntimeStatus) aiRuntimeStatus.textContent = 'Model güven durumu doğrulanamadı; çalışma zamanı güvenli biçimde kapatılıyor…';
         window.AndroidOfflineModel?.unloadModel?.();
       }
       if (!info.installed) {
