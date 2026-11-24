@@ -328,6 +328,7 @@ class MainActivity : Activity() {
                 .put("abi", abi)
                 .put("arm64", arm64)
                 .put("totalRamBytes", info.totalMem)
+                .put("availableRamBytes", info.availMem)
                 .put("lowMemory", info.lowMemory)
                 .put("freeAppStorageBytes", stat.availableBytes)
                 .put("totalAppStorageBytes", stat.totalBytes)

@@ -15,6 +15,7 @@ class OfflineAiDeviceEligibilityTest {
             supportedAbis = listOf("arm64-v8a"),
             totalRamBytes = sixGb,
             lowMemory = false,
+            availableRamBytes = threeGb,
             freeStorageBytes = threeGb
         )
 
@@ -31,6 +32,7 @@ class OfflineAiDeviceEligibilityTest {
             supportedAbis = listOf("arm64-v8a"),
             totalRamBytes = sixGb - 1,
             lowMemory = false,
+            availableRamBytes = threeGb - 1,
             freeStorageBytes = threeGb - 1
         )
 
