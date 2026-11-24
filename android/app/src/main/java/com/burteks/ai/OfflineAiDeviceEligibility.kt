@@ -41,6 +41,7 @@ internal object OfflineAiDeviceEligibility {
 
         return assessSignals(
             supportedAbis = Build.SUPPORTED_ABIS.toList(),
+            processIs64Bit = android.os.Process.is64Bit(),
             totalRamBytes = totalRamBytes,
             lowMemory = lowMemory,
             freeStorageBytes = freeStorage
@@ -53,6 +54,7 @@ internal object OfflineAiDeviceEligibility {
      */
     internal fun assessSignals(
         supportedAbis: List<String>,
+        processIs64Bit: Boolean,
         totalRamBytes: Long?,
         lowMemory: Boolean?,
         freeStorageBytes: Long
@@ -60,6 +62,7 @@ internal object OfflineAiDeviceEligibility {
         val reasons = mutableListOf<String>()
         val arm64 = supportedAbis.any { it.equals("arm64-v8a", ignoreCase = true) }
         if (!arm64) reasons += "ARM64 cihaz mimarisi ön koşulu karşılanmadı."
+        if (!processIs64Bit) reasons += "Android uygulaması 64 bit süreçte çalışmıyor; LiteRT-LM ön koşulu karşılanmadı."
 
         if (totalRamBytes == null || lowMemory == null) {
             reasons += "Android bellek bilgisi alınamadı."
