@@ -2466,3 +2466,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Conversation kapanış hatası engine kapatma girişimini engellemiyor; iki kapatma da deneniyor.
 - İlk cleanup exception korunup iki kaynak için girişim tamamlandıktan sonra bildiriliyor.
 - Kaynak regresyon testi eklendi; CI ve cihaz doğrulaması bekleniyor.
+
+
+
+## Stage 623 — Inference öncesi model güveninin yeniden doğrulanması
+- Native engine, yükleme sırasında doğrulanan model ve metadata dosyalarının referanslarını tutar.
+- Her kaynaklı inference çağrısında native mesaj gönderiminden hemen önce güven kapısı yeniden çalıştırılır; model dosyası veya yayıncı doğrulaması artık geçerli değilse inference durdurulur.
+- Güven doğrulaması başarısız olduğunda native conversation/engine kaynakları best-effort kapatılır ve model/metadata referansları unload sırasında temizlenir.
+- Android kaynak sözleşme regresyon testi eklendi. CI/Android build/cihaz doğrulaması ayrıca beklenmelidir; ara APK/ZIP teslim edilmez.
