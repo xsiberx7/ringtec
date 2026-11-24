@@ -1,3 +1,11 @@
+# Stage 579 — Offline AI uygunluk kapısı ve uygulama kimliği CI düzeltmesi
+- Qwen3 1.7B LiteRT-LM adayının Android ön koşulları kaynak koddan tekrar incelendi: ARM64, en az 6 GB toplam RAM ve en az 3 GB boş uygulama depolaması gerekiyor. Bu eşikler gerçek inference başarısı garantisi değildir.
+- Android projesinde Kotlin Android Gradle Plugin 2.3.10 ve LiteRT-LM Android 0.18.1 bağımlılığı mevcut; önceki kabul planındaki Kotlin 2.0.21 uyumsuzluk notu güncel yapılandırma için eskimiş.
+- Modelin yaklaşık 932 MB dosyası, yayıncı public key ve imzalı manifest hâlâ sağlanmadı; güven kapısı fail-closed kalır ve model çalışır durumda kabul edilmez.
+- Son Stage 578 backend CI koşusunda 258 testten 255'i geçti, 3'ü eski beklentiler nedeniyle başarısız oldu: PWA adı TEXORA-AI yapılandırmasıyla eşleşmiyordu, gezinme testi yedinci Hakkında rotasını kapsamıyordu ve render hata testi eski BURTEKS-AI günlük metnini arıyordu.
+- PWA manifest ve uygulama kabuğu adı TEXORA-AI ile eşitlendi; gezinme ve render hata sözleşme testleri güncel davranışla eşitlendi.
+- Bu aşamada test/CI yeniden çalıştırması ve Android derlemesi henüz doğrulanmadı. Fiziksel cihazda model yükleme/inference kabulü beklemede.
+
 # Stage 543 — Akademi soru-cevap öğretim modeli
 - Akademi dersleri soru-cevap etkileşimi, açıklamalar, örnekler ve gerektiğinde ipuçlarıyla öğretim biçiminde tasarlanacak.
 - Quiz, test, çoktan seçmeli değerlendirme ve sınav içerikleri eğitim yönteminin parçası olmayacak.
