@@ -100,3 +100,12 @@
 - Expanded the static regression test to scan every Supabase migration for this invalid syntax, rather than checking only one migration.
 - PostgreSQL replay must pass both ordered migration passes and the RLS/grant assertions before this change is considered validated.
 - No live database deployment or interim package delivery.
+
+## Stage 662 — TEXORA AI marka ve paket metadatası
+- README başlığı ve ürün tanımı TEXORA AI adıyla eşitlendi.
+- Node proje paket adı `texora-ai` olarak güncellendi.
+- Android launcher adı zaten TEXORA AI idi; doğrulandı.
+- Android applicationId `com.burteks.ai` mevcut kurulumların güncellenebilirliğini korumak için değiştirilmedi; görünen ürün adıyla teknik paket kimliği ayrı tutuldu.
+- GitHub depo slug'ı bu entegrasyonun sunduğu repository-rename işlemiyle değiştirilemiyor; mevcut depo adresi korunuyor. Depo slug'ı hâlâ eski adı içeriyor.
+- Stage 661 Supabase PostgreSQL migration replay, ikinci tekrar oynatma, JavaScript testleri ve RLS/grant assertions GitHub Actions run #179 üzerinde başarılı.
+- No live database deployment or interim package delivery.
