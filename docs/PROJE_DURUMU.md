@@ -2656,3 +2656,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kısalmanın TPM'den evrensel biçimde türetilemeyeceği; lif, iplik yapısı, büküm yönü, gerilim ve proses koşullarına bağlı olduğu özellikle belirtilir.
 - Stage 646 incelemesinde büküm faktörü dalının Tex dönüşümü dalıyla yanlışlıkla aynı switch etiketine bağlandığı fark edildi. Formül dağıtımı ayrıştırıldı ve ayrı regresyon testi eklendi.
 - Hesaplama ekranı, formül kataloğu ve geçersiz giriş testleri güncellendi. Araç teorik eğitim içindir; üretim/kalite kaydı tutmaz.
+
+
+## Stage 648 — S/Z büküm yönü ve formül yönlendirme düzeltmesi
+- Önceki aşamaların regresyon kontrolünde `yarn_twist_factor_candidate` ile `yarn_twist_contraction_candidate` hesaplarının aynı switch dalına bağlandığı ve kontraksiyon hesabının yanlış sonuç döndürdüğü tespit edildi. İki formül ayrı dallara ayrıldı.
+- `listFormulaIds()` kataloğuna Stage 646/647'de eklenen Tex dönüşümü, büküm faktörü ve büküm kısalması formülleri ile yeni S/Z yön formülü dahil edildi.
+- `yarn_twist_direction_candidate` ile S/Z seçimi ve TPM'nin işaretli gösterimi eklendi. Bu projedeki sayısal gösterimde S pozitif, Z negatif kabul edilir; işaretleme yalnızca yazılımsal referanstır.
+- Hesaplama ekranının genel form yapısı, metinsel seçenek listesi (select) alanlarını da destekleyecek biçimde genişletildi. Sayısal alanlar mevcut davranışını korur.
+- Büküm yönü referansı, katlı ipliğin bileşik bükümünü veya büküm kaybını tahmin etmez; numune ve teknik dokümanla doğrulama gerekir.
+- Kontraksiyon dağıtımı, kütle korunumu, S/Z işaretleri ve geçersiz girişler için regresyon testleri eklendi. Bu modüller eğitim ve teorik karşılaştırma içindir; gerçek fabrika operasyonu/kalite kaydı tutmaz.
