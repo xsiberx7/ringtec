@@ -1219,22 +1219,30 @@ class MainActivity : Activity() {
         val metadata = File(dir, MODEL_METADATA_FILENAME)
         val modelBackup = File(dir, ".previous-model.bak")
         val metadataBackup = File(dir, ".previous-metadata.bak")
-        if (!marker.exists()) {
-            // A crash while writing the temporary journal happens before any model mutation.
-            if (markerTemp.exists() && !markerTemp.delete()) return false
-            // A completed transaction removes its marker before deleting obsolete backups.
-            if (modelBackup.exists()) modelBackup.delete()
-            if (metadataBackup.exists()) metadataBackup.delete()
-            return true
-        }
         return try {
-            val markerState = marker.readText(Charsets.UTF_8)
-            val hadModel = markerState.contains("hadModel=true")
-            val hadMetadata = markerState.contains("hadMetadata=true")
-            if (!markerState.contains("TEXORA_MODEL_PAIR_V1") ||
-                (!hadModel && !markerState.contains("hadModel=false")) ||
-                (!hadMetadata && !markerState.contains("hadMetadata=false"))
+            val canonicalDirectory = dir.canonicalFile
+            val managedFiles = listOf(marker, markerTemp, model, metadata, modelBackup, metadataBackup)
+            if (managedFiles.any { file ->
+                    val canonical = file.canonicalFile
+                    canonical.parentFile != canonicalDirectory || canonical.name != file.name
+                }
             ) return false
+            if (!marker.exists()) {
+                // A crash while writing the temporary journal happens before any model mutation.
+                if (markerTemp.exists() && !markerTemp.delete()) return false
+                // A completed transaction removes its marker before deleting obsolete backups.
+                if (modelBackup.exists() && !modelBackup.delete()) return false
+                if (metadataBackup.exists() && !metadataBackup.delete()) return false
+                return true
+            }
+            if (!marker.isFile || marker.length() > 256L) return false
+            val markerLines = marker.readLines(Charsets.UTF_8)
+            if (markerLines.size != 3 || markerLines[0] != "TEXORA_MODEL_PAIR_V1" ||
+                markerLines[1] !in setOf("hadModel=true", "hadModel=false") ||
+                markerLines[2] !in setOf("hadMetadata=true", "hadMetadata=false")
+            ) return false
+            val hadModel = markerLines[1] == "hadModel=true"
+            val hadMetadata = markerLines[2] == "hadMetadata=true"
             if (hadModel) {
                 if (modelBackup.exists()) {
                     if (model.exists() && !model.delete()) return false
@@ -1249,9 +1257,15 @@ class MainActivity : Activity() {
             } else if (metadata.exists() && !metadata.delete()) return false
             if (!marker.delete()) return false
             if (markerTemp.exists() && !markerTemp.delete()) return false
-            dir.listFiles()?.filter {
+            val staleParts = dir.listFiles()?.filter {
                 (it.name.startsWith(".model-") || it.name.startsWith(".metadata-")) && it.name.endsWith(".part")
-            }?.forEach { if (it.exists() && !it.delete()) return false }
+            } ?: emptyList()
+            staleParts.forEach { part ->
+                val canonicalPart = part.canonicalFile
+                if (canonicalPart.parentFile != canonicalDirectory || canonicalPart.name != part.name) return false
+                if (part.exists() && !part.delete()) return false
+            }
+            if (modelBackup.exists() || metadataBackup.exists()) return false
             true
         } catch (_: Exception) {
             false
