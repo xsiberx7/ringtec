@@ -1010,3 +1010,21 @@ test('Android memory-pressure cleanup uses guarded offline executor admission', 
   assert.ok(cleanup.includes('offlineAiEngine = null'));
   assert.ok(cleanup.includes('engine?.unload()'));
 });
+
+
+test('model import staging and signature installation stop safely during activity teardown', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const staging = activity.slice(activity.indexOf('private fun stageSelectedModel'), activity.indexOf('private fun finishSignedModelImport'));
+  const finish = activity.slice(activity.indexOf('private fun finishSignedModelImport'), activity.indexOf('private fun inspectInstalledModel'));
+  const notifier = activity.slice(activity.indexOf('private fun notifyModelImportResult'), activity.indexOf('private fun stageSelectedModel'));
+  assert.ok(staging.includes('if (offlineAiShuttingDown) return'));
+  assert.ok(staging.includes('Thread.currentThread().isInterrupted'));
+  assert.ok(staging.includes('CancellationException'));
+  assert.ok(staging.includes('tempFile.delete()'));
+  assert.ok(staging.includes('RejectedExecutionException'));
+  assert.ok(finish.includes('if (offlineAiShuttingDown) return'));
+  assert.ok(finish.includes('CancellationException'));
+  assert.ok(finish.includes('metadataStaging?.delete()'));
+  assert.ok(finish.includes('if (!offlineAiShuttingDown) runOnUiThread'));
+  assert.ok(notifier.includes('if (offlineAiShuttingDown || !::webView.isInitialized'));
+});
