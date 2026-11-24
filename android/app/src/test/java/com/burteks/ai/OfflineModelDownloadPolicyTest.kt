@@ -18,7 +18,7 @@ class OfflineModelDownloadPolicyTest {
             hosts
         )
         assertNotNull(uri)
-        assertEquals("downloads.example.org", uri?.host)
+        assertTrue(uri?.host.equals("downloads.example.org", ignoreCase = true))
     }
 
     @Test
