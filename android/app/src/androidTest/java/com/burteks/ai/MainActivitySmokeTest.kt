@@ -215,6 +215,46 @@ class MainActivitySmokeTest {
                 result == "true|true|true|true|true")
         }
     }
+    @Test
+    fun localAcademyAndKnowledgeDataSurviveWebViewReload() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            assertTrue("Academy route did not render",
+                evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+            val academySaved = evaluate(scenario, """
+                (function() {
+                  const lesson = document.querySelector(".academy-lesson-progress");
+                  if (!lesson) return "MISSING_LESSON";
+                  lesson.click();
+                  return lesson.getAttribute("aria-pressed") === "true" ? "SAVED" : "NOT_SAVED";
+                })()
+            """.trimIndent())
+            assertTrue("Academy progress was not saved before reload: $academySaved", academySaved == "\"SAVED\"")
+            val academyRestored = reloadAndEvaluate(scenario, """
+                document.querySelector(".academy-lesson-progress")?.getAttribute("aria-pressed") === "true"
+            """.trimIndent())
+            assertTrue("Academy progress did not survive WebView reload: $academyRestored", academyRestored == "true")
+
+            assertTrue("Knowledge route did not render",
+                evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+            val sourceId = "ANDROID-RELOAD-PERSISTENCE-668"
+            val knowledgeSaved = evaluate(scenario, """
+                (function() {
+                  const form = document.querySelector("#knowledge-source-form");
+                  if (!form) return "MISSING_FORM";
+                  form.querySelector("[name=sourceId]").value = "ANDROID-RELOAD-PERSISTENCE-668";
+                  form.querySelector("[name=title]").value = "WebView yeniden yükleme test kaynağı";
+                  form.querySelector("[name=publisher]").value = "TEXORA AI Android test";
+                  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+                  return document.querySelector("#knowledge-source-list")?.textContent.includes("ANDROID-RELOAD-PERSISTENCE-668") ? "SAVED" : "NOT_SAVED";
+                })()
+            """.trimIndent())
+            assertTrue("Knowledge draft was not saved before reload ($sourceId): $knowledgeSaved", knowledgeSaved == "\"SAVED\"")
+            val knowledgeRestored = reloadAndEvaluate(scenario, """
+                (document.querySelector("#knowledge-source-list")?.textContent || "").includes("ANDROID-RELOAD-PERSISTENCE-668")
+            """.trimIndent())
+            assertTrue("Knowledge draft did not survive WebView reload: $knowledgeRestored", knowledgeRestored == "true")
+        }
+    }
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
@@ -234,6 +274,27 @@ class MainActivitySmokeTest {
         return result
     }
 
+    private fun reloadAndEvaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
+        val latch = CountDownLatch(1)
+        var result = ""
+        scenario.onActivity { activity ->
+            val webView = findWebView(activity.window.decorView)
+            if (webView == null) {
+                result = "NO_WEBVIEW"
+                latch.countDown()
+            } else {
+                webView.reload()
+                Handler(Looper.getMainLooper()).postDelayed({
+                    webView.evaluateJavascript(script) { value ->
+                        result = value ?: ""
+                        latch.countDown()
+                    }
+                }, 1200)
+            }
+        }
+        assertTrue("WebView reload JavaScript timed out", latch.await(20, TimeUnit.SECONDS))
+        return result
+    }
     private fun evaluateAfterRouteChange(
         scenario: ActivityScenario<MainActivity>,
         route: String,
