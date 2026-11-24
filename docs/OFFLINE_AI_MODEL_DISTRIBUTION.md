@@ -1,45 +1,57 @@
 # TEXORA AI — Offline AI Model Distribution
 
-## Accepted distribution decision
+## Approved delivery architecture
 
-The Android application source remains in the Git repository. The large LiteRT-LM model binary is distributed separately as a GitHub Release asset; it is not committed to the normal Git history and is not bundled into every APK by default.
+Application source and tests remain in the Git repository. The large LiteRT-LM model binary is a separate artifact; it must not be committed to normal Git history or bundled into every APK by default. The planned delivery channel is a versioned GitHub Release asset, subject to artifact provenance, license and upload validation.
 
-## Current candidate
+## Selected model artifact
 
-- Model ID: `qwen3-1.7b-litertlm-int4`
-- Expected filename: `Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm`
-- Runtime: LiteRT-LM Android
-- Current size estimate in the application contract: approximately 932,000,000 bytes. This is an estimate, not a verified artifact size.
-- Maximum accepted model size in the Android import/trust boundary: 1,500,000,000 bytes.
+- Upstream repository: [litert-community/Qwen3-1.7B](https://huggingface.co/litert-community/Qwen3-1.7B)
+- Model card license: Apache-2.0; preserve the upstream license and notices when redistributing.
+- Exact candidate file: `Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm`
+- App-pinned upstream revision: `d9b8a9126e5ac18591306eacd4311ba43b92421e`
+- Expected byte count from the current Android artifact pin: `977,184,032` bytes (approximately 932 MiB / 977 MB decimal).
+- Expected SHA-256 from the current Android artifact pin: `2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b`.
+- Android runtime currently pinned in Gradle: LiteRT-LM `0.18.1`.
+- Model context metadata: 4,096 tokens.
 
-The exact model artifact, its upstream origin, redistribution license, version, byte length and SHA-256 must be confirmed before publishing a release asset. No placeholder checksum or unverified model is acceptable.
+The byte count and SHA-256 above are the values currently pinned in `PinnedOfflineModelArtifact.kt`. They are application-side acceptance values; they are not represented as an upstream cryptographic signature. Before mirroring or publishing, independently retrieve the exact pinned revision, recompute the byte count and SHA-256, and compare them with the app pin. If either differs, stop and investigate rather than silently changing the pin.
 
-## Planned delivery flow
+The upstream model card documents this INT4 artifact and its Apache-2.0 license. Runtime compatibility must be tested with the exact Android runtime version and the selected CPU backend; model-card performance claims on other devices are not TEXORA acceptance evidence.
 
-1. Publish the exact, license-cleared model binary and its signed integrity manifest as separate assets in a versioned GitHub Release.
-2. Keep only release metadata, expected asset identity and publisher trust configuration in the application source.
-3. On an explicit user action, the Android app downloads the asset over HTTPS into an app-private staging file. The UI must show progress, support cancellation and recover safely from interrupted downloads.
-4. Do not expose a partial file as an installed model. Verify the exact filename, bounded size, SHA-256 and publisher signature before atomically promoting the staged file and metadata into the installed model directory.
-5. Re-check installed artifact integrity before loading it into LiteRT-LM. Fail closed on missing metadata, mismatched digest/signature, unsupported model/runtime compatibility or failed device preflight.
-6. Once installed and loaded, inference must work without network access. Model download is the only network-dependent part of this flow.
+## Trust model — important distinction
 
-## Storage and device safeguards
+The current selected artifact path uses an app-release-pinned SHA-256 and byte count. This detects a changed, truncated or corrupted file relative to the values embedded in the application. It is **not** a cryptographic signature made by the upstream model publisher.
 
-- Check available app-private storage before download. The required free space must account for the complete download, temporary staging and safe replacement of an existing model; the current 3 GB preflight is provisional and must be validated against the final artifact.
-- Keep the existing conservative ARM64, RAM and low-memory checks provisional until real supported-device testing establishes the minimum.
-- Never delete a previously verified model until the replacement has fully downloaded and passed verification.
+A separate ECDSA publisher-signature verification path exists in the Android trust gate when a publisher public key is configured. It must remain disabled unless TEXORA controls and securely pins the corresponding public key and has a documented signing process. Never accept a public key delivered only alongside the model.
+
+## Planned download and installation flow
+
+1. Publish the exact, license-cleared model binary as a versioned GitHub Release asset only after independently verifying the pinned upstream bytes.
+2. Keep release metadata and expected artifact identity in application source; do not trust an unverified manifest downloaded with the model.
+3. Download only after explicit user action, over HTTPS, into an app-private staging file. Show progress and allow cancellation; handle interrupted transfers safely.
+4. Enforce the pinned maximum size while streaming and check available app-private storage before starting. The check must account for the new file, staging overhead and any existing verified model that must be preserved.
+5. Verify exact filename, byte count and SHA-256 before installation. Never expose a partial file as installed.
+6. Promote the staged file and integrity metadata using a rollback-safe replacement sequence. Keep the previous verified model until the replacement has fully passed validation.
+7. Re-check installed artifact integrity before loading it into LiteRT-LM. Fail closed on mismatch, missing metadata, unsupported runtime or failed device preflight.
+8. Once installed and loaded, inference must work with all network interfaces disabled. Only model acquisition depends on the network.
+
+## Device and storage safeguards
+
+- The model file alone is approximately 932 MiB. Additional free space is required for staging and safe replacement; the current 3 GiB preflight is provisional and must be validated on supported devices.
+- Keep existing ARM64, RAM and low-memory checks provisional until real supported-device testing establishes the minimum.
 - Do not silently download a large model on first launch or over mobile data.
-- Do not claim offline inference is available until a real Android device has loaded the exact release artifact and generated a grounded answer with all network interfaces disabled.
+- Do not delete a previously verified model until its replacement is fully downloaded and verified.
+- Do not claim offline inference is available until a real Android device loads this exact artifact and generates a grounded answer while network access is disabled.
 
 ## Release and acceptance gates
 
-- Verify the upstream model source and redistribution license.
-- Verify model/runtime compatibility with the pinned LiteRT-LM Android dependency.
-- Produce the real model artifact and independently calculate its SHA-256 and byte length.
-- Sign the integrity manifest with a publisher key whose public key is pinned in the app; never trust a key supplied only by the downloaded package.
-- Publish the release assets and test a clean install, interrupted download, cancellation, low-storage rejection, corrupted asset rejection, replacement rollback and offline inference.
+- Independently verify the pinned upstream revision, byte count, SHA-256 and Apache-2.0 notices.
+- Verify compatibility with LiteRT-LM Android 0.18.1 on the CPU backend, or deliberately update the runtime and retest before release.
+- Publish the verified model as a versioned GitHub Release asset; test asset availability and a complete download.
+- Test clean install, interrupted download, cancellation, low-storage rejection, corrupted asset rejection, replacement rollback and offline inference.
 - Preserve Android application ID `com.burteks.ai` and the educational/simulation-only product boundary.
 
 ## Current status
 
-This document records the approved distribution architecture only. The actual model binary has not been added or published, and the GitHub Release download flow, publisher signature provisioning and real-device offline inference are not yet complete or verified. No interim APK/ZIP is delivered.
+The exact filename, revision, byte count and SHA-256 are pinned in Android source, and the app currently supports selecting/importing a local model file with integrity checks. The GitHub Release asset, automated download flow, independent upstream hash re-check, device/runtime acceptance and real offline inference are not yet complete or verified. No interim APK/ZIP is delivered.
