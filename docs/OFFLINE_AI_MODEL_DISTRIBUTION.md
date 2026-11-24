@@ -74,3 +74,12 @@ A separate ECDSA publisher-signature verification path exists in the Android tru
 ## Current status
 
 The exact filename, revision, byte count and SHA-256 are pinned in Android source, and the app currently supports selecting/importing a local model file with integrity checks. The GitHub Release asset, automated download flow, independent upstream hash re-check, device/runtime acceptance and real offline inference are not yet complete or verified. No interim APK/ZIP is delivered.
+
+## Stage 684 — stale partial-state regression coverage
+
+- Added Android JVM regression tests proving that an oversized partial model file is discarded before a new transfer is attempted.
+- Added a regression test proving malformed resume metadata cannot authorize reuse of an existing partial model.
+- These tests complement the existing cancellation-preservation and source-change invalidation tests.
+- This stage changes test coverage only; it does not activate networking, configure a production host, add INTERNET permission or connect the downloader to the UI.
+- Validation is pending on the new commit. The latest Android workflow must complete emulator instrumentation before this stage is considered fully verified.
+
