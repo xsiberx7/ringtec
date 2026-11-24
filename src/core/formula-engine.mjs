@@ -236,7 +236,7 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
-    case "yarn_twist_factor_candidate", "yarn_twist_contraction_candidate": {
+    case "yarn_twist_factor_candidate": {
       const tex = positive(input.tex, "İplik inceliği Tex");
       const tpm = positive(input.tpm, "Büküm TPM");
       const tpi = tpm / 39.3700787402;
@@ -265,6 +265,17 @@ export function evaluateFormula(formulaId, input = {}) {
         "İplik kütlesinin büküm sırasında değişmediği ve yalnızca uzunluğun azaldığı kabul edilir.",
         "Kısalma TPM'den evrensel bir katsayıyla türetilmez; lif, yapı, büküm yönü, gerilim ve proses koşullarına bağlıdır. Bu nedenle hesaplanan etkin Tex teorik kütle/son uzunluk oranıdır.",
         "Nem, yağ/haşıl, fire, proses kaybı ve ölçüm toleransları dahil değildir; üretim veya kalite kaydı oluşturmaz."
+      ]);
+    }
+    case "yarn_twist_direction_candidate": {
+      const tpm = positive(input.tpm, "Büküm TPM");
+      const direction = input.direction;
+      if (direction !== "S" && direction !== "Z") throw new Error("Büküm yönü S veya Z olarak seçilmelidir.");
+      const signedTpm = direction === "S" ? tpm : -tpm;
+      return result(formulaId, { direction, tpm, signedTpm, tpi: tpm / 39.3700787402 }, [
+        "S ve Z, iplik üzerindeki lif/helis eğiminin görsel yönünü tanımlayan standart gösterimlerdir; bu araçta S pozitif, Z negatif işaretle gösterilir.",
+        "İşaretli TPM yalnızca yön bilgisini sayısal gösterime taşır; katlı ipliğin bileşik büküm yönünü veya büküm kaybını tek başına hesaplamaz.",
+        "Yön, numune üzerinde uygun gözlem ve teknik dokümanla doğrulanmalıdır."
       ]);
     }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
@@ -449,6 +460,6 @@ export function listFormulaIds() {
     "count_conversion",
     "elastane_core_candidate",
     "ring_production_candidate",
-    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate", "woven_fabric_yarn_mass_candidate", "knit_fabric_yarn_mass_candidate"
+    "inventory_feasibility_candidate", "denier_conversion", "twist_conversion", "blend_mass_candidate", "fabric_shrinkage_candidate", "moisture_regain_candidate", "fiber_blend_candidate", "yarn_blend_cost_candidate", "cotton_ne_length_candidate", "fabric_dimensions_mass_candidate", "fabric_shrinkage_mass_candidate", "woven_fabric_yarn_mass_candidate", "knit_fabric_yarn_mass_candidate", "yarn_linear_density_conversion_candidate", "yarn_twist_factor_candidate", "yarn_twist_contraction_candidate", "yarn_twist_direction_candidate"
   ];
 }
