@@ -41,7 +41,7 @@ let cleanupChatScreen = null;
 function render() {
   let route = 'home';
   if (!main || !nav) {
-    console.error('BURTEKS-AI shell elements are missing.');
+    console.error('TEXORA-AI shell elements are missing.');
     return;
   }
   try {
@@ -66,7 +66,7 @@ function render() {
       bindAcademyGlossaryLinks();
     }
   } catch (error) {
-    console.error('BURTEKS-AI screen render failed:', error);
+    console.error('TEXORA-AI screen render failed:', error);
     if (route !== 'chat' && cleanupChatScreen) {
       try { cleanupChatScreen(); } catch (cleanupError) { console.error(cleanupError); }
       cleanupChatScreen = null;
@@ -756,7 +756,7 @@ function bindTeacherScreen() {
         const ramGiB = (data.totalRamBytes / (1024 ** 3)).toFixed(1);
         const freeGiB = (data.freeAppStorageBytes / (1024 ** 3)).toFixed(1);
         const assessment = assessOfflineAiDevice(data);
-        deviceStatus.textContent = `Android ${data.sdk} · ${data.abi} · RAM ${ramGiB} GB · boş uygulama depolaması ${freeGiB} GB · düşük RAM bildirimi: ${data.lowMemory ? "evet" : "hayır"}. ${assessment.aiStatus === "CANDIDATE" ? "Offline AI ön koşulları aday olarak karşılandı." : "Offline AI uyumluluğu doğrulanmadı."} ${assessment.reasons.join(" ")} ${assessment.note} BURTEKS-AI eğitim ve hesaplama modülleri ABI nedeniyle kısıtlanmaz.`;
+        deviceStatus.textContent = `Android ${data.sdk} · ${data.abi} · RAM ${ramGiB} GB · boş uygulama depolaması ${freeGiB} GB · düşük RAM bildirimi: ${data.lowMemory ? "evet" : "hayır"}. ${assessment.aiStatus === "CANDIDATE" ? "Offline AI ön koşulları aday olarak karşılandı." : "Offline AI uyumluluğu doğrulanmadı."} ${assessment.reasons.join(" ")} ${assessment.note} TEXORA-AI eğitim ve hesaplama modülleri ABI nedeniyle kısıtlanmaz.`;
       }
     } catch {
       deviceStatus.textContent = "Cihaz tanılama bilgileri okunamadı.";
