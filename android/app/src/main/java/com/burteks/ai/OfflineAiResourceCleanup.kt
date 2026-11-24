@@ -45,6 +45,23 @@ internal class OfflineAiResourceCleanup {
         return failure
     }
 
+    /**
+     * Releases an owning reference only after native resource closure succeeds.
+     * On failure the caller keeps the reference and can retry cleanup later.
+     */
+    fun closeBeforeRelease(
+        closeResource: () -> Unit,
+        releaseReference: () -> Unit
+    ): Exception? {
+        return try {
+            closeResource()
+            releaseReference()
+            null
+        } catch (error: Exception) {
+            error
+        }
+    }
+
     fun isComplete(conversationPresent: Boolean, enginePresent: Boolean): Boolean =
         (!conversationPresent || conversationClosed) && (!enginePresent || engineClosed)
 
