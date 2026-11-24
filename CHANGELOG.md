@@ -109,3 +109,12 @@
 - GitHub depo slug'ı bu entegrasyonun sunduğu repository-rename işlemiyle değiştirilemiyor; mevcut depo adresi korunuyor. Depo slug'ı hâlâ eski adı içeriyor.
 - Stage 661 Supabase PostgreSQL migration replay, ikinci tekrar oynatma, JavaScript testleri ve RLS/grant assertions GitHub Actions run #179 üzerinde başarılı.
 - No live database deployment or interim package delivery.
+
+## Stage 662 — TEXORA AI marka ve paket metadatası
+- README başlığı ve ürün tanımı TEXORA AI adıyla eşitlendi; Android sürüm bilgileri gerçek Gradle metadata değerleriyle düzeltildi (0.3.78-dev / versionCode 72).
+- Node proje paket adı `texora-ai` olarak güncellendi; Android Gradle root project adı TEXORA AI yapıldı.
+- Android launcher adı zaten TEXORA AI idi; doğrulandı.
+- Android applicationId/namespace `com.burteks.ai` ve eski release-secret environment variable anahtarları mevcut kurulum/CI uyumluluğu için korundu; bunlar görünen ürün adı değil teknik entegrasyon kimlikleridir.
+- GitHub depo slug'ı bu entegrasyonun sunduğu repository-rename işlemiyle değiştirilemiyor; mevcut depo adresi korunuyor.
+- Stage 661 Supabase PostgreSQL migration replay, ikinci tekrar oynatma, JavaScript testleri ve RLS/grant assertions GitHub Actions run #179 üzerinde başarılı.
+- No live database deployment or interim package delivery.
