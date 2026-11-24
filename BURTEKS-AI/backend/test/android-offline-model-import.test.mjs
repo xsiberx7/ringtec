@@ -136,3 +136,21 @@ test('successful signed model import refreshes installed trust status on the mod
   assert.match(install.slice(successNotify, refresh), /runOnUiThread/);
   assert.match(install.slice(refresh), /modelImportExecutor.execute/);
 });
+
+
+test('successful model import triggers only the native post-install trust refresh', () => {
+  const importHandlerStart = main.indexOf("window.addEventListener('burteks-ai-model-import'");
+  const importHandlerEnd = main.indexOf("const refreshButton", importHandlerStart);
+  const importHandler = main.slice(importHandlerStart, importHandlerEnd);
+  assert.notEqual(importHandlerStart, -1);
+  assert.match(importHandler, /modelStatus\.textContent/);
+  assert.doesNotMatch(importHandler, /getModelStatus/);
+
+  const installStart = source.indexOf('private fun finishSignedModelImport');
+  const inspectStart = source.indexOf('private fun inspectInstalledModel', installStart);
+  const install = source.slice(installStart, inspectStart);
+  const successNotify = install.indexOf('notifyModelImportResult("success"');
+  const refresh = install.indexOf('inspectInstalledModel()', successNotify);
+  assert.notEqual(successNotify, -1);
+  assert.ok(refresh > successNotify);
+});
