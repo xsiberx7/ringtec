@@ -76,3 +76,10 @@
 - Made TEXORA catalog query validation deterministic for explicit NULL pagination and sort inputs.
 - Added static regression coverage for null-safe normalization and client-role execution revocation.
 - Reviewed the timestamped migration set and key TEXORA RLS, grants, and foreign-key dependencies; database replay and runtime tests remain pending.
+
+
+## Stage 658 — Supabase migration PostgreSQL CI
+- Added a disposable PostgreSQL compatibility bootstrap for the Supabase auth/realtime interfaces used by the migration set.
+- Added a runner that applies every timestamp-ordered Supabase migration twice, then checks TEXORA table RLS and API execute grants.
+- Extended PostgreSQL CI path filters and the job to run the current `supabase/migrations` set as well as legacy backend migrations.
+- Added static CI wiring tests. Actual PostgreSQL execution is delegated to the configured GitHub Actions job and is not claimed as passed here.
