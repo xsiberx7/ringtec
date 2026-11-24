@@ -236,21 +236,21 @@ class MainActivitySmokeTest {
 
             assertTrue("Knowledge route did not render",
                 evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
-            val sourceId = "ANDROID-RELOAD-PERSISTENCE-668"
+            val sourceId = "ANDROID-RELOAD-PERSISTENCE-" + System.currentTimeMillis()
             val knowledgeSaved = evaluate(scenario, """
                 (function() {
                   const form = document.querySelector("#knowledge-source-form");
                   if (!form) return "MISSING_FORM";
-                  form.querySelector("[name=sourceId]").value = "ANDROID-RELOAD-PERSISTENCE-668";
+                  form.querySelector("[name=sourceId]").value = "$sourceId";
                   form.querySelector("[name=title]").value = "WebView yeniden yükleme test kaynağı";
                   form.querySelector("[name=publisher]").value = "TEXORA AI Android test";
                   form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-                  return document.querySelector("#knowledge-source-list")?.textContent.includes("ANDROID-RELOAD-PERSISTENCE-668") ? "SAVED" : "NOT_SAVED";
+                  return document.querySelector("#knowledge-source-list")?.textContent.includes("$sourceId") ? "SAVED" : "NOT_SAVED";
                 })()
             """.trimIndent())
             assertTrue("Knowledge draft was not saved before reload ($sourceId): $knowledgeSaved", knowledgeSaved == "\"SAVED\"")
             val knowledgeRestored = reloadAndEvaluate(scenario, """
-                (document.querySelector("#knowledge-source-list")?.textContent || "").includes("ANDROID-RELOAD-PERSISTENCE-668")
+                (document.querySelector("#knowledge-source-list")?.textContent || "").includes("$sourceId")
             """.trimIndent())
             assertTrue("Knowledge draft did not survive WebView reload: $knowledgeRestored", knowledgeRestored == "true")
         }
