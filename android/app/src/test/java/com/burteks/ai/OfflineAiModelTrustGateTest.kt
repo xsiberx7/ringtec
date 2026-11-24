@@ -29,7 +29,8 @@ class OfflineAiModelTrustGateTest {
     private fun createFixture(
         sourceUrl: String = "https://example.org/model.litertlm",
         verifierAvailable: Boolean = true,
-        mutateMetadataDuringVerification: Boolean = false
+        mutateMetadataDuringVerification: Boolean = false,
+        mutateModelDuringVerification: Boolean = false
     ): Fixture {
         val directory = Files.createTempDirectory("burteks-model-trust-").toFile()
         val modelFile = File(directory, "model.litertlm")
@@ -75,6 +76,7 @@ class OfflineAiModelTrustGateTest {
                     false
                 } else {
                     if (mutateMetadataDuringVerification) metadataFile.appendText(" ")
+                    if (mutateModelDuringVerification) modelFile.writeBytes("BURTEKS signed model tampered".toByteArray(StandardCharsets.UTF_8))
                     val signatureVerifier = Signature.getInstance("SHA256withECDSA")
                     signatureVerifier.initVerify(keyPair.public)
                     signatureVerifier.update(payload)
@@ -208,3 +210,14 @@ class OfflineAiModelTrustGateTest {
         }
     }
 }
+
+
+    @Test
+    fun rejectsSameLengthModelReplacementDuringSignatureVerification() {
+        val fixture = createFixture(mutateModelDuringVerification = true)
+        try {
+            assertFalse(fixture.gate.verify(fixture.modelFile, fixture.metadataFile))
+        } finally {
+            fixture.cleanup()
+        }
+    }
