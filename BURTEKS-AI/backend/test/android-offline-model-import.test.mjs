@@ -31,3 +31,23 @@ test('AI teacher imports a signed model without a manually entered hash', () => 
   assert.match(main, /burteks-ai-model-status/);
   assert.match(main, /offline-model-remove/);
 });
+
+test('model import and removal are mutually exclusive across confirmation and worker execution', () => {
+  assert.match(source, /@Volatile private var modelImportInProgress = false/);
+  assert.match(source, /@Volatile private var modelRemovalInProgress = false/);
+
+  const removeStart = source.indexOf('fun removeModel()');
+  const importStart = source.indexOf('fun importModel()');
+  assert.notEqual(removeStart, -1);
+  assert.notEqual(importStart, -1);
+  const removeBody = source.slice(removeStart, importStart);
+  const importBody = source.slice(importStart, source.indexOf('private fun notifyOfflineAiRuntime', importStart));
+
+  assert.match(removeBody, /if \(modelImportInProgress \|\| modelRemovalInProgress\)/);
+  assert.match(removeBody, /modelRemovalInProgress = true/);
+  assert.match(removeBody, /\.setCancelable\(false\)/);
+  assert.match(removeBody, /\.setNegativeButton\("Vazgeç"\) \{ _, _ ->\s*modelRemovalInProgress = false\s*\}/);
+  assert.match(removeBody, /finally \{\s*deleteInstalledModel\(\)\s*\} finally \{\s*modelRemovalInProgress = false/);
+  assert.match(importBody, /modelImportInProgress \|\| modelRemovalInProgress/);
+  assert.match(importBody, /modelImportInProgress = true/);
+});
