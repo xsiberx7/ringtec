@@ -223,15 +223,13 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
 
-    case "yarn_linear_density_conversion_candidate", "yarn_twist_factor_candidate": {
+    case "yarn_linear_density_conversion_candidate": {
       const tex = positive(input.tex, "Tex");
       const denier = tex * 9;
       const dtex = tex * 10;
       const nm = 1000 / tex;
       const cottonNe = CONSTANTS.COTTON_TEX / tex;
-      return result(formulaId, {
-        tex, denier, dtex, nm, cottonNe
-      }, [
+      return result(formulaId, { tex, denier, dtex, nm, cottonNe }, [
         "Tex, gram/km (eşdeğer olarak g/1000 m) kabul edilir; denye = Tex × 9 ve dtex = Tex × 10 dönüşümleri kullanılır.",
         "Nm = 1000/Tex genel metrik numara dönüşümüdür; pamuk Ne = 590,5/Tex yaklaşık pamuk numara sistemidir.",
         "Pamuk Ne sonucu yalnızca pamuk Ne sisteminin tanımı için geçerlidir; karışım veya farklı lif sistemlerinde ticari numara etiketiyle birebir aynı olmayabilir."
@@ -243,12 +241,10 @@ export function evaluateFormula(formulaId, input = {}) {
       const tpm = positive(input.tpm, "Büküm TPM");
       const tpi = tpm / 39.3700787402;
       const metricTwistFactor = tpm * Math.sqrt(tex) / 1000;
-      return result(formulaId, {
-        tex, tpm, tpi, metricTwistFactor
-      }, [
+      return result(formulaId, { tex, tpm, tpi, metricTwistFactor }, [
         "TPM, metre başına tur; TPI, inç başına turdur. TPI = TPM / 39,3700787402 dönüşümü kullanılır.",
-        "Metrik büküm faktörü bu araçta αm = TPM × √Tex / 1000 konvansiyonuyla hesaplanır; farklı kaynaklardaki katsayı tanımları ve birim ölçekleri kontrol edilmelidir.",
-        "Büküm faktörü iplik yapısını karşılaştırmaya yarayan teorik bir göstergedir; mukavemet, uzama, tüylenme veya üretim uygunluğunu tek başına tahmin etmez."
+        "Metrik büküm faktörü αm = TPM × √Tex / 1000 konvansiyonuyla hesaplanır; farklı kaynaklardaki katsayı tanımları ve birim ölçekleri kontrol edilmelidir.",
+        "Büküm faktörü mukavemet, uzama, tüylenme veya üretim uygunluğunu tek başına tahmin etmez."
       ]);
     }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
