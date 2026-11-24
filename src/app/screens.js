@@ -80,6 +80,14 @@ const FORMULAS = Object.freeze({
       { name: 'efficiencyPct', label: 'Varsayımsal randıman (%)', min: '0', max: '100', step: 'any' }
     ]
   },
+  moisture_regain_candidate: {
+    title: "Tekstil nem alma ve nem içeriği",
+    description: "Koşullandırılmış ve kuru kütlelerden nem alma (regain) ile nem içeriğini ayrı bazlarda hesaplar.",
+    fields: [
+      { name: "conditionedMassKg", label: "Koşullandırılmış kütle (kg)", min: "0.0001", step: "any" },
+      { name: "dryMassKg", label: "Kuru kütle (kg)", min: "0.0001", step: "any" }
+    ]
+  },
   fabric_shrinkage_candidate: {
     title: 'Kumaş boy ve en çekme senaryosu',
     description: 'Başlangıç ölçülerine boy ve en çekme oranlarını ayrı uygulayarak teorik son ölçü ve alan değişimini hesaplar.',
