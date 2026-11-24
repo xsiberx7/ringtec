@@ -13,6 +13,7 @@ class OfflineAiDeviceEligibilityTest {
     fun acceptsDeviceAtExactMinimumThresholds() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("arm64-v8a"),
+            processIs64Bit = true,
             totalRamBytes = sixGb,
             lowMemory = false,
             freeStorageBytes = threeGb
@@ -23,6 +24,22 @@ class OfflineAiDeviceEligibilityTest {
             listOf("Ön koşullar karşılandı; gerçek model çalışabilirliği fiziksel cihaz testine bağlıdır."),
             result.reasons
         )
+    }
+
+
+    @Test
+    fun rejects32BitAppProcessOnArm64CapableDevice() {
+        val result = OfflineAiDeviceEligibility.assessSignals(
+            supportedAbis = listOf("arm64-v8a"),
+            processIs64Bit = false,
+            totalRamBytes = sixGb,
+            lowMemory = false,
+            freeStorageBytes = threeGb
+        )
+
+        assertFalse(result.eligible)
+        assertEquals(1, result.reasons.size)
+        assertTrue(result.reasons.single().contains("64 bit süreç"))
     }
 
     @Test
@@ -44,6 +61,7 @@ class OfflineAiDeviceEligibilityTest {
     fun rejectsNonArm64DeviceEvenWhenMemoryAndStorageAreSufficient() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("x86_64", "armeabi-v7a"),
+            processIs64Bit = true,
             totalRamBytes = sixGb,
             lowMemory = false,
             freeStorageBytes = threeGb
@@ -84,6 +102,7 @@ class OfflineAiDeviceEligibilityTest {
     fun accumulatesIndependentDeviceEligibilityReasons() {
         val result = OfflineAiDeviceEligibility.assessSignals(
             supportedAbis = listOf("x86_64"),
+            processIs64Bit = false,
             totalRamBytes = null,
             lowMemory = null,
             freeStorageBytes = 0L
