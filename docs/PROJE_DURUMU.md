@@ -2504,3 +2504,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Ders hedefleri, çekme sözlüğü bağlantısı, ön koşul ve matematiksel örnek eklendi.
 - Test prosedürü veya kabul limiti verilmeden ölçüm koşulları ve teorik/gerçek sonuç ayrımı vurgulandı.
 - Akademi sözleşme testine yeni ders dizisi ve ön koşul/örnek kontrolü eklendi. CI doğrulaması beklenir.
+
+
+## Stage 628 — Akademi ve sözlük bağlantı bütünlüğü
+- Akademi derslerinde referans verilen sözlük terimlerinin katalogda bulunmasını kontrol eden ortak doğrulayıcı eklendi.
+- Akademi katalogu yüklenirken sözlük bağlantıları doğrulanıyor; eksik terim bağlantısı uygulama katalog hatası olarak yakalanıyor.
+- Pozitif, negatif ve boş bağlantı durumları için regresyon testleri eklendi.
+- Eğitim içeriğinin teknik referanslara bağlantısında tutarlılık artırıldı; CI sonucu beklenmektedir.
