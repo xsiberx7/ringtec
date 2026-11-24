@@ -2,7 +2,7 @@
 
 **Advanced Textile Education, Technical Knowledge and AI Assistant Platform**
 
-- Development version: **0.3.25-dev**
+- Development version: **0.3.78-dev**
 - Android application ID: `com.burteks.ai`
 - Android versionCode: `20`
 
