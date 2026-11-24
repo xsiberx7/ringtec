@@ -78,6 +78,7 @@ jobs:
           fi
 
       - name: Android debug ve release derlemesi
+        id: android-build
         run: gradle -p android testDebugUnitTest assembleDebug assembleRelease
 
       - name: Android emülatör testleri
@@ -85,11 +86,24 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          script: gradle -p android connectedDebugAndroidTest
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          script: |
+            set +e
+            gradle -p android connectedDebugAndroidTest
+            test_status=$?
+            DIAGNOSTICS="android/app/build/outputs/emulator-diagnostics"
+            mkdir -p "$DIAGNOSTICS"
+            adb devices -l > "$DIAGNOSTICS/adb-devices.txt" 2>&1 || true
+            adb logcat -d -b crash > "$DIAGNOSTICS/crash-buffer.log" 2>&1 || true
+            adb logcat -d -b main -b system -s AndroidRuntime:E ActivityManager:E libc:F DEBUG:F > "$DIAGNOSTICS/runtime-errors.log" 2>&1 || true
+            adb shell getprop > "$DIAGNOSTICS/device-properties.txt" 2>&1 || true
+            exit "$test_status"
 
       - name: Android test raporlarını sakla
         if: always()
@@ -99,6 +113,7 @@ jobs:
           path: |
             android/app/build/reports/
             android/app/build/outputs/androidTest-results/
+            android/app/build/outputs/emulator-diagnostics/
             android/app/build/test-results/
           if-no-files-found: warn
           retention-days: 7
@@ -109,6 +124,8 @@ jobs:
         run: |
           python3 <<'PY'
           import pathlib
+          import re
+          import sys
           import xml.etree.ElementTree as ET
 
           roots = [
@@ -117,38 +134,88 @@ jobs:
               pathlib.Path("android/app/build/test-results"),
           ]
           reports = sorted({p for root in roots if root.exists() for p in root.rglob("*.xml")})
-          cases = failures = errors = skipped = malformed = 0
+          unit_cases = []
+          instrumentation_cases = []
+          instrumentation_reports = []
+          failures = errors = skipped = malformed = 0
+          tool_failures = []
           lines = ["## Android test sonuç özeti", ""]
-          if not reports:
-              lines.append("JUnit XML raporu bulunamadı. İlgili Gradle/emülatör adımının loglarını inceleyin.")
-          else:
-              for report in reports:
-                  try:
-                      document = ET.parse(report).getroot()
-                  except ET.ParseError as exc:
-                      malformed += 1
-                      lines.append(f"- Bozuk XML: `{report}` ({exc})")
-                      continue
-                  for case in document.iter("testcase"):
-                      cases += 1
-                      failures += sum(child.tag == "failure" for child in case)
-                      errors += sum(child.tag == "error" for child in case)
-                      skipped += sum(child.tag == "skipped" for child in case)
-              lines.extend([
-                  f"- JUnit rapor dosyası: {len(reports)}",
-                  f"- Test sayısı: {cases}",
-                  f"- Başarısız: {failures}",
-                  f"- Hata: {errors}",
-                  f"- Atlanan: {skipped}",
-                  f"- Bozuk rapor: {malformed}",
-              ])
-              lines.append("- Sonuç: " + ("BAŞARISIZ" if failures or errors or malformed else ("RAPOR VAR; TEST SAYISI SIFIR" if cases == 0 else "HATA/FAILURE KAYDI YOK")))
-          summary = chr(10).join(lines) + chr(10)
+
+          for report in reports:
+              try:
+                  document = ET.parse(report).getroot()
+              except ET.ParseError as exc:
+                  malformed += 1
+                  lines.append(f"- Bozuk XML: {report} ({exc})")
+                  continue
+
+              is_instrumentation = "androidTest-results" in report.parts
+              cases = list(document.iter("testcase"))
+              if is_instrumentation:
+                  instrumentation_reports.append(report)
+                  instrumentation_cases.extend(cases)
+                  diagnostic = document.findtext("system-err") or ""
+                  if re.search(r"failed to complete|process crashed|instrumentation_failed", diagnostic, re.IGNORECASE):
+                      tool_failures.append((report, diagnostic.strip()))
+              else:
+                  unit_cases.extend(cases)
+
+              failures += sum(child.tag == "failure" for case in cases for child in case)
+              errors += sum(child.tag == "error" for case in cases for child in case)
+              skipped += sum(child.tag == "skipped" for case in cases for child in case)
+
+          webview_cases = [
+              case for case in instrumentation_cases
+              if case.get("name") == "localStorageSurvivesWebViewInstanceRecreationForSameOrigin"
+              and case.get("classname", "").endswith("WebViewDomStoragePersistenceTest")
+          ]
+          webview_passed = bool(webview_cases) and all(
+              case.find("failure") is None and case.find("error") is None and case.find("skipped") is None
+              for case in webview_cases
+          )
+          instrumentation_passed = (
+              bool(instrumentation_reports)
+              and bool(instrumentation_cases)
+              and webview_passed
+              and not tool_failures
+          )
+          acceptance_passed = (
+              bool(unit_cases)
+              and instrumentation_passed
+              and failures == 0
+              and errors == 0
+              and skipped == 0
+              and malformed == 0
+          )
+
+          lines.extend([
+              f"- JUnit rapor dosyası: {len(reports)}",
+              f"- JVM unit testcase: {len(unit_cases)}",
+              f"- Android instrumentation testcase: {len(instrumentation_cases)}",
+              f"- WebView localStorage testcase: {'PASS' if webview_passed else 'BAŞARISIZ / ÇALIŞMADI / RAPORDA YOK'}",
+              f"- Başarısız: {failures}",
+              f"- Hata: {errors}",
+              f"- Atlanan: {skipped}",
+              f"- Bozuk rapor: {malformed}",
+              f"- Emülatör araç hatası: {len(tool_failures)}",
+          ])
+          for report, message in tool_failures:
+              lines.append(f"- Emülatör rapor hatası: {report}: {message[:240]}")
+          if not instrumentation_reports:
+              lines.append("- Android instrumentation JUnit raporu bulunamadı.")
+          elif not instrumentation_cases:
+              lines.append("- Android instrumentation raporunda sıfır testcase var; bu PASS değildir.")
+          lines.append("- Sonuç: " + ("PASS" if acceptance_passed else "BAŞARISIZ / EKSİK"))
+
+          summary = "\n".join(lines) + "\n"
           pathlib.Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text(summary, encoding="utf-8")
           print(summary)
+          if not acceptance_passed:
+              sys.exit(1)
           PY
 
       - name: APK içeriğini doğrula
+        if: always() && steps.android-build.outcome == 'success'
         shell: bash
         run: |
           DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"

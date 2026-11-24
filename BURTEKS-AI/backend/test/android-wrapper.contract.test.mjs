@@ -1026,3 +1026,24 @@ test('Android CI publishes a JUnit instrumentation result summary even after fai
   assert.match(workflow, /GITHUB_STEP_SUMMARY/);
   assert.match(workflow, /testcase/);
 });
+
+
+test('Android emulator acceptance requires a real WebView testcase and preserves crash diagnostics', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
+  const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewDomStoragePersistenceTest.kt', import.meta.url), 'utf8');
+
+  assert.match(workflow, /api-level: 34/);
+  assert.match(workflow, /ram-size: 4096M/);
+  assert.match(workflow, /adb logcat -d -b crash/);
+  assert.match(workflow, /emulator-diagnostics/);
+  assert.match(workflow, /instrumentation_cases/);
+  assert.match(workflow, /localStorageSurvivesWebViewInstanceRecreationForSameOrigin/);
+  assert.match(workflow, /sys\\.exit\\(1\\)/);
+  assert.match(workflow, /if: always\\(\\) && steps\\.android-build\\.outcome == 'success'/);
+  assert.match(instrumentation, /WebStorage\\.getInstance\\(\\)\\.flush\\(\\)/);
+  assert.ok(
+    instrumentation.indexOf('WebStorage.getInstance().flush()') <
+      instrumentation.indexOf('firstView.get()?.destroy()'),
+    'DOM storage must be flushed before the first WebView is destroyed'
+  );
+});

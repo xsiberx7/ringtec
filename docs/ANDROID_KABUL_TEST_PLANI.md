@@ -1127,3 +1127,12 @@ Bu maddeler henüz gerçek cihazda çalıştırılmış olarak kabul edilmez. Ni
 
 
 170. Stage 578 Android JUnit rapor özeti: CI, `if: always()` adımıyla unit/instrumentation XML raporlarını tarayıp GitHub Step Summary alanına toplam test, failure, error, skipped ve bozuk XML sayılarını yazmalıdır. Rapor yokluğu veya sıfır test açıkça belirtilmeli; bunlar PASS kabul edilmemelidir. WebView localStorage instrumentation kabulü yalnızca gerçek `connectedDebugAndroidTest` başarılı sonucu ve ilgili JUnit testcase raporuyla verilir.
+
+
+## Stage 578 CI kabul kapısı düzeltmesi — 2026-11-24
+
+- Android instrumentation raporları, JVM unit test raporlarından ayrı sayılmalıdır. connectedDebugAndroidTest raporunda sıfır testcase, eksik rapor veya instrumentation process crash bulunması PASS değildir.
+- Android kabulinde WebViewDomStoragePersistenceTest.localStorageSurvivesWebViewInstanceRecreationForSameOrigin testcase'i gerçek emülatör JUnit XML'inde bulunmalı ve failure/error/skipped içermemelidir.
+- Emülatör hata durumunda ADB cihaz listesi, crash buffer, AndroidRuntime/ActivityManager hata kayıtları ve cihaz özellikleri CI artifact'ine eklenir.
+- APK içerik doğrulaması, Android derleme adımı başarılıysa emülatör testinin sonucundan bağımsız çalıştırılır. Debug/release derleme başarısı tek başına APK içerik doğrulaması sayılmaz.
+- 2026-11-23 tarihli run 45214666804: JVM unit testleri 38/38 başarılı, instrumentation 0 testcase ve process crash; WebView localStorage testi çalışmadı, APK doğrulaması atlandı. Android kabulü verilmedi.

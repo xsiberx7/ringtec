@@ -29,3 +29,18 @@ Stage 579 — Stage 578 GitHub Actions run'ını incele; JUnit özetini ve instr
 - Run ID: `45214666804`, test edilen kaynak commit: `e3dd69b0f0f9f8600652a171d9c58e815131c9c6`.
 - `npm test` başarılı tamamlandı. Java 17 kurulumu da başarılı; Android SDK kurulumu gözlem anında sürüyordu. Gradle, unit test, emulator instrumentation, JUnit artifact/summary ve APK doğrulama henüz beklemedeydi.
 - Sonuç hâlâ **BEKLEMEDE**; bu run tamamlanmadan Android kabulü verilmez.
+
+
+## 2026-11-24 — Stage 578 run 45214666804 incelemesi ve düzeltme
+
+- İncelenen run: 45214666804; workflow kaynak commit'i e3dd69b0f0f9f8600652a171d9c58e815131c9c6. Dalın inceleme öncesi ucu da6af227617df02012f085be107a929c3581bf19 idi.
+- Node sözleşme testleri: npm test PASS, 12/12.
+- Gradle JVM unit testleri: PASS, 38 testcase; 4 JUnit XML sınıf raporunda 8 + 13 + 6 + 11 test, failure/error/skipped yok.
+- testDebugUnitTest assembleDebug assembleRelease: PASS. Java 17, Android SDK ve Gradle 8.9 kurulumu da başarılı.
+- connectedDebugAndroidTest: FAIL. Emülatör emulator-5554 için ShellCommandUnresponsiveException kaydedildi; test başlatma çıktısı Starting 0 tests, ardından Process crashed. İlgili instrumentation JUnit XML'i tests=0 ve system-err içinde Instrumentation run failed due to Process crashed içeriyor.
+- WebViewDomStoragePersistenceTest.localStorageSurvivesWebViewInstanceRecreationForSameOrigin: ÇALIŞMADI / RAPORDA YOK. Bu test için gerçek JUnit testcase kaydı yok; sıfır testcase başarı sayılmaz.
+- APK içerik doğrulaması: ÇALIŞMADI; emülatör adımı başarısız olduğu için eski workflow'da bu adım skipped kaldı. Derleme başarısı APK paket içeriği doğrulaması yerine geçmez.
+- Android test artifact'i 14838784825 indirildi ve incelendi. 5 XML dosyasının toplamında 38 testcase görünmesi, 4 JVM raporundaki 38 testi sayıyordu; beşinci instrumentation raporu sıfır test ve araç çökmesi içeriyordu.
+- Önceki Step Summary bu ayrımı yapmadı ve 38 JVM testcase'inin sıfır hata sonucunu instrumentation hatasına rağmen genel HATA/FAILURE KAYDI YOK olarak yazdı. Bu raporlama kusuru düzeltildi.
+- Düzeltme: emülatör API 34 ve daha yüksek bellek/CPU profiline geçirildi; testten sonra ADB/crash-buffer/runtime logları artifact'e alınacak. JUnit özeti JVM ve instrumentation testcase'lerini ayrı sayıyor, beklenen WebView testcase'i yoksa/başarısızsa adımı başarısız yapıyor. APK doğrulaması artık başarılı derleme sonrasında emulator adımından bağımsız çalışıyor. WebView testinde ilk örnek kapatılmadan önce WebStorage.flush() eklendi.
+- Yeni CI çalışması bu committen sonra oluşacak; sonuç henüz bilinmiyor. Android kabulü BEKLEMEDE; yalnızca gerçek başarılı instrumentation job ve aynı isimli başarılı JUnit testcase kaydı kabul için yeterlidir.
