@@ -2387,3 +2387,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kaynak sözleşme testi, UI başarı dinleyicisinde ikinci tarama çağrısı bulunmadığını ve native kurulum worker'ında tek yenileme yapıldığını doğrular.
 - CI ve fiziksel Android cihaz doğrulaması ayrıca izlenmelidir; bu aşama fiziksel cihaz testi değildir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 612 — Güven durumu iptalinden sonra model yanıtının reddedilmesi
+- Çevrimdışı model yanıtı oluşturma olayı, yanıt doğrulamasına başlamadan önce yayıncı doğrulama durumunu ve bekleyen doğrulanmış öğretmen bağlamını yeniden kontrol eder.
+- Güven durumu iptal edilmiş veya bağlam kaybolmuşsa üretilen içerik kabul edilmez; arayüz güvenli ret mesajı gösterir ve bağlam temizlenir.
+- Android kaynak sözleşme testine güven iptali/bağlam kaybı sonrası çıktı reddi regresyonu eklendi.
+- Kaynak değişikliği CI tarafından doğrulanmayı bekler; gerçek Android build, emülatör ve fiziksel cihaz kabul testi bu kayıtla doğrulanmış sayılmaz.
+- Ara APK/ZIP teslim edilmez.
