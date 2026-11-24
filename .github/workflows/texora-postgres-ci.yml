@@ -4,9 +4,13 @@ on:
   pull_request:
     paths:
       - "BURTEKS-AI/backend/database/migrations/**"
+      - "supabase/migrations/**"
       - "src/core/texora-postgres-adapter.js"
       - "tests/**"
+      - "tests/fixtures/texora-supabase-bootstrap.sql"
+      - "tests/fixtures/texora-supabase-assertions.sql"
       - "scripts/test-texora-postgres.sh"
+      - "scripts/test-texora-supabase-migrations.sh"
       - ".github/workflows/texora-postgres-ci.yml"
       - "package.json"
   push:
@@ -15,9 +19,13 @@ on:
       - stage-588-texora-knowledge-foundation
     paths:
       - "BURTEKS-AI/backend/database/migrations/**"
+      - "supabase/migrations/**"
       - "src/core/texora-postgres-adapter.js"
       - "tests/**"
+      - "tests/fixtures/texora-supabase-bootstrap.sql"
+      - "tests/fixtures/texora-supabase-assertions.sql"
       - "scripts/test-texora-postgres.sh"
+      - "scripts/test-texora-supabase-migrations.sh"
       - ".github/workflows/texora-postgres-ci.yml"
       - "package.json"
 
@@ -56,5 +64,7 @@ jobs:
           sudo apt-get install --yes postgresql-client
       - name: Run JavaScript test suite
         run: npm test
-      - name: Apply migrations and run PostgreSQL smoke test
+      - name: Apply legacy migrations and run PostgreSQL smoke test
         run: sh scripts/test-texora-postgres.sh
+      - name: Replay Supabase migrations and verify TEXORA security
+        run: sh scripts/test-texora-supabase-migrations.sh
