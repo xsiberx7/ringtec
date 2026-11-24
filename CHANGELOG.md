@@ -193,3 +193,11 @@
 - Added a Node contract test that rejects Bash-only pipefail usage in the emulator-runner script.
 - Stage 675 CI is pending; emulator instrumentation and APK content verification are not claimed as passed.
 - Physical-device acceptance and final release signing remain outstanding. No interim APK/ZIP is delivered.
+
+
+## Stage 676 — Android Activity recreation persistence coverage
+- Added an Android instrumentation scenario using `ActivityScenario.recreate()` to exercise a real Activity destruction/recreation cycle, beyond a WebView reload.
+- The test saves Academy lesson progress and a Technical Knowledge source draft before recreation, then checks restored WebView navigation, the source draft and Academy progress afterward.
+- Added Node CI contract tests that verify the Android save/restore hooks and both persistence assertions are present.
+- The emulator instrumentation result is pending; this stage is not considered runtime-verified until Android CI passes.
+- No live services or operational recordkeeping were introduced. Physical-device acceptance and final release signing remain outstanding. No interim APK/ZIP is delivered.
