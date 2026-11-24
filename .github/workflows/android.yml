@@ -82,23 +82,39 @@ jobs:
             set -eu
             timeout 300s sh -c 'until adb -s emulator-5554 get-state 2>/dev/null | grep -qx device; do adb reconnect offline >/dev/null 2>&1 || true; sleep 5; done'
             timeout 180s bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 3; done'
+            set -Eeuo pipefail
+            diagnostics_dir="$RUNNER_TEMP/texora-android-emulator-diagnostics"
+            collect_emulator_diagnostics() {
+              status=$?
+              trap - EXIT
+              if [[ "$status" -ne 0 ]]; then
+                mkdir -p "$diagnostics_dir"
+                {
+                  echo "=== ADB devices ==="
+                  timeout 20s adb devices -l || true
+                  echo "=== Emulator boot state ==="
+                  timeout 20s adb -s emulator-5554 shell getprop sys.boot_completed || true
+                  echo "=== Android logcat (all buffers, last 10000 lines) ==="
+                  timeout 60s adb -s emulator-5554 logcat -b all -d -t 10000 || true
+                } > "$diagnostics_dir/emulator-diagnostics.txt" 2>&1
+                timeout 120s adb -s emulator-5554 bugreport "$diagnostics_dir/bugreport.zip" \
+                  > "$diagnostics_dir/bugreport-command.txt" 2>&1 || true
+                find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests \
+                  -maxdepth 6 -type f -print > "$diagnostics_dir/test-report-files.txt" 2>&1 || true
+              fi
+              exit "$status"
+            }
+            trap collect_emulator_diagnostics EXIT
             timeout 1500s gradle -p android connectedDebugAndroidTest
 
-      - name: Emülatör hata tanı kayıtlarını topla
+      - name: Emülatör hata tanı kayıtlarını yükle
         if: failure()
-        shell: bash
-        run: |
-          set +e
-          echo "=== ADB devices ==="
-          timeout 30s adb devices -l
-          echo "=== Emulator boot state ==="
-          timeout 30s adb -s emulator-5554 shell getprop sys.boot_completed
-          echo "=== Android logcat (last 5000 lines) ==="
-          timeout 45s adb -s emulator-5554 logcat -d -t 5000
-          echo "=== Instrumentation test reports ==="
-          find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests -maxdepth 6 -type f -print 2>/dev/null | head -200
-          echo "=== Gradle test result files ==="
-          find android/app/build -type f \( -name '*.xml' -o -name '*.txt' \) -path '*androidTest*' -print 2>/dev/null | head -200
+        uses: actions/upload-artifact@v4
+        with:
+          name: texora-android-emulator-diagnostics
+          path: ${{ runner.temp }}/texora-android-emulator-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: APK içeriğini doğrula
         shell: bash
