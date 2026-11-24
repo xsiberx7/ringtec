@@ -218,7 +218,7 @@ function readPdfStreams(raw){
   let start=marker+7;
   if(eol==='\r'&&raw[start]==='\n')start++;
   const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
-  const dictionary=dictStart>dictEnd&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
+  const dictionary=dictStart>=0&&dictEnd>dictStart&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
   const lengthMatch=dictionary.match(/\/Length\s+(\d+)\b/);
   if(!lengthMatch){
    const fallback=raw.indexOf('\nendstream',start);
