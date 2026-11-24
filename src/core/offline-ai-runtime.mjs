@@ -16,6 +16,7 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
   const adapter = compatibilityBlocked || missingVerifier ? null : nativeAdapter;
   let state = adapter ? 'READY' : 'UNAVAILABLE';
   let busy = false;
+  let unloadRecoveryRequired = false;
   const getState = () => Object.freeze({
     state,
     model: OFFLINE_AI_MODEL.id,
@@ -35,6 +36,7 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
       if (missingVerifier) throw new Error('Model yayıncı imza doğrulaması olmadan model yüklenemez.');
       throw new Error('Android LiteRT-LM native adapter bağlı değil.');
     }
+    if (unloadRecoveryRequired) throw new Error('Önce başarısız model kaldırma işlemi yeniden denenmelidir.');
     if (busy) throw new Error('Model yaşam döngüsü işlemi devam ediyor.');
     if (state === 'LOADED') return getState();
     busy = true;
@@ -85,9 +87,11 @@ export function createOfflineAiRuntime(nativeAdapter = null, { compatibility = n
     state = 'UNLOADING';
     try {
       await adapter.unloadModel?.();
+      unloadRecoveryRequired = false;
       state = 'READY';
       return getState();
     } catch (error) {
+      unloadRecoveryRequired = true;
       state = 'ERROR';
       throw error;
     } finally {
