@@ -2497,3 +2497,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Hesaplama motoru sonucu mevcut ortak hesaplama formu üzerinden gösterilecek şekilde bağlandı; varsayım ve uyarılar ortak sonuç panelinde korunur.
 - Formula Engine katalog sözleşme testi yeni kimlikle eşitlendi.
 - CI ve uygulama/cihaz doğrulaması beklenir; ara paket sunulmaz.
+
+
+## Stage 627 — Kumaş boyut değişimi öğrenme modülü
+- Akademi kataloğuna iki dersli kumaş boy/en çekmesi öğrenme taslağı eklendi: temel kavramlar ve teorik hesabı yorumlama.
+- Ders hedefleri, çekme sözlüğü bağlantısı, ön koşul ve matematiksel örnek eklendi.
+- Test prosedürü veya kabul limiti verilmeden ölçüm koşulları ve teorik/gerçek sonuç ayrımı vurgulandı.
+- Akademi sözleşme testine yeni ders dizisi ve ön koşul/örnek kontrolü eklendi. CI doğrulaması beklenir.
