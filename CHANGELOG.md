@@ -163,3 +163,10 @@
 ## Stage 669 — Android kalıcılık test verisi izolasyonu
 - WebView yeniden yükleme testindeki yerel kaynak kimliği her test çalıştırmasında benzersiz üretilir; önceki emülatör test çalıştırmalarından kalan kayıtlarla çakışmaz.
 - Değişiklik yalnızca Android enstrümantasyon test verisini etkiler; kullanıcı verisi veya uygulama depolama anahtarları değiştirilmez.
+
+
+## Stage 672 — Android emülatör CI zaman aşımı koruması
+- Android CI işine 45 dakikalık üst süre eklendi.
+- `adb wait-for-device` 5 dakika ve `connectedDebugAndroidTest` 25 dakika ile sınırlandı; emülatör/Gradle kilitlenmelerinin süresiz sürmesi önlenir.
+- Hata tanı adımı başarısız işte ADB, boot durumu, logcat ve Android test raporlarını toplamayı sürdürür.
+- Bu değişiklik bir CI dayanıklılığı iyileştirmesidir; test başarısı, APK doğrulaması veya fiziksel cihaz kabulü olarak yorumlanmamalıdır.
