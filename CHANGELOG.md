@@ -151,3 +151,10 @@
 - Hakkında rotasının alt gezinmede yeni bir sekme oluşturmadan açıldığı Android testinde doğrulanır.
 - Android CI iş akışı tüm pull request hedef dallarında çalışacak şekilde genişletildi; geliştirme dalına açılan PR'lar da Android derleme ve emülatör kontrollerinden geçebilir.
 - Bu aşamada CI sonucu henüz doğrulanmadı; APK üretildiği veya cihaz testinin geçtiği iddia edilmez.
+
+
+## Stage 668 — Android WebView yerel veri kalıcılığı testi
+- Android enstrümantasyon testine uygulama içindeki WebView yeniden yüklendiğinde Akademi ders ilerlemesinin korunması kontrolü eklendi.
+- Aynı testte Teknik Bilgi Merkezi kaynak taslağının WebView yeniden yüklemesinden sonra tekrar görünmesi doğrulanır.
+- Testler uygulamanın mevcut yerel depolama anahtarlarını ve kullanıcı verisini kullanır; yeni veri sunucusu veya canlı işletme entegrasyonu eklenmedi.
+- Test, Android emülatör CI tamamlanmadan başarılı kabul edilmez; fiziksel cihaz testi ayrıca gereklidir.
