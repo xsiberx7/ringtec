@@ -33,6 +33,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.TimeUnit
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -70,6 +71,8 @@ class MainActivity : Activity() {
     private var pendingModelBytes: Long? = null
     private val modelImportExecutor = Executors.newSingleThreadExecutor()
     private val offlineAiExecutor = Executors.newSingleThreadExecutor()
+    private val offlineAiGenerationInProgress = AtomicBoolean(false)
+    @Volatile private var offlineAiShuttingDown = false
     private val ocrExecutor = Executors.newSingleThreadExecutor()
     private val textRecognizerDelegate = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private val textRecognizer: TextRecognizer by textRecognizerDelegate
@@ -727,19 +730,34 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun generate(prompt: String) {
-            if (!isTrustedAppOrigin()) return
+            if (!isTrustedAppOrigin() || offlineAiShuttingDown) return
             if (prompt.isBlank() || prompt.length > 7600) {
                 notifyOfflineAiRuntime("error", "Kaynaklı öğretmen isteği boş olmamalı ve 7.600 karakteri aşmamalıdır.")
                 return
             }
-            offlineAiExecutor.execute {
-                try {
-                    val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
-                    val response = engine.generate(prompt)
-                    notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response)
-                } catch (error: Exception) {
-                    notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.")
+            if (!offlineAiGenerationInProgress.compareAndSet(false, true)) {
+                notifyOfflineAiRuntime("busy", "Önceki çevrimdışı yanıt tamamlanana kadar bekleyin.")
+                return
+            }
+            try {
+                offlineAiExecutor.execute {
+                    try {
+                        if (offlineAiShuttingDown) return@execute
+                        val engine = offlineAiEngine ?: throw IllegalStateException("Önce doğrulanmış modeli yükleyin.")
+                        val response = engine.generate(prompt)
+                        if (!offlineAiShuttingDown) {
+                            notifyOfflineAiRuntime("generated", "Çevrimdışı yanıt hazır.", response)
+                        }
+                    } catch (error: Exception) {
+                        if (!offlineAiShuttingDown) {
+                            notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı yanıt üretilemedi.")
+                        }
+                    } finally {
+                        offlineAiGenerationInProgress.set(false)
+                    }
                 }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                offlineAiGenerationInProgress.set(false)
             }
         }
 
@@ -1267,6 +1285,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        offlineAiShuttingDown = true
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         pendingSpeechRequestId = null
