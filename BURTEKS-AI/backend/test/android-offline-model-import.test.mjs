@@ -154,3 +154,17 @@ test('successful model import triggers only the native post-install trust refres
   assert.notEqual(successNotify, -1);
   assert.ok(refresh > successNotify);
 });
+
+
+test('model status revocation unloads a stale or untrusted runtime and clears pending teacher context', () => {
+  const statusStart = main.indexOf("window.addEventListener('burteks-ai-model-status'");
+  const statusEnd = main.indexOf("aiLoadButton?.addEventListener", statusStart);
+  const handler = main.slice(statusStart, statusEnd);
+  assert.notEqual(statusStart, -1);
+  assert.match(handler, /publisherVerified = info\.publisherAuthenticityVerified === true/);
+  assert.match(handler, /!publisherVerified && \(runtimeLoaded \|\| runtimeLoading \|\| runtimeGenerating\)/);
+  assert.match(handler, /runtimeUnloading = true/);
+  assert.match(handler, /pendingTeacherContext = null/);
+  assert.match(handler, /AndroidOfflineModel\?\.unloadModel\?\./);
+  assert.ok(handler.indexOf('publisherVerified =') < handler.indexOf('AndroidOfflineModel?.unloadModel?.()'));
+});
