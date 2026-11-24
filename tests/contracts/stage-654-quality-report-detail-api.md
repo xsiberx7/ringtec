@@ -1,0 +1,13 @@
+# Stage 654 contract checklist
+- [ ] Detail lookup accepts one UUID report identifier.
+- [ ] Response includes schema_version and found.
+- [ ] Missing identifiers return found=false and report=null.
+- [ ] Report metadata includes version, status, timestamps and supersession.
+- [ ] Linked subject identity is returned.
+- [ ] All five rubric dimensions are returned without inventing a total score.
+- [ ] Finding counts include workflow statuses and critical severity.
+- [ ] Findings are ordered critical-to-info, then newest first.
+- [ ] Function is STABLE, SECURITY INVOKER and uses fixed search_path.
+- [ ] Execute is revoked from public, anon and authenticated.
+- [ ] Execute is granted only to service_role.
+- [ ] Server authenticates/authorizes users and protects service credentials.
