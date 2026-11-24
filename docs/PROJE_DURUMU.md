@@ -2190,3 +2190,10 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Stage 586 commitindeki backend CI ve kod kalitesi kontrolleri başarılıdır. Android CI Stage 586 için henüz başlamamıştı; yeni koşu Stage 587 değişiklikleriyle tetiklenecektir.
 - Çevrimdışı LLM için model ağırlıkları ve yayıncı imza anahtarı hâlâ uygulamaya güvenli biçimde bağlanmamıştır; inference doğrulanmış değildir.
 - Ara APK/ZIP teslim edilmez.
+
+## Stage 588 — Model yaşam döngüsü regresyon testinin eşzamansız temizlik akışına uyarlanması
+- Stage 587 backend koşusunda 259 testten 258'i geçti; yeni testteki tek hata üretim kodunda değil, test regex'inin iki iç içe `finally` bloğunu ardışık sanmasındaydı.
+- Gerçek Kotlin akışı incelendi: model kaldırma işi önce AI executor'da unload yapıyor, sonra model import executor'ına silme işini aktarıyor ve kaldırma bayrağını silme işi tamamlanınca finally içinde serbest bırakıyor.
+- Regresyon testi, bu eşzamansız iç içe akışı doğru biçimde kontrol edecek şekilde düzeltildi; üretim kodunun güvenlik davranışı değiştirilmedi.
+- Düzeltme commit'i: `5d16b2c88aa3a419364de39221fb0e0669f0057a`. Yeni CI koşusunun sonucu bekleniyor.
+- Ara APK/ZIP teslim edilmez.
