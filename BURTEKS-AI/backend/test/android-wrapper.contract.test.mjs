@@ -1049,3 +1049,20 @@ test('Android model lifecycle routes bridge work through guarded executor admiss
   assert.ok(destroy.includes('catch (_: java.util.concurrent.RejectedExecutionException)'));
   assert.ok(bridge.includes('if (!accepted) modelRemovalInProgress = false'));
 });
+
+
+test('installed model recovery inspection is bounded, cancellable and rejects linked files', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const inspect = activity.slice(activity.indexOf('private fun inspectInstalledModel'), activity.indexOf('private fun deleteInstalledModel'));
+  assert.ok(inspect.includes('model.canonicalFile != model.absoluteFile'));
+  assert.ok(inspect.includes('metadataFile.canonicalFile != metadataFile.absoluteFile'));
+  assert.ok(inspect.includes('modelBytes > MAX_MODEL_BYTES'));
+  assert.ok(inspect.includes('metadataBytes > 64L * 1024L'));
+  assert.ok(inspect.includes('total > 64 * 1024'));
+  assert.ok(inspect.includes('hashedBytes > MAX_MODEL_BYTES'));
+  assert.ok(inspect.includes('Thread.currentThread().isInterrupted'));
+  assert.ok(inspect.includes('CancellationException'));
+  assert.ok(inspect.includes('metadataConfirmation.toByteArray().contentEquals'));
+  assert.ok(inspect.includes('if (!offlineAiShuttingDown && ::webView.isInitialized'));
+  assert.ok(inspect.includes('publisherAuthenticityVerified'));
+});
