@@ -1101,6 +1101,9 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     notifyModelImportResult("success", "Model dosyası, SHA-256 özeti ve yayıncı imzası doğrulandı. Model henüz fiziksel cihaz testinden geçmedi.")
                 }
+                // Refresh the installed-model state only after the signed model pair is committed.
+                // This runs on the model executor, keeping the model hash/trust scan off the UI thread.
+                inspectInstalledModel()
             } catch (error: Exception) {
                 metadataStaging?.delete()
                 // Keep the transaction marker if rollback cannot fully restore the previous pair.
