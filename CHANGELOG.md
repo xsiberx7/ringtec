@@ -94,3 +94,9 @@
 - Added a Node regression test that rejects plural syntax and requires both singular table comments.
 - The corrected Supabase migration replay and second-pass idempotency checks remain pending GitHub Actions execution.
 - No hosted Supabase resource or production database was modified.
+
+## Stage 661 — migration comment syntax sweep
+- Corrected the second invalid plural `COMMENT ON TABLES` statement found by the PostgreSQL replay.
+- Expanded the static regression test to scan every Supabase migration for this invalid syntax, rather than checking only one migration.
+- PostgreSQL replay must pass both ordered migration passes and the RLS/grant assertions before this change is considered validated.
+- No live database deployment or interim package delivery.
