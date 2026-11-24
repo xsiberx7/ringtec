@@ -210,11 +210,11 @@ async function inflatePdfStream(compressed,remainingBytes){
 function readPdfStreams(raw){
  const streams=[];let cursor=0;
  const indirectLengths=new Map();
- const objectPattern=/(\\d+)\\s+(\\d+)\\s+obj\\b([\\s\\S]*?)\\bendobj\\b/g;
+ const objectPattern=/(\d+)\s+(\d+)\s+obj\b([\s\S]*?)\bendobj\b/g;
  let objectMatch;
  while((objectMatch=objectPattern.exec(raw))){
   const value=objectMatch[3].trim();
-  if(/^\\d+$/.test(value)){
+  if(/^\d+$/.test(value)){
    const length=Number(value);
    if(Number.isSafeInteger(length))indirectLengths.set(objectMatch[1]+' '+objectMatch[2],length);
   }
@@ -229,8 +229,8 @@ function readPdfStreams(raw){
   if(eol==='\\r'&&raw[start]==='\\n')start++;
   const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
   const dictionary=dictStart>=0&&dictEnd>dictStart&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
-  const directLength=dictionary.match(/\\/Length\\s+(\\d+)\\b(?!\\s+\\d+\\s+R\\b)/);
-  const indirectLength=dictionary.match(/\\/Length\\s+(\\d+)\\s+(\\d+)\\s+R\\b/);
+  const directLength=dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R\b)/);
+  const indirectLength=dictionary.match(/\/Length\s+(\d+)\s+(\d+)\s+R\b/);
   const length=directLength?Number(directLength[1]):indirectLength?indirectLengths.get(indirectLength[1]+' '+indirectLength[2]):undefined;
   if(length===undefined){
    const fallback=raw.indexOf('\\nendstream',start);
