@@ -89,7 +89,7 @@ function bindAssistantHome() {
   if(dropZone){dropZone.addEventListener('dragover',event=>{event.preventDefault();dropZone.classList.add('assistant-drag-over');});dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('assistant-drag-over'));dropZone.addEventListener('drop',event=>{event.preventDefault();dropZone.classList.remove('assistant-drag-over');addFiles(event.dataTransfer?.files||[]);});}
   form.addEventListener('submit',async(event)=>{
     event.preventDefault();const text=prompt.value.trim();if(!text&&!attachments.length)return;
-    output.textContent='Dosyalar okunuyor…';let context=text, extracted=0, unsupported=[];
+    output.textContent='Dosyalar okunuyor; fotoğraf ve belgelerde OCR uygulanıyor…';let context=text|| (attachments.length?'Eklenen belge/görseli oku, metnini düzenli biçimde çıkar ve anlaşılır şekilde özetle.':'');let extracted=0, unsupported=[];
     for(const file of attachments){
       const item=await extractAttachmentText(file);context+='\\n\\n[Dosya: '+file.name+' | Tür: '+classifyAttachment(file)+' | '+attachmentStatusLabel(item.status)+']';
       if(item.text){context+='\\n'+item.text;extracted++;}
