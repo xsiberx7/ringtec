@@ -34,6 +34,7 @@ internal class OfflineAiModelTrustGate(
                 val buffer = ByteArray(4096)
                 var total = 0
                 while (true) {
+                    if (Thread.currentThread().isInterrupted) return null
                     val count = input.read(buffer)
                     if (count < 0) break
                     total += count
@@ -50,6 +51,7 @@ internal class OfflineAiModelTrustGate(
     }
 
     fun verify(modelFile: File, metadataFile: File, expectedFilename: String = modelFile.name): Boolean {
+        if (Thread.currentThread().isInterrupted) return false
         if (!modelFile.isFile || !metadataFile.isFile || signatureVerifier == null) return false
         if (metadataFile.length() <= 0L || metadataFile.length() > MAX_METADATA_BYTES) return false
         val initialModelBytes = modelFile.length()
@@ -101,6 +103,7 @@ internal class OfflineAiModelTrustGate(
             modelFile.inputStream().buffered().use { input ->
                 val buffer = ByteArray(1024 * 1024)
                 while (true) {
+                    if (Thread.currentThread().isInterrupted) return false
                     val count = input.read(buffer)
                     if (count < 0) break
                     hashedBytes += count.toLong()
@@ -116,7 +119,9 @@ internal class OfflineAiModelTrustGate(
                 metadataFile.length() > MAX_METADATA_BYTES
             ) return false
 
-            if (!signatureVerifier.verify(keyId, payloadBytes, signatureText)) return false
+            if (!signatureVerifier.verify(keyId, payloadBytes, signatureText) ||
+                Thread.currentThread().isInterrupted
+            ) return false
 
             // Re-hash after invoking the injected verifier. This closes the
             // same-length file replacement window during signature verification.
@@ -125,6 +130,7 @@ internal class OfflineAiModelTrustGate(
             modelFile.inputStream().buffered().use { input ->
                 val buffer = ByteArray(1024 * 1024)
                 while (true) {
+                    if (Thread.currentThread().isInterrupted) return false
                     val count = input.read(buffer)
                     if (count < 0) break
                     confirmationBytes += count.toLong()
