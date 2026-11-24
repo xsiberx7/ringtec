@@ -26,7 +26,8 @@ test('formula catalog contains supported candidates', () => {
     'fabric_shrinkage_mass_candidate',
     'woven_fabric_yarn_mass_candidate',
     'knit_fabric_yarn_mass_candidate',
-    'yarn_linear_density_conversion_candidate'
+    'yarn_linear_density_conversion_candidate',
+    'yarn_twist_factor_candidate'
   ]);
 });
 
@@ -320,4 +321,19 @@ test('Tex-based yarn linear density conversion rejects non-positive and non-fini
   assert.throws(() => evaluateFormula('yarn_linear_density_conversion_candidate', { tex: 0 }));
   assert.throws(() => evaluateFormula('yarn_linear_density_conversion_candidate', { tex: -20 }));
   assert.throws(() => evaluateFormula('yarn_linear_density_conversion_candidate', { tex: Infinity }));
+});
+
+test('yarn twist factor converts TPM to TPI and calculates metric factor', () => {
+  const r = evaluateFormula('yarn_twist_factor_candidate', { tex: 20, tpm: 800 });
+  assert.equal(r.outputs.tex, 20);
+  assert.equal(r.outputs.tpm, 800);
+  assert.ok(Math.abs(r.outputs.tpi - 20.32) < 1e-10);
+  assert.ok(Math.abs(r.outputs.metricTwistFactor - 3.5777087639996634) < 1e-12);
+  assert.equal(r.status, 'engineering_candidate');
+});
+
+test('yarn twist factor rejects non-positive inputs', () => {
+  assert.throws(() => evaluateFormula('yarn_twist_factor_candidate', { tex: 0, tpm: 800 }));
+  assert.throws(() => evaluateFormula('yarn_twist_factor_candidate', { tex: 20, tpm: -1 }));
+  assert.throws(() => evaluateFormula('yarn_twist_factor_candidate', { tex: 20, tpm: Infinity }));
 });
