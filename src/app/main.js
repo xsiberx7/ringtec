@@ -776,7 +776,6 @@ function bindTeacherScreen() {
     });
     window.addEventListener('burteks-ai-model-import', (event) => {
       modelStatus.textContent = event.detail?.message || 'Model içe aktarma işlemi tamamlandı.';
-      if (event.detail?.status === 'success') window.AndroidOfflineModel?.getModelStatus?.();
     });
     const refreshButton = document.querySelector('#offline-model-refresh');
     const removeButton = document.querySelector('#offline-model-remove');
