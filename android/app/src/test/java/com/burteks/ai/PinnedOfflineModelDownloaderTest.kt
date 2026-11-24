@@ -201,8 +201,8 @@ class PinnedOfflineModelDownloaderTest {
                     url,
                     206,
                     mapOf(
-                        "Content-Length" to "2",
-                        "Content-Range" to "bytes 4-5/${PinnedOfflineModelArtifact.BYTE_COUNT}"
+                        "Content-Length" to (PinnedOfflineModelArtifact.BYTE_COUNT - 4L).toString(),
+                        "Content-Range" to "bytes 4-${PinnedOfflineModelArtifact.BYTE_COUNT - 1L}/${PinnedOfflineModelArtifact.BYTE_COUNT}"
                     ),
                     byteArrayOf(5, 6)
                 ).also { fake = it }
