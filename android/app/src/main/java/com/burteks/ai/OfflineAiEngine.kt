@@ -109,8 +109,13 @@ internal class OfflineAiEngine(
         require(GroundedTeacherRequestValidator.isValid(prompt)) {
             "Çevrimdışı model yalnızca incelenmiş kaynak kanıtı ve geçerli atıf şeması içeren öğretmen isteğini kabul eder."
         }
+        val activeEngine = engine
+            ?: throw IllegalStateException("LiteRT-LM motoru yüklenmedi.")
         val activeConversation = conversation
             ?: throw IllegalStateException("LiteRT-LM konuşması yüklenmedi.")
+        require(activeEngine.isInitialized) {
+            "LiteRT-LM motoru başlatılmamış; güvenli inference kapalı."
+        }
         val response = activeConversation.sendMessage(prompt)
         response.contents.toString()
     }
