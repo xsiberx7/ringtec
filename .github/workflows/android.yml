@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       BURTEKS_RELEASE_STORE_PASSWORD: ${{ secrets.BURTEKS_RELEASE_STORE_PASSWORD }}
       BURTEKS_RELEASE_KEY_ALIAS: ${{ secrets.BURTEKS_RELEASE_KEY_ALIAS }}
@@ -73,7 +73,27 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          script: gradle -p android connectedDebugAndroidTest
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio -no-metrics
+          disable-animations: true
+          script: |
+            adb wait-for-device
+            gradle -p android connectedDebugAndroidTest
+
+      - name: Emülatör hata tanı kayıtlarını topla
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          echo "=== ADB devices ==="
+          timeout 30s adb devices -l
+          echo "=== Emulator boot state ==="
+          timeout 30s adb shell getprop sys.boot_completed
+          echo "=== Android logcat (last 5000 lines) ==="
+          timeout 45s adb logcat -d -t 5000
+          echo "=== Instrumentation test reports ==="
+          find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests -type f -maxdepth 6 -print 2>/dev/null | head -200
+          echo "=== Gradle test result files ==="
+          find android/app/build -type f \\( -name '*.xml' -o -name '*.txt' \\) -path '*androidTest*' -print 2>/dev/null | head -200
 
       - name: APK içeriğini doğrula
         shell: bash
