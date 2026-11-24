@@ -2648,3 +2648,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Formülün katsayı konvansiyonu ve birim ölçeğinin kaynaklar arasında değişebileceği açıklanır. Büküm faktörünün mukavemet veya kaliteyi tek başına tahmin etmediği özellikle belirtilir.
 - Hesaplama ekranı, formül kataloğu ve pozitif/sonlu giriş regresyon testleri güncellendi.
 - Araç eğitim amaçlı teorik hesaplamadır; gerçek makine ayarı, üretim kontrolü veya kalite kaydı değildir.
+
+
+## Stage 647 — Büküm kısalması ve etkin iplik inceliği
+- `yarn_twist_contraction_candidate` eklendi. Büküm öncesi uzunluk, Tex ve ölçülmüş/varsayılan uzunluk kısalması yüzdesinden teorik son uzunluk, kütle ve etkin Tex hesaplanır.
+- Kütlenin sabit kaldığı varsayımıyla etkin Tex = başlangıç Tex / (1 − kısalma oranı) olarak hesaplanır.
+- Kısalmanın TPM'den evrensel biçimde türetilemeyeceği; lif, iplik yapısı, büküm yönü, gerilim ve proses koşullarına bağlı olduğu özellikle belirtilir.
+- Stage 646 incelemesinde büküm faktörü dalının Tex dönüşümü dalıyla yanlışlıkla aynı switch etiketine bağlandığı fark edildi. Formül dağıtımı ayrıştırıldı ve ayrı regresyon testi eklendi.
+- Hesaplama ekranı, formül kataloğu ve geçersiz giriş testleri güncellendi. Araç teorik eğitim içindir; üretim/kalite kaydı tutmaz.
