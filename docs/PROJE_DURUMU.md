@@ -2297,3 +2297,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Activity kapanışındaki native model boşaltma görevi reddedilse de kapanış akışı devam ediyor.
 - Android köprü çağrılarının doğrudan executor kullanımını engelleyen backend sözleşme testi eklendi.
 - CI/Android derleme/emülatör/fiziksel cihaz sonuçları henüz doğrulanmış değildir; ara APK/ZIP teslim edilmez.
+
+
+## Stage 601 — Kurulu modelin yeniden keşif ve bütünlük taraması
+- Uygulama açılışında kurulu model taraması dosya boyutu sınırlarıyla çalışır; model ve metadata sembolik bağlantı/canonical-path denetiminden geçer.
+- Metadata okuması iki geçişte de 64 KiB ile sınırlandırıldı; tarama sırasında metadata değişikliği tespit edilirse yerel bütünlük doğrulaması başarısız sayılır.
+- Büyük model özeti çıkarılırken kapanış/interrupt kontrolü ve azami model boyutu uygulanır; Activity kapanırken geç sonuç WebView'e gönderilmez.
+- Yerel SHA-256 bütünlüğü ile yayıncı imzası doğrulaması ayrı durumlar olarak raporlanmaya devam eder; imza anahtarı yapılandırılmamışsa yayıncı doğrulaması başarılı gösterilmez.
+- Android sözleşme testine yeniden keşif güvenlik kontrolleri eklendi. CI ve gerçek cihaz doğrulaması ayrıca beklenmektedir.
