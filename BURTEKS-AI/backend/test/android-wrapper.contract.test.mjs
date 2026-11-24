@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { assessLiteRtLmBuildCompatibility } from '../../../src/core/offline-ai-runtime-compatibility.mjs';
 
 test('Android wrapper serves bundled web assets through a secure app origin', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
@@ -905,4 +906,35 @@ test('Android native Turkish speech output is explicit, bounded, stoppable, and 
   assert.match(main, /window\.AndroidTtsBridge\.stop\(\)/);
   assert.match(main, /burteks-ai-tts-result/);
   assert.match(screen, /id="assistant-speak-response"/);
+});
+
+test('declared Android toolchain is checked against the LiteRT-LM compatibility gate', async () => {
+  const [rootGradle, appGradle, workflow] = await Promise.all([
+    readFile(new URL('../../../android/build.gradle.kts', import.meta.url), 'utf8'),
+    readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8'),
+    readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8')
+  ]);
+
+  const agpVersion = rootGradle.match(/id\\("com\\.android\\.application"\\) version "([^"]+)"/)?.[1];
+  const kotlinPluginVersion = rootGradle.match(/id\\("org\\.jetbrains\\.kotlin\\.android"\\) version "([^"]+)"/)?.[1];
+  const runtimeVersion = appGradle.match(/com\\.google\\.ai\\.edge\\.litertlm:litertlm-android:([^"]+)/)?.[1];
+  const minSdk = Number(appGradle.match(/minSdk = (\\d+)/)?.[1]);
+  const gradleVersion = workflow.match(/gradle-version: '([^']+)'/)?.[1];
+
+  assert.ok(agpVersion, 'Android Gradle Plugin version must be declared');
+  assert.ok(kotlinPluginVersion, 'Kotlin Android plugin version must be declared');
+  assert.ok(runtimeVersion, 'LiteRT-LM runtime version must be declared');
+  assert.ok(Number.isInteger(minSdk), 'Android minSdk must be declared');
+  assert.ok(gradleVersion, 'CI Gradle version must be declared');
+
+  const result = assessLiteRtLmBuildCompatibility({
+    agpVersion,
+    kotlinPluginVersion,
+    runtimeVersion,
+    gradleVersion,
+    minSdk
+  });
+
+  assert.equal(result.status, 'BUILD_CANDIDATE', result.reasons.join(' '));
+  assert.match(result.reasons.join(' '), /Android derlemesi, ABI ve fiziksel cihaz inference testleri ayrıca gereklidir/);
 });
