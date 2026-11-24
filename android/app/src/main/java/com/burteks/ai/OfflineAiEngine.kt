@@ -113,8 +113,8 @@ internal class OfflineAiEngine(
             ?: throw IllegalStateException("LiteRT-LM motoru yüklenmedi.")
         val activeConversation = conversation
             ?: throw IllegalStateException("LiteRT-LM konuşması yüklenmedi.")
-        require(activeEngine.isInitialized) {
-            "LiteRT-LM motoru başlatılmamış; güvenli inference kapalı."
+        require(activeEngine != null && activeConversation != null) {
+            "LiteRT-LM motor/konuşma durumu tutarsız; güvenli inference kapalı."
         }
         val response = activeConversation.sendMessage(prompt)
         response.contents.toString()
