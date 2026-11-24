@@ -2524,3 +2524,8 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Stage 628/629 doğrulama modülleri yerel uygulama bağımlılık ağacına eklendiği için Service Worker APP_FILES listesine dahil edildi.
 - Çevrimdışı kabuk cache sürümü v43'ten v44'e yükseltildi; eski cache temizleme davranışı mevcut aktivasyon mekanizmasına bırakıldı.
 - CI'da önceki koşuda bu iki yeni modülün önbellek listesinde eksik olduğu açıkça görüldü; bu aşamada düzeltildi.
+
+
+## Stage 631 — Android test sınıfı kapsam onarımı
+- OfflineAiModelTrustGateTest.kt içinde ek testlerin sınıf dışına taşmasına neden olan erken sınıf kapanışı düzeltildi.
+- Aynı dosyadaki ek testler artık test sınıfının kapsamı içinde bulunuyor; Kotlin CI derlemesi ile doğrulama bekleniyor.
