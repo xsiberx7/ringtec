@@ -101,3 +101,18 @@ test('Android PDF page OCR bridge is connected to the PDF attachment processor',
  assert.match(processor,/window\.AndroidOcrBridge\.recognizePdfBase64/);
  assert.match(processor,/pdf-ocr-/);
 });
+
+test('rejects ZIP packages with encrypted entries',async()=>{
+ const f=mockZip('encrypted.docx',{'word/document.xml':'<doc/>'});
+ const bytes=new Uint8Array(await f.arrayBuffer());let central=-1;
+ for(let i=0;i<bytes.length-4;i++)if(bytes[i]===0x50&&bytes[i+1]===0x4b&&bytes[i+2]===0x01&&bytes[i+3]===0x02){central=i;break;}
+ assert.ok(central>=0);bytes[central+8]|=1;
+ f.arrayBuffer=async()=>bytes.buffer;const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
+});
+test('rejects ZIP payloads that point into the central directory',async()=>{
+ const f=mockZip('invalid.docx',{'word/document.xml':'<doc/>'});
+ const bytes=new Uint8Array(await f.arrayBuffer());let central=-1;
+ for(let i=0;i<bytes.length-4;i++)if(bytes[i]===0x50&&bytes[i+1]===0x4b&&bytes[i+2]===0x01&&bytes[i+3]===0x02){central=i;break;}
+ assert.ok(central>=0);bytes[central+42]=0xff;bytes[central+43]=0xff;bytes[central+44]=0xff;bytes[central+45]=0xff;
+ f.arrayBuffer=async()=>bytes.buffer;const r=await extractAttachmentText(f);assert.equal(r.status,'office-read-error');
+});
