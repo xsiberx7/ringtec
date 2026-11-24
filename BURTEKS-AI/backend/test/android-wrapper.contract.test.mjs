@@ -949,3 +949,32 @@ test('declared Android toolchain is checked against the LiteRT-LM compatibility 
   assert.equal(result.status, 'BUILD_CANDIDATE', result.reasons.join(' '));
   assert.match(result.reasons.join(' '), /Android derlemesi, ABI ve fiziksel cihaz inference testleri ayrıca gereklidir/);
 });
+
+
+test('README, web app, Android package, and Android CI share the same release metadata', async () => {
+  const [readme, appConfig, gradle, workflow] = await Promise.all([
+    readFile(new URL('../../../README.md', import.meta.url), 'utf8'),
+    readFile(new URL('../../../src/app/configuration.js', import.meta.url), 'utf8'),
+    readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8'),
+    readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8')
+  ]);
+
+  const appVersion = appConfig.match(/version:\\s*'([^']+)'/)?.[1];
+  const androidVersion = gradle.match(/versionName = "([^"]+)"/)?.[1];
+  const androidVersionCode = gradle.match(/versionCode = (\\d+)/)?.[1];
+  const readmeVersion = readme.match(/Development version: \\*\\*([^*]+)\\*\\*/)?.[1];
+  const readmeVersionCode = readme.match(/Android versionCode: `(\\d+)`/)?.[1];
+
+  assert.ok(appVersion, 'web app version must be declared');
+  assert.ok(androidVersion, 'Android versionName must be declared');
+  assert.ok(androidVersionCode, 'Android versionCode must be declared');
+  assert.ok(readmeVersion, 'README development version must be declared');
+  assert.ok(readmeVersionCode, 'README Android versionCode must be declared');
+  assert.equal(androidVersion, appVersion, 'Android versionName must match web app version');
+  assert.equal(readmeVersion, appVersion, 'README version must match web app version');
+  assert.equal(readmeVersionCode, androidVersionCode, 'README versionCode must match Android package');
+  assert.ok(
+    workflow.includes(`versionCode='${androidVersionCode}' versionName='${androidVersion}'`),
+    'Android CI APK metadata assertion must match the package version'
+  );
+});
