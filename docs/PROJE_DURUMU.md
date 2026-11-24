@@ -2582,3 +2582,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Regresyon testleri geçerli maliyet dağılımı, eksik yüzde ve negatif fiyat durumlarını kapsar.
 - Stage 637 kataloğundaki eksik fiber_blend_candidate kayıt hatası da düzeltilerek iki formül listFormulaIds kataloğuna eklendi.
 - Vergi, fire, enerji, finansman, genel gider ve ticari iskonto kapsam dışıdır; gerçek maliyet/üretim kaydı tutulmaz.
+
+
+## Stage 639 — Pamuk Ne ve iplik uzunluğu birleşik hesabı
+- `cotton_ne_length_candidate` eklendi: Pamuk Ne değerinden Nm, Tex ve dtex dönüşümlerini, verilen iplik kütlesinden teorik km/metre uzunluğunu aynı işlemde üretir.
+- Formül yalnızca pamuk Ne sistemi için adlandırıldı ve açıklama varsayımını açıkça belirtir; başka numara sistemleriyle karıştırılmaz.
+- Hesaplama ekranına Ne ve kg giriş alanları bağlandı.
+- Regresyon testleri dönüşüm/uzunluk sonuçlarını ve sıfır girişlerin reddini kapsar.
+- Nem, büküm kaynaklı kütle farkı, proses kaybı ve ölçüm toleransları hesap dışında bırakıldı.
