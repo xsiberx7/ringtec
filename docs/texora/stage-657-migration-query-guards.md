@@ -2,7 +2,7 @@
 
 ## Audited scope
 
-Reviewed the complete `supabase/migrations` directory on the Stage 656 branch. It contained 24 SQL files: one initial migration and 23 timestamped migrations. The timestamped files used unique 14-digit prefixes in the inspected tree.
+Reviewed the complete `supabase/migrations` directory on the Stage 656 branch. It contained 23 SQL files: one initial migration and 22 timestamped migrations. The timestamped files used unique 14-digit prefixes in the inspected tree.
 
 Reviewed the TEXORA migrations covering source reliability, conflict review, context comparison, units, formula input checks, calculation reports, knowledge quality, catalog metadata, source linkage, evidence assessment, report APIs, and catalog query helpers.
 
