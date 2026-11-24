@@ -112,3 +112,73 @@ class PinnedOfflineModelDownloaderTest {
         }
     }
 }
+
+    @Test
+    fun oversizedPartialIsDiscardedBeforeAnyNetworkRequest() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            val metadata = File(directory, "model.part.meta")
+            staging.writeBytes(byteArrayOf(1, 2, 3, 4))
+            metadata.writeText(metadata(sourceUrl), Charsets.UTF_8)
+            java.io.RandomAccessFile(staging, "rw").use {
+                it.setLength(PinnedOfflineModelArtifact.BYTE_COUNT + 1L)
+            }
+
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Cancelled download must stop before opening a connection.")
+            }
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(true)
+                )
+                throw AssertionError("Cancellation should be reported.")
+            } catch (_: PinnedOfflineModelDownloader.DownloadCancelledException) {
+                // Oversized stale partial is discarded before cancellation is observed.
+            }
+
+            assertFalse(staging.exists())
+            assertTrue(metadata.isFile)
+            assertTrue(metadata.readText(Charsets.UTF_8).contains(sourceUrl))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun malformedResumeMetadataCannotAuthorizeExistingPartial() {
+        val directory = Files.createTempDirectory("texora-downloader-test").toFile()
+        try {
+            val sourceUrl = "https://downloads.example.org/model.litertlm"
+            val staging = File(directory, "model.part")
+            val metadata = File(directory, "model.part.meta")
+            staging.writeBytes(byteArrayOf(9, 8, 7, 6))
+            metadata.writeText("{not-json", Charsets.UTF_8)
+
+            val downloader = PinnedOfflineModelDownloader {
+                throw AssertionError("Cancelled download must stop before opening a connection.")
+            }
+            try {
+                downloader.download(
+                    sourceUrl,
+                    setOf("downloads.example.org"),
+                    staging,
+                    AtomicBoolean(true)
+                )
+                throw AssertionError("Cancellation should be reported.")
+            } catch (_: PinnedOfflineModelDownloader.DownloadCancelledException) {
+                // Invalid metadata invalidates the old partial before the request.
+            }
+
+            assertFalse(staging.exists())
+            assertTrue(metadata.isFile)
+            assertTrue(metadata.readText(Charsets.UTF_8).contains(sourceUrl))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
