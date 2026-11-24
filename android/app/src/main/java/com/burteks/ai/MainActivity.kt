@@ -1091,7 +1091,16 @@ class MainActivity : Activity() {
         val model = File(dir, MODEL_FILENAME)
         val metadata = File(dir, MODEL_METADATA_FILENAME)
         val deleted = (!model.exists() || model.delete()) && (!metadata.exists() || metadata.delete())
-        runOnUiThread { notifyModelImportResult(if (deleted) "success" else "error", if (deleted) "Model dosyası ve yerel bütünlük kaydı kaldırıldı." else "Model dosyası tamamen kaldırılamadı.") }
+        runOnUiThread {
+            notifyOfflineAiRuntime("unloaded", "Model kaldırma işlemi tamamlandı; çevrimdışı model bellekte değil.")
+            notifyModelImportResult(
+                if (deleted) "success" else "error",
+                if (deleted) "Model dosyası ve yerel bütünlük kaydı kaldırıldı."
+                else "Model dosyası tamamen kaldırılamadı."
+            )
+        }
+        // Re-check on the model executor: hashing a large model must never run on the UI thread.
+        inspectInstalledModel()
     }
 
     private inner class AndroidFileBridge {
