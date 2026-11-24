@@ -1169,8 +1169,23 @@ class MainActivity : Activity() {
                         actual == expected && hashedBytes == expectedBytes &&
                         hashedBytes == modelBytes && model.length() == modelBytes &&
                         metadataFile.length() == metadataBytes
+                    val metadataConfirmation = java.io.ByteArrayOutputStream()
+                    metadataFile.inputStream().buffered().use { input ->
+                        val buffer = ByteArray(4096)
+                        var total = 0
+                        while (true) {
+                            if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) {
+                                throw java.util.concurrent.CancellationException("Model metadata doğrulaması kapatılıyor.")
+                            }
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > 64 * 1024) throw IllegalStateException("Model metadata boyutu sınırı aşıldı.")
+                            metadataConfirmation.write(buffer, 0, count)
+                        }
+                    }
                     val metadataUnchanged = metadataFile.length() == metadataBytes &&
-                        metadataFile.inputStream().buffered().use { it.readBytes().contentEquals(metadataText.toByteArray(Charsets.UTF_8)) }
+                        metadataConfirmation.toByteArray().contentEquals(metadataText.toByteArray(Charsets.UTF_8))
                     val stable = valid && metadataUnchanged && model.length() == modelBytes
                     val publisherVerified = stable &&
                         OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
