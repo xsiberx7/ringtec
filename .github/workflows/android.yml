@@ -99,8 +99,13 @@ jobs:
                 } > "$diagnostics_dir/emulator-diagnostics.txt" 2>&1
                 timeout 120s adb -s emulator-5554 bugreport "$diagnostics_dir/bugreport.zip" \
                   > "$diagnostics_dir/bugreport-command.txt" 2>&1 || true
-                find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests \
-                  -maxdepth 6 -type f -print > "$diagnostics_dir/test-report-files.txt" 2>&1 || true
+                while IFS= read -r -d '' report; do
+                  relative="${report#android/app/build/}"
+                  mkdir -p "$diagnostics_dir/test-output/$(dirname "$relative")"
+                  cp "$report" "$diagnostics_dir/test-output/$relative" || true
+                done < <(find android/app/build/outputs/androidTest-results android/app/build/reports/androidTests \
+                  -maxdepth 6 -type f \( -name '*.xml' -o -name '*.log' -o -name '*.txt' -o -name '*.textproto' \) -print0 2>/dev/null)
+                find "$diagnostics_dir" -maxdepth 8 -type f -print > "$diagnostics_dir/collected-files.txt" 2>&1 || true
               fi
               exit "$status"
             }
