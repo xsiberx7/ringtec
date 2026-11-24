@@ -2372,3 +2372,12 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Kaynak sözleşme testi, yenilemenin yalnızca başarılı kurulum bildiriminden sonra çağrıldığını ve import worker bağlamında kaldığını denetler.
 - CI ve fiziksel Android cihaz doğrulaması ayrıca izlenmelidir; bu aşama fiziksel cihaz testi değildir.
 - Ara APK/ZIP teslim edilmez.
+
+
+## Stage 610 — Yinelenen model güven doğrulamasının önlenmesi
+- Stage 609'da Android yerel kurulum iş akışına eklenen otomatik model durumu yenilemesi korunurken, web arayüzünün başarı olayında yaptığı ikinci getModelStatus çağrısı kaldırıldı.
+- Böylece model dosyasının SHA-256 ve yayıncı imzası taraması tek kez yürütülür; büyük dosyalarda gereksiz disk okuması ve CPU tüketimi azaltılır.
+- Arayüz başarı mesajını göstermeye devam eder ve nihai kurulum durumunu Android'in tekil doğrulama olayıyla alır.
+- Kaynak sözleşme testi, UI başarı dinleyicisinde ikinci tarama çağrısı bulunmadığını ve native kurulum worker'ında tek yenileme yapıldığını doğrular.
+- CI ve fiziksel Android cihaz doğrulaması ayrıca izlenmelidir; bu aşama fiziksel cihaz testi değildir.
+- Ara APK/ZIP teslim edilmez.
