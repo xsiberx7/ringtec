@@ -76,7 +76,7 @@ class MainActivity : Activity() {
     private val ocrExecutor = Executors.newSingleThreadExecutor()
     private val textRecognizerDelegate = lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     private val textRecognizer: TextRecognizer by textRecognizerDelegate
-    private var offlineAiEngine: OfflineAiEngine? = null
+    @Volatile private var offlineAiEngine: OfflineAiEngine? = null
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4101
