@@ -266,3 +266,15 @@ test('inference requires coherent initialized engine and conversation references
   assert.match(method, /val activeConversation = conversation/);
   assert.match(method, /LiteRT-LM motor\/konuşma durumu tutarsız/);
 });
+
+
+test('Activity teardown detaches engine before serialized native release', async () => {
+  const activitySource = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const start = activitySource.indexOf('override fun onDestroy()');
+  const end = activitySource.indexOf('super.onDestroy()', start);
+  const method = activitySource.slice(start, end);
+  assert.match(method, /val engineToRelease = offlineAiEngine/);
+  assert.match(method, /offlineAiEngine = null/);
+  assert.match(method, /engineToRelease\?\.unload\(\)/);
+  assert.match(method, /offlineAiExecutor\.shutdown\(\)/);
+});
