@@ -49,7 +49,7 @@ function render() {
     if (route !== 'chat' && cleanupChatScreen) {
       try { cleanupChatScreen(); } finally { cleanupChatScreen = null; }
     }
-    main.innerHTML = renderScreen(route);
+    const routeTitles = { home: 'Ana Sayfa', calculations: 'Hesaplamalar', academy: 'Akademi', knowledge: 'Teknik Bilgi', teacher: 'AI Öğretmen', chat: 'Sohbet', about: 'Hakkında' };\n    document.title = `${routeTitles[route] || 'Ana Sayfa'} — TEXORA-AI`;\n    main.innerHTML = renderScreen(route);
     nav.innerHTML = renderNavigation(route);
     main.focus({ preventScroll: true });
     if (route === 'home') bindAssistantHome();
