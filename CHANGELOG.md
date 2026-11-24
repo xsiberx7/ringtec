@@ -83,3 +83,14 @@
 - Added a runner that applies every timestamp-ordered Supabase migration twice, then checks TEXORA table RLS and API execute grants.
 - Extended PostgreSQL CI path filters and the job to run the current `supabase/migrations` set as well as legacy backend migrations.
 - Added static CI wiring tests. Actual PostgreSQL execution is delegated to the configured GitHub Actions job and is not claimed as passed here.
+
+## Stage 659 — Supabase migration CI contract correction
+- Corrected the static CI contract test to match the runner's explicit two-pass migration loop.
+- Added checks for deterministic ordering, non-empty migration counting and the full security assertion surface.
+- GitHub Actions confirmed JavaScript tests and the legacy PostgreSQL smoke test passed; Supabase replay exposed an invalid SQL table-comment statement, now addressed in Stage 660.
+
+## Stage 660 — PostgreSQL table comment syntax correction
+- Replaced the unsupported multi-table `COMMENT ON TABLES` statement with two valid singular `COMMENT ON TABLE` statements.
+- Added a Node regression test that rejects plural syntax and requires both singular table comments.
+- The corrected Supabase migration replay and second-pass idempotency checks remain pending GitHub Actions execution.
+- No hosted Supabase resource or production database was modified.
