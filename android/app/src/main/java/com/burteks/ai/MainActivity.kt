@@ -717,7 +717,7 @@ class MainActivity : Activity() {
                 notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken model yüklenemez.")
                 return
             }
-            enqueueOfflineAiTask {
+            if (!enqueueOfflineAiTask {
                 if (modelImportInProgress || modelRemovalInProgress) {
                     notifyOfflineAiRuntime("busy", "Model aktarımı veya kaldırma işlemi sürerken model yüklenemez.")
                     return@enqueueOfflineAiTask
@@ -740,7 +740,10 @@ class MainActivity : Activity() {
                     offlineAiEngine = null
                     notifyOfflineAiRuntime("error", error.message ?: "Çevrimdışı model yüklenemedi; motor temizlendi.")
                 }
+            }) {
+                notifyOfflineAiRuntime("error", "Çevrimdışı model yükleme görevi başlatılamadı.")
             }
+
         }
 
         @JavascriptInterface
