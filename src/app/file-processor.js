@@ -220,7 +220,14 @@ function readPdfStreams(raw){
   const dictStart=raw.lastIndexOf('<<',marker),dictEnd=raw.lastIndexOf('>>',marker);
   const dictionary=dictStart>dictEnd&&marker-dictStart<4096?raw.slice(dictStart,marker):'';
   const lengthMatch=dictionary.match(/\/Length\s+(\d+)\b/);
-  if(!lengthMatch){cursor=marker+6;continue;}
+  if(!lengthMatch){
+   const fallback=raw.indexOf('\nendstream',start);
+   if(fallback<0)throw new Error('PDF stream terminator missing');
+   const dataEnd=fallback>start&&raw[fallback-1]==='\r'?fallback-1:fallback;
+   streams.push({data:raw.slice(start,dataEnd),dictionary});
+   cursor=fallback+10;
+   continue;
+  }
   const length=Number(lengthMatch[1]),end=start+length;
   if(!Number.isSafeInteger(length)||length<0||end>raw.length)throw new Error('Invalid PDF stream length');
   let terminator=end;
