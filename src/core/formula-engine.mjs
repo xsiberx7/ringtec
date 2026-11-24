@@ -192,8 +192,29 @@ export function evaluateFormula(formulaId, input = {}) {
 
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
+    case "fiber_blend_candidate": {
+      const totalKg = positive(input.totalKg, "Toplam karışım kütlesi");
+      const cottonPct = nonNegative(input.cottonPct, "Pamuk oranı");
+      const polyesterPct = nonNegative(input.polyesterPct, "Polyester oranı");
+      const elastanePct = nonNegative(input.elastanePct, "Elastan oranı");
+      for (const [name, value] of [["Pamuk", cottonPct], ["Polyester", polyesterPct], ["Elastan", elastanePct]]) {
+        if (value > 100) throw new Error(name + " oranı yüzde 100'ü aşamaz.");
+      }
+      const totalPct = cottonPct + polyesterPct + elastanePct;
+      if (Math.abs(totalPct - 100) > 0.01) throw new Error("Lif oranlarının toplamı yüzde 100 olmalıdır (±0,01 tolerans).");
+      return result(formulaId, {
+        totalKg, totalPct,
+        cottonKg: totalKg * cottonPct / 100,
+        polyesterKg: totalKg * polyesterPct / 100,
+        elastaneKg: totalKg * elastanePct / 100
+      }, [
+        "Yalnızca üç bileşenli teorik kütle dağılımı hesaplanır.",
+        "Fire, nem, proses kaybı ve ticari toleranslar dahil değildir.",
+        "Lif oranları kuru kütle bazında ve toplam yüzde 100 kabul edilir."
+      ]);
+    }
     case "blend_mass_candidate": { const totalKg=positive(input.totalKg,"Toplam kütle"); const percent=positive(input.percent,"Oran"); if(percent>100) throw new Error("Oran yüzde 100'ü aşamaz."); return result(formulaId,{totalKg,percent,componentKg:totalKg*percent/100,remainderKg:totalKg*(100-percent)/100},["Fire ve nem etkileri dahil değildir."]); }
-    case "moisture_regain_candidate": {
+    case "moisture_regain_candidate", "fiber_blend_candidate": {
       const conditionedMassKg = positive(input.conditionedMassKg, "Koşullandırılmış kütle");
       const dryMassKg = positive(input.dryMassKg, "Kuru kütle");
       if (conditionedMassKg < dryMassKg) throw new Error("Koşullandırılmış kütle kuru kütleden küçük olamaz.");
