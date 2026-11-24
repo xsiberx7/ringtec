@@ -996,3 +996,17 @@ test('offline inference rejects duplicate queued generations and suppresses call
   assert.ok(activity.includes('if (!offlineAiShuttingDown)'));
   assert.ok(activity.includes('offlineAiShuttingDown = true'));
 });
+
+
+test('Android memory-pressure cleanup uses guarded offline executor admission', async () => {
+  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
+  const helper = activity.slice(activity.indexOf('private fun enqueueOfflineAiTask'), activity.indexOf('private fun releaseOfflineAiForMemoryPressure'));
+  const cleanup = activity.slice(activity.indexOf('private fun releaseOfflineAiForMemoryPressure'), activity.indexOf('@Deprecated'));
+  assert.ok(helper.includes('if (offlineAiShuttingDown) return false'));
+  assert.ok(helper.includes('offlineAiExecutor.execute'));
+  assert.ok(helper.includes('if (!offlineAiShuttingDown) task()'));
+  assert.ok(helper.includes('RejectedExecutionException'));
+  assert.ok(cleanup.includes('enqueueOfflineAiTask {'));
+  assert.ok(cleanup.includes('offlineAiEngine = null'));
+  assert.ok(cleanup.includes('engine?.unload()'));
+});
