@@ -308,6 +308,75 @@ class MainActivitySmokeTest {
         }
     }
 
+    @Test
+    fun localLearningAndKnowledgeDataSurviveOfflineProcessRestart() {
+        val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        instrumentation.uiAutomation.executeShellCommand("svc wifi disable; svc data disable").close()
+        try {
+            val lessonId: String
+            val sourceId = "ANDROID-OFFLINE-RESTART-" + System.currentTimeMillis()
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                assertTrue("Local app shell did not load without network",
+                    evaluate(scenario, "document.title + '|' + !!document.querySelector('#app-main')")
+                        .contains("TEXORA AI|true"))
+                assertTrue("Academy route unavailable offline",
+                    evaluateAfterRouteChange(scenario, "academy", "Tekstil Akademisi") == "true")
+                lessonId = evaluate(scenario, """
+                    (function() {
+                      const lesson = document.querySelector('.academy-lesson-progress');
+                      if (!lesson) return '';
+                      lesson.click();
+                      return lesson.getAttribute('aria-pressed') === 'true'
+                        ? lesson.dataset.academyLessonId || '' : '';
+                    })()
+                """.trimIndent()).trim('"')
+                assertTrue("Academy progress could not be saved offline", lessonId.isNotBlank())
+
+                assertTrue("Knowledge route unavailable offline",
+                    evaluateAfterRouteChange(scenario, "knowledge", "Teknik Bilgi Merkezi") == "true")
+                val saved = evaluate(scenario, """
+                    (function() {
+                      const form = document.querySelector('#knowledge-source-form');
+                      if (!form) return false;
+                      form.querySelector('[name=sourceId]').value = "$sourceId";
+                      form.querySelector('[name=title]').value = "Çevrimdışı yeniden başlatma kaynağı";
+                      form.querySelector('[name=publisher]').value = "TEXORA AI Android";
+                      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                      return (document.querySelector('#knowledge-source-list')?.textContent || '').includes("$sourceId");
+                    })()
+                """.trimIndent())
+                assertTrue("Knowledge draft could not be saved offline", saved == "true")
+            }
+
+            instrumentation.uiAutomation.executeShellCommand("am force-stop com.burteks.ai").close()
+
+            ActivityScenario.launch(MainActivity::class.java).use { restarted ->
+                assertTrue("App shell did not cold-start offline after process stop",
+                    evaluate(restarted, "document.title + '|' + !!document.querySelector('#app-main')")
+                        .contains("TEXORA AI|true"))
+                assertTrue("Knowledge route unavailable after offline process restart",
+                    evaluateAfterRouteChange(restarted, "knowledge", "Teknik Bilgi Merkezi") == "true")
+                val knowledgeRestored = evaluate(restarted, """
+                    (document.querySelector('#knowledge-source-list')?.textContent || '').includes("$sourceId")
+                """.trimIndent())
+                assertTrue("Knowledge draft was lost after offline process restart: $knowledgeRestored",
+                    knowledgeRestored == "true")
+
+                assertTrue("Academy route unavailable after offline process restart",
+                    evaluateAfterRouteChange(restarted, "academy", "Tekstil Akademisi") == "true")
+                val academyRestored = evaluate(restarted, """
+                    [...document.querySelectorAll('.academy-lesson-progress')]
+                      .some(item => item.dataset.academyLessonId === "$lessonId" &&
+                        item.getAttribute('aria-pressed') === 'true')
+                """.trimIndent())
+                assertTrue("Academy progress was lost after offline process restart: $academyRestored",
+                    academyRestored == "true")
+            }
+        } finally {
+            instrumentation.uiAutomation.executeShellCommand("svc wifi enable; svc data enable").close()
+        }
+    }
+
     private fun evaluate(scenario: ActivityScenario<MainActivity>, script: String): String {
         val latch = CountDownLatch(1)
         var result = ""
