@@ -25,7 +25,7 @@ test('extracts literal text from a simple uncompressed PDF content stream',async
 });
 test('decodes large PDF byte buffers in bounded chunks and caps returned text',async()=>{
  const content='A'.repeat(700_000);
- const pdf='%PDF-1.4\\n1 0 obj << /Length '+content.length+' >> stream\\nBT ('+content+') Tj ET\\nendstream\\nendobj\\n%%EOF';
+ const pdf='%PDF-1.4\n1 0 obj << /Length '+content.length+' >> stream\nBT ('+content+') Tj ET\nendstream\nendobj\n%%EOF';
  const r=await extractAttachmentText(mockFile('large-text.pdf',pdf,'application/pdf'));
  assert.equal(r.status,'pdf-text');
  assert.equal(r.text.length,12_000);
