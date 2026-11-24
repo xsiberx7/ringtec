@@ -168,6 +168,11 @@ async function extractImageText(file){
   }finally{bitmap.close?.();}
  }catch{return {status:'read-error',text:''};}
 }
+function bytesToBinaryString(bytes){
+ let binary='';
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ return binary;
+}
 function decodePdfLiteral(value){return value.replace(/\\([\\()])/g,'$1').replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t').replace(/\\[0-7]{1,3}/g,' ');}
 function hexPdfText(hex){let out='';for(let i=0;i+1<hex.length;i+=2)out+=String.fromCharCode(parseInt(hex.slice(i,i+2),16));return out;}
 function extractPdfStrings(source){
@@ -207,8 +212,7 @@ async function extractPdfText(file){
   if(typeof window!=='undefined'&&window.AndroidOcrBridge&&typeof window.AndroidOcrBridge.recognizePdfBase64==='function'){
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(bytes.length<5||String.fromCharCode(...bytes.subarray(0,5))!=='%PDF-')return {status:'pdf-invalid',text:''};
-   let binary='';
-   for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+   const binary=bytesToBinaryString(bytes);
    const encoded=btoa(binary);
    const requestId=(globalThis.crypto?.randomUUID?.()||('pdf-ocr-'+Date.now()+'-'+Math.random().toString(36).slice(2))).slice(0,80);
    const result=await new Promise((resolve,reject)=>{
@@ -222,8 +226,8 @@ async function extractPdfText(file){
    if(result.status==='empty')return {status:'pdf-no-text',text:''};
    return {status:'read-error',text:''};
   }
-  const bytes=new Uint8Array(await file.arrayBuffer());let raw='';
-  for(let i=0;i<bytes.length;i++)raw+=String.fromCharCode(bytes[i]);
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const raw=bytesToBinaryString(bytes);
   if(!raw.startsWith('%PDF-'))return {status:'pdf-invalid',text:''};
   const streams=[];let totalStreamBytes=0;const re=/stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;
   while((m=re.exec(raw))!==null){
