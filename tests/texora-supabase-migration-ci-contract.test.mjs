@@ -15,8 +15,10 @@ test('PostgreSQL CI watches and executes the current Supabase migration set', ()
   assert.match(workflow, /test-texora-supabase-migrations\.sh/);
   assert.match(runner, /\$ROOT\/supabase\/migrations/);
   assert.match(runner, /for migration in "\$MIGRATIONS"\/\*\.sql/);
-  assert.match(runner, /-le 2/);
+  assert.match(runner, /for pass in 1 2/);
+  assert.match(runner, /migration_count=.*\$\(\(migration_count \+ 1\)\)/);
   assert.match(runner, /ON_ERROR_STOP=1/);
+  assert.match(runner, /LC_ALL=C/);
 });
 
 test('disposable Supabase compatibility fixture defines auth and realtime dependencies', () => {
@@ -40,4 +42,6 @@ test('PostgreSQL assertions verify TEXORA RLS and least-privilege RPC grants', (
   assert.match(assertions, /has_function_privilege/);
   assert.match(assertions, /service_role/);
   assert.match(assertions, /texora_catalog_query_contract/);
+  assert.match(assertions, /texora_quality_report_list/);
+  assert.match(assertions, /texora_quality_report_detail/);
 });
