@@ -2529,3 +2529,11 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 ## Stage 631 — Android test sınıfı kapsam onarımı
 - OfflineAiModelTrustGateTest.kt içinde ek testlerin sınıf dışına taşmasına neden olan erken sınıf kapanışı düzeltildi.
 - Aynı dosyadaki ek testler artık test sınıfının kapsamı içinde bulunuyor; Kotlin CI derlemesi ile doğrulama bekleniyor.
+
+
+## Stage 632 — Android çevrimdışı model sözleşme testlerinin güncellenmesi
+- CI günlüklerinde beş başarısız sözleşme testinin güncel Kotlin akışından geride kalmış metin beklentileri kullandığı doğrulandı; bunlar uygulama davranışı arızası olarak yorumlanmadı.
+- İmzalı model çiftinin kurulumu için eski `newModelPlaced` beklentisi kaldırılarak işlem günlüğü, senkron yazım, atomik yerleştirme ve kurtarma akışı doğrulanıyor.
+- Model kaldırma testinde eski UI olay sırası beklentisi, gerçek model-durumu ve runtime boşaltma olaylarına göre düzeltildi.
+- Model güven kontrolündeki byte-count eşitsizliği ve bellek baskısı temizleme testlerinin kapsam sınırları mevcut uygulama koduyla hizalandı.
+- Bu değişiklikler test sözleşmelerini günceller; Android cihazda gerçek model kurulumu veya çıkarım doğrulaması anlamına gelmez.
