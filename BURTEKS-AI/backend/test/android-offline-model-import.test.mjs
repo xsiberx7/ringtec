@@ -88,3 +88,20 @@ test('signed model pair installation journals and recovers interrupted replaceme
   assert.match(remove, /val recovered = recoverInterruptedModelInstall\(dir\)/);
   assert.ok(remove.indexOf('recoverInterruptedModelInstall(dir)') < remove.indexOf('val deleted = recovered'));
 });
+
+
+test('activity teardown never deletes model staging while import executor may still own it', () => {
+  const destroyStart = source.indexOf('override fun onDestroy()');
+  const destroy = source.slice(destroyStart);
+  const shutdown = destroy.indexOf('modelImportExecutor.shutdownNow()');
+  const deferredCleanup = destroy.indexOf('modelImportExecutor.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)');
+  const stagingDelete = destroy.indexOf('stagingAwaitingWorkerShutdown?.delete()');
+  assert.notEqual(shutdown, -1);
+  assert.notEqual(deferredCleanup, -1);
+  assert.notEqual(stagingDelete, -1);
+  assert.ok(shutdown < deferredCleanup);
+  assert.ok(deferredCleanup < stagingDelete);
+  assert.doesNotMatch(destroy.slice(0, shutdown), /pendingModelStaging\?\.delete\(\)/);
+  assert.match(destroy, /name = "texora-model-import-cleanup"/);
+  assert.match(destroy, /isDaemon = true/);
+});
