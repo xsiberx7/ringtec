@@ -2606,3 +2606,16 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Hesaplama ekranı, formül kataloğu ve regresyon testleri güncellendi.
 - Test örneği: 2 m × 10 m, 200 g/m²; %5 en ve %10 boy çekmesiyle 4 kg başlangıç kütlesi, 17,1 m² son alan ve yaklaşık 233,92 g/m² son gramaj.
 - Yalnızca eğitim/simülasyon amaçlıdır; gerçek kalite veya üretim kaydı oluşturmaz.
+
+
+## Stage 642 — Dokuma kumaşta çözgü/atkı iplik kütlesi ve teorik gramaj
+- `woven_fabric_yarn_mass_candidate` eklendi. Kumaş alanı, çözgü/atkı sıklığı (iplik/cm), çözgü/atkı iplik inceliği (Tex) ve ayrı kıvrım yüzdelerinden çözgü, atkı, toplam iplik kütlesi ve teorik g/m² hesaplanır.
+- Tex, g/km kabul edilir. Ne gibi farklı numara sistemleri önce mevcut dönüşüm hesaplamasıyla Tex'e çevrilmelidir.
+- Hesaplama ekranına yedi giriş alanı eklendi; formül kataloğu ve regresyon testleri güncellendi.
+- Örnek senaryo: 10 m², 30 çözgü/cm, 25 atkı/cm, 20 Tex çözgü, 24 Tex atkı, %8 çözgü ve %5 atkı kıvrımı → 0,648 kg çözgü, 0,630 kg atkı, 1,278 kg toplam ve 127,8 g/m² teorik gramaj.
+- Kenar iplikleri, haşıl, kaplama, nem, fire ve proses kayıpları kapsam dışıdır; bu araç eğitim/simülasyon içindir ve gerçek üretim kaydı tutmaz.
+
+## Stage 641 — CI regresyon düzeltme notu
+- CI incelemesinde nem hesabı switch dalının yanlışlıkla lif karışımı kimliğiyle eşleştirildiği ve Stage 641 alan testinde kayan nokta eşitliğinin katı karşılaştırıldığı görüldü.
+- Nem hesabı yalnızca `moisture_regain_candidate` kimliğine bağlandı; alan regresyonu sayısal toleransla karşılaştırılacak şekilde düzeltildi.
+- Bu düzeltmeler Stage 642 değişiklikleriyle birlikte gönderildi; yeni CI koşusu ayrıca izlenmelidir.
