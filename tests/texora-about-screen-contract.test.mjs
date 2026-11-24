@@ -27,7 +27,7 @@ test('About screen displays the canonical product, live app version and develope
 });
 
 test('About screen states the educational scope and excludes live factory recordkeeping', () => {
-  assert.ok(screens.includes('eğitim amaçlı örnekler ve teorik simülasyonlar'));
+  assert.ok(screens.includes('Eğitim amaçlı örnekler ve teorik simülasyonlar'));
   assert.ok(screens.includes('canlı fabrika operasyonlarını yönetmez'));
   assert.ok(screens.includes('gerçek stok, sipariş, üretim, kalite, bakım veya personel kaydı tutmaz'));
 });
