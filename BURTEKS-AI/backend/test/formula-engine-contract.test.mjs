@@ -25,7 +25,8 @@ test('formula catalog contains supported candidates', () => {
     'fabric_dimensions_mass_candidate',
     'fabric_shrinkage_mass_candidate',
     'woven_fabric_yarn_mass_candidate',
-    'knit_fabric_yarn_mass_candidate'
+    'knit_fabric_yarn_mass_candidate',
+    'yarn_linear_density_conversion_candidate'
   ]);
 });
 
@@ -303,4 +304,20 @@ test('knitted fabric yarn mass candidate rejects non-positive structural inputs'
   assert.throws(() => evaluateFormula('knit_fabric_yarn_mass_candidate', { ...base, stitchLengthMm: 0 }));
   assert.throws(() => evaluateFormula('knit_fabric_yarn_mass_candidate', { ...base, coursesPerCm: -1 }));
   assert.throws(() => evaluateFormula('knit_fabric_yarn_mass_candidate', { ...base, yarnTex: 0 }));
+});
+
+test('Tex-based yarn linear density conversion uses consistent canonical factors', () => {
+  const r = evaluateFormula('yarn_linear_density_conversion_candidate', { tex: 20 });
+  assert.equal(r.outputs.tex, 20);
+  assert.equal(r.outputs.denier, 180);
+  assert.equal(r.outputs.dtex, 200);
+  assert.equal(r.outputs.nm, 50);
+  assert.equal(r.outputs.cottonNe, 29.525);
+  assert.equal(r.status, 'engineering_candidate');
+});
+
+test('Tex-based yarn linear density conversion rejects non-positive and non-finite input', () => {
+  assert.throws(() => evaluateFormula('yarn_linear_density_conversion_candidate', { tex: 0 }));
+  assert.throws(() => evaluateFormula('yarn_linear_density_conversion_candidate', { tex: -20 }));
+  assert.throws(() => evaluateFormula('yarn_linear_density_conversion_candidate', { tex: Infinity }));
 });
