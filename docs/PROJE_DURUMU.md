@@ -2440,3 +2440,9 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Tutarsız durumlarda güvenli şekilde inference reddedilir ve native hata toparlanma yolu devreye girer.
 - Android kaynak regresyon testi eklendi.
 - CI sonuçları ve cihaz doğrulaması beklenmektedir.
+
+
+## Stage 619 — Activity kapanışında engine sahipliği
+- Activity kapanışında native engine referansı hemen Activity alanından ayrılıyor.
+- Serialized executor, yalnızca yakalanmış engine nesnesini kapatıyor; executor kabul etmezse best-effort doğrudan cleanup uygulanıyor.
+- Kaynak regresyon testi eklendi; cihaz doğrulaması henüz yapılmadı.
