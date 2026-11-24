@@ -33,6 +33,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.TimeUnit
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -64,6 +65,7 @@ class MainActivity : Activity() {
     private var pendingCameraCaptureUri: Uri? = null
     private var pendingExportContent: ByteArray? = null
     @Volatile private var modelImportInProgress = false
+    @Volatile private var pendingModelImportSession: CancellableModelImportSession? = null
     private var pendingModelSha256: String? = null
     private var pendingModelStaging: File? = null
     private var pendingModelBytes: Long? = null
@@ -812,6 +814,12 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun cancelModelImport() {
+            if (!isTrustedAppOrigin()) return
+            pendingModelImportSession?.cancel()
+        }
+
+        @JavascriptInterface
         fun importModel() {
             if (!isTrustedAppOrigin()) return
             runOnUiThread {
@@ -950,9 +958,12 @@ class MainActivity : Activity() {
     }
 
     private fun stageSelectedModel(uri: Uri) {
+        val session = CancellableModelImportSession()
+        pendingModelImportSession = session
         modelImportExecutor.execute {
             var staging: File? = null
             try {
+                session.throwIfCancelled()
                 val dir = File(filesDir, "offline-models")
                 if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Model klasörü oluşturulamadı.")
                 dir.listFiles()?.filter { it.name.startsWith(".model-") && it.name.endsWith(".part") }?.forEach { it.delete() }
@@ -961,21 +972,28 @@ class MainActivity : Activity() {
                 val digest = MessageDigest.getInstance("SHA-256")
                 var total = 0L
                 val source = contentResolver.openInputStream(uri) ?: throw IllegalStateException("Model dosyası okunamadı.")
-                source.use { input -> tempFile.outputStream().buffered().use { output ->
-                    val buffer = ByteArray(1024 * 1024)
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        if (total > MAX_MODEL_BYTES) throw IllegalStateException("Model 1,5 GB sınırını aşıyor.")
-                        if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) {
-                            throw IllegalStateException("Depolama alanı yetersiz.")
+                session.attach(source)
+                try {
+                    source.use { input -> tempFile.outputStream().buffered().use { output ->
+                        val buffer = ByteArray(1024 * 1024)
+                        while (true) {
+                            session.throwIfCancelled()
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > MAX_MODEL_BYTES) throw IllegalStateException("Model 1,5 GB sınırını aşıyor.")
+                            if (StatFs(filesDir.absolutePath).availableBytes < count + 32L * 1024L * 1024L) {
+                                throw IllegalStateException("Depolama alanı yetersiz.")
+                            }
+                            digest.update(buffer, 0, count)
+                            output.write(buffer, 0, count)
                         }
-                        digest.update(buffer, 0, count)
-                        output.write(buffer, 0, count)
-                    }
-                    output.flush()
-                } }
+                        output.flush()
+                    } }
+                } finally {
+                    session.detach(source)
+                }
+                session.throwIfCancelled()
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
 
                 if (!isTrustedAppOrigin()) {
@@ -986,7 +1004,15 @@ class MainActivity : Activity() {
                 staging?.delete()
                 pendingModelSha256 = null
                 modelImportInProgress = false
-                runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
+                if (session.isCancelled()) {
+                    if (!activityDestroyed) runOnUiThread {
+                        notifyModelImportResult("cancelled", "Model içe aktarma kullanıcı tarafından iptal edildi; geçici dosya temizlendi.")
+                    }
+                } else if (!activityDestroyed) {
+                    runOnUiThread { notifyModelImportResult("error", error.message ?: "Model dosyası doğrulanamadı.") }
+                }
+            } finally {
+                if (pendingModelImportSession === session) pendingModelImportSession = null
             }
         }
     }
@@ -1359,6 +1385,8 @@ class MainActivity : Activity() {
         pendingExportContent = null
         pendingModelSha256 = null
         modelImportInProgress = false
+        pendingModelImportSession?.cancel()
+        pendingModelImportSession = null
         pendingModelStaging?.delete()
         pendingModelStaging = null
         pendingModelBytes = null
