@@ -1128,7 +1128,22 @@ class MainActivity : Activity() {
                     org.json.JSONObject().put("installed", true).put("integrity", "REJECTED")
                         .put("publisherKeyConfigured", publisherKeyConfigured)
                 } else {
-                    val metadataText = metadataFile.readText(Charsets.UTF_8)
+                    val metadataOutput = java.io.ByteArrayOutputStream()
+                    metadataFile.inputStream().buffered().use { input ->
+                        val buffer = ByteArray(4096)
+                        var total = 0
+                        while (true) {
+                            if (offlineAiShuttingDown || Thread.currentThread().isInterrupted) {
+                                throw java.util.concurrent.CancellationException("Model metadata taraması kapatılıyor.")
+                            }
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            if (total > 64 * 1024) throw IllegalStateException("Model metadata boyutu sınırı aşıldı.")
+                            metadataOutput.write(buffer, 0, count)
+                        }
+                    }
+                    val metadataText = metadataOutput.toByteArray().toString(Charsets.UTF_8)
                     val metadata = org.json.JSONObject(metadataText)
                     val expected = metadata.optString("sha256")
                     val expectedBytes = metadata.optLong("bytes", -1L)
@@ -1154,10 +1169,13 @@ class MainActivity : Activity() {
                         actual == expected && hashedBytes == expectedBytes &&
                         hashedBytes == modelBytes && model.length() == modelBytes &&
                         metadataFile.length() == metadataBytes
-                    val publisherVerified = valid &&
+                    val metadataUnchanged = metadataFile.length() == metadataBytes &&
+                        metadataFile.inputStream().buffered().use { it.readBytes().contentEquals(metadataText.toByteArray(Charsets.UTF_8)) }
+                    val stable = valid && metadataUnchanged && model.length() == modelBytes
+                    val publisherVerified = stable &&
                         OfflineAiModelTrustGate.fromPinnedPublisherConfig().verify(model, metadataFile)
                     org.json.JSONObject().put("installed", true)
-                        .put("integrity", if (valid) "VERIFIED_LOCAL" else "MISMATCH")
+                        .put("integrity", if (stable) "VERIFIED_LOCAL" else "MISMATCH")
                         .put("bytes", modelBytes).put("sha256", actual)
                         .put("publisherAuthenticityVerified", publisherVerified)
                         .put("publisherKeyConfigured", publisherKeyConfigured)
