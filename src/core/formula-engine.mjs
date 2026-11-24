@@ -223,6 +223,20 @@ export function evaluateFormula(formulaId, input = {}) {
       ]);
     }
 
+    case "yarn_linear_density_conversion_candidate": {
+      const tex = positive(input.tex, "Tex");
+      const denier = tex * 9;
+      const dtex = tex * 10;
+      const nm = 1000 / tex;
+      const cottonNe = CONSTANTS.COTTON_TEX / tex;
+      return result(formulaId, {
+        tex, denier, dtex, nm, cottonNe
+      }, [
+        "Tex, gram/km (eşdeğer olarak g/1000 m) kabul edilir; denye = Tex × 9 ve dtex = Tex × 10 dönüşümleri kullanılır.",
+        "Nm = 1000/Tex genel metrik numara dönüşümüdür; pamuk Ne = 590,5/Tex yaklaşık pamuk numara sistemidir.",
+        "Pamuk Ne sonucu yalnızca pamuk Ne sisteminin tanımı için geçerlidir; karışım veya farklı lif sistemlerinde ticari numara etiketiyle birebir aynı olmayabilir."
+      ]);
+    }
     case "denier_conversion": { const denier=positive(input.denier,"Denye"); const tex=denier/9; return result(formulaId,{denier,tex,dtex:tex*10},["Denye/Tex/dtex birim tanımlarıyla dönüştürülür."]); }
     case "twist_conversion": { const tpm=positive(input.tpm,"TPM"); return result(formulaId,{tpm,tpi:tpm/39.3700787402},["Tur/metre ile tur/inç arasında dönüşüm."]); }
     case "yarn_blend_cost_candidate": {
@@ -294,7 +308,7 @@ export function evaluateFormula(formulaId, input = {}) {
         "Bu hesap ölçüm veya standart koşullandırma prosedürü yerine geçmez."
       ]);
     }
-    case "knit_fabric_yarn_mass_candidate": {
+    case "knit_fabric_yarn_mass_candidate", "yarn_linear_density_conversion_candidate": {
       const areaM2 = positive(input.areaM2, "Örme kumaş alanı");
       const walesPerCm = positive(input.walesPerCm, "Çubuk sıklığı");
       const coursesPerCm = positive(input.coursesPerCm, "Sıra sıklığı");
