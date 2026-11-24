@@ -22,7 +22,8 @@ test('formula catalog contains supported candidates', () => {
     'fiber_blend_candidate',
     'yarn_blend_cost_candidate',
     'cotton_ne_length_candidate',
-    'fabric_dimensions_mass_candidate'
+    'fabric_dimensions_mass_candidate',
+    'fabric_shrinkage_mass_candidate'
   ]);
 });
 
@@ -243,4 +244,27 @@ test('fabric dimensions mass candidate rejects non-positive dimensions and gsm',
   assert.throws(() => evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 0, lengthM: 50, gsm: 180 }));
   assert.throws(() => evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 1.8, lengthM: -1, gsm: 180 }));
   assert.throws(() => evaluateFormula('fabric_dimensions_mass_candidate', { widthM: 1.8, lengthM: 50, gsm: 0 }));
+});
+
+test('fabric shrinkage mass candidate recalculates area and gsm at constant mass', () => {
+  const r = evaluateFormula('fabric_shrinkage_mass_candidate', {
+    initialWidthM: 2, initialLengthM: 10, initialGsm: 200,
+    widthShrinkagePct: 5, lengthShrinkagePct: 10
+  });
+  assert.equal(r.outputs.initialAreaM2, 20);
+  assert.equal(r.outputs.initialMassKg, 4);
+  assert.equal(r.outputs.theoreticalFinalWidthM, 1.9);
+  assert.equal(r.outputs.theoreticalFinalLengthM, 9);
+  assert.equal(r.outputs.theoreticalFinalAreaM2, 17.1);
+  assert.ok(Math.abs(r.outputs.theoreticalFinalGsm - (4000 / 17.1)) < 1e-10);
+});
+test('fabric shrinkage mass candidate rejects invalid shrinkage and dimensions', () => {
+  assert.throws(() => evaluateFormula('fabric_shrinkage_mass_candidate', {
+    initialWidthM: 2, initialLengthM: 10, initialGsm: 200,
+    widthShrinkagePct: 100, lengthShrinkagePct: 10
+  }));
+  assert.throws(() => evaluateFormula('fabric_shrinkage_mass_candidate', {
+    initialWidthM: 2, initialLengthM: 10, initialGsm: 200,
+    widthShrinkagePct: -1, lengthShrinkagePct: 10
+  }));
 });
