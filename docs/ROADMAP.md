@@ -20,3 +20,6 @@ Add an immutable orchestration facade over the existing registry, strict input s
 
 ## Stage 14 — calculation definition integrity
 Deep-clone and freeze registered input schemas and nested enum metadata; add mutation-resistance regression tests and audit legacy helper usage.
+
+## Stage 15 — canonical engine integration
+Register typed roving and core-yarn calculation definitions together in the canonical Rieter RING engine factory, with parity tests against existing helper functions.
