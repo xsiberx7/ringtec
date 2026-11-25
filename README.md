@@ -35,3 +35,5 @@ index.html dosyasını modern bir tarayıcıda açın. Fitil bobini ve kops geom
 
 ## Test
 npm test ile çekirdek ve form-adaptör testlerini çalıştırın.
+
+- İki farklı net kops ağırlığında aynı hedef kg için gereken kops adedini ve planlanan net miktarı A/B karşılaştırma.
