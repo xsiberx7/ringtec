@@ -85,3 +85,7 @@ Add four typed calculations to the canonical engine: net yarn length from net ma
 
 ## Stage 33 — cop target mass planner
 Add canonical calculations for required whole-cop count from target net kg and net grams per cop, plus planned net kg from whole-cop count. Reuse the existing gross-minus-cardboard-tare calculation; do not duplicate it. Provide a Turkish UI with user-entered gross cop mass, tube tare and target net kg. Round required cop count upward and disclose the surplus. No production-time, waste or machine-output prediction.
+
+
+## Stage 34 — compare cop net weights against a common target
+Extend the Stage 33 cop target screen with two user-entered gross cop weights and tube tares. Reuse canonical gross-minus-tare, required-count and planned-net-mass calculations; register one scalar comparison definition for the A-minus-B required cop count difference. Show both scenarios and their rounding surplus. No package tracking, stock, production records or machine-specific assumptions.
