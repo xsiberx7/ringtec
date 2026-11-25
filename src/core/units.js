@@ -1,0 +1,3 @@
+export function toTex(value,unit){value=Number(value);if(!(value>0))throw Error('Pozitif değer giriniz.');switch(unit){case 'Nm':return 1000/value;case 'Ne':return 590.5/value;case 'Tex':return value;case 'dTex':return value/10;default:throw Error('Birim seçimi geçersiz.')}}
+export function fromTex(tex,unit){if(!(tex>0))throw Error('Tex pozitif olmalıdır.');switch(unit){case 'Nm':return 1000/tex;case 'Ne':return 590.5/tex;case 'Tex':return tex;case 'dTex':return tex*10;default:throw Error('Birim seçimi geçersiz.')}}
+export const countUnits=['Nm','Ne','Tex','dTex'];
