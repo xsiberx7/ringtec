@@ -53,3 +53,7 @@ Remove fixed example values from the elastane yield interface. Make elastane lin
 
 ## Stage 24 — half-cop completion mass calculator
 Add one focused Rieter RING calculation for the additional yarn mass required to bring the half-cops on the entered active spindle count up to a target full-cop net mass. Keep spindle count and both net cop weights editable, route calculation through the canonical engine, and state the one-half-cop-per-active-spindle/equal-current-mass assumption. No runtime or energy estimate is included.
+
+
+## Stage 25 — pre-run target production and team planning
+Add a canonical-engine planning calculation for target net yarn mass before machine start. Inputs include total and active spindle counts, yarn count, spindle RPM, twist TPM, net full-cop mass, target/current net kg, efficiency scenario and separate waste scenario. Calculate delivery speed, theoretical and scenario output rates, saleable kg per complete team, required whole teams, surplus and estimated runtime. Keep model-specific technical limits unguessed and document that efficiency and waste must not double-count the same losses.
