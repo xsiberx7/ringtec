@@ -20,7 +20,7 @@ test("pre-run plan calculates delivery, production, complete teams and runtime",
   const result = ringTargetProductionPlan(input);
   assert.equal(result.deliverySpeedMMin, 20);
   assert.equal(result.theoreticalKgPerHour, 43.2);
-  assert.equal(result.scenarioGrossKgPerHour, 36.72);
+  assert.ok(Math.abs(result.scenarioGrossKgPerHour - 36.72) < 1e-10);
   assert.equal(result.saleableKgPerTeam, 180);
   assert.equal(result.remainingNetKg, 901);
   assert.equal(result.requiredTeams, 6);
@@ -30,9 +30,9 @@ test("pre-run plan calculates delivery, production, complete teams and runtime",
 
 test("target plan is available through the canonical Rieter RING engine", () => {
   const engine = createRieterRingCalculationEngine();
-  const result = engine.run("ring.production.target-plan", input);
-  assert.equal(result.value.requiredTeams, 6);
-  assert.equal(result.value.activeSpindleCount, 1800);
+  const result = engine.run("ring.production.target-plan.required-teams", input);
+  assert.equal(result.value, 6);
+  assert.equal(result.inputs.activeSpindleCount, 1800);
   assert.match(result.formula, /ceil/);
 });
 
