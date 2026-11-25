@@ -52,3 +52,13 @@ test("knowledge status summary counts review states", () => {
     { status: "VERIFIED" }, { status: "UNREVIEWED" }, { status: "REJECTED" }
   ]), { total: 3, verified: 1, pending: 1, rejected: 1 });
 });
+
+test("every formula is linked to known technical knowledge categories", () => {
+  const categoryIds = new Set(KNOWLEDGE_CATEGORIES.map(category => category.id));
+  const formulas = Object.values(FORMULA_CATALOG);
+  assert.equal(new Set(formulas.map(formula => formula.id)).size, formulas.length);
+  for (const formula of formulas) {
+    assert.ok(Array.isArray(formula.relatedTopicIds) && formula.relatedTopicIds.length > 0);
+    for (const topicId of formula.relatedTopicIds) assert.ok(categoryIds.has(topicId), `Unknown topic ${topicId} in ${formula.id}`);
+  }
+});
