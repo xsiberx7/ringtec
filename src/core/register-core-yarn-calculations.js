@@ -3,7 +3,7 @@ import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
   coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist,
-  ringTravellerSpeedMPerSec
+  ringTravellerSpeedMPerSec, elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex
 } from "./core-yarn-calculations.js";
 
 const DOMAIN = "ring-spinning";
