@@ -77,3 +77,7 @@ Add canonical-engine calculations and a Turkish UI for ideal annular-cylinder en
 
 ## Stage 31 — measured quality range indicators
 Add minimum-to-maximum measurement range and mean-relative range percentage to the existing quality measurement module and Turkish screen. Require same-series, same-unit min/max/mean inputs; validate ordering and mean bounds. Keep range metrics distinct from standard deviation and CV%; do not add machine-derived quality predictions or quality records.
+
+
+## Stage 32 — cop net mass and yarn length
+Add four typed calculations to the canonical engine: net yarn length from net mass and tex; net mass from length and tex; compare lengths at equal net mass for two tex values; compare masses at equal length for two tex values. Provide a Turkish UI with separate input forms. Explicitly require net yarn mass (gross cop mass minus tube tare), use tex as g/1000 m, and avoid any winding or machine-performance inference.
