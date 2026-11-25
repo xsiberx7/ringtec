@@ -144,6 +144,7 @@ export function elastaneYarnYieldFromMass(elastaneMassKg, finalElastanePercent, 
   const mass = positive(elastaneMassKg, "Kullanılabilir elastan miktarı");
   const share = percent(finalElastanePercent, "Nihai elastan yüzdesi");
   const loss = percent(elastaneLossPercent, "Elastan kayıp yüzdesi");
+  if (loss >= 100) throw new Error("Elastan kayıp yüzdesi yüzde 100’den küçük olmalıdır.");
   if (share <= 0) throw new Error("Nihai elastan yüzdesi sıfırdan büyük olmalıdır.");
   if (share >= 100) throw new Error("Nihai elastan yüzdesi yüzde 100'den küçük olmalıdır.");
   const usableElastaneKg = mass * (1 - loss / 100);
