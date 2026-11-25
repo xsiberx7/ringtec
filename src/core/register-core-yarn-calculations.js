@@ -37,7 +37,7 @@ export function createCoreYarnCalculationDefinitions() {
     make("ring.core-yarn.total-consumption", "Özlü iplik toplam bileşen tüketimi", [n("sheathTex", 0), n("finalElastaneTex", 0), n("deliverySpeedMMin"), n("spindleCount", 1, {integer:true}), pct("efficiencyPercent")], "kg/h", "Toplam bileşen tüketimi = kılıf tüketimi + elastan tüketimi", (input) => coreYarnComponentConsumption(input).totalKgPerHour),
     make("ring.twist.from-speed", "İğ devri ve çıkış hızından büküm", [n("spindleRpm"), n("deliverySpeedMMin")], "tpm", "Büküm TPM = iğ devri / çıkış hızı", ({spindleRpm,deliverySpeedMMin}) => ringTwistFromSpeed(spindleRpm,deliverySpeedMMin).twistTpm),
     make("ring.delivery.from-twist", "Bükümden ring çıkış hızı", [n("spindleRpm"), n("twistTpm")], "m/min", "Çıkış hızı = iğ devri / büküm TPM", ({spindleRpm,twistTpm}) => ringDeliveryFromTwist(spindleRpm,twistTpm).deliverySpeedMMin),
-    make("ring.traveller.speed", "Kopça çevresel hızı", [n("spindleRpm"), n("ringDiameterMm")], "m/s", "Kopça çevresel hızı = π × bilezik çapı × iğ devri / 60", ({spindleRpm,ringDiameterMm}) => ringTravellerSpeedMPerSec(spindleRpm,ringDiameterMm)),
+    make("ring.traveller.speed", "Kopça çevresel hızı", [n("spindleRpm"), n("ringDiameterMm")], "m/s", "Kopça çevresel hızı (m/s) = π × bilezik çapı (mm) / 1000 × iğ devri (rpm) / 60", ({spindleRpm,ringDiameterMm}) => ringTravellerSpeedMPerSec(spindleRpm,ringDiameterMm)),
     make("ring.energy.specific", "Özgül enerji tüketimi", [n("powerKw"), n("productionKgPerHour")], "kWh/kg", "Özgül enerji = güç kW / üretim kg/h", ({powerKw,productionKgPerHour}) => specificEnergyKWhPerKg(powerKw,productionKgPerHour))
   ];
 }
