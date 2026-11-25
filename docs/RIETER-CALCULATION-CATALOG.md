@@ -90,7 +90,7 @@ Status vocabulary:
 - Efficiency/utilization scenario comparison using explicit assumptions; no electrical energy or power metrics.
 
 ## 8. Quality and process indicators (not quality management)
-- Count/twist CV from entered measurement statistics and end-break rate from manually entered breaks and active-spindle-hours (**Implemented core; measurement-required inputs**).
+- Count/twist deviation, CV% from entered mean and standard deviation, minimum/maximum measurement range and mean-relative range, plus end-break rate from manually entered breaks and active-spindle-hours (**Implemented core; measurement-required inputs**).
 - Strength, elongation, hairiness and imperfections remain measurement-only; no prediction from machine settings.
 - Statistical averages, ranges, standard deviation, CV% and before/after comparisons.
 - Core-yarn elastane share deviation from target based on measured component or laboratory data.
