@@ -82,6 +82,7 @@ Status vocabulary:
 - Cop count from target net mass and net mass per cop.
 - **Implemented core (Stage 30):** ideal annular-cylinder cop envelope volume from user-entered outer diameter, core diameter and usable width.
 - **Implemented core (Stage 30; measurement-required):** estimated capacity and fill percentage using user-entered apparent packed-yarn bulk density and measured net yarn mass. This is not a Rieter constant.
+- **Implemented core (Stage 32):** theoretical yarn length from net yarn mass and tex, net mass from length and tex, and equal-mass/equal-length comparisons for two user-entered tex values. Tex is g/1000 m; gross package mass must be reduced by the entered tube tare before using net mass.
 - Package build, winding length, winding angle, traverse and package diameter evolution (**Source-gated**; no winding model is inferred by Stage 30).
 - Production loss, end-break waste and restart waste only from measured/entered assumptions (**Measurement-required**).
 
