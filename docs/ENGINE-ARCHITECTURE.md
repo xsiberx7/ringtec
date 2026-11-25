@@ -39,3 +39,7 @@ New calculation modules should use `createCalculationEngine()` from `src/core/ca
 
 ## Definition integrity (Stage 14)
 The shared registry clones and freezes each input schema entry and nested enum list at registration. Module-owned objects and metadata accessors must not be able to alter a validated calculation contract after registration. Legacy graph helpers remain compatibility-only until an explicit migration proves removal is safe.
+
+
+## Canonical engine composition (Stage 15)
+`createRieterRingCalculationEngine()` composes the roving and core-yarn definition providers through one `createCalculationEngine()` instance. Existing pure helper functions remain the formula source and are protected by parity tests. No second execution engine is introduced.
