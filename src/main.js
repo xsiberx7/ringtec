@@ -1,5 +1,6 @@
 import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
 import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
+import{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function panel(){return `
@@ -30,5 +31,5 @@ function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-dig
 function render(){app.innerHTML=panel();const form=document.querySelector("#roving-form"),mode=document.querySelector("#mode"),full=document.querySelector("#full"),remaining=document.querySelector("#remaining"),error=document.querySelector("#error"),out=document.querySelector("#results");
 const change=()=>{const rem=mode.value==="remaining";full.hidden=rem;remaining.hidden=!rem;full.querySelectorAll("input").forEach(x=>x.required=!rem);remaining.querySelectorAll("input").forEach(x=>x.required=rem);error.hidden=true;out.hidden=true;};mode.addEventListener("change",change);change();
 form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidden=true;try{const r=calculateRovingRuntime(engine,Object.fromEntries(new FormData(form).entries()));out.innerHTML=result(r);out.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});}
-document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav [data-panel]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.panel==="roving-runtime")render();else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Şimdilik Fitil bobini ekranı kullanılabilir.</p></section>';}));
+document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav [data-panel]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.panel==="roving-runtime")render();else if(b.dataset.panel==="elastane")renderElastaneYieldScreen(engine,app);else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Şimdilik Fitil bobini ekranı kullanılabilir.</p></section>';}));
 render();

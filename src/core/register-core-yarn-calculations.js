@@ -3,7 +3,7 @@ import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
   coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist,
-  ringTravellerSpeedMPerSec
+  ringTravellerSpeedMPerSec, elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex
 } from "./core-yarn-calculations.js";
 
 const DOMAIN = "ring-spinning";
@@ -24,6 +24,9 @@ const make = (id, label, inputs, outputUnit, formula, calculate) => ({
 
 export function createCoreYarnCalculationDefinitions() {
   return [
+    make("ring.core-yarn.elastane-tex-from-linear-density", "Elastan denye/dtex/tex değerini tex'e dönüştür", [n("value"), {name:"unit",type:"string",enum:["denier","dtex","tex"]}], "tex", "Denye / 9; dtex / 10; tex doğrudan", ({value,unit}) => elastaneLinearDensityToTex(value,unit)),
+    make("ring.core-yarn.elastane-percent-from-tex", "Nihai iplikte elastan oranı", [n("totalYarnTex"), n("finalElastaneTex")], "%", "Elastan yüzdesi = final elastan tex / toplam nihai iplik tex × 100", ({totalYarnTex,finalElastaneTex}) => elastanePercentFromTex(totalYarnTex,finalElastaneTex)),
+    make("ring.core-yarn.elastane-yield-from-mass", "Mevcut elastan kütlesinden nihai iplik miktarı", [n("elastaneMassKg"), n("finalElastanePercent", 0, {max:100}), pct("elastaneLossPercent")], "kg", "Kullanılabilir elastan kg = mevcut kg × (1 − kayıp / 100); nihai iplik kg = kullanılabilir elastan kg / (nihai elastan yüzdesi / 100)", ({elastaneMassKg,finalElastanePercent,elastaneLossPercent}) => elastaneYarnYieldFromMass(elastaneMassKg,finalElastanePercent,elastaneLossPercent).theoreticalYarnKg),
     make("ring.core-yarn.sheath-tex", "Özlü iplik kılıf tex hesabı", [n("totalYarnTex"), pct("elastanePercent")], "tex", "Kılıf tex = toplam iplik tex × (1 − elastan oranı)", ({totalYarnTex,elastanePercent}) => coreYarnComposition(totalYarnTex,elastanePercent).sheathTex),
     make("ring.core-yarn.elastane-tex", "Özlü iplik final elastan tex hesabı", [n("totalYarnTex"), pct("elastanePercent")], "tex", "Final elastan tex = toplam iplik tex × elastan oranı", ({totalYarnTex,elastanePercent}) => coreYarnComposition(totalYarnTex,elastanePercent).elastaneTex),
     make("ring.core-yarn.final-elastane-from-draft", "Çekim sonrası elastan tex", [n("undraftedElastaneTex"), n("draftRatio", 1)], "tex", "Final elastan tex = beslenen elastan tex / çekim oranı", ({undraftedElastaneTex,draftRatio}) => elastaneDraftContribution(undraftedElastaneTex,draftRatio).finalElastaneTex),

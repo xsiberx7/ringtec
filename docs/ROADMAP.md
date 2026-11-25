@@ -41,3 +41,7 @@ Add typed calculations to the canonical Rieter RING engine for roving bobbin len
 
 ## Stage 21 — roving bobbin runtime interface
 Connect the Stage 20 bobbin length, depletion and aggregate consumption definitions to a responsive Turkish browser interface. Support full and partially used bobbins, explicit count units, spindle count and active spindle count; show theoretical continuous-running runtime and machine roving kg/h. Keep the interface on the canonical engine and preserve the no-energy scope.
+
+
+## Stage 22 — elastane/Lycra bobbin and stock yield calculators
+Add typed elastane linear-density conversion, final elastane percentage and theoretical yarn-yield-from-mass calculations to the existing canonical Rieter RING engine. Provide separate bobbin (gross mass minus tare, bobbin count) and depot-stock (net kg) interfaces. Both use the same explicit yarn count and elastane draft inputs, support denier/dtex/tex and Turkish decimal commas, and expose optional elastane loss as a scenario. No stock ledger is created. The result is a theoretical mass balance, not a measured production promise. Machine compatibility and draft values must be verified for the exact Rieter RING model and core-yarn feed configuration before operational use.
