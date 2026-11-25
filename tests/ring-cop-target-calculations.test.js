@@ -19,7 +19,7 @@ test("target plan reports surplus from whole-cop rounding", () => {
 
 test("invalid masses and non-integer cop counts are rejected", () => {
   assert.throws(() => requiredRingCopCountForTarget({ targetNetKg: 0, netCopGrams: 1000 }));
-  assert.throws(() => requiredRingCopCopCountForTarget({ targetNetKg: 1, netCopGrams: 0 }));
+  assert.throws(() => requiredRingCopCountForTarget({ targetNetKg: 1, netCopGrams: 0 }));
   assert.throws(() => plannedRingCopNetMassKg({ copCount: 1.5, netCopGrams: 1000 }));
   assert.throws(() => plannedRingCopNetMassKg({ copCount: 0, netCopGrams: 1000 }));
 });
