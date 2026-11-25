@@ -108,3 +108,7 @@ Centralized input validation for quality indicator calculations: positive target
 
 ## Stage 39 — canonical calculation inventory audit
 Add regression coverage over the canonical Rieter RING calculation engine inventory: minimum retained breadth, unique calculation identifiers, ring-spinning domain, mandatory metadata and input schema shape, registry/list consistency, and explicit exclusion of energy/electricity/power identifiers. No calculation formula or machine assumption changes.
+
+
+## Stage 40 — source and assumption provenance audit
+Add regression checks that every canonical calculation explicitly exposes a source field (a null value remains permitted and signals no source attribution) and an assumptions array. Reject blank source text or blank assumption entries. This audit improves metadata transparency without inventing references, changing formulas, or asserting machine-source verification.
