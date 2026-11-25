@@ -26,3 +26,6 @@ Register typed roving and core-yarn calculation definitions together in the cano
 
 ## Stage 16 — reverse calculations
 Add typed definitions for reverse production and mass calculations to the canonical Rieter RING engine, preserving helper parity and explicitly separating mathematical solutions from machine feasibility.
+
+## Stage 18 — remove energy calculations
+Remove power/energy calculation helpers and registry definitions from the RINGTEX scope. Preserve yarn production, production capacity and utilization scenarios as textile production calculations. Regression tests verify the remaining calculation inventory.
