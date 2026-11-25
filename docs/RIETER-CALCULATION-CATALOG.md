@@ -14,7 +14,7 @@ Status vocabulary:
 - Ne, Nm, tex and dtex conversion; reciprocal conversion.
 - Final yarn count from component linear densities.
 - Count conversion between mass/length conventions.
-- Count deviation and percentage difference between target and measured count (**Measurement-required**).
+- Count deviation and percentage difference between target and measured count (**Implemented core; measurement-required inputs**).
 
 ## 2. Twist and spindle kinematics
 - TPM ↔ TPI conversion.
@@ -23,7 +23,7 @@ Status vocabulary:
 - Spindle rpm from target twist and delivery speed.
 - Ring/traveller nominal circumferential speed from ring diameter and spindle rpm (kinematic estimate; not traveller slip or wear).
 - Twist/production trade-off scenarios.
-- Actual twist deviation using measured yarn twist (**Measurement-required**).
+- Actual twist deviation using measured yarn twist (**Implemented core; measurement-required inputs**).
 
 ## Roving (fitil) feed and consumption
 - Fitil Ne, Nm, tex and dtex conversion (**Implemented core**).
@@ -88,7 +88,8 @@ Status vocabulary:
 - Efficiency/utilization scenario comparison using explicit assumptions; no electrical energy or power metrics.
 
 ## 8. Quality and process indicators (not quality management)
-- Count CV, twist CV, strength, elongation, hairiness, imperfections and end-break rate from entered laboratory/production measurements.
+- Count/twist CV from entered measurement statistics and end-break rate from manually entered breaks and active-spindle-hours (**Implemented core; measurement-required inputs**).
+- Strength, elongation, hairiness and imperfections remain measurement-only; no prediction from machine settings.
 - Statistical averages, ranges, standard deviation, CV% and before/after comparisons.
 - Core-yarn elastane share deviation from target based on measured component or laboratory data.
 - No quality value is generated as a guaranteed machine outcome from machine settings alone.
