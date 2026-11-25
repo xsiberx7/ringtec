@@ -1,5 +1,6 @@
 import { toTex, fromTex, twistConversions, twistCoefficient, multiplyDrafts, copWeight, elastaneComposition } from "./core/skill-calculations.js";
 import { ringProductionKgHour } from "./core/calculations.js";
+import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.js";
 
 const app = document.querySelector("#app");
 const nav = document.querySelector("nav");
@@ -105,7 +106,7 @@ function readForm(form) {
 function renderResult(result) {
   const rows = result.rows.map(([label, value]) => {
     const formatted = typeof value === "number"
-      ? new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 6 }).format(value)
+      ? formatCalculationValue(value, 6)
       : String(value);
     return `<div class="result-row"><dt>${label}</dt><dd>${formatted}</dd></div>`;
   }).join("");
@@ -113,7 +114,9 @@ function renderResult(result) {
 }
 
 function render(panelId) {
-  const panel = panels[panelId] ?? panels.count;
+  const activePanelId = panels[panelId] ? panelId : "count";
+  const panel = panels[activePanelId];
+  const formula = getFormulaInfo(activePanelId);
   app.innerHTML = `
     <section class="calculator">
       <div class="panel-heading"><h2>${panel.title}</h2><p>${panel.description}</p></div>
@@ -123,6 +126,16 @@ function render(panelId) {
         <p class="error" id="form-error" role="alert" hidden></p>
       </form>
       <div id="result-slot"></div>
+      <details class="formula-info">
+        <summary>Formül ve teknik varsayımlar · ${formula.id}</summary>
+        <dl>
+          <div class="result-row"><dt>Formül</dt><dd>${formula.expression}</dd></div>
+          <div class="result-row"><dt>Girdiler</dt><dd>${formula.inputs}</dd></div>
+          <div class="result-row"><dt>Çıktı</dt><dd>${formula.output}</dd></div>
+          <div class="result-row"><dt>Durum</dt><dd>${formula.status}</dd></div>
+        </dl>
+        <p class="note">${formula.assumptions}</p>
+      </details>
     </section>`;
   app.querySelector("#calculator-form").addEventListener("submit", event => {
     event.preventDefault();

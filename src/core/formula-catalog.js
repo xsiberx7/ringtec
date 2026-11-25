@@ -1,0 +1,72 @@
+// Transparent formula metadata for the RINGTEX educational calculators.
+// Status describes documentation maturity, not external certification.
+export const FORMULA_CATALOG = Object.freeze({
+  count: {
+    id: "COUNT-001",
+    title: "İplik numarası dönüşümü",
+    expression: "Tex = 1000 / Nm; Tex = 590.5 / Ne; Tex = dTex / 10",
+    inputs: "Nm, Ne veya dTex",
+    output: "Tex ve eşdeğer numara sistemleri",
+    assumptions: "Ne için kullanılan 590,5 dönüşüm sabiti bu uygulamanın tanımlı konvansiyonudur.",
+    status: "Tanımlı birim dönüşümü"
+  },
+  twist: {
+    id: "TWIST-001",
+    title: "Büküm dönüşümü ve katsayı göstergeleri",
+    expression: "TPI = TPM / 39.3701; αm = TPM × √Tex / 1000",
+    inputs: "TPM ve Tex",
+    output: "TPI ve katsayı göstergeleri",
+    assumptions: "Katsayı formülleri farklı teknik kaynaklarda farklı tanımlanabilir; burada gösterilen metrik/İngiliz göstergeleri evrensel standart olarak sunulmaz.",
+    status: "Katsayı kaynağı doğrulaması gerekli"
+  },
+  draft: {
+    id: "DRAFT-001",
+    title: "Toplam draft",
+    expression: "Toplam draft = D₁ × D₂ × … × Dₙ",
+    inputs: "Seri bağlı draft kademeleri",
+    output: "Boyutsuz toplam draft",
+    assumptions: "Kademelerin aynı işlem hattında seri çarpıldığı kabul edilir; makine akış şeması ayrıca incelenmelidir.",
+    status: "Tanımlı matematiksel model"
+  },
+  production: {
+    id: "RING-PROD-001",
+    title: "Ring makinesi teorik üretimi",
+    expression: "kg/h = (rpm / TPM) × (Tex / 1000) × iğ × 60 × (verim / 100) / 1000",
+    inputs: "İğ devri, TPM, Tex, iğ sayısı, varsayılan verim",
+    output: "Teorik kg/saat",
+    assumptions: "Sabit hız ve verim varsayılır. Kopuş, duruş, bobin değişimi, kalite kaybı ve makine sınırları dahil değildir.",
+    status: "Teorik model; saha doğrulaması gerekli"
+  },
+  cop: {
+    id: "COP-001",
+    title: "Kops ağırlığı",
+    expression: "Net kops (g) = brüt (g) − dara (g); toplam (kg) = net × adet / 1000",
+    inputs: "Brüt gram, dara gram, kops adedi",
+    output: "Net kops gramı ve toplam kilogram",
+    assumptions: "Bütün kopsların aynı brüt ve dara ağırlığına sahip olduğu kabul edilir.",
+    status: "Tanımlı aritmetik model"
+  },
+  elastane: {
+    id: "ELASTANE-001",
+    title: "Ağırlıkça bileşen dağılımı",
+    expression: "Bileşen ağırlığı = toplam × yüzde / 100",
+    inputs: "Toplam ağırlık ve yüzde",
+    output: "Bileşen ve kalan ağırlık",
+    assumptions: "Yalnızca ağırlık yüzdesi dağılımıdır; elastan besleme, çekim veya makine ayarı hesabı değildir.",
+    status: "Tanımlı aritmetik model"
+  }
+});
+
+export function getFormulaInfo(panelId) {
+  const item = FORMULA_CATALOG[panelId];
+  if (!item) throw new Error("Unknown formula panel.");
+  return item;
+}
+
+export function formatCalculationValue(value, fractionDigits = 6) {
+  if (!Number.isFinite(Number(value))) throw new Error("A finite numeric value is required.");
+  if (!Number.isInteger(fractionDigits) || fractionDigits < 0 || fractionDigits > 12) {
+    throw new Error("fractionDigits must be an integer from 0 to 12.");
+  }
+  return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: fractionDigits }).format(Number(value));
+}
