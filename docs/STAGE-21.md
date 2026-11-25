@@ -1,0 +1,1 @@
+# Stage 21 — Genel hız oranı eğitim hesaplayıcısı\n- İki referans hız için boyutsuz oran hesabı.\n- Hesaplayıcı/formül katalog/UI nav ve test eklendi.\n- Makine ayarı veya çekim kademesi önerisi değildir.
