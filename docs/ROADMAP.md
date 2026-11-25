@@ -120,3 +120,7 @@ Verify deterministic calculation results preserve calculation ID, domain, output
 
 ## Stage 42 — canonical input schema integrity audit
 Add regression coverage for supported input types, boolean required/integer flags, finite numeric bounds, ordered ranges, non-empty unique enum values, rejection of unknown inputs and enforcement of required inputs. Do not invent per-input units or machine constraints; add no formulas or defaults.
+
+
+## Stage 43 — yarn count unit conversion audit
+Add regression coverage for the declared Nm, Ne, Tex and dTex units, conversion round-trip consistency, unsupported unit rejection, and invalid/non-positive input rejection. Preserve existing conversion definitions; do not add undocumented units or machine assumptions.
