@@ -33,3 +33,7 @@ Remove power/energy calculation helpers and registry definitions from the RINGTE
 
 ## Stage 19 — ring skill calculation integration
 Expose existing count conversion, twist conversion and cop mass helpers through typed definitions in the canonical Rieter RING engine. Keep array-based draft multiplication outside the engine until immutable array input validation is explicitly designed.
+
+
+## Stage 20 — Roving bobbin length, depletion and machine consumption
+Add typed calculations to the canonical Rieter RING engine for roving bobbin length from net package mass and tex, roving feed speed, full/part-used bobbin runtime, and total roving consumption using explicit installed and active spindle counts. Estimates are theoretical continuous-running values; stops, breaks, waste and machine-specific limits are not inferred.

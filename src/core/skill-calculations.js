@@ -35,3 +35,38 @@ export function compareRingMachineScenarios(scenarios){
   return {scenario:index+1,...scenario};
  });
 }
+
+
+// Roving package depletion estimates use linear density and entered ring process inputs.
+// These are continuous-running theoretical estimates, not machine-specific settings.
+export function rovingPackageLength(netRovingGrams, rovingTex) {
+  netRovingGrams = positive(netRovingGrams, "Net fitil ağırlığı");
+  rovingTex = positive(rovingTex, "Fitil tex");
+  return netRovingGrams * 1000 / rovingTex;
+}
+export function ringRovingFeedMetrics({ spindleRpm, twistTpm, rovingTex, outputYarnTex }) {
+  spindleRpm = positive(spindleRpm, "İğ devri");
+  twistTpm = positive(twistTpm, "Büküm TPM");
+  rovingTex = positive(rovingTex, "Fitil tex");
+  outputYarnTex = positive(outputYarnTex, "Çıkış ipliği tex");
+  if (rovingTex <= outputYarnTex) throw Error("Fitil tex, çıkış ipliği tex değerinden büyük olmalıdır.");
+  const deliverySpeedMPerMin = spindleRpm / twistTpm;
+  const totalDraft = rovingTex / outputYarnTex;
+  const rovingFeedSpeedMPerMin = deliverySpeedMPerMin / totalDraft;
+  return { deliverySpeedMPerMin, totalDraft, rovingFeedSpeedMPerMin };
+}
+export function rovingPackageRuntimeMinutes({ netRovingGrams, rovingTex, spindleRpm, twistTpm, outputYarnTex }) {
+  netRovingGrams = positive(netRovingGrams, "Kalan net fitil ağırlığı");
+  const metrics = ringRovingFeedMetrics({ spindleRpm, twistTpm, rovingTex, outputYarnTex });
+  const remainingLengthM = rovingPackageLength(netRovingGrams, rovingTex);
+  return { ...metrics, remainingLengthM, runtimeMinutes: remainingLengthM / metrics.rovingFeedSpeedMPerMin, runtimeHours: remainingLengthM / metrics.rovingFeedSpeedMPerMin / 60 };
+}
+export function ringRovingMachineConsumptionKgPerHour({ spindleRpm, twistTpm, rovingTex, outputYarnTex, machineSpindleCount, activeSpindleCount }) {
+  const metrics = ringRovingFeedMetrics({ spindleRpm, twistTpm, rovingTex, outputYarnTex });
+  machineSpindleCount = positive(machineSpindleCount, "Makine toplam iğ sayısı");
+  activeSpindleCount = positive(activeSpindleCount, "Aktif iğ sayısı");
+  if (!Number.isInteger(machineSpindleCount) || !Number.isInteger(activeSpindleCount)) throw Error("İğ sayıları tam sayı olmalıdır.");
+  if (activeSpindleCount > machineSpindleCount) throw Error("Aktif iğ sayısı makinenin toplam iğ sayısını aşamaz.");
+  const kgPerHour = rovingTex * metrics.rovingFeedSpeedMPerMin * activeSpindleCount * 0.00006;
+  return { ...metrics, machineSpindleCount, activeSpindleCount, rovingKgPerHour: kgPerHour };
+}
