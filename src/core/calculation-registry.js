@@ -85,7 +85,7 @@ export function validateInputSchema(inputs) {
 }
 
 function freezeInputSpec(spec) {
-  const copy = snapshotRecord(spec, "Input schema entry", INPUT_KEYS);
+  const copy = { ...snapshotRecord(spec, "Input schema entry", INPUT_KEYS) };
   if (copy.enum !== undefined) copy.enum = Object.freeze(snapshotArray(copy.enum, "Input enum"));
   return Object.freeze(copy);
 }
