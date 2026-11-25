@@ -35,7 +35,7 @@ test("stock calculation supports loss scenario and Turkish decimal comma", () =>
     ...base, stockElastaneKg: "10,5", elastaneLossPercent: "2,5"
   });
   assert.equal(result.elastaneMassKg, 10.5);
-  assert.equal(result.usableElastaneKg, 10.2375);
+  assert.ok(Math.abs(result.usableElastaneKg - 10.2375) < 1e-10);
   assert.ok(result.finalYarnKg > 0);
   assert.equal(result.elastanePercent, result.finalElastaneTex / result.yarnTex * 100);
 });
