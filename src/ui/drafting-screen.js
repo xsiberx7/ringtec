@@ -1,5 +1,3 @@
-import { compareLinearDensityAndRollerDraft } from "../core/drafting-calculations.js";
-
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
 const readNumber = value => Number(String(value).trim().replace(",", "."));
@@ -38,7 +36,6 @@ export function renderDraftingScreen(engine, app) {
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
-      const result = compareLinearDensityAndRollerDraft(values);
       const linear = engine.run("ring.draft.from-linear-density", { inputTex: values.inputTex, outputTex: values.outputTex }).value;
       const roller = engine.run("ring.draft.from-roller-speeds", {
         frontRollerDiameterMm: values.frontRollerDiameterMm, frontRollerRpm: values.frontRollerRpm,
@@ -46,6 +43,8 @@ export function renderDraftingScreen(engine, app) {
       }).value;
       const frontSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.frontRollerDiameterMm, rpm: values.frontRollerRpm }).value;
       const backSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.backRollerDiameterMm, rpm: values.backRollerRpm }).value;
+      const difference = engine.run("ring.draft.roller-vs-linear-density-difference", values).value;
+      const requiredInputTex = engine.run("ring.draft.required-input-tex", { outputTex: values.outputTex, targetDraft: roller }).value;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Çekim ve silindir hızları</h3></div><span class="pill">Teorik sonuç</span></div>
         <div class="results-grid">
@@ -53,8 +52,8 @@ export function renderDraftingScreen(engine, app) {
           <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(frontSpeed)} m/dak</strong></article>
           <article class="metric"><span>Arka silindir çevresel hızı</span><strong>${fmt(backSpeed)} m/dak</strong></article>
           <article class="metric"><span>Silindir hızlarından çekim</span><strong>${fmt(roller)} kat</strong></article>
-          <article class="metric"><span>Silindir çekimine göre gereken giriş tex</span><strong>${fmt(result.requiredInputTexAtRollerDraft)} tex</strong></article>
-          <article class="metric"><span>İki çekim hesabı arasındaki fark</span><strong>${fmt(result.differencePercent)} %</strong></article>
+          <article class="metric"><span>Silindir çekimine göre gereken giriş tex</span><strong>${fmt(requiredInputTex)} tex</strong></article>
+          <article class="metric"><span>İki çekim hesabı arasındaki fark</span><strong>${fmt(difference)} %</strong></article>
         </div>`;
       output.hidden = false;
     } catch (err) {
