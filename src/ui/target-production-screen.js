@@ -70,7 +70,7 @@ export function renderTargetProductionScreen(engine, app) {
         <div class="results-grid">
           <article class="metric featured"><span>Hedefe ulaşmak için gereken takım</span><strong>${fmt(result.requiredTeams)} takım</strong><small>Bir takım = aktif iğlerin tamamında bir dolu kops</small></article>
           <article class="metric"><span>Hedefe kalan net üretim</span><strong>${fmt(result.remainingNetKg)} kg</strong></article>
-          <article class="metric"><span>Bir takımın net üretimi (fire sonrası)</span><strong>${fmt(result.saleableKgPerTeam)} kg</strong></article>
+          <article class="metric"><span>Bir takımın net kops üretimi</span><strong>${fmt(result.saleableKgPerTeam)} kg</strong></article>
           <article class="metric"><span>Takım sayısına göre tahmini fazla</span><strong>${fmt(result.plannedSurplusKg)} kg</strong></article>
           <article class="metric"><span>Teorik üretim</span><strong>${fmt(result.theoreticalKgPerHour)} kg/saat</strong></article>
           <article class="metric"><span>Senaryo net üretim hızı</span><strong>${fmt(result.saleableKgPerHour)} kg/saat</strong></article>
