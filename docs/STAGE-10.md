@@ -14,10 +14,9 @@ RINGTEX includes Rieter ring-spinning machines and Lycra/elastane core-spun yarn
 - Calculate sheath and elastane component consumption in kg/h.
 - Calculate ring twist from spindle rpm/delivery speed and delivery speed from rpm/twist.
 - Calculate ring/traveller circumferential speed from rpm and ring diameter.
-- Calculate specific energy from entered power and production.
 
 ## Calculation catalog to complete
-Count conversions; twist and twist coefficient conventions; total and zone draft; spindle rpm; delivery speed; twist; traveller speed; ring diameter and package build; spindle count and machine length; theoretical/actual scenario production; efficiency and downtime scenarios; shift/day totals; cop/package count and mass; raw material/component consumption; Lycra draft/feed speed/core share/core tex/reverse solving; energy and kWh/kg; bounded capacity comparisons; machine configuration and source-verified operating windows.
+Count conversions; twist and twist coefficient conventions; total and zone draft; spindle rpm; delivery speed; twist; traveller speed; ring diameter and package build; spindle count and machine length; theoretical/actual scenario production; efficiency and downtime scenarios; shift/day totals; cop/package count and mass; raw material/component consumption; Lycra draft/feed speed/core share/core tex/reverse solving; bounded production-capacity comparisons; machine configuration and source-verified operating windows.
 
 ## Formula conventions
 - Lycra draft ratio in the new helper API = delivery speed / elastane feed speed.
