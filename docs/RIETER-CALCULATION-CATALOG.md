@@ -32,6 +32,10 @@ Status vocabulary:
 - Roving feed speed = ring delivery speed / total draft (**Implemented core**).
 - Hourly roving input from roving tex, feed speed, active spindle count, entered efficiency and explicit waste scenario (**Implemented core**).
 - Required roving bobbin count from target roving mass and net mass per bobbin (**Implemented core**).
+- Fitil bobini net ağırlığı ve fitil tex değerinden bobin uzunluğu (**Implemented core**).
+- İğ devri, TPM ve doğrusal yoğunluk çekim oranından fitil besleme hızı (**Implemented core**, theoretical kinematic estimate).
+- Dolu bobin gross ağırlığı ve masura darasından tahmini bobin bitiş süresi; kalan net fitil ağırlığından kalan süre (**Implemented core**, continuous-running estimate).
+- Explicit installed/active spindle counts with 1824-spindle scenario support for total machine roving kg/h (**Implemented core**).
 - For core yarn, the roving output component is the sheath tex; elastane remains a separate feed and consumption calculation.
 - Machine-specific total/zone draft distribution, break draft, roller settings and approved operating range remain **Source-gated**.
 
