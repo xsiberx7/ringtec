@@ -30,9 +30,12 @@ export function renderRingPackageGeometryScreen(engine, app) {
     event.preventDefault(); error.hidden = true; output.hidden = true;
     try {
       const values = Object.fromEntries(Object.entries(Object.fromEntries(new FormData(form).entries())).map(([key, value]) => [key, read(value)]));
-      const volume = engine.run("ring.package.annular-envelope-volume", values).value;
-      const capacity = engine.run("ring.package.apparent-capacity", values).value;
-      const fill = engine.run("ring.package.measured-fill-percent", values).value;
+      const dimensions = { outerDiameterMm: values.outerDiameterMm, coreDiameterMm: values.coreDiameterMm, usableWidthMm: values.usableWidthMm };
+      const capacityInputs = { ...dimensions, apparentBulkDensityKgM3: values.apparentBulkDensityKgM3 };
+      const fillInputs = { ...capacityInputs, measuredNetYarnMassKg: values.measuredNetYarnMassKg };
+      const volume = engine.run("ring.package.annular-envelope-volume", dimensions).value;
+      const capacity = engine.run("ring.package.apparent-capacity", capacityInputs).value;
+      const fill = engine.run("ring.package.measured-fill-percent", fillInputs).value;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Kops geometrisi</h3></div><span class="pill">Ölçüm + geometri</span></div>
         <div class="results-grid">
