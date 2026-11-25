@@ -7,7 +7,7 @@ import { coreYarnComposition, elastaneDraftContribution, ringYarnProductionKgPer
 test("canonical Rieter RING engine registers roving, core-yarn and reverse modules together",()=>{
  const engine=createRieterRingCalculationEngine();
  assert.equal(engine.domain,"ring-spinning");
- assert.equal(engine.list().length,42);
+ assert.equal(engine.list().length,43);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.final-elastane-from-draft"));
  assert.equal(engine.has("ring.energy.specific"),false);
@@ -41,4 +41,12 @@ test("engine rejects invalid elastane, non-finite and undeclared inputs",()=>{
  assert.throws(()=>engine.run("ring.production.theoretical",{yarnTex:20,deliverySpeedMMin:20,spindleCount:1000,extra:1}),/Unknown inputs/);
  assert.throws(()=>engine.run("ring.production.theoretical",{yarnTex:20,deliverySpeedMMin:20,spindleCount:1.5}));
  assert.throws(()=>engine.run("ring.core-yarn.sheath-tex",{totalYarnTex:20,elastanePercent:101}));
+});
+
+test("half-cop fill yield is registered in the canonical Rieter RING engine",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const result=engine.run("ring.package.half-cop-fill-yield",{spindleCount:1824,fullCopNetGrams:100,currentCopNetGrams:50});
+ assert.equal(result.value,91.2);
+ assert.throws(()=>engine.run("ring.package.half-cop-fill-yield",{spindleCount:1824,fullCopNetGrams:50,currentCopNetGrams:50}));
+ assert.throws(()=>engine.run("ring.package.half-cop-fill-yield",{spindleCount:1824.5,fullCopNetGrams:100,currentCopNetGrams:50}));
 });

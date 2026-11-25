@@ -2,7 +2,7 @@
 import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
-  coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist,
+  coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringHalfCopFillYieldKg,
   ringTravellerSpeedMPerSec, elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex
 } from "./core-yarn-calculations.js";
 
@@ -33,6 +33,7 @@ export function createCoreYarnCalculationDefinitions() {
     make("ring.core-yarn.draft-from-speeds", "Elastan çekim oranı", [n("deliverySpeedMMin"), n("feedSpeedMMin")], "fold", "Elastan çekim oranı = ring çıkış hızı / elastan besleme hızı", ({deliverySpeedMMin,feedSpeedMMin}) => elastaneDraftFromSpeeds(deliverySpeedMMin,feedSpeedMMin).draftRatio),
     make("ring.core-yarn.feed-speed", "Elastan besleme hızı", [n("deliverySpeedMMin"), n("draftRatio", 1)], "m/min", "Elastan besleme hızı = ring çıkış hızı / çekim oranı", ({deliverySpeedMMin,draftRatio}) => elastaneFeedSpeed(deliverySpeedMMin,draftRatio).feedSpeedMMin),
     make("ring.core-yarn.total-tex-from-components", "Bileşenlerden özlü iplik toplam tex", [n("sheathTex"), n("undraftedElastaneTex"), n("elastaneDraftRatio", 1)], "tex", "Toplam tex = kılıf tex + (beslenen elastan tex / elastan çekim oranı)", ({sheathTex,undraftedElastaneTex,elastaneDraftRatio}) => coreYarnFromComponents(sheathTex,undraftedElastaneTex,elastaneDraftRatio).totalYarnTex),
+    make("ring.package.half-cop-fill-yield", "Yarım kopsları tam kops ağırlığına tamamlama için ilave iplik miktarı", [n("spindleCount", 1, {integer:true}), n("fullCopNetGrams"), n("currentCopNetGrams")], "kg", "İlave iplik kg = yarım kops bulunan aktif iğ sayısı × (tam kops net gram − mevcut yarım kops net gram) / 1000; her aktif iğde bir yarım kops ve eşit mevcut ağırlık varsayılır", (input) => ringHalfCopFillYieldKg(input).additionalYarnKg),
     make("ring.production.theoretical", "Teorik ring üretimi", [n("yarnTex"), n("deliverySpeedMMin"), n("spindleCount", 1, {integer:true})], "kg/h", "Teorik kg/h = iplik tex × çıkış m/min × iğ sayısı × 60 / 1.000.000", (input) => ringYarnProductionKgPerHour(input).theoreticalKgPerHour),
     make("ring.production.scenario", "Verim senaryolu ring üretimi", [n("yarnTex"), n("deliverySpeedMMin"), n("spindleCount", 1, {integer:true}), pct("efficiencyPercent")], "kg/h", "Senaryo kg/h = teorik kg/h × girilen verim yüzdesi", (input) => ringYarnProductionKgPerHour(input).scenarioKgPerHour),
     make("ring.core-yarn.sheath-consumption", "Özlü iplik kılıf tüketimi", [n("sheathTex", 0), n("finalElastaneTex", 0), n("deliverySpeedMMin"), n("spindleCount", 1, {integer:true}), pct("efficiencyPercent")], "kg/h", "Kılıf kg/h = kılıf tex × çıkış m/min × iğ × 60 / 1.000.000 × verim", (input) => coreYarnComponentConsumption(input).sheathKgPerHour),

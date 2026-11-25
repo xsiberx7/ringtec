@@ -8,7 +8,7 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Rieter RING iğ devri, çıkış hızı, büküm ve çekim ilişkileri.
 - Açıkça girilen toplam/aktif iğ sayısına göre teorik ring üretimi ve fitil tüketimi.
 - Ring iplik bükümü: TPM/TPI ve açıkça belirtilen dönüşüm konvansiyonları.
-- Ring kopu/masurası: brüt, dara ve net ağırlık.
+- Ring kopu/masurası: brüt, dara ve net ağırlık; yarım kopsların tam kops ağırlığına tamamlanması için gereken ilave iplik kilogramı.
 - Yalnızca Rieter RING üzerinde desteklendiği doğrulanmış özlü iplik uygulamalarında Lycra/elastan bileşen hesapları; denye/dtex/tex dönüşümü, çekim sonrası efektif tex, nihai elastan yüzdesi, bobin darasıyla net elastan ve depo kütlesinden teorik nihai iplik verimi; tüm ürün/malzeme parametreleri değiştirilebilir ve çekim oranı hız çiftinden de hesaplanabilir.
 - Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
 
