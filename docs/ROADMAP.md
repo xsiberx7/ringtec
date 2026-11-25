@@ -13,3 +13,7 @@
 11. Complete mobile UI, offline behavior, automated tests and Android packaging.
 
 Release gates: Rieter RING-only scope, formula authority, exact units, explicit Lycra draft convention, source traceability, deterministic tests, no guessed machine constants and no unrelated textile modules.
+
+
+## Stage 13 — shared engine hardening
+Add an immutable orchestration facade over the existing registry, strict input schemas, safe result traces and atomic module registration. Preserve existing APIs while future modules adopt the facade.
