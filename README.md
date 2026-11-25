@@ -13,6 +13,7 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Yalnızca Rieter RING üzerinde desteklendiği doğrulanmış özlü iplik uygulamalarında Lycra/elastan bileşen hesapları; denye/dtex/tex dönüşümü, çekim sonrası efektif tex, nihai elastan yüzdesi, bobin darasıyla net elastan ve depo kütlesinden teorik nihai iplik verimi; tüm ürün/malzeme parametreleri değiştirilebilir ve çekim oranı hız çiftinden de hesaplanabilir.
 - Ölçülmüş iplik numarası/büküm sapması, CV% ve bin iğ-saat başına kopuş oranı; yalnızca kullanıcı tarafından girilen ölçüm verilerinden hesaplanır.
 - Bilezik çevresi, iğ dönme frekansı, açısal hız ve bilezik çapındaki teorik referans çevresel hız; gerçek kopça hızı olarak yorumlanmaz.
+- Kops geometrisi: ölçülen dış/çekirdek çapı ve kullanılabilir genişlikten ideal halka silindir hacmi; kullanıcı tarafından girilen görünür paket yoğunluğu ve ölçülen net kütleden tahmini kapasite/doluluk.
 - Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
 
 ## Kesin kapsam dışı
@@ -25,9 +26,10 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Teorik üretim, açıkça tanımlanmış senaryo üretimi ve ölçülmüş gerçek üretim birbirinden ayrılır.
 - Makine modeli ve opsiyon konfigürasyonu doğrulanmadan hız, çekim veya ayar limiti önerilmez.
 - Fitil bobini bitiş süresi kesintisiz çalışma varsayımına dayalı teorik tahmindir; duruş, kopuş, ekleme, bobin değişimi ve atık kendiliğinden varsayılmaz.
+- Kops zarf hacmi ideal geometrik yaklaşımdır; görünür paket yoğunluğu kullanıcı girdisidir. Sarım yapısı, sarım uzunluğu veya makineye özgü paket oluşumu tahmin edilmez.
 
 ## Uygulama
-index.html dosyasını modern bir tarayıcıda açın. Fitil bobini ekranı, mevcut canonical Rieter RING hesaplama motorunu kullanır.
+index.html dosyasını modern bir tarayıcıda açın. Fitil bobini ve kops geometrisi ekranları mevcut canonical Rieter RING hesaplama motorunu kullanır.
 
 ## Test
 npm test ile çekirdek ve form-adaptör testlerini çalıştırın.
