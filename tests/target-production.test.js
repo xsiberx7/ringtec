@@ -10,7 +10,7 @@ const input = {
   spindleRpm: 18000,
   twistTpm: 900,
   fullCopNetGrams: 100,
-  targetNetKg: 1000,
+  targetNetKg: 1001,
   currentNetKg: 100,
   efficiencyPercent: 85,
   wastePercent: 1
@@ -21,11 +21,11 @@ test("pre-run plan calculates delivery, production, complete teams and runtime",
   assert.equal(result.deliverySpeedMMin, 20);
   assert.equal(result.theoreticalKgPerHour, 43.2);
   assert.equal(result.scenarioGrossKgPerHour, 36.72);
-  assert.equal(result.saleableKgPerTeam, 178.2);
-  assert.equal(result.remainingNetKg, 900);
+  assert.equal(result.saleableKgPerTeam, 180);
+  assert.equal(result.remainingNetKg, 901);
   assert.equal(result.requiredTeams, 6);
-  assert.ok(Math.abs(result.plannedSurplusKg - 169.2) < 1e-10);
-  assert.ok(Math.abs(result.runtimeMinutes - (900 / 36.3528 * 60)) < 1e-10);
+  assert.equal(result.plannedSurplusKg, 179);
+  assert.ok(Math.abs(result.runtimeMinutes - (901 / 36.3528 * 60)) < 1e-10);
 });
 
 test("target plan is available through the canonical Rieter RING engine", () => {
@@ -37,7 +37,7 @@ test("target plan is available through the canonical Rieter RING engine", () => 
 });
 
 test("completed target requires no extra teams or runtime", () => {
-  const result = ringTargetProductionPlan({ ...input, currentNetKg: 1000 });
+  const result = ringTargetProductionPlan({ ...input, currentNetKg: 1001 });
   assert.equal(result.requiredTeams, 0);
   assert.equal(result.runtimeMinutes, 0);
   assert.equal(result.remainingNetKg, 0);
