@@ -329,20 +329,7 @@ function render(panelId) {
   });
 }
 
-nav.addEventListener("click", event => {
-  const button = event.target.closest("button[data-panel]");
-  if (!button) return;
-  if (button.dataset.panel === "teacher") {\n    nav.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));\n    renderTeacher();\n    return;\n  }\n  if (button.dataset.panel === "knowledge") {
-    nav.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-    renderKnowledge();
-    return;
-  }
-  if (!panels[button.dataset.panel]) return;
-  nav.querySelectorAll("button").forEach(item => {
-    item.setAttribute("aria-pressed", String(item === button));
-  });
-  render(button.dataset.panel);
-});
+// Panel activation is centralized in setPanel() below (Stage 17).
 
 const firstButton = nav.querySelector("button[data-panel]");
 if (firstButton) {
