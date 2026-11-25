@@ -31,6 +31,7 @@ export const FORMULA_CATALOG = Object.freeze({
     status: "Tanımlı matematiksel model",
     relatedTopicIds: ["SPINNING", "MACHINES", "PARAMETERS", "CALCULATIONS"]
   },
+  draftDistribution: {id:"DRAFT-DIST-001",title:"Toplam draft ve teorik oran dağılımı",expression:"Toplam draft = giriş fitil Tex / hedef iplik Tex; kalan matematiksel oran = toplam / (A × B)",inputs:"Giriş ve hedef Tex ile örnek kademe oranları",output:"Toplam draft ve kalan matematiksel oran",assumptions:"Matematiksel gösterimdir; fiziksel makine kademesi veya gerçek çalışma ayarı önermez.",status:"Teorik matematik; makine şeması doğrulanmalı",relatedTopicIds:["SPINNING","MACHINES","PARAMETERS","CALCULATIONS"]},
   production: {
     id: "RING-PROD-001",
     title: "Ring makinesi teorik üretimi",

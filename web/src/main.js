@@ -1,5 +1,5 @@
 import { toTex, fromTex, twistConversions, twistCoefficient, multiplyDrafts, copWeight, elastaneComposition } from "./core/skill-calculations.js";
-import { ringProductionKgHour, rovingParameters } from "./core/calculations.js";
+import { ringProductionKgHour, rovingParameters, draftDistribution } from "./core/calculations.js";
 import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.js";
 import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources.js";
 import { KNOWLEDGE_CATEGORIES, TECHNICAL_KNOWLEDGE, searchTechnicalKnowledge, knowledgeStatusSummary } from "./core/technical-knowledge.js";
@@ -48,6 +48,7 @@ const panels = {
       return { summary: "Draft sonucu", rows: [["Kademe sayısı", values.length], ["Toplam draft", total]], note: "Bu hesap, girilen kademelerin seri çarpımını verir. Makine şeması ve gerçek çekim bölgeleri ayrıca doğrulanmalıdır." };
     }
   },
+  draftDistribution: {title:"Draft dağılımı (teorik)",description:"Fitil ve hedef iplik numarasından toplam draftı hesaplayıp girilmiş örnek kademe oranlarının çarpımını ve kalan matematiksel oranı gösterir.",fields:[{name:"feedTex",label:"Giriş fitil numarası (Tex)",type:"number",min:"0.000001",step:"any",required:true},{name:"targetTex",label:"Hedef iplik numarası (Tex)",type:"number",min:"0.000001",step:"any",required:true},{name:"breakDraft",label:"Örnek kademe oranı A",type:"number",min:"0.000001",step:"any",value:"1",required:true},{name:"intermediateDraft",label:"Örnek kademe oranı B",type:"number",min:"0.000001",step:"any",value:"1",required:true}],calculate:d=>{const r=draftDistribution(d.feedTex,d.targetTex,d.breakDraft,d.intermediateDraft);return {summary:"Draft dağılımı — teorik",rows:[["Toplam draft",r.totalDraft],["Girilen A oranı",r.breakDraft],["Girilen B oranı",r.intermediateDraft],["Matematiksel kalan oran",r.remainingDraft],["Kademe çarpımı",r.stageProduct]],note:"Bu, matematiksel oran dağılımıdır; makine kademelerinin fiziksel düzeni, ekipman uygunluğu veya gerçek çalışma ayarı önerisi değildir. Kalan oran 1'in altına düşebilir; bunun mekanik olarak uygun olduğu anlamına gelmez."};}},
   production: {
     title: "Ring makinesi teorik üretim",
     description: "İğ devri, büküm, iplik numarası, iğ sayısı ve verim varsayımıyla teorik kg/saat hesabı.",
