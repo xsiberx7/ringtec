@@ -26,6 +26,6 @@ test("yarn count conversion rejects blank, non-positive and unsupported values",
 
 test("count and production navigation entries are connected to their Turkish screens", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
-  assert.match(source, /data-panel===\"count\"\)renderYarnCountConversionScreen/);
-  assert.match(source, /data-panel===\"production\"\)renderTargetProductionScreen/);
+  assert.match(source, /dataset.panel===\"count\"\)renderYarnCountConversionScreen/);
+  assert.match(source, /dataset.panel===\"production\"\)renderTargetProductionScreen/);
 });
