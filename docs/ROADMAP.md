@@ -132,3 +132,7 @@ Add regression coverage for the existing result-rounding precision contract, inc
 
 ## Stage 45 — yarn count conversion numeric boundary audit
 Guard the existing Nm, Ne, Tex and dTex conversion outputs against floating-point overflow and underflow to zero. Add regression tests for extreme finite inputs while preserving established conversion constants, ordinary conversion results and the declared unit list. No new units, formulas or machine assumptions.
+
+
+## Stage 46 — checked ratio numeric boundary audit
+Guard the shared checked-ratio helper against floating-point overflow and non-zero underflow to zero. Preserve exact zero numerators and valid signed ratios when explicitly permitted by caller bounds. Add regression tests for extreme finite operands and ordinary signed ratios; no textile formulas, units or machine assumptions are added.
