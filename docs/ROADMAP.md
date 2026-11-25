@@ -101,3 +101,7 @@ Add a Turkish yarn-count conversion screen for Ne, Nm, tex and dtex using the ex
 
 ## Stage 37 — mobile and input validation audit
 Reusable Turkish validation helpers for installed/active spindle counts and percentage scenario bounds. Applied to target planning and roving runtime calculations. Prevent target plan submission when required native form inputs are invalid, and reject missing/non-finite quality measurement values. Improve mobile navigation and touch-target minimum sizing. Add regression tests for validator behavior.
+
+
+## Stage 38 — quality measurement input audit
+Centralized input validation for quality indicator calculations: positive target/measured yarn count and twist, positive mean and running time, nonnegative standard deviation and break count, integer spindle and break counts, and ordered measurement bounds. Integrate validation before canonical engine calls and add regression tests. No formula or operational data additions.
