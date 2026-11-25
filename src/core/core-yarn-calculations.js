@@ -1,0 +1,134 @@
+// Ring-machine core-yarn calculations, including elastane/Lycra.
+// Draft ratio is defined explicitly as delivery speed / elastane feed speed (> 1).
+// All tex values refer to final yarn linear density unless named "undrafted".
+import { positiveNumber, finiteNumber, integerNumber, boundedNumber } from "./validators.js";
+
+const positive = (v, name) => positiveNumber(v, name);
+const percent = (v, name) => boundedNumber(v, 0, 100, name);
+const count = (v, name) => {
+  const n = integerNumber(v, name);
+  if (n <= 0) throw new Error(name + " sıfırdan büyük tam sayı olmalıdır.");
+  return n;
+};
+
+// Splits a known final core-yarn count into sheath and elastane components by mass share.
+export function coreYarnComposition(totalYarnTex, elastanePercent) {
+  const totalTex = positive(totalYarnTex, "Toplam iplik tex");
+  const share = percent(elastanePercent, "Elastan yüzdesi");
+  const elastaneTex = totalTex * share / 100;
+  const sheathTex = totalTex - elastaneTex;
+  return {
+    totalYarnTex: totalTex,
+    elastanePercent: share,
+    elastaneTex,
+    sheathTex,
+    sheathPercent: 100 - share
+  };
+}
+
+// Converts undrafted filament linear density into its final-yarn contribution.
+// The draft ratio is delivery speed divided by feed speed.
+export function elastaneDraftContribution(undraftedElastaneTex, draftRatio) {
+  const inputTex = positive(undraftedElastaneTex, "Beslenen elastan tex");
+  const draft = positive(draftRatio, "Elastan çekim oranı");
+  if (draft <= 1) throw new Error("Elastan çekim oranı 1'den büyük olmalıdır.");
+  const finalTex = inputTex / draft;
+  return {
+    undraftedElastaneTex: inputTex,
+    draftRatio: draft,
+    finalElastaneTex: finalTex
+  };
+}
+
+export function elastaneDraftFromSpeeds(deliverySpeedMMin, feedSpeedMMin) {
+  const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
+  const feed = positive(feedSpeedMMin, "Elastan besleme hızı");
+  if (delivery <= feed) throw new Error("Çıkış hızı, tanımlanan elastan besleme hızından büyük olmalıdır.");
+  return { deliverySpeedMMin: delivery, feedSpeedMMin: feed, draftRatio: delivery / feed };
+}
+
+export function elastaneFeedSpeed(deliverySpeedMMin, draftRatio) {
+  const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
+  const draft = positive(draftRatio, "Elastan çekim oranı");
+  if (draft <= 1) throw new Error("Elastan çekim oranı 1'den büyük olmalıdır.");
+  return { deliverySpeedMMin: delivery, draftRatio: draft, feedSpeedMMin: delivery / draft };
+}
+
+// Reconstructs final core-yarn count and component mass percentages from component inputs.
+export function coreYarnFromComponents(sheathTex, undraftedElastaneTex, elastaneDraftRatio) {
+  const sheath = positive(sheathTex, "Kılıf ipliği tex");
+  const elastane = elastaneDraftContribution(undraftedElastaneTex, elastaneDraftRatio);
+  const total = sheath + elastane.finalElastaneTex;
+  return {
+    sheathTex: sheath,
+    undraftedElastaneTex: elastane.undraftedElastaneTex,
+    elastaneDraftRatio: elastane.draftRatio,
+    finalElastaneTex: elastane.finalElastaneTex,
+    totalYarnTex: total,
+    elastanePercent: elastane.finalElastaneTex / total * 100,
+    sheathPercent: sheath / total * 100
+  };
+}
+
+// Theoretical mass output. Tex is g/km; delivery is m/min.
+// Efficiency is an optional scenario factor, not a machine guarantee.
+export function ringYarnProductionKgPerHour({ yarnTex, deliverySpeedMMin, spindleCount, efficiencyPercent = 100 }) {
+  const tex = positive(yarnTex, "İplik tex");
+  const speed = positive(deliverySpeedMMin, "Çıkış hızı");
+  const spindles = count(spindleCount, "İğ sayısı");
+  const efficiency = percent(efficiencyPercent, "Verim");
+  const theoreticalKgPerHour = tex * speed * spindles * 60 / 1_000_000;
+  return {
+    theoreticalKgPerHour,
+    scenarioKgPerHour: theoreticalKgPerHour * efficiency / 100,
+    efficiencyPercent: efficiency
+  };
+}
+
+// Calculates component consumption using final yarn tex and actual delivery length.
+export function coreYarnComponentConsumption({ sheathTex, finalElastaneTex, deliverySpeedMMin, spindleCount, efficiencyPercent = 100 }) {
+  const sheath = finiteNumber(sheathTex, "Kılıf tex");
+  const elastane = finiteNumber(finalElastaneTex, "Final elastan tex");
+  if (sheath < 0 || elastane < 0 || sheath + elastane <= 0) {
+    throw new Error("Bileşen tex değerleri negatif olamaz ve toplamları sıfırdan büyük olmalıdır.");
+  }
+  const speed = positive(deliverySpeedMMin, "Çıkış hızı");
+  const spindles = count(spindleCount, "İğ sayısı");
+  const efficiency = percent(efficiencyPercent, "Verim");
+  const factor = speed * spindles * 60 / 1_000_000 * efficiency / 100;
+  const sheathKgPerHour = sheath * factor;
+  const elastaneKgPerHour = elastane * factor;
+  const totalKgPerHour = sheathKgPerHour + elastaneKgPerHour;
+  return {
+    sheathKgPerHour,
+    elastaneKgPerHour,
+    totalKgPerHour,
+    elastanePercent: totalKgPerHour === 0 ? 0 : elastaneKgPerHour / totalKgPerHour * 100,
+    efficiencyPercent: efficiency
+  };
+}
+
+// Twist is spindle revolutions per minute divided by yarn delivery metres per minute.
+export function ringTwistFromSpeed(spindleRpm, deliverySpeedMMin) {
+  const rpm = positive(spindleRpm, "İğ devri");
+  const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
+  return { spindleRpm: rpm, deliverySpeedMMin: delivery, twistTpm: rpm / delivery };
+}
+
+export function ringDeliveryFromTwist(spindleRpm, twistTpm) {
+  const rpm = positive(spindleRpm, "İğ devri");
+  const twist = positive(twistTpm, "Büküm TPM");
+  return { spindleRpm: rpm, twistTpm: twist, deliverySpeedMMin: rpm / twist };
+}
+
+export function ringTravellerSpeedMPerSec(spindleRpm, ringDiameterMm) {
+  const rpm = positive(spindleRpm, "İğ devri");
+  const diameter = positive(ringDiameterMm, "Bilezik çapı");
+  return Math.PI * diameter / 1000 * rpm / 60;
+}
+
+export function specificEnergyKWhPerKg(powerKw, productionKgPerHour) {
+  const power = positive(powerKw, "Güç");
+  const production = positive(productionKgPerHour, "Üretim");
+  return power / production;
+}
