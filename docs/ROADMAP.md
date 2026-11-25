@@ -63,3 +63,6 @@ Add typed calculations and a Turkish interface for linear-density draft, reverse
 
 ## Stage 27 — twist coefficient and twist calculator
 Expose the existing metric and English twist-coefficient helper through the canonical engine. Add a Turkish UI for explicit yarn tex, TPM and spindle rpm inputs; display TPI, both coefficient conventions and theoretical delivery speed. Keep convention notes visible and do not present coefficients as machine settings or strength predictions.
+
+## Stage 28 — measured quality indicators
+Add scalar, measurement-based calculations for signed yarn count deviation, measured twist deviation, CV% from entered mean and standard deviation, and end-break rate per 1000 active-spindle-hours. Add a Turkish calculator screen. Do not infer quality from machine settings, create quality records or predict strength, hairiness, elongation or imperfections.
