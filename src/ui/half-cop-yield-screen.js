@@ -9,7 +9,7 @@ export function renderHalfCopYieldScreen(engine, app) {
   <p class="intro">Yarım kopsların, girilen tam kops net ağırlığına ulaşması için gereken ilave iplik miktarını hesaplar.</p>
   <form id="half-cop-yield-form" novalidate>
     <fieldset><legend>Hesaplama girişleri</legend><div class="grid">
-      <label>Yarım kops bulunan aktif iğ sayısı<input name="spindleCount" type="number" min="1" step="1" value="1824" required></label>
+      <label>Yarım kops bulunan aktif iğ sayısı<input name="spindleCount" type="number" min="1" step="1" placeholder="Yarım kops bulunan aktif iğ sayısı" required></label>
       <label>Tam kops net iplik ağırlığı (g)<input name="fullCopNetGrams" inputmode="decimal" placeholder="Tam kops gramı" required></label>
       <label>Mevcut yarım kops net iplik ağırlığı (g)<input name="currentCopNetGrams" inputmode="decimal" placeholder="Yarım kops gramı" required></label>
     </div></fieldset>

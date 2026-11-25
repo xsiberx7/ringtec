@@ -1,6 +1,6 @@
 # RINGTEX
 
-RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için teknik hesaplama platformudur.
+RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için teknik hesaplama platformudur. Kullanıcı arayüzünün dili Türkçedir; tex, Nm, TPM ve RPM gibi teknik birim/kısaltmalar uluslararası gösterimleriyle korunur.
 
 ## Kapsam
 - Ring iplik ve fitil numarası dönüşümleri: Ne, Nm, tex, dtex.

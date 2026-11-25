@@ -89,3 +89,7 @@ Add canonical calculations for required whole-cop count from target net kg and n
 
 ## Stage 34 — compare cop net weights against a common target
 Extend the Stage 33 cop target screen with two user-entered gross cop weights and tube tares. Reuse canonical gross-minus-tare, required-count and planned-net-mass calculations; register one scalar comparison definition for the A-minus-B required cop count difference. Show both scenarios and their rounding surplus. No package tracking, stock, production records or machine-specific assumptions.
+
+
+## Stage 35 — Turkish interface and explicit machine inputs
+Audit the visible application interface for Turkish language consistency and remove preset spindle-count values from the roving runtime, half-cop completion and pre-run target production screens. Require users to enter the applicable total/active spindle counts for each calculation. Keep technical units and standard abbreviations (tex, Nm, TPM, RPM) unchanged. Add regression tests for the Turkish document language, absence of hard-coded spindle defaults in those screens, and rejection of missing spindle-count inputs. No calculation definition or machine constant is added.
