@@ -86,13 +86,39 @@ export function listCalculations(registry) {
   if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
   return [...registry.values()].map(({ calculate, ...metadata }) => metadata);
 }
+export function validateCalculationInputs(definition, values) {
+  if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Calculation inputs must be an object.");
+  const prototype = Object.getPrototypeOf(values);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error("Calculation inputs must be a plain object.");
+  const allowed = new Set(definition.inputs.map(({ name }) => name));
+  const safeValues = {};
+  for (const key of Reflect.ownKeys(values)) {
+    if (typeof key !== "string") throw new Error("Calculation input keys must be strings.");
+    const descriptor = Object.getOwnPropertyDescriptor(values, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw new Error("Calculation inputs must be enumerable data properties.");
+    if (!allowed.has(key)) throw new Error("Unknown inputs: " + key);
+    Object.defineProperty(safeValues, key, { value: descriptor.value, enumerable: true, writable: true, configurable: true });
+  }
+  for (const spec of definition.inputs) {
+    const value = Object.hasOwn(safeValues, spec.name) ? safeValues[spec.name] : undefined;
+    if (value === undefined) {
+      if (spec.required !== false) throw new Error("Missing input: " + spec.name);
+      continue;
+    }
+    const type = spec.type ?? "number";
+    if (typeof value !== type || (type === "number" && !Number.isFinite(value))) throw new Error("Invalid input type/value: " + spec.name);
+    if (type === "number" && spec.integer && !Number.isInteger(value)) throw new Error(spec.name + " must be an integer.");
+    if (type === "number" && spec.min !== undefined && value < spec.min) throw new Error(spec.name + " is below its minimum.");
+    if (type === "number" && spec.max !== undefined && value > spec.max) throw new Error(spec.name + " exceeds its maximum.");
+    if (spec.enum && !spec.enum.includes(value)) throw new Error("Unsupported value for " + spec.name);
+  }
+  return safeValues;
+}
 export function runRegisteredCalculation(registry, id, inputValues) {
   const definition = getCalculation(registry, id);
   if (!definition) throw new Error("Unknown ring calculation: " + id);
-  if (!inputValues || typeof inputValues !== "object" || Array.isArray(inputValues)) throw new Error("Calculation inputs must be an object.");
-  const missing = definition.inputs.filter(({ name, required = true }) => required && !Object.hasOwn(inputValues, name));
-  if (missing.length) throw new Error("Missing inputs: " + missing.map(({ name }) => name).join(", "));
-  const value = definition.calculate(inputValues);
+  const safeValues = validateCalculationInputs(definition, inputValues);
+  const value = definition.calculate(Object.freeze(safeValues));
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error("Calculation returned a non-finite numeric result.");
-  return { calculationId: definition.id, domain: definition.domain, value, unit: definition.outputUnit, formula: definition.formula, version: definition.version, source: definition.source, assumptions: [...definition.assumptions], inputs: { ...inputValues } };
+  return { calculationId: definition.id, domain: definition.domain, value, unit: definition.outputUnit, formula: definition.formula, version: definition.version, source: definition.source, assumptions: [...definition.assumptions], inputs: { ...safeValues } };
 }
