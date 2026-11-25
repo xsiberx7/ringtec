@@ -116,3 +116,7 @@ Add regression checks that every canonical calculation explicitly exposes a sour
 
 ## Stage 41 — calculation result trace audit
 Verify deterministic calculation results preserve calculation ID, domain, output unit, formula, version, source attribution (including null), assumptions and exact entered inputs. Confirm returned trace objects and nested inputs/assumptions are immutable. No formulas, machine settings or source claims are added.
+
+
+## Stage 42 — canonical input schema integrity audit
+Add regression coverage for supported input types, boolean required/integer flags, finite numeric bounds, ordered ranges, non-empty unique enum values, rejection of unknown inputs and enforcement of required inputs. Do not invent per-input units or machine constraints; add no formulas or defaults.
