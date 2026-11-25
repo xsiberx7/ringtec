@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
+  elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
+  coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist,
+  ringTravellerSpeedMPerSec, specificEnergyKWhPerKg
+} from "../src/core/core-yarn-calculations.js";
+
+test("core yarn composition separates sheath and elastane shares", () => {
+  assert.deepEqual(coreYarnComposition(20, 5), {
+    totalYarnTex: 20, elastanePercent: 5, elastaneTex: 1, sheathTex: 19, sheathPercent: 95
+  });
+  assert.throws(() => coreYarnComposition(20, 101));
+});
+
+test("elastane draft is based on delivery/feed speed and linear density", () => {
+  assert.deepEqual(elastaneDraftContribution(4, 4), {
+    undraftedElastaneTex: 4, draftRatio: 4, finalElastaneTex: 1
+  });
+  assert.equal(elastaneDraftFromSpeeds(120, 30).draftRatio, 4);
+  assert.equal(elastaneFeedSpeed(120, 4).feedSpeedMMin, 30);
+  assert.throws(() => elastaneDraftContribution(4, 1));
+  assert.throws(() => elastaneDraftFromSpeeds(30, 30));
+});
+
+test("core yarn count and component percentages are reconstructed", () => {
+  const r = coreYarnFromComponents(19, 4, 4);
+  assert.equal(r.totalYarnTex, 20);
+  assert.equal(r.finalElastaneTex, 1);
+  assert.equal(r.elastanePercent, 5);
+  assert.equal(r.sheathPercent, 95);
+});
+
+test("ring yarn theoretical and efficiency-adjusted production", () => {
+  const r = ringYarnProductionKgPerHour({
+    yarnTex: 20, deliverySpeedMMin: 20, spindleCount: 1000, efficiencyPercent: 90
+  });
+  assert.equal(r.theoreticalKgPerHour, 24);
+  assert.equal(r.scenarioKgPerHour, 21.6);
+  assert.throws(() => ringYarnProductionKgPerHour({yarnTex:20,deliverySpeedMMin:20,spindleCount:0}));
+});
+
+test("core yarn component consumption sums to total production", () => {
+  const r = coreYarnComponentConsumption({
+    sheathTex: 19, finalElastaneTex: 1, deliverySpeedMMin: 20, spindleCount: 1000
+  });
+  assert.equal(r.sheathKgPerHour, 22.8);
+  assert.equal(r.elastaneKgPerHour, 1.2);
+  assert.equal(r.totalKgPerHour, 24);
+  assert.equal(r.elastanePercent, 5);
+});
+
+test("ring twist and delivery are reciprocal", () => {
+  assert.equal(ringTwistFromSpeed(12000, 20).twistTpm, 600);
+  assert.equal(ringDeliveryFromTwist(12000, 600).deliverySpeedMMin, 20);
+});
+
+test("ring traveller surface speed and specific energy are calculated", () => {
+  assert.ok(Math.abs(ringTravellerSpeedMPerSec(18000, 45) - Math.PI * 0.045 * 300) < 1e-10);
+  assert.equal(specificEnergyKWhPerKg(120, 24), 5);
+  assert.throws(() => specificEnergyKWhPerKg(120, 0));
+});
