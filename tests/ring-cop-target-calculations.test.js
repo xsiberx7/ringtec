@@ -14,7 +14,10 @@ test("planned net mass is based on net cop mass and integer cop count", () => {
 });
 
 test("target plan reports surplus from whole-cop rounding", () => {
-  assert.deepEqual(ringCopTargetPlan({ targetNetKg: 100, netCopGrams: 1200 }), { requiredCopCount: 84, plannedNetKg: 100.8, surplusNetKg: 0.8 });
+  const plan = ringCopTargetPlan({ targetNetKg: 100, netCopGrams: 1200 });
+  assert.equal(plan.requiredCopCount, 84);
+  assert.equal(plan.plannedNetKg, 100.8);
+  assert.ok(Math.abs(plan.surplusNetKg - 0.8) < 1e-10);
 });
 
 test("invalid masses and non-integer cop counts are rejected", () => {
