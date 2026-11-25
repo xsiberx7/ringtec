@@ -8,6 +8,7 @@ import { createTargetProductionCalculationDefinitions } from "./register-target-
 import { createDraftingCalculationDefinitions } from "./register-drafting-calculations.js";
 import { createQualityIndicatorCalculationDefinitions } from "./register-quality-indicator-calculations.js";
 import { createRingKinematicsCalculationDefinitions } from "./register-ring-kinematics-calculations.js";
+import { createRingPackageGeometryCalculationDefinitions } from "./register-ring-package-geometry-calculations.js";
 
 export function createRieterRingCalculationEngine() {
   const engine = createCalculationEngine({ domain: "ring-spinning" });
@@ -19,7 +20,8 @@ export function createRieterRingCalculationEngine() {
     ...createTargetProductionCalculationDefinitions(),
     ...createDraftingCalculationDefinitions(),
     ...createQualityIndicatorCalculationDefinitions(),
-    ...createRingKinematicsCalculationDefinitions()
+    ...createRingKinematicsCalculationDefinitions(),
+    ...createRingPackageGeometryCalculationDefinitions()
   ]);
   return engine;
 }
