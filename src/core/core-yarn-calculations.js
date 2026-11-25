@@ -159,3 +159,21 @@ export function elastanePercentFromTex(totalYarnTex, finalElastaneTex) {
   if (elastane >= total) throw new Error("Final elastan tex, toplam iplik tex değerinden küçük olmalıdır.");
   return elastane / total * 100;
 }
+
+
+// Additional yarn mass required to bring one half-cop on each active spindle
+// up to the entered full-cop net mass. All masses are net yarn grams.
+export function ringHalfCopFillYieldKg({ spindleCount, fullCopNetGrams, currentCopNetGrams }) {
+  const spindles = count(spindleCount, "Yarım kops bulunan aktif iğ sayısı");
+  const full = positive(fullCopNetGrams, "Tam kops net iplik ağırlığı");
+  const current = positive(currentCopNetGrams, "Mevcut yarım kops net iplik ağırlığı");
+  if (current >= full) throw new Error("Yarım kopsun mevcut net ağırlığı, tam kops net ağırlığından küçük olmalıdır.");
+  const additionalGramsPerCop = full - current;
+  return {
+    spindleCount: spindles,
+    fullCopNetGrams: full,
+    currentCopNetGrams: current,
+    additionalGramsPerCop,
+    additionalYarnKg: spindles * additionalGramsPerCop / 1000
+  };
+}
