@@ -1,11 +1,12 @@
 // Typed RINGTEX skill calculations registered in the single canonical Rieter RING engine.
-import { toTex, fromTex, twistConversions, copWeight, rovingPackageLength, ringRovingFeedMetrics, rovingPackageRuntimeMinutes, ringRovingMachineConsumptionKgPerHour } from "./skill-calculations.js";
+import { toTex, fromTex, twistConversions, twistCoefficient, copWeight, rovingPackageLength, ringRovingFeedMetrics, rovingPackageRuntimeMinutes, ringRovingMachineConsumptionKgPerHour } from "./skill-calculations.js";
 
 const DOMAIN = "ring-spinning";
 const VERSION = "1.0.0";
 const SOURCE = "RINGTEX validated unit-conversion and package-mass helper equations; count-system constants and conventions are stated explicitly in each formula.";
 const ASSUMPTIONS = Object.freeze([
   "Count conversions use tex, dtex, Nm and English cotton count Ne conventions.",
+  "Twist coefficients use the explicitly declared metric alpha_m = TPM × sqrt(tex) / 1000 and English alpha_e = TPI / sqrt(Ne) conventions; they are not interchangeable without conversion context.",
   "The Ne conversion constant is 590.5 and must not be silently substituted with another convention.",
   "Cop net mass excludes the entered empty cardboard-tube tare only.",
   "Package calculations are arithmetic mass balances, not machine-specific operating recommendations.",
