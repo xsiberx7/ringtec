@@ -1,28 +1,30 @@
 # RINGTEX
 
-RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için mühendislik hesaplama motorudur. Başka üretici, makine ailesi veya tekstil prosesi ürün kapsamına alınmaz.
+RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için teknik eğitim, hesaplama ve senaryo simülasyonu platformudur.
 
 ## Kapsam
-- Ring iplik numarası ve birim dönüşümleri: Ne, Nm, tex, dtex.
-- Fitil (roving) numarası, toplam çekim, besleme hızı, saatlik fitil tüketimi ve bobin ihtiyacı; özlü iplikte fitil/kılıf tüketimi elastandan ayrı.
-- Ring iplik bükümü: TPM/TPI, doğrulanmış büküm katsayısı konvansiyonları.
+- Ring iplik ve fitil numarası dönüşümleri: Ne, Nm, tex, dtex.
+- Fitil toplam çekimi, besleme hızı, tüketimi, bobin uzunluğu ve tahmini bobin bitiş süresi.
 - Rieter RING iğ devri, çıkış hızı, büküm ve çekim ilişkileri.
-- Rieter RING makinesinin doğrulanmış konfigürasyonuna göre iğ sayısı, aktif iğ, bilezik/gezdirici ve teorik üretim.
-- Ring iplik üretimi: teorik kg/saat, açıkça girilen verim senaryosu, vardiya/gün üretimi.
-- Ring kopu/masurası: brüt, dara, net ağırlık ve kop adedi.
-- Rieter RING üzerinde desteklendiği doğrulanmış özlü iplik uygulamasında Lycra/elastan: kılıf/öz tex, elastan yüzdesi, çekim/besleme ilişkisi ve bileşen tüketimi.
-- Enerji ve özgül enerji: yalnızca girilen güç ve üretim verileriyle.
-- Rieter RING teknik dokümanları, kaynak izi ve onaylı makine parametreleri.
+- Açıkça girilen toplam/aktif iğ sayısına göre teorik ring üretimi ve fitil tüketimi.
+- Ring iplik bükümü: TPM/TPI ve açıkça belirtilen dönüşüm konvansiyonları.
+- Ring kopu/masurası: brüt, dara ve net ağırlık.
+- Yalnızca Rieter RING üzerinde desteklendiği doğrulanmış özlü iplik uygulamalarında Lycra/elastan bileşen hesapları.
+- Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
 
 ## Kesin kapsam dışı
-Diğer üreticiler; open-end/rotor, air-jet, ayrı compact makine ailesi, dokuma, örme, boya/terbiye; genel karışım reçeteleri; stok, sipariş, kalite, bakım veya canlı fabrika yönetimi.
+Diğer üreticiler ve makine aileleri; open-end/rotor, air-jet, ayrı compact makine ailesi, dokuma, örme, boya/terbiye; stok, sipariş, kalite, bakım veya canlı fabrika yönetimi; elektrik, güç ve enerji hesaplamaları.
 
 ## Doğruluk kuralları
-- Bütün hesaplamalar tek ortak hesaplama motoru ve registry üzerinden yürütülür.
-- Her formül birim, konvansiyon, varsayım, sürüm ve kaynak izi taşır.
-- Rieter dokümanından çıkarılan parametreler uzman onayı olmadan etkinleştirilmez.
-- Teorik üretim, senaryo üretimi ve ölçülmüş gerçek üretim birbirinden ayrılır.
-- Makine modeli ve opsiyon konfigürasyonu doğrulanmadan hız/çekim/ayar limiti önerilmez.
+- Bütün hesaplamalar tek ortak hesaplama motoru üzerinden yürütülür.
+- Formüller, birimler, varsayımlar, sürümler ve kaynaklar izlenebilir olmalıdır.
+- OCR/PDF ile çıkarılan teknik parametreler uzman onayı olmadan hesaplamalarda etkinleştirilmez.
+- Teorik üretim, açıkça tanımlanmış senaryo üretimi ve ölçülmüş gerçek üretim birbirinden ayrılır.
+- Makine modeli ve opsiyon konfigürasyonu doğrulanmadan hız, çekim veya ayar limiti önerilmez.
+- Fitil bobini bitiş süresi kesintisiz çalışma varsayımına dayalı teorik tahmindir; duruş, kopuş, ekleme, bobin değişimi ve atık kendiliğinden varsayılmaz.
+
+## Uygulama
+index.html dosyasını modern bir tarayıcıda açın. Fitil bobini ekranı, mevcut canonical Rieter RING hesaplama motorunu kullanır.
 
 ## Test
-`npm test` ile çekirdek testleri çalıştırın.
+npm test ile çekirdek ve form-adaptör testlerini çalıştırın.

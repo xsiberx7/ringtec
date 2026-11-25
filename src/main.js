@@ -1,0 +1,34 @@
+import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
+import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
+const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function panel(){return `
+<section class="panel"><div class="panel-heading"><div><p class="eyebrow">RIETER RING · TEKNİK HESAPLAMA</p><h2>Fitil bobini bitiş süresi</h2></div><span class="pill">Teorik hesap</span></div>
+<p class="intro">Bobin ağırlığı, fitil numarası ve ring çalışma değerlerinden bobinin tahmini bitiş süresini ve makinenin toplam fitil tüketimini hesaplayın.</p>
+<form id="roving-form" novalidate>
+<fieldset><legend>1. Fitil ve iplik numarası</legend><div class="grid">
+<label>Fitil numarası<div class="pair"><input name="rovingCount" inputmode="decimal" placeholder="Fitil numarası" required><select name="rovingUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></div></label>
+<label>Çıkış iplik numarası<div class="pair"><input name="yarnCount" inputmode="decimal" placeholder="İplik numarası" required><select name="yarnUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></div></label></div>
+<p class="hint">Özlü iplikte toplam iplik numarası değil, fitilin oluşturduğu kılıf bileşeninin tex değeri kullanılmalıdır.</p></fieldset>
+<fieldset><legend>2. Bobin ağırlığı</legend><label class="mode">Hesaplama türü<select name="remainingMode" id="mode"><option value="full">Dolu fitil bobini</option><option value="remaining">Kısmen kullanılmış bobin – kalan net fitil</option></select></label>
+<div id="full" class="grid"><label>Dolu bobin ağırlığı (g)<input name="grossBobbinGrams" inputmode="decimal" placeholder="Bobin + fitil" required></label><label>Boş masura darası (g)<input name="cardboardTubeTareGrams" inputmode="decimal" placeholder="Boş masura" required></label></div>
+<div id="remaining" class="grid" hidden><label>Kalan net fitil ağırlığı (g)<input name="remainingNetRovingGrams" inputmode="decimal" placeholder="Masura hariç fitil" required></label></div></fieldset>
+<fieldset><legend>3. Rieter RING çalışma değerleri</legend><div class="grid">
+<label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="İğ devri" required></label><label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Tur/metre" required></label>
+<label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" value="1824" required></label><label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" value="1824" required></label></div>
+<p class="hint">1824 başlangıç değeridir; makinenizin gerçek toplam ve aktif iğ sayılarını doğrulayın.</p></fieldset>
+<button class="primary" type="submit">Bitiş süresini hesapla</button><p id="error" class="error" role="alert" hidden></p></form>
+<section id="results" class="results" aria-live="polite" hidden></section>
+<p class="disclaimer">Tahmin kesintisiz çalışma varsayımına dayanır. Duruşlar, fitil kopuşları, ekleme, bobin değişimi, atık ve bobinler arasındaki doluluk farkları hesaba katılmaz. Makineye özgü ayar veya çalışma limiti önermez.</p></section>`;}
+function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});return `
+<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Fitil bobini tahmini bitişi</h3></div><span class="pill">Kesintisiz çalışma</span></div>
+<div class="results-grid"><article class="metric featured"><span>Bobinin kalan çalışma süresi</span><strong>${safe(formatDuration(r.runtimeMinutes))}</strong><small>Tahmini bitiş: ${safe(end)}</small></article>
+<article class="metric"><span>Net fitil ağırlığı</span><strong>${fmt(r.netRovingGrams)} g</strong></article><article class="metric"><span>Hesaplanan fitil uzunluğu</span><strong>${fmt(r.packageLengthM)} m</strong></article>
+<article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.feedSpeedMPerMin)} m/dak</strong></article><article class="metric"><span>Toplam çekim</span><strong>${fmt(r.totalDraft)} kat</strong></article>
+<article class="metric"><span>Makine toplam fitil tüketimi</span><strong>${fmt(r.machineConsumptionKgPerHour)} kg/saat</strong><small>Girilen aktif iğ sayısına göre</small></article></div>
+<p class="hint">Fitil tex: ${fmt(r.rovingTex)} · Çıkış bileşeni tex: ${fmt(r.outputYarnTex)}</p>`;}
+function render(){app.innerHTML=panel();const form=document.querySelector("#roving-form"),mode=document.querySelector("#mode"),full=document.querySelector("#full"),remaining=document.querySelector("#remaining"),error=document.querySelector("#error"),out=document.querySelector("#results");
+const change=()=>{const rem=mode.value==="remaining";full.hidden=rem;remaining.hidden=!rem;full.querySelectorAll("input").forEach(x=>x.required=!rem);remaining.querySelectorAll("input").forEach(x=>x.required=rem);error.hidden=true;out.hidden=true;};mode.addEventListener("change",change);change();
+form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidden=true;try{const r=calculateRovingRuntime(engine,Object.fromEntries(new FormData(form).entries()));out.innerHTML=result(r);out.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});}
+document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav [data-panel]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.panel==="roving-runtime")render();else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Şimdilik Fitil bobini ekranı kullanılabilir.</p></section>';}));
+render();
