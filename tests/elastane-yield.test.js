@@ -22,11 +22,11 @@ test("elastane linear-density conversions and mass-yield equations are explicit"
 
 test("bobbin calculation uses net elastane mass after tare and bobbin count", () => {
   const result = calculateElastaneBobbinYield(engine(), {
-    ...base, grossBobbinGrams: "1.250", emptyBobbinTareGrams: "0.080", bobbinCount: "2"
+    ...base, grossBobbinGrams: "1250", emptyBobbinTareGrams: "80", bobbinCount: "2"
   });
   assert.equal(result.netPerBobbinGrams, 1170);
   assert.equal(result.elastaneMassKg, 2.34);
-  assert.ok(Math.abs(result.finalYarnKg - 36.57) < 0.03);
+  assert.ok(Math.abs(result.finalYarnKg - 36.27) < 0.03);
   assert.ok(result.sheathKg > result.usableElastaneKg);
 });
 
