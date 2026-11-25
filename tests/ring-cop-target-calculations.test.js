@@ -21,8 +21,8 @@ test("target plan reports surplus from whole-cop rounding", () => {
 });
 
 test("A/B cop target comparison returns count A minus count B", () => {
-  assert.equal(compareRingCopTargetCounts({ targetNetKg: 100, netCopGramsA: 1000, netCopGramsB: 2000 }), 500);
-  assert.equal(compareRingCopTargetCounts({ targetNetKg: 100, netCopGramsA: 2000, netCopGramsB: 1000 }), -500);
+  assert.equal(compareRingCopTargetCounts({ targetNetKg: 100, netCopGramsA: 1000, netCopGramsB: 2000 }), 50);
+  assert.equal(compareRingCopTargetCounts({ targetNetKg: 100, netCopGramsA: 2000, netCopGramsB: 1000 }), -50);
   assert.equal(compareRingCopTargetCounts({ targetNetKg: 100, netCopGramsA: 1250, netCopGramsB: 1250 }), 0);
 });
 
