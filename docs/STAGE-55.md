@@ -21,4 +21,4 @@
 - No factory operational records or live integrations were added.
 
 ## Verification status
-The repository's Node test suite was not executable in this GitHub-only session. The commit includes regression tests; a successful CI or local `npm test` run is still required before treating the stage as fully verified.
+GitHub Actions CI completed successfully on Node.js 22: `npm test` passed all 176 tests (176 passed, 0 failed).
