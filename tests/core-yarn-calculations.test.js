@@ -4,7 +4,7 @@ import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
   coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist,
-  ringTravellerSpeedMPerSec, specificEnergyKWhPerKg
+  ringTravellerSpeedMPerSec
 } from "../src/core/core-yarn-calculations.js";
 
 test("core yarn composition separates sheath and elastane shares", () => {
