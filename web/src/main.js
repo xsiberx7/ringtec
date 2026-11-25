@@ -358,3 +358,33 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       .catch(error => console.warn("RINGTEX çevrimdışı desteği etkinleştirilemedi:", error));
   }, { once: true });
 }
+
+
+// Stage 17: history-backed panel navigation for browser and Android WebView back.
+let currentPanel = firstButton?.dataset.panel ?? "count";
+function setPanel(panelId, updateHistory = false) {
+  if (panelId === "teacher") renderTeacher();
+  else if (panelId === "knowledge") renderKnowledge();
+  else render(panelId);
+  nav.querySelectorAll("button[data-panel]").forEach(item =>
+    item.setAttribute("aria-pressed", String(item.dataset.panel === panelId)));
+  currentPanel = panelId;
+  if (updateHistory) history.pushState({ ringtexPanel: panelId }, "", `#${panelId}`);
+}
+nav.addEventListener("click", event => {
+  const button = event.target.closest("button[data-panel]");
+  if (button && (panels[button.dataset.panel] || ["teacher","knowledge"].includes(button.dataset.panel))) {
+    setPanel(button.dataset.panel, true);
+  }
+});
+window.addEventListener("popstate", event => {
+  const panelId = event.state?.ringtexPanel ?? location.hash.slice(1);
+  if (panels[panelId] || ["teacher","knowledge"].includes(panelId)) setPanel(panelId);
+  else setPanel("count");
+});
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && (panels[currentPanel] || ["teacher","knowledge"].includes(currentPanel))) {
+    if (history.state?.ringtexPanel) history.back();
+  }
+});
+history.replaceState({ ringtexPanel: currentPanel }, "", location.hash || "#count");
