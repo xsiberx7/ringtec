@@ -1,19 +1,28 @@
-# TEXORA-AI Mini Skills platform
+# RINGTEX ring-machine calculation modules
 
-TEXORA-AI remains the repository and platform identity. RINGTEX is a focused ring-yarn skill within the platform.
+The repository remains `TEXORA-AI`; the product scope is exclusively RINGTEX: ring yarn and ring-spinning machine engineering.
 
 ## Principles
-- Mini Skills are discoverable modules backed by shared calculation services and explicit units.
-- The initial catalog is descriptive; UI integration and comprehensive test coverage are future stages.
-- OCR values are candidates only: include provenance and confidence, require confirmation and never silently feed unconfirmed values.
-- Calculations are technical/educational and scenario-based, not live production/inventory/order management.
-- KH remains a placeholder until its definition, units and formula source are confirmed.
-- Formula conventions, assumptions, rounding and test vectors must be recorded before release.
+- Every module is a thin domain layer over the same calculation engine and registry.
+- Inputs have explicit units, allowed ranges and validation rules.
+- Every result exposes its formula, assumptions, source reference and calculation trace.
+- OCR/PDF extraction creates candidate technical values with confidence and provenance; user confirmation is mandatory.
+- This is a technical calculation and simulation platform, not live factory management.
 
-## Initial skill catalog
-Count conversions; twist conversions and coefficients; draft; cop gross/tare/net/total; elastane composition; theoretical production (formula validation pending); document reader; scenario compare; KH placeholder.
-## Cop / bobbin weight convention
-- Gross bobbin weight includes the yarn package and its cardboard tube.
-- Tare means the empty cardboard tube only; no plastic tube or other carrier tare is modeled.
+## Active module catalog
+1. Yarn count: Ne, Nm, tex, dtex.
+2. Ring twist: TPM, TPI and sourced twist coefficients.
+3. Ring drafting: total draft and machine-zone draft calculations.
+4. Rieter ring machine: spindle configuration, spindle speed, delivery speed and theoretical production.
+5. Ring cop/package: gross weight, cardboard tube tare, net yarn weight and total net mass.
+6. Ring machine scenarios: compare validated Rieter ring-machine configurations.
+7. Rieter technical references: reviewed machine parameters and source traceability.
+
+## Removed from scope
+Elastane composition, blend recipes, generic product scenarios, generic KH placeholder, non-ring spinning technologies, weaving, knitting, dyeing/finishing and operational ERP-like workflows.
+
+## Ring cop / bobbin weight convention
+- Gross bobbin weight includes yarn and its cardboard tube.
+- Tare is the empty cardboard tube only.
 - Net yarn per bobbin = gross bobbin weight − cardboard tube tare.
 - Aggregate net yarn kg = net yarn per bobbin (g) × integer bobbin count ÷ 1000.
