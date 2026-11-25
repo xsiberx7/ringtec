@@ -43,7 +43,7 @@ test("roving package length and runtime derive from net bobbin mass and tex", ()
   const rateInput = { spindleRpm: 18000, twistTpm: 800, rovingTex: 500, outputYarnTex: 25 };
   const deliveryMPerMin = 18000 / 800;
   const feedMPerMin = deliveryMPerMin / (500 / 25);
-  assert.equal(engine.run("ring.roving.feed-speed", rateInput).value, feedMPerMin);
+  assert.equal(engine.run("ring.roving.feed-speed-from-spindle", rateInput).value, feedMPerMin);
   const runtime = engine.run("ring.roving.package-runtime", { ...packageInput, ...rateInput }).value;
   assert.equal(runtime, expectedLengthM / feedMPerMin);
   const remaining = engine.run("ring.roving.remaining-runtime", { remainingNetRovingGrams: 585, ...rateInput }).value;
@@ -58,5 +58,5 @@ test("roving consumption scales by active spindles and rejects impossible counts
   assert.equal(engine.run("ring.roving.machine-consumption", input).value, expectedKgPerHour);
   assert.throws(() => engine.run("ring.roving.machine-consumption", { ...input, activeSpindleCount: 1825 }));
   assert.throws(() => engine.run("ring.roving.package-length", { grossBobbinGrams: 80, cardboardTubeTareGrams: 80, rovingTex: 500 }));
-  assert.throws(() => engine.run("ring.roving.feed-speed", { spindleRpm: 18000, twistTpm: 800, rovingTex: 20, outputYarnTex: 25 }));
+  assert.throws(() => engine.run("ring.roving.feed-speed-from-spindle", { spindleRpm: 18000, twistTpm: 800, rovingTex: 20, outputYarnTex: 25 }));
 });
