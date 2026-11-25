@@ -97,3 +97,7 @@ Audit the visible application interface for Turkish language consistency and rem
 
 ## Stage 36 — activate count conversion and production navigation
 Add a Turkish yarn-count conversion screen for Ne, Nm, tex and dtex using the existing canonical conversion definitions. Connect the existing count conversion navigation item to this screen and connect the production navigation item to the existing target production planner. Add tests for conversion directions, decimal-comma inputs, invalid values and navigation routing. Do not add duplicate formulas or new machine assumptions.
+
+
+## Stage 37 — mobile and input validation audit
+Reusable Turkish validation helpers for installed/active spindle counts and percentage scenario bounds. Applied to target planning and roving runtime calculations. Prevent target plan submission when required native form inputs are invalid, and reject missing/non-finite quality measurement values. Improve mobile navigation and touch-target minimum sizing. Add regression tests for validator behavior.
