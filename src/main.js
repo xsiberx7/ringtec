@@ -4,6 +4,7 @@ import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.j
 import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources.js";
 import { KNOWLEDGE_CATEGORIES, TECHNICAL_KNOWLEDGE, searchTechnicalKnowledge, knowledgeStatusSummary } from "./core/technical-knowledge.js";
 import { FORMULA_CATALOG } from "./core/formula-catalog.js";
+import { answerTechnicalQuestion } from "./core/technical-teacher.js";
 
 const app = document.querySelector("#app");
 const nav = document.querySelector("nav");
@@ -240,6 +241,53 @@ function renderKnowledge() {
   updateKnowledgeResults();
 }
 
+function renderTeacher() {
+  app.innerHTML = `
+    <section class="knowledge-library teacher-panel">
+      <div class="panel-heading">
+        <h2>RINGTEX teknik öğretmen</h2>
+        <p>Tekstil sorularını mevcut bilgi kayıtları ve formül kataloğunda arar; kaynak durumunu açıkça belirtir.</p>
+      </div>
+      <form id="teacher-form">
+        <div class="field">
+          <label for="teacher-question">Teknik sorun veya öğrenmek istediğiniz konu</label>
+          <textarea id="teacher-question" rows="4" maxlength="1000" required placeholder="Ör. Nm ile Tex arasındaki dönüşüm nasıl yapılır?"></textarea>
+        </div>
+        <button class="calculate" type="submit">Teknik yanıtı ara</button>
+      </form>
+      <section class="teacher-response" aria-live="polite" aria-atomic="true">
+        <h3>Yanıt ve kaynak durumu</h3>
+        <p id="teacher-confidence" class="source-status">Henüz soru sorulmadı.</p>
+        <pre id="teacher-answer">Bir soru yazın. Sistem yalnızca mevcut formül ve doğrulanmış bilgi kayıtlarına dayanır.</pre>
+        <p id="teacher-references" class="knowledge-card-meta"></p>
+      </section>
+      <p class="note">Önemli: Bu aşama yerel arama ve kaynak eşleştirme altyapısıdır; harici üretken yapay zekâ bağlantısı değildir. Kaynak bulunmayan teknik sorular kesin cevap gibi sunulmaz.</p>
+    </section>`;
+  const form = app.querySelector("#teacher-form");
+  const question = app.querySelector("#teacher-question");
+  const answer = app.querySelector("#teacher-answer");
+  const confidence = app.querySelector("#teacher-confidence");
+  const references = app.querySelector("#teacher-references");
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+      const result = answerTechnicalQuestion(question.value);
+      answer.textContent = result.answer;
+      confidence.textContent = ({
+        SOURCE_BACKED: "Kaynakla doğrulanmış kayıt bulundu",
+        FORMULA_REFERENCE: "Formül kataloğu eşleşmesi · harici standart doğrulaması değildir",
+        NO_MATCH: "Doğrulanmış eşleşme bulunamadı"
+      })[result.confidence];
+      const ids = [...result.knowledgeIds, ...result.formulaIds, ...result.sourceIds];
+      references.textContent = ids.length ? `Referans kimlikleri: ${ids.join(" · ")}` : "Referans kimliği bulunmuyor.";
+    } catch (error) {
+      answer.textContent = error instanceof Error ? error.message : "Soru işlenemedi.";
+      confidence.textContent = "Girdi kontrolü";
+      references.textContent = "";
+    }
+  });
+}
+
 function render(panelId) {
   const activePanelId = panels[panelId] ? panelId : "count";
   const panel = panels[activePanelId];
@@ -284,7 +332,7 @@ function render(panelId) {
 nav.addEventListener("click", event => {
   const button = event.target.closest("button[data-panel]");
   if (!button) return;
-  if (button.dataset.panel === "knowledge") {
+  if (button.dataset.panel === "teacher") {\n    nav.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));\n    renderTeacher();\n    return;\n  }\n  if (button.dataset.panel === "knowledge") {
     nav.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     renderKnowledge();
     return;
