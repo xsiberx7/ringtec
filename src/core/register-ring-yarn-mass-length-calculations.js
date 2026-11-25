@@ -18,7 +18,7 @@ export function createRingYarnMassLengthCalculationDefinitions() {
   return [
     make("ring.package.yarn-length-from-net-mass", "Net kops kütlesinden teorik iplik uzunluğu", [n("netYarnMassKg"), n("yarnTex")], "m", "L (m) = net iplik kütlesi (kg) × 1.000.000 / tex", input => ringYarnLengthFromNetMassM(input)),
     make("ring.package.net-mass-from-yarn-length", "İplik uzunluğundan teorik net kütle", [n("yarnLengthM"), n("yarnTex")], "kg", "m (kg) = iplik uzunluğu (m) × tex / 1.000.000", input => ringYarnNetMassFromLengthKg(input)),
-    make("ring.package.compare-lengths-equal-mass", "Eşit net kütlede iki iplik numarasının uzunluk karşılaştırması", [n("netYarnMassKg"), n("yarnTexA"), n("yarnTexB")], "m", "Her iplik için L (m) = net kütle (kg) × 1.000.000 / ilgili tex", input => compareRingYarnLengthsAtEqualMass(input)),
-    make("ring.package.compare-masses-equal-length", "Eşit uzunlukta iki iplik numarasının kütle karşılaştırması", [n("yarnLengthM"), n("yarnTexA"), n("yarnTexB")], "kg", "Her iplik için m (kg) = uzunluk (m) × ilgili tex / 1.000.000", input => compareRingYarnMassesAtEqualLength(input))
+    make("ring.package.compare-lengths-equal-mass", "Eşit net kütlede iki iplik numarasının uzunluk karşılaştırması", [n("netYarnMassKg"), n("yarnTexA"), n("yarnTexB")], "m", "Her iplik için L (m) = net kütle (kg) × 1.000.000 / ilgili tex", input => compareRingYarnLengthsAtEqualMass(input).differenceM),
+    make("ring.package.compare-masses-equal-length", "Eşit uzunlukta iki iplik numarasının kütle karşılaştırması", [n("yarnLengthM"), n("yarnTexA"), n("yarnTexB")], "kg", "Her iplik için m (kg) = uzunluk (m) × ilgili tex / 1.000.000", input => compareRingYarnMassesAtEqualLength(input).differenceKg)
   ];
 }
