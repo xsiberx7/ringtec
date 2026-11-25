@@ -42,3 +42,24 @@
   font-size: 0.88rem;
   line-height: 1.5;
 }
+
+
+/* Technical knowledge library */
+.knowledge-library{background:#fff;border:1px solid #dce5e9;border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px rgba(18,53,74,.06)}
+.knowledge-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:18px 0 22px}
+.knowledge-stats div{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid #dce5e9;border-radius:10px;background:#f6f9fa}
+.knowledge-stats strong{font-size:1.35rem;color:#17627c;font-variant-numeric:tabular-nums}
+.knowledge-stats span,.knowledge-card-meta{font-size:.82rem;color:#617581}
+.knowledge-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-bottom:18px}
+.knowledge-empty{padding:18px;border:1px dashed #b9cbd3;border-radius:11px;background:#f7fafb;line-height:1.55}
+.knowledge-empty p{margin-bottom:0;color:#536773}
+.knowledge-card,.formula-card{padding:16px 0;border-bottom:1px solid #dce5e9}
+.knowledge-card h3,.formula-card h4{margin:7px 0;font-size:1.05rem}
+.knowledge-card p,.formula-card p{line-height:1.55;overflow-wrap:anywhere}
+.knowledge-card details{margin:10px 0}
+.knowledge-card details summary{cursor:pointer;font-weight:650}
+.formula-library{margin-top:25px}
+.formula-library>h3{margin-bottom:6px}
+.formula-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 20px}
+.formula-card p{margin:7px 0;font-size:.92rem}
+@media(max-width:520px){.knowledge-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.knowledge-library{padding:18px 14px}}

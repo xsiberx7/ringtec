@@ -2,6 +2,8 @@ import { toTex, fromTex, twistConversions, twistCoefficient, multiplyDrafts, cop
 import { ringProductionKgHour } from "./core/calculations.js";
 import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.js";
 import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources.js";
+import { KNOWLEDGE_CATEGORIES, TECHNICAL_KNOWLEDGE, searchTechnicalKnowledge, knowledgeStatusSummary } from "./core/technical-knowledge.js";
+import { FORMULA_CATALOG } from "./core/formula-catalog.js";
 
 const app = document.querySelector("#app");
 const nav = document.querySelector("nav");
@@ -146,6 +148,98 @@ function renderResult(result) {
   return `<section class="result" aria-live="polite"><h3>${result.summary}</h3><dl>${rows}</dl><p class="note">${result.note}</p></section>`;
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function renderKnowledge() {
+  const sourceSummary = sourceStatusSummary(TECHNICAL_SOURCES);
+  const knowledgeSummary = knowledgeStatusSummary(TECHNICAL_KNOWLEDGE);
+  const categoryOptions = KNOWLEDGE_CATEGORIES.map(category =>
+    `<option value="${category.id}">${escapeHtml(category.title)}</option>`
+  ).join("");
+  const formulaCards = Object.values(FORMULA_CATALOG).map(formula => ({
+    ...formula,
+    relatedTopicIds: formula.relatedTopicIds ?? []
+  }));
+  app.innerHTML = `
+    <section class="knowledge-library">
+      <div class="panel-heading">
+        <h2>Teknik bilgi kütüphanesi</h2>
+        <p>Elyaf, iplik, eğirme, makineler ve hesaplama kavramları için kaynak takibi yapılan eğitim alanı.</p>
+      </div>
+      <div class="knowledge-stats" aria-label="Bilgi ve kaynak durumu">
+        <div><strong>${knowledgeSummary.total}</strong><span>Bilgi kaydı</span></div>
+        <div><strong>${knowledgeSummary.verified}</strong><span>Doğrulanmış bilgi</span></div>
+        <div><strong>${sourceSummary.verified}/${sourceSummary.total}</strong><span>Doğrulanmış kaynak</span></div>
+      </div>
+      <div class="knowledge-controls">
+        <div class="field">
+          <label for="knowledge-search">Kütüphanede ara</label>
+          <input id="knowledge-search" type="search" placeholder="Ör. iplik, elyaf, büküm..." autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="knowledge-category">Kategori</label>
+          <select id="knowledge-category">
+            <option value="ALL">Tüm kategoriler</option>
+            ${categoryOptions}
+          </select>
+        </div>
+      </div>
+      <div id="knowledge-results" aria-live="polite"></div>
+      <section class="formula-library">
+        <h3>Formül referansları</h3>
+        <p class="note">Bu bölüm mevcut hesaplayıcıların formül tanımlarını ve varsayımlarını gösterir. Tek başına harici teknik standart onayı anlamına gelmez.</p>
+        <div id="formula-results" class="formula-list"></div>
+      </section>
+      <p class="source-status">Kaynak kayıtları: ${sourceSummary.verified} doğrulanmış, ${sourceSummary.pending} inceleme bekliyor, ${sourceSummary.rejected} reddedilmiş. Gerçek belge incelemesi yapılmadan kaynak veya teknik bilgi doğrulanmış sayılmaz.</p>
+    </section>`;
+  const searchInput = app.querySelector("#knowledge-search");
+  const categorySelect = app.querySelector("#knowledge-category");
+  const knowledgeResults = app.querySelector("#knowledge-results");
+  const formulaResults = app.querySelector("#formula-results");
+
+  function updateKnowledgeResults() {
+    const query = searchInput.value.trim();
+    const category = categorySelect.value;
+    const records = searchTechnicalKnowledge(query, { category });
+    knowledgeResults.innerHTML = records.length
+      ? records.map(record => `
+          <article class="knowledge-card">
+            <div class="knowledge-card-meta">${escapeHtml(KNOWLEDGE_CATEGORIES.find(item => item.id === record.category)?.title ?? record.category)} · ${escapeHtml(record.status)}</div>
+            <h3>${escapeHtml(record.title)}</h3>
+            <p>${escapeHtml(record.summary)}</p>
+            <details><summary>Bilgi ayrıntısı</summary><p>${escapeHtml(record.details)}</p></details>
+            <p class="knowledge-card-meta">Kaynak: ${escapeHtml(record.sourceIds.join(", "))}</p>
+          </article>`).join("")
+      : `<div class="knowledge-empty"><strong>Henüz kaynakla doğrulanmış bilgi kaydı yok.</strong><p>Bu alan gerçek teknik dokümanlar incelenip ilgili bilgi kayıtları oluşturulduğunda dolacaktır. Şimdilik formül referanslarını aşağıdan inceleyebilirsiniz.</p></div>`;
+
+    const matchingFormulas = formulaCards.filter(formula => {
+      const categoryMatch = category === "ALL" || formula.relatedTopicIds.includes(category);
+      const text = [formula.title, formula.expression, formula.inputs, formula.output, formula.assumptions, formula.id]
+        .join(" ").toLocaleLowerCase("tr-TR");
+      return categoryMatch && (!query || text.includes(query.toLocaleLowerCase("tr-TR")));
+    });
+    formulaResults.innerHTML = matchingFormulas.length
+      ? matchingFormulas.map(formula => `
+          <article class="formula-card">
+            <div class="knowledge-card-meta">${escapeHtml(formula.id)} · ${escapeHtml(formula.status)}</div>
+            <h4>${escapeHtml(formula.title)}</h4>
+            <p><strong>Formül:</strong> ${escapeHtml(formula.expression)}</p>
+            <p><strong>Girdiler:</strong> ${escapeHtml(formula.inputs)}</p>
+            <p><strong>Çıktı:</strong> ${escapeHtml(formula.output)}</p>
+            <p class="note">${escapeHtml(formula.assumptions)}</p>
+            <p class="knowledge-card-meta">İlgili konular: ${formula.relatedTopicIds.map(id => escapeHtml(KNOWLEDGE_CATEGORIES.find(item => item.id === id)?.title ?? id)).join(" · ")}</p>
+          </article>`).join("")
+      : '<p class="knowledge-empty">Bu aramayla eşleşen formül bulunamadı.</p>';
+  }
+  searchInput.addEventListener("input", updateKnowledgeResults);
+  categorySelect.addEventListener("change", updateKnowledgeResults);
+  updateKnowledgeResults();
+}
+
 function render(panelId) {
   const activePanelId = panels[panelId] ? panelId : "count";
   const panel = panels[activePanelId];
@@ -189,7 +283,13 @@ function render(panelId) {
 
 nav.addEventListener("click", event => {
   const button = event.target.closest("button[data-panel]");
-  if (!button || !panels[button.dataset.panel]) return;
+  if (!button) return;
+  if (button.dataset.panel === "knowledge") {
+    nav.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    renderKnowledge();
+    return;
+  }
+  if (!panels[button.dataset.panel]) return;
   nav.querySelectorAll("button").forEach(item => {
     item.setAttribute("aria-pressed", String(item === button));
   });
