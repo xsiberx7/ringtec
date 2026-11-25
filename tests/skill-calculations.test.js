@@ -31,9 +31,11 @@ test('draft multiplication rejects empty and invalid inputs',()=>{
  assert.throws(()=>multiplyDrafts([2,0]));
 });
 test('cop weight separates net cop and aggregate kg',()=>{
- assert.deepEqual(copWeight(1200,200,10),{netCopGrams:1000,totalKg:10});
- assert.throws(()=>copWeight(200,200,1));
- assert.throws(()=>copWeight(100,120,1));
+ assert.deepEqual(copWeight(1250,80,10),{grossBobbinGrams:1250,cardboardTubeTareGrams:80,netYarnPerBobbinGrams:1170,netCopGrams:1170,totalKg:11.7});
+ assert.throws(()=>copWeight(80,80,1));
+ assert.throws(()=>copWeight(70,80,1));
+ assert.throws(()=>copWeight(1250,-1,1));
+ assert.throws(()=>copWeight(1250,80,1.5));
 });
 test('elastane composition handles boundary percentages',()=>{
  assert.deepEqual(elastaneComposition(100,0),{componentWeight:0,baseWeight:100});
