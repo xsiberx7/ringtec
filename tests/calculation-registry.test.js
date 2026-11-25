@@ -64,3 +64,37 @@ test("direct registry registration accepts valid schema records",()=>{
  ]});
  assert.equal(added.inputs.length,2);
 });
+
+
+test("direct registry execution enforces type, range, enum and unknown-input validation",()=>{
+ const registry=createCalculationRegistry();
+ registerCalculation(registry,{...definition,id:"ring.test.direct-validated",inputs:[
+  {name:"count",type:"number",integer:true,min:1,max:10},
+  {name:"unit",type:"string",enum:["tex","dtex"]}
+ ],calculate:({count})=>count});
+ assert.equal(runRegisteredCalculation(registry,"ring.test.direct-validated",{count:4,unit:"tex"}).value,4);
+ for (const values of [
+  {count:1.5,unit:"tex"},{count:11,unit:"tex"},{count:4,unit:"kg"},
+  {count:4,unit:"tex",unexpected:true},{count:NaN,unit:"tex"},{count:"4",unit:"tex"}
+ ]) assert.throws(()=>runRegisteredCalculation(registry,"ring.test.direct-validated",values));
+});
+test("direct registry execution rejects unsafe containers and accessors without invoking getters",()=>{
+ const registry=createCalculationRegistry();
+ registerCalculation(registry,{...definition,id:"ring.test.direct-safe",inputs:[{name:"speed",type:"number"}],calculate:({speed})=>speed});
+ const inherited=Object.create({speed:100});
+ assert.throws(()=>runRegisteredCalculation(registry,"ring.test.direct-safe",inherited),/plain object/);
+ const accessor={}; let executed=false;
+ Object.defineProperty(accessor,"speed",{enumerable:true,get(){executed=true;return 100;}});
+ assert.throws(()=>runRegisteredCalculation(registry,"ring.test.direct-safe",accessor),/data properties/);
+ assert.equal(executed,false);
+ const symbol={speed:100}; symbol[Symbol("hidden")]=1;
+ assert.throws(()=>runRegisteredCalculation(registry,"ring.test.direct-safe",symbol),/keys must be strings/);
+});
+test("direct registry execution passes a validated snapshot to calculation code",()=>{
+ const registry=createCalculationRegistry(); let observed;
+ registerCalculation(registry,{...definition,id:"ring.test.direct-snapshot",inputs:[{name:"speed",type:"number"}],calculate:({speed})=>{observed=speed;return speed;}});
+ const values={speed:25};
+ assert.equal(runRegisteredCalculation(registry,"ring.test.direct-snapshot",values).value,25);
+ values.speed=99;
+ assert.equal(observed,25);
+});

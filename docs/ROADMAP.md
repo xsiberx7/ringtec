@@ -160,3 +160,7 @@ Require each calculation input schema entry to be a plain object or null-prototy
 
 ## Stage 52 — shared registry schema validation parity
 Move calculation input schema validation into the canonical registry registration boundary so direct registry callers cannot bypass the same checks enforced by the calculation engine. Keep one shared validator for supported properties, descriptor safety, types, flags, numeric bounds, enum integrity and duplicate input names. Add direct-registry regression tests; preserve calculation formulas, units, defaults and existing canonical schemas.
+
+
+## Stage 53 — shared registry execution validation parity
+Move calculation input runtime validation to the canonical registry execution boundary. Ensure direct registry execution enforces the same plain-object, own data-property, unknown-input, required-field, type, finite-number, integer, range and enum checks as the engine facade. Pass only a validated immutable snapshot to calculation code and add direct-registry regression tests. Preserve formulas, units, defaults and calculation outputs for valid inputs.

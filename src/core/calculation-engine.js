@@ -3,34 +3,6 @@
 import { createCalculationRegistry, registerCalculation, listCalculations, runRegisteredCalculation } from "./calculation-registry.js";
 
 
-function validateInputs(definition, values) {
-  if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Calculation inputs must be an object.");
-  const prototype = Object.getPrototypeOf(values);
-  if (prototype !== Object.prototype && prototype !== null) throw new Error("Calculation inputs must be a plain object.");
-  const allowed = new Set(definition.inputs.map(({ name }) => name));
-  const safeValues = {};
-  for (const key of Reflect.ownKeys(values)) {
-    if (typeof key !== "string") throw new Error("Calculation input keys must be strings.");
-    const descriptor = Object.getOwnPropertyDescriptor(values, key);
-    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw new Error("Calculation inputs must be enumerable data properties.");
-    if (!allowed.has(key)) throw new Error("Unknown inputs: " + key);
-    Object.defineProperty(safeValues, key, { value: descriptor.value, enumerable: true, writable: true, configurable: true });
-  }
-  for (const spec of definition.inputs) {
-    const value = Object.hasOwn(safeValues, spec.name) ? safeValues[spec.name] : undefined;
-    if (value === undefined) {
-      if (spec.required !== false) throw new Error("Missing input: " + spec.name);
-      continue;
-    }
-    const type = spec.type ?? "number";
-    if (typeof value !== type || (type === "number" && !Number.isFinite(value))) throw new Error("Invalid input type/value: " + spec.name);
-    if (type === "number" && spec.integer && !Number.isInteger(value)) throw new Error(spec.name + " must be an integer.");
-    if (type === "number" && spec.min !== undefined && value < spec.min) throw new Error(spec.name + " is below its minimum.");
-    if (type === "number" && spec.max !== undefined && value > spec.max) throw new Error(spec.name + " exceeds its maximum.");
-    if (spec.enum && !spec.enum.includes(value)) throw new Error("Unsupported value for " + spec.name);
-  }
-  return safeValues;
-}
 
 export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
   const registry = createCalculationRegistry();
@@ -50,8 +22,7 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     run(id, values) {
       const definition = registry.get(id);
       if (!definition) throw new Error("Unknown calculation: " + id);
-      const safeValues = validateInputs(definition, values);
-      const result = runRegisteredCalculation(registry, id, Object.freeze(safeValues));
+      const result = runRegisteredCalculation(registry, id, values);
       return Object.freeze({ ...result, inputs: Object.freeze({ ...result.inputs }), assumptions: Object.freeze([...result.assumptions]) });
     },
     list() { return listCalculations(registry); },
