@@ -74,7 +74,8 @@ export function renderTargetProductionScreen(engine, app) {
   const error = app.querySelector("#target-production-error");
   const output = app.querySelector("#target-production-result");
   form.addEventListener("submit", event => {
-    event.preventDefault(); error.hidden = true; output.hidden = true;\n    if (!form.checkValidity()) { form.reportValidity(); return; }\n    if (!form.checkValidity()) { form.reportValidity(); return; }
+    event.preventDefault(); error.hidden = true; output.hidden = true;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const result = calculateTargetProductionPlan(engine, raw);
