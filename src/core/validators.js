@@ -1,5 +1,5 @@
 // Shared input validation for RINGTEX ring-yarn and ring-machine calculations.
-const DECIMAL_INPUT = /^[+-]?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)(?:[eE][+-]?\\d+)?$/;
+const DECIMAL_INPUT = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
 export function finiteNumber(value, field = "Değer") {
   if (typeof value === "string") {
     const text = value.trim();
