@@ -21,7 +21,7 @@ Status vocabulary:
 - Twist coefficient under explicitly named metric/English conventions (**Implemented core**: αm = TPM × √tex / 1000; αe = TPI / √Ne, with Ne = 590.5 / tex and TPI = TPM / 39.3701).
 - Twist from spindle rpm and delivery speed; delivery speed from target twist and rpm.
 - Spindle rpm from target twist and delivery speed.
-- Ring/traveller nominal circumferential speed from ring diameter and spindle rpm (kinematic estimate; not traveller slip or wear).
+- Bilezik çevresi, iğ frekansı, açısal hız ve bilezik çapında referans çevresel hız (**Implemented core**; gerçek kopça hızı değildir; kopça gecikmesi/kayması veya aşınması hesaplanmaz).
 - Twist/production trade-off scenarios.
 - Actual twist deviation using measured yarn twist (**Implemented core; measurement-required inputs**).
 
