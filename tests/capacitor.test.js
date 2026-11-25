@@ -6,7 +6,7 @@ test("Capacitor configuration targets the intended RINGTEX Android app", async (
   const config = await readFile(new URL("../capacitor.config.ts", import.meta.url), "utf8");
   assert.match(config, /appId: "com\.ringtex\.textile"/);
   assert.match(config, /appName: "RINGTEX"/);
-  assert.match(config, /webDir: "\."/);
+  assert.match(config, /webDir: "web"/);
 });
 
 test("package scripts expose native Android sync and open commands", async () => {
