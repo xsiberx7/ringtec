@@ -31,6 +31,7 @@ test("core-yarn component consumption and ring calculations preserve helper pari
  assert.equal(engine.run("ring.twist.from-speed",{spindleRpm:18000,deliverySpeedMMin:20}).value,ringTwistFromSpeed(18000,20).twistTpm);
  assert.equal(engine.run("ring.delivery.from-twist",{spindleRpm:18000,twistTpm:900}).value,ringDeliveryFromTwist(18000,900).deliverySpeedMMin);
  assert.equal(engine.run("ring.traveller.speed",{spindleRpm:18000,ringDiameterMm:40}).value,ringTravellerSpeedMPerSec(18000,40));
+ assert.match(engine.get("ring.traveller.speed").formula,/1000/);
  assert.equal(engine.run("ring.energy.specific",{powerKw:50,productionKgPerHour:100}).value,specificEnergyKWhPerKg(50,100));
 });
 
