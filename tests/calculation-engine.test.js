@@ -72,3 +72,31 @@ test("engine accepts valid optional flags and finite numeric boundaries",()=>{
  ]});
  assert.equal(engine.run("ring.test.valid-schema",{amount:5,unit:"tex"}).value,5);
 });
+
+
+test("engine rejects schema accessors without executing them",()=>{
+ const engine=createCalculationEngine(); let executed=false;
+ const schema={name:"x",type:"number"};
+ Object.defineProperty(schema,"min",{enumerable:true,get(){executed=true;return 0;}});
+ assert.throws(()=>engine.register({...definition("ring.test.schema-accessor"),inputs:[schema]}),/enumerable data properties/);
+ assert.equal(executed,false);
+});
+test("engine rejects hidden, symbol and unknown schema properties",()=>{
+ const engine=createCalculationEngine();
+ const hidden={name:"x"}; Object.defineProperty(hidden,"required",{value:true});
+ const symbol={name:"x"}; symbol[Symbol("hidden")]=true;
+ const unknown={name:"x",placeholder:"example"};
+ for (const [id,schema] of [
+  ["ring.test.schema-hidden",hidden],
+  ["ring.test.schema-symbol",symbol],
+  ["ring.test.schema-unknown",unknown]
+ ]) assert.throws(()=>engine.register({...definition(id),inputs:[schema]}));
+});
+test("engine accepts null-prototype schema records and rejects class instances",()=>{
+ const engine=createCalculationEngine();
+ const valid=Object.assign(Object.create(null),{name:"x",type:"number",required:true,min:1,max:10});
+ engine.register({...definition("ring.test.schema-null-prototype"),inputs:[valid],calculate:({x})=>x});
+ assert.equal(engine.run("ring.test.schema-null-prototype",{x:3}).value,3);
+ class SchemaEntry { constructor(){this.name="x";this.type="number";} }
+ assert.throws(()=>engine.register({...definition("ring.test.schema-class"),inputs:[new SchemaEntry()]}),/plain objects/);
+});
