@@ -1,2 +1,40 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12354a"><title>RINGTEX | Ring İplik Hesaplama</title><link rel="stylesheet" href="src/styles.css"></head><body><header><h1>RINGTEX</h1><p>Ring iplik teknik hesaplama platformu</p></header><main><nav aria-label="Hesaplama"><button data-panel="count">Numara dönüşümü</button><button data-panel="twist">Büküm</button><button data-panel="draft">Draft</button><button data-panel="production">Üretim</button></nav><section id="app" aria-live="polite"></section></main><script type="module" src="src/main.js"></script></body></html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#12354a">
+  <meta name="description" content="Ring iplik teknik hesaplama ve eğitim platformu">
+  <title>RINGTEX | Ring İplik Hesaplama</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/ringtex-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header>
+    <h1>RINGTEX</h1>
+    <p>Ring iplik teknik hesaplama platformu</p>
+  </header>
+  <main>
+    <nav aria-label="Hesaplama ve bilgi modülleri">
+      <button type="button" data-panel="count">Numara dönüşümü</button>
+      <button type="button" data-panel="twist">Büküm</button>
+      <button type="button" data-panel="draft">Draft</button>
+      <button type="button" data-panel="draftDistribution">Draft dağılımı</button>
+      <button type="button" data-panel="velocityRatio">Hız oranı</button>\n      <button type="button" data-panel="production">Teorik üretim</button>
+      <button type="button" data-panel="roving">Fitil parametreleri</button>
+      <button type="button" data-panel="cop">Kops ağırlığı</button>
+      <button type="button" data-panel="elastane">Elastan</button>
+      <button type="button" data-panel="compare">Senaryo karşılaştırma</button>
+      <button type="button" data-panel="academy">Tekstil Akademisi</button>
+      <button type="button" data-panel="glossary">Ring eğirme sözlüğü</button>\n      <button type="button" data-panel="knowledge">Teknik bilgi kütüphanesi</button>
+      <button type="button" data-panel="teacher">Teknik öğretmen</button>
+    </nav>
+    <section id="app" aria-live="polite"></section>
+  </main>
+  <footer>
+    RINGTEX eğitim ve teorik teknik hesaplama içindir. Sonuçlar makineye özgü teknik kaynaklarla doğrulanmalıdır; canlı fabrika verisi yönetilmez.
+  </footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

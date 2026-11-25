@@ -1,0 +1,1 @@
+# Stage 23 — Tekstil Akademisi\n- Üç ders paketi, konu açıklamaları ve açılır ders görünümü eklendi.\n- Ders tamamlanma sayacı yalnızca mevcut ekran/oturum için geçerlidir; kalıcı kullanıcı profili veya kişisel veri kaydı yoktur.\n- Navigasyon ve web aynası güncellendi; regresyon testi eklendi.
