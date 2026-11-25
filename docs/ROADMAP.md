@@ -1,12 +1,12 @@
-# Yol haritası
+# RINGTEX yol haritası
 
-1. Hesaplama çekirdeği ve numara sistemi doğrulaması
-2. Ring iplik büküm ve büküm katsayısı hesapları
+1. Temel birim ve hesap doğrulaması (bu aşama)
+2. Büküm katsayısı ve iplik büküm hesapları
 3. Ring üretim, spindle ve verim senaryoları
-4. İplik kalite/teknik parametreleri (yalnızca hesaplama)
-5. Makine parametre profilleri ve kullanıcı seçimi
-6. Formül kaynakları, açıklamalar, testler
+4. Draft bölgeleri ve makine çekim kurguları
+5. Teknik parametre hesaplama modülleri
+6. Formül açıklamaları, kaynakça ve test genişletme
 7. Mobil arayüz, erişilebilirlik ve offline test
-8. Paketleme ve Android dağıtım incelemesi
+8. Android paketleme ve son kararlılık kontrolleri
 
-Öncelik: doğruluk, birim denetimi, test ve açıklanabilir formüller.
+Öncelik: doğruluk, birim denetimi, açıklanabilir formüller ve test.

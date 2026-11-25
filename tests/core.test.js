@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {toTex,fromTex} from '../src/core/units.js';import {tpiToTpm,tpmToTpi,draft,ringProductionKgHour} from '../src/core/calculations.js';
+test('count units convert consistently',()=>{assert.equal(toTex(20,'Tex'),20);assert.equal(toTex(200,'dTex'),20);assert.equal(fromTex(20,'Tex'),20);assert.equal(fromTex(20,'dTex'),200);assert.equal(toTex(50,'Nm'),20);assert.equal(toTex(29.525,'Ne'),20)});
+test('twist conversion round trip',()=>{assert.ok(Math.abs(tpmToTpi(tpiToTpm(20))-20)<1e-8)});
+test('draft ratio',()=>assert.equal(draft(100,5),20));
+test('production output scales and returns kg/hour',()=>{assert.ok(Math.abs(ringProductionKgHour(15000,800,20,1000,100)-22.5)<1e-9);assert.ok(Math.abs(ringProductionKgHour(15000,800,20,1000,85)-19.125)<1e-9)});
+test('invalid inputs rejected',()=>{assert.throws(()=>toTex(0,'Nm'));assert.throws(()=>tpiToTpm(-1));assert.throws(()=>draft(1,0));assert.throws(()=>ringProductionKgHour(1000,0,20,100))});
