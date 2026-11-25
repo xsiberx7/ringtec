@@ -144,3 +144,7 @@ Restrict shared numeric text parsing to explicit decimal notation with optional 
 
 ## Stage 48 — calculation input object integrity audit
 Require calculation input containers to be plain objects (or null-prototype records), reject symbol, unknown, non-enumerable and accessor properties, and validate only own data properties. Snapshot validated values before calculation execution. Add regression tests for inherited values, special property descriptors and caller mutation. Preserve existing calculation definitions, formulas, units and user-entered values.
+
+
+## Stage 49 — calculation registration metadata validation
+Validate nonblank text for calculation identifiers, labels, output units, formula descriptions and versions; require source attribution to be null or nonblank text and assumptions to be an array of nonblank text. Preserve null source as an honest unverified state and preserve empty assumptions where applicable. Add registry-level regression tests; do not invent references, alter formulas, units, machine data or defaults.

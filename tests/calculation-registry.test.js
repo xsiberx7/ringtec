@@ -20,3 +20,21 @@ test("registered input schemas are isolated from caller mutation",()=>{
  assert.ok(Object.isFrozen(entry.inputs)); assert.ok(Object.isFrozen(entry.inputs[0])); assert.ok(Object.isFrozen(entry.inputs[1].enum));
  assert.throws(()=>{entry.inputs[0].min=0;},TypeError); assert.throws(()=>entry.inputs[1].enum.push("kg"),TypeError);
 });
+test("registration rejects blank or non-text trace metadata",()=>{
+ const registry=createCalculationRegistry();
+ for (const field of ["id","label","outputUnit","formula","version"]) {
+  for (const value of ["", "   ", 7, null]) assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test."+field+String(value),[field]:value}));
+ }
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.bad-source",source:"   "}),/source/);
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.bad-source-type",source:42}),/source/);
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.bad-assumptions",assumptions:"assumption"}),/assumptions/);
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.blank-assumption",assumptions:["valid","  "]}),/assumption/);
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.nontext-assumption",assumptions:[false]}),/assumption/);
+});
+test("registration preserves explicitly unknown source as null and empty assumptions as an immutable list",()=>{
+ const registry=createCalculationRegistry();
+ const entry=registerCalculation(registry,{...definition,id:"ring.test.unverified",source:null,assumptions:undefined});
+ assert.equal(entry.source,null);
+ assert.deepEqual(entry.assumptions,[]);
+ assert.ok(Object.isFrozen(entry.assumptions));
+});
