@@ -45,3 +45,7 @@ Connect the Stage 20 bobbin length, depletion and aggregate consumption definiti
 
 ## Stage 22 — elastane/Lycra bobbin and stock yield calculators
 Add typed elastane linear-density conversion, final elastane percentage and theoretical yarn-yield-from-mass calculations to the existing canonical Rieter RING engine. Provide separate bobbin (gross mass minus tare, bobbin count) and depot-stock (net kg) interfaces. Both use the same explicit yarn count and elastane draft inputs, support denier/dtex/tex and Turkish decimal commas, and expose optional elastane loss as a scenario. No stock ledger is created. The result is a theoretical mass balance, not a measured production promise. Machine compatibility and draft values must be verified for the exact Rieter RING model and core-yarn feed configuration before operational use.
+
+
+## Stage 23 — variable elastane inputs
+Remove fixed example values from the elastane yield interface. Make elastane linear density, count system, yarn count, direct draft ratio or delivery/feed speed pair, bobbin gross/tare/count, depot mass and loss scenario user-editable. Calculate draft from speeds through the existing canonical engine definition. Keep machine-specific values explicit and never infer settings from a model name.
