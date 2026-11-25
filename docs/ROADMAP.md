@@ -23,3 +23,6 @@ Deep-clone and freeze registered input schemas and nested enum metadata; add mut
 
 ## Stage 15 — canonical engine integration
 Register typed roving and core-yarn calculation definitions together in the canonical Rieter RING engine factory, with parity tests against existing helper functions.
+
+## Stage 16 — reverse calculations
+Add typed definitions for reverse production and mass calculations to the canonical Rieter RING engine, preserving helper parity and explicitly separating mathematical solutions from machine feasibility.

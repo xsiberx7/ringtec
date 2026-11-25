@@ -4,13 +4,14 @@ import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calcu
 import { createCoreYarnCalculationDefinitions } from "../src/core/register-core-yarn-calculations.js";
 import { coreYarnComposition, elastaneDraftContribution, ringYarnProductionKgPerHour, coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringTravellerSpeedMPerSec, specificEnergyKWhPerKg } from "../src/core/core-yarn-calculations.js";
 
-test("canonical Rieter RING engine registers roving and core-yarn modules together",()=>{
+test("canonical Rieter RING engine registers roving, core-yarn and reverse modules together",()=>{
  const engine=createRieterRingCalculationEngine();
  assert.equal(engine.domain,"ring-spinning");
- assert.equal(engine.list().length,21);
+ assert.equal(engine.list().length,29);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.final-elastane-from-draft"));
  assert.ok(engine.has("ring.energy.specific"));
+ assert.ok(engine.has("ring.reverse.shift-energy"));
 });
 
 test("core-yarn engine values match existing helper outputs",()=>{
