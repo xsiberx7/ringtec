@@ -10,6 +10,7 @@ import { createQualityIndicatorCalculationDefinitions } from "./register-quality
 import { createMeasurementRangeCalculationDefinitions } from "./register-measurement-range-calculations.js";
 import { createRingKinematicsCalculationDefinitions } from "./register-ring-kinematics-calculations.js";
 import { createRingPackageGeometryCalculationDefinitions } from "./register-ring-package-geometry-calculations.js";
+import { createRingYarnMassLengthCalculationDefinitions } from "./register-ring-yarn-mass-length-calculations.js";
 
 export function createRieterRingCalculationEngine() {
   const engine = createCalculationEngine({ domain: "ring-spinning" });
@@ -23,7 +24,8 @@ export function createRieterRingCalculationEngine() {
     ...createQualityIndicatorCalculationDefinitions(),
     ...createMeasurementRangeCalculationDefinitions(),
     ...createRingKinematicsCalculationDefinitions(),
-    ...createRingPackageGeometryCalculationDefinitions()
+    ...createRingPackageGeometryCalculationDefinitions(),
+    ...createRingYarnMassLengthCalculationDefinitions()
   ]);
   return engine;
 }
