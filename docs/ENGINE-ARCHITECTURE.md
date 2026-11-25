@@ -35,3 +35,7 @@ The current helper contract expresses elastane draft as delivery speed / elastan
 
 ## Extensible calculation engine (Stage 13)
 New calculation modules should use `createCalculationEngine()` from `src/core/calculation-engine.js`. The facade enforces typed input schemas, declared-input-only execution, finite values and atomic batch registration while preserving the legacy registry API during migration. See `docs/STAGE-13.md`.
+
+
+## Definition integrity (Stage 14)
+The shared registry clones and freezes each input schema entry and nested enum list at registration. Module-owned objects and metadata accessors must not be able to alter a validated calculation contract after registration. Legacy graph helpers remain compatibility-only until an explicit migration proves removal is safe.
