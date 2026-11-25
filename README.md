@@ -1,10 +1,10 @@
 # RINGTEX
 
-RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için teknik eğitim, hesaplama ve senaryo simülasyonu platformudur.
+RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için teknik hesaplama platformudur.
 
 ## Kapsam
 - Ring iplik ve fitil numarası dönüşümleri: Ne, Nm, tex, dtex.
-- Fitil toplam çekimi, besleme hızı, tüketimi, bobin uzunluğu ve tahmini bobin bitiş süresi.
+- Fitil toplam çekimi, silindir çevresel hızları, ön/arka silindir hız oranı, besleme hızı, tüketimi, bobin uzunluğu ve tahmini bobin bitiş süresi.
 - Rieter RING iğ devri, çıkış hızı, büküm ve çekim ilişkileri.
 - Açıkça girilen toplam/aktif iğ sayısına göre teorik ring üretimi ve fitil tüketimi.
 - Ring iplik bükümü: TPM/TPI ve açıkça belirtilen dönüşüm konvansiyonları.
@@ -14,7 +14,7 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
 
 ## Kesin kapsam dışı
-Diğer üreticiler ve makine aileleri; open-end/rotor, air-jet, ayrı compact makine ailesi, dokuma, örme, boya/terbiye; stok, sipariş, kalite, bakım veya canlı fabrika yönetimi; elektrik, güç ve enerji hesaplamaları.
+Üretim simülasyonu, eğitim platformu, canlı fabrika/ERP yönetimi; diğer üreticiler ve makine aileleri; open-end/rotor, air-jet, ayrı compact makine ailesi, dokuma, örme, boya/terbiye; stok, sipariş, kalite, bakım veya canlı fabrika yönetimi; elektrik, güç ve enerji hesaplamaları.
 
 ## Doğruluk kuralları
 - Bütün hesaplamalar tek ortak hesaplama motoru üzerinden yürütülür.
