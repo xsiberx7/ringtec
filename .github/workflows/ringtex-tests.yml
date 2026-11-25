@@ -3,9 +3,6 @@ name: RINGTEX tests
 on:
   pull_request:
     branches: [main]
-  push:
-    branches:
-      - stage-6-ringtex-calculator-ui
 
 permissions:
   contents: read

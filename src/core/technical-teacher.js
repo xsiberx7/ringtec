@@ -20,7 +20,12 @@ export function findRelatedFormulas(question, catalog = FORMULA_CATALOG) {
   const query = normalize(question);
   if (!query) return [];
   const ids = Object.entries(topicTerms)
-    .filter(([, terms]) => terms.some(term => query.includes(term)))
+    .filter(([, terms]) => terms.some(term => {
+      if (["nm", "ne", "tex", "tpm", "tpi", "rpm"].includes(term)) {
+        return new RegExp(`(^|[^\\p{L}\\p{N}])${term}([^\\p{L}\\p{N}]|$)`, "u").test(query);
+      }
+      return query.includes(term);
+    }))
     .map(([id]) => id);
   const directMatches = Object.entries(catalog)
     .filter(([id, formula]) => ids.includes(id) ||
