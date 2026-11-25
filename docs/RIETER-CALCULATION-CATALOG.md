@@ -25,6 +25,16 @@ Status vocabulary:
 - Twist/production trade-off scenarios.
 - Actual twist deviation using measured yarn twist (**Measurement-required**).
 
+## Roving (fitil) feed and consumption
+- Fitil Ne, Nm, tex and dtex conversion (**Implemented core**).
+- Total draft = roving tex / output component tex (**Implemented core**, generic linear-density relation).
+- Required roving tex = output component tex × total draft (**Implemented core**).
+- Roving feed speed = ring delivery speed / total draft (**Implemented core**).
+- Hourly roving input from roving tex, feed speed, active spindle count, entered efficiency and explicit waste scenario (**Implemented core**).
+- Required roving bobbin count from target roving mass and net mass per bobbin (**Implemented core**).
+- For core yarn, the roving output component is the sheath tex; elastane remains a separate feed and consumption calculation.
+- Machine-specific total/zone draft distribution, break draft, roller settings and approved operating range remain **Source-gated**.
+
 ## 3. Drafting and feed systems
 - Total draft from input/output linear densities.
 - Multiplication of verified drafting-zone ratios.
