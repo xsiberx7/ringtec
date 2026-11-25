@@ -17,7 +17,7 @@ Rieter RING makinesi çalıştırılmadan önce, kullanıcı tarafından girilen
 2. Teorik üretim (kg/saat) = iplik tex × çıkış hızı × aktif iğ × 60 / 1.000.000.
 3. Senaryo brüt üretim = teorik üretim × verim yüzdesi.
 4. Net satılabilir üretim = senaryo brüt üretim × (1 − fire yüzdesi / 100).
-5. Bir takımın brüt kops kütlesi = aktif iğ × tam kops net gramı / 1000.
+5. Bir takımın net kops kütlesi = aktif iğ × tam kops net gramı / 1000.
 6. Bir takımın net üretimi = aktif iğ × tam kops net gramı / 1000. Kops gramı zaten net paket ağırlığı olduğundan fire burada ikinci kez düşülmez.
 7. Fire sonrası net üretim hızı = senaryo brüt üretim × (1 − fire yüzdesi / 100).
 8. Kalan hedef = max(0, hedef net kg − mevcut net kg).
