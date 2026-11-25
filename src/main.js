@@ -1,6 +1,7 @@
 import { toTex, fromTex, twistConversions, twistCoefficient, multiplyDrafts, copWeight, elastaneComposition } from "./core/skill-calculations.js";
 import { ringProductionKgHour } from "./core/calculations.js";
 import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.js";
+import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources.js";
 
 const app = document.querySelector("#app");
 const nav = document.querySelector("nav");
@@ -72,6 +73,38 @@ const panels = {
       return { summary: "Kops ağırlık sonucu", rows: [["Net kops (g)", result.netCopGrams], ["Toplam net (kg)", result.totalKg]], note: "Tüm kopsların aynı brüt ve dara ağırlığında olduğu varsayılır." };
     }
   },
+  compare: {
+    title: "Üretim senaryolarını karşılaştır",
+    description: "İki varsayımsal ring üretim senaryosunu aynı teorik modelle karşılaştırın.",
+    fields: [
+      { name: "rpmA", label: "Senaryo A · İğ devri (dev/dak)", type: "number", min: "0.000001", step: "any", required: true },
+      { name: "tpmA", label: "Senaryo A · Büküm (TPM)", type: "number", min: "0.000001", step: "any", required: true },
+      { name: "texA", label: "Senaryo A · Numara (Tex)", type: "number", min: "0.000001", step: "any", required: true },
+      { name: "spindlesA", label: "Senaryo A · İğ sayısı", type: "number", min: "1", step: "1", required: true },
+      { name: "efficiencyA", label: "Senaryo A · Verim (%)", type: "number", min: "0.01", max: "100", step: "any", value: "100", required: true },
+      { name: "rpmB", label: "Senaryo B · İğ devri (dev/dak)", type: "number", min: "0.000001", step: "any", required: true },
+      { name: "tpmB", label: "Senaryo B · Büküm (TPM)", type: "number", min: "0.000001", step: "any", required: true },
+      { name: "texB", label: "Senaryo B · Numara (Tex)", type: "number", min: "0.000001", step: "any", required: true },
+      { name: "spindlesB", label: "Senaryo B · İğ sayısı", type: "number", min: "1", step: "1", required: true },
+      { name: "efficiencyB", label: "Senaryo B · Verim (%)", type: "number", min: "0.01", max: "100", step: "any", value: "100", required: true }
+    ],
+    calculate: d => {
+      const a = ringProductionKgHour(d.rpmA, d.tpmA, d.texA, d.spindlesA, d.efficiencyA);
+      const b = ringProductionKgHour(d.rpmB, d.tpmB, d.texB, d.spindlesB, d.efficiencyB);
+      const difference = b - a;
+      const percent = a === 0 ? null : difference / a * 100;
+      return {
+        summary: "Teorik senaryo karşılaştırması",
+        rows: [
+          ["Senaryo A (kg/saat)", a],
+          ["Senaryo B (kg/saat)", b],
+          ["B − A farkı (kg/saat)", difference],
+          ["A'ya göre değişim (%)", percent === null ? "Hesaplanamadı" : percent]
+        ],
+        note: "Bu karşılaştırma yalnızca teorik model çıktılarıdır; makine performansı tahmini veya gerçek üretim kaydı değildir."
+      };
+    }
+  },
   elastane: {
     title: "Elastan kompozisyonu",
     description: "Toplam ağırlık içindeki bileşen yüzdesine göre teorik ağırlık dağılımı.",
@@ -136,6 +169,7 @@ function render(panelId) {
         </dl>
         <p class="note">${formula.assumptions}</p>
       </details>
+      <p class="source-status">Teknik kaynak kaydı: ${sourceStatusSummary(TECHNICAL_SOURCES).verified} doğrulanmış / ${sourceStatusSummary(TECHNICAL_SOURCES).total} toplam. Kaynaklar belge ve formül eşleşmesi incelenmeden doğrulanmış sayılmaz.</p>
     </section>`;
   app.querySelector("#calculator-form").addEventListener("submit", event => {
     event.preventDefault();

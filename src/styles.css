@@ -34,3 +34,11 @@
     gap: 0.2rem;
   }
 }
+
+
+.source-status {
+  margin: 0.9rem 0 0;
+  color: #536773;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}

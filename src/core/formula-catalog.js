@@ -46,6 +46,15 @@ export const FORMULA_CATALOG = Object.freeze({
     assumptions: "Bütün kopsların aynı brüt ve dara ağırlığına sahip olduğu kabul edilir.",
     status: "Tanımlı aritmetik model"
   },
+  compare: {
+    id: "SCENARIO-001",
+    title: "Teorik üretim senaryosu karşılaştırması",
+    expression: "A ve B için aynı teorik ring üretim modeli ayrı ayrı uygulanır; fark = B − A",
+    inputs: "Her senaryo için iğ devri, TPM, Tex, iğ sayısı ve varsayılan verim",
+    output: "İki teorik kg/saat değeri ve mutlak fark",
+    assumptions: "Sonuçlar yalnızca aynı teorik modelin karşılaştırmasıdır; saha performansı veya gerçek üretim verisi değildir.",
+    status: "Teorik karşılaştırma; saha doğrulaması gerekli"
+  },
   elastane: {
     id: "ELASTANE-001",
     title: "Ağırlıkça bileşen dağılımı",

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { FORMULA_CATALOG, getFormulaInfo, formatCalculationValue } from "../src/core/formula-catalog.js";
 
 test("catalog documents every calculator panel with traceable identifiers", () => {
-  for (const id of ["count", "twist", "draft", "production", "cop", "elastane"]) {
+  for (const id of ["count", "twist", "draft", "production", "cop", "elastane", "compare"]) {
     const info = getFormulaInfo(id);
     assert.ok(info.id);
     assert.ok(info.expression);
@@ -12,7 +12,7 @@ test("catalog documents every calculator panel with traceable identifiers", () =
     assert.ok(info.assumptions);
     assert.ok(info.status);
   }
-  assert.equal(Object.keys(FORMULA_CATALOG).length, 6);
+  assert.equal(Object.keys(FORMULA_CATALOG).length, 7);
 });
 
 test("twist coefficient is explicitly marked for source verification", () => {
