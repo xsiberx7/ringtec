@@ -18,3 +18,11 @@ export function ringCopTargetPlan({ targetNetKg, netCopGrams }) {
   const plannedNetKg = plannedRingCopNetMassKg({ copCount: requiredCopCount, netCopGrams });
   return Object.freeze({ requiredCopCount, plannedNetKg, surplusNetKg: plannedNetKg - positiveNumber(targetNetKg, "Hedef net iplik kütlesi (kg)") });
 }
+
+
+// Positive difference means scenario A requires more whole cops than scenario B.
+export function compareRingCopTargetCounts({ targetNetKg, netCopGramsA, netCopGramsB }) {
+  const countA = requiredRingCopCountForTarget({ targetNetKg, netCopGrams: netCopGramsA });
+  const countB = requiredRingCopCountForTarget({ targetNetKg, netCopGrams: netCopGramsB });
+  return countA - countB;
+}
