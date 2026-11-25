@@ -12,3 +12,8 @@ TEXORA-AI remains the repository and platform identity. RINGTEX is a focused rin
 
 ## Initial skill catalog
 Count conversions; twist conversions and coefficients; draft; cop gross/tare/net/total; elastane composition; theoretical production (formula validation pending); document reader; scenario compare; KH placeholder.
+## Cop / bobbin weight convention
+- Gross bobbin weight includes the yarn package and its cardboard tube.
+- Tare means the empty cardboard tube only; no plastic tube or other carrier tare is modeled.
+- Net yarn per bobbin = gross bobbin weight − cardboard tube tare.
+- Aggregate net yarn kg = net yarn per bobbin (g) × integer bobbin count ÷ 1000.
