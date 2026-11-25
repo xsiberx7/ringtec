@@ -7,6 +7,16 @@ function validateSchema(inputs) {
   const names = new Set();
   for (const input of inputs) {
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Every input schema entry must be an object.");
+    const prototype = Object.getPrototypeOf(input);
+    if (prototype !== Object.prototype && prototype !== null) throw new Error("Input schema entries must be plain objects.");
+    const allowedKeys = new Set(["name", "type", "required", "integer", "min", "max", "enum"]);
+    for (const key of Reflect.ownKeys(input)) {
+      if (typeof key !== "string" || !allowedKeys.has(key)) throw new Error("Unsupported input schema property: " + String(key));
+      const descriptor = Object.getOwnPropertyDescriptor(input, key);
+      if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
+        throw new Error("Input schema properties must be enumerable data properties: " + key);
+      }
+    }
     if (typeof input.name !== "string" || !input.name.trim()) throw new Error("Every input needs a name.");
     if (names.has(input.name)) throw new Error("Duplicate input name: " + input.name);
     names.add(input.name);
