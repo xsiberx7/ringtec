@@ -148,3 +148,7 @@ Require calculation input containers to be plain objects (or null-prototype reco
 
 ## Stage 49 — calculation registration metadata validation
 Validate nonblank text for calculation identifiers, labels, output units, formula descriptions and versions; require source attribution to be null or nonblank text and assumptions to be an array of nonblank text. Preserve null source as an honest unverified state and preserve empty assumptions where applicable. Add registry-level regression tests; do not invent references, alter formulas, units, machine data or defaults.
+
+
+## Stage 50 — calculation input schema boundary audit
+Harden the shared calculation engine's registration-time schema validation: require object entries, boolean required/integer flags, finite ordered numeric bounds, numeric-only bounds and integer flags, and non-empty unique primitive enums consistent with declared input types. Add regression tests for invalid and valid schemas. Preserve existing calculation definitions, formulas, units, defaults and user-entered values.
