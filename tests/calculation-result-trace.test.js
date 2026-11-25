@@ -4,16 +4,6 @@ import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calcu
 
 test("calculation results preserve trace metadata and explicit inputs", () => {
   const engine = createRieterRingCalculationEngine();
-  const entry = engine.list().find((item) => item.inputs.some((spec) => spec.type === "number" && spec.required !== false));
-  assert.ok(entry, "inventory must contain a calculation with required numeric input");
-  const values = Object.fromEntries(entry.inputs.map((spec) => {
-    if (spec.required === false) return null;
-    if (spec.type === "number") return [spec.name, spec.min !== undefined && spec.min > 0 ? spec.min : 1];
-    if (spec.type === "boolean") return [spec.name, false];
-    if (spec.enum) return [spec.name, spec.enum[0]];
-    return [spec.name, "test"];
-  }).filter(Boolean));
-  // Select a known, uncomplicated calculation to keep the trace check deterministic.
   const id = "ring.roving.count-to-tex";
   const result = engine.run(id, { value: 20, unit: "Nm" });
   const definition = engine.get(id);
@@ -30,7 +20,7 @@ test("calculation results preserve trace metadata and explicit inputs", () => {
   assert.ok(Object.isFrozen(result.assumptions));
 });
 
-test("result trace uses the calculation metadata without fabricating attribution", () => {
+test("canonical metadata is carried consistently into result traces", () => {
   const engine = createRieterRingCalculationEngine();
   for (const definition of engine.list()) {
     assert.ok(Object.hasOwn(definition, "source"));
