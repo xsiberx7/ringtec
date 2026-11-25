@@ -1,5 +1,6 @@
 import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
-import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";\nimport{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
+import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
+import{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function panel(){return `
