@@ -150,3 +150,11 @@ export function elastaneYarnYieldFromMass(elastaneMassKg, finalElastanePercent, 
   const theoreticalYarnKg = usableElastaneKg / (share / 100);
   return { elastaneMassKg: mass, usableElastaneKg, finalElastanePercent: share, elastaneLossPercent: loss, theoreticalYarnKg };
 }
+
+
+export function elastanePercentFromTex(totalYarnTex, finalElastaneTex) {
+  const total = positive(totalYarnTex, "Toplam nihai iplik tex");
+  const elastane = positive(finalElastaneTex, "Final elastan tex");
+  if (elastane >= total) throw new Error("Final elastan tex, toplam iplik tex değerinden küçük olmalıdır.");
+  return elastane / total * 100;
+}
