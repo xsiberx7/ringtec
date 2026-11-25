@@ -38,3 +38,29 @@ test("registration preserves explicitly unknown source as null and empty assumpt
  assert.deepEqual(entry.assumptions,[]);
  assert.ok(Object.isFrozen(entry.assumptions));
 });
+
+
+test("direct registry registration enforces the canonical input schema contract",()=>{
+ const registry=createCalculationRegistry();
+ for (const [id,inputs] of [
+  ["ring.test.registry-bad-bound",[{name:"x",min:Infinity}]],
+  ["ring.test.registry-bad-required",[{name:"x",required:"yes"}]],
+  ["ring.test.registry-bad-enum",[ {name:"x",type:"string",enum:["tex","tex"]} ]],
+  ["ring.test.registry-bad-hidden",[(()=>{const x={name:"x"};Object.defineProperty(x,"required",{value:true});return x;})()]]
+ ]) assert.throws(()=>registerCalculation(registry,{...definition,id,inputs}));
+});
+test("direct registry registration rejects schema getters without executing them",()=>{
+ const registry=createCalculationRegistry(); let executed=false;
+ const schema={name:"x",type:"number"};
+ Object.defineProperty(schema,"min",{enumerable:true,get(){executed=true;return 0;}});
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.registry-getter",inputs:[schema]}));
+ assert.equal(executed,false);
+});
+test("direct registry registration accepts valid schema records",()=>{
+ const registry=createCalculationRegistry();
+ const added=registerCalculation(registry,{...definition,id:"ring.test.registry-valid",inputs:[
+  {name:"amount",type:"number",required:true,integer:true,min:1,max:10},
+  {name:"unit",type:"string",required:false,enum:["tex","dtex"]}
+ ]});
+ assert.equal(added.inputs.length,2);
+});

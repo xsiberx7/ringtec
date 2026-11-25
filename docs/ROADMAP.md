@@ -156,3 +156,7 @@ Harden the shared calculation engine's registration-time schema validation: requ
 
 ## Stage 51 — calculation schema descriptor integrity audit
 Require each calculation input schema entry to be a plain object or null-prototype record containing only supported own enumerable data properties. Reject symbol keys, unknown properties, hidden fields, accessors and class instances before reading schema values. Add regression tests proving getters are not executed. Preserve all existing canonical input schemas, formulas, units, defaults and user-entered values.
+
+
+## Stage 52 — shared registry schema validation parity
+Move calculation input schema validation into the canonical registry registration boundary so direct registry callers cannot bypass the same checks enforced by the calculation engine. Keep one shared validator for supported properties, descriptor safety, types, flags, numeric bounds, enum integrity and duplicate input names. Add direct-registry regression tests; preserve calculation formulas, units, defaults and existing canonical schemas.
