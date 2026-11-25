@@ -33,7 +33,7 @@ export function ringTargetProductionPlan(input) {
   const scenarioGrossKgPerHour = theoreticalKgPerHour * efficiencyPercent / 100;
   const saleableKgPerHour = scenarioGrossKgPerHour * (1 - wastePercent / 100);
   const remainingNetKg = Math.max(0, targetNetKg - currentNetKg);
-  const saleableKgPerTeam = activeSpindleCount * fullCopNetGrams / 1000 * (1 - wastePercent / 100);
+  // A full cop net weight is already the saleable package mass; do not deduct process waste twice.\n  const saleableKgPerTeam = activeSpindleCount * fullCopNetGrams / 1000;
   const requiredTeams = remainingNetKg === 0 ? 0 : Math.ceil(remainingNetKg / saleableKgPerTeam);
   const plannedTeamNetKg = requiredTeams * saleableKgPerTeam;
   const plannedSurplusKg = Math.max(0, plannedTeamNetKg - remainingNetKg);
