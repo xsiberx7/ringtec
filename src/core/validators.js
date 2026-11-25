@@ -1,5 +1,11 @@
 // Shared input validation for RINGTEX ring-yarn and ring-machine calculations.
 export function finiteNumber(value, field = "Değer") {
+  if (typeof value === "string" && value.trim().length === 0) {
+    throw new Error(field + " boş bırakılamaz.");
+  }
+  if (value === null || value === undefined) {
+    throw new Error(field + " boş bırakılamaz.");
+  }
   const n = typeof value === "number" ? value : Number(String(value).trim().replace(",", "."));
   if (!Number.isFinite(n)) throw new Error(field + " sayısal ve sonlu olmalıdır.");
   return n;

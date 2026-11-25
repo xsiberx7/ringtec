@@ -1,0 +1,89 @@
+# RINGTEX — Rieter ring-machine calculation catalog
+
+This catalog defines the intended calculation coverage. It is not a claim that every calculation is already implemented or that every Rieter machine supports every option. Each machine-specific calculation remains disabled until its model, year, configuration, attachment and source revision are identified.
+
+Status vocabulary:
+- **Implemented core**: deterministic generic calculation exists and is covered by unit tests.
+- **Planned**: calculation is in the product scope but needs implementation and tests.
+- **Source-gated**: formula may be implemented only after the applicable Rieter manual/technical data and process convention are verified.
+- **Measurement-required**: requires measured plant/process input; it must not be inferred from theoretical values.
+
+## 1. Yarn count and conversion
+- Ne, Nm, tex and dtex conversion; reciprocal conversion.
+- Final yarn count from component linear densities.
+- Count conversion between mass/length conventions.
+- Count deviation and percentage difference between target and measured count (**Measurement-required**).
+
+## 2. Twist and spindle kinematics
+- TPM ↔ TPI conversion.
+- Twist coefficient under explicitly named metric/English conventions.
+- Twist from spindle rpm and delivery speed; delivery speed from target twist and rpm.
+- Spindle rpm from target twist and delivery speed.
+- Ring/traveller nominal circumferential speed from ring diameter and spindle rpm (kinematic estimate; not traveller slip or wear).
+- Twist/production trade-off scenarios.
+- Actual twist deviation using measured yarn twist (**Measurement-required**).
+
+## 3. Drafting and feed systems
+- Total draft from input/output linear densities.
+- Multiplication of verified drafting-zone ratios.
+- Roving count to final yarn count relationship.
+- Front/intermediate/back-zone draft and draft distribution (**Source-gated**).
+- Break draft, apron/roller geometry and roller setting relationships (**Source-gated**).
+- Core-yarn elastane draft from delivery/feed speed ratio.
+- Elastane feed speed from delivery speed and draft ratio.
+- Final elastane tex from undrafted filament tex and draft ratio.
+- Draft sensitivity and reverse calculation for target elastane share.
+
+## 4. Lycra/elastane core yarn
+- Final core-yarn tex = sheath tex + final elastane tex.
+- Elastane mass share = final elastane tex / final yarn tex × 100.
+- Sheath mass share and component mass balance.
+- Elastane feed ratio from delivery and feed speeds.
+- Elastane kg/h, sheath kg/h and total core-yarn kg/h.
+- Component kg/shift, kg/day and kg/order-sized scenario (**scenario only; not order management**).
+- Required elastane input tex for a target final share and selected draft.
+- Required feed speed for target delivery and draft.
+- Compare different elastane filament finenesses, drafts and target shares.
+- Lycra package consumption, change interval and package count (**Source-gated + package specification required**).
+- Core-centering, eccentricity, cover factor, hairiness, strength and elongation are not safely predictable from these simple mass-balance equations; they require validated empirical models or measured test data.
+
+**Important convention:** the current helper uses draft ratio = delivery speed / elastane feed speed, greater than 1, and final elastane tex = undrafted elastane tex / draft ratio. Actual attachment documentation must confirm this exact convention before production use. No generic draft, tension, overfeed or Lycra setting is prescribed.
+
+## 5. Rieter machine configuration
+- Model, machine generation, frame length, spindle count and active spindle count.
+- Spindle gauge, ring diameter, ring rail/package dimensions and approved option set (**Source-gated**).
+- Spindle speed limits by machine/option and operating configuration (**Source-gated**).
+- Delivery system, drafting arrangement and compatible roving/yarn ranges (**Source-gated**).
+- Machine-specific Lycra/core-yarn attachment compatibility and configuration (**Source-gated**).
+- Parameter comparison by model, year, configuration and source revision.
+
+## 6. Production and packages
+- Theoretical kg/h from final yarn tex, delivery speed and active spindle count.
+- Efficiency-adjusted scenario output using an explicitly entered factor.
+- kg/shift, kg/day and elapsed time for a target mass.
+- Required delivery speed or active spindle count for a target theoretical output (**Source-gated by machine limits**).
+- Cop net mass from gross mass minus cardboard tube tare.
+- Cop count from target net mass and net mass per cop.
+- Package build, winding length and package diameter relationships (**Source-gated**).
+- Production loss, end-break waste and restart waste only from measured/entered assumptions (**Measurement-required**).
+
+## 7. Energy and capacity
+- Specific energy = entered kW / corresponding kg/h.
+- Energy per shift/day from measured or entered power and runtime.
+- Theoretical capacity and efficiency/utilization scenario comparison.
+- Motor/load, drive and component energy breakdown (**Source-gated**).
+
+## 8. Quality and process indicators (not quality management)
+- Count CV, twist CV, strength, elongation, hairiness, imperfections and end-break rate from entered laboratory/production measurements.
+- Statistical averages, ranges, standard deviation, CV% and before/after comparisons.
+- Core-yarn elastane share deviation from target based on measured component or laboratory data.
+- No quality value is generated as a guaranteed machine outcome from machine settings alone.
+
+## 9. Reverse solving and optimization
+- Solve one unknown from a validated equation (count, delivery, twist, draft, feed speed, component tex, production, package count).
+- Sensitivity tables and bounded scenario comparison.
+- Multi-objective scenarios for production, target count/twist, elastane share and energy, with explicit constraints.
+- Never optimize against undocumented Rieter limits or unverified Lycra attachment settings.
+
+## Formula and source governance
+Every calculation must record: stable ID, formula and convention, units, input bounds, machine applicability, assumptions, source title/revision/page or URL, verification status, tests and version. OCR/PDF extracted values remain candidates until reviewed. No undocumented Rieter constants or machine limits may be filled with guessed values.
