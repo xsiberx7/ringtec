@@ -14,6 +14,7 @@ test("canonical Rieter RING engine registers roving, core-yarn and reverse modul
  assert.ok(engine.has("ring.draft.from-linear-density"));
  assert.ok(engine.has("ring.draft.from-roller-speeds"));
  assert.ok(engine.has("ring.twist.coefficient.metric"));
+ assert.ok(engine.has("ring.quality.count-deviation-percent"));
  assert.equal(engine.has("ring.energy.specific"),false);
  assert.equal(engine.has("ring.reverse.shift-energy"),false);
 });
