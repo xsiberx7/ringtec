@@ -33,7 +33,7 @@ test("package geometry rejects invalid dimensions, density and mass", () => {
 
 test("all three package geometry calculations are registered in the canonical engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 77);
+  assert.equal(engine.list().length, 78);
   const dimensions = { outerDiameterMm: 200, coreDiameterMm: 80, usableWidthMm: 150 };
   const capacityInputs = { ...dimensions, apparentBulkDensityKgM3: 350 };
   const fillInputs = { ...capacityInputs, measuredNetYarnMassKg: 2 };
