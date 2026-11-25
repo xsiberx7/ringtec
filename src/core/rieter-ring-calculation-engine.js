@@ -6,6 +6,7 @@ import { createReverseCalculationDefinitions } from "./register-reverse-calculat
 import { createSkillCalculationDefinitions } from "./register-skill-calculations.js";
 import { createTargetProductionCalculationDefinitions } from "./register-target-production-calculations.js";
 import { createDraftingCalculationDefinitions } from "./register-drafting-calculations.js";
+import { createQualityIndicatorCalculationDefinitions } from "./register-quality-indicator-calculations.js";
 
 export function createRieterRingCalculationEngine() {
   const engine = createCalculationEngine({ domain: "ring-spinning" });
@@ -15,7 +16,8 @@ export function createRieterRingCalculationEngine() {
     ...createReverseCalculationDefinitions(),
     ...createSkillCalculationDefinitions(),
     ...createTargetProductionCalculationDefinitions(),
-    ...createDraftingCalculationDefinitions()
+    ...createDraftingCalculationDefinitions(),
+    ...createQualityIndicatorCalculationDefinitions()
   ]);
   return engine;
 }
