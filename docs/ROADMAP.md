@@ -112,3 +112,7 @@ Add regression coverage over the canonical Rieter RING calculation engine invent
 
 ## Stage 40 — source and assumption provenance audit
 Add regression checks that every canonical calculation explicitly exposes a source field (a null value remains permitted and signals no source attribution) and an assumptions array. Reject blank source text or blank assumption entries. This audit improves metadata transparency without inventing references, changing formulas, or asserting machine-source verification.
+
+
+## Stage 41 — calculation result trace audit
+Verify deterministic calculation results preserve calculation ID, domain, output unit, formula, version, source attribution (including null), assumptions and exact entered inputs. Confirm returned trace objects and nested inputs/assumptions are immutable. No formulas, machine settings or source claims are added.
