@@ -1,5 +1,8 @@
 // Single registry for calculations in the RINGTEX ring-spinning domain.
 const RING_DOMAIN = "ring-spinning";
+function requireNonblankText(value, field) {
+  if (typeof value !== "string" || !value.trim()) throw new Error(field + " must be nonblank text.");
+}
 function freezeInputSpec(spec) {
   if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw new Error("Input schema entries must be objects.");
   const copy = { ...spec };
@@ -11,13 +14,21 @@ export function registerCalculation(registry, definition) {
   if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
   if (!definition || typeof definition !== "object") throw new Error("Calculation definition is required.");
   const { id, label, domain, inputs, outputUnit, formula, version, source, assumptions, calculate } = definition;
-  if (!id || typeof id !== "string") throw new Error("Calculation id is required.");
+  requireNonblankText(id, "Calculation id");
+  requireNonblankText(label, "Calculation label");
+  requireNonblankText(outputUnit, "Calculation output unit");
+  requireNonblankText(formula, "Calculation formula");
+  requireNonblankText(version, "Calculation version");
   if (domain !== RING_DOMAIN) throw new Error("Only ring-spinning calculations can be registered.");
-  if (!label || !Array.isArray(inputs) || !outputUnit || !formula || !version) throw new Error("Label, input schema, output unit, formula and version are required.");
+  if (!Array.isArray(inputs)) throw new Error("Calculation input schema must be an array.");
+  if (source !== undefined && source !== null) requireNonblankText(source, "Calculation source");
+  if (assumptions !== undefined && !Array.isArray(assumptions)) throw new Error("Calculation assumptions must be an array.");
+  const assumptionList = assumptions ?? [];
+  for (const assumption of assumptionList) requireNonblankText(assumption, "Calculation assumption");
   if (typeof calculate !== "function") throw new Error("Calculation implementation is required.");
   if (registry.has(id)) throw new Error("Duplicate calculation id: " + id);
   const immutableInputs = Object.freeze(inputs.map(freezeInputSpec));
-  const immutableAssumptions = Object.freeze([...(assumptions ?? [])]);
+  const immutableAssumptions = Object.freeze([...assumptionList]);
   const entry = Object.freeze({ id, label, domain, inputs: immutableInputs, outputUnit, formula, version, source: source ?? null, assumptions: immutableAssumptions, calculate });
   registry.set(id, entry);
   return entry;
