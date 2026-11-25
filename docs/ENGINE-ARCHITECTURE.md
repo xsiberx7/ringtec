@@ -43,3 +43,7 @@ The shared registry clones and freezes each input schema entry and nested enum l
 
 ## Canonical engine composition (Stage 15)
 `createRieterRingCalculationEngine()` composes the roving and core-yarn definition providers through one `createCalculationEngine()` instance. Existing pure helper functions remain the formula source and are protected by parity tests. No second execution engine is introduced.
+
+
+## Reverse calculation composition (Stage 16)
+Reverse production and mass-balance definitions are registered by the canonical Rieter RING engine. They wrap existing validated helper functions and retain explicit units, assumptions, and helper-parity tests. Reverse solutions do not assert machine feasibility.
