@@ -152,3 +152,7 @@ Validate nonblank text for calculation identifiers, labels, output units, formul
 
 ## Stage 50 — calculation input schema boundary audit
 Harden the shared calculation engine's registration-time schema validation: require object entries, boolean required/integer flags, finite ordered numeric bounds, numeric-only bounds and integer flags, and non-empty unique primitive enums consistent with declared input types. Add regression tests for invalid and valid schemas. Preserve existing calculation definitions, formulas, units, defaults and user-entered values.
+
+
+## Stage 51 — calculation schema descriptor integrity audit
+Require each calculation input schema entry to be a plain object or null-prototype record containing only supported own enumerable data properties. Reject symbol keys, unknown properties, hidden fields, accessors and class instances before reading schema values. Add regression tests proving getters are not executed. Preserve all existing canonical input schemas, formulas, units, defaults and user-entered values.
