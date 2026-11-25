@@ -5,7 +5,7 @@ export function convertYarnCount(engine, { value, fromUnit, toUnit }) {
   const amount = Number(String(value ?? "").trim().replace(",", "."));
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("İplik numarası sıfırdan büyük, geçerli bir sayı olmalıdır.");
   if (!units.includes(fromUnit) || !units.includes(toUnit)) throw new Error("Desteklenmeyen iplik numarası birimi.");
-  const tex = engine.run("ring.count.to-tex", { value: amount, unit: fromUnit }).value;
+  const tex = engine.run("ring.count.to-tex", { value: amount, unit: fromUnit.toLowerCase() }).value;
   if (toUnit === "tex") return tex;
   const calculationId = { dtex: "ring.count.from-tex.dtex", Nm: "ring.count.from-tex.nm", Ne: "ring.count.from-tex.ne" }[toUnit];
   return engine.run(calculationId, { tex }).value;
