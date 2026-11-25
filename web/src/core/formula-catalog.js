@@ -41,6 +41,7 @@ export const FORMULA_CATALOG = Object.freeze({
     status: "Teorik model; saha doğrulaması gerekli",
     relatedTopicIds: ["YARN", "SPINNING", "MACHINES", "PARAMETERS", "CALCULATIONS"]
   },
+  roving: {id:"ROVING-001",title:"Ring fitil besleme teorik parametreleri",expression:"Draft = fitil Tex / son iplik Tex; basit flyer RPM = teslim hızı (m/dak) × fitil TPM; kg/h = teslim hızı × fitil Tex / 1000 × bobin sayısı × 60 × verim / 100 / 1000",inputs:"Fitil Tex, son iplik Tex, fitil bükümü TPM, teslim hızı m/dak, fitil/pozisyon sayısı ve varsayımsal verim",output:"Draft oranı, basit modelde flyer devri ve teorik kg/saat",assumptions:"Bu model eğitim amaçlı sadeleştirmedir. Makine dişli düzeni, gerçek çekim, sarım, bobin büyümesi, kopuş ve üretici limitlerini modellemez. Teknik kaynakla doğrulama gerekir.",status:"Sadeleştirilmiş teorik model; makineye göre doğrulama gerekli",relatedTopicIds:["YARN","SPINNING","MACHINES","PARAMETERS","CALCULATIONS"]},
   cop: {
     id: "COP-001",
     title: "Kops ağırlığı",

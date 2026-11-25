@@ -1,5 +1,5 @@
 import { toTex, fromTex, twistConversions, twistCoefficient, multiplyDrafts, copWeight, elastaneComposition } from "./core/skill-calculations.js";
-import { ringProductionKgHour } from "./core/calculations.js";
+import { ringProductionKgHour, rovingParameters } from "./core/calculations.js";
 import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.js";
 import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources.js";
 import { KNOWLEDGE_CATEGORIES, TECHNICAL_KNOWLEDGE, searchTechnicalKnowledge, knowledgeStatusSummary } from "./core/technical-knowledge.js";
@@ -63,6 +63,7 @@ const panels = {
       return { summary: "Teorik üretim sonucu", rows: [["Teorik üretim", kgHour], ["Günlük (24 saat sabit varsayım)", kgHour * 24]], note: "Sabit hız ve sabit verim varsayımıdır. Kopuş, duruş, bobin değişimi, kalite kaybı ve makineye özgü sınırlamalar dahil değildir; canlı üretim verisi değildir." };
     }
   },
+  roving: { title: "Ring makinesine fitil besleme parametreleri", description: "Fitil numarası, son iplik numarası, fitil bükümü, teslim hızı, bobin adedi ve varsayımsal verimle teorik parametreleri hesaplayın.", fields: [{name:"rovingTex",label:"Fitil numarası (Tex)",type:"number",min:"0.000001",step:"any",required:true},{name:"yarnTex",label:"Hedef iplik numarası (Tex)",type:"number",min:"0.000001",step:"any",required:true},{name:"twistTpm",label:"Fitil bükümü (TPM)",type:"number",min:"0.000001",step:"any",required:true},{name:"deliveryMMin",label:"Fitil teslim / besleme hızı (m/dak)",type:"number",min:"0.000001",step:"any",required:true},{name:"bobbins",label:"Beslenen fitil / pozisyon sayısı",type:"number",min:"1",step:"1",required:true},{name:"efficiency",label:"Varsayımsal verim (%)",type:"number",min:"0.01",max:"100",step:"any",value:"100",required:true}], calculate:d=>{const r=rovingParameters(d.rovingTex,d.yarnTex,d.twistTpm,d.deliveryMMin,d.bobbins,d.efficiency);return {summary:"Fitil besleme teorik sonuçları",rows:[["Fitil / iplik draft oranı",r.draftRatio],["Basit modelde karşılık gelen flyer devri (dev/dak)",r.impliedFlyerRpm],["Teorik besleme bazlı üretim (kg/saat)",r.kgHour]],note:"Draft oranı fitil Tex / son iplik Tex olarak tanımlanır. Flyer devri yalnızca basitleştirilmiş fitil bükümü=hız×büküm ilişkisinden çıkarılır; makine dişli düzeni, bobin sarımı, gerçek hız ve teknik limitler yerine geçmez. Üretim teorik besleme hesabıdır."};} },
   cop: {
     title: "Kops ağırlık hesabı",
     description: "Brüt, dara, net kops ve toplam teorik ağırlığı hesaplayın.",
