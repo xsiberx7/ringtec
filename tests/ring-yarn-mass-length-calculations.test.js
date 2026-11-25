@@ -39,7 +39,7 @@ test("four mass/length calculations are registered in the canonical engine", () 
   assert.equal(engine.list().length, 75);
   assert.equal(engine.run("ring.package.yarn-length-from-net-mass", { netYarnMassKg: 1, yarnTex: 20 }).value, 50000);
   assert.equal(engine.run("ring.package.net-mass-from-yarn-length", { yarnLengthM: 50000, yarnTex: 20 }).value, 1);
-  assert.equal(engine.run("ring.package.compare-lengths-equal-mass", { netYarnMassKg: 1, yarnTexA: 20, yarnTexB: 10 }).value.lengthBM, 100000);
-  assert.equal(engine.run("ring.package.compare-masses-equal-length", { yarnLengthM: 100000, yarnTexA: 20, yarnTexB: 10 }).value.massAKg, 2);
+  assert.equal(engine.run("ring.package.compare-lengths-equal-mass", { netYarnMassKg: 1, yarnTexA: 20, yarnTexB: 10 }).value, -50000);
+  assert.equal(engine.run("ring.package.compare-masses-equal-length", { yarnLengthM: 100000, yarnTexA: 20, yarnTexB: 10 }).value, 1);
   assert.equal(engine.has("ring.energy.specific"), false);
 });
