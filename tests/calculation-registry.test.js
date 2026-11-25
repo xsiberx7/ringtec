@@ -98,3 +98,50 @@ test("direct registry execution passes a validated snapshot to calculation code"
  values.speed=99;
  assert.equal(observed,25);
 });
+
+
+test("registration rejects calculation-definition getters without executing them", () => {
+ const registry=createCalculationRegistry(); let executed=false;
+ const unsafe={...definition,id:"ring.test.definition-getter"};
+ Object.defineProperty(unsafe,"label",{enumerable:true,get(){executed=true;return "unsafe";}});
+ assert.throws(()=>registerCalculation(registry,unsafe),/data properties/);
+ assert.equal(executed,false);
+});
+
+test("registration rejects unknown, hidden and symbol definition properties", () => {
+ const registry=createCalculationRegistry();
+ const hidden={...definition,id:"ring.test.definition-hidden"};
+ Object.defineProperty(hidden,"privateFlag",{value:true});
+ const symbol={...definition,id:"ring.test.definition-symbol"}; symbol[Symbol("metadata")]="hidden";
+ const unknown={...definition,id:"ring.test.definition-unknown",unexpected:true};
+ for(const item of [hidden,symbol,unknown]) assert.throws(()=>registerCalculation(registry,item));
+});
+
+test("registration rejects class-based definition records", () => {
+ const registry=createCalculationRegistry();
+ class Definition { constructor(){Object.assign(this,definition,{id:"ring.test.class-definition"});} }
+ assert.throws(()=>registerCalculation(registry,new Definition()),/plain object/);
+});
+
+test("registration rejects sparse, accessor-backed and extended schema arrays", () => {
+ const registry=createCalculationRegistry();
+ const sparse=[]; sparse.length=1;
+ const accessor=[]; Object.defineProperty(accessor,"0",{enumerable:true,get(){throw new Error("schema getter executed");}}); accessor.length=1;
+ const extended=[{name:"x"}]; extended.extra=true;
+ for(const [id,inputs] of [
+  ["ring.test.sparse-inputs",sparse],
+  ["ring.test.accessor-inputs",accessor],
+  ["ring.test.extended-inputs",extended]
+ ]) assert.throws(()=>registerCalculation(registry,{...definition,id,inputs}));
+});
+
+test("registration snapshots assumptions and rejects unsafe assumptions arrays", () => {
+ const registry=createCalculationRegistry();
+ const assumptions=["validated input"];
+ const entry=registerCalculation(registry,{...definition,id:"ring.test.assumption-snapshot",assumptions});
+ assumptions[0]="changed";
+ assumptions.push("injected");
+ assert.deepEqual(entry.assumptions,["validated input"]);
+ const sparse=[]; sparse.length=1;
+ assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.sparse-assumptions",assumptions:sparse}));
+});

@@ -1,23 +1,57 @@
 // Single registry for calculations in the RINGTEX ring-spinning domain.
 const RING_DOMAIN = "ring-spinning";
+const DEFINITION_KEYS = new Set(["id", "label", "domain", "inputs", "outputUnit", "formula", "version", "source", "assumptions", "calculate"]);
+const INPUT_KEYS = new Set(["name", "type", "required", "integer", "min", "max", "enum"]);
+
+function snapshotRecord(record, field, allowedKeys) {
+  if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error(field + " must be a plain object.");
+  const prototype = Object.getPrototypeOf(record);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error(field + " must be a plain object.");
+  const snapshot = Object.create(null);
+  for (const key of Reflect.ownKeys(record)) {
+    if (typeof key !== "string" || !allowedKeys.has(key)) throw new Error("Unsupported " + field + " property: " + String(key));
+    const descriptor = Object.getOwnPropertyDescriptor(record, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new Error(field + " properties must be enumerable data properties: " + key);
+    }
+    Object.defineProperty(snapshot, key, { value: descriptor.value, enumerable: true, writable: false, configurable: false });
+  }
+  return snapshot;
+}
+
+function snapshotArray(array, field) {
+  if (!Array.isArray(array)) throw new Error(field + " must be an array.");
+  const lengthDescriptor = Object.getOwnPropertyDescriptor(array, "length");
+  const length = lengthDescriptor?.value;
+  if (!Number.isSafeInteger(length) || length < 0) throw new Error(field + " has an invalid length.");
+  const values = [];
+  for (const key of Reflect.ownKeys(array)) {
+    if (key === "length") continue;
+    if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length) {
+      throw new Error(field + " may contain only indexed entries.");
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(array, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new Error(field + " entries must be enumerable data properties.");
+    }
+  }
+  for (let index = 0; index < length; index++) {
+    const descriptor = Object.getOwnPropertyDescriptor(array, String(index));
+    if (!descriptor) throw new Error(field + " must not contain empty slots.");
+    values.push(descriptor.value);
+  }
+  return values;
+}
+
 function requireNonblankText(value, field) {
   if (typeof value !== "string" || !value.trim()) throw new Error(field + " must be nonblank text.");
 }
+
 export function validateInputSchema(inputs) {
-  if (!Array.isArray(inputs)) throw new Error("Calculation inputs must be an array.");
+  const entries = snapshotArray(inputs, "Calculation inputs");
   const names = new Set();
-  for (const input of inputs) {
-    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Every input schema entry must be an object.");
-    const prototype = Object.getPrototypeOf(input);
-    if (prototype !== Object.prototype && prototype !== null) throw new Error("Input schema entries must be plain objects.");
-    const allowedKeys = new Set(["name", "type", "required", "integer", "min", "max", "enum"]);
-    for (const key of Reflect.ownKeys(input)) {
-      if (typeof key !== "string" || !allowedKeys.has(key)) throw new Error("Unsupported input schema property: " + String(key));
-      const descriptor = Object.getOwnPropertyDescriptor(input, key);
-      if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
-        throw new Error("Input schema properties must be enumerable data properties: " + key);
-      }
-    }
+  for (const rawInput of entries) {
+    const input = snapshotRecord(rawInput, "Input schema entry", INPUT_KEYS);
     if (typeof input.name !== "string" || !input.name.trim()) throw new Error("Every input needs a name.");
     if (names.has(input.name)) throw new Error("Duplicate input name: " + input.name);
     names.add(input.name);
@@ -35,30 +69,33 @@ export function validateInputSchema(inputs) {
     if (input.min !== undefined && input.max !== undefined && input.min > input.max) throw new Error("Invalid input range: " + input.name);
     if (input.integer === true && (input.type ?? "number") !== "number") throw new Error("Integer flag requires a number input: " + input.name);
     if (input.enum !== undefined) {
-      if (!Array.isArray(input.enum) || input.enum.length === 0) throw new Error("Input enum must be a non-empty array: " + input.name);
-      const enumValues = new Set();
-      for (const value of input.enum) {
+      const enumValues = snapshotArray(input.enum, "Input enum");
+      if (enumValues.length === 0) throw new Error("Input enum must be a non-empty array: " + input.name);
+      const seen = new Set();
+      for (const value of enumValues) {
         if (!["string", "number", "boolean"].includes(typeof value) || (typeof value === "number" && !Number.isFinite(value))) {
           throw new Error("Input enum values must be finite primitive values: " + input.name);
         }
-        if (enumValues.has(value)) throw new Error("Input enum values must be unique: " + input.name);
-        enumValues.add(value);
+        if (seen.has(value)) throw new Error("Input enum values must be unique: " + input.name);
+        seen.add(value);
         if (typeof value !== (input.type ?? "number")) throw new Error("Input enum value type mismatch: " + input.name);
       }
     }
   }
 }
+
 function freezeInputSpec(spec) {
-  if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw new Error("Input schema entries must be objects.");
-  const copy = { ...spec };
-  if (Array.isArray(copy.enum)) copy.enum = Object.freeze([...copy.enum]);
+  const copy = snapshotRecord(spec, "Input schema entry", INPUT_KEYS);
+  if (copy.enum !== undefined) copy.enum = Object.freeze(snapshotArray(copy.enum, "Input enum"));
   return Object.freeze(copy);
 }
+
 export function createCalculationRegistry() { return new Map(); }
+
 export function registerCalculation(registry, definition) {
   if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
-  if (!definition || typeof definition !== "object") throw new Error("Calculation definition is required.");
-  const { id, label, domain, inputs, outputUnit, formula, version, source, assumptions, calculate } = definition;
+  const safeDefinition = snapshotRecord(definition, "Calculation definition", DEFINITION_KEYS);
+  const { id, label, domain, inputs, outputUnit, formula, version, source, assumptions, calculate } = safeDefinition;
   requireNonblankText(id, "Calculation id");
   requireNonblankText(label, "Calculation label");
   requireNonblankText(outputUnit, "Calculation output unit");
@@ -67,25 +104,27 @@ export function registerCalculation(registry, definition) {
   if (domain !== RING_DOMAIN) throw new Error("Only ring-spinning calculations can be registered.");
   validateInputSchema(inputs);
   if (source !== undefined && source !== null) requireNonblankText(source, "Calculation source");
-  if (assumptions !== undefined && !Array.isArray(assumptions)) throw new Error("Calculation assumptions must be an array.");
-  const assumptionList = assumptions ?? [];
+  const assumptionList = assumptions === undefined ? [] : snapshotArray(assumptions, "Calculation assumptions");
   for (const assumption of assumptionList) requireNonblankText(assumption, "Calculation assumption");
   if (typeof calculate !== "function") throw new Error("Calculation implementation is required.");
   if (registry.has(id)) throw new Error("Duplicate calculation id: " + id);
-  const immutableInputs = Object.freeze(inputs.map(freezeInputSpec));
+  const immutableInputs = Object.freeze(snapshotArray(inputs, "Calculation inputs").map(freezeInputSpec));
   const immutableAssumptions = Object.freeze([...assumptionList]);
   const entry = Object.freeze({ id, label, domain, inputs: immutableInputs, outputUnit, formula, version, source: source ?? null, assumptions: immutableAssumptions, calculate });
   registry.set(id, entry);
   return entry;
 }
+
 export function getCalculation(registry, id) {
   if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
   return registry.get(id) ?? null;
 }
+
 export function listCalculations(registry) {
   if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
   return [...registry.values()].map(({ calculate, ...metadata }) => metadata);
 }
+
 export function validateCalculationInputs(definition, values) {
   if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Calculation inputs must be an object.");
   const prototype = Object.getPrototypeOf(values);
@@ -114,6 +153,7 @@ export function validateCalculationInputs(definition, values) {
   }
   return safeValues;
 }
+
 export function runRegisteredCalculation(registry, id, inputValues) {
   const definition = getCalculation(registry, id);
   if (!definition) throw new Error("Unknown ring calculation: " + id);
