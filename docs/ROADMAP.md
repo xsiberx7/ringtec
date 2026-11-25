@@ -66,3 +66,6 @@ Expose the existing metric and English twist-coefficient helper through the cano
 
 ## Stage 28 — measured quality indicators
 Add scalar, measurement-based calculations for signed yarn count deviation, measured twist deviation, CV% from entered mean and standard deviation, and end-break rate per 1000 active-spindle-hours. Add a Turkish calculator screen. Do not infer quality from machine settings, create quality records or predict strength, hairiness, elongation or imperfections.
+
+## Stage 29 — ring geometry and spindle kinematics
+Add user-entered ring diameter and spindle RPM calculations for ring circumference, spindle frequency, angular velocity and ideal reference peripheral speed. Clearly distinguish the reference speed from actual traveller speed; no traveller slip, balloon behaviour or Rieter-specific operating limit is inferred.
