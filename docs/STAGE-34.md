@@ -20,4 +20,4 @@ A positive difference means scenario A needs more cops; a negative difference me
 - Existing canonical mass/count definitions are reused; no parallel calculation engine is introduced.
 
 ## Tests
-Covers positive, negative and zero A/B count differences, canonical registration, inventory count and the existing mass/target validations. Canonical engine inventory increases from 77 to 78.
+Covers positive, negative and zero A/B count differences, canonical registration, inventory count and the existing mass/target validations. A/B comparison arithmetic is checked independently against the rounded whole-cop counts. Canonical engine inventory increases from 77 to 78.
