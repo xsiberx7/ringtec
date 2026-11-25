@@ -60,3 +60,6 @@ Add a canonical-engine planning calculation for target net yarn mass before mach
 
 ## Stage 26 — drafting and roller kinematics
 Add typed calculations and a Turkish interface for linear-density draft, reverse input tex, roller circumferential speed and front/back roller-speed draft. All diameters and rpm values are user-entered. Do not infer Rieter model-specific drafting-zone settings, break draft, roller spacing, apron geometry or operating limits. Compare roller-derived and linear-density draft numerically without diagnosing faults or recommending settings.
+
+## Stage 27 — twist coefficient and twist calculator
+Expose the existing metric and English twist-coefficient helper through the canonical engine. Add a Turkish UI for explicit yarn tex, TPM and spindle rpm inputs; display TPI, both coefficient conventions and theoretical delivery speed. Keep convention notes visible and do not present coefficients as machine settings or strength predictions.
