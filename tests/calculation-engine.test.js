@@ -100,3 +100,28 @@ test("engine accepts null-prototype schema records and rejects class instances",
  class SchemaEntry { constructor(){this.name="x";this.type="number";} }
  assert.throws(()=>engine.register({...definition("ring.test.schema-class"),inputs:[new SchemaEntry()]}),/plain objects/);
 });
+
+
+test("engine metadata inspection never exposes raw calculation executors",()=>{
+ const engine=createCalculationEngine();
+ let received;
+ engine.register({...definition("ring.test.metadata-boundary"),calculate:(values)=>{received=values.tex;return values.tex;}});
+ const metadata=engine.get("ring.test.metadata-boundary");
+ assert.ok(Object.isFrozen(metadata));
+ assert.equal(Object.hasOwn(metadata,"calculate"),false);
+ assert.equal(engine.list().some((entry)=>Object.hasOwn(entry,"calculate")),false);
+ assert.equal(engine.run("ring.test.metadata-boundary",{tex:17}).value,17);
+ assert.equal(received,17);
+ assert.equal(engine.get("missing"),null);
+});
+
+test("mutating a returned inventory array cannot alter the canonical registry",()=>{
+ const engine=createCalculationEngine();
+ engine.register(definition("ring.test.inventory-isolation"));
+ const inventory=engine.list();
+ inventory.length=0;
+ inventory.push({id:"ring.fake.injected"});
+ assert.equal(engine.has("ring.test.inventory-isolation"),true);
+ assert.equal(engine.has("ring.fake.injected"),false);
+ assert.equal(engine.list().length,1);
+});
