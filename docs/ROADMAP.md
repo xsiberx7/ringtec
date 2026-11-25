@@ -124,3 +124,7 @@ Add regression coverage for supported input types, boolean required/integer flag
 
 ## Stage 43 — yarn count unit conversion audit
 Add regression coverage for the declared Nm, Ne, Tex and dTex units, conversion round-trip consistency, unsupported unit rejection, and invalid/non-positive input rejection. Preserve existing conversion definitions; do not add undocumented units or machine assumptions.
+
+
+## Stage 44 — numeric rounding and precision audit
+Add regression coverage for the existing result-rounding precision contract, including supported decimal-place boundaries and invalid precision inputs. Guard the rounded output against floating-point overflow so a finite input cannot silently produce a non-finite displayed result. Preserve the existing rounding method and all calculation formulas; do not introduce textile assumptions or machine constants.
