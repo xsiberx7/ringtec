@@ -127,8 +127,3 @@ export function ringTravellerSpeedMPerSec(spindleRpm, ringDiameterMm) {
   return Math.PI * diameter / 1000 * rpm / 60;
 }
 
-export function specificEnergyKWhPerKg(powerKw, productionKgPerHour) {
-  const power = positive(powerKw, "Güç");
-  const production = positive(productionKgPerHour, "Üretim");
-  return power / production;
-}

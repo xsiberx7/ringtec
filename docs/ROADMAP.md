@@ -7,7 +7,7 @@
 5. Complete Rieter RING drafting, spindle, delivery, twist, ring/traveller and package calculations using model-specific sources.
 6. Complete theoretical production, explicitly entered efficiency scenarios, shift/day output and cop mass/count.
 7. Complete Lycra/elastane core-yarn calculations only for verified Rieter RING core-yarn configurations.
-8. Add energy and bounded capacity calculations using explicit inputs and verified machine data.
+8. Add bounded production-capacity calculations using explicit inputs and verified machine data.
 9. Add reviewed Rieter RING technical-reference ingestion (PDF/OCR candidates + human confirmation).
 10. Add reverse solving and optimization only for validated formulas and explicit Rieter RING constraints.
 11. Complete mobile UI, offline behavior, automated tests and Android packaging.
@@ -26,3 +26,6 @@ Register typed roving and core-yarn calculation definitions together in the cano
 
 ## Stage 16 — reverse calculations
 Add typed definitions for reverse production and mass calculations to the canonical Rieter RING engine, preserving helper parity and explicitly separating mathematical solutions from machine feasibility.
+
+## Stage 18 — remove energy calculations
+Remove power/energy calculation helpers and registry definitions from the RINGTEX scope. Preserve yarn production, production capacity and utilization scenarios as textile production calculations. Regression tests verify the remaining calculation inventory.

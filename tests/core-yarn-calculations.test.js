@@ -4,7 +4,7 @@ import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
   coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist,
-  ringTravellerSpeedMPerSec, specificEnergyKWhPerKg
+  ringTravellerSpeedMPerSec
 } from "../src/core/core-yarn-calculations.js";
 
 test("core yarn composition separates sheath and elastane shares", () => {
@@ -56,8 +56,6 @@ test("ring twist and delivery are reciprocal", () => {
   assert.equal(ringDeliveryFromTwist(12000, 600).deliverySpeedMMin, 20);
 });
 
-test("ring traveller surface speed and specific energy are calculated", () => {
+test("ring traveller surface speed is calculated", () => {
   assert.ok(Math.abs(ringTravellerSpeedMPerSec(18000, 45) - Math.PI * 0.045 * 300) < 1e-10);
-  assert.equal(specificEnergyKWhPerKg(120, 24), 5);
-  assert.throws(() => specificEnergyKWhPerKg(120, 0));
 });

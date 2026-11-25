@@ -3,7 +3,7 @@ import {
   targetElastaneFromSheath, requiredUndraftedElastaneTex,
   requiredDeliverySpeedForProduction, requiredSpindlesForProduction,
   productionForDuration, durationForTargetProduction,
-  copCountForTargetMass, shiftEnergy
+  copCountForTargetMass
 } from "./ring-reverse-calculations.js";
 
 const DOMAIN="ring-spinning", VERSION="1.0.0";
@@ -26,7 +26,6 @@ export function createReverseCalculationDefinitions(){
   make("ring.reverse.required-spindles","Hedef üretim için gerekli tam iğ sayısı",[n("targetKgPerHour"),n("yarnTex"),n("deliverySpeedMMin"),optionalEfficiency],"spindle","Gerekli iğ = yukarı yuvarla(hedef kg/h × 1.000.000 / (tex × çıkış m/min × 60 × verim))",(input)=>requiredSpindlesForProduction({...input,efficiencyPercent:input.efficiencyPercent??100}).minimumWholeSpindles),
   make("ring.reverse.production-for-duration","Süreye göre üretim miktarı",[n("kgPerHour"),n("durationHours")],"kg","Toplam kg = üretim kg/h × süre saat",({kgPerHour,durationHours})=>productionForDuration(kgPerHour,durationHours).totalKg),
   make("ring.reverse.duration-for-target","Hedef üretim için gerekli süre",[n("targetKg"),n("kgPerHour")],"h","Gerekli süre saat = hedef kg / üretim kg/h",({targetKg,kgPerHour})=>durationForTargetProduction(targetKg,kgPerHour).durationHours),
-  make("ring.reverse.cop-count","Hedef net kütle için gerekli kop adedi",[n("targetNetKg"),n("netCopGrams")],"cop","Kop adedi = yukarı yuvarla(hedef net kg × 1000 / net kop gram)",({targetNetKg,netCopGrams})=>copCountForTargetMass(targetNetKg,netCopGrams).requiredWholeCopCount),
-  make("ring.reverse.shift-energy","Vardiya enerji tüketimi",[n("powerKw"),n("runtimeHours")],"kWh","Enerji kWh = güç kW × çalışma süresi saat",({powerKw,runtimeHours})=>shiftEnergy(powerKw,runtimeHours).energyKWh)
+  make("ring.reverse.cop-count","Hedef net kütle için gerekli kop adedi",[n("targetNetKg"),n("netCopGrams")],"cop","Kop adedi = yukarı yuvarla(hedef net kg × 1000 / net kop gram)",({targetNetKg,netCopGrams})=>copCountForTargetMass(targetNetKg,netCopGrams).requiredWholeCopCount)
  ];
 }

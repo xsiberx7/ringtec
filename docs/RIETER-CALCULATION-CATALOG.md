@@ -79,11 +79,9 @@ Status vocabulary:
 - Package build, winding length and package diameter relationships (**Source-gated**).
 - Production loss, end-break waste and restart waste only from measured/entered assumptions (**Measurement-required**).
 
-## 7. Energy and capacity
-- Specific energy = entered kW / corresponding kg/h.
-- Energy per shift/day from measured or entered power and runtime.
-- Theoretical capacity and efficiency/utilization scenario comparison.
-- Motor/load, drive and component energy breakdown (**Source-gated**).
+## 7. Capacity and utilization
+- Theoretical production capacity from verified Rieter RING configuration and explicitly entered process inputs (**Source-gated**).
+- Efficiency/utilization scenario comparison using explicit assumptions; no electrical energy or power metrics.
 
 ## 8. Quality and process indicators (not quality management)
 - Count CV, twist CV, strength, elongation, hairiness, imperfections and end-break rate from entered laboratory/production measurements.
@@ -94,7 +92,7 @@ Status vocabulary:
 ## 9. Reverse solving and optimization
 - Solve one unknown from a validated equation (count, delivery, twist, draft, feed speed, component tex, production, package count).
 - Sensitivity tables and bounded scenario comparison.
-- Multi-objective scenarios for production, target count/twist, elastane share and energy, with explicit constraints.
+- Multi-objective scenarios for production, target count/twist, elastane share and production capacity, with explicit constraints.
 - Never optimize against undocumented Rieter limits or unverified Lycra attachment settings.
 
 ## Formula and source governance

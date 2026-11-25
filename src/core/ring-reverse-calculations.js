@@ -39,7 +39,3 @@ export function copCountForTargetMass(targetNetKg,netCopGrams){
  const exactCount=target*1000/net;
  return {exactCount,requiredWholeCopCount:Math.ceil(exactCount)};
 }
-export function shiftEnergy(powerKw,runtimeHours){
- const power=pos(powerKw,"Güç kW"),hours=pos(runtimeHours,"Çalışma süresi saat");
- return {powerKw:power,runtimeHours:hours,energyKWh:power*hours};
-}

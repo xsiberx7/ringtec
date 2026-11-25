@@ -4,15 +4,15 @@ import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calcu
 import {
  targetElastaneFromSheath, requiredUndraftedElastaneTex,
  requiredDeliverySpeedForProduction, requiredSpindlesForProduction,
- productionForDuration, durationForTargetProduction, copCountForTargetMass, shiftEnergy
+ productionForDuration, durationForTargetProduction, copCountForTargetMass
 } from "../src/core/ring-reverse-calculations.js";
 
 test("canonical Rieter RING engine registers reverse calculations with existing modules",()=>{
  const engine=createRieterRingCalculationEngine();
- assert.equal(engine.list().length,29);
+ assert.equal(engine.list().length,27);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.total-consumption"));
- assert.ok(engine.has("ring.reverse.shift-energy"));
+ 
 });
 
 test("reverse elastane calculations preserve existing helper parity",()=>{
@@ -30,7 +30,6 @@ test("reverse production and count calculations preserve helper parity",()=>{
  assert.equal(engine.run("ring.reverse.production-for-duration",{kgPerHour:25,durationHours:7.5}).value,productionForDuration(25,7.5).totalKg);
  assert.equal(engine.run("ring.reverse.duration-for-target",{targetKg:500,kgPerHour:25}).value,durationForTargetProduction(500,25).durationHours);
  assert.equal(engine.run("ring.reverse.cop-count",{targetNetKg:100,netCopGrams:2500}).value,copCountForTargetMass(100,2500).requiredWholeCopCount);
- assert.equal(engine.run("ring.reverse.shift-energy",{powerKw:80,runtimeHours:8}).value,shiftEnergy(80,8).energyKWh);
 });
 
 test("reverse calculations enforce positive, bounded and integer inputs",()=>{
@@ -39,5 +38,4 @@ test("reverse calculations enforce positive, bounded and integer inputs",()=>{
  assert.throws(()=>engine.run("ring.reverse.undrafted-elastane-tex",{sheathTex:20,targetElastanePercent:2,draftRatio:1}));
  assert.throws(()=>engine.run("ring.reverse.required-spindles",{targetKgPerHour:20,yarnTex:20,deliverySpeedMMin:20,efficiencyPercent:0}));
  assert.throws(()=>engine.run("ring.reverse.cop-count",{targetNetKg:10,netCopGrams:0}));
- assert.throws(()=>engine.run("ring.reverse.shift-energy",{powerKw:10,runtimeHours:-1}));
 });

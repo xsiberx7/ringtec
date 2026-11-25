@@ -1,7 +1,7 @@
 # Stage 15 — Core-yarn integration into the canonical engine
 
 ## Delivered
-- Added typed calculation definitions for the existing core-yarn, elastane, ring production, twist, delivery, traveller-speed and specific-energy helpers.
+- Added typed calculation definitions for the existing core-yarn, elastane, ring production, twist, delivery, traveller-speed helpers.
 - Added a canonical Rieter RING engine factory that registers the roving and core-yarn modules together through the single shared engine.
 - Added regression tests comparing engine results with the existing helper functions.
 - Preserved existing helper modules and registry APIs; no parallel calculation engine was introduced.
