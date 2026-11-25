@@ -18,6 +18,15 @@ export function twistCoefficient(tex,tpm,system="metric"){
  return {alphaMetric,alphaEnglish,conventionNote:"Values use stated conventions; verify the coefficient convention against the technical source."};
 }
 export function multiplyDrafts(drafts){if(!Array.isArray(drafts)||drafts.length===0)throw Error("Draft list required.");return drafts.reduce((p,v)=>p*positive(v,"Draft"),1);}
-export function copWeight(gross,tare,copCount){gross=positive(gross,"Gross");tare=finiteNumber(tare,"Tare");copCount=positive(copCount,"Cop count");if(tare<0||gross<=tare)throw Error("Check gross and tare.");const net=gross-tare;return {netCopGrams:net,totalKg:net*copCount/1000};}
+// Gross is the yarn package on its cardboard tube; tare is ONLY the empty cardboard tube.
+export function copWeight(grossBobbinGrams,cardboardTubeTareGrams,bobbinCount){
+ grossBobbinGrams=positive(grossBobbinGrams,"Dolu bobin ağırlığı");
+ cardboardTubeTareGrams=finiteNumber(cardboardTubeTareGrams,"Karton masura darası");
+ bobbinCount=positive(bobbinCount,"Bobin adedi");
+ if(!Number.isInteger(bobbinCount))throw Error("Bobin adedi tam sayı olmalıdır.");
+ if(cardboardTubeTareGrams<0||grossBobbinGrams<=cardboardTubeTareGrams)throw Error("Dolu bobin ağırlığı karton masura darasından büyük olmalıdır.");
+ const netYarnPerBobbinGrams=grossBobbinGrams-cardboardTubeTareGrams;
+ return {grossBobbinGrams,cardboardTubeTareGrams,netYarnPerBobbinGrams,netCopGrams:netYarnPerBobbinGrams,totalKg:netYarnPerBobbinGrams*bobbinCount/1000};
+}
 export function elastaneComposition(totalWeight,percent){totalWeight=positive(totalWeight,"Total weight");percent=boundedNumber(percent,0,100,"Percentage");return {componentWeight:totalWeight*percent/100,baseWeight:totalWeight*(1-percent/100)};}
 export function compareScenarios(scenarios){if(!Array.isArray(scenarios)||scenarios.length<2)throw Error("At least two scenarios required.");return scenarios.map((s,i)=>({scenario:i+1,...s}));}
