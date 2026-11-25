@@ -17,3 +17,6 @@ Release gates: Rieter RING-only scope, formula authority, exact units, explicit 
 
 ## Stage 13 — shared engine hardening
 Add an immutable orchestration facade over the existing registry, strict input schemas, safe result traces and atomic module registration. Preserve existing APIs while future modules adopt the facade.
+
+## Stage 14 — calculation definition integrity
+Deep-clone and freeze registered input schemas and nested enum metadata; add mutation-resistance regression tests and audit legacy helper usage.
