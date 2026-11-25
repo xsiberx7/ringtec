@@ -23,3 +23,26 @@ test("engine metadata cannot be mutated through caller or accessors",()=>{
  assert.throws(()=>{engine.get("ring.test.locked").inputs[1].min=0;},TypeError);
  assert.equal(engine.run("ring.test.locked",{unit:"tex",tex:2}).value,2);
 });
+test("engine rejects symbol, non-enumerable and accessor input properties",()=>{
+ const engine=createCalculationEngine(); engine.register(definition());
+ const symbolInput={tex:42}; symbolInput[Symbol("hidden")]=1;
+ assert.throws(()=>engine.run("ring.test.output",symbolInput),/keys must be strings/);
+ const hiddenInput={tex:42}; Object.defineProperty(hiddenInput,"surprise",{value:1});
+ assert.throws(()=>engine.run("ring.test.output",hiddenInput),/enumerable data properties/);
+ const accessorInput={}; Object.defineProperty(accessorInput,"tex",{enumerable:true,get(){throw new Error("getter executed");}});
+ assert.throws(()=>engine.run("ring.test.output",accessorInput),/enumerable data properties/);
+});
+test("engine rejects inherited values and non-plain input containers",()=>{
+ const engine=createCalculationEngine(); engine.register(definition());
+ const inherited=Object.create({tex:42});
+ assert.throws(()=>engine.run("ring.test.output",inherited),/plain object/);
+ assert.throws(()=>engine.run("ring.test.output",new Date()),/plain object/);
+ const nullPrototype=Object.assign(Object.create(null),{tex:42});
+ assert.equal(engine.run("ring.test.output",nullPrototype).value,42);
+});
+test("engine snapshots accepted values before invoking calculation code",()=>{
+ let observed;
+ const engine=createCalculationEngine(); engine.register({...definition("ring.test.snapshot"),calculate:({tex})=>{observed=tex;return tex;}});
+ const values={tex:42}; assert.equal(engine.run("ring.test.snapshot",values).value,42);
+ values.tex=99; assert.equal(observed,42);
+});
