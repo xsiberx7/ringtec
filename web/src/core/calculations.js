@@ -1,0 +1,5 @@
+export function twistPerMeter(tpm){if(!(Number.isFinite(tpm)&&tpm>0))throw Error('Büküm pozitif olmalıdır.');return tpm}
+export function tpiToTpm(tpi){if(!(Number.isFinite(tpi)&&tpi>0))throw Error('TPI pozitif olmalıdır.');return tpi*39.3701}
+export function tpmToTpi(tpm){if(!(Number.isFinite(tpm)&&tpm>0))throw Error('TPM pozitif olmalıdır.');return tpm/39.3701}
+export function draft(delivery,feed){if(!(Number.isFinite(delivery)&&Number.isFinite(feed)&&delivery>0&&feed>0))throw Error('Hızlar pozitif ve geçerli olmalıdır.');return delivery/feed}
+export function ringProductionKgHour(spindleRpm,tpm,countTex,spindles,efficiency=100){if(!(Number.isFinite(spindleRpm)&&Number.isFinite(tpm)&&Number.isFinite(countTex)&&Number.isFinite(spindles)&&Number.isFinite(efficiency)&&spindleRpm>0&&tpm>0&&countTex>0&&spindles>0&&efficiency>0&&efficiency<=100))throw Error('Parametreleri kontrol edin (verim %1-100).');const mPerMin=spindleRpm/tpm;const gramsPerMeter=countTex/1000;return mPerMin*gramsPerMeter*spindles*60*efficiency/100/1000}

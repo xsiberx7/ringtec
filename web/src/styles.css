@@ -1,0 +1,73 @@
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182a35;background:#f3f6f8;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-width:320px}header{padding:28px max(20px,calc((100% - 1040px)/2));background:#12354a;color:#fff}header h1{margin:0;font-size:clamp(1.7rem,5vw,2.35rem);letter-spacing:.08em}header p{margin:7px 0 0;color:#d4e2e9}main{max-width:1040px;margin:0 auto;padding:24px 20px 56px}nav{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}nav button,.calculate{border:1px solid #c5d2d9;border-radius:10px;background:#fff;color:#17384b;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}nav button[aria-pressed=true],.calculate{background:#17627c;border-color:#17627c;color:#fff}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e4a83c;outline-offset:2px}.calculator{background:#fff;border:1px solid #dce5e9;border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px rgba(18,53,74,.06)}.panel-heading h2{margin:0 0 8px;font-size:1.45rem}.panel-heading p{margin:0 0 24px;color:#536773;line-height:1.55}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-weight:650;font-size:.94rem}.field input,.field select{width:100%;min-height:44px;border:1px solid #bacbd3;border-radius:9px;padding:10px 12px;background:#fff;color:#182a35;font:inherit}.calculate{margin-top:20px;min-width:130px}.result{margin-top:24px;padding:20px;border-radius:12px;background:#f1f6f8;border:1px solid #d9e5e9}.result h3{margin:0 0 14px;font-size:1.1rem}.result dl{margin:0}.result-row{display:flex;justify-content:space-between;gap:20px;padding:10px 0;border-bottom:1px solid #d8e3e8}.result-row:last-child{border-bottom:0}.result-row dt{color:#536773}.result-row dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.note{margin:14px 0 0;color:#536773;font-size:.9rem;line-height:1.55}.error{margin:14px 0 0;padding:11px 13px;border-radius:8px;background:#fff1ef;color:#9d2c20;border:1px solid #efc3bd}footer{max-width:1040px;margin:0 auto;padding:0 20px 28px;color:#657985;font-size:.85rem;line-height:1.5}@media(max-width:520px){main{padding:18px 13px 40px}header{padding:22px 16px}nav{gap:7px}nav button{flex:1 1 calc(50% - 7px);padding:10px 8px;font-size:.9rem}.result-row{align-items:flex-start}.result-row dd{max-width:55%;overflow-wrap:anywhere}}
+
+.formula-info {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line, #d8e1e8);
+  border-radius: 0.75rem;
+  background: var(--surface-soft, #f5f8fa);
+}
+.formula-info summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.formula-info dl {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0 0;
+}
+.formula-info .result-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 2fr);
+  gap: 0.75rem;
+}
+.formula-info dt {
+  font-weight: 600;
+}
+.formula-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .formula-info .result-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+
+.source-status {
+  margin: 0.9rem 0 0;
+  color: #536773;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+
+/* Technical knowledge library */
+.knowledge-library{background:#fff;border:1px solid #dce5e9;border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px rgba(18,53,74,.06)}
+.knowledge-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:18px 0 22px}
+.knowledge-stats div{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid #dce5e9;border-radius:10px;background:#f6f9fa}
+.knowledge-stats strong{font-size:1.35rem;color:#17627c;font-variant-numeric:tabular-nums}
+.knowledge-stats span,.knowledge-card-meta{font-size:.82rem;color:#617581}
+.knowledge-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-bottom:18px}
+.knowledge-empty{padding:18px;border:1px dashed #b9cbd3;border-radius:11px;background:#f7fafb;line-height:1.55}
+.knowledge-empty p{margin-bottom:0;color:#536773}
+.knowledge-card,.formula-card{padding:16px 0;border-bottom:1px solid #dce5e9}
+.knowledge-card h3,.formula-card h4{margin:7px 0;font-size:1.05rem}
+.knowledge-card p,.formula-card p{line-height:1.55;overflow-wrap:anywhere}
+.knowledge-card details{margin:10px 0}
+.knowledge-card details summary{cursor:pointer;font-weight:650}
+.formula-library{margin-top:25px}
+.formula-library>h3{margin-bottom:6px}
+.formula-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 20px}
+.formula-card p{margin:7px 0;font-size:.92rem}
+@media(max-width:520px){.knowledge-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.knowledge-library{padding:18px 14px}}
+
+
+/* Source-aware technical teacher */
+.teacher-panel textarea{width:100%;min-height:110px;resize:vertical;font:inherit;padding:12px;border:1px solid #bdcbd2;border-radius:9px;background:#fff;color:#183746}
+.teacher-response{margin-top:22px;padding:18px;border:1px solid #dce5e9;border-radius:12px;background:#f7fafb}
+.teacher-response h3{margin-top:0}
+.teacher-response pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#203b49;margin:12px 0}
+.teacher-response .source-status{margin:8px 0}

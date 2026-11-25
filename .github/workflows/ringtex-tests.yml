@@ -1,4 +1,4 @@
-name: RINGTEX tests
+name: RINGTEX tests and Android build
 
 on:
   pull_request:
@@ -20,3 +20,21 @@ jobs:
           node-version: 22
       - name: Run automated tests
         run: npm test
+
+  android-build:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
