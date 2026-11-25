@@ -14,3 +14,7 @@
 
 ## Migration status
 The canonical engine now exposes the roving and core-yarn calculation families. Skill conversions and reverse production calculations remain on the next migration queue and are not represented as migrated until they have equivalent typed definitions and regression tests.
+
+
+## Formula trace correction
+Traveller-speed formula metadata explicitly converts ring diameter from millimetres to metres (`/1000`) before converting revolutions per minute to seconds. A regression assertion checks that this conversion remains visible in the trace.
