@@ -57,3 +57,6 @@ Add one focused Rieter RING calculation for the additional yarn mass required to
 
 ## Stage 25 — pre-run target production and team planning
 Add a canonical-engine planning calculation for target net yarn mass before machine start. Inputs include total and active spindle counts, yarn count, spindle RPM, twist TPM, net full-cop mass, target/current net kg, efficiency scenario and separate waste scenario. Calculate delivery speed, theoretical and scenario output rates, saleable kg per complete team, required whole teams, surplus and estimated runtime. Keep model-specific technical limits unguessed and document that efficiency and waste must not double-count the same losses.
+
+## Stage 26 — drafting and roller kinematics
+Add typed calculations and a Turkish interface for linear-density draft, reverse input tex, roller circumferential speed and front/back roller-speed draft. All diameters and rpm values are user-entered. Do not infer Rieter model-specific drafting-zone settings, break draft, roller spacing, apron geometry or operating limits. Compare roller-derived and linear-density draft numerically without diagnosing faults or recommending settings.
