@@ -46,3 +46,29 @@ test("engine snapshots accepted values before invoking calculation code",()=>{
  const values={tex:42}; assert.equal(engine.run("ring.test.snapshot",values).value,42);
  values.tex=99; assert.equal(observed,42);
 });
+
+
+test("engine rejects malformed schema flags, non-finite bounds and reversed ranges",()=>{
+ const engine=createCalculationEngine();
+ for (const schema of [
+  [{name:"x",min:NaN}], [{name:"x",max:Infinity}], [{name:"x",min:2,max:1}],
+  [{name:"x",required:"yes"}], [{name:"x",integer:1}],
+  [{name:"x",type:"string",min:0}], [{name:"x",type:"string",integer:true}]
+ ]) assert.throws(()=>engine.register({...definition("ring.test.bad-schema-"+Math.random()),inputs:schema}));
+});
+test("engine requires non-empty unique type-consistent enum values",()=>{
+ const engine=createCalculationEngine();
+ for (const schema of [
+  [{name:"x",enum:[]}], [{name:"x",enum:["tex","tex"],type:"string"}],
+  [{name:"x",enum:["tex",1],type:"string"}], [{name:"x",enum:[Infinity]}],
+  [{name:"x",enum:"tex",type:"string"}]
+ ]) assert.throws(()=>engine.register({...definition("ring.test.bad-enum-"+Math.random()),inputs:schema}));
+});
+test("engine accepts valid optional flags and finite numeric boundaries",()=>{
+ const engine=createCalculationEngine();
+ engine.register({...definition("ring.test.valid-schema"),inputs:[
+  {name:"amount",type:"number",required:true,integer:true,min:1,max:10},
+  {name:"unit",type:"string",required:false,enum:["tex","dtex"]}
+ ]});
+ assert.equal(engine.run("ring.test.valid-schema",{amount:5,unit:"tex"}).value,5);
+});
