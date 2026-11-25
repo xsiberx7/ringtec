@@ -28,3 +28,17 @@ test("numeric text input is handled consistently for count-to-tex conversion", (
   assert.throws(() => toTex("", "Nm"));
   assert.throws(() => toTex("not-a-number", "Nm"));
 });
+
+test("conversions reject overflow and underflow results", () => {
+  assert.throws(() => toTex(Number.MIN_VALUE, "Nm"), /sonlu ve pozitif/);
+  assert.throws(() => fromTex(Number.MIN_VALUE, "Nm"), /sonlu ve pozitif/);
+  assert.throws(() => fromTex(Number.MAX_VALUE, "Nm"), /sonlu ve pozitif/);
+  assert.throws(() => toTex(Number.MIN_VALUE, "dTex"), /sonlu ve pozitif/);
+});
+
+test("ordinary finite conversions retain their existing results", () => {
+  assert.equal(toTex(20, "Nm"), 50);
+  assert.equal(fromTex(50, "Nm"), 20);
+  assert.equal(toTex(200, "dTex"), 20);
+  assert.equal(fromTex(20, "dTex"), 200);
+});
