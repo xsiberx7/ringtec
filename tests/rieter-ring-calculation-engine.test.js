@@ -10,6 +10,8 @@ test("canonical Rieter RING engine registers roving, core-yarn and reverse modul
  assert.equal(engine.list().length,27);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.final-elastane-from-draft"));
+ assert.equal(engine.has("ring.energy.specific"),false);
+ assert.equal(engine.has("ring.reverse.shift-energy"),false);
 });
 
 test("core-yarn engine values match existing helper outputs",()=>{
