@@ -3,13 +3,15 @@ import { createCalculationEngine } from "./calculation-engine.js";
 import { createRovingCalculationDefinitions } from "./register-roving-calculations.js";
 import { createCoreYarnCalculationDefinitions } from "./register-core-yarn-calculations.js";
 import { createReverseCalculationDefinitions } from "./register-reverse-calculations.js";
+import { createSkillCalculationDefinitions } from "./register-skill-calculations.js";
 
 export function createRieterRingCalculationEngine() {
   const engine = createCalculationEngine({ domain: "ring-spinning" });
   engine.registerMany([
     ...createRovingCalculationDefinitions(),
     ...createCoreYarnCalculationDefinitions(),
-    ...createReverseCalculationDefinitions()
+    ...createReverseCalculationDefinitions(),
+    ...createSkillCalculationDefinitions()
   ]);
   return engine;
 }
