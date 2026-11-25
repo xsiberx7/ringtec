@@ -7,6 +7,7 @@ import { createSkillCalculationDefinitions } from "./register-skill-calculations
 import { createTargetProductionCalculationDefinitions } from "./register-target-production-calculations.js";
 import { createDraftingCalculationDefinitions } from "./register-drafting-calculations.js";
 import { createQualityIndicatorCalculationDefinitions } from "./register-quality-indicator-calculations.js";
+import { createMeasurementRangeCalculationDefinitions } from "./register-measurement-range-calculations.js";
 import { createRingKinematicsCalculationDefinitions } from "./register-ring-kinematics-calculations.js";
 import { createRingPackageGeometryCalculationDefinitions } from "./register-ring-package-geometry-calculations.js";
 
@@ -20,6 +21,7 @@ export function createRieterRingCalculationEngine() {
     ...createTargetProductionCalculationDefinitions(),
     ...createDraftingCalculationDefinitions(),
     ...createQualityIndicatorCalculationDefinitions(),
+    ...createMeasurementRangeCalculationDefinitions(),
     ...createRingKinematicsCalculationDefinitions(),
     ...createRingPackageGeometryCalculationDefinitions()
   ]);
