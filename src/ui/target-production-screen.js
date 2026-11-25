@@ -1,4 +1,5 @@
-import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";\nimport { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
+import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
+import { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 }).format(value);
 const planIds = ["required-teams", "remaining-net-kg", "net-kg-per-team", "planned-surplus-kg", "theoretical-kg-per-hour", "saleable-kg-per-hour", "runtime-minutes", "delivery-speed"];
@@ -73,7 +74,7 @@ export function renderTargetProductionScreen(engine, app) {
   const error = app.querySelector("#target-production-error");
   const output = app.querySelector("#target-production-result");
   form.addEventListener("submit", event => {
-    event.preventDefault(); error.hidden = true; output.hidden = true;\n    if (!form.checkValidity()) { form.reportValidity(); return; }
+    event.preventDefault(); error.hidden = true; output.hidden = true;\n    if (!form.checkValidity()) { form.reportValidity(); return; }\n    if (!form.checkValidity()) { form.reportValidity(); return; }
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const result = calculateTargetProductionPlan(engine, raw);
