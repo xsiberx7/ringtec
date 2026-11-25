@@ -21,9 +21,11 @@ export function calculateTargetProductionPlan(engine, raw) {
     efficiencyPercent: parseLocalizedNumber(raw.efficiencyPercent, "Verim senaryosu"),
     wastePercent: parseLocalizedNumber(raw.wastePercent, "Fire/kayıp senaryosu")
   };
-  for (const key of ["machineSpindleCount", "activeSpindleCount"]) {
-    if (!Number.isInteger(values[key])) throw new Error("Makine ve aktif iğ sayıları tam sayı olmalıdır.");
-  }
+  validateSpindleCounts(values.machineSpindleCount, values.activeSpindleCount);
+  validatePercentRange(values.efficiencyPercent, "Verim senaryosu");
+  validatePercentRange(values.wastePercent, "Fire/kayıp senaryosu");
+  if (values.targetNetKg <= 0) throw new Error("Hedef net üretim sıfırdan büyük olmalıdır.");
+  if (values.currentNetKg < 0) throw new Error("Mevcut net üretim negatif olamaz.");
   const result = {};
   for (const id of planIds) {
     result[id] = engine.run("ring.production.target-plan." + id, values).value;
