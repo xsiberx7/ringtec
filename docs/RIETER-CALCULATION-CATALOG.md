@@ -80,7 +80,9 @@ Status vocabulary:
 - Required delivery speed or active spindle count for a target theoretical output (**Source-gated by machine limits**).
 - Cop net mass from gross mass minus cardboard tube tare.
 - Cop count from target net mass and net mass per cop.
-- Package build, winding length and package diameter relationships (**Source-gated**).
+- **Implemented core (Stage 30):** ideal annular-cylinder cop envelope volume from user-entered outer diameter, core diameter and usable width.
+- **Implemented core (Stage 30; measurement-required):** estimated capacity and fill percentage using user-entered apparent packed-yarn bulk density and measured net yarn mass. This is not a Rieter constant.
+- Package build, winding length, winding angle, traverse and package diameter evolution (**Source-gated**; no winding model is inferred by Stage 30).
 - Production loss, end-break waste and restart waste only from measured/entered assumptions (**Measurement-required**).
 
 ## 7. Capacity and utilization

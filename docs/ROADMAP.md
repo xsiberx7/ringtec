@@ -69,3 +69,7 @@ Add scalar, measurement-based calculations for signed yarn count deviation, meas
 
 ## Stage 29 — ring geometry and spindle kinematics
 Add user-entered ring diameter and spindle RPM calculations for ring circumference, spindle frequency, angular velocity and ideal reference peripheral speed. Clearly distinguish the reference speed from actual traveller speed; no traveller slip, balloon behaviour or Rieter-specific operating limit is inferred.
+
+
+## Stage 30 — measured ring cop geometry
+Add canonical-engine calculations and a Turkish UI for ideal annular-cylinder envelope volume, estimated capacity from an explicitly entered apparent packed-yarn bulk density, and measured net-mass fill percentage. Keep package build, winding length, traverse, winding angle and package-diameter evolution source-gated until applicable Rieter documentation is verified.
