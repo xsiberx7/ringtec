@@ -8,7 +8,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "Nm, Ne veya dTex",
     output: "Tex ve eşdeğer numara sistemleri",
     assumptions: "Ne için kullanılan 590,5 dönüşüm sabiti bu uygulamanın tanımlı konvansiyonudur.",
-    status: "Tanımlı birim dönüşümü"
+    status: "Tanımlı birim dönüşümü",
+    relatedTopicIds: ["YARN", "CALCULATIONS"]
   },
   twist: {
     id: "TWIST-001",
@@ -17,7 +18,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "TPM ve Tex",
     output: "TPI ve katsayı göstergeleri",
     assumptions: "Katsayı formülleri farklı teknik kaynaklarda farklı tanımlanabilir; burada gösterilen metrik/İngiliz göstergeleri evrensel standart olarak sunulmaz.",
-    status: "Katsayı kaynağı doğrulaması gerekli"
+    status: "Katsayı kaynağı doğrulaması gerekli",
+    relatedTopicIds: ["YARN", "PARAMETERS", "CALCULATIONS"]
   },
   draft: {
     id: "DRAFT-001",
@@ -26,7 +28,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "Seri bağlı draft kademeleri",
     output: "Boyutsuz toplam draft",
     assumptions: "Kademelerin aynı işlem hattında seri çarpıldığı kabul edilir; makine akış şeması ayrıca incelenmelidir.",
-    status: "Tanımlı matematiksel model"
+    status: "Tanımlı matematiksel model",
+    relatedTopicIds: ["SPINNING", "MACHINES", "PARAMETERS", "CALCULATIONS"]
   },
   production: {
     id: "RING-PROD-001",
@@ -35,7 +38,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "İğ devri, TPM, Tex, iğ sayısı, varsayılan verim",
     output: "Teorik kg/saat",
     assumptions: "Sabit hız ve verim varsayılır. Kopuş, duruş, bobin değişimi, kalite kaybı ve makine sınırları dahil değildir.",
-    status: "Teorik model; saha doğrulaması gerekli"
+    status: "Teorik model; saha doğrulaması gerekli",
+    relatedTopicIds: ["YARN", "SPINNING", "MACHINES", "PARAMETERS", "CALCULATIONS"]
   },
   cop: {
     id: "COP-001",
@@ -44,7 +48,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "Brüt gram, dara gram, kops adedi",
     output: "Net kops gramı ve toplam kilogram",
     assumptions: "Bütün kopsların aynı brüt ve dara ağırlığına sahip olduğu kabul edilir.",
-    status: "Tanımlı aritmetik model"
+    status: "Tanımlı aritmetik model",
+    relatedTopicIds: ["YARN", "CALCULATIONS"]
   },
   compare: {
     id: "SCENARIO-001",
@@ -53,7 +58,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "Her senaryo için iğ devri, TPM, Tex, iğ sayısı ve varsayılan verim",
     output: "İki teorik kg/saat değeri ve mutlak fark",
     assumptions: "Sonuçlar yalnızca aynı teorik modelin karşılaştırmasıdır; saha performansı veya gerçek üretim verisi değildir.",
-    status: "Teorik karşılaştırma; saha doğrulaması gerekli"
+    status: "Teorik karşılaştırma; saha doğrulaması gerekli",
+    relatedTopicIds: ["SPINNING", "MACHINES", "PARAMETERS", "CALCULATIONS"]
   },
   elastane: {
     id: "ELASTANE-001",
@@ -62,7 +68,8 @@ export const FORMULA_CATALOG = Object.freeze({
     inputs: "Toplam ağırlık ve yüzde",
     output: "Bileşen ve kalan ağırlık",
     assumptions: "Yalnızca ağırlık yüzdesi dağılımıdır; elastan besleme, çekim veya makine ayarı hesabı değildir.",
-    status: "Tanımlı aritmetik model"
+    status: "Tanımlı aritmetik model",
+    relatedTopicIds: ["FIBER", "YARN", "CALCULATIONS"]
   }
 });
 
