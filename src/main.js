@@ -5,6 +5,7 @@ import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources
 import { KNOWLEDGE_CATEGORIES, TECHNICAL_KNOWLEDGE, searchTechnicalKnowledge, knowledgeStatusSummary } from "./core/technical-knowledge.js";
 import { FORMULA_CATALOG } from "./core/formula-catalog.js";
 import { answerTechnicalQuestion } from "./core/technical-teacher.js";\nimport { RING_GLOSSARY } from "./core/ring-glossary.js";
+import { LESSONS } from "./core/learning.js";
 
 const app = document.querySelector("#app");
 const nav = document.querySelector("nav");
@@ -244,7 +245,7 @@ function renderKnowledge() {
   updateKnowledgeResults();
 }
 
-function renderGlossary(){const items=RING_GLOSSARY;app.innerHTML=`<section class="knowledge-library"><div class="panel-heading"><h2>Ring eğirme sözlüğü</h2><p>Genel eğitim açıklamaları. Kaynak incelemesi tamamlanmadığından doğrulanmış standart bilgisi olarak etiketlenmez.</p></div><div class="field"><label for="glossary-search">Terim ara</label><input id="glossary-search" type="search" placeholder="Terim veya açıklama"></div><div id="glossary-list"></div></section>`;const search=app.querySelector("#glossary-search"),list=app.querySelector("#glossary-list");function update(){const q=search.value.toLocaleLowerCase("tr-TR");list.innerHTML=items.filter(x=>[x.term,x.category,x.description,...x.keywords].join(" ").toLocaleLowerCase("tr-TR").includes(q)).map(x=>`<article class="knowledge-card"><div class="knowledge-card-meta">${escapeHtml(x.category)} · Genel eğitim / kaynak incelemesi bekliyor</div><h3>${escapeHtml(x.term)}</h3><p>${escapeHtml(x.description)}</p></article>`).join("")||"<p>Terim bulunamadı.</p>";}search.addEventListener("input",update);update();}\nfunction renderTeacher() {
+function renderLessons(){app.innerHTML=`<section class="knowledge-library"><div class="panel-heading"><h2>Tekstil Akademisi</h2><p>Temel konulara ayrılmış, ilerlemesi bu oturumda gösterilen eğitim dersleri.</p></div><div id="lesson-list"></div></section>`;const list=app.querySelector("#lesson-list");list.innerHTML=LESSONS.map((lesson,i)=>`<article class="knowledge-card"><h3>${escapeHtml(lesson.title)}</h3><details><summary>Dersi aç</summary>${lesson.topics.map(t=>`<section><h4>${escapeHtml(t.title)}</h4><p>${escapeHtml(t.body)}</p></section>`).join("")}<label><input type="checkbox" class="lesson-done" data-index="${i}"> Bu dersi bu oturumda tamamladım</label></details></article>`).join("");const checks=[...app.querySelectorAll(".lesson-done")];const count=()=>{list.querySelector("#lesson-progress")?.remove();const p=document.createElement("p");p.id="lesson-progress";p.className="source-status";p.textContent=`Bu oturumda tamamlanan ders: ${checks.filter(c=>c.checked).length}/${checks.length}`;list.prepend(p);};checks.forEach(c=>c.addEventListener("change",count));count();}\nfunction renderGlossary(){const items=RING_GLOSSARY;app.innerHTML=`<section class="knowledge-library"><div class="panel-heading"><h2>Ring eğirme sözlüğü</h2><p>Genel eğitim açıklamaları. Kaynak incelemesi tamamlanmadığından doğrulanmış standart bilgisi olarak etiketlenmez.</p></div><div class="field"><label for="glossary-search">Terim ara</label><input id="glossary-search" type="search" placeholder="Terim veya açıklama"></div><div id="glossary-list"></div></section>`;const search=app.querySelector("#glossary-search"),list=app.querySelector("#glossary-list");function update(){const q=search.value.toLocaleLowerCase("tr-TR");list.innerHTML=items.filter(x=>[x.term,x.category,x.description,...x.keywords].join(" ").toLocaleLowerCase("tr-TR").includes(q)).map(x=>`<article class="knowledge-card"><div class="knowledge-card-meta">${escapeHtml(x.category)} · Genel eğitim / kaynak incelemesi bekliyor</div><h3>${escapeHtml(x.term)}</h3><p>${escapeHtml(x.description)}</p></article>`).join("")||"<p>Terim bulunamadı.</p>";}search.addEventListener("input",update);update();}\nfunction renderTeacher() {
   app.innerHTML = `
     <section class="knowledge-library teacher-panel">
       <div class="panel-heading">
@@ -354,6 +355,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 let currentPanel = firstButton?.dataset.panel ?? "count";
 function setPanel(panelId, updateHistory = false) {
   if (panelId === "teacher") renderTeacher();\n  else if (panelId === "glossary") renderGlossary();
+  else if (panelId === "academy") renderLessons();
   else if (panelId === "knowledge") renderKnowledge();
   else render(panelId);
   nav.querySelectorAll("button[data-panel]").forEach(item =>
@@ -363,13 +365,13 @@ function setPanel(panelId, updateHistory = false) {
 }
 nav.addEventListener("click", event => {
   const button = event.target.closest("button[data-panel]");
-  if (button && (panels[button.dataset.panel] || ["teacher","knowledge","glossary"].includes(button.dataset.panel))) {
+  if (button && (panels[button.dataset.panel] || ["teacher","knowledge","glossary","academy"].includes(button.dataset.panel))) {
     setPanel(button.dataset.panel, true);
   }
 });
 window.addEventListener("popstate", event => {
   const panelId = event.state?.ringtexPanel ?? location.hash.slice(1);
-  if (panels[panelId] || ["teacher","knowledge"].includes(panelId)) setPanel(panelId);
+  if (panels[panelId] || ["teacher","knowledge","glossary","academy"].includes(panelId)) setPanel(panelId);
   else setPanel("count");
 });
 window.addEventListener("keydown", event => {
