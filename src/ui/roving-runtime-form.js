@@ -7,12 +7,12 @@ export function formatDuration(minutes){
  const n=Math.round(minutes),d=Math.floor(n/1440),h=Math.floor(n%1440/60),m=n%60,p=[];
  if(d)p.push(d+" gün");if(h||d)p.push(h+" saat");p.push(m+" dakika");return p.join(" ");
 }
-export function calculateRovingRuntime(engine,raw){
+import { validateSpindleCounts } from "./input-validation.js";\n\nexport function calculateRovingRuntime(engine,raw){
  const rovingTex=engine.run("ring.roving.count-to-tex",{value:parseLocalizedNumber(raw.rovingCount,"Fitil numarası"),unit:raw.rovingUnit}).value;
  const outputYarnTex=engine.run("ring.count.to-tex",{value:parseLocalizedNumber(raw.yarnCount,"Çıkış iplik numarası"),unit:raw.yarnUnit}).value;
  const process={rovingTex,outputYarnTex,spindleRpm:parseLocalizedNumber(raw.spindleRpm,"İğ devri"),twistTpm:parseLocalizedNumber(raw.twistTpm,"Büküm TPM")};
  const machineSpindleCount=parseLocalizedNumber(raw.machineSpindleCount,"Makine iğ sayısı"),activeSpindleCount=parseLocalizedNumber(raw.activeSpindleCount,"Aktif iğ sayısı");
- if(!Number.isInteger(machineSpindleCount)||!Number.isInteger(activeSpindleCount))throw Error("Makine ve aktif iğ sayıları tam sayı olmalıdır.");
+ validateSpindleCounts(machineSpindleCount,activeSpindleCount);
  let netRovingGrams,packageLengthM,runtimeMinutes;
  if(raw.remainingMode==="remaining"){
   netRovingGrams=parseLocalizedNumber(raw.remainingNetRovingGrams,"Kalan net fitil ağırlığı");
