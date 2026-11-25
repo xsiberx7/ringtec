@@ -127,3 +127,26 @@ export function ringTravellerSpeedMPerSec(spindleRpm, ringDiameterMm) {
   return Math.PI * diameter / 1000 * rpm / 60;
 }
 
+
+
+// Converts an elastane filament linear-density label into tex.
+export function elastaneLinearDensityToTex(value, unit) {
+  const amount = positive(value, "Elastan numarası");
+  if (unit === "denier") return amount / 9;
+  if (unit === "dtex") return amount / 10;
+  if (unit === "tex") return amount;
+  throw new Error("Elastan birimi denye, dtex veya tex olmalıdır.");
+}
+
+// Theoretical final-yarn yield from available elastane mass and its final mass share.
+// Loss is the fraction of the available elastane that is unavailable for incorporation.
+export function elastaneYarnYieldFromMass(elastaneMassKg, finalElastanePercent, elastaneLossPercent = 0) {
+  const mass = positive(elastaneMassKg, "Kullanılabilir elastan miktarı");
+  const share = percent(finalElastanePercent, "Nihai elastan yüzdesi");
+  const loss = percent(elastaneLossPercent, "Elastan kayıp yüzdesi");
+  if (share <= 0) throw new Error("Nihai elastan yüzdesi sıfırdan büyük olmalıdır.");
+  if (share >= 100) throw new Error("Nihai elastan yüzdesi yüzde 100'den küçük olmalıdır.");
+  const usableElastaneKg = mass * (1 - loss / 100);
+  const theoreticalYarnKg = usableElastaneKg / (share / 100);
+  return { elastaneMassKg: mass, usableElastaneKg, finalElastanePercent: share, elastaneLossPercent: loss, theoreticalYarnKg };
+}
