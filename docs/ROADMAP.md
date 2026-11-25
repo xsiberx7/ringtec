@@ -37,3 +37,7 @@ Expose existing count conversion, twist conversion and cop mass helpers through 
 
 ## Stage 20 — Roving bobbin length, depletion and machine consumption
 Add typed calculations to the canonical Rieter RING engine for roving bobbin length from net package mass and tex, roving feed speed, full/part-used bobbin runtime, and total roving consumption using explicit installed and active spindle counts. Estimates are theoretical continuous-running values; stops, breaks, waste and machine-specific limits are not inferred.
+
+
+## Stage 21 — roving bobbin runtime interface
+Connect the Stage 20 bobbin length, depletion and aggregate consumption definitions to a responsive Turkish browser interface. Support full and partially used bobbins, explicit count units, spindle count and active spindle count; show theoretical continuous-running runtime and machine roving kg/h. Keep the interface on the canonical engine and preserve the no-energy scope.
