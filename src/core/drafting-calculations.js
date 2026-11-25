@@ -1,0 +1,48 @@
+// Generic ring-yarn drafting and roller kinematics; no machine-specific settings are inferred.
+import { positiveNumber } from "./validators.js";
+
+const positive = (value, name) => positiveNumber(value, name);
+
+export function ringDraftFromLinearDensity(inputTex, outputTex) {
+  inputTex = positive(inputTex, "Giriş doğrusal yoğunluğu");
+  outputTex = positive(outputTex, "Çıkış doğrusal yoğunluğu");
+  if (inputTex <= outputTex) throw new Error("Çekim hesabında giriş tex değeri çıkış tex değerinden büyük olmalıdır.");
+  return { inputTex, outputTex, draftRatio: inputTex / outputTex };
+}
+
+export function requiredInputTexForDraft(outputTex, targetDraft) {
+  outputTex = positive(outputTex, "Çıkış tex");
+  targetDraft = positive(targetDraft, "Hedef çekim");
+  if (targetDraft <= 1) throw new Error("Hedef toplam çekim 1'den büyük olmalıdır.");
+  return outputTex * targetDraft;
+}
+
+export function rollerSurfaceSpeedMPerMin(diameterMm, rpm) {
+  diameterMm = positive(diameterMm, "Silindir çapı");
+  rpm = positive(rpm, "Silindir devri");
+  return Math.PI * diameterMm * rpm / 1000;
+}
+
+export function ringDraftFromRollerSpeeds({ frontRollerDiameterMm, frontRollerRpm, backRollerDiameterMm, backRollerRpm }) {
+  const frontSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(frontRollerDiameterMm, frontRollerRpm);
+  const backSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(backRollerDiameterMm, backRollerRpm);
+  if (frontSurfaceSpeedMPerMin <= backSurfaceSpeedMPerMin) {
+    throw new Error("Ön silindir çevresel hızı arka silindir hızından büyük olmalıdır.");
+  }
+  return {
+    frontSurfaceSpeedMPerMin,
+    backSurfaceSpeedMPerMin,
+    rollerDraftRatio: frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin
+  };
+}
+
+export function compareLinearDensityAndRollerDraft({ inputTex, outputTex, frontRollerDiameterMm, frontRollerRpm, backRollerDiameterMm, backRollerRpm }) {
+  const linear = ringDraftFromLinearDensity(inputTex, outputTex);
+  const roller = ringDraftFromRollerSpeeds({ frontRollerDiameterMm, frontRollerRpm, backRollerDiameterMm, backRollerRpm });
+  return {
+    ...linear,
+    ...roller,
+    requiredInputTexAtRollerDraft: outputTex * roller.rollerDraftRatio,
+    differencePercent: (roller.rollerDraftRatio - linear.draftRatio) / linear.draftRatio * 100
+  };
+}
