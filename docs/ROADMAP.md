@@ -29,3 +29,7 @@ Add typed definitions for reverse production and mass calculations to the canoni
 
 ## Stage 18 — remove energy calculations
 Remove power/energy calculation helpers and registry definitions from the RINGTEX scope. Preserve yarn production, production capacity and utilization scenarios as textile production calculations. Regression tests verify the remaining calculation inventory.
+
+
+## Stage 19 — ring skill calculation integration
+Expose existing count conversion, twist conversion and cop mass helpers through typed definitions in the canonical Rieter RING engine. Keep array-based draft multiplication outside the engine until immutable array input validation is explicitly designed.
