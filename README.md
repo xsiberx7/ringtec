@@ -4,6 +4,7 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 
 ## Kapsam
 - Ring iplik numarası ve birim dönüşümleri: Ne, Nm, tex, dtex.
+- Fitil (roving) numarası, toplam çekim, besleme hızı, saatlik fitil tüketimi ve bobin ihtiyacı; özlü iplikte fitil/kılıf tüketimi elastandan ayrı.
 - Ring iplik bükümü: TPM/TPI, doğrulanmış büküm katsayısı konvansiyonları.
 - Rieter RING iğ devri, çıkış hızı, büküm ve çekim ilişkileri.
 - Rieter RING makinesinin doğrulanmış konfigürasyonuna göre iğ sayısı, aktif iğ, bilezik/gezdirici ve teorik üretim.
