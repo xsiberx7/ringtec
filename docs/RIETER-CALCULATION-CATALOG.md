@@ -80,6 +80,7 @@ Status vocabulary:
 - Required delivery speed or active spindle count for a target theoretical output (**Source-gated by machine limits**).
 - Cop net mass from gross mass minus cardboard tube tare.
 - **Implemented core (Stage 33):** required whole-cop count from target net mass and user-entered net mass per cop; planned net mass from whole-cop count and net mass per cop. Gross-to-net cop mass continues to use the existing canonical gross-minus-tare calculations.
+- **Implemented core (Stage 34):** A/B comparison of the required whole-cop counts for the same target net mass using two independently entered gross cop masses and tube tares; displays each scenario's net mass, count, planned mass and rounding surplus.
 - **Implemented core (Stage 30):** ideal annular-cylinder cop envelope volume from user-entered outer diameter, core diameter and usable width.
 - **Implemented core (Stage 30; measurement-required):** estimated capacity and fill percentage using user-entered apparent packed-yarn bulk density and measured net yarn mass. This is not a Rieter constant.
 - **Implemented core (Stage 32):** theoretical yarn length from net yarn mass and tex, net mass from length and tex, and equal-mass/equal-length comparisons for two user-entered tex values. Tex is g/1000 m; gross package mass must be reduced by the entered tube tare before using net mass.
