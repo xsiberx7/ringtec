@@ -8,9 +8,9 @@ test("target planner rejects active spindle count exceeding installed count", ()
   assert.throws(() => calculateTargetProductionPlan(createRieterRingCalculationEngine(), {...raw, activeSpindleCount:"1001"}), /aşamaz/);
 });
 test("target planner rejects out-of-range efficiency and waste percentages", () => {
-  assert.throws(() => calculateTargetProductionPlan(createRieterRingCalculationEngine(), {...raw, efficiencyPercent:"101"}), /maximum/);
+  assert.throws(() => calculateTargetProductionPlan(createRieterRingCalculationEngine(), {...raw, efficiencyPercent:"101"}), /0 ile 100/);
   assert.throws(() => calculateTargetProductionPlan(createRieterRingCalculationEngine(), {...raw, wastePercent:"-1"}), /0 ile 100/);
 });
 test("target planner rejects nonpositive production target", () => {
-  assert.throws(() => calculateTargetProductionPlan(createRieterRingCalculationEngine(), {...raw, targetNetKg:"0"}), /minimum/);
+  assert.throws(() => calculateTargetProductionPlan(createRieterRingCalculationEngine(), {...raw, targetNetKg:"0"}), /sıfırdan büyük/);
 });
