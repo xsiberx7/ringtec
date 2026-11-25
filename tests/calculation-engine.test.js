@@ -125,3 +125,17 @@ test("mutating a returned inventory array cannot alter the canonical registry",(
  assert.equal(engine.has("ring.fake.injected"),false);
  assert.equal(engine.list().length,1);
 });
+
+
+test("engine result envelope and all trace collections are immutable", () => {
+ const engine=createCalculationEngine();
+ engine.register({...definition("ring.test.result-immutable"),assumptions:["calibrated test fixture"]});
+ const result=engine.run("ring.test.result-immutable",{tex:23});
+ assert.ok(Object.isFrozen(result));
+ assert.ok(Object.isFrozen(result.inputs));
+ assert.ok(Object.isFrozen(result.assumptions));
+ assert.equal(result.value,23);
+ assert.throws(()=>{result.value=0;},TypeError);
+ assert.throws(()=>{result.inputs.tex=0;},TypeError);
+ assert.throws(()=>result.assumptions.push("unverified"),TypeError);
+});

@@ -145,3 +145,33 @@ test("registration snapshots assumptions and rejects unsafe assumptions arrays",
  const sparse=[]; sparse.length=1;
  assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.sparse-assumptions",assumptions:sparse}));
 });
+
+
+test("direct registry results and trace metadata are deeply immutable snapshots", () => {
+ const registry=createCalculationRegistry();
+ registerCalculation(registry,definition);
+ const supplied={speed:120,factor:3};
+ const result=runRegisteredCalculation(registry,definition.id,supplied);
+ supplied.speed=999;
+ assert.equal(result.value,360);
+ assert.equal(result.inputs.speed,120);
+ assert.ok(Object.isFrozen(result));
+ assert.ok(Object.isFrozen(result.inputs));
+ assert.ok(Object.isFrozen(result.assumptions));
+ assert.throws(()=>{result.value=1;},TypeError);
+ assert.throws(()=>{result.inputs.speed=1;},TypeError);
+ assert.throws(()=>result.assumptions.push("tampered"),TypeError);
+});
+
+test("direct registry rejects non-finite and non-numeric calculation outputs", () => {
+ const registry=createCalculationRegistry();
+ for (const [id,calculate] of [
+  ["ring.test.nan-output",()=>NaN],
+  ["ring.test.infinity-output",()=>Infinity],
+  ["ring.test.string-output",()=>"120"],
+  ["ring.test.object-output",()=>({value:120})]
+ ]) {
+  registerCalculation(registry,{...definition,id,calculate});
+  assert.throws(()=>runRegisteredCalculation(registry,id,{speed:1,factor:1}),/non-finite numeric result/);
+ }
+});
