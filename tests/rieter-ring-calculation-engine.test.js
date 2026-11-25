@@ -4,10 +4,10 @@ import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calcu
 import { createCoreYarnCalculationDefinitions } from "../src/core/register-core-yarn-calculations.js";
 import { coreYarnComposition, elastaneDraftContribution, ringYarnProductionKgPerHour, coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringTravellerSpeedMPerSec } from "../src/core/core-yarn-calculations.js";
 
-test("canonical Rieter RING engine registers roving, core-yarn and reverse modules together",()=>{
+test("canonical Rieter RING engine registers all calculation modules together",()=>{
  const engine=createRieterRingCalculationEngine();
  assert.equal(engine.domain,"ring-spinning");
- assert.equal(engine.list().length, 66);
+ assert.equal(engine.list().length, 69);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.final-elastane-from-draft"));
  assert.ok(engine.has("ring.production.target-plan.required-teams"));
@@ -16,6 +16,9 @@ test("canonical Rieter RING engine registers roving, core-yarn and reverse modul
  assert.ok(engine.has("ring.twist.coefficient.metric"));
  assert.ok(engine.has("ring.quality.count-deviation-percent"));
  assert.ok(engine.has("ring.kinematics.reference-peripheral-speed"));
+ assert.ok(engine.has("ring.package.annular-envelope-volume"));
+ assert.ok(engine.has("ring.package.apparent-capacity"));
+ assert.ok(engine.has("ring.package.measured-fill-percent"));
  assert.equal(engine.has("ring.energy.specific"),false);
  assert.equal(engine.has("ring.reverse.shift-energy"),false);
 });
