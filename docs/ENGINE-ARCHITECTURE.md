@@ -1,26 +1,35 @@
-# RINGTEX calculation engine architecture — ring-only
+# RINGTEX calculation engine architecture — ring + core yarn
 
 ## Single-engine rule
-All ring-spinning calculations use one shared calculation engine. Domain modules may define formulas and input schemas, but must not implement independent validation, unit conversion, dependency resolution or result tracing.
+All ring-yarn and ring-machine calculations, including elastane/Lycra core-yarn calculations, use one shared calculation engine and registry. Domain modules may define formula functions and input schemas, but must not create independent unit, validation, dependency or result-tracing engines.
 
-## Allowed domain modules
-- Yarn count: Ne, Nm, tex and dtex conversion.
-- Twist: TPM/TPI and explicitly sourced twist-coefficient conventions.
-- Ring drafting: total and zone draft calculations when machine-specific arrangement and source are known.
-- Rieter ring machine: spindle count, spindle speed, delivery speed, machine configuration and theoretical production.
-- Ring cop/package: gross mass, cardboard tube tare, net yarn mass and count totals.
-- Ring-machine scenarios: comparison of explicitly named machine configurations and validated parameter sets.
-- Technical reference ingestion: Rieter ring-machine manuals/tables; extracted values remain untrusted candidates until reviewed and confirmed.
+## Allowed calculation domains
+- Count and conversion: Ne, Nm, tex, dtex.
+- Twist: TPM/TPI, twist coefficients with named conventions, spindle-speed/delivery relationships.
+- Drafting: total draft, zone draft, roving-to-yarn draft and machine arrangement calculations when sourced.
+- Ring machine geometry and kinematics: spindle count, spindle rpm, delivery speed, twist, ring/traveller surface speed and package build parameters when model-specific references exist.
+- Production: theoretical kg/h, efficiency-adjusted scenarios, shift/day totals, cop count/mass and production conversions.
+- Core yarn (Lycra/elastane): sheath/core final tex, component mass share, elastane draft ratio, feed speed, undrafted-to-final linear density, component kg/h and total core-yarn production.
+- Energy and capacity scenarios: kW, kWh/kg, utilization and scenario comparisons with explicit assumptions.
+- Rieter technical reference ingestion: manuals, parameter tables and machine options; extracted values remain untrusted candidates until reviewed and confirmed.
+
+## Core-yarn calculation conventions
+- Draft ratio = delivery speed / elastane feed speed. The ratio must be greater than 1 in the current helper contract.
+- Final elastane tex = undrafted elastane tex / draft ratio.
+- Final core-yarn tex = sheath tex + final elastane tex.
+- Elastane mass share = final elastane tex / total core-yarn tex × 100.
+- Component consumption is calculated from final component tex, yarn delivery length, spindle count and an explicitly entered efficiency scenario.
+- No default Lycra draft, filament fineness, speed, tension or machine setting is assumed. These require the exact machine/attachment documentation and approved process data.
 
 ## Excluded domains
-Elastane and blend recipes, weaving, knitting, dyeing/finishing, open-end/rotor, air-jet, compact as a separate machine family, winding as a standalone process, unrelated product calculations, generic KH placeholders, inventory/order/quality/maintenance workflows and live factory integrations.
+Weaving, knitting, dyeing/finishing, open-end/rotor, air-jet, unrelated product calculations, inventory/order/quality/maintenance workflows and live factory integrations.
 
 ## Required calculation contract
-Each registered calculation declares a stable id, ring-machine domain, input schema, output unit, formula/convention, assumptions, source reference and tests. The engine checks inputs, converts units, resolves dependencies, evaluates deterministically and returns a trace with formula/version metadata.
+Each registered calculation declares a stable id, ring-spinning domain, input schema, output unit, formula/convention, assumptions, source reference and tests. The shared engine validates inputs and returns a trace with formula/version metadata.
 
-## Safety and correctness gates
-- Do not invent Rieter machine parameters or formula constants.
-- Mark missing source data as unavailable; never silently substitute a generic value.
-- Require explicit confirmation for OCR/PDF-extracted technical values.
-- Keep theoretical output distinct from actual factory production and efficiency.
+## Correctness gates
+- Never invent Rieter machine parameters or Lycra settings.
+- Distinguish theoretical output from efficiency-adjusted scenario output and measured production.
+- Require source review for OCR/PDF-extracted values.
+- Display units and draft convention at every Lycra calculation.
 - Reverse solving and optimization may use only validated formulas and explicit machine constraints.
