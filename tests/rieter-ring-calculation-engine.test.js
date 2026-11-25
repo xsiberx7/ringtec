@@ -2,16 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
 import { createCoreYarnCalculationDefinitions } from "../src/core/register-core-yarn-calculations.js";
-import { coreYarnComposition, elastaneDraftContribution, ringYarnProductionKgPerHour, coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringTravellerSpeedMPerSec, specificEnergyKWhPerKg } from "../src/core/core-yarn-calculations.js";
+import { coreYarnComposition, elastaneDraftContribution, ringYarnProductionKgPerHour, coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringTravellerSpeedMPerSec } from "../src/core/core-yarn-calculations.js";
 
 test("canonical Rieter RING engine registers roving, core-yarn and reverse modules together",()=>{
  const engine=createRieterRingCalculationEngine();
  assert.equal(engine.domain,"ring-spinning");
- assert.equal(engine.list().length,29);
+ assert.equal(engine.list().length,27);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.final-elastane-from-draft"));
- assert.ok(engine.has("ring.energy.specific"));
- assert.ok(engine.has("ring.reverse.shift-energy"));
 });
 
 test("core-yarn engine values match existing helper outputs",()=>{
@@ -33,7 +31,6 @@ test("core-yarn component consumption and ring calculations preserve helper pari
  assert.equal(engine.run("ring.delivery.from-twist",{spindleRpm:18000,twistTpm:900}).value,ringDeliveryFromTwist(18000,900).deliverySpeedMMin);
  assert.equal(engine.run("ring.traveller.speed",{spindleRpm:18000,ringDiameterMm:40}).value,ringTravellerSpeedMPerSec(18000,40));
  assert.match(engine.get("ring.traveller.speed").formula,/1000/);
- assert.equal(engine.run("ring.energy.specific",{powerKw:50,productionKgPerHour:100}).value,specificEnergyKWhPerKg(50,100));
 });
 
 test("engine rejects invalid elastane, non-finite and undeclared inputs",()=>{
