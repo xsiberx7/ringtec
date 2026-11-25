@@ -1,14 +1,18 @@
 // Shared input validation for RINGTEX ring-yarn and ring-machine calculations.
+const DECIMAL_INPUT = /^[+-]?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)(?:[eE][+-]?\\d+)?$/;
 export function finiteNumber(value, field = "Değer") {
-  if (typeof value === "string" && value.trim().length === 0) {
+  if (typeof value === "string") {
+    const text = value.trim();
+    if (!text) throw new Error(field + " boş bırakılamaz.");
+    if (!DECIMAL_INPUT.test(text)) throw new Error(field + " geçerli bir sayı biçiminde olmalıdır.");
+    value = Number(text.replace(",", "."));
+  } else if (value === null || value === undefined) {
     throw new Error(field + " boş bırakılamaz.");
+  } else if (typeof value !== "number") {
+    throw new Error(field + " sayısal ve sonlu olmalıdır.");
   }
-  if (value === null || value === undefined) {
-    throw new Error(field + " boş bırakılamaz.");
-  }
-  const n = typeof value === "number" ? value : Number(String(value).trim().replace(",", "."));
-  if (!Number.isFinite(n)) throw new Error(field + " sayısal ve sonlu olmalıdır.");
-  return n;
+  if (!Number.isFinite(value)) throw new Error(field + " sayısal ve sonlu olmalıdır.");
+  return value;
 }
 export function positiveNumber(value, field = "Değer") {
   const n = finiteNumber(value, field);
