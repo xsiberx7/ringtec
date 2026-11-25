@@ -1,15 +1,15 @@
-# RINGTEX roadmap — Rieter ring + Lycra core yarn
+# RINGTEX roadmap — Rieter RING only
 
-1. Maintain ring-only product boundary with Lycra/elastane core-yarn support.
-2. Consolidate unit conversion, validation, calculation registry and dependency graph.
-3. Complete yarn count, ring twist and draft modules with sourced conventions.
-4. Build Rieter machine model/configuration data with versioned sources and confirmation workflow.
-5. Complete spindle, delivery, twist, ring/traveller kinematics and package-build calculations.
-6. Complete theoretical production, efficiency scenarios, shift/day output and cop/package calculations.
-7. Complete Lycra core-yarn module: sheath/core tex, elastane draft, feed speed, component share, kg/h consumption and reverse calculations.
-8. Add power, energy-per-kg and bounded capacity scenarios using verified machine data.
-9. Add reviewed Rieter technical reference ingestion (PDF/OCR candidates + human confirmation).
-10. Add reverse solving and optimization using validated formulas and explicit machine constraints.
-11. Finish mobile UI, offline behavior, automated tests and Android packaging.
+1. Enforce the exclusive Rieter RING ring-yarn product boundary.
+2. Consolidate units, validation, formula execution, registry and result trace into one shared engine.
+3. Complete yarn count and ring twist conversions with named conventions.
+4. Build versioned Rieter RING model/configuration and source-review data.
+5. Complete Rieter RING drafting, spindle, delivery, twist, ring/traveller and package calculations using model-specific sources.
+6. Complete theoretical production, explicitly entered efficiency scenarios, shift/day output and cop mass/count.
+7. Complete Lycra/elastane core-yarn calculations only for verified Rieter RING core-yarn configurations.
+8. Add energy and bounded capacity calculations using explicit inputs and verified machine data.
+9. Add reviewed Rieter RING technical-reference ingestion (PDF/OCR candidates + human confirmation).
+10. Add reverse solving and optimization only for validated formulas and explicit Rieter RING constraints.
+11. Complete mobile UI, offline behavior, automated tests and Android packaging.
 
-Release gates: formula authority, exact units, explicit Lycra draft convention, source traceability, deterministic tests, no unsupported machine constants and no non-ring modules.
+Release gates: Rieter RING-only scope, formula authority, exact units, explicit Lycra draft convention, source traceability, deterministic tests, no guessed machine constants and no unrelated textile modules.

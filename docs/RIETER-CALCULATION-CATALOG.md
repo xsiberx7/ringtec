@@ -1,6 +1,8 @@
-# RINGTEX — Rieter ring-machine calculation catalog
+# RINGTEX — Rieter RING-only calculation catalog
 
-This catalog defines the intended calculation coverage. It is not a claim that every calculation is already implemented or that every Rieter machine supports every option. Each machine-specific calculation remains disabled until its model, year, configuration, attachment and source revision are identified.
+**Applicability boundary:** every item below is exclusively for Rieter RING ring-spinning machines and ring yarns. Lycra/elastane items apply only to a verified compatible Rieter RING core-yarn configuration. Other manufacturers, machine families and textile processes are not supported.
+
+This catalog defines the intended calculation coverage. It is not a claim that every calculation is already implemented or that every Rieter machine supports every option. Each Rieter RING-specific calculation remains disabled until its model, year, configuration, attachment and source revision are identified.
 
 Status vocabulary:
 - **Implemented core**: deterministic generic calculation exists and is covered by unit tests.

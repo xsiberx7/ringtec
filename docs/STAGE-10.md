@@ -1,4 +1,6 @@
-# Stage 10 — Rieter ring core-yarn and Lycra calculation foundation
+# Stage 10 — Rieter RING core-yarn and Lycra calculation foundation
+
+**Scope clarification (Stage 11):** RINGTEX supports only Rieter RING ring-spinning machines. Lycra/elastane calculations are limited to compatible Rieter RING core-yarn applications; no other machine manufacturer, machine family or textile process is in scope.
 
 ## Scope decision
 RINGTEX includes Rieter ring-spinning machines and Lycra/elastane core-spun yarn calculations when the machine is equipped and configured for the relevant core-yarn application. Elastane support is not a general blend-recipe module.
