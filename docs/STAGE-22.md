@@ -1,0 +1,1 @@
+# Stage 22 — Ring eğirme sözlüğü\n- Sekiz genel kavram açıklaması ve arama ekranı eklendi.\n- İçerikler kaynak incelemesi bekleyen genel eğitim açıklamalarıdır; doğrulanmış standart olarak sunulmaz.\n- Navigasyon, web aynası ve regresyon testleri güncellendi.

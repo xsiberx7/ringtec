@@ -4,7 +4,7 @@ import { getFormulaInfo, formatCalculationValue } from "./core/formula-catalog.j
 import { TECHNICAL_SOURCES, sourceStatusSummary } from "./core/technical-sources.js";
 import { KNOWLEDGE_CATEGORIES, TECHNICAL_KNOWLEDGE, searchTechnicalKnowledge, knowledgeStatusSummary } from "./core/technical-knowledge.js";
 import { FORMULA_CATALOG } from "./core/formula-catalog.js";
-import { answerTechnicalQuestion } from "./core/technical-teacher.js";
+import { answerTechnicalQuestion } from "./core/technical-teacher.js";\nimport { RING_GLOSSARY } from "./core/ring-glossary.js";
 
 const app = document.querySelector("#app");
 const nav = document.querySelector("nav");
@@ -244,7 +244,7 @@ function renderKnowledge() {
   updateKnowledgeResults();
 }
 
-function renderTeacher() {
+function renderGlossary(){const items=RING_GLOSSARY;app.innerHTML=`<section class="knowledge-library"><div class="panel-heading"><h2>Ring eğirme sözlüğü</h2><p>Genel eğitim açıklamaları. Kaynak incelemesi tamamlanmadığından doğrulanmış standart bilgisi olarak etiketlenmez.</p></div><div class="field"><label for="glossary-search">Terim ara</label><input id="glossary-search" type="search" placeholder="Terim veya açıklama"></div><div id="glossary-list"></div></section>`;const search=app.querySelector("#glossary-search"),list=app.querySelector("#glossary-list");function update(){const q=search.value.toLocaleLowerCase("tr-TR");list.innerHTML=items.filter(x=>[x.term,x.category,x.description,...x.keywords].join(" ").toLocaleLowerCase("tr-TR").includes(q)).map(x=>`<article class="knowledge-card"><div class="knowledge-card-meta">${escapeHtml(x.category)} · Genel eğitim / kaynak incelemesi bekliyor</div><h3>${escapeHtml(x.term)}</h3><p>${escapeHtml(x.description)}</p></article>`).join("")||"<p>Terim bulunamadı.</p>";}search.addEventListener("input",update);update();}\nfunction renderTeacher() {
   app.innerHTML = `
     <section class="knowledge-library teacher-panel">
       <div class="panel-heading">
@@ -353,7 +353,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 // Stage 17: history-backed panel navigation for browser and Android WebView back.
 let currentPanel = firstButton?.dataset.panel ?? "count";
 function setPanel(panelId, updateHistory = false) {
-  if (panelId === "teacher") renderTeacher();
+  if (panelId === "teacher") renderTeacher();\n  else if (panelId === "glossary") renderGlossary();
   else if (panelId === "knowledge") renderKnowledge();
   else render(panelId);
   nav.querySelectorAll("button[data-panel]").forEach(item =>
@@ -363,7 +363,7 @@ function setPanel(panelId, updateHistory = false) {
 }
 nav.addEventListener("click", event => {
   const button = event.target.closest("button[data-panel]");
-  if (button && (panels[button.dataset.panel] || ["teacher","knowledge"].includes(button.dataset.panel))) {
+  if (button && (panels[button.dataset.panel] || ["teacher","knowledge","glossary"].includes(button.dataset.panel))) {
     setPanel(button.dataset.panel, true);
   }
 });
