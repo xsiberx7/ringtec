@@ -1,3 +1,5 @@
+import { validateQualityInputs } from "./quality-validation.js";
+
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
 const readNumber = value => { const s=String(value??"").trim().replace(",", "."); if(!s) throw new Error("Bütün ölçüm alanları doldurulmalıdır."); const n=Number(s); if(!Number.isFinite(n)) throw new Error("Ölçüm alanlarında geçerli sayılar kullanın."); return n; };
@@ -39,6 +41,7 @@ export function renderQualityIndicatorsScreen(engine, app) {
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
+      validateQualityInputs(values);
       const run = (id, input) => engine.run(id, input).value;
       const countDeviation = run("ring.quality.count-deviation-percent", { targetTex: values.targetTex, measuredTex: values.measuredTex });
       const twistDeviation = run("ring.quality.twist-deviation-percent", { targetTpm: values.targetTpm, measuredTpm: values.measuredTpm });
