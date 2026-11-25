@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
 import { createSkillCalculationDefinitions } from "../src/core/register-skill-calculations.js";
-import { toTex, fromTex, twistConversions, copWeight } from "../src/core/skill-calculations.js";
+import { toTex, fromTex, twistConversions, twistCoefficient, copWeight } from "../src/core/skill-calculations.js";
 
 test("skill calculations are registered in the canonical engine without a parallel registry", () => {
   const engine = createRieterRingCalculationEngine();
   const definitions = createSkillCalculationDefinitions();
-  assert.equal(definitions.length, 12);
+  assert.equal(definitions.length, 13);
   for (const definition of definitions) assert.ok(engine.has(definition.id), definition.id);
-  assert.equal(engine.list().length, 56);
+  assert.equal(engine.list().length, 57);
 });
 
 test("count conversion engine results preserve helper parity and declared conventions", () => {
@@ -27,6 +27,9 @@ test("count conversion engine results preserve helper parity and declared conven
 test("twist conversion and cop mass calculations preserve helper parity", () => {
   const engine = createRieterRingCalculationEngine();
   assert.equal(engine.run("ring.twist.tpm-to-tpi", { tpm: 800 }).value, twistConversions(800).tpi);
+  const coefficient = engine.run("ring.twist.coefficient", { yarnTex: 20, twistTpm: 800 }).value;
+  assert.equal(coefficient.alphaMetric, twistCoefficient(20, 800).alphaMetric);
+  assert.equal(coefficient.alphaEnglish, twistCoefficient(20, 800).alphaEnglish);
   assert.equal(engine.run("ring.package.net-cop-weight", { grossBobbinGrams: 1250, cardboardTubeTareGrams: 80 }).value, 1170);
   assert.equal(engine.run("ring.package.total-net-yarn-mass", { grossBobbinGrams: 1250, cardboardTubeTareGrams: 80, bobbinCount: 10 }).value, copWeight(1250, 80, 10).totalKg);
   assert.throws(() => engine.run("ring.package.total-net-yarn-mass", { grossBobbinGrams: 80, cardboardTubeTareGrams: 80, bobbinCount: 10 }));
