@@ -4,10 +4,10 @@ import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calcu
 import { measuredCountDeviationPercent, measuredTwistDeviationPercent, coefficientOfVariationPercent, endBreakRatePerThousandSpindleHours } from "../src/core/quality-indicator-calculations.js";
 
 test("measured yarn count and twist deviations are signed percentages", () => {
-  assert.equal(measuredCountDeviationPercent(20, 20.4), 2);
-  assert.equal(measuredCountDeviationPercent(20, 19.6), -2);
-  assert.equal(measuredTwistDeviationPercent(800, 816), 2);
-  assert.equal(measuredTwistDeviationPercent(800, 784), -2);
+  assert.ok(Math.abs(measuredCountDeviationPercent(20, 20.4) - 2) < 1e-10);
+  assert.ok(Math.abs(measuredCountDeviationPercent(20, 19.6) + 2) < 1e-10);
+  assert.ok(Math.abs(measuredTwistDeviationPercent(800, 816) - 2) < 1e-10);
+  assert.ok(Math.abs(measuredTwistDeviationPercent(800, 784) + 2) < 1e-10);
 });
 
 test("CV percent uses entered mean and standard deviation", () => {
@@ -27,8 +27,8 @@ test("end-break rate normalizes measured breaks by active spindle hours", () => 
 test("quality indicators are registered as scalar canonical engine calculations", () => {
   const engine = createRieterRingCalculationEngine();
   assert.equal(engine.list().length, 62);
-  assert.equal(engine.run("ring.quality.count-deviation-percent", { targetTex: 20, measuredTex: 20.4 }).value, 2);
-  assert.equal(engine.run("ring.quality.twist-deviation-percent", { targetTpm: 800, measuredTpm: 816 }).value, 2);
+  assert.ok(Math.abs(engine.run("ring.quality.count-deviation-percent", { targetTex: 20, measuredTex: 20.4 }).value - 2) < 1e-10);
+  assert.ok(Math.abs(engine.run("ring.quality.twist-deviation-percent", { targetTpm: 800, measuredTpm: 816 }).value - 2) < 1e-10);
   assert.equal(engine.run("ring.quality.coefficient-of-variation", { meanValue: 100, standardDeviation: 2 }).value, 2);
   assert.equal(engine.run("ring.quality.end-break-rate", { totalBreaks: 180, activeSpindleCount: 1800, runningHours: 10 }).value, 10);
   assert.throws(() => engine.run("ring.quality.end-break-rate", { totalBreaks: 180, activeSpindleCount: 1800, runningHours: 10, extra: 1 }), /Unknown inputs/);
