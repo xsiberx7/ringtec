@@ -98,7 +98,7 @@ test("engine accepts null-prototype schema records and rejects class instances",
  engine.register({...definition("ring.test.schema-null-prototype"),inputs:[valid],calculate:({x})=>x});
  assert.equal(engine.run("ring.test.schema-null-prototype",{x:3}).value,3);
  class SchemaEntry { constructor(){this.name="x";this.type="number";} }
- assert.throws(()=>engine.register({...definition("ring.test.schema-class"),inputs:[new SchemaEntry()]}),/plain objects/);
+ assert.throws(()=>engine.register({...definition("ring.test.schema-class"),inputs:[new SchemaEntry()]}),/plain object/);
 });
 
 
