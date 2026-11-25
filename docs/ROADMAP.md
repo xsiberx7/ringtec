@@ -73,3 +73,7 @@ Add user-entered ring diameter and spindle RPM calculations for ring circumferen
 
 ## Stage 30 — measured ring cop geometry
 Add canonical-engine calculations and a Turkish UI for ideal annular-cylinder envelope volume, estimated capacity from an explicitly entered apparent packed-yarn bulk density, and measured net-mass fill percentage. Keep package build, winding length, traverse, winding angle and package-diameter evolution source-gated until applicable Rieter documentation is verified.
+
+
+## Stage 31 — measured quality range indicators
+Add minimum-to-maximum measurement range and mean-relative range percentage to the existing quality measurement module and Turkish screen. Require same-series, same-unit min/max/mean inputs; validate ordering and mean bounds. Keep range metrics distinct from standard deviation and CV%; do not add machine-derived quality predictions or quality records.
