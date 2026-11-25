@@ -349,3 +349,12 @@ if (firstButton) {
   firstButton.setAttribute("aria-pressed", "true");
   render(firstButton.dataset.panel);
 }
+
+
+// Progressive Web App offline shell registration.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .catch(error => console.warn("RINGTEX çevrimdışı desteği etkinleştirilemedi:", error));
+  }, { once: true });
+}
