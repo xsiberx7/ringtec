@@ -1,4 +1,4 @@
-import { requiredRingCopCountForTarget, plannedRingCopNetMassKg } from "./ring-cop-target-calculations.js";
+import { requiredRingCopCountForTarget, plannedRingCopNetMassKg, compareRingCopTargetCounts } from "./ring-cop-target-calculations.js";
 
 const domain = "ring-spinning";
 const version = "1.0.0";
@@ -13,6 +13,7 @@ const n = name => ({ name, type: "number", min: Number.MIN_VALUE });
 export function createRingCopTargetCalculationDefinitions() {
   return [
     { id: "ring.package.required-cop-count", label: "Hedef net kütle için gereken kops adedi", domain, version, source, assumptions, inputs: [n("targetNetKg"), n("netCopGrams")], outputUnit: "cop", formula: "Kops adedi = ceil(hedef net kg × 1000 / bir kops net gramı)", calculate: requiredRingCopCountForTarget },
-    { id: "ring.package.planned-net-mass", label: "Kops adedinden toplam net iplik kütlesi", domain, version, source, assumptions, inputs: [{ name: "copCount", type: "number", min: 1, integer: true }, n("netCopGrams")], outputUnit: "kg", formula: "Toplam net kg = kops adedi × bir kops net gramı / 1000", calculate: plannedRingCopNetMassKg }
+    { id: "ring.package.planned-net-mass", label: "Kops adedinden toplam net iplik kütlesi", domain, version, source, assumptions, inputs: [{ name: "copCount", type: "number", min: 1, integer: true }, n("netCopGrams")], outputUnit: "kg", formula: "Toplam net kg = kops adedi × bir kops net gramı / 1000", calculate: plannedRingCopNetMassKg },
+    { id: "ring.package.compare-target-cop-counts", label: "İki net kops ağırlığında hedef kops adedi farkı", domain, version, source, assumptions, inputs: [n("targetNetKg"), n("netCopGramsA"), n("netCopGramsB")], outputUnit: "cop (A − B)", formula: "Kops farkı = ceil(hedef kg × 1000 / A net gram) − ceil(hedef kg × 1000 / B net gram)", calculate: compareRingCopTargetCounts }
   ];
 }
