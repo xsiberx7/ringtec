@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {toTex,fromTex,twistConversions,twistCoefficient,multiplyDrafts,copWeight,elastaneComposition,compareScenarios} from '../src/core/skill-calculations.js';
+import {toTex,fromTex,twistConversions,twistCoefficient,multiplyDrafts,copWeight,compareRingMachineScenarios} from '../src/core/skill-calculations.js';
 
-test('count conversion supports the declared units',()=>{
+test('ring yarn count conversion supports the declared units',()=>{
  assert.equal(toTex(25,'tex'),25);
  assert.equal(toTex(250,'dtex'),25);
  assert.equal(toTex(40,'nm'),25);
@@ -14,36 +14,31 @@ test('unsupported units and non-positive counts fail safely',()=>{
  assert.throws(()=>toTex(0,'tex'));
  assert.throws(()=>fromTex(-2));
 });
-test('twist conversion is consistent',()=>{
+test('ring yarn twist conversion is consistent',()=>{
  const x=twistConversions(800);
  assert.ok(Math.abs(x.tpi-800/39.3701)<1e-12);
  assert.throws(()=>twistConversions(0));
 });
-test('twist coefficient exposes both conventions and note',()=>{
+test('ring yarn twist coefficient exposes conventions and caveat',()=>{
  const x=twistCoefficient(20,800);
  assert.ok(Number.isFinite(x.alphaMetric));
  assert.ok(Number.isFinite(x.alphaEnglish));
  assert.ok(x.conventionNote.length>0);
 });
-test('draft multiplication rejects empty and invalid inputs',()=>{
+test('ring machine draft multiplication rejects empty and invalid inputs',()=>{
  assert.equal(multiplyDrafts([2,3,4]),24);
  assert.throws(()=>multiplyDrafts([]));
  assert.throws(()=>multiplyDrafts([2,0]));
 });
-test('cop weight separates net cop and aggregate kg',()=>{
+test('ring cop weight separates net yarn and aggregate kg',()=>{
  assert.deepEqual(copWeight(1250,80,10),{grossBobbinGrams:1250,cardboardTubeTareGrams:80,netYarnPerBobbinGrams:1170,netCopGrams:1170,totalKg:11.7});
  assert.throws(()=>copWeight(80,80,1));
  assert.throws(()=>copWeight(70,80,1));
  assert.throws(()=>copWeight(1250,-1,1));
  assert.throws(()=>copWeight(1250,80,1.5));
 });
-test('elastane composition handles boundary percentages',()=>{
- assert.deepEqual(elastaneComposition(100,0),{componentWeight:0,baseWeight:100});
- assert.deepEqual(elastaneComposition(100,25),{componentWeight:25,baseWeight:75});
- assert.deepEqual(elastaneComposition(100,100),{componentWeight:100,baseWeight:0});
- assert.throws(()=>elastaneComposition(100,101));
-});
-test('scenario comparison requires two cases',()=>{
- assert.deepEqual(compareScenarios([{label:'A'},{label:'B'}]),[{scenario:1,label:'A'},{scenario:2,label:'B'}]);
- assert.throws(()=>compareScenarios([{label:'only'}]));
+test('ring machine scenario comparison requires at least two named machine cases',()=>{
+ assert.deepEqual(compareRingMachineScenarios([{machineModel:'Rieter reference A'},{machineModel:'Rieter reference B'}]),[{scenario:1,machineModel:'Rieter reference A'},{scenario:2,machineModel:'Rieter reference B'}]);
+ assert.throws(()=>compareRingMachineScenarios([{machineModel:'only'}]));
+ assert.throws(()=>compareRingMachineScenarios([{machineModel:'A'},{}]));
 });
