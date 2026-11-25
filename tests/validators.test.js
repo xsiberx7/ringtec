@@ -27,3 +27,14 @@ test('required text trims and rejects blank values',()=>{
  assert.throws(()=>requiredText('   '));
  assert.throws(()=>requiredText(null));
 });
+test('numeric validator accepts standard decimal and exponent notation',()=>{
+ assert.equal(finiteNumber(' +12,5 '),12.5);
+ assert.equal(finiteNumber('1.25e2'),125);
+ assert.equal(finiteNumber('-.5'),-0.5);
+ assert.equal(finiteNumber('2.'),2);
+});
+test('numeric validator rejects non-decimal coercion and ambiguous separators',()=>{
+ for (const value of ['0x10','0b11','1,2.3','1,2,3','1 2',true,false,[],{},new Number(2)]) {
+  assert.throws(()=>finiteNumber(value),undefined,String(value));
+ }
+});

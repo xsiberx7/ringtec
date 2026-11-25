@@ -136,3 +136,7 @@ Guard the existing Nm, Ne, Tex and dTex conversion outputs against floating-poin
 
 ## Stage 46 — checked ratio numeric boundary audit
 Guard the shared checked-ratio helper against floating-point overflow and non-zero underflow to zero. Preserve exact zero numerators and valid signed ratios when explicitly permitted by caller bounds. Add regression tests for extreme finite operands and ordinary signed ratios; no textile formulas, units or machine assumptions are added.
+
+
+## Stage 47 — strict numeric input syntax audit
+Restrict shared numeric text parsing to explicit decimal notation with optional sign, decimal comma or point, and exponent. Reject implicit JavaScript coercions such as hexadecimal, binary, booleans, arrays, objects and ambiguous multiple separators. Preserve numeric primitives, Turkish decimal commas and standard decimal inputs; add regression coverage without changing calculation formulas or defaults.
