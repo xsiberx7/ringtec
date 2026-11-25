@@ -164,3 +164,7 @@ Move calculation input schema validation into the canonical registry registratio
 
 ## Stage 53 — shared registry execution validation parity
 Move calculation input runtime validation to the canonical registry execution boundary. Ensure direct registry execution enforces the same plain-object, own data-property, unknown-input, required-field, type, finite-number, integer, range and enum checks as the engine facade. Pass only a validated immutable snapshot to calculation code and add direct-registry regression tests. Preserve formulas, units, defaults and calculation outputs for valid inputs.
+
+
+## Stage 54 — validated engine inspection boundary
+Keep raw calculation executor functions private to the canonical registry execution path. The engine metadata inspection API returns a frozen definition view without exposing the underlying `calculate` callback, while inventory snapshots remain detached from registry state. Add regression tests proving metadata inspection cannot bypass runtime input validation or mutate the canonical inventory. Preserve all ring-yarn formulas, units, source metadata and machine assumptions.
