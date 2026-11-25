@@ -49,3 +49,7 @@ Add typed elastane linear-density conversion, final elastane percentage and theo
 
 ## Stage 23 — variable elastane inputs
 Remove fixed example values from the elastane yield interface. Make elastane linear density, count system, yarn count, direct draft ratio or delivery/feed speed pair, bobbin gross/tare/count, depot mass and loss scenario user-editable. Calculate draft from speeds through the existing canonical engine definition. Keep machine-specific values explicit and never infer settings from a model name.
+
+
+## Stage 24 — half-cop completion mass calculator
+Add one focused Rieter RING calculation for the additional yarn mass required to bring the half-cops on the entered active spindle count up to a target full-cop net mass. Keep spindle count and both net cop weights editable, route calculation through the canonical engine, and state the one-half-cop-per-active-spindle/equal-current-mass assumption. No runtime or energy estimate is included.
