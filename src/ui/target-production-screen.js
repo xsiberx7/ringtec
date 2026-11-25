@@ -1,6 +1,7 @@
 import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 }).format(value);
+const planIds = ["required-teams", "remaining-net-kg", "net-kg-per-team", "planned-surplus-kg", "theoretical-kg-per-hour", "saleable-kg-per-hour", "runtime-minutes", "delivery-speed"];
 
 export function calculateTargetProductionPlan(engine, raw) {
   const yarnTex = engine.run("ring.count.to-tex", {
@@ -22,8 +23,21 @@ export function calculateTargetProductionPlan(engine, raw) {
   for (const key of ["machineSpindleCount", "activeSpindleCount"]) {
     if (!Number.isInteger(values[key])) throw new Error("Makine ve aktif iğ sayıları tam sayı olmalıdır.");
   }
-  const result = engine.run("ring.production.target-plan", values);
-  return Object.freeze({ ...result.value, inputs: result.inputs });
+  const result = {};
+  for (const id of planIds) {
+    result[id] = engine.run("ring.production.target-plan." + id, values).value;
+  }
+  return Object.freeze({
+    requiredTeams: result["required-teams"],
+    remainingNetKg: result["remaining-net-kg"],
+    saleableKgPerTeam: result["net-kg-per-team"],
+    plannedSurplusKg: result["planned-surplus-kg"],
+    theoreticalKgPerHour: result["theoretical-kg-per-hour"],
+    saleableKgPerHour: result["saleable-kg-per-hour"],
+    runtimeMinutes: result["runtime-minutes"],
+    deliverySpeedMMin: result["delivery-speed"],
+    activeSpindleCount: values.activeSpindleCount
+  });
 }
 
 export function renderTargetProductionScreen(engine, app) {
@@ -48,7 +62,7 @@ export function renderTargetProductionScreen(engine, app) {
       <label>Mevcut net üretim (kg)<input name="currentNetKg" inputmode="decimal" placeholder="Yoksa 0 girin" required></label>
       <label>Çalışma verimi senaryosu (%)<input name="efficiencyPercent" inputmode="decimal" placeholder="Örnek: 85" required></label>
       <label>Fire / kayıp senaryosu (%)<input name="wastePercent" inputmode="decimal" placeholder="Örnek: 1" required></label>
-    </div><p class="hint">Verim; duruş ve çalışma kayıpları için senaryo faktörüdür. Fire ayrıca net satılabilir miktarı azaltır. Aynı kaybı iki alanda tekrar saymayın.</p></fieldset>
+    </div><p class="hint">Verim; duruş ve çalışma kayıpları için senaryo faktörüdür. Fire net saatlik üretimi azaltır; tam kops net ağırlığından ikinci kez düşülmez.</p></fieldset>
     <button class="primary" type="submit">Hedef üretim planını hesapla</button>
     <p id="target-production-error" class="error" role="alert" hidden></p>
   </form>
