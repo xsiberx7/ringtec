@@ -128,3 +128,7 @@ Add regression coverage for the declared Nm, Ne, Tex and dTex units, conversion 
 
 ## Stage 44 — numeric rounding and precision audit
 Add regression coverage for the existing result-rounding precision contract, including supported decimal-place boundaries and invalid precision inputs. Guard the rounded output against floating-point overflow so a finite input cannot silently produce a non-finite displayed result. Preserve the existing rounding method and all calculation formulas; do not introduce textile assumptions or machine constants.
+
+
+## Stage 45 — yarn count conversion numeric boundary audit
+Guard the existing Nm, Ne, Tex and dTex conversion outputs against floating-point overflow and underflow to zero. Add regression tests for extreme finite inputs while preserving established conversion constants, ordinary conversion results and the declared unit list. No new units, formulas or machine assumptions.
