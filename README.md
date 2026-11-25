@@ -15,6 +15,7 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Bilezik çevresi, iğ dönme frekansı, açısal hız ve bilezik çapındaki teorik referans çevresel hız; gerçek kopça hızı olarak yorumlanmaz.
 - Kops geometrisi: ölçülen dış/çekirdek çapı ve kullanılabilir genişlikten ideal halka silindir hacmi; kullanıcı tarafından girilen görünür paket yoğunluğu ve ölçülen net kütleden tahmini kapasite/doluluk.
 - Net kops iplik kütlesi ve tex değerinden teorik iplik uzunluğu; iplik uzunluğu ve tex değerinden net kütle; eşit kütle/uzunlukta farklı iplik numaralarının karşılaştırılması.
+- Brüt kops ağırlığı ve masura darasından net kops kütlesi; hedef net kilogram için gereken tam kops adedi ve planlanan net kütle.
 - Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
 
 ## Kesin kapsam dışı

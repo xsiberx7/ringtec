@@ -81,3 +81,7 @@ Add minimum-to-maximum measurement range and mean-relative range percentage to t
 
 ## Stage 32 — cop net mass and yarn length
 Add four typed calculations to the canonical engine: net yarn length from net mass and tex; net mass from length and tex; compare lengths at equal net mass for two tex values; compare masses at equal length for two tex values. Provide a Turkish UI with separate input forms. Explicitly require net yarn mass (gross cop mass minus tube tare), use tex as g/1000 m, and avoid any winding or machine-performance inference.
+
+
+## Stage 33 — cop target mass planner
+Add canonical calculations for required whole-cop count from target net kg and net grams per cop, plus planned net kg from whole-cop count. Reuse the existing gross-minus-cardboard-tare calculation; do not duplicate it. Provide a Turkish UI with user-entered gross cop mass, tube tare and target net kg. Round required cop count upward and disclose the surplus. No production-time, waste or machine-output prediction.

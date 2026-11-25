@@ -9,7 +9,7 @@ import {
 
 test("canonical Rieter RING engine registers reverse calculations with existing modules",()=>{
  const engine=createRieterRingCalculationEngine();
- assert.equal(engine.list().length, 75);
+ assert.equal(engine.list().length, 77);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.total-consumption"));
  
