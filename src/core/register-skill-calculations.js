@@ -1,11 +1,12 @@
 // Typed RINGTEX skill calculations registered in the single canonical Rieter RING engine.
-import { toTex, fromTex, twistConversions, copWeight, rovingPackageLength, ringRovingFeedMetrics, rovingPackageRuntimeMinutes, ringRovingMachineConsumptionKgPerHour } from "./skill-calculations.js";
+import { toTex, fromTex, twistConversions, twistCoefficient, copWeight, rovingPackageLength, ringRovingFeedMetrics, rovingPackageRuntimeMinutes, ringRovingMachineConsumptionKgPerHour } from "./skill-calculations.js";
 
 const DOMAIN = "ring-spinning";
 const VERSION = "1.0.0";
 const SOURCE = "RINGTEX validated unit-conversion and package-mass helper equations; count-system constants and conventions are stated explicitly in each formula.";
 const ASSUMPTIONS = Object.freeze([
   "Count conversions use tex, dtex, Nm and English cotton count Ne conventions.",
+  "Twist coefficients use the explicitly declared metric alpha_m = TPM × sqrt(tex) / 1000 and English alpha_e = TPI / sqrt(Ne) conventions; they are not interchangeable without conversion context.",
   "The Ne conversion constant is 590.5 and must not be silently substituted with another convention.",
   "Cop net mass excludes the entered empty cardboard-tube tare only.",
   "Package calculations are arithmetic mass balances, not machine-specific operating recommendations.",
@@ -28,6 +29,8 @@ export function createSkillCalculationDefinitions() {
     make("ring.count.from-tex.ne", "Tex değerinden Ne hesapla", [n("tex")], "Ne", "Ne = 590.5 / tex", ({ tex }) => fromTex(tex).ne),
     make("ring.count.from-tex.dtex", "Tex değerinden dtex hesapla", [n("tex")], "dtex", "dtex = tex × 10", ({ tex }) => fromTex(tex).dtex),
     make("ring.twist.tpm-to-tpi", "Büküm TPM değerini TPI değerine dönüştür", [n("tpm")], "TPI", "TPI = TPM / 39.3701", ({ tpm }) => twistConversions(tpm).tpi),
+    make("ring.twist.coefficient.metric", "Metrik büküm katsayısı", [n("yarnTex"), n("twistTpm")], "alpha_m", "αm = TPM × sqrt(tex) / 1000", ({ yarnTex, twistTpm }) => twistCoefficient(yarnTex, twistTpm).alphaMetric),
+    make("ring.twist.coefficient.english", "İngiliz büküm katsayısı", [n("yarnTex"), n("twistTpm")], "alpha_e", "αe = TPI / sqrt(Ne); TPI = TPM / 39.3701; Ne = 590.5 / tex", ({ yarnTex, twistTpm }) => twistCoefficient(yarnTex, twistTpm).alphaEnglish),
     make("ring.package.net-cop-weight", "Kop net iplik ağırlığı", [n("grossBobbinGrams"), n("cardboardTubeTareGrams", 0)], "g", "Net kop gram = dolu bobin gram − boş karton masura darası gram", ({ grossBobbinGrams, cardboardTubeTareGrams }) => copWeight(grossBobbinGrams, cardboardTubeTareGrams, 1).netYarnPerBobbinGrams),
     make("ring.package.total-net-yarn-mass", "Bobin adedine göre toplam net iplik kütlesi", [n("grossBobbinGrams"), n("cardboardTubeTareGrams", 0), n("bobbinCount", 1, { integer: true })], "kg", "Toplam net kg = (dolu bobin gram − boş masura darası gram) × bobin adedi / 1000", ({ grossBobbinGrams, cardboardTubeTareGrams, bobbinCount }) => copWeight(grossBobbinGrams, cardboardTubeTareGrams, bobbinCount).totalKg),
     make("ring.roving.package-length", "Net fitil ağırlığından fitil bobini uzunluğu", [n("grossBobbinGrams"), n("cardboardTubeTareGrams", 0), n("rovingTex")], "m", "Net fitil gram = dolu bobin gram − masura darası gram; uzunluk m = net fitil gram × 1000 / fitil tex", ({ grossBobbinGrams, cardboardTubeTareGrams, rovingTex }) => rovingPackageLength(copWeight(grossBobbinGrams, cardboardTubeTareGrams, 1).netYarnPerBobbinGrams, rovingTex)),
