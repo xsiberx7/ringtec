@@ -2,15 +2,12 @@
 // Modules contribute definitions; this engine owns registration, validation and execution.
 import { createCalculationRegistry, registerCalculation, listCalculations, runRegisteredCalculation } from "./calculation-registry.js";
 
-
-
 export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
   const registry = createCalculationRegistry();
   const engine = {
     domain,
     register(definition) {
       if (definition.domain !== domain) throw new Error("Calculation belongs to another engine domain.");
-      
       return registerCalculation(registry, definition);
     },
     registerMany(definitions) {
@@ -27,7 +24,12 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     },
     list() { return listCalculations(registry); },
     has(id) { return registry.has(id); },
-    get(id) { return registry.get(id) ?? null; }
+    get(id) {
+      const definition = registry.get(id);
+      if (!definition) return null;
+      const { calculate, ...metadata } = definition;
+      return Object.freeze(metadata);
+    }
   };
   return Object.freeze(engine);
 }
