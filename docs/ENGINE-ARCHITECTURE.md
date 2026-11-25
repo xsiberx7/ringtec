@@ -31,3 +31,7 @@ The current helper contract expresses elastane draft as delivery speed / elastan
 - Separate theoretical output, efficiency scenario and measured production.
 - Show units, assumptions and source provenance in each result.
 - Reverse solving and optimization require validated formulas and Rieter RING constraints.
+
+
+## Extensible calculation engine (Stage 13)
+New calculation modules should use `createCalculationEngine()` from `src/core/calculation-engine.js`. The facade enforces typed input schemas, declared-input-only execution, finite values and atomic batch registration while preserving the legacy registry API during migration. See `docs/STAGE-13.md`.
