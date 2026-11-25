@@ -34,9 +34,11 @@ test("package geometry rejects invalid dimensions, density and mass", () => {
 test("all three package geometry calculations are registered in the canonical engine", () => {
   const engine = createRieterRingCalculationEngine();
   assert.equal(engine.list().length, 69);
-  const input = { outerDiameterMm: 200, coreDiameterMm: 80, usableWidthMm: 150, apparentBulkDensityKgM3: 350, measuredNetYarnMassKg: 2 };
-  assert.equal(engine.run("ring.package.annular-envelope-volume", input).value, ringPackageAnnularVolumeM3(input));
-  assert.equal(engine.run("ring.package.apparent-capacity", input).value, ringPackageCapacityKg(input).estimatedCapacityKg);
-  assert.equal(engine.run("ring.package.measured-fill-percent", input).value, ringPackageFillPercent(input).estimatedFillPercent);
+  const dimensions = { outerDiameterMm: 200, coreDiameterMm: 80, usableWidthMm: 150 };
+  const capacityInputs = { ...dimensions, apparentBulkDensityKgM3: 350 };
+  const fillInputs = { ...capacityInputs, measuredNetYarnMassKg: 2 };
+  assert.equal(engine.run("ring.package.annular-envelope-volume", dimensions).value, ringPackageAnnularVolumeM3(dimensions));
+  assert.equal(engine.run("ring.package.apparent-capacity", capacityInputs).value, ringPackageCapacityKg(capacityInputs).estimatedCapacityKg);
+  assert.equal(engine.run("ring.package.measured-fill-percent", fillInputs).value, ringPackageFillPercent(fillInputs).estimatedFillPercent);
   assert.equal(engine.has("ring.energy.specific"), false);
 });
