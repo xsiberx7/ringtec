@@ -5,9 +5,15 @@ function common(engine, raw) {
     value: parseLocalizedNumber(raw.elastaneCount, "Elastan numarası"),
     unit: raw.elastaneUnit
   }).value;
+  const draftRatio = raw.draftMethod === "speeds"
+    ? engine.run("ring.core-yarn.draft-from-speeds", {
+        deliverySpeedMMin: parseLocalizedNumber(raw.deliverySpeedMMin, "Ring çıkış hızı"),
+        feedSpeedMMin: parseLocalizedNumber(raw.elastaneFeedSpeedMMin, "Elastan besleme hızı")
+      }).value
+    : parseLocalizedNumber(raw.elastaneDraftRatio, "Elastan çekim oranı");
   const finalElastaneTex = engine.run("ring.core-yarn.final-elastane-from-draft", {
     undraftedElastaneTex: filamentTex,
-    draftRatio: parseLocalizedNumber(raw.elastaneDraftRatio, "Elastan çekim oranı")
+    draftRatio
   }).value;
   const yarnTex = engine.run("ring.count.to-tex", {
     value: parseLocalizedNumber(raw.yarnCount, "Nihai iplik numarası"),
@@ -20,7 +26,7 @@ function common(engine, raw) {
   if (!(elastanePercent > 0 && elastanePercent < 100)) {
     throw new Error("Hesaplanan elastan oranı yüzde 0 ile 100 arasında olmalıdır.");
   }
-  return { filamentTex, finalElastaneTex, yarnTex, elastanePercent };
+  return { filamentTex, draftRatio, finalElastaneTex, yarnTex, elastanePercent };
 }
 
 function yieldResult(engine, elastaneMassKg, elastanePercent, lossPercent) {
@@ -42,7 +48,7 @@ function yieldResult(engine, elastaneMassKg, elastanePercent, lossPercent) {
 export function calculateElastaneBobbinYield(engine, raw) {
   const c = common(engine, raw);
   const gross = parseLocalizedNumber(raw.grossBobbinGrams, "Dolu elastan bobini ağırlığı");
-  const tare = parseLocalizedNumber(raw.emptyBobbinTareGrams, "Boş elastan bobini darası");
+  const tare = parseLocalizedNumber(raw.emptyBobbinTareGrams, "Boş bobin darası");
   const count = parseLocalizedNumber(raw.bobbinCount, "Bobin adedi");
   if (!Number.isInteger(count) || count < 1) throw new Error("Bobin adedi en az 1 olan tam sayı olmalıdır.");
   const netPerBobbin = engine.run("ring.package.net-cop-weight", {

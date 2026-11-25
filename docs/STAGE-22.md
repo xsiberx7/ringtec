@@ -24,6 +24,14 @@ Mevcut elastan kütlesinden, seçilen nihai iplik numarası ve doğrulanmış el
 - Sonuç kilogram cinsinden teorik nihai iplik
 - Bu ekran yalnızca kullanıcı tarafından girilen senaryoyu hesaplar; stok kaydı tutmaz.
 
+## Kullanıcı tarafından değiştirilebilen girişler
+- Elastan numarası ve denye/dtex/tex birimi.
+- Nihai iplik numarası ve Ne/Nm/tex/dtex sistemi.
+- Çekim oranı doğrudan girilebilir veya ring çıkış hızı ile elastan besleme hızından hesaplanabilir.
+- Bobin brüt ağırlığı, boş bobin darası, bobin adedi veya depo net elastan kg.
+- Elastan kayıp senaryosu yüzdesi.
+- Ekran sabit makine modeli, iğ sayısı, hız veya ürün reçetesi varsaymaz; hesap için gerekli değerler kullanıcı tarafından girilir.
+
 ## Doğruluk ve sınırlar
 - İki ekran da aynı canonical Rieter RING engine tanımlarını kullanır.
 - Çekim oranı kullanıcı tarafından girilir; doğrulanmamış varsayılan veya Rieter model sabiti yoktur.

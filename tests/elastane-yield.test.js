@@ -51,3 +51,18 @@ test("bobbin and stock forms reject invalid inputs and impossible compositions",
     ...base, stockElastaneKg: "10", elastaneLossPercent: "101"
   }));
 });
+
+
+test("draft can be derived from editable delivery and elastane feed speeds", () => {
+  const result = calculateElastaneStockYield(engine(), {
+    ...base,
+    draftMethod: "speeds",
+    deliverySpeedMMin: "20,0",
+    elastaneFeedSpeedMMin: "5,0",
+    stockElastaneKg: "2",
+    elastaneLossPercent: "0"
+  });
+  assert.equal(result.draftRatio, 4);
+  assert.ok(result.finalElastaneTex > 0);
+  assert.ok(result.elastanePercent > 0 && result.elastanePercent < 100);
+});
