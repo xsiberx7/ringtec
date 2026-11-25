@@ -1,4 +1,5 @@
 import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
+import { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 }).format(value);
 const planIds = ["required-teams", "remaining-net-kg", "net-kg-per-team", "planned-surplus-kg", "theoretical-kg-per-hour", "saleable-kg-per-hour", "runtime-minutes", "delivery-speed"];
@@ -20,9 +21,11 @@ export function calculateTargetProductionPlan(engine, raw) {
     efficiencyPercent: parseLocalizedNumber(raw.efficiencyPercent, "Verim senaryosu"),
     wastePercent: parseLocalizedNumber(raw.wastePercent, "Fire/kayıp senaryosu")
   };
-  for (const key of ["machineSpindleCount", "activeSpindleCount"]) {
-    if (!Number.isInteger(values[key])) throw new Error("Makine ve aktif iğ sayıları tam sayı olmalıdır.");
-  }
+  validateSpindleCounts(values.machineSpindleCount, values.activeSpindleCount);
+  validatePercentRange(values.efficiencyPercent, "Verim senaryosu");
+  validatePercentRange(values.wastePercent, "Fire/kayıp senaryosu");
+  if (values.targetNetKg <= 0) throw new Error("Hedef net üretim sıfırdan büyük olmalıdır.");
+  if (values.currentNetKg < 0) throw new Error("Mevcut net üretim negatif olamaz.");
   const result = {};
   for (const id of planIds) {
     result[id] = engine.run("ring.production.target-plan." + id, values).value;
@@ -74,6 +77,7 @@ export function renderTargetProductionScreen(engine, app) {
   const output = app.querySelector("#target-production-result");
   form.addEventListener("submit", event => {
     event.preventDefault(); error.hidden = true; output.hidden = true;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const result = calculateTargetProductionPlan(engine, raw);

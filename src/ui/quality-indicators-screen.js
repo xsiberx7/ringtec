@@ -1,6 +1,6 @@
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
-const readNumber = value => Number(String(value).trim().replace(",", "."));
+const readNumber = value => { const s=String(value??"").trim().replace(",", "."); if(!s) throw new Error("Bütün ölçüm alanları doldurulmalıdır."); const n=Number(s); if(!Number.isFinite(n)) throw new Error("Ölçüm alanlarında geçerli sayılar kullanın."); return n; };
 
 export function renderQualityIndicatorsScreen(engine, app) {
   app.innerHTML = `
@@ -35,7 +35,7 @@ export function renderQualityIndicatorsScreen(engine, app) {
   const error = app.querySelector("#quality-error");
   const output = app.querySelector("#quality-result");
   form.addEventListener("submit", event => {
-    event.preventDefault(); error.hidden = true; output.hidden = true;
+    event.preventDefault(); error.hidden = true; output.hidden = true;\n    if (!form.checkValidity()) { form.reportValidity(); return; }
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
