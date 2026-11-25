@@ -11,6 +11,7 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Ring kopu/masurası: brüt, dara ve net ağırlık; yarım kopsların tam kops ağırlığına tamamlanması için gereken ilave iplik kilogramı.
 - Makine çalışmadan hedef üretim planlama (arayüzde “Hedef üretim planlama”): Rieter RING makine/aktif iğ sayısı, iplik numarası, RPM, TPM, net kops ağırlığı, hedef ve mevcut kilogram, verim ve fire senaryosuyla takım adedi, tahmini süre ve fazla üretim.
 - Yalnızca Rieter RING üzerinde desteklendiği doğrulanmış özlü iplik uygulamalarında Lycra/elastan bileşen hesapları; denye/dtex/tex dönüşümü, çekim sonrası efektif tex, nihai elastan yüzdesi, bobin darasıyla net elastan ve depo kütlesinden teorik nihai iplik verimi; tüm ürün/malzeme parametreleri değiştirilebilir ve çekim oranı hız çiftinden de hesaplanabilir.
+- Ölçülmüş iplik numarası/büküm sapması, CV% ve bin iğ-saat başına kopuş oranı; yalnızca kullanıcı tarafından girilen ölçüm verilerinden hesaplanır.
 - Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
 
 ## Kesin kapsam dışı
