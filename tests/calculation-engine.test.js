@@ -66,7 +66,7 @@ test("engine requires non-empty unique type-consistent enum values",()=>{
 });
 test("engine accepts valid optional flags and finite numeric boundaries",()=>{
  const engine=createCalculationEngine();
- engine.register({...definition("ring.test.valid-schema"),inputs:[
+ engine.register({...definition("ring.test.valid-schema"),calculate:({amount})=>amount,inputs:[
   {name:"amount",type:"number",required:true,integer:true,min:1,max:10},
   {name:"unit",type:"string",required:false,enum:["tex","dtex"]}
  ]});
