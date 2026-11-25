@@ -18,4 +18,4 @@
 - Existing net cop mass and multi-bobbin mass calculations are reused, not duplicated.
 
 ## Tests
-Covers upward rounding, exact target, planned mass, surplus, invalid values, canonical engine registration and energy-scope exclusion. Engine inventory increases from 75 to 77 definitions.
+Covers upward rounding, exact target, planned mass, floating-point-safe surplus comparison, invalid values, canonical engine registration and energy-scope exclusion. Engine inventory increases from 75 to 77 definitions.
