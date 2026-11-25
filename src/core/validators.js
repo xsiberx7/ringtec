@@ -1,4 +1,4 @@
-// Shared input validation for textile calculations and UI forms.
+// Shared input validation for RINGTEX ring-yarn and ring-machine calculations.
 export function finiteNumber(value, field = "Değer") {
   const n = typeof value === "number" ? value : Number(String(value).trim().replace(",", "."));
   if (!Number.isFinite(n)) throw new Error(field + " sayısal ve sonlu olmalıdır.");

@@ -1,4 +1,4 @@
-// Numeric result guards and display helpers for textile calculations.
+// Numeric result guards and display helpers for RINGTEX ring-spinning calculations.
 export function resultNumber(value,field="Sonuç"){
  if(typeof value!=="number"||!Number.isFinite(value))throw Error(field+" hesaplanabilir bir sayı değil.");
  return value;
