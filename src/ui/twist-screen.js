@@ -30,17 +30,18 @@ export function renderTwistScreen(engine, app) {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
       const tpi = engine.run("ring.twist.tpm-to-tpi", { tpm: values.twistTpm }).value;
-      const coefficients = engine.run("ring.twist.coefficient", { yarnTex: values.yarnTex, twistTpm: values.twistTpm });
+      const metricCoefficient = engine.run("ring.twist.coefficient.metric", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }).value;
+      const englishCoefficient = engine.run("ring.twist.coefficient.english", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }).value;
       const delivery = engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: values.twistTpm }).value;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Büküm teknik değerleri</h3></div><span class="pill">Teorik hesap</span></div>
         <div class="results-grid">
-          <article class="metric featured"><span>Metrik büküm katsayısı (αm)</span><strong>${fmt(coefficients.value.alphaMetric)}</strong></article>
-          <article class="metric"><span>İngiliz büküm katsayısı (αe)</span><strong>${fmt(coefficients.value.alphaEnglish)}</strong></article>
+          <article class="metric featured"><span>Metrik büküm katsayısı (αm)</span><strong>${fmt(metricCoefficient)}</strong></article>
+          <article class="metric"><span>İngiliz büküm katsayısı (αe)</span><strong>${fmt(englishCoefficient)}</strong></article>
           <article class="metric"><span>Büküm karşılığı</span><strong>${fmt(tpi)} TPI</strong></article>
           <article class="metric"><span>İğ devri ve TPM'den çıkış hızı</span><strong>${fmt(delivery)} m/dak</strong></article>
         </div>
-        <p class="hint">Kullanılan katsayı formülü: ${coefficients.formula}</p>`;
+        <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne</p>`;
       output.hidden = false;
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
