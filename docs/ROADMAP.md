@@ -93,3 +93,7 @@ Extend the Stage 33 cop target screen with two user-entered gross cop weights an
 
 ## Stage 35 — Turkish interface and explicit machine inputs
 Audit the visible application interface for Turkish language consistency and remove preset spindle-count values from the roving runtime, half-cop completion and pre-run target production screens. Require users to enter the applicable total/active spindle counts for each calculation. Keep technical units and standard abbreviations (tex, Nm, TPM, RPM) unchanged. Add regression tests for the Turkish document language, absence of hard-coded spindle defaults in those screens, and rejection of missing spindle-count inputs. No calculation definition or machine constant is added.
+
+
+## Stage 36 — activate count conversion and production navigation
+Add a Turkish yarn-count conversion screen for Ne, Nm, tex and dtex using the existing canonical conversion definitions. Connect the existing count conversion navigation item to this screen and connect the production navigation item to the existing target production planner. Add tests for conversion directions, decimal-comma inputs, invalid values and navigation routing. Do not add duplicate formulas or new machine assumptions.
