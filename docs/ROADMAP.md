@@ -140,3 +140,7 @@ Guard the shared checked-ratio helper against floating-point overflow and non-ze
 
 ## Stage 47 — strict numeric input syntax audit
 Restrict shared numeric text parsing to explicit decimal notation with optional sign, decimal comma or point, and exponent. Reject implicit JavaScript coercions such as hexadecimal, binary, booleans, arrays, objects and ambiguous multiple separators. Preserve numeric primitives, Turkish decimal commas and standard decimal inputs; add regression coverage without changing calculation formulas or defaults.
+
+
+## Stage 48 — calculation input object integrity audit
+Require calculation input containers to be plain objects (or null-prototype records), reject symbol, unknown, non-enumerable and accessor properties, and validate only own data properties. Snapshot validated values before calculation execution. Add regression tests for inherited values, special property descriptors and caller mutation. Preserve existing calculation definitions, formulas, units and user-entered values.

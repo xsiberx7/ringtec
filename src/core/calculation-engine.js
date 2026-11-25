@@ -15,11 +15,19 @@ function validateSchema(inputs) {
 }
 function validateInputs(definition, values) {
   if (!values || typeof values !== "object" || Array.isArray(values)) throw new Error("Calculation inputs must be an object.");
+  const prototype = Object.getPrototypeOf(values);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error("Calculation inputs must be a plain object.");
   const allowed = new Set(definition.inputs.map(({ name }) => name));
-  const unknown = Object.keys(values).filter((key) => !allowed.has(key));
-  if (unknown.length) throw new Error("Unknown inputs: " + unknown.join(", "));
+  const safeValues = {};
+  for (const key of Reflect.ownKeys(values)) {
+    if (typeof key !== "string") throw new Error("Calculation input keys must be strings.");
+    const descriptor = Object.getOwnPropertyDescriptor(values, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw new Error("Calculation inputs must be enumerable data properties.");
+    if (!allowed.has(key)) throw new Error("Unknown inputs: " + key);
+    Object.defineProperty(safeValues, key, { value: descriptor.value, enumerable: true, writable: true, configurable: true });
+  }
   for (const spec of definition.inputs) {
-    const value = values[spec.name];
+    const value = Object.hasOwn(safeValues, spec.name) ? safeValues[spec.name] : undefined;
     if (value === undefined) {
       if (spec.required !== false) throw new Error("Missing input: " + spec.name);
       continue;
@@ -31,6 +39,7 @@ function validateInputs(definition, values) {
     if (type === "number" && spec.max !== undefined && value > spec.max) throw new Error(spec.name + " exceeds its maximum.");
     if (spec.enum && !spec.enum.includes(value)) throw new Error("Unsupported value for " + spec.name);
   }
+  return safeValues;
 }
 
 export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
@@ -51,8 +60,8 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     run(id, values) {
       const definition = registry.get(id);
       if (!definition) throw new Error("Unknown calculation: " + id);
-      validateInputs(definition, values);
-      const result = runRegisteredCalculation(registry, id, Object.freeze({ ...values }));
+      const safeValues = validateInputs(definition, values);
+      const result = runRegisteredCalculation(registry, id, Object.freeze(safeValues));
       return Object.freeze({ ...result, inputs: Object.freeze({ ...result.inputs }), assumptions: Object.freeze([...result.assumptions]) });
     },
     list() { return listCalculations(registry); },
