@@ -19,5 +19,8 @@ export function roundResult(value,digits=2){
 export function checkedRatio(numerator,denominator,{field="Oran",min=0,max=Infinity}={}){
  resultNumber(numerator,"Pay");resultNumber(denominator,"Payda");
  if(denominator===0)throw Error("Payda sıfır olamaz.");
- return resultRange(numerator/denominator,{min,max,field});
+ const ratio=numerator/denominator;
+ resultNumber(ratio,field);
+ if(numerator!==0&&ratio===0)throw Error(field+" kayan nokta hassasiyeti nedeniyle sıfıra düştü.");
+ return resultRange(ratio,{min,max,field});
 }
