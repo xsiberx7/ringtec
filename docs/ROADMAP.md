@@ -276,3 +276,7 @@ Capture immutable, executor-free calculation metadata in a versioned catalogue. 
 
 ## Stage 86 — catalogue release review gate
 Add a release-readiness evaluator that verifies change classifications, allows metadata-only changes, and blocks formula or potentially breaking input/domain/output-unit changes until an explicit approve/reject decision with reviewer and rationale is supplied. Return immutable decision receipts. This is an in-memory policy gate, not persistent audit storage or identity authentication.
+
+
+## Stage 87 — Catalogue history records
+Create immutable, executor-free catalogue history record snapshots linking catalogue description, comparison diff and release readiness evaluation. No persistence or identity-authentication service is implied.

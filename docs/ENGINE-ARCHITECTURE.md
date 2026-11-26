@@ -61,3 +61,7 @@ The versioned catalogue captures immutable calculation metadata without executor
 
 ## Catalogue release review gate (Stage 86)
 `evaluateCalculationCatalogueRelease` independently derives aggregate compatibility risk from changed-field records and rejects inconsistent or accessor-backed diff/review objects. Metadata-only changes can pass without review. Formula changes and potentially breaking input/domain/output-unit changes are blocked until an explicit approve/reject decision includes a reviewer and rationale. The returned decision is immutable and evaluated in memory; this API does not persist approvals or authenticate reviewer identity.
+
+
+## Catalogue history record (Stage 87)
+`createCalculationCatalogueHistoryRecord(previousCatalogue,currentCatalogue,review)` creates an immutable, executor-free snapshot record with a structural and metadata diff and release-gate evaluation. Record creation is deterministic for the supplied snapshots and review input; it does not persist to storage or authenticate reviewer identity.

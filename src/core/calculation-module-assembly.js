@@ -406,3 +406,32 @@ export function evaluateCalculationCatalogueRelease(catalogueDiff, review) {
   const receipt = Object.freeze({decision:decision.decision,reviewer:decision.reviewer,rationale:decision.rationale});
   return Object.freeze({status:decision.decision === "approve" ? "ready" : "blocked",compatibilityRisk:derivedRisk,requiresReview:true,changedCalculationIds:Object.freeze(changedIds),review:receipt});
 }
+
+
+export function createCalculationCatalogueHistoryRecord(previousCatalogue,currentCatalogue,review) {
+  const comparison = compareCalculationCatalogues(previousCatalogue,currentCatalogue);
+  const release = evaluateCalculationCatalogueRelease(comparison,review);
+  const current = catalogueMetadataSnapshot(currentCatalogue);
+  const previous = catalogueMetadataSnapshot(previousCatalogue);
+  return Object.freeze({
+    schemaVersion:1,
+    previousCatalogue:previous,
+    currentCatalogue:current,
+    comparison,
+    release
+  });
+}
+
+function catalogueMetadataSnapshot(catalogue) {
+  const snapshot = readApprovalRecord(catalogue,["schemaVersion","modules","calculations","moduleCount","calculationCount"],"Catalogue snapshot");
+  if (snapshot.schemaVersion !== 1) throw new Error("Catalogue snapshot has an unsupported schema version.");
+  const modules = snapshotArray(snapshot.modules,"Catalogue modules").map((module)=>{
+    const item=readApprovalRecord(module,["name","dependsOn","calculationIds","calculationCount"],"Catalogue module");
+    const dependsOn=snapshotArray(item.dependsOn,"Catalogue module dependencies");
+    const calculationIds=snapshotArray(item.calculationIds,"Catalogue module IDs");
+    return Object.freeze({name:item.name,dependsOn:Object.freeze([...dependsOn]),calculationIds:Object.freeze([...calculationIds]),calculationCount:item.calculationCount});
+  });
+  const calculations=snapshotArray(snapshot.calculations,"Catalogue calculations").map((entry)=>catalogueMetadata(entry,"history snapshot"));
+  if (calculations.length!==snapshot.calculationCount || modules.length!==snapshot.moduleCount) throw new Error("Catalogue history snapshot counts are inconsistent.");
+  return Object.freeze({schemaVersion:1,modules:Object.freeze(modules),calculations:Object.freeze(calculations),moduleCount:modules.length,calculationCount:calculations.length});
+}
