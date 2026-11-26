@@ -39,6 +39,24 @@ test("G38 machine-length limits preserve gauge and suction configuration constra
   assert.doesNotThrow(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 1440, intermediateDrive: "without-imd", suctionConfiguration: "single-sided", spindleGaugeMm: 70, rawMaterialCategory: "cotton"}));
 });
 
+test("G38 144-spindle minimum is available only with explicit special-order selection", () => {
+  const special = {
+    spindleCount: 144,
+    spindleGaugeMm: 70,
+    suctionConfiguration: "single-sided",
+    endConfiguration: "winder-link",
+    intermediateDrive: "without-imd",
+    rawMaterialCategory: "cotton",
+    special144SpindleConfiguration: true
+  };
+  assert.throws(() => calculateRieterG38MachineLengthMm({...special, special144SpindleConfiguration: false}));
+  assert.throws(() => calculateRieterG38MachineLengthMm({...special, special144SpindleConfiguration: true, spindleCount: 192}));
+  const result = calculateRieterG38MachineLengthMm(special);
+  assert.equal(result.spindleSectionLengthMm, 5040);
+  assert.equal(result.fixedLengthMm, 4180);
+  assert.equal(result.totalLengthMm, 9220);
+});
+
 test("G38 machine length rejects invalid section counts and unsupported options", () => {
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 300}));
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, spindleGaugeMm: 72}));
