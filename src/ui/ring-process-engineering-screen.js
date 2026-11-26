@@ -297,7 +297,7 @@ export function calculateRingProcessChain(engine, input) {
    const comparisonDeliverySpeedMMin=measuredDeliveryAnalysis?.measuredDeliverySpeedMMin??delivery.value;
    const measuredDraft=comparisonDeliverySpeedMMin/measuredFeedSpeedMMin;
    const measuredConsumption=engine.run("ring.roving.consumption",{
-    rovingTex,deliverySpeedMMin:delivery.value,totalDraft:measuredDraft,
+    rovingTex,deliverySpeedMMin:comparisonDeliverySpeedMMin,totalDraft:measuredDraft,
     spindleCount:activeSpindleCount,efficiencyPercent:100,wastePercent:0
    });
    measuredFeedAnalysis=Object.freeze({
