@@ -688,3 +688,8 @@ Mevcut üç gözlemli hareketli ortalama pencerelerinin her biri için örnek st
 ## Stage 177 — tekrarlı ölçümlerde alt grup karşılaştırması
 
 Mevcut ölçüm serisi girişini geriye dönük uyumlu biçimde genişlet: noktalı virgül aynı alt gruptaki ölçümleri, dikey çizgi ayrı alt grupları ayırır. Birden fazla alt grup girildiğinde her grupta en az iki pozitif sonlu ölçüm zorunludur. Grup ortalamalarını, ortalamalar arası aralığı ve toplam ölçümlerden ağırlıklandırılmış birleştirilmiş grup içi örnek standart sapmasını hesapla; ayrıca grup ortalamalarının örnek standart sapmasını raporla. Tek gruplu eski girişlerde mevcut istatistikler değişmeden kalır ve gruplar arası kıyaslama kullanılamaz gösterilir. Sonuçlar yalnızca betimseldir; zaman eşitliği, proses kontrol grafiği, istatistiksel anlamlılık veya proses kararlılığı kararı değildir. Hiçbir ölçüm otomatik çıkarılmaz.
+
+
+## Stage 178 — alt grup varyans bileşenlerinin ayrıştırılması
+
+Birden fazla ölçüm alt grubu için genel ortalamayı, grup içi kareler toplamını, gruplar arası kareler toplamını ve toplam kareler toplamını hesapla. Toplam kareler toplamının grup içi + gruplar arası bileşenlere eşitliğini ölçekli sayısal toleransla doğrula; serbestlik derecelerini ve ortalama kareleri raporla. Grup içi ortalama kare pozitifse betimsel F oranını göster, sıfırsa tanımsız bırak. F oranını yalnızca veri setinin betimsel varyans bileşeni karşılaştırması olarak sun; hipotez testi, p-değeri, kontrol limiti veya proses kararlılığı iddiası üretme. Tek alt gruplu eski girişlerin diğer hesapları değişmeden korunur.
