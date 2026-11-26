@@ -669,3 +669,8 @@ Her ölçüm serisi için medyan ve MAD (medyan mutlak sapma) hesapla. En az ü�
 ## Stage 174 — hareketli ortalama ve ardışık ölçüm farkları
 
 Her ölçüm serisinde sabit üç gözlemli kayan pencere ile hareketli ortalama dizisi üret. Her komşu gözlem çifti için mutlak farkı ve önceki gözleme göre yüzde farkı hesapla; en büyük mutlak değişim ve en büyük mutlak yüzde değişimin konumlarını raporla. Üçten az gözlemde hareketli ortalama sunma; ardışık fark için en az iki gözlem gerekir. Bu göstergeler betimseldir, zaman/proses nedeni veya kontrol limiti çıkarımı değildir. Ham ölçümler ve önceki istatistikler değiştirilmeden korunur.
+
+
+## Stage 175 — ardışık ölçümlerde lag-1 otokorelasyon göstergesi
+
+Ölçüm sırası analizine, en az üç gözlemde ardışık değer çiftlerinin Pearson korelasyonunu veren lag-1 otokorelasyon katsayısını ekle. Önceki ve sonraki alt dizilerden merkezlenmiş kovaryans ve kareler toplamlarıyla hesapla; varyans sıfırsa veya örnek sayısı yetersizse tanımsız göster. Katsayıyı [-1,+1] aralığında sınırla ve yalnızca betimsel seri bağımlılığı göstergesi olarak sun. Zaman aralığı eşitliği, istatistiksel anlamlılık, proses kontrol sınırı veya nedensellik iddiasında bulunma. Mevcut sıra trendi, hareketli ortalama, ardışık farklar, ham ölçümler ve diğer hesaplamalar korunur.
