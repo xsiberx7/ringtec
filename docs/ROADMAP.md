@@ -456,3 +456,8 @@ Yeni bir balon geometrisi ekranı ve kanonik hesaplama modülü ekle. Kullanıc�
 ## Stage 129 — Hedef iplik numarası birleşik planlayıcısı
 
 Bir ekran içinde hedef iplik/fitil numarasını ortak numara dönüşüm motoruyla tex'e çevir; fitil-hedef tex oranından toplam çekimi, TPM ve iğ devrinden teorik çıkış hızını ve aktif iğ/verim senaryosuyla teorik üretimi bağla. İsteğe bağlı kullanıcı ön silindir çapı/devir girdisinden yalnız çevresel hız referansı hesapla. Makine ayarı/limit önerisi veya makineye özgü varsayımlar ekleme.
+
+
+## Stage 130 — Çekim tutarlılığı karşılaştırması
+
+Stage 129 planlayıcıya isteğe bağlı üç silindir çap/devir alanları ekle. Altı değer birlikte girilirse mevcut kanonik üç-silindir toplam çekim hesabı kullanılır; numara/fitil tex oranı ile yüzde farkı karşılaştırmalı gösterilir. Eksik alanları reddet. Üç silindirli teorik düzen varsayımını açıkla; Rieter makine ayarı/limit veya üretim reçetesi çıkarma.
