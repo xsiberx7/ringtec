@@ -14,7 +14,7 @@ test("calculation results preserve trace metadata and explicit inputs", () => {
   assert.equal(result.version, definition.version);
   assert.equal(result.source, definition.source);
   assert.deepEqual(result.assumptions, [...definition.assumptions]);
-  assert.deepEqual(result.inputs, { value: 20, unit: "Nm" });
+  assert.deepEqual(result.inputs, Object.assign(Object.create(null), { value: 20, unit: "Nm" }));
   assert.ok(Object.isFrozen(result));
   assert.ok(Object.isFrozen(result.inputs));
   assert.ok(Object.isFrozen(result.assumptions));
