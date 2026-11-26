@@ -6,7 +6,7 @@ function snapshotDefinitions(definitions) {
   if (!Number.isSafeInteger(length) || length < 0) throw new Error("Definitions array has an invalid length.");
   for (const key of Reflect.ownKeys(definitions)) {
     if (key === "length") continue;
-    if (typeof key !== "string" || !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length) {
+    if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length) {
       throw new Error("Definitions array may contain only indexed entries.");
     }
     const descriptor = Object.getOwnPropertyDescriptor(definitions, key);
