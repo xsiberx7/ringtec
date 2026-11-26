@@ -76,7 +76,7 @@ test("combined history audit accepts valid chain, record binding and continuity"
   const b=catalogue("Fixture v2","1.0.1");
   const c=catalogue("Fixture v3","1.0.2");
   const records=[record(a,b),record(b,c)];
-  const chain=(awaitImportNotUsed(records));
+  const chain=createCalculationCatalogueHistoryChain(records);
   const report=auditCalculationCatalogueHistory(records,chain);
   assert.equal(report.valid,true);
   assert.equal(report.chainValid,true);
