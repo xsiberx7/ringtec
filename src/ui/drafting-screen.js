@@ -83,6 +83,45 @@ export function calculateReverseDraftingResults(engine, raw) {
   });
 }
 
+const MEASUREMENT_FIELDS = Object.freeze([
+  ["inputTex", "Giriş fitil tex", "tex"], ["outputTex", "Çıkış tex", "tex"],
+  ["frontRollerDiameterMm", "Ön silindir çapı", "mm"], ["frontRollerRpm", "Ön silindir devri", "dev/dak"],
+  ["middleRollerDiameterMm", "Orta silindir çapı", "mm"], ["middleRollerRpm", "Orta silindir devri", "dev/dak"],
+  ["backRollerDiameterMm", "Arka silindir çapı", "mm"], ["backRollerRpm", "Arka silindir devri", "dev/dak"]
+]);
+
+export function calculateDraftingMeasurementSeries(raw) {
+  const nominal = parsePositiveInputs(raw, MEASUREMENT_FIELDS.map(([key]) => key));
+  const rows = [];
+  for (const [key, label, unit] of MEASUREMENT_FIELDS) {
+    const source = String(raw[`measurements_${key}`] ?? "").trim();
+    if (!source) continue;
+    const tokens = source.split(";");
+    if (tokens.some(token => !token.trim())) throw new Error(label + " ölçüm serisinde boş değer var; değerleri noktalı virgülle ayırın.");
+    const values = tokens.map((token, index) => positiveNumber(token, label + " ölçüm " + (index + 1)));
+    let mean = 0;
+    let sumSquares = 0;
+    values.forEach((value, index) => {
+      const delta = value - mean;
+      mean += delta / (index + 1);
+      sumSquares += delta * (value - mean);
+    });
+    const min = Math.min(...values), max = Math.max(...values);
+    const sampleStandardDeviation = values.length > 1 ? Math.sqrt(sumSquares / (values.length - 1)) : null;
+    const coefficientOfVariationPercent = sampleStandardDeviation === null ? null : sampleStandardDeviation / mean * 100;
+    const bias = mean - nominal[key], biasPercent = bias / nominal[key] * 100;
+    if (![mean, min, max, bias, biasPercent, sumSquares, max - min].every(Number.isFinite) ||
+        (sampleStandardDeviation !== null && !Number.isFinite(sampleStandardDeviation)) ||
+        (coefficientOfVariationPercent !== null && !Number.isFinite(coefficientOfVariationPercent))) {
+      throw new Error(label + " ölçüm istatistikleri sonlu bir aralıkta hesaplanamadı.");
+    }
+    rows.push(Object.freeze({ key, label, unit, count: values.length, mean, min, max, range: max - min,
+      sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent }));
+  }
+  if (!rows.length) throw new Error("En az bir ölçüm serisi girin.");
+  return Object.freeze({ rows: Object.freeze(rows), measuredFieldCount: rows.length });
+}
+
 export function calculateDraftingSensitivity(engine, raw) {
   const base = parsePositiveInputs(raw, ["inputTex", "outputTex", "frontRollerDiameterMm", "frontRollerRpm", "middleRollerDiameterMm", "middleRollerRpm", "backRollerDiameterMm", "backRollerRpm"]);
   const readUncertainty = (value, label) => {
@@ -245,6 +284,21 @@ export function renderDraftingScreen(engine, app) {
       <label>Devir belirsizliği (%)<input name="rpmUncertaintyPercent" inputmode="decimal" value="0" required></label>
     </div><button class="primary" type="submit">Hassasiyet aralığını hesapla</button><p id="drafting-sensitivity-error" class="error" role="alert" hidden></p></form>
     <section id="drafting-sensitivity-result" class="results" aria-live="polite" hidden></section>
+    <fieldset class="sub-panel"><legend>7. Gerçek ölçüm serisi karşılaştırması</legend>
+      <p class="intro">Nominal değerleri yukarıdaki hassasiyet formundan alır. Her alana aynı büyüklükte tekrarlı ölçümleri noktalı virgülle ayırarak girin; Türkçe ondalık virgül desteklenir. Boş bırakılan seriler rapora alınmaz.</p>
+      <form id="drafting-measurement-form" novalidate><div class="grid">
+        <label>Giriş fitil tex ölçümleri<input name="measurements_inputTex" placeholder="Örn. 100,1; 100,0; 99,9"></label>
+        <label>Çıkış tex ölçümleri<input name="measurements_outputTex" placeholder="Örn. 20,0; 20,1; 19,9"></label>
+        <label>Ön silindir çapı (mm)<input name="measurements_frontRollerDiameterMm" placeholder="Örn. 28,01; 28,00"></label>
+        <label>Ön silindir devri<input name="measurements_frontRollerRpm" placeholder="Örn. 300; 301"></label>
+        <label>Orta silindir çapı (mm)<input name="measurements_middleRollerDiameterMm" placeholder="Ölçümleri ; ile ayırın"></label>
+        <label>Orta silindir devri<input name="measurements_middleRollerRpm" placeholder="Ölçümleri ; ile ayırın"></label>
+        <label>Arka silindir çapı (mm)<input name="measurements_backRollerDiameterMm" placeholder="Ölçümleri ; ile ayırın"></label>
+        <label>Arka silindir devri<input name="measurements_backRollerRpm" placeholder="Ölçümleri ; ile ayırın"></label>
+      </div><button class="primary" type="submit">Ölçüm raporunu oluştur</button><p id="drafting-measurement-error" class="error" role="alert" hidden></p></form>
+      <section id="drafting-measurement-result" class="results" aria-live="polite" hidden></section>
+      <p class="hint">Standart sapma, en az iki tekrar için örnek standart sapmasıdır (n−1). Tek ölçümde hesaplanamaz. Sapma ve değişim katsayısı yalnızca girilen ölçüm serisini ve nominal karşılaştırma değerini tanımlar; cihaz doğruluğu, proses kabulü veya makine toleransı değildir.</p>
+    </fieldset>
   </fieldset>
 
   <section class="subpanel"><div class="panel-heading"><h3>Son çekim hesaplamaları</h3><button class="secondary-button" id="clear-drafting-history" type="button">Geçmişi temizle</button></div><div id="drafting-history">${renderHistory(storage)}</div><p class="hint" id="drafting-history-status" role="status"></p></section>
@@ -340,6 +394,27 @@ export function renderDraftingScreen(engine, app) {
     } catch (err) {
       reverseError.textContent = err instanceof Error ? err.message : "Ters hesaplama yapılamadı.";
       reverseError.hidden = false;
+    }
+  });
+  const measurementForm = app.querySelector("#drafting-measurement-form");
+  const measurementError = app.querySelector("#drafting-measurement-error");
+  const measurementOutput = app.querySelector("#drafting-measurement-result");
+  measurementForm.addEventListener("submit", event => {
+    event.preventDefault(); measurementError.hidden = true; measurementOutput.hidden = true;
+    try {
+      const nominal = Object.fromEntries(new FormData(sensitivityForm).entries());
+      const measured = Object.fromEntries(new FormData(measurementForm).entries());
+      const result = calculateDraftingMeasurementSeries({ ...nominal, ...measured });
+      measurementOutput.innerHTML = `
+        <div class="result-heading"><div><p class="eyebrow">ÖLÇÜM SERİSİ RAPORU</p><h3>Nominal değer ve ölçüm karşılaştırması</h3></div><span class="pill">${result.measuredFieldCount} ölçüm grubu</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Nominal fark</th></tr></thead><tbody>
+        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
+        </tbody></table></div>
+        <p class="hint">Nominal fark = ölçüm ortalaması − hassasiyet analizindeki nominal giriş. Bu rapor yalnızca girilen tekrarlı ölçümlerin betimsel istatistiğidir; ölçüm cihazı kalibrasyonu, belirsizlik bütçesi veya proses kabul kararı üretmez.</p>`;
+      measurementOutput.hidden = false;
+    } catch (err) {
+      measurementError.textContent = err instanceof Error ? err.message : "Ölçüm raporu oluşturulamadı.";
+      measurementError.hidden = false;
     }
   });
   const sensitivityForm = app.querySelector("#drafting-sensitivity-form");
