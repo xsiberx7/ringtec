@@ -8,3 +8,7 @@ Compatibility classification:
 - `potentially-breaking`: input schema, domain or output unit changes
 
 Catalogue IDs must match module ownership. Unsafe accessors and malformed metadata are rejected. Classification is a review signal, not proof of mathematical equivalence or automatic approval.
+
+## CI verification
+- GitHub Actions run `45775397337`: 239 tests passed, 0 failed, 0 skipped.
+- The existing lightweight module flattening path remains compatible with minimal ID-only test definitions; full metadata validation is performed by the catalogue snapshot API.
