@@ -1098,7 +1098,7 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
 export function auditCalculationCatalogueHistorySegmentReviewConsistency(report) {
   const issues=[];
   try {
-    const item=readApprovalRecord(report,["schemaVersion","valid","recordCount","summary","compatibility","segmentReviews"],"Assembled catalogue review");
+    const item=readApprovalRecord(report,["schemaVersion","valid","assemblyValid","summaryValid","compatibilityValid","consistencyValid","consistency","segmentCount","expectedSegmentCount","recordCount","orderedSegmentIndexes","segmentReviews","summary","compatibility","issueCount","issues"],"Assembled catalogue review");
     if(item.schemaVersion!==1||item.valid!==true) throw new Error("A valid assembled catalogue review is required.");
     const summary=readApprovalRecord(item.summary,["schemaVersion","recordCount","totals","changes"],"Assembled catalogue summary");
     const compatibility=readApprovalRecord(item.compatibility,["schemaVersion","recordCount","peakSeverity","totals","events"],"Assembled compatibility review");
