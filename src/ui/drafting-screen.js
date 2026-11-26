@@ -347,20 +347,28 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
   });
   const outputs = Object.fromEntries(Object.keys(nominal).map(key => {
     let variance = 0;
+    let independentVariance = 0;
     for (let i = 0; i < eligible.length; i += 1) {
+      independentVariance += derivatives[key][i] ** 2 * eligible[i].sampleStandardDeviation ** 2;
       for (let j = 0; j < eligible.length; j += 1) {
         variance += derivatives[key][i] * derivatives[key][j] *
           eligible[i].sampleStandardDeviation * eligible[j].sampleStandardDeviation * matrix[i][j];
       }
     }
-    if (variance < -1e-10 || !Number.isFinite(variance)) {
+    const covarianceAdjustment = variance - independentVariance;
+    if (variance < -1e-10 || !Number.isFinite(variance) || !Number.isFinite(independentVariance) ||
+        !Number.isFinite(covarianceAdjustment)) {
       throw new Error("Kovaryans hesabı geçerli bir varyans üretmedi.");
     }
     const combinedStandardUncertainty = Math.sqrt(Math.max(0, variance));
+    const independentStandardUncertainty = Math.sqrt(Math.max(0, independentVariance));
+    const covarianceAdjustmentPercent = independentVariance === 0 ? null :
+      covarianceAdjustment / independentVariance * 100;
     const relativePercent = combinedStandardUncertainty / Math.abs(nominal[key]) * 100;
     return [key, Object.freeze({
       nominal: nominal[key], combinedStandardUncertainty, relativePercent,
-      contributingInputCount: eligible.length
+      independentVariance, independentStandardUncertainty, covarianceAdjustment,
+      covarianceAdjustmentPercent, contributingInputCount: eligible.length
     })];
   }));
   const nonlinearSamples = [];
@@ -732,12 +740,13 @@ export function renderDraftingScreen(engine, app) {
         </tbody></table></div>
         <h3>Ölçüm değişkenliğinin çıktılara hata yayılımı</h3>
         <p class="intro">En az iki tekrarı bulunan ölçüm serilerinin örnek standart sapmaları, nominal girdiler çevresindeki sayısal türevlerle birleştirilir.</p>
-        <div class="table-wrap"><table><thead><tr><th>Çıktı</th><th>Nominal</th><th>Birleşik std. belirsizlik</th><th>Bağıl etki</th><th>Katkı veren girdi</th></tr></thead><tbody>
-        \${Object.entries(errorPropagation.outputs).map(([key, item]) => {
+        <div class="table-wrap"><table><thead><tr><th>Çıktı</th><th>Nominal</th><th>Bağımsız std. bileşen</th><th>Kovaryans düzeltmesi (%)</th><th>Birleşik std. sonuç</th><th>Bağıl etki</th><th>Girdi</th></tr></thead><tbody>
+        ${Object.entries(errorPropagation.outputs).map(([key, item]) => {
           const [label, unit] = metricLabels[key];
-          return \`<tr><td>\${label}</td><td>\${fmt(item.nominal)} \${unit}</td><td>\${fmt(item.combinedStandardUncertainty)} \${unit}</td><td>%\${fmt(item.relativePercent)}</td><td>\${item.contributingInputCount}</td></tr>\`;
+          return `<tr><td>${label}</td><td>${fmt(item.nominal)} ${unit}</td><td>${fmt(item.independentStandardUncertainty)} ${unit}</td><td>${item.covarianceAdjustmentPercent === null ? "—" : fmt(item.covarianceAdjustmentPercent)}</td><td>${fmt(item.combinedStandardUncertainty)} ${unit}</td><td>%${fmt(item.relativePercent)}</td><td>${item.contributingInputCount}</td></tr>`;
         }).join("")}
         </tbody></table></div>
+        <p class="hint">Kovaryans düzeltmesi, korelasyon terimlerinin bağımsız varyans toplamına göre yüzde farkıdır; pozitif değer artırıcı, negatif değer azaltıcı etkiyi gösterir. Korelasyon girilmemişse sıfırdır.</p>
         <h4>Sayısal türev adım kararlılığı</h4>
         <p class="hint">Merkezî fark türevleri beş bağıl adımda (%0,1'den %0,001'e) karşılaştırılır. Aşağıdaki değer, ardışık adımlar arasındaki en büyük bağıl türev farkıdır; evrensel kabul eşiği veya doğruluk garantisi değildir.</p>
         <div class="table-wrap"><table><thead><tr><th>Çıktı</th><th>En büyük ardışık türev farkı (%)</th><th>Adım sayısı</th></tr></thead><tbody>
