@@ -533,3 +533,8 @@ Forward and reverse drafting workflows now use the shared strict decimal parser,
 ## Stage 146 — spindle, twist, delivery and theoretical production consistency
 
 Ring geometry and spindle kinematics now reject non-finite or non-positive derived results, and the ring kinematics screen uses the shared strict localized-number validator. Twist/delivery reciprocal conversions and theoretical ring-yarn output guard numeric overflow while preserving the valid zero-efficiency scenario. Target-production planning rejects overflowed scenario outputs. Regression tests independently cross-check RPM ÷ TPM against delivery speed and tex × delivery × active spindles against theoretical kg/h. These remain generic theoretical relationships, not machine-specific operating limits or measured output.
+
+
+## Stage 147 — ring package geometry, yarn mass/length and cop target numeric audit
+
+Harden the existing annular package-envelope, apparent-capacity, fill-percentage, yarn mass/length and whole-cop target calculations. Convert package dimensions to metres before evaluating the factored annular-cylinder expression; reject non-finite or underflowed derived quantities while retaining valid fill percentages above 100% as an input/assumption warning signal. Validate mass/length comparison differences and ratios, and enforce safe-integer cop counts plus finite planned net mass. Route the generic cop circumference reference-speed helper through the shared ring-kinematics implementation to avoid a duplicate equation. Keep tex as g/1000 m, mass as net yarn mass, and all dimensions/density as explicitly entered values. No winding path, package-build model, traveller slip, machine setting or Rieter-specific limit is inferred.
