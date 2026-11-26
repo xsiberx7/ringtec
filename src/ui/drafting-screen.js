@@ -125,6 +125,45 @@ export function calculateDraftingSensitivity(engine, raw) {
     update(ranges.outputMassFlowKgPerHourPerEnd, sample.outputTex * frontSpeed * 60 / 1000000);
   }
   const nominal = calculateDraftingResults(engine, Object.fromEntries(keys.map(key => [key, String(base[key])])));
+  const evaluate = sample => {
+    const zone = {
+      frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
+      middleRollerDiameterMm: sample.middleRollerDiameterMm, middleRollerRpm: sample.middleRollerRpm,
+      backRollerDiameterMm: sample.backRollerDiameterMm, backRollerRpm: sample.backRollerRpm
+    };
+    const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", zone).value;
+    const frontSpeed = engine.run("ring.roller.surface-speed", { diameterMm: sample.frontRollerDiameterMm, rpm: sample.frontRollerRpm }).value;
+    const backSpeed = engine.run("ring.roller.surface-speed", { diameterMm: sample.backRollerDiameterMm, rpm: sample.backRollerRpm }).value;
+    return {
+      totalDraft, theoreticalOutputTex: sample.inputTex / totalDraft,
+      linearDraft: sample.inputTex / sample.outputTex,
+      inputMassFlowKgPerHourPerEnd: sample.inputTex * backSpeed * 60 / 1000000,
+      outputMassFlowKgPerHourPerEnd: sample.outputTex * frontSpeed * 60 / 1000000
+    };
+  };
+  const nominalOutputs = evaluate(base);
+  const inputLabels = {
+    inputTex: "Giriş fitil tex", outputTex: "Çıkış tex",
+    frontRollerDiameterMm: "Ön silindir çapı", frontRollerRpm: "Ön silindir devri",
+    middleRollerDiameterMm: "Orta silindir çapı", middleRollerRpm: "Orta silindir devri",
+    backRollerDiameterMm: "Arka silindir çapı", backRollerRpm: "Arka silindir devri"
+  };
+  const sensitivities = keys.map(key => {
+    const u = uncertaintyFor(key);
+    const lowInput = { ...base, [key]: base[key] * (1 - u) };
+    const highInput = { ...base, [key]: base[key] * (1 + u) };
+    const low = evaluate(lowInput);
+    const high = evaluate(highInput);
+    const metrics = {};
+    for (const metric of Object.keys(nominalOutputs)) {
+      const span = Math.abs(high[metric] - low[metric]);
+      metrics[metric] = Object.freeze({
+        low: Math.min(low[metric], high[metric]), high: Math.max(low[metric], high[metric]),
+        span, relativeSpanPercent: nominalOutputs[metric] === 0 ? null : span / Math.abs(nominalOutputs[metric]) * 100
+      });
+    }
+    return Object.freeze({ key, label: inputLabels[key], uncertaintyPercent: u * 100, metrics: Object.freeze(metrics) });
+  }).sort((a, b) => b.metrics.theoreticalOutputTex.span - a.metrics.theoreticalOutputTex.span);
   const result = Object.fromEntries(Object.entries(ranges).map(([key, range]) => [key, Object.freeze(range)]));
   return Object.freeze({
     nominalTotalDraft: nominal.totalDraft,
@@ -136,6 +175,7 @@ export function calculateDraftingSensitivity(engine, raw) {
       texPercent: texU * 100, diameterPercent: diameterU * 100, rpmPercent: rpmU * 100
     }),
     ranges: Object.freeze(result),
+    sensitivities: Object.freeze(sensitivities),
     cornerEvaluations: 256
   });
 }
@@ -320,7 +360,16 @@ export function renderDraftingScreen(engine, app) {
         <article class="metric"><span>Fitil giriş kütle akışı aralığı (tek uç)</span><strong>${range("inputMassFlowKgPerHourPerEnd","kg/saat")}</strong></article>
         <article class="metric"><span>İplik çıkış kütle akışı aralığı (tek uç)</span><strong>${range("outputMassFlowKgPerHourPerEnd","kg/saat")}</strong></article>
        </div>
-       <p class="hint">Kullanılan bağıl belirsizlikler: tex %${fmt(result.uncertainty.texPercent)}, çap %${fmt(result.uncertainty.diameterPercent)}, devir %${fmt(result.uncertainty.rpmPercent)}. Aralıklar bağımsız alt/üst sınırların tüm 256 kombinasyonundan elde edilir; istatistiksel güven aralığı değildir. Belirsizlik girdileri ölçüm cihazı/ölçüm yöntemi verilerinden kullanıcı tarafından belirlenmelidir. Kayma, apron etkisi, lif davranışı ve makine limitleri modellenmez.</p>`;
+       <h4>Tek değişkenli duyarlılık katkısı</h4>
+       <p class="hint">Her satırda yalnızca ilgili girdi alt/üst sınırına alınır; diğer yedi girdi nominal tutulur. Sıralama teorik çıkış tex aralığının mutlak genişliğine göredir.</p>
+       <div class="table-wrap"><table><thead><tr><th>Girdi</th><th>Belirsizlik</th><th>Toplam çekim aralığı (kat)</th><th>Çıkış tex aralığı</th><th>Çıkış tex genişliği</th></tr></thead><tbody>
+       ${result.sensitivities.map(item => {
+         const d = item.metrics.theoreticalOutputTex;
+         const t = item.metrics.totalDraft;
+         return `<tr><td>${safe(item.label)}</td><td>${fmt(item.uncertaintyPercent)}%</td><td>${fmt(t.low)} – ${fmt(t.high)}</td><td>${fmt(d.low)} – ${fmt(d.high)} tex</td><td>${fmt(d.span)} tex${d.relativeSpanPercent === null ? "" : ` · %${fmt(d.relativeSpanPercent)}`}</td></tr>`;
+       }).join("")}
+       </tbody></table></div>
+       <p class="hint">Tek değişkenli aralık genişlikleri birbirine eklenemez ve istatistiksel varyans katkısı değildir. Bunlar, seçilen kullanıcı belirsizlikleri altında girdilerin tek tek matematiksel etkisini gösterir. Kullanılan bağıl belirsizlikler: tex %${fmt(result.uncertainty.texPercent)}, çap %${fmt(result.uncertainty.diameterPercent)}, devir %${fmt(result.uncertainty.rpmPercent)}. 256 köşe sonucu deterministik sınır analizidir; istatistiksel güven aralığı değildir. Kayma, apron etkisi, lif davranışı ve makine limitleri modellenmez.</p>`;
       sensitivityOutput.hidden = false;
     } catch (err) {
       sensitivityError.textContent = err instanceof Error ? err.message : "Hassasiyet hesabı yapılamadı.";
