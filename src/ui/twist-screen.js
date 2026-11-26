@@ -101,7 +101,8 @@ export function renderTwistScreen(engine, app) {
           <article class="metric"><span>Geri kurulan iğ devri</span><strong>${fmt(result.reconstructedRpm)} RPM</strong></article>
         </div>
         ${renderCalculationTraceList(result.traces)}
-        <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne</p>`;
+        <p class="hint">Kapanış farkları: büküm ${fmt(result.closure.twistTpmDifference)} TPM · çıkış hızı ${fmt(result.closure.deliveryMMinDifference)} m/dak · iğ devri ${fmt(result.closure.spindleRpmDifference)} RPM. Sıfıra yakın farklar sayısal yuvarlama etkisi taşıyabilir; tolerans veya makine kabul limiti tanımlanmaz.</p>
+        <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne. Nm ve Ne karşılıkları mevcut kanonik tex dönüşümlerinden alınır.</p>`;
       output.hidden = false;
       const saved = saveCalculationHistory(storage, {
         calculationId: "ring.twist.calculation-workflow",
