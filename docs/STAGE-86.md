@@ -12,3 +12,7 @@ The evaluator independently derives compatibility classification from changed fi
 
 ## Boundary
 The decision is evaluated in memory. It does not persist approvals, authenticate reviewer identity or replace engineering verification.
+
+## CI verification
+- GitHub Actions run `45775909963`: 242 tests passed, 0 failed, 0 skipped.
+- Coverage includes metadata-only readiness, blocking unreviewed formula/input risks, explicit approve/reject decisions, and rejection of forged classifications and accessor-backed review objects.
