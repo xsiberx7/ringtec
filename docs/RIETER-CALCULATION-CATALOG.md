@@ -109,7 +109,7 @@ Every calculation must record: stable ID, formula and convention, units, input b
 
 
 ## Formula coverage audit — 26 November 2026
-The canonical Rieter RING engine currently registers 94 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
+The canonical Rieter RING engine currently registers 96 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
 Priority gaps for subsequent implementation/review:
 - Package build and winding geometry: diameter growth, package density profile, winding length/angle and traverse relationships; source-gated until package and winding-system documentation is available.
 - Drafting-zone distribution: break/main/total draft and roller/apron setting calculations; source-gated to the exact drafting arrangement and Rieter manual.

@@ -35,7 +35,7 @@ test("invalid masses and non-integer cop counts are rejected", () => {
 
 test("cop target calculations are registered in canonical engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 94);
+  assert.equal(engine.list().length, 96);
   assert.equal(engine.run("ring.package.required-cop-count", { targetNetKg: 100, netCopGrams: 1200 }).value, 84);
   assert.equal(engine.run("ring.package.planned-net-mass", { copCount: 84, netCopGrams: 1200 }).value, 100.8);
   assert.equal(engine.run("ring.package.compare-target-cop-counts", { targetNetKg: 100, netCopGramsA: 1000, netCopGramsB: 2000 }).value, 50);

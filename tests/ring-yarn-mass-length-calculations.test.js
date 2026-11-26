@@ -36,7 +36,7 @@ test("mass/length helpers reject zero or invalid inputs", () => {
 
 test("four mass/length calculations are registered in the canonical engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 94);
+  assert.equal(engine.list().length, 96);
   assert.equal(engine.run("ring.package.yarn-length-from-net-mass", { netYarnMassKg: 1, yarnTex: 20 }).value, 50000);
   assert.equal(engine.run("ring.package.net-mass-from-yarn-length", { yarnLengthM: 50000, yarnTex: 20 }).value, 1);
   assert.equal(engine.run("ring.package.compare-lengths-equal-mass", { netYarnMassKg: 1, yarnTexA: 20, yarnTexB: 10 }).value, -50000);

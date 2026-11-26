@@ -41,29 +41,35 @@ export function renderDraftingScreen(engine, app) {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
       const linear = engine.run("ring.draft.from-linear-density", { inputTex: values.inputTex, outputTex: values.outputTex }).value;
-      const zones = engine.run("ring.draft.zone-break-main-total", {
+      const zoneInputs = {
         frontRollerDiameterMm: values.frontRollerDiameterMm, frontRollerRpm: values.frontRollerRpm,
         middleRollerDiameterMm: values.middleRollerDiameterMm, middleRollerRpm: values.middleRollerRpm,
         backRollerDiameterMm: values.backRollerDiameterMm, backRollerRpm: values.backRollerRpm
-      }).value;
-      const requiredInputTex = engine.run("ring.draft.required-input-tex", { outputTex: values.outputTex, targetDraft: zones.totalDraftRatio }).value;
-      const difference = (zones.totalDraftRatio - linear) / linear * 100;
-      const theoreticalOutputTex = values.inputTex / zones.totalDraftRatio;
+      };
+      const breakDraft = engine.run("ring.draft.break-from-roller-speeds", zoneInputs).value;
+      const mainDraft = engine.run("ring.draft.main-from-roller-speeds", zoneInputs).value;
+      const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", zoneInputs).value;
+      const frontSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.frontRollerDiameterMm, rpm: values.frontRollerRpm }).value;
+      const middleSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.middleRollerDiameterMm, rpm: values.middleRollerRpm }).value;
+      const backSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.backRollerDiameterMm, rpm: values.backRollerRpm }).value;
+      const requiredInputTex = engine.run("ring.draft.required-input-tex", { outputTex: values.outputTex, targetDraft: totalDraft }).value;
+      const difference = (totalDraft - linear) / linear * 100;
+      const theoreticalOutputTex = values.inputTex / totalDraft;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Çekim ve silindir hızları</h3></div><span class="pill">Teorik sonuç</span></div>
         <div class="results-grid">
-          <article class="metric featured"><span>Toplam çekim (silindir hızları)</span><strong>${fmt(zones.totalDraftRatio)} kat</strong></article>
-          <article class="metric"><span>Koparma / break draft</span><strong>${fmt(zones.breakDraftRatio)} kat</strong></article>
-          <article class="metric"><span>Ana / main draft</span><strong>${fmt(zones.mainDraftRatio)} kat</strong></article>
+          <article class="metric featured"><span>Toplam çekim (silindir hızları)</span><strong>${fmt(totalDraft)} kat</strong></article>
+          <article class="metric"><span>Koparma / break draft</span><strong>${fmt(breakDraft)} kat</strong></article>
+          <article class="metric"><span>Ana / main draft</span><strong>${fmt(mainDraft)} kat</strong></article>
           <article class="metric"><span>Doğrusal yoğunluktan toplam çekim</span><strong>${fmt(linear)} kat</strong></article>
-          <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(zones.frontSurfaceSpeedMPerMin)} m/dak</strong></article>
-          <article class="metric"><span>Orta silindir çevresel hızı</span><strong>${fmt(zones.middleSurfaceSpeedMPerMin)} m/dak</strong></article>
-          <article class="metric"><span>Arka silindir çevresel hızı</span><strong>${fmt(zones.backSurfaceSpeedMPerMin)} m/dak</strong></article>
+          <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(frontSpeed)} m/dak</strong></article>
+          <article class="metric"><span>Orta silindir çevresel hızı</span><strong>${fmt(middleSpeed)} m/dak</strong></article>
+          <article class="metric"><span>Arka silindir çevresel hızı</span><strong>${fmt(backSpeed)} m/dak</strong></article>
           <article class="metric"><span>Silindir çekimine göre teorik çıkış tex</span><strong>${fmt(theoreticalOutputTex)} tex</strong></article>
           <article class="metric"><span>Hedef çıkış tex için gereken giriş</span><strong>${fmt(requiredInputTex)} tex</strong></article>
           <article class="metric"><span>Silindir ve tex toplam çekim farkı</span><strong>${fmt(difference)} %</strong></article>
         </div>
-        <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(zones.combinedDraftRatio)} kat. Hesaplanan toplam çekim = ${fmt(zones.totalDraftRatio)} kat.</p>`;
+        <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(breakDraft * mainDraft)} kat. Hesaplanan toplam çekim = ${fmt(totalDraft)} kat.</p>`;
       output.hidden = false;
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
