@@ -29,3 +29,49 @@ test("core-yarn count screen is permanently catalogued and routed",async()=>{
  assert.match(main,/renderCoreYarnCountScreen/); assert.match(main,/b\.dataset\.panel==="core-yarn-count"/);
  assert.match(ui,/renderCalculationTraceList/); assert.match(ui,/ring\.core-yarn\.count-workflow/);
 });
+
+import { calculateCoreYarnProcessBalance } from "../src/ui/core-yarn-count-screen.js";
+
+test("combined roving, elastane and ring process closes component mass flows", () => {
+  const result = calculateCoreYarnProcessBalance(engine(), {
+    rovingTex: "95", sheathTex: "19", undraftedElastaneTex: "4",
+    rovingTotalDraft: "5", elastaneDraftRatio: "4",
+    deliverySpeedMMin: "20", spindleCount: "1000"
+  });
+  const r = result.result;
+  assert.equal(r.rovingFeedSpeedMMin, 4);
+  assert.equal(r.elastaneFeedSpeedMMin, 5);
+  assert.equal(r.finalElastaneTex, 1);
+  assert.ok(Math.abs(r.rovingInputKgPerHour-r.sheathOutputKgPerHour)<1e-12);
+  assert.ok(Math.abs(r.elastaneInputKgPerHour-r.elastaneOutputKgPerHour)<1e-12);
+  assert.ok(Math.abs(r.totalComponentOutputKgPerHour-r.independentTheoreticalKgPerHour)<1e-12);
+  assert.ok(Math.abs(r.componentSumDifferenceKgPerHour)<1e-12);
+  assert.equal(result.traces.length,10);
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.result));
+  assert.ok(Object.isFrozen(result.traces));
+});
+
+test("combined process balance exposes differences for inconsistent roving draft", () => {
+  const r = calculateCoreYarnProcessBalance(engine(), {
+    rovingTex: "100", sheathTex: "19", undraftedElastaneTex: "4",
+    rovingTotalDraft: "5", elastaneDraftRatio: "4",
+    deliverySpeedMMin: "20", spindleCount: "1000"
+  }).result;
+  assert.ok(r.rovingMassDifferenceKgPerHour > 0);
+  assert.ok(Math.abs(r.elastaneMassDifferenceKgPerHour)<1e-12);
+});
+
+test("combined process balance rejects invalid physical inputs", () => {
+  const input = {rovingTex:"95",sheathTex:"19",undraftedElastaneTex:"4",rovingTotalDraft:"5",elastaneDraftRatio:"4",deliverySpeedMMin:"20",spindleCount:"1000"};
+  for (const patch of [{rovingTotalDraft:"1"},{elastaneDraftRatio:"1"},{spindleCount:"2.5"},{deliverySpeedMMin:"0"}]) {
+    assert.throws(() => calculateCoreYarnProcessBalance(engine(), {...input,...patch}));
+  }
+});
+
+test("combined core process balance is integrated into the existing permanent screen", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/core-yarn-count-screen.js", import.meta.url), "utf8");
+  assert.match(source, /core-process-balance-form/);
+  assert.match(source, /renderCalculationTraceList\(calculation\.traces\)/);
+});
