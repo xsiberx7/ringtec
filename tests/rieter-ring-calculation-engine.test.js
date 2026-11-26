@@ -128,3 +128,38 @@ test("module assembly rejects duplicate module names and noncanonical IDs", asyn
   { name: "roving", definitions: [{ id: "Ring.Invalid" }] }
  ]), /Invalid calculation id/);
 });
+
+
+test("module assembly rejects accessors without invoking getters", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ let moduleGetterCalled = false;
+ const accessorModule = { definitions: [] };
+ Object.defineProperty(accessorModule, "name", { enumerable: true, get() { moduleGetterCalled = true; return "unsafe"; } });
+ assert.throws(() => flattenCalculationModules([accessorModule]), /enumerable data properties/);
+ assert.equal(moduleGetterCalled, false);
+
+ let idGetterCalled = false;
+ const accessorDefinition = {};
+ Object.defineProperty(accessorDefinition, "id", { enumerable: true, get() { idGetterCalled = true; return "ring.unsafe"; } });
+ assert.throws(() => flattenCalculationModules([{ name: "unsafe", definitions: [accessorDefinition] }]), /ID must be an enumerable data property/);
+ assert.equal(idGetterCalled, false);
+});
+
+test("module assembly rejects sparse and decorated module arrays before flattening", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ const sparseModules = [];
+ sparseModules.length = 1;
+ assert.throws(() => flattenCalculationModules(sparseModules), /must not contain empty slots/);
+
+ const sparseDefinitions = [];
+ sparseDefinitions.length = 1;
+ assert.throws(() => flattenCalculationModules([{ name: "sparse", definitions: sparseDefinitions }]), /must not contain empty slots/);
+
+ const decorated = [{ name: "valid", definitions: [] }];
+ decorated.extra = true;
+ assert.throws(() => flattenCalculationModules(decorated), /only indexed entries/);
+
+ const decoratedDefinitions = [{ id: "ring.valid" }];
+ decoratedDefinitions.extra = true;
+ assert.throws(() => flattenCalculationModules([{ name: "decorated", definitions: decoratedDefinitions }]), /only indexed entries/);
+});

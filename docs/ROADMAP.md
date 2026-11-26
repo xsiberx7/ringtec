@@ -252,3 +252,7 @@ Audit the complete assembled Rieter RING calculation inventory for unique canoni
 
 ## Stage 80 — calculation module assembly and ownership
 Give each canonical calculation module a stable name, preserve explicit registration order, and preflight canonical IDs across module boundaries. Reject duplicate module names and report both owners when calculation IDs collide, before registry mutation. Keep the flattened definition list immutable and use the existing atomic registration boundary.
+
+
+## Stage 81 — safe module assembly input boundary
+Validate module lists, per-module definition lists, module descriptors and calculation ID properties through own descriptors. Reject accessors without invoking getters, sparse/decorated arrays, inherited/class instances and unsupported keys before registry mutation. Preserve ordered immutable assembly and existing collision diagnostics.
