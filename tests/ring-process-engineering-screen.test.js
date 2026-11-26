@@ -163,7 +163,7 @@ test("RING ring-balloon geometry inputs are optional but must be supplied as a p
  const engine=createRieterRingCalculationEngine();
  assert.equal(calculateRingProcessChain(engine,input).result.geometryKinematics,null);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,ringDiameterMm:"40"}),/balon çapı veya ölçülen kopça devri/);
- assert.throws(()=>calculateRingProcessChain(engine,{...input,balloonMaxDiameterMm:"80"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,balloonMaxDiameterMm:"80"}),/bilezik çapı da girilmelidir/);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,ringDiameterMm:"0",balloonMaxDiameterMm:"80"}));
 });
 
