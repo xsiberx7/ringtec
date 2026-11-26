@@ -59,7 +59,10 @@ test("integrated process chain reconciles count, twist, delivery and independent
  const r=calculateRingProcessChain(createRieterRingCalculationEngine(),input).result;
  assert.deepEqual(Object.keys(r.closure),[
   "nmTexDifference","neTexDifference","twistDeliveryDifference","reverseTwistDifference",
-  "twistRoundTripDeliveryDifference","theoreticalProductionDifference","tpiDeliveryDifferenceMMin",
+  "twistRoundTripDeliveryDifference","theoreticalProductionDifference",
+  "processTpmSpeedClosureMMin","processTpiSpeedClosureMMin","processNetDurationClosureKg",
+  "processTexDurationMassClosureKg","processNmDurationMassClosureKg","processNeDurationMassClosureKg",
+  "tpiDeliveryDifferenceMMin",
   "lengthToMassTexDifferenceKgPerHour","lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour",
   "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg",
   "comparisonTheoreticalReconstructionKgPerHour","comparisonSaleableReconstructionKgPerHour"
@@ -97,6 +100,8 @@ test("RING process fitil mass-balance input remains optional and validates draft
  assert.deepEqual(Object.keys(baseline.closure),[
   "nmTexDifference","neTexDifference","twistDeliveryDifference",
   "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference",
+  "processTpmSpeedClosureMMin","processTpiSpeedClosureMMin","processNetDurationClosureKg",
+  "processTexDurationMassClosureKg","processNmDurationMassClosureKg","processNeDurationMassClosureKg",
   "tpiDeliveryDifferenceMMin","lengthToMassTexDifferenceKgPerHour",
   "lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour",
   "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg",
