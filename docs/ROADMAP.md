@@ -465,3 +465,7 @@ Stage 129 planlayıcıya isteğe bağlı üç silindir çap/devir alanları ekle
 
 ## Stage 131 — Hedef planlayıcı giriş doğrulaması
 Planlayıcıda zorunlu sayısal alanların geçerliliğini ve pozitif değerlerini hesaplama öncesi denetle. İsteğe bağlı ön silindir çap/devir çiftinin eksik girilmesini reddet; üç silindir karşılaştırmasında tüm altı değerin pozitif ve geçerli olmasını zorunlu kıl. Yeni makine varsayımı veya ayar reçetesi üretme.
+
+
+## Stage 132 — Çekim bölgeleri ayrıntısı
+Üç silindirli teorik karşılaştırma çıktısında koparma çekimi, ana çekim, bunların toplamı ve silindir hızları ile doğrusal yoğunluktan hesaplanan toplam çekim arasındaki yüzde fark gösterilir. Tüm hesaplar mevcut kanonik çekim formüllerini çağırır; sonuçlar makine ayarı veya arıza teşhisi değildir.
