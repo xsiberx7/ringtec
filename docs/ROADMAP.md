@@ -451,3 +451,8 @@ Mevcut çekim ekranına ters hesap alanı ekle. Hedef toplam çekim, hedef kopar
 ## Stage 128 — Balon geometrisi ve referans hız
 
 Yeni bir balon geometrisi ekranı ve kanonik hesaplama modülü ekle. Kullanıcının girdiği maksimum balon çapı, balon yüksekliği ve iğ devrinden çap/yükseklik oranını, ideal dik dairesel konik zarfın eğik uzunluğunu/yan alanını/hacmini, maksimum çap çevresini ve bu sınırdaki teorik referans çevresel hızı hesapla. Konik yaklaşımın gerçek iplik yolu, balon profili, gerilim, kuvvet veya kararlılık modeli olmadığını arayüzde açıkça belirt. Makineye özgü varsayılan, limit veya ayar ekleme.
+
+
+## Stage 129 — Hedef iplik numarası birleşik planlayıcısı
+
+Bir ekran içinde hedef iplik/fitil numarasını ortak numara dönüşüm motoruyla tex'e çevir; fitil-hedef tex oranından toplam çekimi, TPM ve iğ devrinden teorik çıkış hızını ve aktif iğ/verim senaryosuyla teorik üretimi bağla. İsteğe bağlı kullanıcı ön silindir çapı/devir girdisinden yalnız çevresel hız referansı hesapla. Makine ayarı/limit önerisi veya makineye özgü varsayımlar ekleme.
