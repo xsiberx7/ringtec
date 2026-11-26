@@ -121,3 +121,24 @@ test("scoped history clear requires writable storage and reports failure", () =>
   assert.equal(clearCalculationHistory(readOnly, "ring.count.*"), false);
   assert.equal(clearCalculationHistory({ setItem() { throw new Error("quota"); } }, "ring.count.*"), false);
 });
+
+
+test("storage status verifies write access and restores any pre-existing probe value", () => {
+  const storage = memoryStorage();
+  storage.setItem("ringtex.storage-health-check.v1", "preserve-me");
+  assert.equal(getCalculationHistoryStorageStatus(storage).available, true);
+  assert.equal(storage.getItem("ringtex.storage-health-check.v1"), "preserve-me");
+
+  const readOnly = {
+    getItem() { return null; },
+    setItem() { throw new Error("quota exceeded"); },
+    removeItem() {}
+  };
+  assert.equal(getCalculationHistoryStorageStatus(readOnly).available, false);
+});
+
+test("storage status cleans up its probe after a successful capability check", () => {
+  const storage = memoryStorage();
+  assert.equal(getCalculationHistoryStorageStatus(storage).available, true);
+  assert.equal(storage.getItem("ringtex.storage-health-check.v1"), null);
+});
