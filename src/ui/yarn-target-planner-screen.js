@@ -2,7 +2,10 @@ const fmt = v => new Intl.NumberFormat("tr-TR",{maximumFractionDigits:4}).format
 const read = v => Number(String(v??"").trim().replace(",","."));
 const units=["tex","dtex","nm","ne"];
 export function calculateYarnTargetPlan(engine,raw){
- const requiredKeys=["targetCount","rovingCount","twistTpm","spindleRpm","machineSpindleCount","activeSpindleCount","efficiencyPercent"];\n for(const key of requiredKeys){const v=read(raw[key]);if(!Number.isFinite(v)||v<=0)throw new Error("Zorunlu sayısal alanlar sıfırdan büyük ve geçerli olmalıdır.");}\n const frontPair=["frontDiameterMm","frontRpm"];const frontPresent=frontPair.filter(k=>String(raw[k]??"").trim()!=="").length;if(frontPresent!==0&&frontPresent!==2)throw new Error("Ön silindir referansı için çap ve devir birlikte girilmelidir.");\n const targetTex=engine.run("ring.count.to-tex",{value:read(raw.targetCount),unit:raw.targetUnit}).value;
+ const requiredKeys=["targetCount","rovingCount","twistTpm","spindleRpm","machineSpindleCount","activeSpindleCount","efficiencyPercent"];
+ for(const key of requiredKeys){const v=read(raw[key]);if(!Number.isFinite(v)||v<=0)throw new Error("Zorunlu sayısal alanlar sıfırdan büyük ve geçerli olmalıdır.");}
+ const frontPair=["frontDiameterMm","frontRpm"];const frontPresent=frontPair.filter(k=>String(raw[k]??"").trim()!=="").length;if(frontPresent!==0&&frontPresent!==2)throw new Error("Ön silindir referansı için çap ve devir birlikte girilmelidir.");
+ const targetTex=engine.run("ring.count.to-tex",{value:read(raw.targetCount),unit:raw.targetUnit}).value;
  const rovingTex=engine.run("ring.count.to-tex",{value:read(raw.rovingCount),unit:raw.rovingUnit}).value;
  const totalDraft=engine.run("ring.draft.from-linear-density",{inputTex:rovingTex,outputTex:targetTex}).value;
  const delivery=engine.run("ring.delivery.from-twist",{spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm)}).value;
