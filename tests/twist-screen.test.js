@@ -7,11 +7,15 @@ test("twist workflow returns canonical formula traces for all four results", () 
   const result = calculateTwistResults(createRieterRingCalculationEngine(), {
     yarnTex: "20", twistTpm: "800", spindleRpm: "16000"
   });
-  assert.equal(result.traces.length, 4);
+  assert.equal(result.traces.length, 8);
   assert.deepEqual(result.traces.map(trace => trace.calculationId), [
     "ring.twist.tpm-to-tpi",
+    "ring.count.from-tex.nm",
+    "ring.count.from-tex.ne",
     "ring.twist.coefficient.metric",
     "ring.twist.coefficient.english",
+    "ring.delivery.from-twist",
+    "ring.twist.from-speed",
     "ring.delivery.from-twist"
   ]);
   assert.ok(result.traces.every(trace => trace.formula && trace.version && Array.isArray(trace.assumptions)));
@@ -71,4 +75,27 @@ test("twist workflow rejects coercible or ambiguous numeric strings", () => {
    yarnTex: value, twistTpm: "800", spindleRpm: "16000"
   }));
  }
+});
+
+test("twist workflow closes forward and reverse TPM, delivery and spindle RPM relationships", () => {
+  const result = calculateTwistResults(createRieterRingCalculationEngine(), {
+    yarnTex: "20", twistTpm: "800", spindleRpm: "16000"
+  });
+  assert.equal(result.delivery, 20);
+  assert.equal(result.reverseTwist, 800);
+  assert.equal(result.reverseDelivery, 20);
+  assert.equal(result.reconstructedRpm, 16000);
+  assert.equal(result.closure.twistTpmDifference, 0);
+  assert.equal(result.closure.deliveryMMinDifference, 0);
+  assert.equal(result.closure.spindleRpmDifference, 0);
+  assert.equal(result.nm, 50);
+  assert.equal(result.ne, 29.525);
+  assert.ok(Object.isFrozen(result.closure));
+});
+
+test("twist workflow exposes numerical closure values without arbitrary tolerances", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/twist-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Kapanış farkları/);
+  assert.match(source, /tolerans veya makine kabul limiti tanımlanmaz/);
 });
