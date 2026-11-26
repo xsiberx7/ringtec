@@ -105,7 +105,7 @@ export function calculateTwistMeasurementErrorPropagation(engine, raw) {
         return denominator === 0 ? 0 : Math.abs(item.derivative - previous) / denominator * 100;
       });
       const maxAdjacentChangePercent = Math.max(...changes);
-      const derivative = series.at(-1).derivative;
+      const derivative = series[series.length - 1].derivative;
       derivatives[key].push(derivative);
       outputEffects[key] = Object.freeze({
         derivative, standardContribution: derivative * input.sampleStandardDeviation,
