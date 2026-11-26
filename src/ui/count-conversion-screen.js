@@ -1,4 +1,4 @@
-import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 }).format(value);
@@ -49,15 +49,19 @@ export function renderYarnCountConversionScreen(engine, app) {
     <p id="count-conversion-error" class="error" role="alert" hidden></p>
   </form>
   <section id="count-conversion-result" class="results" aria-live="polite" hidden></section>
-  <section class="subpanel"><div class="panel-heading"><h3>Son hesaplamalar</h3><button class="secondary-button" id="clear-count-history" type="button">Geçmişi temizle</button></div><div id="count-history">${renderHistory(storage)}</div></section>
+  <section class="subpanel"><div class="panel-heading"><h3>Son hesaplamalar</h3><button class="secondary-button" id="clear-count-history" type="button">Geçmişi temizle</button></div><div id="count-history">${renderHistory(storage)}</div><p class="hint" id="count-history-status" role="status"></p></section>
   <p class="disclaimer">Dönüşümde Ne için 590,5 sabiti kullanılır. Her ara adımın formülü, sürümü ve varsayımları sonuçta gösterilir. Geçmiş yalnızca bu cihazın yerel depolamasında tutulur.</p>
 </section>`;
   const form = app.querySelector("#count-conversion-form");
   const error = app.querySelector("#count-conversion-error");
   const output = app.querySelector("#count-conversion-result");
   const history = app.querySelector("#count-history");
+  const historyStatus = app.querySelector("#count-history-status");
+  const storageStatus = getCalculationHistoryStorageStatus(storage);
+  historyStatus.textContent = storageStatus.message;
   app.querySelector("#clear-count-history").addEventListener("click", () => {
-    clearCalculationHistory(storage, "ring.count.conversion-workflow");
+    const cleared = clearCalculationHistory(storage, "ring.count.conversion-workflow");
+    historyStatus.textContent = cleared ? "" : "Geçmiş temizlenemedi. Cihaz depolama alanını kontrol edin.";
     history.innerHTML = renderHistory(storage);
   });
   form.addEventListener("submit", event => {
@@ -71,7 +75,7 @@ export function renderYarnCountConversionScreen(engine, app) {
         <article class="metric featured"><span>Dönüştürülmüş değer</span><strong>${fmt(calculation.value)} ${safe(values.toUnit)}</strong></article></div>
         ${renderCalculationTraceList(calculation.traces)}`;
       output.hidden = false;
-      saveCalculationHistory(storage, {
+      const saved = saveCalculationHistory(storage, {
         calculationId: "ring.count.conversion-workflow",
         label: "İplik numarası dönüşümü",
         value: calculation.value,
@@ -79,6 +83,7 @@ export function renderYarnCountConversionScreen(engine, app) {
         inputs: { value: values.value, fromUnit: values.fromUnit, toUnit: values.toUnit },
         timestamp: new Date().toISOString()
       });
+      historyStatus.textContent = saved ? "" : "Hesaplama yapıldı ancak geçmişe kaydedilemedi. Cihaz depolama alanını kontrol edin.";
       history.innerHTML = renderHistory(storage);
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Dönüşüm yapılamadı.";
