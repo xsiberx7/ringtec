@@ -30,7 +30,7 @@ function validEntry(entry) {
     && entry.inputs && typeof entry.inputs === "object" && !Array.isArray(entry.inputs)
     && isSafeInput(entry.inputs)
     && typeof entry.timestamp === "string" && Number.isFinite(Date.parse(entry.timestamp))
-    && /^\\d{4}-\\d{2}-\\d{2}T/.test(entry.timestamp));
+    && /^\d{4}-\d{2}-\d{2}T/.test(entry.timestamp));
 }
 
 function freezeDeep(value) {
