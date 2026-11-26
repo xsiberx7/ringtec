@@ -161,3 +161,7 @@ Yeni birleşik ekran, mevcut canonical count conversion, drafting, delivery ve p
 ## Stage 130 — Çekim tutarlılığı karşılaştırması
 
 Stage 129 planlayıcıya isteğe bağlı üç silindir çap/devir alanları ekle. Altı değer birlikte girilirse mevcut kanonik üç-silindir toplam çekim hesabı kullanılır; numara/fitil tex oranı ile yüzde farkı karşılaştırmalı gösterilir. Eksik alanları reddet. Üç silindirli teorik düzen varsayımını açıkla; Rieter makine ayarı/limit veya üretim reçetesi çıkarma.
+
+
+## Stage 131 — Planlayıcı giriş doğrulaması
+Hedef iplik planlayıcısı zorunlu sayısal girişleri geçerli/pozitif olarak kontrol eder; isteğe bağlı ön silindir çap/devir referansını eşleşen giriş çifti olarak doğrular ve üç silindir karşılaştırması için altı pozitif değer gerektirir. Doğrulama yalnızca giriş bütünlüğü içindir, makine uygunluk doğrulaması değildir.
