@@ -308,19 +308,36 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
   };
   const nominal = evaluate(base);
   const derivatives = Object.fromEntries(Object.keys(nominal).map(key => [key, []]));
+  const relativeStepFactors = Object.freeze([1e-3, 3e-4, 1e-4, 3e-5, 1e-5]);
+  const derivativeDiagnostics = Object.fromEntries(Object.keys(nominal).map(key => [key, []]));
   const inputs = eligible.map(row => {
-    const step = base[row.key] * 1e-5;
-    const low = evaluate({ ...base, [row.key]: base[row.key] - step });
-    const high = evaluate({ ...base, [row.key]: base[row.key] + step });
     const outputEffects = {};
     for (const outputKey of Object.keys(nominal)) {
-      const derivative = (high[outputKey] - low[outputKey]) / (2 * step);
+      const derivativeSeries = relativeStepFactors.map(factor => {
+        const step = base[row.key] * factor;
+        const low = evaluate({ ...base, [row.key]: base[row.key] - step });
+        const high = evaluate({ ...base, [row.key]: base[row.key] + step });
+        const derivative = (high[outputKey] - low[outputKey]) / (2 * step);
+        if (!Number.isFinite(derivative)) throw new Error("Ölçüm hata yayılımı sonlu bir türev üretemedi.");
+        return Object.freeze({ relativeStepFactor: factor, absoluteStep: step, derivative });
+      });
+      const derivative = derivativeSeries[derivativeSeries.length - 1].derivative;
+      const changes = derivativeSeries.slice(1).map((item, index) => {
+        const previous = derivativeSeries[index].derivative;
+        const denominator = Math.max(Math.abs(previous), Math.abs(item.derivative));
+        return denominator === 0 ? 0 : Math.abs(item.derivative - previous) / denominator * 100;
+      });
+      const maxAdjacentChangePercent = Math.max(...changes);
       const standardContribution = derivative * row.sampleStandardDeviation;
-      if (!Number.isFinite(derivative) || !Number.isFinite(standardContribution)) {
+      if (!Number.isFinite(standardContribution) || !Number.isFinite(maxAdjacentChangePercent)) {
         throw new Error("Ölçüm hata yayılımı sonlu bir aralıkta hesaplanamadı.");
       }
       derivatives[outputKey].push(derivative);
-      outputEffects[outputKey] = Object.freeze({ derivative, standardContribution });
+      derivativeDiagnostics[outputKey].push(maxAdjacentChangePercent);
+      outputEffects[outputKey] = Object.freeze({
+        derivative, standardContribution, derivativeSeries: Object.freeze(derivativeSeries),
+        maxAdjacentChangePercent
+      });
     }
     return Object.freeze({
       key: row.key, label: row.label, unit: row.unit, count: row.count,
@@ -389,6 +406,9 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
     measuredInputCount: inputs.length, measuredSeriesCount: measurements.measuredFieldCount,
     excludedSingleReadingCount: measurements.rows.filter(row => row.sampleStandardDeviation === null).length,
     inputs: Object.freeze(inputs), outputs: Object.freeze(outputs),
+    derivativeStability: Object.freeze(Object.fromEntries(Object.entries(derivativeDiagnostics).map(([key, values]) => [
+      key, Object.freeze({ relativeStepFactors, maxAdjacentChangePercent: values.length ? Math.max(...values) : 0 })
+    ]))),
     nonlinearComparison: Object.freeze(nonlinearComparison),
     nonlinearPointCount: nonlinearSamples.length,
     nonlinearMethod: "SYMMETRIC_CUBATURE_2N"
@@ -716,6 +736,14 @@ export function renderDraftingScreen(engine, app) {
         \${Object.entries(errorPropagation.outputs).map(([key, item]) => {
           const [label, unit] = metricLabels[key];
           return \`<tr><td>\${label}</td><td>\${fmt(item.nominal)} \${unit}</td><td>\${fmt(item.combinedStandardUncertainty)} \${unit}</td><td>%\${fmt(item.relativePercent)}</td><td>\${item.contributingInputCount}</td></tr>\`;
+        }).join("")}
+        </tbody></table></div>
+        <h4>Sayısal türev adım kararlılığı</h4>
+        <p class="hint">Merkezî fark türevleri beş bağıl adımda (%0,1'den %0,001'e) karşılaştırılır. Aşağıdaki değer, ardışık adımlar arasındaki en büyük bağıl türev farkıdır; evrensel kabul eşiği veya doğruluk garantisi değildir.</p>
+        <div class="table-wrap"><table><thead><tr><th>Çıktı</th><th>En büyük ardışık türev farkı (%)</th><th>Adım sayısı</th></tr></thead><tbody>
+        ${Object.entries(errorPropagation.derivativeStability).map(([key, item]) => {
+          const [label] = metricLabels[key];
+          return `<tr><td>${label}</td><td>${fmt(item.maxAdjacentChangePercent)}</td><td>${item.relativeStepFactors.length}</td></tr>`;
         }).join("")}
         </tbody></table></div>
         <h4>Doğrusal olmayan kontrol – simetrik 2n noktası</h4>
