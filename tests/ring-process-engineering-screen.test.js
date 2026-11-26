@@ -18,7 +18,7 @@ test("ring process chain connects spindle, twist, delivery and production",()=>{
  assert.equal(r.result.yarnNe,29.525);
  assert.equal(r.result.nmRoundTripTex,20);
  assert.equal(r.result.neRoundTripTex,20);
- assert.ok(Math.abs(r.result.twistTpi-20.32)<1e-8);
+ assert.ok(Math.abs(r.result.twistTpi-800/39.3701)<1e-12);
  assert.equal(r.result.reverseTwistTpm,800);
  assert.equal(r.result.reverseTwistDeliverySpeedMMin,20);
  assert.equal(r.result.independentTheoreticalKgPerHour,24);
