@@ -388,3 +388,28 @@ test("engine calculation receives prototype-isolated optional input snapshots",(
  assert.equal(engine.run("ring.test.engine-prototype-safe",{}).value,1);
  assert.equal(observed,null);
 });
+
+
+test("engine preserves frozen executor snapshot and detached immutable trace inputs",()=>{
+ const engine=createCalculationEngine();
+ let executorInput;
+ engine.register({
+  ...definition("ring.test.engine-executor-snapshot"),
+  inputs:[{name:"__proto__",type:"string",required:false}],
+  calculate(values){
+   executorInput=values;
+   assert.equal(Object.getPrototypeOf(values),null);
+   assert.equal(Object.isFrozen(values),true);
+   assert.throws(()=>{values.__proto__="mutated";},TypeError);
+   return values.__proto__==="kept"?1:0;
+  }
+ });
+ const input=Object.create(null);
+ Object.defineProperty(input,"__proto__",{value:"kept",enumerable:true});
+ const result=engine.run("ring.test.engine-executor-snapshot",input);
+ assert.equal(result.value,1);
+ assert.equal(executorInput.__proto__,"kept");
+ assert.equal(Object.hasOwn(result.inputs,"__proto__"),true);
+ assert.equal(result.inputs.__proto__,"kept");
+ assert.equal(Object.isFrozen(result.inputs),true);
+});

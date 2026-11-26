@@ -301,3 +301,31 @@ test("optional input snapshots do not inherit Object prototype properties", () =
  assert.equal(second.value,0);
  assert.equal(observed.protoValue,"plain-text");
 });
+
+
+test("executor receives one frozen isolated snapshot and trace preserves special own keys", () => {
+ const registry=createCalculationRegistry();
+ let observed;
+ registerCalculation(registry,{
+  ...definition,
+  id:"ring.test.executor-snapshot",
+  inputs:[{name:"__proto__",type:"string",required:false}],
+  calculate(values){
+   observed=values;
+   assert.equal(Object.getPrototypeOf(values),null);
+   assert.equal(Object.isFrozen(values),true);
+   assert.deepEqual(Reflect.ownKeys(values),["__proto__"]);
+   assert.throws(()=>{values.__proto__="changed";},TypeError);
+   return values.__proto__==="trace-value"?1:0;
+  }
+ });
+ const input=Object.create(null);
+ Object.defineProperty(input,"__proto__",{value:"trace-value",enumerable:true});
+ const result=runRegisteredCalculation(registry,"ring.test.executor-snapshot",input);
+ assert.equal(result.value,1);
+ assert.equal(observed.__proto__,"trace-value");
+ assert.equal(Object.getPrototypeOf(result.inputs),Object.prototype);
+ assert.equal(Object.hasOwn(result.inputs,"__proto__"),true);
+ assert.equal(result.inputs.__proto__,"trace-value");
+ assert.equal(Object.isFrozen(result.inputs),true);
+});

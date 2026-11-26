@@ -212,3 +212,7 @@ Enforce one exact lowercase segmented identifier grammar at registration and all
 
 ## Stage 70 — prototype-isolated calculation input snapshots
 Build the validated executor input record with a null prototype so omitted optional fields cannot appear as inherited Object members. Confirm special-looking input keys are treated as ordinary own data, and preserve detached immutable result trace inputs. No formula or operational workflow changes.
+
+
+## Stage 71 — frozen executor snapshot and trace separation
+Freeze the validated executor input snapshot once, pass that exact immutable snapshot to calculation code, and produce a detached immutable trace copy. Verify special own keys remain data in both boundaries and executor mutation cannot alter trace values.

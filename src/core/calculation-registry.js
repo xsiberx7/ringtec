@@ -186,10 +186,11 @@ export function runRegisteredCalculation(registry, id, inputValues) {
   const definition = state.get(id);
   if (!definition) throw new Error("Unknown ring calculation: " + id);
   const safeValues = validateCalculationInputs(definition, inputValues);
-  const value = definition.calculate(Object.freeze(safeValues));
+  const calculationInputs = Object.freeze(safeValues);
+  const value = definition.calculate(calculationInputs);
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error("Calculation returned a non-finite numeric result.");
   const assumptions = Object.freeze([...definition.assumptions]);
-  const inputs = Object.freeze({ ...safeValues });
+  const inputs = Object.freeze({ ...calculationInputs });
   const identity = Object.freeze({ id: definition.id, domain: definition.domain, version: definition.version, formula: definition.formula, outputUnit: definition.outputUnit });
   return Object.freeze({
     calculationId: definition.id,

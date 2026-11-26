@@ -95,3 +95,7 @@ Calculation IDs are lowercase, begin with a letter, and use dot- or hyphen-separ
 
 ## Prototype-isolated calculation input snapshots (Stage 70)
 Validated calculation inputs are copied into a null-prototype record before the calculation executor is called. Optional fields whose names overlap inherited Object properties (for example `toString` or `constructor`) therefore remain truly absent when omitted. Explicit own data fields such as `__proto__` are treated as ordinary input keys, not prototype mutation instructions. Result trace inputs remain detached immutable snapshots.
+
+
+## Frozen executor snapshot and trace separation (Stage 71)
+The validated null-prototype input snapshot is frozen once and the exact same immutable object is passed to the calculation executor. The result envelope receives a detached frozen copy of those accepted own data fields. Special own keys such as `__proto__` remain data properties in the trace rather than changing its prototype.
