@@ -53,3 +53,7 @@ The assembly layer exposes a read-only module inventory derived from the same va
 
 ## Versioned calculation catalogue comparison (Stage 84)
 Module inventories carry schema version 1. The comparison API validates both snapshots and reports added/removed modules, added/removed calculation IDs, ownership moves, changed dependency declarations and relative order changes among modules present in both snapshots. The result is immutable. Malformed counts, duplicate IDs, invalid dependency references and accessor-backed fields are rejected. This is structural catalogue comparison only; it does not claim that formulas or machine assumptions are equivalent.
+
+
+## Calculation definition history and compatibility review (Stage 85)
+The versioned catalogue captures immutable calculation metadata without executor functions. Comparisons report changed metadata fields for retained IDs and classify input-schema/domain/output-unit changes as potentially breaking, formula changes as review-required, and descriptive/source/provenance/version/assumption changes as metadata-only. Catalogue IDs must match module ownership. This is a review aid, not proof of mathematical equivalence or automatic approval.

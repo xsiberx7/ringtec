@@ -318,3 +318,44 @@ test("inventory comparison detects relative order changes among retained modules
  ]);
  assert.equal(compareCalculationModuleInventories(before, after).moduleOrderChanged, true);
 });
+
+
+test("catalogue snapshots track immutable calculation metadata and compatibility changes", async () => {
+ const {describeCalculationCatalogue,compareCalculationCatalogues}=await import("../src/core/calculation-module-assembly.js");
+ const make=(label,min,formula,version)=>describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.catalogue.sample",label,domain:"ring-spinning",inputs:[{name:"value",type:"number",min}],
+  outputUnit:"tex",formula,version,source:"reference A",assumptions:["Assumption A"],calculate:()=>1
+ }]}]);
+ const before=make("Sample",0,"output = value","1.0.0");
+ const after=make("Sample updated",1,"output = value + 1","1.1.0");
+ assert.ok(Object.isFrozen(before.calculations));
+ assert.ok(Object.isFrozen(before.calculations[0].inputs[0]));
+ const diff=compareCalculationCatalogues(before,after);
+ assert.deepEqual(diff.changedCalculations,[{id:"ring.catalogue.sample",changedFields:["label","inputs","formula","version"],compatibility:"potentially-breaking"}]);
+ assert.equal(diff.compatibilityRisk,"potentially-breaking");
+});
+
+test("catalogue comparison excludes executors and flags formula-only changes for review", async () => {
+ const {describeCalculationCatalogue,compareCalculationCatalogues}=await import("../src/core/calculation-module-assembly.js");
+ const make=(formula)=>describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.catalogue.formula",label:"Formula",domain:"ring-spinning",inputs:[],outputUnit:"tex",formula,version:"1.0.0",calculate:()=>1
+ }]}]);
+ const before=make("result = input"),after=make("result = input * 2");
+ assert.equal(Object.hasOwn(before.calculations[0],"calculate"),false);
+ const diff=compareCalculationCatalogues(before,after);
+ assert.deepEqual(diff.changedCalculations[0].changedFields,["formula"]);
+ assert.equal(diff.changedCalculations[0].compatibility,"review-required");
+});
+
+test("catalogue comparison rejects inconsistent metadata and accessor-backed fields", async () => {
+ const {describeCalculationCatalogue,compareCalculationCatalogues}=await import("../src/core/calculation-module-assembly.js");
+ const valid=describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.catalogue.safe",label:"Safe",domain:"ring-spinning",inputs:[],outputUnit:"tex",formula:"result = 1",version:"1.0.0",calculate:()=>1
+ }]}]);
+ assert.throws(()=>compareCalculationCatalogues(valid,{...valid,calculations:[]}),/metadata count is inconsistent/);
+ let invoked=false;
+ const unsafe={};
+ Object.defineProperty(unsafe,"id",{enumerable:true,get(){invoked=true;return "ring.catalogue.safe";}});
+ assert.throws(()=>compareCalculationCatalogues(valid,{...valid,calculations:[unsafe]}),/enumerable data properties/);
+ assert.equal(invoked,false);
+});

@@ -62,6 +62,51 @@ function readDefinitionId(definition, moduleName) {
   return descriptor.value;
 }
 
+
+const CATALOGUE_FIELDS = ["id","label","domain","inputs","outputUnit","formula","version","source","provenance","assumptions"];
+const INPUT_FIELDS = ["name","type","required","integer","min","max","enum"];
+const PROVENANCE_FIELDS = ["sourceType","reference","revision","accessedAt","notes"];
+function safeMetadataRecord(value, fields, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(label + " must be a plain object.");
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) throw new Error(label + " must be a plain object.");
+  const result = Object.create(null);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string" || !fields.includes(key)) throw new Error("Unsupported " + label + " property: " + String(key));
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw new Error(label + " properties must be enumerable data properties: " + key);
+    result[key] = descriptor.value;
+  }
+  return result;
+}
+function catalogueMetadata(definition, moduleName) {
+  const raw = safeMetadataRecord(definition, [...CATALOGUE_FIELDS, "calculate"], "Calculation definition");
+  for (const field of ["id","label","domain","outputUnit","formula","version"]) {
+    if (typeof raw[field] !== "string" || !raw[field].trim()) throw new Error("Calculation metadata " + field + " must be nonblank text in module: " + moduleName);
+  }
+  if (!CALCULATION_ID.test(raw.id) || raw.domain !== "ring-spinning") throw new Error("Invalid calculation metadata identity in module: " + moduleName);
+  const inputs = snapshotArray(raw.inputs, "Catalogue inputs").map((entry) => {
+    const item = safeMetadataRecord(entry, INPUT_FIELDS, "Calculation input metadata");
+    if (typeof item.name !== "string" || !item.name.trim()) throw new Error("Calculation input metadata needs a name: " + raw.id);
+    if (item.enum !== undefined) item.enum = Object.freeze(snapshotArray(item.enum, "Catalogue input enum"));
+    return Object.freeze(Object.fromEntries(INPUT_FIELDS.filter((key) => Object.hasOwn(item,key)).map((key) => [key,item[key]])));
+  });
+  const assumptions = raw.assumptions === undefined ? [] : snapshotArray(raw.assumptions, "Catalogue assumptions");
+  if (assumptions.some((value) => typeof value !== "string" || !value.trim())) throw new Error("Invalid catalogue assumptions: " + raw.id);
+  let provenance = null;
+  if (raw.provenance !== undefined && raw.provenance !== null) {
+    const item = safeMetadataRecord(raw.provenance, PROVENANCE_FIELDS, "Calculation provenance");
+    for (const value of Object.values(item)) if (typeof value !== "string" || !value.trim()) throw new Error("Invalid catalogue provenance: " + raw.id);
+    provenance = Object.freeze(Object.fromEntries(PROVENANCE_FIELDS.filter((key) => Object.hasOwn(item,key)).map((key) => [key,item[key]])));
+  }
+  if (raw.source != null && (typeof raw.source !== "string" || !raw.source.trim())) throw new Error("Invalid catalogue source: " + raw.id);
+  return Object.freeze({id:raw.id,label:raw.label,domain:raw.domain,inputs:Object.freeze(inputs),outputUnit:raw.outputUnit,formula:raw.formula,version:raw.version,source:raw.source ?? null,provenance,assumptions:Object.freeze([...assumptions])});
+}
+function changedMetadataFields(before, after) {
+  return ["label","domain","inputs","outputUnit","formula","version","source","provenance","assumptions"]
+    .filter((field) => JSON.stringify(before[field]) !== JSON.stringify(after[field]));
+}
+
 function validateDependencies(modules) {
   const byName = new Map(modules.map((module) => [module.name, module]));
   const visiting = new Set();
@@ -124,6 +169,7 @@ function assembleCalculationModules(modules) {
   const owners = new Map();
   const definitions = [];
   const inventory = [];
+  const catalogue = [];
 
   for (const module of preparedModules) {
     const { name, rawDefinitions } = module;
@@ -141,6 +187,7 @@ function assembleCalculationModules(modules) {
       }
       owners.set(id, name);
       calculationIds.push(id);
+      catalogue.push(catalogueMetadata(definition, name));
       definitions.push(definition);
     }
     inventory.push(Object.freeze({
@@ -155,7 +202,8 @@ function assembleCalculationModules(modules) {
     modules: Object.freeze(inventory),
     definitions: Object.freeze(definitions),
     moduleCount: inventory.length,
-    calculationCount: definitions.length
+    calculationCount: definitions.length,
+    catalogue: Object.freeze(catalogue)
   });
 }
 
@@ -264,4 +312,41 @@ export function compareCalculationModuleInventories(previousInventory, currentIn
     changedDependencies: Object.freeze(changedDependencies),
     moduleOrderChanged
   });
+}
+
+export function describeCalculationCatalogue(modules) {
+  const assembly = assembleCalculationModules(modules);
+  return Object.freeze({schemaVersion:1,modules:assembly.modules,calculations:assembly.catalogue,moduleCount:assembly.moduleCount,calculationCount:assembly.calculationCount});
+}
+export function compareCalculationCatalogues(beforeCatalogue, afterCatalogue) {
+  function validate(catalogue,label) {
+    const inventory = Object.freeze({
+      schemaVersion:readInventoryField(catalogue,"schemaVersion",label),
+      modules:readInventoryField(catalogue,"modules",label),
+      moduleCount:readInventoryField(catalogue,"moduleCount",label),
+      calculationCount:readInventoryField(catalogue,"calculationCount",label)
+    });
+    const entries = snapshotArray(readInventoryField(catalogue,"calculations",label),label+" calculations").map((entry)=>catalogueMetadata(entry,label));
+    const ids = new Set(entries.map((entry)=>entry.id));
+    if (ids.size !== entries.length || ids.size !== inventory.calculationCount) throw new Error(label+" calculation metadata count is inconsistent.");
+    const owned = new Set(snapshotInventory(inventory,label).owners.keys());
+    if (owned.size !== ids.size || [...owned].some((id)=>!ids.has(id))) throw new Error(label+" calculation metadata does not match module ownership inventory.");
+    return {inventory,entries:new Map(entries.map((entry)=>[entry.id,entry]))};
+  }
+  const before = validate(beforeCatalogue,"Previous catalogue");
+  const after = validate(afterCatalogue,"Current catalogue");
+  const structural = compareCalculationModuleInventories(before.inventory,after.inventory);
+  const changedCalculations = [];
+  for (const [id,current] of after.entries) {
+    const previous = before.entries.get(id);
+    if (!previous) continue;
+    const changedFields = changedMetadataFields(previous,current);
+    if (!changedFields.length) continue;
+    const compatibility = changedFields.some((field)=>["domain","inputs","outputUnit"].includes(field))
+      ? "potentially-breaking" : changedFields.includes("formula") ? "review-required" : "metadata-only";
+    changedCalculations.push(Object.freeze({id,changedFields:Object.freeze(changedFields),compatibility}));
+  }
+  const compatibilityRisk = changedCalculations.some((entry)=>entry.compatibility==="potentially-breaking")
+    ? "potentially-breaking" : changedCalculations.some((entry)=>entry.compatibility==="review-required") ? "review-required" : "no-detected-breaking-change";
+  return Object.freeze({...structural,changedCalculations:Object.freeze(changedCalculations),compatibilityRisk});
 }

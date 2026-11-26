@@ -268,3 +268,7 @@ Expose a frozen descriptive inventory from the validated module assembly: module
 
 ## Stage 84 — versioned calculation catalogue comparison
 Version the immutable module inventory and compare two snapshots. Report module and calculation additions/removals, calculation ownership moves, dependency changes and relative registration-order changes. Validate snapshot structure and reject malformed counts, duplicate IDs, invalid dependencies and accessor-backed fields. Do not infer formula equivalence or alter calculation behavior.
+
+
+## Stage 85 — calculation definition history and compatibility review
+Capture immutable, executor-free calculation metadata in a versioned catalogue. Compare retained calculation IDs field by field; flag input schema, domain or output unit changes as potentially breaking and formula changes for review. Validate metadata against module ownership. Do not infer mathematical equivalence or auto-approve changes.
