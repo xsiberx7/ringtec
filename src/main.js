@@ -8,6 +8,7 @@ import{renderTargetProductionScreen}from"./ui/target-production-screen.js";
 import{renderDraftingScreen}from"./ui/drafting-screen.js";
 import{renderTwistScreen}from"./ui/twist-screen.js";
 import{renderYarnCountConversionScreen}from"./ui/count-conversion-screen.js";
+import{renderCoreYarnCountScreen}from"./ui/core-yarn-count-screen.js";
 import{renderQualityIndicatorsScreen}from"./ui/quality-indicators-screen.js";
 import{renderRingKinematicsScreen}from"./ui/ring-kinematics-screen.js";
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
@@ -51,6 +52,7 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
+ else if(b.dataset.panel==="core-yarn-count")renderCoreYarnCountScreen(engine,app);
  else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);
  else if(b.dataset.panel==="roving-runtime")render();
  else if(b.dataset.panel==="roving-calculations")renderRovingCalculationsScreen(engine,app);
