@@ -139,3 +139,14 @@ test("engine result envelope and all trace collections are immutable", () => {
  assert.throws(()=>{result.inputs.tex=0;},TypeError);
  assert.throws(()=>result.assumptions.push("unverified"),TypeError);
 });
+
+
+test("engine preserves provenance while exposing only immutable calculation metadata", () => {
+ const engine=createCalculationEngine();
+ engine.register({...definition("ring.test.engine-provenance"),provenance:{sourceType:"manual",reference:"Fixture reference"}});
+ const result=engine.run("ring.test.engine-provenance",{tex:8});
+ assert.deepEqual(result.provenance,{sourceType:"manual",reference:"Fixture reference"});
+ assert.ok(Object.isFrozen(result.provenance));
+ assert.ok(Object.isFrozen(result));
+ assert.deepEqual(engine.get("ring.test.engine-provenance").provenance,{sourceType:"manual",reference:"Fixture reference"});
+});

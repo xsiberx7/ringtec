@@ -1,6 +1,6 @@
 // Single registry for calculations in the RINGTEX ring-spinning domain.
 const RING_DOMAIN = "ring-spinning";
-const DEFINITION_KEYS = new Set(["id", "label", "domain", "inputs", "outputUnit", "formula", "version", "source", "assumptions", "calculate"]);
+const DEFINITION_KEYS = new Set(["id", "label", "domain", "inputs", "outputUnit", "formula", "version", "source", "provenance", "assumptions", "calculate"]);\nconst PROVENANCE_KEYS = new Set(["sourceType", "reference", "revision", "accessedAt", "notes"]);
 const INPUT_KEYS = new Set(["name", "type", "required", "integer", "min", "max", "enum"]);
 
 function snapshotRecord(record, field, allowedKeys) {
@@ -103,14 +103,14 @@ export function registerCalculation(registry, definition) {
   requireNonblankText(version, "Calculation version");
   if (domain !== RING_DOMAIN) throw new Error("Only ring-spinning calculations can be registered.");
   validateInputSchema(inputs);
-  if (source !== undefined && source !== null) requireNonblankText(source, "Calculation source");
+  if (source !== undefined && source !== null) requireNonblankText(source, "Calculation source");\n  let provenance = null;\n  if (safeDefinition.provenance !== undefined && safeDefinition.provenance !== null) {\n    const rawProvenance = snapshotRecord(safeDefinition.provenance, "Calculation provenance", PROVENANCE_KEYS);\n    for (const [key, value] of Object.entries(rawProvenance)) requireNonblankText(value, "Calculation provenance " + key);\n    provenance = Object.freeze({ ...rawProvenance });\n  }
   const assumptionList = assumptions === undefined ? [] : snapshotArray(assumptions, "Calculation assumptions");
   for (const assumption of assumptionList) requireNonblankText(assumption, "Calculation assumption");
   if (typeof calculate !== "function") throw new Error("Calculation implementation is required.");
   if (registry.has(id)) throw new Error("Duplicate calculation id: " + id);
   const immutableInputs = Object.freeze(snapshotArray(inputs, "Calculation inputs").map(freezeInputSpec));
   const immutableAssumptions = Object.freeze([...assumptionList]);
-  const entry = Object.freeze({ id, label, domain, inputs: immutableInputs, outputUnit, formula, version, source: source ?? null, assumptions: immutableAssumptions, calculate });
+  const entry = Object.freeze({ id, label, domain, inputs: immutableInputs, outputUnit, formula, version, source: source ?? null, provenance, assumptions: immutableAssumptions, calculate });
   registry.set(id, entry);
   return entry;
 }

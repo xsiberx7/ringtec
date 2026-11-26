@@ -175,3 +175,29 @@ test("direct registry rejects non-finite and non-numeric calculation outputs", (
   assert.throws(()=>runRegisteredCalculation(registry,id,{speed:1,factor:1}),/non-finite numeric result/);
  }
 });
+
+
+test("provenance metadata is validated, snapshotted and returned in results", () => {
+ const registry=createCalculationRegistry();
+ const provenance={sourceType:"manual",reference:"Technical handbook chapter 4",revision:"rev-2",accessedAt:"2026-11-26",notes:"Verified fixture"};
+ const entry=registerCalculation(registry,{...definition,id:"ring.test.provenance",provenance});
+ provenance.notes="tampered";
+ assert.equal(entry.provenance.notes,"Verified fixture");
+ assert.ok(Object.isFrozen(entry.provenance));
+ const result=runRegisteredCalculation(registry,entry.id,{speed:2,factor:5});
+ assert.deepEqual(result.provenance,entry.provenance);
+ assert.ok(Object.isFrozen(result));
+ assert.ok(Object.isFrozen(result.provenance));
+});
+
+test("provenance accepts null and rejects malformed records", () => {
+ const registry=createCalculationRegistry();
+ assert.equal(registerCalculation(registry,{...definition,id:"ring.test.provenance-null",provenance:null}).provenance,null);
+ for(const provenance of [
+  {reference:"ref",unexpected:true},
+  {sourceType:""},
+  {revision:2},
+  (()=>{const p={reference:"ref"};Object.defineProperty(p,"notes",{enumerable:true,get(){throw Error("getter");}});return p;})(),
+  Object.assign(Object.create({notes:"inherited"}),{reference:"ref"})
+ ]) assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.provenance-invalid-"+Math.random(),provenance}));
+});
