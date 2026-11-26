@@ -4,6 +4,14 @@ import { requiredRingCopCountForTarget } from "./ring-cop-target-calculations.js
 
 const positive = (value, name) => positiveNumber(value, name);
 const percent = (value, name) => boundedNumber(value, 0, 100, name);
+const positiveResult = (value, name) => {
+  if (!Number.isFinite(value) || value <= 0) throw new Error(name + " sonucu sonlu ve sıfırdan büyük olmalıdır.");
+  return value;
+};
+const finiteResult = (value, name) => {
+  if (!Number.isFinite(value)) throw new Error(name + " sonucu sonlu olmalıdır.");
+  return value;
+};
 const whole = (value, name) => {
   const result = integerNumber(value, name);
   if (result <= 0) throw new Error(name + " sıfırdan büyük tam sayı olmalıdır.");
@@ -36,7 +44,7 @@ export function ringTargetProductionPlan(input) {
   const saleableKgPerHour = scenarioGrossKgPerHour * (1 - wastePercent / 100);
   const remainingNetKg = Math.max(0, targetNetKg - currentNetKg);
   // A full cop net weight is already the saleable package mass; do not deduct process waste twice.
-  const saleableKgPerTeam = activeSpindleCount * fullCopNetGrams / 1000;
+  const saleableKgPerTeam = positiveResult(activeSpindleCount * fullCopNetGrams / 1000, "Takım net kütlesi");
   const requiredCopCount = remainingNetKg === 0 ? 0 : requiredRingCopCountForTarget({ targetNetKg: remainingNetKg, netCopGrams: fullCopNetGrams });
   const requiredTeams = remainingNetKg === 0 ? 0 : Math.ceil(requiredCopCount / activeSpindleCount);
   const plannedTeamNetKg = requiredTeams * saleableKgPerTeam;
