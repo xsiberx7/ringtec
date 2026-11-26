@@ -31,6 +31,7 @@ test("forward drafting workflow exposes every canonical calculation trace", () =
   assert.ok(result.traces.every(trace => trace.formula && trace.version && Array.isArray(trace.assumptions)));
   assert.ok(Object.isFrozen(result));
   assert.ok(Object.isFrozen(result.values));
+  assert.ok(Math.abs(result.zoneProductDifference) < 1e-12);
   assert.ok(Object.isFrozen(result.traces));
 });
 
@@ -47,7 +48,7 @@ test("forward drafting workflow rejects invalid and non-positive inputs", () => 
 
 test("reverse drafting workflow traces target RPM and surface speed calculations", () => {
   const result = calculateReverseDraftingResults(createRieterRingCalculationEngine(), reverse);
-  assert.equal(result.traces.length, 6);
+  assert.equal(result.traces.length, 9);
   assert.deepEqual(result.traces.slice(0, 3).map(trace => trace.calculationId), [
     "ring.draft.reverse-middle-rpm",
     "ring.draft.reverse-front-rpm",
@@ -55,6 +56,9 @@ test("reverse drafting workflow traces target RPM and surface speed calculations
   ]);
   assert.ok(result.traces.every(trace => trace.formula && trace.version));
   assert.ok(Object.isFrozen(result.inputs));
+  assert.ok(Math.abs(result.roundTripTotalDifference) < 1e-10);
+  assert.ok(Math.abs(result.roundTripBreakDifference) < 1e-10);
+  assert.equal(result.roundTripTotalDraft, 20);
 });
 
 test("reverse drafting workflow rejects break draft equal to or above total draft", () => {
