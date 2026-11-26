@@ -33,6 +33,6 @@ export function createG38MachineLengthCalculationDefinitions() {
     ],
     outputUnit: "mm",
     formula: "L = (iğ sayısı / 2 × iğler arası mesafe) + IMD (600 mm veya 0) + C (emiş ve makine sonu konfigürasyonuna bağlı sabit)",
-    calculate: calculateRieterG38MachineLengthMm
+    calculate: (input) => calculateRieterG38MachineLengthMm(input).totalLengthMm
   }];
 }
