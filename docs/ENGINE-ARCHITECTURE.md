@@ -47,3 +47,7 @@ The shared registry clones and freezes each input schema entry and nested enum l
 
 ## Reverse calculation composition (Stage 16)
 Reverse production and mass-balance definitions are registered by the canonical Rieter RING engine. They wrap existing validated helper functions and retain explicit units, assumptions, and helper-parity tests. Reverse solutions do not assert machine feasibility.
+
+
+## Calculation identity (Stage 58)
+Each execution result now includes an immutable identity record containing the stable calculation ID, domain, formula version, formula expression/convention label, and declared output unit. This identity is a trace descriptor, not a cryptographic hash or proof of formula correctness; definitions must still be reviewed and sourced. Consumers should preserve it when exporting or comparing results.

@@ -169,8 +169,10 @@ export function runRegisteredCalculation(registry, id, inputValues) {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error("Calculation returned a non-finite numeric result.");
   const assumptions = Object.freeze([...definition.assumptions]);
   const inputs = Object.freeze({ ...safeValues });
+  const identity = Object.freeze({ id: definition.id, domain: definition.domain, version: definition.version, formula: definition.formula, outputUnit: definition.outputUnit });
   return Object.freeze({
     calculationId: definition.id,
+    identity,
     domain: definition.domain,
     value,
     unit: definition.outputUnit,

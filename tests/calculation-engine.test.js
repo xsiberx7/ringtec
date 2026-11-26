@@ -150,3 +150,12 @@ test("engine preserves provenance while exposing only immutable calculation meta
  assert.ok(Object.isFrozen(result));
  assert.deepEqual(engine.get("ring.test.engine-provenance").provenance,{sourceType:"manual",reference:"Fixture reference"});
 });
+
+
+test("engine exposes a frozen formula identity alongside result trace",()=>{
+ const engine=createCalculationEngine(); engine.register(definition("ring.test.identity"));
+ const result=engine.run("ring.test.identity",{tex:19});
+ assert.deepEqual(result.identity,{id:"ring.test.identity",domain:"ring-spinning",version:"1.0.0",formula:"identity",outputUnit:"tex"});
+ assert.ok(Object.isFrozen(result.identity));
+ assert.throws(()=>{result.identity.version="2";},TypeError);
+});

@@ -201,3 +201,11 @@ test("provenance accepts null and rejects malformed records", () => {
   Object.assign(Object.create({notes:"inherited"}),{reference:"ref"})
  ]) assert.throws(()=>registerCalculation(registry,{...definition,id:"ring.test.provenance-invalid-"+Math.random(),provenance}));
 });
+
+
+test("registry result exposes immutable identity fields",()=>{
+ const registry=createCalculationRegistry(); registerCalculation(registry,definition);
+ const result=runRegisteredCalculation(registry,definition.id,{speed:4,factor:2});
+ assert.deepEqual(result.identity,{id:definition.id,domain:"ring-spinning",version:"1.0.0",formula:"speed × factor",outputUnit:"rpm"});
+ assert.ok(Object.isFrozen(result.identity));
+});
