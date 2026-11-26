@@ -288,3 +288,7 @@ History record fingerprints use deterministic canonical JSON and FNV-1a 32-bit, 
 
 ## Stage 89 — Catalogue history chain
 Link verified catalogue history records in order using previous-link references and deterministic fingerprints. Verify index, predecessor and head consistency; reject invalid records. This remains non-cryptographic in-memory integrity checking, not authenticated audit storage.
+
+
+## Stage 90 — Chain-to-record binding
+Validate a catalogue history chain against the actual supplied records. Verify record count and match each independently verified history fingerprint to its link. Report mismatches without implying authenticated storage.

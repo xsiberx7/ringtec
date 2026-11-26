@@ -444,3 +444,15 @@ test("catalogue history chain links sequential records and detects altered links
  assert.equal(verifyCalculationCatalogueHistoryChain(altered).valid,false);
  assert.throws(()=>createCalculationCatalogueHistoryChain([one,{...two,release:{status:"tampered"}}]),/invalid record/);
 });
+
+test("catalogue chain validation binds supplied records to their chain links", async () => {
+ const {describeCalculationCatalogue,createCalculationCatalogueHistoryRecord,createCalculationCatalogueHistoryChain,verifyCalculationCatalogueHistoryChainRecords}=await import("../src/core/calculation-module-assembly.js");
+ const make=(label)=>describeCalculationCatalogue([{name:"base",definitions:[{id:"ring.chain.bind",label,domain:"ring-spinning",inputs:[],outputUnit:"tex",formula:"result=1",version:"1",calculate:()=>1}]}]);
+ const a=createCalculationCatalogueHistoryRecord(make("A"),make("B"));
+ const b=createCalculationCatalogueHistoryRecord(make("B"),make("C"));
+ const chain=createCalculationCatalogueHistoryChain([a,b]);
+ assert.equal(verifyCalculationCatalogueHistoryChainRecords(chain,[a,b]).valid,true);
+ assert.equal(verifyCalculationCatalogueHistoryChainRecords(chain,[a]).reason,"record-count-mismatch");
+ const substitute=createCalculationCatalogueHistoryRecord(make("A"),make("D"));
+ assert.equal(verifyCalculationCatalogueHistoryChainRecords(chain,[a,substitute]).reason,"record-fingerprint-mismatch");
+});

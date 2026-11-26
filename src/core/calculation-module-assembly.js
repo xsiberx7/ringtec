@@ -491,3 +491,16 @@ export function verifyCalculationCatalogueHistoryChain(chain) {
   }
   return Object.freeze({valid:previousFingerprint===candidate.headFingerprint,headFingerprint:previousFingerprint,reason:previousFingerprint===candidate.headFingerprint?"valid":"head-mismatch"});
 }
+
+export function verifyCalculationCatalogueHistoryChainRecords(chain,records) {
+  const chainCheck=verifyCalculationCatalogueHistoryChain(chain);
+  if(!chainCheck.valid) return Object.freeze({...chainCheck,recordsValid:false,reason:"chain-invalid"});
+  const links=snapshotArray(readApprovalRecord(chain,["schemaVersion","count","links","headFingerprint"],"History chain").links,"History chain links");
+  const entries=snapshotArray(records,"Catalogue history chain records");
+  if(entries.length!==links.length) return Object.freeze({valid:false,recordsValid:false,reason:"record-count-mismatch"});
+  for(let index=0;index<entries.length;index++){
+    const verified=verifyCalculationCatalogueHistoryRecord(entries[index]);
+    if(!verified.valid||verified.actual!==links[index].recordFingerprint) return Object.freeze({valid:false,recordsValid:false,index,reason:"record-fingerprint-mismatch"});
+  }
+  return Object.freeze({valid:true,recordsValid:true,count:entries.length,headFingerprint:chainCheck.headFingerprint,reason:"valid"});
+}

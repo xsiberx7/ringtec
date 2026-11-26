@@ -73,3 +73,7 @@ History records include a deterministic canonical-JSON FNV-1a 32-bit fingerprint
 
 ## Catalogue history chain (Stage 89)
 History record integrity fingerprints can be assembled into an ordered chain. Each link records its index, the prior link fingerprint and the verified history-record fingerprint. Chain verification detects altered links and head mismatches. This is deterministic change detection only; FNV-1a is not cryptographic and the chain is not authenticated or persisted.
+
+
+## Catalogue chain record binding (Stage 90)
+A chain can be checked against the supplied history records, not only its link structure. Record count and each verified record fingerprint must match the corresponding chain link. This is integrity consistency checking, not cryptographic authentication.
