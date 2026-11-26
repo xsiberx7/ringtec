@@ -759,3 +759,39 @@ test("measurement report explains lag-one autocorrelation limits", async () => {
   assert.match(source, /lagOneAutocorrelation/);
   assert.match(source, /istatistiksel anlamlılık, kontrol sınırı veya nedensellik kanıtı değildir/);
 });
+
+
+test("measurement sequence diagnostics calculate three-point rolling sample standard deviation", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2;3;6"
+  }).rows[0].sequenceDiagnostics;
+  assert.equal(result.movingStandardDeviations.length, 2);
+  assert.equal(result.movingStandardDeviations[0].value, 1);
+  assert.ok(Math.abs(result.movingStandardDeviations[1].value - Math.sqrt(13 / 3)) < 1e-12);
+  assert.equal(result.latestMovingStandardDeviation, result.movingStandardDeviations[1].value);
+  assert.equal(result.largestMovingStandardDeviation.startPosition, 2);
+  assert.equal(result.largestMovingStandardDeviation.endPosition, 4);
+  assert.ok(Object.isFrozen(result.movingStandardDeviations));
+});
+
+test("rolling standard deviation remains unavailable below three readings and zero for constant windows", () => {
+  const short = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2"
+  }).rows[0].sequenceDiagnostics;
+  assert.deepEqual(short.movingStandardDeviations, []);
+  assert.equal(short.latestMovingStandardDeviation, null);
+  assert.equal(short.largestMovingStandardDeviation, null);
+  const constant = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"5;5;5;5"
+  }).rows[0].sequenceDiagnostics;
+  assert.deepEqual(constant.movingStandardDeviations.map(item => item.value), [0, 0]);
+  assert.equal(constant.largestMovingStandardDeviation.value, 0);
+});
+
+test("measurement report exposes rolling dispersion as a descriptive indicator", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /3'lü hareketli std\. sapma \(son\)/);
+  assert.match(source, /latestMovingStandardDeviation/);
+  assert.match(source, /yerel yayılımı gösterir/);
+});
