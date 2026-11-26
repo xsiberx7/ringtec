@@ -87,12 +87,12 @@ test("RING process chain closes fitil and yarn mass flow through canonical formu
  assert.ok(Math.abs(r.result.rovingBalance.yarnProductionKgPerHour-24)<1e-10);
  assert.ok(Math.abs(r.result.rovingBalance.massFlowDifferenceKgPerHour)<1e-10);
  assert.ok(r.result.rovingBalance.relativeDifferencePercent<1e-10);
- const measured=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"28"});
- assert.equal(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedSpeedMMin,28);
- assert.equal(measured.result.rovingBalance.measuredFeedAnalysis.measuredDraft,1.4);
- assert.ok(Math.abs(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedImpliedConsumptionKgPerHour-33.6)<1e-10);
- assert.ok(Math.abs(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedMassFlowDifferenceKgPerHour-9.6)<1e-10);
- assert.ok(Math.abs(measured.result.closure.rovingMeasuredFeedMassFlowDifferenceKgPerHour-9.6)<1e-10);
+ const measured=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"16"});
+ assert.equal(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedSpeedMMin,16);
+ assert.equal(measured.result.rovingBalance.measuredFeedAnalysis.measuredDraft,1.25);
+ assert.ok(Math.abs(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedImpliedConsumptionKgPerHour-28.8)<1e-10);
+ assert.ok(Math.abs(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedMassFlowDifferenceKgPerHour-4.8)<1e-10);
+ assert.ok(Math.abs(measured.result.closure.rovingMeasuredFeedMassFlowDifferenceKgPerHour-4.8)<1e-10);
  assert.ok(measured.traces.some(t=>t.calculationId==="ring.roving.consumption"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.total-draft"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.feed-speed"));
