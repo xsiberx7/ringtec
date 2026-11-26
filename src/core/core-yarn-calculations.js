@@ -187,14 +187,44 @@ export function ringHalfCopFillYieldKg({ spindleCount, fullCopNetGrams, currentC
 }
 
 
-// Theoretical Lycra consumption and package calculations; dtex = g / 10,000 m.
+// Theoretical Lycra dtex consumption and package calculations; dtex = g / 10,000 m.
+const elastanePositiveResult = (value, label) => {
+ if (!Number.isFinite(value) || value <= 0) throw new Error(label + " sonucu sonlu ve sıfırdan büyük olmalıdır.");
+ return value;
+};
+const elastaneFiniteResult = (value, label) => {
+ if (!Number.isFinite(value) || value < 0) throw new Error(label + " sonucu sonlu ve negatif olmayan bir değer olmalıdır.");
+ return value;
+};
 export function elastaneConsumptionKgPerHour({elastaneDtex,feedSpeedMMin,spindleCount,efficiencyPercent=100}) {
  const d=positive(elastaneDtex,"Likra dtex"),s=positive(feedSpeedMMin,"Likra besleme hızı"),c=count(spindleCount,"Aktif iğ sayısı"),e=percent(efficiencyPercent,"Verim");
- const theoreticalKgPerHour=d*s*c*60/10_000_000;
- return {theoreticalKgPerHour,scenarioKgPerHour:theoreticalKgPerHour*e/100,efficiencyPercent:e};
+ const theoreticalKgPerHour=elastanePositiveResult(d*s*c*60/10_000_000,"Teorik Likra tüketimi");
+ const scenarioKgPerHour=elastaneFiniteResult(theoreticalKgPerHour*e/100,"Senaryo Likra tüketimi");
+ return {theoreticalKgPerHour,scenarioKgPerHour,efficiencyPercent:e};
 }
-export function elastaneBobbinLengthM(netMassGrams,elastaneDtex){return{lengthM:positive(netMassGrams,"Net Likra gramı")*10_000/positive(elastaneDtex,"Likra dtex")};}
-export function elastaneBobbinNetMassGrams(lengthM,elastaneDtex){return{netMassGrams:positive(lengthM,"Likra uzunluğu")*positive(elastaneDtex,"Likra dtex")/10_000};}
-export function elastaneBobbinsForTargetMass(targetKg,netBobbinGrams){const n=positive(targetKg,"Hedef Likra kg")*1000/positive(netBobbinGrams,"Bobin net gramı");return{exactBobbinCount:n,requiredWholeBobbinCount:Math.ceil(n),surplusGrams:Math.ceil(n)*netBobbinGrams-targetKg*1000};}
-export function elastaneBobbinRuntimeMinutes(netMassGrams,elastaneDtex,feedSpeedMMin){return{runtimeMinutes:positive(netMassGrams,"Bobin net gramı")*10_000/(positive(elastaneDtex,"Likra dtex")*positive(feedSpeedMMin,"Likra besleme hızı"))};}
-export function elastaneMassForTargetYarnKg(targetYarnKg,finalElastanePercent){const yarn=positive(targetYarnKg,"Hedef nihai iplik kg"),share=percent(finalElastanePercent,"Likra oranı");if(share<=0||share>=100)throw new Error("Likra oranı yüzde 0 ile 100 arasında olmalıdır.");return{requiredElastaneKg:yarn*share/100,sheathKg:yarn*(1-share/100)};}
+export function elastaneBobbinLengthM(netMassGrams,elastaneDtex){
+ const lengthM=elastanePositiveResult(positive(netMassGrams,"Net Likra gramı")*10_000/positive(elastaneDtex,"Likra dtex"),"Likra bobin uzunluğu");
+ return {lengthM};
+}
+export function elastaneBobbinNetMassGrams(lengthM,elastaneDtex){
+ const netMassGrams=elastanePositiveResult(positive(lengthM,"Likra uzunluğu")*positive(elastaneDtex,"Likra dtex")/10_000,"Likra net bobin ağırlığı");
+ return {netMassGrams};
+}
+export function elastaneBobbinsForTargetMass(targetKg,netBobbinGrams){
+ const exactBobbinCount=elastanePositiveResult(positive(targetKg,"Hedef Likra kg")*1000/positive(netBobbinGrams,"Bobin net gramı"),"Kesin bobin ihtiyacı");
+ const requiredWholeBobbinCount=Math.ceil(exactBobbinCount);
+ if(!Number.isSafeInteger(requiredWholeBobbinCount)) throw new Error("Gerekli tam bobin adedi güvenli tam sayı aralığını aşıyor.");
+ const surplusGrams=elastaneFiniteResult(requiredWholeBobbinCount*netBobbinGrams-targetKg*1000,"Fazla Likra miktarı");
+ return {exactBobbinCount,requiredWholeBobbinCount,surplusGrams};
+}
+export function elastaneBobbinRuntimeMinutes(netMassGrams,elastaneDtex,feedSpeedMMin){
+ const runtimeMinutes=elastanePositiveResult(positive(netMassGrams,"Bobin net gramı")*10_000/(positive(elastaneDtex,"Likra dtex")*positive(feedSpeedMMin,"Likra besleme hızı")),"Likra bobin çalışma süresi");
+ return {runtimeMinutes};
+}
+export function elastaneMassForTargetYarnKg(targetYarnKg,finalElastanePercent){
+ const yarn=positive(targetYarnKg,"Hedef nihai iplik kg"),share=percent(finalElastanePercent,"Likra oranı");
+ if(share<=0||share>=100) throw new Error("Likra oranı yüzde 0 ile 100 arasında olmalıdır.");
+ const requiredElastaneKg=elastanePositiveResult(yarn*share/100,"Gerekli Likra miktarı");
+ const sheathKg=elastanePositiveResult(yarn*(1-share/100),"Gerekli kılıf miktarı");
+ return {requiredElastaneKg,sheathKg};
+}
