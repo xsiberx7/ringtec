@@ -429,3 +429,37 @@ test("RING process screen exposes target total mass duration analysis",async()=>
  assert.match(source,/Hedef iğ planıyla gereken süre/);
  assert.match(source,/ring\.reverse\.duration-for-target/);
 });
+
+test("RING production loss balance separates efficiency loss from waste and closes over duration",()=>{
+ const e=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(e,input).result;
+ const p=r.productionLossBalance;
+ assert.equal(p.theoreticalKgPerHour,24);
+ assert.equal(p.scenarioGrossKgPerHour,21.6);
+ assert.ok(Math.abs(p.efficiencyLossKgPerHour-2.4)<1e-12);
+ assert.ok(Math.abs(p.wasteLossKgPerHour-0.432)<1e-12);
+ assert.ok(Math.abs(p.saleableKgPerHour-21.168)<1e-12);
+ assert.ok(Math.abs(p.totalLossKgPerHour-2.832)<1e-12);
+ assert.ok(Math.abs(p.theoreticalKgInDuration-192)<1e-12);
+ assert.ok(Math.abs(p.efficiencyLossKgInDuration-19.2)<1e-12);
+ assert.ok(Math.abs(p.wasteLossKgInDuration-3.456)<1e-12);
+ assert.ok(Math.abs(p.saleableKgInDuration-169.344)<1e-12);
+ assert.ok(Math.abs(r.closure.productionLossHourlyClosureKgPerHour)<1e-12);
+ assert.ok(Math.abs(r.closure.productionLossDurationClosureKg)<1e-12);
+});
+test("RING production loss balance handles zero waste and full theoretical efficiency",()=>{
+ const e=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(e,{...input,efficiencyPercent:"100",wastePercent:"0"}).result;
+ const p=r.productionLossBalance;
+ assert.equal(p.efficiencyLossKgPerHour,0);
+ assert.equal(p.wasteLossKgPerHour,0);
+ assert.equal(p.saleableKgPerHour,p.theoreticalKgPerHour);
+ assert.equal(p.totalLossKgPerHour,0);
+});
+test("RING process screen exposes separated efficiency and waste loss metrics",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Verim kaynaklı teorik kayıp/);
+ assert.match(source,/Fire\/kayıp kaynaklı net kütle farkı/);
+ assert.match(source,/productionLossDurationClosureKg/);
+ assert.match(source,/Üretim kayıp dengesi:/);
+});
