@@ -1493,7 +1493,7 @@ export function createCalculationCatalogueHistoryRestorePreflightReceipt(plan,op
   }
   const snapshot=readApprovalRecord(plan,[
     "schemaVersion","ready","action","backupRequired","backupStatus",
-    "incomingArchive","currentHistory","incomingRecordCount","issues"
+    "incomingArchive","currentHistory","incomingRecordCount","warnings","issues"
   ],"Catalogue history restore plan");
   if(snapshot.schemaVersion!==1||typeof snapshot.ready!=="boolean"||!Array.isArray(snapshot.issues)) {
     throw new Error("Catalogue history restore plan is invalid.");
