@@ -2,3 +2,11 @@
 .subpanel{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.subpanel h3{margin:0;font-size:1.12rem}.notice{padding:12px 14px;border:1px solid #d8e2e8;border-radius:9px;background:#f6fafb;color:var(--ink);font-size:.86rem}.stock-field{max-width:360px;margin:12px 0}.subpanel .results{margin-top:16px}
 
 @media(max-width:560px){nav{scrollbar-width:thin;scroll-snap-type:x proximity}nav button{scroll-snap-align:start;min-height:44px}input,select,.primary{min-height:44px}fieldset{padding-top:16px}.grid{gap:12px}}
+
+.question-center #technical-question{width:100%;resize:vertical;min-height:110px;margin:8px 0 12px;border:1px solid #bdcbd3;border-radius:10px;padding:13px;font:inherit;line-height:1.5}
+.question-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.question-topic-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
+.question-topic-grid button:hover{border-color:var(--accent);background:var(--soft)}
+.question-topic-grid button strong{font-size:.92rem}.question-topic-grid button span{font-size:.78rem;color:var(--muted)}
+.question-capability{margin-top:18px}
+@media(max-width:560px){.question-topic-grid{grid-template-columns:1fr 1fr}.question-topic-grid button{padding:11px;min-height:84px}}
