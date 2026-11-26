@@ -37,8 +37,11 @@ export function calculateRingProcessChain(engine, input) {
  const reverseTwistDelivery=engine.run("ring.delivery.from-twist",{spindleRpm,twistTpm:reverseTwist.value});
  const independentProduction=engine.run("ring.production.theoretical",{yarnTex,deliverySpeedMMin:delivery.value,spindleCount:activeSpindleCount});
  const rovingTexInput=String(input.rovingTex??"").trim();
+ const finalElastaneTexInput=String(input.finalElastaneTex??"").trim();
  let rovingBalance=null;
+ let coreYarnBalance=null;
  const rovingTraces=[];
+ const coreYarnTraces=[];
  if(rovingTexInput){
   const rovingTex=read(rovingTexInput,"Fitil numarası (tex)");
   const draft=engine.run("ring.roving.total-draft",{rovingTex,outputTex:yarnTex});
@@ -53,7 +56,19 @@ export function calculateRingProcessChain(engine, input) {
    massFlowDifferenceKgPerHour:consumption.value-theoretical.value,
    relativeDifferencePercent:theoretical.value===0?null:Math.abs(consumption.value-theoretical.value)/theoretical.value*100});
  }
- const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction,...rovingTraces];
+ if(finalElastaneTexInput){
+  const finalElastaneTex=read(finalElastaneTexInput,"Çekim sonrası elastan tex");
+  if(finalElastaneTex>=yarnTex) throw new Error("Çekim sonrası elastan tex, toplam iplik tex değerinden küçük olmalıdır.");
+  const sheathTex=yarnTex-finalElastaneTex;
+  const componentInput={sheathTex,finalElastaneTex,deliverySpeedMMin:delivery.value,spindleCount:activeSpindleCount,efficiencyPercent:100};
+  const sheath=engine.run("ring.core-yarn.sheath-consumption",componentInput);
+  const elastane=engine.run("ring.core-yarn.elastane-consumption",componentInput);
+  const total=engine.run("ring.core-yarn.total-consumption",componentInput);
+  const componentPercent=engine.run("ring.core-yarn.elastane-percent-from-tex",{totalYarnTex:yarnTex,finalElastaneTex});
+  coreYarnTraces.push(sheath,elastane,total,componentPercent);
+  coreYarnBalance=Object.freeze({finalElastaneTex,sheathTex,elastanePercent:componentPercent.value,sheathKgPerHour:sheath.value,elastaneKgPerHour:elastane.value,totalComponentKgPerHour:total.value,yarnProductionKgPerHour:theoretical.value,massFlowDifferenceKgPerHour:total.value-theoretical.value,relativeDifferencePercent:Math.abs(total.value-theoretical.value)/theoretical.value*100});
+ }
+ const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction,...rovingTraces,...coreYarnTraces];
  const difference=delivery.value-reverse.value;
  const relativeDifferencePercent=reverse.value===0?0:Math.abs(difference)/reverse.value*100;
  const closure=Object.freeze({
@@ -63,7 +78,8 @@ export function calculateRingProcessChain(engine, input) {
   reverseTwistDifference:reverseTwist.value-twistTpm,
   twistRoundTripDeliveryDifference:reverseTwistDelivery.value-twistDelivery.value,
   theoreticalProductionDifference:independentProduction.value-theoretical.value,
-  ...(rovingBalance?{rovingMassFlowDifferenceKgPerHour:rovingBalance.massFlowDifferenceKgPerHour}:{})
+  ...(rovingBalance?{rovingMassFlowDifferenceKgPerHour:rovingBalance.massFlowDifferenceKgPerHour}:{}),
+  ...(coreYarnBalance?{coreYarnMassFlowDifferenceKgPerHour:coreYarnBalance.massFlowDifferenceKgPerHour}:{})
  });
  return Object.freeze({result:Object.freeze({
   deliverySpeedMMin:delivery.value,theoreticalKgPerHour:theoretical.value,
@@ -73,7 +89,7 @@ export function calculateRingProcessChain(engine, input) {
   yarnNm:countNm.value,yarnNe:countNe.value,nmRoundTripTex:nmRoundTrip.value,neRoundTripTex:neRoundTrip.value,
   twistTpi:twistTpi.value,twistDeliverySpeedMMin:twistDelivery.value,reverseTwistTpm:reverseTwist.value,
   reverseTwistDeliverySpeedMMin:reverseTwistDelivery.value,independentTheoreticalKgPerHour:independentProduction.value,closure,
-  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance
+  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance,coreYarnBalance
  }),traces:Object.freeze(traces)});
 }
 
@@ -86,6 +102,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
    <fieldset><legend>1. İplik ve ring çalışma girdileri</legend><div class="grid">
     <label>İplik numarası (tex)<input name="yarnTex" inputmode="decimal" placeholder="Doğrulanmış tex değeri" required></label>
     <label>Fitil numarası (tex · isteğe bağlı)<input name="rovingTex" inputmode="decimal" placeholder="Doğrulanmış fitil tex değeri"></label>
+    <label>Çekim sonrası elastan (tex · isteğe bağlı)<input name="finalElastaneTex" inputmode="decimal" placeholder="Ölçülen / doğrulanmış final tex"></label>
     <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
     <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
     <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ adedi" required></label>
@@ -121,9 +138,11 @@ export function renderRingProcessEngineeringScreen(engine, app) {
      <article class="metric"><span>İplik numarası eşdeğerleri</span><strong>${fmt(r.yarnNm)} Nm · ${fmt(r.yarnNe)} Ne</strong><small>Geri dönüş: ${fmt(r.nmRoundTripTex)} / ${fmt(r.neRoundTripTex)} tex</small></article>
      <article class="metric"><span>Büküm eşdeğeri</span><strong>${fmt(r.twistTpi)} TPI</strong><small>Geri hesap: ${fmt(r.reverseTwistTpm)} TPM</small></article>
      <article class="metric"><span>Bağımsız üretim formülü</span><strong>${fmt(r.independentTheoreticalKgPerHour)} kg/saat</strong><small>Hedef üretim modülüyle karşılaştırma</small></article>
+     ${r.coreYarnBalance?`<article class="metric"><span>Özlü iplik kılıf tex</span><strong>${fmt(r.coreYarnBalance.sheathTex)} tex</strong></article><article class="metric"><span>Çekim sonrası elastan payı</span><strong>${fmt(r.coreYarnBalance.elastanePercent)}%</strong><small>${fmt(r.coreYarnBalance.finalElastaneTex)} tex</small></article><article class="metric"><span>Kılıf tüketimi</span><strong>${fmt(r.coreYarnBalance.sheathKgPerHour)} kg/saat</strong></article><article class="metric"><span>Elastan tüketimi</span><strong>${fmt(r.coreYarnBalance.elastaneKgPerHour)} kg/saat</strong></article><article class="metric"><span>Toplam bileşen tüketimi</span><strong>${fmt(r.coreYarnBalance.totalComponentKgPerHour)} kg/saat</strong></article><article class="metric"><span>Özlü iplik kütle akışı farkı</span><strong>${fmt(r.coreYarnBalance.massFlowDifferenceKgPerHour)} kg/saat</strong><small>Bağıl fark: ${fmt(r.coreYarnBalance.relativeDifferencePercent)}%</small></article>`:""}
      ${r.rovingBalance?`<article class="metric"><span>Fitil toplam çekimi</span><strong>${fmt(r.rovingBalance.totalDraft)} kat</strong><small>Fitil / çıkış iplik tex</small></article><article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.rovingBalance.feedSpeedMMin)} m/dak</strong></article><article class="metric"><span>Hesaplanan fitil tüketimi</span><strong>${fmt(r.rovingBalance.rovingConsumptionKgPerHour)} kg/saat</strong><small>Verim %100, fire %0 teorik karşılaştırma</small></article><article class="metric"><span>Fitil–iplik kütle akışı farkı</span><strong>${fmt(r.rovingBalance.massFlowDifferenceKgPerHour)} kg/saat</strong><small>Bağıl fark: ${fmt(r.rovingBalance.relativeDifferencePercent)}%</small></article>`:""}
     </div>
     ${r.rovingBalance?`<p class="hint">Fitil–iplik kütle dengesi, fitil ve iplik kütle akışlarını verim %100 ve fire %0 teorik bazında karşılaştırır. Gerçek proses kaybı veya makine kabul limiti değildir.</p>`:""}
+    ${r.coreYarnBalance?`<p class="hint">Özlü iplik bileşen dengesi, çekim sonrası elastan tex ve kılıf tex toplamını nihai iplik tex ile eşleştirir. Kılıf ve elastan tüketimleri aynı ring çıkış uzunluğu ve aktif iğ sayısında, verim %100 teorik bazında hesaplanır. Beslenen ham elastan dtex değeri değildir; çekim sonrası final elastan tex girilmelidir. Makine kabul toleransı veya proses uygunluğu sonucu değildir.</p>`:""}
     <p class="hint">Modüller arası kapanış farkları: Nm→tex ${fmt(r.closure.nmTexDifference)} · Ne→tex ${fmt(r.closure.neTexDifference)} · büküm/çıkış hızı ${fmt(r.closure.twistDeliveryDifference)} m/dak · ters büküm ${fmt(r.closure.reverseTwistDifference)} TPM · üretim ${fmt(r.closure.theoreticalProductionDifference)} kg/saat. Bunlar matematiksel farklardır; keyfî tolerans veya makine kabul limiti değildir.</p>
     <p class="hint">Kontrol girdileri: ${fmt(r.yarnTex)} tex · ${fmt(r.spindleRpm)} dev/dak · ${fmt(r.twistTpm)} TPM · ${fmt(r.activeSpindleCount)} aktif iğ · verim ${fmt(r.efficiencyPercent)}% · fire ${fmt(r.wastePercent)}%.</p>
     ${renderCalculationTraceList(calc.traces,"Proses zinciri formül izi")}`;
