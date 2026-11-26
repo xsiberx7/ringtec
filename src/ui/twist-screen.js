@@ -1,4 +1,5 @@
 import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { renderCalculationTraceList } from "./calculation-trace.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
@@ -65,14 +66,6 @@ export function renderTwistScreen(engine, app) {
     try {
       const values = Object.fromEntries(new FormData(form).entries());
       const result = calculateTwistResults(engine, values);
-      const traceHtml = result.traces.map((trace, index) => `
-        <article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong>
-          <span>Formül: ${safe(trace.formula)}</span>
-          <span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span>
-          <span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span>
-          <span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span>
-          <span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span>
-        </article>`).join("");
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Büküm teknik değerleri</h3></div><span class="pill">Teorik hesap</span></div>
         <div class="results-grid">
@@ -81,7 +74,7 @@ export function renderTwistScreen(engine, app) {
           <article class="metric"><span>Büküm karşılığı</span><strong>${fmt(result.tpi)} TPI</strong></article>
           <article class="metric"><span>İğ devri ve TPM'den çıkış hızı</span><strong>${fmt(result.delivery)} m/dak</strong></article>
         </div>
-        <div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traceHtml}</div>
+        ${renderCalculationTraceList(result.traces)}
         <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne</p>`;
       output.hidden = false;
       saveCalculationHistory(storage, {
