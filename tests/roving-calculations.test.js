@@ -1,4 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { coreYarnFromComponents, coreYarnComponentConsumption, ringYarnProductionKgPerHour, elastaneConsumptionKgPerHour } from '../src/core/core-yarn-calculations.js';
 import { createRieterRingCalculationEngine } from '../src/core/rieter-ring-calculation-engine.js';
 import { createCalculationRegistry, listCalculations, runRegisteredCalculation } from '../src/core/calculation-registry.js';
 import { createCalculationEngine } from '../src/core/calculation-engine.js';
@@ -87,4 +88,50 @@ test('fitil türetilmiş sayısal sonuçlarda taşma, sıfıra yuvarlanma ve gü
  assert.throws(()=>rovingBobbinMassFromLength(Number.MAX_VALUE,Number.MAX_VALUE),/sonlu/);
  assert.throws(()=>rovingTargetRuntime(Number.MAX_VALUE,Number.MIN_VALUE),/sonlu/);
  assert.throws(()=>rovingBobbinsForTargetMass(1e16,1),/güvenli tam sayı/);
+});
+
+
+test('özlü iplikte fitil ve elastan beslemeleri nihai bileşen tüketimiyle uzlaşır',()=>{
+ const cases=[
+  {sheathTex:19,rovingDraft:10,undraftedElastaneTex:4,elastaneDraft:4,delivery:20,spindles:1000,efficiency:90,waste:0},
+  {sheathTex:28.5,rovingDraft:12,undraftedElastaneTex:6,elastaneDraft:3,delivery:24,spindles:800,efficiency:87,waste:5},
+  {sheathTex:9.6,rovingDraft:15,undraftedElastaneTex:2,elastaneDraft:2.5,delivery:30,spindles:1200,efficiency:95,waste:8}
+ ];
+ for(const c of cases){
+  const rovingTex=c.sheathTex*c.rovingDraft;
+  const final=coreYarnFromComponents(c.sheathTex,c.undraftedElastaneTex,c.elastaneDraft);
+  const component=coreYarnComponentConsumption({
+   sheathTex:c.sheathTex,finalElastaneTex:final.finalElastaneTex,
+   deliverySpeedMMin:c.delivery,spindleCount:c.spindles,efficiencyPercent:c.efficiency
+  });
+  const roving=rovingConsumptionKgPerHour({
+   rovingTex,deliverySpeedMMin:c.delivery,totalDraft:c.rovingDraft,
+   spindleCount:c.spindles,efficiencyPercent:c.efficiency,wastePercent:c.waste
+  });
+  const elastaneFeedSpeed=c.delivery/c.elastaneDraft;
+  const elastaneFeed=elastaneConsumptionKgPerHour({
+   elastaneDtex:c.undraftedElastaneTex*10,feedSpeedMMin:elastaneFeedSpeed,
+   spindleCount:c.spindles,efficiencyPercent:c.efficiency
+  });
+  const total=ringYarnProductionKgPerHour({
+   yarnTex:final.totalYarnTex,deliverySpeedMMin:c.delivery,
+   spindleCount:c.spindles,efficiencyPercent:c.efficiency
+  });
+  assert.ok(Math.abs(roving.scenarioOutputKgPerHour-component.sheathKgPerHour)<1e-10);
+  assert.ok(Math.abs(roving.requiredRovingKgPerHour-component.sheathKgPerHour/(1-c.waste/100))<1e-10);
+  assert.ok(Math.abs(elastaneFeed.scenarioKgPerHour-component.elastaneKgPerHour)<1e-10);
+  assert.ok(Math.abs(component.totalKgPerHour-total.scenarioKgPerHour)<1e-10);
+  assert.ok(Math.abs(component.sheathKgPerHour+component.elastaneKgPerHour-total.scenarioKgPerHour)<1e-10);
+  assert.ok(Math.abs(final.sheathPercent+final.elastanePercent-100)<1e-10);
+ }
+});
+
+test('fitil ve elastan kütle dengesi kayıp ve verim sınırlarında tutarlı kalır',()=>{
+ const common={rovingTex:190,deliverySpeedMMin:20,totalDraft:10,spindleCount:1000};
+ const noLoss=rovingConsumptionKgPerHour({...common,efficiencyPercent:100,wastePercent:0});
+ const fullEfficiency=coreYarnComponentConsumption({sheathTex:19,finalElastaneTex:1,deliverySpeedMMin:20,spindleCount:1000,efficiencyPercent:100});
+ assert.ok(Math.abs(noLoss.requiredRovingKgPerHour-fullEfficiency.sheathKgPerHour)<1e-12);
+ const noProduction=rovingConsumptionKgPerHour({...common,efficiencyPercent:0,wastePercent:15});
+ assert.equal(noProduction.scenarioOutputKgPerHour,0);
+ assert.equal(noProduction.requiredRovingKgPerHour,0);
 });
