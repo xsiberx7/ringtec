@@ -240,3 +240,7 @@ Keep result trace input records null-prototype and frozen, so absent optional ke
 
 ## Stage 77 — result trace envelope contract
 Verify the exact public result field set and the alignment of the immutable identity descriptor with the trace envelope. Confirm provenance, assumptions and input snapshots remain immutable and the input record remains prototype-isolated at the public engine boundary. No formulas, units, machine assumptions or operational workflows are changed.
+
+
+## Stage 78 — facade metadata snapshot isolation
+Verify that caller mutation after registration cannot alter nested input schemas, enum arrays, assumptions or provenance in registration results, lookup results, inventory snapshots or later calculation traces. Verify each public nested collection remains immutable. No formulas, units, machine assumptions or operational workflows are changed.

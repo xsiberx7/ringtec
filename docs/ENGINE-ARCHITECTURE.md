@@ -123,3 +123,7 @@ Returned calculation trace inputs now retain a null prototype as well as immutab
 
 ## Result trace envelope contract (Stage 77)
 The execution result envelope has a fixed public field set. Its immutable identity descriptor must align with the envelope's calculation ID, domain, version, formula and output unit. Provenance, assumptions and input snapshots remain frozen; input snapshots retain a null prototype. Regression coverage verifies the complete contract on the public engine facade without changing any engineering formula or unit.
+
+
+## Facade metadata snapshot isolation (Stage 78)
+The public registration, lookup and inventory projections must retain detached immutable snapshots of nested input schemas, enum arrays, assumptions and provenance. Mutating caller-owned source objects after registration must not alter any public metadata view or later result trace. This is an immutability and provenance-integrity guarantee; it does not certify the truth of a source or change any engineering formula.

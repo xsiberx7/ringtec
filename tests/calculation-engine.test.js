@@ -456,3 +456,58 @@ test("engine successful batch returns immutable ordered metadata without executo
  }
  assert.equal(engine.list().length,2);
 });
+
+
+test("facade metadata snapshots isolate caller-owned nested schema and trace collections", () => {
+ const engine=createCalculationEngine();
+ const enumValues=["tex","dtex"];
+ const inputSpec={name:"unit",type:"string",enum:enumValues,required:false};
+ const inputs=[{name:"amount",type:"number",required:true},inputSpec];
+ const assumptions=["fixture assumption"];
+ const provenance={sourceType:"test",reference:"stage-78-fixture",revision:"1"};
+ const definition={
+  id:"ring.test.facade-metadata-snapshot",
+  label:"Metadata snapshot fixture",
+  domain:"ring-spinning",
+  inputs,
+  outputUnit:"tex",
+  formula:"amount",
+  version:"1.0.0",
+  source:"fixture",
+  provenance,
+  assumptions,
+  calculate:({amount})=>amount,
+ };
+ const registered=engine.register(definition);
+ enumValues.push("kg");
+ inputSpec.name="changed";
+ inputs.push({name:"unexpected"});
+ assumptions[0]="changed assumption";
+ assumptions.push("injected assumption");
+ provenance.reference="changed-reference";
+ definition.formula="changed formula";
+
+ const stored=engine.get("ring.test.facade-metadata-snapshot");
+ const listed=engine.list()[0];
+ for(const metadata of [registered,stored,listed]){
+  assert.equal(metadata.formula,"amount");
+  assert.equal(metadata.inputs.length,2);
+  assert.equal(metadata.inputs[1].name,"unit");
+  assert.deepEqual(metadata.inputs[1].enum,["tex","dtex"]);
+  assert.deepEqual(metadata.assumptions,["fixture assumption"]);
+  assert.equal(metadata.provenance.reference,"stage-78-fixture");
+  assert.ok(Object.isFrozen(metadata));
+  assert.ok(Object.isFrozen(metadata.inputs));
+  assert.ok(Object.isFrozen(metadata.inputs[1]));
+  assert.ok(Object.isFrozen(metadata.inputs[1].enum));
+  assert.ok(Object.isFrozen(metadata.assumptions));
+  assert.ok(Object.isFrozen(metadata.provenance));
+  assert.throws(()=>metadata.inputs[1].enum.push("kg"),TypeError);
+  assert.throws(()=>{metadata.provenance.reference="mutated";},TypeError);
+ }
+ const result=engine.run("ring.test.facade-metadata-snapshot",{amount:7});
+ assert.equal(result.value,7);
+ assert.deepEqual(result.assumptions,["fixture assumption"]);
+ assert.equal(result.provenance.reference,"stage-78-fixture");
+ assert.equal(result.formula,"amount");
+});
