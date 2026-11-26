@@ -14,7 +14,7 @@ test("mobile viewport supports display cutouts and edge-to-edge safe areas", () 
 test("modern shell provides responsive layouts and mobile touch targets", () => {
   assert.match(css, /@media\s*\(max-width:\s*560px\)/);
   assert.match(css, /@media\s*\(min-width:\s*900px\)/);
-  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /button, input, select \{ min-height:\s*48px; \}/);
   assert.match(css, /touch-action:\s*manipulation/);
 });
 
