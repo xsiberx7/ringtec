@@ -265,7 +265,7 @@ test("registration accepts only canonical lowercase segmented calculation IDs", 
   "ring/test/slash",
   "ring_test_underscore",
   "ring.test\ncontrol"
- ]) assert.throws(()=>registerCalculation(registry,{...definition,id}),/Calculation id must use lowercase/);
+ ]) assert.throws(()=>registerCalculation(registry,{...definition,id}),/lowercase dot\\/hyphen-separated/);
  for(const id of ["ring.valid","ring.roving.count-to-tex","ring.v2.metric-alpha"]) {
   const added=registerCalculation(registry,{...definition,id});
   assert.equal(added.id,id);
