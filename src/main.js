@@ -12,6 +12,7 @@ import{renderYarnCountConversionScreen}from"./ui/count-conversion-screen.js";
 import{renderCoreYarnCountScreen}from"./ui/core-yarn-count-screen.js";
 import{renderQualityIndicatorsScreen}from"./ui/quality-indicators-screen.js";
 import{renderRingKinematicsScreen}from"./ui/ring-kinematics-screen.js";
+import{renderG38MachineLengthScreen}from"./ui/g38-machine-length-screen.js";
 import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-screen.js";
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
@@ -65,6 +66,7 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);
  else if(b.dataset.panel==="quality")renderQualityIndicatorsScreen(engine,app);
  else if(b.dataset.panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);
+ else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="ring-process-engineering")renderRingProcessEngineeringScreen(engine,app);
  else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);
  else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app);
