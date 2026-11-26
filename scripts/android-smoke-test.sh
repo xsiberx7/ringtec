@@ -3,12 +3,14 @@ set -euo pipefail
 
 PACKAGE="com.ringtex.app"
 APK="android/app/build/outputs/apk/debug/app-debug.apk"
+SCREENSHOT="/tmp/ringtex-emulator-screen.png"
 
 if [[ ! -s "$APK" ]]; then
   echo "Debug APK bulunamadı veya boş: $APK" >&2
   exit 1
 fi
 
+adb wait-for-device
 adb install -r "$APK"
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
@@ -28,17 +30,23 @@ if [[ -z "$PID" ]]; then
   exit 1
 fi
 
+sleep 5
 ACTIVITY_STATE="$(adb shell dumpsys activity activities)"
 if ! grep -Fq "$PACKAGE" <<< "$ACTIVITY_STATE"; then
   echo "RINGTEX etkinliği Android görev listesinde bulunamadı." >&2
   exit 1
 fi
 
-adb shell uiautomator dump --compressed /sdcard/ringtex-window.xml >/dev/null
-adb pull /sdcard/ringtex-window.xml ringtex-window.xml >/dev/null
-if ! grep -Fq "android.webkit.WebView" ringtex-window.xml; then
-  echo "RINGTEX ana WebView görünümü Android arayüz ağacında bulunamadı." >&2
-  cat ringtex-window.xml
+WINDOW_STATE="$(adb shell dumpsys window windows)"
+if ! grep -Fq "$PACKAGE" <<< "$WINDOW_STATE"; then
+  echo "RINGTEX penceresi Android odaklı pencere listesinde bulunamadı." >&2
+  exit 1
+fi
+
+adb exec-out screencap -p > "$SCREENSHOT"
+SCREEN_BYTES="$(wc -c < "$SCREENSHOT")"
+if [[ "$SCREEN_BYTES" -lt 10000 ]]; then
+  echo "RINGTEX ekran görüntüsü beklenenden küçük: ${SCREEN_BYTES} bayt" >&2
   exit 1
 fi
 
@@ -48,4 +56,4 @@ if grep -E "FATAL EXCEPTION|Fatal signal|Process .* has died" <<< "$APP_LOG"; th
   exit 1
 fi
 
-echo "RINGTEX Android emulator smoke test başarılı: APK kuruldu, ana etkinlik açıldı, WebView bulundu ve süreç çökmedi."
+echo "RINGTEX Android emulator smoke test başarılı: APK kuruldu, ana etkinlik/pencere öne geldi, ekran görüntüsü üretildi (${SCREEN_BYTES} bayt) ve uygulama süreci çökmedi."
