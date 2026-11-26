@@ -17,6 +17,8 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Net kops iplik kütlesi ve tex değerinden teorik iplik uzunluğu; iplik uzunluğu ve tex değerinden net kütle; eşit kütle/uzunlukta farklı iplik numaralarının karşılaştırılması.
 - Brüt kops ağırlığı ve masura darasından net kops kütlesi; hedef net kilogram için gereken tam kops adedi ve planlanan net kütle.
 - Kaynak, formül, birim, varsayım ve sürüm izlenebilirliği.
+- Hedef üretim planında iplik numarası dönüşümü ve tüm kanonik hedef planı adımları formül iziyle gösterilir; son 30 hesaplama girilen senaryo değerleriyle cihazda saklanabilir ve temizlenebilir.
+
 - İplik numarası dönüşümünde, büküm ve ileri/ters çekim hesaplamalarında her canonical hesaplama adımının formül izi, sürümü, girdileri ve kaynak durumu gösterilir. Son 30 hesaplama cihazda çevrimdışı saklanabilir ve temizlenebilir; çekim geçmişi ileri hesapta toplam çekimi, ters hesapta gerekli ön silindir devrini ve kullanılan girdileri içerir.
 
 ## Kesin kapsam dışı
