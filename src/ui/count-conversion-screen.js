@@ -1,4 +1,5 @@
 import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { renderCalculationTraceList } from "./calculation-trace.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 }).format(value);
 const units = ["tex", "dtex", "Nm", "Ne"];
@@ -65,18 +66,10 @@ export function renderYarnCountConversionScreen(engine, app) {
       const values = Object.fromEntries(new FormData(form).entries());
       const calculation = calculateYarnCountConversion(engine, values);
       const input = Number(String(values.value).trim().replace(",", "."));
-      const traceHtml = calculation.traces.map((trace, index) => `
-        <article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong>
-          <span>Formül: ${safe(trace.formula)}</span>
-          <span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span>
-          <span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span>
-          <span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span>
-          <span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span>
-        </article>`).join("");
       output.innerHTML = `<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>İplik numarası dönüşümü</h3></div><span class="pill">İzlenebilir hesap</span></div>
         <div class="results-grid"><article class="metric"><span>Giriş değeri</span><strong>${fmt(input)} ${safe(values.fromUnit)}</strong></article>
         <article class="metric featured"><span>Dönüştürülmüş değer</span><strong>${fmt(calculation.value)} ${safe(values.toUnit)}</strong></article></div>
-        <div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traceHtml}</div>`;
+        ${renderCalculationTraceList(calculation.traces)}`;
       output.hidden = false;
       saveCalculationHistory(storage, {
         calculationId: "ring.count.conversion-workflow",
