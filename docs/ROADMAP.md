@@ -751,3 +751,8 @@ Birleşik RING proses ekranına isteğe bağlı dolu kop ağırlığı, boş mas
 ## Stage 192 — kop teorik oluşum süresi ve üretim süresinde kop eşdeğeri
 
 Stage 191 tartılmış kop net kütlesi ve iplik uzunluğu dengesini genişlet. Bir kopun teorik iplik uzunluğunu mevcut ring çıkış hızına bölerek tek iğ için ideal oluşum süresini dakika/saat cinsinden hesapla. Girilen çalışma süresinin senaryolu toplam net üretimini kop net gramına bölerek teorik kop eşdeğeri, tam kop eşdeğeri, kalan net iplik gramı, kısmi kop dolum oranı ve saatlik kop eşdeğerini göster. Kapanışta tam kop kütlesi + kalan kütle toplamının senaryolu net üretime eşitliğini doğrula. Sonuçlar gerçek doffing/kop değiştirme çevrimi, makine zamanlaması veya fiilî kop sayımı değildir; tek iğ sabit çıkış hızı varsayımı ve toplam üretimden teorik eşdeğer yaklaşımı açıkça belirtilir. Tüm girdiler kullanıcı tarafından tartılmış/doğrulanmış kalır; makineye özgü varsayılan, limit veya ayar önerisi eklenmez. Önceki kop paketi, kütle dengesi ve tüm RING modülleri korunur.
+
+
+## Stage 193 — aktif iğ başına kop ve net iplik dağılımı
+
+Stage 192 toplam makine teorik kop eşdeğeri hesabını, girilen aktif iğ sayısı üzerinden eşit teorik dağılıma ayır. Aktif iğ başına net iplik gramı, kop eşdeğeri, tam kop eşdeğeri, kalan net iplik gramı ve kısmi dolum oranını hesapla. Makine toplamı ile iğ başına değerlerin çarpımını kütle ve kop eşdeğeri kapanışlarıyla doğrula. Toplam makine kop eşdeğerini değiştirmeden aktif iğ sayısının iğ başına eşdeğere etkisini test et. Eşit dağılımın yalnızca teorik varsayım olduğunu; gerçek iğ bazlı ölçüm, farklı kop dolumları, iğ duruşları veya fiilî doffing sayımı olmadığını açıkça belirt. Mevcut kullanıcı girdileri, paket hesabı, proses zinciri ve tüm kalıcı RING modülleri korunur.
