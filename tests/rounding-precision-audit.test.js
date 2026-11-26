@@ -26,3 +26,11 @@ test("rounding rejects invalid values and precision settings", () => {
 test("rounding rejects overflow instead of returning a non-finite result", () => {
   assert.throws(() => roundResult(1e308, 2), /hesaplanabilir bir sayı değil/);
 });
+
+test("rounding normalizes negative zero while preserving signed half-step behavior", () => {
+  const negativeZero = roundResult(-0.0001, 2);
+  assert.equal(negativeZero, 0);
+  assert.equal(Object.is(negativeZero, -0), false);
+  assert.equal(roundResult(-1.5, 0), -1);
+  assert.equal(roundResult(1.5, 0), 2);
+});
