@@ -1,4 +1,5 @@
 import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
+import{renderPermanentModuleNavigation}from"./app/module-catalog.js";
 import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
 import{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
 import{renderElastaneAdvancedScreen}from"./ui/elastane-advanced-screen.js";
@@ -16,6 +17,7 @@ import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+renderPermanentModuleNavigation(document.querySelector("nav"));
 function panel(){return `
 <section class="panel"><div class="panel-heading"><div><p class="eyebrow">RIETER RING · TEKNİK HESAPLAMA</p><h2>Fitil bobini bitiş süresi</h2></div><span class="pill">Teorik hesap</span></div>
 <p class="intro">Bobin ağırlığı, fitil numarası ve ring çalışma değerlerinden bobinin tahmini bitiş süresini ve makinenin toplam fitil tüketimini hesaplayın.</p>
