@@ -5,7 +5,8 @@ import {
   createCalculationCatalogueHistoryRecord,
   auditCalculationCatalogueHistoryContinuity,
   createCalculationCatalogueHistoryChain,
-  auditCalculationCatalogueHistory
+  auditCalculationCatalogueHistory,
+  summarizeCalculationCatalogueHistory
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0") {
@@ -120,4 +121,38 @@ test("combined history audit reports record substitution against a valid chain",
   assert.equal(report.recordsBound,false);
   assert.equal(report.valid,false);
   assert.equal(report.issues[0].reason,"record-fingerprint-mismatch");
+});
+
+
+test("history summary reports per-release catalogue changes and aggregate totals",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const report=summarizeCalculationCatalogueHistory([record(a,b),record(b,c)]);
+  assert.equal(report.schemaVersion,1);
+  assert.equal(report.recordCount,2);
+  assert.equal(report.changes.length,2);
+  assert.equal(report.totals.changedCalculations,2);
+  assert.equal(report.totals.metadataOnly,2);
+  assert.equal(report.changes[0].changedCalculations,1);
+  assert.deepEqual(report.changes[0].changed[0].changedFields,["label"]);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.totals));
+  assert.ok(Object.isFrozen(report.changes[0].changed[0].changedFields));
+});
+
+test("history summary rejects tampered records instead of reporting misleading totals",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const valid=record(a,b);
+  const tampered={...valid,release:{...valid.release,status:"approved"}};
+  assert.throws(()=>summarizeCalculationCatalogueHistory([tampered]),/invalid record at index 0/);
+});
+
+test("empty history summary returns zeroed immutable totals",()=>{
+  const report=summarizeCalculationCatalogueHistory([]);
+  assert.equal(report.recordCount,0);
+  assert.equal(report.totals.addedCalculations,0);
+  assert.equal(report.totals.potentiallyBreaking,0);
+  assert.deepEqual(report.changes,[]);
 });

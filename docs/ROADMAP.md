@@ -300,3 +300,7 @@ Audit ordered catalogue history records for exact transition continuity: each re
 
 ## Stage 92 — Unified catalogue history integrity report
 Combine chain structure, supplied-record binding and catalogue transition continuity into one immutable report. Preserve separate validity flags for each layer and indexed issue details; do not collapse distinct failure causes. The report is in-memory and non-cryptographic.
+
+
+## Stage 93 — Catalogue history change summary
+Provide immutable per-record and aggregate change summaries derived by recomputing diffs from verified snapshots. Include module/calculation additions, removals, moves, changed fields and compatibility classifications; reject invalid records.

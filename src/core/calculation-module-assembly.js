@@ -574,3 +574,69 @@ export function auditCalculationCatalogueHistory(records, chain) {
     issues:frozenIssues
   });
 }
+
+
+export function summarizeCalculationCatalogueHistory(records) {
+  const entries = snapshotArray(records, "Catalogue history summary records");
+  const changes = [];
+  const totals = {
+    addedModules:0,
+    removedModules:0,
+    addedCalculations:0,
+    removedCalculations:0,
+    movedCalculations:0,
+    changedCalculations:0,
+    potentiallyBreaking:0,
+    reviewRequired:0,
+    metadataOnly:0
+  };
+  for (let index=0; index<entries.length; index++) {
+    const verification=verifyCalculationCatalogueHistoryRecord(entries[index]);
+    if (!verification.valid) throw new Error("History summary includes an invalid record at index "+index+".");
+    const item=readApprovalRecord(entries[index],["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"History record");
+    const before=catalogueMetadataSnapshot(item.previousCatalogue);
+    const after=catalogueMetadataSnapshot(item.currentCatalogue);
+    const diff=compareCalculationCatalogues(before,after);
+    const changed=diff.changedCalculations.map((entry)=>Object.freeze({
+      id:entry.id,
+      changedFields:Object.freeze([...entry.changedFields]),
+      compatibility:entry.compatibility
+    }));
+    const summary={
+      index,
+      previousCalculationCount:before.calculationCount,
+      currentCalculationCount:after.calculationCount,
+      addedModules:diff.addedModules.length,
+      removedModules:diff.removedModules.length,
+      addedCalculations:diff.addedCalculations.length,
+      removedCalculations:diff.removedCalculations.length,
+      movedCalculations:diff.movedCalculations.length,
+      changedCalculations:changed.length,
+      compatibilityRisk:diff.compatibilityRisk,
+      addedModuleNames:Object.freeze([...diff.addedModules]),
+      removedModuleNames:Object.freeze([...diff.removedModules]),
+      addedCalculationIds:Object.freeze([...diff.addedCalculations]),
+      removedCalculationIds:Object.freeze([...diff.removedCalculations]),
+      movedCalculationIds:Object.freeze([...diff.movedCalculations]),
+      changed
+    };
+    totals.addedModules+=summary.addedModules;
+    totals.removedModules+=summary.removedModules;
+    totals.addedCalculations+=summary.addedCalculations;
+    totals.removedCalculations+=summary.removedCalculations;
+    totals.movedCalculations+=summary.movedCalculations;
+    totals.changedCalculations+=summary.changedCalculations;
+    for(const change of changed){
+      if(change.compatibility==="potentially-breaking") totals.potentiallyBreaking++;
+      else if(change.compatibility==="review-required") totals.reviewRequired++;
+      else if(change.compatibility==="metadata-only") totals.metadataOnly++;
+    }
+    changes.push(Object.freeze(summary));
+  }
+  return Object.freeze({
+    schemaVersion:1,
+    recordCount:entries.length,
+    totals:Object.freeze(totals),
+    changes:Object.freeze(changes)
+  });
+}

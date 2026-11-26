@@ -85,3 +85,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Unified catalogue history audit (Stage 92)
 `auditCalculationCatalogueHistory(records, chain)` combines chain verification, record-to-link fingerprint binding and adjacent catalogue transition continuity. The immutable report exposes separate validity flags, checked transition count, head fingerprint when the chain is valid, and scoped issue details. It remains non-cryptographic in-memory integrity checking, not authenticated or persistent audit storage.
+
+
+### Catalogue history change summary (Stage 93)
+`summarizeCalculationCatalogueHistory(records)` verifies each record fingerprint, recomputes the catalogue diff from previous/current metadata snapshots, and returns immutable per-record summaries plus aggregate counts. It does not trust stored comparison fields for the summary and does not modify formulas or release decisions.
