@@ -469,3 +469,7 @@ Planlayıcıda zorunlu sayısal alanların geçerliliğini ve pozitif değerleri
 
 ## Stage 132 — Çekim bölgeleri ayrıntısı
 Üç silindirli teorik karşılaştırma çıktısında koparma çekimi, ana çekim, bunların toplamı ve silindir hızları ile doğrusal yoğunluktan hesaplanan toplam çekim arasındaki yüzde fark gösterilir. Tüm hesaplar mevcut kanonik çekim formüllerini çağırır; sonuçlar makine ayarı veya arıza teşhisi değildir.
+
+
+## Stage 133 — Merkezi teknik soru ekranı
+Ana navigasyonun ilk öğesi ve uygulamanın açılış ekranı `Tekstil Teknik Soru Merkezi` olarak konumlandırıldı. Konu kartları mevcut numara, çekim, büküm, üretim, fitil, KOPS ve kalite ekranlarına yönlendirir. Metin sorusu için sınırlı anahtar kelime yönlendirmesi vardır; serbest metinli yapay zekâ yanıt servisi henüz bağlı değildir ve bu durum kullanıcıya açıkça bildirilir. Sayısal hesaplama yalnızca mevcut hesaplama ekranlarında yapılır.
