@@ -498,3 +498,47 @@ test("measurement report exposes optional correlation entry and method distincti
   assert.match(source, /FIRST_ORDER_COVARIANCE/);
   assert.match(source, /Korelasyon matrisi girilirse kovaryans terimleri kullanılır/);
 });
+
+
+test("measurement error propagation adds deterministic symmetric 2n nonlinear comparison points", () => {
+  const result = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward,
+    measurements_inputTex:"99;101",
+    measurements_outputTex:"19;21",
+    measurements_frontRollerRpm:"299;301"
+  });
+  assert.equal(result.nonlinearMethod, "SYMMETRIC_CUBATURE_2N");
+  assert.equal(result.nonlinearPointCount, 6);
+  for (const item of Object.values(result.nonlinearComparison)) {
+    assert.equal(item.pointCount, 6);
+    assert.ok(Number.isFinite(item.mean));
+    assert.ok(Number.isFinite(item.standardDeviation));
+    assert.ok(item.min <= item.max);
+    assert.ok(item.standardDeviation >= 0);
+  }
+});
+
+test("symmetric cubature matches first-order propagation for linear output relationships", () => {
+  const result = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward,
+    measurements_inputTex:"99;101",
+    measurements_outputTex:"19;21"
+  });
+  const linear = result.nonlinearComparison.linearDraft;
+  assert.ok(Math.abs(linear.standardDeviation - linear.firstOrderStandardDeviation) < 1e-9);
+});
+
+test("symmetric cubature rejects points that leave the positive input domain", () => {
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward,
+    measurements_inputTex:"1;1000"
+  }), /pozitif girdi sınırını aşıyor/);
+});
+
+test("measurement report renders nonlinear cubature comparison and caveat", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Doğrusal olmayan kontrol – simetrik 2n noktası/);
+  assert.match(source, /SYMMETRIC_CUBATURE_2N/);
+  assert.match(source, /dağılımın tam simülasyonu veya mutlak üst\/alt sınır değildir/);
+});
