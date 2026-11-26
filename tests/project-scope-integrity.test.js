@@ -24,7 +24,7 @@ test("unrecovered Filtre module is disclosed rather than replaced with invented 
   const roadmap = await readFile(new URL("../docs/ROADMAP.md", import.meta.url), "utf8");
   assert.match(catalog, /Filtre modülü koruma denetimi/);
   assert.match(catalog, /işlev kodu bulunamamıştır/);
-  assert.match(roadmap, /Filtre.*geri kazanım işi açık kalacak/);
+  assert.match(roadmap, /Bu açık koruma\\/geri kazanım eksiği olarak kaydedilir/);
 });
 
 test("historical Stage 133 question-center records are marked superseded", async () => {
