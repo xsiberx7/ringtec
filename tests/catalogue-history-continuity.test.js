@@ -883,7 +883,7 @@ test("backup schedule audit isolates malformed entries and rejects future timest
     {capturedAt:1100,serialized},
     {capturedAt:500,serialized:"{"},
     {capturedAt:400,serialized}
-  ],1000,500);
+  ],1000,600);
   assert.equal(report.valid,false);
   assert.equal(report.invalidBackupCount,2);
   assert.equal(report.freshBackupCount,1);
