@@ -12,7 +12,7 @@ test("application document declares Turkish as its interface language", async ()
 });
 
 test("Rieter ring machine inputs start at editable 1824 while unrelated screens remain explicit", async () => {
-  for (const path of ["../src/main.js", "../src/ui/ring-process-engineering-screen.js", "../src/ui/g38-machine-length-screen.js"]) {
+  for (const path of ["../src/main.js", "../src/ui/ring-process-engineering-screen.js", "../src/ui/g38-machine-length-screen.js", "../src/ui/target-production-screen.js"]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
     assert.match(source, /value=["\']1824["\']/);
     assert.doesNotMatch(source, /(?:machineSpindleCount|activeSpindleCount|spindleCount)[^>]*(?:readonly|disabled)/i);
