@@ -971,6 +971,7 @@ export function assembleCalculationCatalogueHistorySegments(segments) {
     recordCount:totalRecords,
     missingSegmentIndexes:Object.freeze(missing),
     orderedSegmentIndexes:Object.freeze(ordered.map(segment=>segment.segmentIndex)),
+    orderedSegmentRecordCounts:Object.freeze(ordered.map(segment=>segment.records.length)),
     issueCount:frozenIssues.length,
     issues:frozenIssues,
     records:valid?Object.freeze(flattened):null
@@ -1004,6 +1005,7 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
       expectedSegmentCount:assembly.expectedSegmentCount??null,
       recordCount:assembly.recordCount,
       orderedSegmentIndexes:assembly.orderedSegmentIndexes??Object.freeze([]),
+      segmentReviews:null,
       summary:null,
       compatibility:null,
       issueCount:issues.length,
@@ -1014,6 +1016,24 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
   try {
     const summary=summarizeCalculationCatalogueHistory(assembly.records);
     const compatibility=analyzeCalculationCatalogueCompatibilityHistory(assembly.records);
+    const segmentReviews=[];
+    let offset=0;
+    for(let index=0;index<assembly.orderedSegmentIndexes.length;index++) {
+      const recordCount=assembly.orderedSegmentRecordCounts[index];
+      const startRecordIndex=offset;
+      const endRecordIndex=offset+recordCount;
+      const records=assembly.records.slice(startRecordIndex,endRecordIndex);
+      segmentReviews.push(Object.freeze({
+        segmentIndex:assembly.orderedSegmentIndexes[index],
+        startRecordIndex,
+        endRecordIndex,
+        recordCount,
+        summary:summarizeCalculationCatalogueHistory(records),
+        compatibility:analyzeCalculationCatalogueCompatibilityHistory(records)
+      }));
+      offset=endRecordIndex;
+    }
+    const frozenSegmentReviews=Object.freeze(segmentReviews);
     const issues=Object.freeze([]);
     return Object.freeze({
       schemaVersion:1,
@@ -1025,6 +1045,7 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
       expectedSegmentCount:assembly.expectedSegmentCount,
       recordCount:assembly.recordCount,
       orderedSegmentIndexes:assembly.orderedSegmentIndexes,
+      segmentReviews:frozenSegmentReviews,
       summary,
       compatibility,
       issueCount:0,
@@ -1046,6 +1067,7 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
       expectedSegmentCount:assembly.expectedSegmentCount,
       recordCount:assembly.recordCount,
       orderedSegmentIndexes:assembly.orderedSegmentIndexes,
+      segmentReviews:null,
       summary:null,
       compatibility:null,
       issueCount:issues.length,

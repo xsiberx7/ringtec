@@ -121,3 +121,7 @@ The defensive audit rejects histories above 10,000 entries before copying the co
 
 ### Assembled catalogue history review (Stage 101)
 `reviewAssembledCalculationCatalogueHistorySegments(segments)` composes ordered segment assembly with the existing immutable change summary and compatibility-risk timeline. Derived summaries are produced only when every segment's independent integrity/semantic audit, segment index check and cross-segment continuity check succeeds. Invalid assembly returns categorized findings and no partial summaries. Segment chains remain independent; the report does not imply one global authenticated chain, cryptographic integrity or durable audit storage.
+
+
+### Segment contribution review (Stage 102)
+The assembled review now exposes `segmentReviews` in deterministic segment order. Each immutable entry reports its segment index, half-open range in the flattened record sequence, record count, local change summary and local compatibility timeline. Empty but valid segments remain visible with zero-length ranges and empty metrics. These segment-local views are derived only after complete assembly validation; they do not merge independently scoped chains into a global authenticated chain.

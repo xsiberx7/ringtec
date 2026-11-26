@@ -336,3 +336,7 @@ Add deterministic assembly of independently chained history segments using expli
 
 ## Stage 101 — Assembled catalogue history review
 Add a single review report over independently chained history segments. Only after deterministic assembly, per-segment integrity/semantic checks and cross-segment continuity succeed, derive the existing change summary and compatibility timeline from the ordered records. Withhold both derived views when assembly fails. Preserve independent segment-chain scope; do not claim a global authenticated chain or persistent audit storage.
+
+
+## Stage 102 — Segment contribution review
+Extend the validated assembled-history review with immutable per-segment contribution summaries. Report each segment's ordered index, half-open record range, record count, local catalogue-change summary and local compatibility timeline. Preserve empty segments explicitly and derive these views only after the complete assembly has passed validation.

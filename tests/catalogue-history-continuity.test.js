@@ -502,3 +502,41 @@ test("assembled history review reports downstream review failures without exposi
   assert.equal(invalid.compatibility,null);
   assert.ok(Object.isFrozen(invalid.issues));
 });
+
+
+test("assembled history review reports per-segment contribution ranges and local metrics",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const d=catalogue("Fixture v4","1.0.3");
+  const first=[record(a,b),record(b,c)];
+  const second=[record(c,d)];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)},
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)}
+  ]);
+  assert.equal(report.valid,true);
+  assert.equal(report.segmentReviews.length,2);
+  assert.deepEqual(report.segmentReviews.map(item=>item.segmentIndex),[0,1]);
+  assert.deepEqual(report.segmentReviews.map(item=>[item.startRecordIndex,item.endRecordIndex,item.recordCount]),[[0,2,2],[2,3,1]]);
+  assert.deepEqual(report.segmentReviews.map(item=>item.summary.recordCount),[2,1]);
+  assert.deepEqual(report.segmentReviews.map(item=>item.compatibility.recordCount),[2,1]);
+  assert.ok(Object.isFrozen(report.segmentReviews));
+  assert.ok(report.segmentReviews.every(Object.isFrozen));
+  assert.ok(report.segmentReviews.every(item=>Object.isFrozen(item.summary)&&Object.isFrozen(item.compatibility)));
+});
+
+test("assembled history review preserves empty segment positions in contribution report",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const first=[record(a,b)];
+  const empty=[];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)},
+    {segmentIndex:1,totalSegments:2,records:empty,chain:createCalculationCatalogueHistoryChain(empty)}
+  ]);
+  assert.equal(report.valid,true);
+  assert.deepEqual(report.segmentReviews.map(item=>item.recordCount),[1,0]);
+  assert.deepEqual(report.segmentReviews[1].summary.totals,{addedModules:0,removedModules:0,addedCalculations:0,removedCalculations:0,movedCalculations:0,changedCalculations:0,potentiallyBreaking:0,reviewRequired:0,metadataOnly:0});
+  assert.equal(report.segmentReviews[1].compatibility.recordCount,0);
+});
