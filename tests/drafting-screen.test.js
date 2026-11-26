@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries } from "../src/ui/drafting-screen.js";
+import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries, calculateDraftingSensitivity } from "../src/ui/drafting-screen.js";
 
 const forward = {
   inputTex: "100", outputTex: "20",
@@ -124,7 +124,6 @@ test("drafting screen explains the theoretical mass-flow boundary", async () => 
   assert.match(source, /ideal ve kayıpsız akış varsayımıyla/);
 });
 
-import { calculateDraftingSensitivity, calculateDraftingMeasurementSeries } from "../src/ui/drafting-screen.js";
 
 test("drafting sensitivity returns exact nominal values when uncertainties are zero", () => {
   const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
