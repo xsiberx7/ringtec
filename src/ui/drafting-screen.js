@@ -200,9 +200,45 @@ export function calculateDraftingMeasurementSeries(raw) {
   for (const [key, label, unit] of MEASUREMENT_FIELDS) {
     const source = String(raw[`measurements_${key}`] ?? "").trim();
     if (!source) continue;
-    const tokens = source.split(";");
-    if (tokens.some(token => !token.trim())) throw new Error(label + " ölçüm serisinde boş değer var; değerleri noktalı virgülle ayırın.");
-    const values = tokens.map((token, index) => positiveNumber(token, label + " ölçüm " + (index + 1)));
+    const subgroupTokens = source.split("|");
+    if (subgroupTokens.some(group => !group.trim())) throw new Error(label + " ölçüm alt grubunda boş bölüm var; alt grupları | ile ayırın.");
+    const subgroups = subgroupTokens.map((group, groupIndex) => {
+      const tokens = group.split(";");
+      if (tokens.some(token => !token.trim())) throw new Error(label + " alt grup " + (groupIndex + 1) + " içinde boş ölçüm var; değerleri noktalı virgülle ayırın.");
+      if (subgroupTokens.length > 1 && tokens.length < 2) throw new Error(label + " alt grup " + (groupIndex + 1) + " için en az iki ölçüm gereklidir.");
+      return tokens.map((token, index) => positiveNumber(token, label + " alt grup " + (groupIndex + 1) + " ölçüm " + (index + 1)));
+    });
+    const values = subgroups.flat();
+    const subgroupSummaries = subgroups.map((groupValues, index) => {
+      const groupMean = groupValues.reduce((sum, value) => sum + value, 0) / groupValues.length;
+      const groupVariance = groupValues.length > 1
+        ? groupValues.reduce((sum, value) => sum + (value - groupMean) ** 2, 0) / (groupValues.length - 1) : null;
+      const groupSd = groupVariance === null ? null : Math.sqrt(groupVariance);
+      return Object.freeze({
+        subgroup: index + 1, count: groupValues.length, mean: groupMean,
+        min: Math.min(...groupValues), max: Math.max(...groupValues),
+        sampleStandardDeviation: groupSd,
+        coefficientOfVariationPercent: groupSd === null ? null : groupSd / groupMean * 100
+      });
+    });
+    const subgroupMeans = subgroupSummaries.map(group => group.mean);
+    const subgroupMeanRange = subgroupSummaries.length > 1
+      ? Math.max(...subgroupMeans) - Math.min(...subgroupMeans) : null;
+    const pooledWithinVariance = subgroupSummaries.length > 1
+      ? subgroupSummaries.reduce((sum, group) => sum + (group.count - 1) * group.sampleStandardDeviation ** 2, 0) /
+        subgroupSummaries.reduce((sum, group) => sum + group.count - 1, 0) : null;
+    const subgroupMeanSampleStandardDeviation = subgroupMeans.length > 1
+      ? Math.sqrt(subgroupMeans.reduce((sum, value) => sum + (value - subgroupMeans.reduce((a, b) => a + b, 0) / subgroupMeans.length) ** 2, 0) / (subgroupMeans.length - 1))
+      : null;
+    const subgroupAnalysis = Object.freeze({
+      available: subgroupSummaries.length > 1, subgroupCount: subgroupSummaries.length,
+      subgroups: Object.freeze(subgroupSummaries),
+      subgroupMeanRange,
+      subgroupMeanRangePercent: subgroupMeanRange === null ? null : subgroupMeanRange /
+        (values.reduce((sum, value) => sum + value, 0) / values.length) * 100,
+      pooledWithinGroupStandardDeviation: pooledWithinVariance === null ? null : Math.sqrt(pooledWithinVariance),
+      subgroupMeanSampleStandardDeviation
+    });
     let mean = 0;
     let sumSquares = 0;
     values.forEach((value, index) => {
@@ -248,7 +284,7 @@ export function calculateDraftingMeasurementSeries(raw) {
       outlierScreeningStatus: values.length < 3 ? "INSUFFICIENT_READINGS" :
         medianAbsoluteDeviation === 0 ? "ZERO_MAD_UNRESOLVED" :
           outlierPositions.length ? "REVIEW_FLAGGED" : "NO_FLAGGED_VALUES",
-      sequenceTrend, sequenceDiagnostics, sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent,
+      sequenceTrend, sequenceDiagnostics, subgroupAnalysis, sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent,
       uncertaintyPercent, repeatabilityToBoundRatio, nominalBiasToBoundRatio }));
   }
   if (!rows.length) throw new Error("En az bir ölçüm serisi girin.");
@@ -825,9 +861,9 @@ export function renderDraftingScreen(engine, app) {
       };
       measurementOutput.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">ÖLÇÜM SERİSİ RAPORU</p><h3>Nominal değer ve ölçüm karşılaştırması</h3></div><span class="pill">${result.measuredFieldCount} ölçüm grubu</span></div>
-        <p class="hint">Sağlam tarama: medyan ve MAD (medyan mutlak sapma) raporlanır. MAD sıfırsa modified z-skoru tanımsızdır ve hiçbir değer otomatik işaretlenmez. En az üç ölçümde |modified z| &gt; 3,5 yalnızca inceleme işaretidir; ölçümler silinmez, düzeltilmez ve proses uygunsuzluğu kararı verilmez. Sıra trendi girilen sıraya göre doğrusal regresyon eğimidir. 3'lü hareketli ortalama ardışık üç değeri yumuşatır; aynı pencerenin örnek standart sapması yerel yayılımı gösterir. ardışık değişim değerleri her komşu ölçümün mutlak ve yüzdesel farkını gösterir. Bunlar betimsel göstergelerdir; lag-1 katsayısı en az üç değişken ölçüm gerektirir ve istatistiksel anlamlılık, kontrol sınırı veya nedensellik kanıtı değildir. Zaman veya proses nedeni hakkında tek başına kanıt değildir ve hiçbir ölçüm çıkarılmaz.</p>
-        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Medyan</th><th>MAD</th><th>Aykırı gözlem taraması</th><th>Sıra trendi</th><th>Ardışık ilişki (lag-1)</th><th>3'lü hareketli ortalama (son)</th><th>3'lü hareketli std. sapma (son)</th><th>En büyük ardışık değişim</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Girilen belirsizlik</th><th>Std. sapma / belirsizlik</th><th>Nominal sapma / belirsizlik</th><th>Nominal fark</th></tr></thead><tbody>
-        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.median)} ${row.unit}</td><td>${fmt(row.medianAbsoluteDeviation)} ${row.unit}</td><td>${row.outlierScreeningStatus === "INSUFFICIENT_READINGS" ? "En az 3 ölçüm gerekli" : row.outlierScreeningStatus === "ZERO_MAD_UNRESOLVED" ? "MAD sıfır; skor hesaplanamadı" : row.outlierCount ? "İncele: " + row.outlierPositions.join(", ") : "İşaretlenen yok"}</td><td>${row.sequenceTrend.available ? (row.sequenceTrend.direction === "INCREASING" ? "Artan" : row.sequenceTrend.direction === "DECREASING" ? "Azalan" : "Sabit") + " · " + fmt(row.sequenceTrend.slopePerReading) + " " + row.unit + "/ölçüm; R² " + fmt(row.sequenceTrend.rSquared) : "En az 2 ölçüm gerekli"}</td><td>${row.sequenceTrend.lagOneAutocorrelation === null ? "—" : fmt(row.sequenceTrend.lagOneAutocorrelation)}</td><td>${row.sequenceDiagnostics.latestMovingAverage === null ? "En az 3 ölçüm gerekli" : fmt(row.sequenceDiagnostics.latestMovingAverage) + " " + row.unit}</td><td>${row.sequenceDiagnostics.latestMovingStandardDeviation === null ? "En az 3 ölçüm gerekli" : fmt(row.sequenceDiagnostics.latestMovingStandardDeviation) + " " + row.unit}</td><td>${row.sequenceDiagnostics.largestAbsoluteChange === null ? "—" : fmt(row.sequenceDiagnostics.largestAbsoluteChange.absoluteChange) + " " + row.unit + " (" + fmt(row.sequenceDiagnostics.largestAbsoluteChange.percentChange) + "%; " + row.sequenceDiagnostics.largestAbsoluteChange.fromPosition + "→" + row.sequenceDiagnostics.largestAbsoluteChange.toPosition + ")"}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${row.uncertaintyPercent === null ? "—" : "%" + fmt(row.uncertaintyPercent)}</td><td>${row.repeatabilityToBoundRatio === null ? "—" : fmt(row.repeatabilityToBoundRatio) + "×"}</td><td>${row.nominalBiasToBoundRatio === null ? "—" : fmt(row.nominalBiasToBoundRatio) + "×"}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
+        <p class="hint">Sağlam tarama: medyan ve MAD (medyan mutlak sapma) raporlanır. MAD sıfırsa modified z-skoru tanımsızdır ve hiçbir değer otomatik işaretlenmez. En az üç ölçümde |modified z| &gt; 3,5 yalnızca inceleme işaretidir; ölçümler silinmez, düzeltilmez ve proses uygunsuzluğu kararı verilmez. Sıra trendi girilen sıraya göre doğrusal regresyon eğimidir. 3'lü hareketli ortalama ardışık üç değeri yumuşatır; aynı pencerenin örnek standart sapması yerel yayılımı gösterir. ardışık değişim değerleri her komşu ölçümün mutlak ve yüzdesel farkını gösterir. Bunlar betimsel göstergelerdir; lag-1 katsayısı en az üç değişken ölçüm gerektirir ve istatistiksel anlamlılık, kontrol sınırı veya nedensellik kanıtı değildir. Zaman veya proses nedeni hakkında tek başına kanıt değildir. Alt grup karşılaştırması için her gruptaki ölçümleri noktalı virgülle, grupları | işaretiyle ayırın (ör. 10;12;14 | 20;22;24); karşılaştırma için her alt grupta en az iki ölçüm gerekir. Alt grup ortalama aralığı ve birleştirilmiş grup içi standart sapma betimseldir; kontrol grafiği veya proses kararlılığı kararı değildir. Hiçbir ölçüm çıkarılmaz.</p>
+        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Medyan</th><th>MAD</th><th>Aykırı gözlem taraması</th><th>Sıra trendi</th><th>Ardışık ilişki (lag-1)</th><th>3'lü hareketli ortalama (son)</th><th>3'lü hareketli std. sapma (son)</th><th>Alt grup karşılaştırması</th><th>En büyük ardışık değişim</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Girilen belirsizlik</th><th>Std. sapma / belirsizlik</th><th>Nominal sapma / belirsizlik</th><th>Nominal fark</th></tr></thead><tbody>
+        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.median)} ${row.unit}</td><td>${fmt(row.medianAbsoluteDeviation)} ${row.unit}</td><td>${row.outlierScreeningStatus === "INSUFFICIENT_READINGS" ? "En az 3 ölçüm gerekli" : row.outlierScreeningStatus === "ZERO_MAD_UNRESOLVED" ? "MAD sıfır; skor hesaplanamadı" : row.outlierCount ? "İncele: " + row.outlierPositions.join(", ") : "İşaretlenen yok"}</td><td>${row.sequenceTrend.available ? (row.sequenceTrend.direction === "INCREASING" ? "Artan" : row.sequenceTrend.direction === "DECREASING" ? "Azalan" : "Sabit") + " · " + fmt(row.sequenceTrend.slopePerReading) + " " + row.unit + "/ölçüm; R² " + fmt(row.sequenceTrend.rSquared) : "En az 2 ölçüm gerekli"}</td><td>${row.sequenceTrend.lagOneAutocorrelation === null ? "—" : fmt(row.sequenceTrend.lagOneAutocorrelation)}</td><td>${row.sequenceDiagnostics.latestMovingAverage === null ? "En az 3 ölçüm gerekli" : fmt(row.sequenceDiagnostics.latestMovingAverage) + " " + row.unit}</td><td>${row.sequenceDiagnostics.latestMovingStandardDeviation === null ? "En az 3 ölçüm gerekli" : fmt(row.sequenceDiagnostics.latestMovingStandardDeviation) + " " + row.unit}</td><td>${row.subgroupAnalysis.available ? row.subgroupAnalysis.subgroupCount + " grup · ort. aralığı " + fmt(row.subgroupAnalysis.subgroupMeanRange) + " " + row.unit + " (" + fmt(row.subgroupAnalysis.subgroupMeanRangePercent) + "%) · grup içi std. " + fmt(row.subgroupAnalysis.pooledWithinGroupStandardDeviation) : "Tek grup; karşılaştırma yok"}</td><td>${row.sequenceDiagnostics.largestAbsoluteChange === null ? "—" : fmt(row.sequenceDiagnostics.largestAbsoluteChange.absoluteChange) + " " + row.unit + " (" + fmt(row.sequenceDiagnostics.largestAbsoluteChange.percentChange) + "%; " + row.sequenceDiagnostics.largestAbsoluteChange.fromPosition + "→" + row.sequenceDiagnostics.largestAbsoluteChange.toPosition + ")"}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${row.uncertaintyPercent === null ? "—" : "%" + fmt(row.uncertaintyPercent)}</td><td>${row.repeatabilityToBoundRatio === null ? "—" : fmt(row.repeatabilityToBoundRatio) + "×"}</td><td>${row.nominalBiasToBoundRatio === null ? "—" : fmt(row.nominalBiasToBoundRatio) + "×"}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
         </tbody></table></div>
         <h3>Ölçüm zarfı çapraz doğrulaması</h3>
         <p class="intro">Ölçülen serilerin min–maks aralıkları, ölçüm girilmeyen girdilerde ise tanımlı belirsizlik sınırları kullanılarak 256 köşe yeniden hesaplandı.</p>
