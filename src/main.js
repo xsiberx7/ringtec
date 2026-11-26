@@ -44,6 +44,25 @@ function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-dig
 function render(){app.innerHTML=panel();const form=document.querySelector("#roving-form"),mode=document.querySelector("#mode"),full=document.querySelector("#full"),remaining=document.querySelector("#remaining"),error=document.querySelector("#error"),out=document.querySelector("#results");
 const change=()=>{const rem=mode.value==="remaining";full.hidden=rem;remaining.hidden=!rem;full.querySelectorAll("input").forEach(x=>x.required=!rem);remaining.querySelectorAll("input").forEach(x=>x.required=rem);error.hidden=true;out.hidden=true;};mode.addEventListener("change",change);change();
 form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidden=true;try{const r=calculateRovingRuntime(engine,Object.fromEntries(new FormData(form).entries()));out.innerHTML=result(r);out.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});}
-document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav [data-panel]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.panel==="question")renderQuestionCenterScreen(engine,app,{openPanel});else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);else if(b.dataset.panel==="production")renderTargetProductionScreen(engine,app);else if(b.dataset.panel==="roving-runtime")function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);if(b)b.click();}
-renderQuestionCenterScreen(engine,app,{openPanel});else if(b.dataset.panel==="roving-calculations")renderRovingCalculationsScreen(engine,app);else if(b.dataset.panel==="elastane")renderElastaneYieldScreen(engine,app);else if(b.dataset.panel==="elastane-advanced")renderElastaneAdvancedScreen(engine,app);else if(b.dataset.panel==="half-cop-yield")renderHalfCopYieldScreen(engine,app);else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);else if(b.dataset.panel==="draft")renderDraftingScreen(engine,app);else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);else if(b.dataset.panel==="quality")renderQualityIndicatorsScreen(engine,app);else if(b.dataset.panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app);else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';}));
-render();
+function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);if(b)b.click();}
+document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
+ const panel=b.dataset.panel;
+ if(panel==="question")renderQuestionCenterScreen(engine,app,{openPanel});
+ else if(panel==="count")renderYarnCountConversionScreen(engine,app);
+ else if(panel==="production"||panel==="target-production")renderTargetProductionScreen(engine,app);
+ else if(panel==="roving-runtime")render();
+ else if(panel==="roving-calculations")renderRovingCalculationsScreen(engine,app);
+ else if(panel==="elastane")renderElastaneYieldScreen(engine,app);
+ else if(panel==="elastane-advanced")renderElastaneAdvancedScreen(engine,app);
+ else if(panel==="half-cop-yield")renderHalfCopYieldScreen(engine,app);
+ else if(panel==="draft")renderDraftingScreen(engine,app);
+ else if(panel==="twist")renderTwistScreen(engine,app);
+ else if(panel==="quality")renderQualityIndicatorsScreen(engine,app);
+ else if(panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);
+ else if(panel==="balloon")renderBalloonGeometryScreen(engine,app);
+ else if(panel==="kops-center")renderKopsCenterScreen(engine,app);
+ else if(panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
+ else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
+}));
+renderQuestionCenterScreen(engine,app,{openPanel});
