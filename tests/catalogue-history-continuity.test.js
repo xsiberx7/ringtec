@@ -28,7 +28,10 @@ import {
   createCalculationCatalogueHistoryBackupAuditReport,
   compareCalculationCatalogueHistoryBackupAuditReports,
   createCalculationCatalogueHistoryBackupAuditReportChain,
-  verifyCalculationCatalogueHistoryBackupAuditReportChain
+  verifyCalculationCatalogueHistoryBackupAuditReportChain,
+  exportCalculationCatalogueHistoryBackupAuditReportChainArchive,
+  importCalculationCatalogueHistoryBackupAuditReportChainArchive,
+  planCalculationCatalogueHistoryBackupAuditReportChainRestore
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -1128,4 +1131,51 @@ test("backup audit report chain rejects unsafe reports and oversized input",()=>
   const invalid=verifyCalculationCatalogueHistoryBackupAuditReportChain({},[]);
   assert.equal(invalid.valid,false);
   assert.equal(invalid.reason,"unsupported-chain-schema");
+});
+
+
+test("backup audit report chain archive round-trips summary-only projections",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const reports=[
+    createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200),
+    createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized},{capturedAt:950,serialized}],1000,200)
+  ];
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain(reports);
+  const archive=exportCalculationCatalogueHistoryBackupAuditReportChainArchive(chain,reports);
+  const imported=importCalculationCatalogueHistoryBackupAuditReportChainArchive(archive);
+  assert.equal(imported.valid,true);
+  assert.equal(imported.reportCount,2);
+  assert.ok(Object.isFrozen(imported.reports[0]));
+  assert.equal(archive.includes(serialized),false);
+});
+
+test("backup audit report chain archive rejects tampering, unsupported versions and oversized input",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const reports=[createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200)];
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain(reports);
+  const archive=exportCalculationCatalogueHistoryBackupAuditReportChainArchive(chain,reports);
+  const parsed=JSON.parse(archive);
+  parsed.reports[0].backupCount+=1;
+  assert.throws(()=>importCalculationCatalogueHistoryBackupAuditReportChainArchive(JSON.stringify(parsed)));
+  assert.throws(()=>importCalculationCatalogueHistoryBackupAuditReportChainArchive(JSON.stringify({schemaVersion:2})));
+  assert.throws(()=>importCalculationCatalogueHistoryBackupAuditReportChainArchive("x".repeat(1024*1024+1)));
+});
+
+test("backup audit report chain restore preflight requires separate backup for nonempty current history",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const reports=[createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200)];
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain(reports);
+  const archive=exportCalculationCatalogueHistoryBackupAuditReportChainArchive(chain,reports);
+  const plan=planCalculationCatalogueHistoryBackupAuditReportChainRestore(archive,chain,reports);
+  assert.equal(plan.valid,true);
+  assert.equal(plan.replaceAllowed,true);
+  assert.equal(plan.backupRequired,true);
+  assert.equal(plan.restoreApplied,false);
+  const emptyChain=createCalculationCatalogueHistoryBackupAuditReportChain([]);
+  const empty=planCalculationCatalogueHistoryBackupAuditReportChainRestore(archive,emptyChain,[]);
+  assert.equal(empty.valid,true);
+  assert.equal(empty.backupRequired,false);
 });

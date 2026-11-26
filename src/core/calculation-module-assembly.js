@@ -2050,3 +2050,154 @@ export function verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,re
     return Object.freeze({valid:false,recordsValid:false,reason:"invalid-chain-input",message:error.message});
   }
 }
+
+
+const BACKUP_AUDIT_CHAIN_ARCHIVE_FORMAT="ringtex-backup-audit-report-chain";
+const MAX_BACKUP_AUDIT_CHAIN_ARCHIVE_CHARS=1024*1024;
+
+function snapshotBackupAuditReportProjection(value,index) {
+  const item=readApprovalRecord(value,[
+    "schemaVersion","index","valid","referenceTime","maxAgeMs","backupCount",
+    "validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount",
+    "duplicateArchiveCount","comparisonCount","relationCounts","recoveryReviewable","issueCodes"
+  ],"Backup audit report archive projection");
+  const relationCounts=readApprovalRecord(item.relationCounts,[
+    "unchanged","append-only-extension","shorter-prefix","prefix-divergence","same-timestamp"
+  ],"Backup audit report archive relation counts");
+  const countFields=["backupCount","validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount","duplicateArchiveCount","comparisonCount"];
+  if(item.schemaVersion!==1||item.index!==index||typeof item.valid!=="boolean"||
+    !Number.isFinite(item.referenceTime)||item.referenceTime<0||
+    !Number.isFinite(item.maxAgeMs)||item.maxAgeMs<0||
+    countFields.some(key=>!Number.isSafeInteger(item[key])||item[key]<0)||
+    typeof item.recoveryReviewable!=="boolean"||
+    Object.values(relationCounts).some(value=>!Number.isSafeInteger(value)||value<0)) {
+    throw new Error("Backup audit report archive projection is invalid at index "+index+".");
+  }
+  const issueCodes=snapshotArray(item.issueCodes,"Backup audit report archive issue codes");
+  if(!issueCodes.every(code=>typeof code==="string"&&code.length>0)) {
+    throw new Error("Backup audit report archive issue codes are invalid.");
+  }
+  return Object.freeze({
+    schemaVersion:1,index,valid:item.valid,referenceTime:item.referenceTime,maxAgeMs:item.maxAgeMs,
+    backupCount:item.backupCount,validBackupCount:item.validBackupCount,
+    invalidBackupCount:item.invalidBackupCount,freshBackupCount:item.freshBackupCount,
+    staleBackupCount:item.staleBackupCount,duplicateArchiveCount:item.duplicateArchiveCount,
+    comparisonCount:item.comparisonCount,relationCounts:Object.freeze({...relationCounts}),
+    recoveryReviewable:item.recoveryReviewable,issueCodes:Object.freeze([...new Set(issueCodes)].sort())
+  });
+}
+
+function verifyBackupAuditReportProjectionChain(chain,projections) {
+  const candidate=readApprovalRecord(chain,["schemaVersion","count","links","headFingerprint","algorithm"],"Backup audit report chain archive");
+  if(candidate.schemaVersion!==1||candidate.algorithm!=="fnv1a-32-canonical-json") {
+    throw new Error("Backup audit report chain archive schema is unsupported.");
+  }
+  const links=snapshotArray(candidate.links,"Backup audit report chain archive links");
+  if(candidate.count!==links.length||projections.length!==links.length||links.length>MAX_CATALOGUE_HISTORY_AUDIT_CHAIN_ENTRIES) {
+    throw new Error("Backup audit report chain archive count is inconsistent.");
+  }
+  let previousFingerprint=null,previousReferenceTime=null;
+  for(let index=0;index<links.length;index++) {
+    const link=readApprovalRecord(links[index],["schemaVersion","index","previousFingerprint","reportFingerprint","referenceTime","fingerprint"],"Backup audit report chain archive link");
+    const projection=snapshotBackupAuditReportProjection(projections[index],index);
+    const reportFingerprint=catalogueIntegrityFingerprint(projection);
+    const body={schemaVersion:1,index,previousFingerprint,reportFingerprint:link.reportFingerprint,referenceTime:link.referenceTime};
+    if(link.schemaVersion!==1||link.index!==index||link.previousFingerprint!==previousFingerprint||
+      link.reportFingerprint!==reportFingerprint||link.referenceTime!==projection.referenceTime||
+      catalogueIntegrityFingerprint(body)!==link.fingerprint) {
+      throw new Error("Backup audit report chain archive link verification failed at index "+index+".");
+    }
+    if(index>0&&projection.referenceTime<previousReferenceTime) throw new Error("Backup audit report chain archive timestamps are out of order.");
+    previousFingerprint=link.fingerprint;
+    previousReferenceTime=projection.referenceTime;
+  }
+  if(previousFingerprint!==candidate.headFingerprint) throw new Error("Backup audit report chain archive head fingerprint mismatch.");
+  return true;
+}
+
+/** Exports only summary projections; no serialized backup archives are included. */
+export function exportCalculationCatalogueHistoryBackupAuditReportChainArchive(chain,reports) {
+  const verification=verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,reports);
+  if(!verification.valid) throw new Error("Cannot export an invalid backup audit report chain.");
+  const projections=snapshotArray(reports,"Backup audit report chain archive reports")
+    .map((report,index)=>snapshotBackupAuditReportPayload(report,index));
+  const body={schemaVersion:1,format:BACKUP_AUDIT_CHAIN_ARCHIVE_FORMAT,chain,reports:projections};
+  const archive={...body,integrity:{
+    algorithm:"fnv1a-32-canonical-json",
+    fingerprint:catalogueIntegrityFingerprint(body)
+  }};
+  const serialized=stableCatalogueSerialize(archive);
+  if(serialized.length>MAX_BACKUP_AUDIT_CHAIN_ARCHIVE_CHARS) {
+    throw new Error("Backup audit report chain archive exceeds the 1 MiB limit.");
+  }
+  return serialized;
+}
+
+/** Imports and validates a bounded summary-only report-chain archive. */
+export function importCalculationCatalogueHistoryBackupAuditReportChainArchive(serialized) {
+  if(typeof serialized!=="string"||serialized.length===0||serialized.length>MAX_BACKUP_AUDIT_CHAIN_ARCHIVE_CHARS) {
+    throw new Error("Backup audit report chain archive has an invalid serialized size.");
+  }
+  let parsed;
+  try { parsed=JSON.parse(serialized); }
+  catch(error) { throw new Error("Backup audit report chain archive contains invalid JSON."); }
+  const archive=readApprovalRecord(parsed,["schemaVersion","format","chain","reports","integrity"],"Backup audit report chain archive");
+  if(archive.schemaVersion!==1||archive.format!==BACKUP_AUDIT_CHAIN_ARCHIVE_FORMAT) {
+    throw new Error("Backup audit report chain archive format or schema is unsupported.");
+  }
+  const integrity=readApprovalRecord(archive.integrity,["algorithm","fingerprint"],"Backup audit report chain archive integrity");
+  const body={schemaVersion:archive.schemaVersion,format:archive.format,chain:archive.chain,reports:archive.reports};
+  if(integrity.algorithm!=="fnv1a-32-canonical-json"||
+    catalogueIntegrityFingerprint(body)!==integrity.fingerprint) {
+    throw new Error("Backup audit report chain archive fingerprint mismatch.");
+  }
+  const projections=snapshotArray(archive.reports,"Backup audit report chain archive reports")
+    .map((entry,index)=>snapshotBackupAuditReportProjection(entry,index));
+  verifyBackupAuditReportProjectionChain(archive.chain,projections);
+  const frozenChain=freezeParsedArchiveValue(archive.chain);
+  return Object.freeze({
+    schemaVersion:1,valid:true,format:BACKUP_AUDIT_CHAIN_ARCHIVE_FORMAT,
+    reportCount:projections.length,reports:Object.freeze(projections),chain:frozenChain,
+    integrity:Object.freeze({algorithm:integrity.algorithm,fingerprint:integrity.fingerprint})
+  });
+}
+
+/** Non-mutating restore preflight. A separate backup is required before replacing a non-empty current chain. */
+export function planCalculationCatalogueHistoryBackupAuditReportChainRestore(serialized,currentChain,currentReports) {
+  let incoming;
+  try { incoming=importCalculationCatalogueHistoryBackupAuditReportChainArchive(serialized); }
+  catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+      decision:"reject-incoming-archive",restoreApplied:false,
+      issues:Object.freeze([Object.freeze({code:"incoming-archive-invalid",message:error.message})])
+    });
+  }
+  let currentValid=false,currentCount=0;
+  try {
+    const verification=verifyCalculationCatalogueHistoryBackupAuditReportChain(currentChain,currentReports);
+    currentValid=verification.valid;
+    currentCount=verification.count??0;
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+      decision:"reject-current-history",restoreApplied:false,
+      issues:Object.freeze([Object.freeze({code:"current-history-invalid",message:error.message})])
+    });
+  }
+  if(!currentValid) return Object.freeze({
+    schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+    decision:"reject-current-history",restoreApplied:false,
+    issues:Object.freeze([Object.freeze({code:"current-history-invalid"})])
+  });
+  const backupRequired=currentCount>0;
+  return Object.freeze({
+    schemaVersion:1,valid:true,replaceAllowed:true,backupRequired,
+    decision:backupRequired?"replacement-after-separate-backup":"replacement-eligible",
+    incomingReportCount:incoming.reportCount,currentReportCount:currentCount,
+    incomingHeadFingerprint:incoming.chain.headFingerprint,
+    currentHeadFingerprint:currentChain.headFingerprint??null,
+    restoreApplied:false,
+    issues:Object.freeze([])
+  });
+}

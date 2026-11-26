@@ -387,3 +387,7 @@ Add `compareCalculationCatalogueHistoryBackupAuditReports(reports)` to compare a
 
 ## Stage 114 — Backup audit report integrity chain
 Add an ordered, bounded chain over Stage 112 audit-report summary projections. Each link binds its index, prior link fingerprint, report-summary fingerprint and reference time; verification must validate both link continuity and exact correspondence to the supplied report series. Reject unsafe report fields, non-monotonic reference times and collections above 1,000. Use the existing FNV-1a 32-bit canonical-JSON fingerprint only as a non-cryptographic integrity signal; do not describe it as authentication or tamper-proof security. The chain contains no archive payloads and performs no restore or persistence.
+
+
+## Stage 115 — Backup audit report-chain archive and restore preflight
+Provide a bounded, versioned JSON archive for the Stage 114 report chain. Export only summary projections, never serialized backup payloads. Import verifies envelope fingerprint, schema, report projections and every chain link; reject unknown versions and archives above 1 MiB. Add a non-mutating restore preflight that validates incoming and current chains and requires a separate backup before replacing non-empty current history. No storage write or restore execution is performed.
