@@ -15,3 +15,6 @@ The inventory is produced by the same validation pass as flattening. Duplicate I
 
 ## Boundaries
 Formula bodies, input schemas and calculation functions are not included. No formula, unit, machine assumption or registration order is changed.
+
+## CI verification
+- GitHub Actions run `45764158373`: 232 tests passed, 0 failed, 0 skipped.
