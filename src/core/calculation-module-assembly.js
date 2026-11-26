@@ -543,3 +543,34 @@ export function auditCalculationCatalogueHistoryContinuity(records) {
     issues: frozenIssues
   });
 }
+
+
+export function auditCalculationCatalogueHistory(records, chain) {
+  const entries = snapshotArray(records, "Catalogue history audit records");
+  const chainBinding = verifyCalculationCatalogueHistoryChainRecords(chain, entries);
+  const continuity = auditCalculationCatalogueHistoryContinuity(entries);
+  const issues = [];
+  if (!chainBinding.valid) {
+    issues.push(Object.freeze({
+      scope:"chain",
+      reason:chainBinding.reason,
+      ...(Number.isInteger(chainBinding.index) ? {index:chainBinding.index} : {})
+    }));
+  }
+  for (const issue of continuity.issues) {
+    issues.push(Object.freeze({scope:"continuity", ...issue}));
+  }
+  const frozenIssues = Object.freeze(issues);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:chainBinding.valid && continuity.valid,
+    recordCount:entries.length,
+    chainValid:chainBinding.valid,
+    recordsBound:chainBinding.recordsValid === true,
+    continuityValid:continuity.valid,
+    checkedTransitions:continuity.checkedTransitions,
+    headFingerprint:chainBinding.valid ? chainBinding.headFingerprint : null,
+    issueCount:frozenIssues.length,
+    issues:frozenIssues
+  });
+}

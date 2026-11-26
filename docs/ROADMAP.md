@@ -296,3 +296,7 @@ Validate a catalogue history chain against the actual supplied records. Verify r
 
 ## Stage 91 — Catalogue history continuity audit
 Audit ordered catalogue history records for exact transition continuity: each record's previous catalogue must match the preceding record's current catalogue. Revalidate catalogue snapshots and return an immutable indexed issue report. This is not cryptographic authentication or persistent audit storage.
+
+
+## Stage 92 — Unified catalogue history integrity report
+Combine chain structure, supplied-record binding and catalogue transition continuity into one immutable report. Preserve separate validity flags for each layer and indexed issue details; do not collapse distinct failure causes. The report is in-memory and non-cryptographic.

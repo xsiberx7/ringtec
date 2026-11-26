@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   describeCalculationCatalogue,
   createCalculationCatalogueHistoryRecord,
-  auditCalculationCatalogueHistoryContinuity
+  auditCalculationCatalogueHistoryContinuity,
+  createCalculationCatalogueHistoryChain,
+  auditCalculationCatalogueHistory
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0") {
@@ -66,4 +68,56 @@ test("history continuity audit rejects accessor-backed record arrays without inv
   Object.defineProperty(records,"length",{value:1});
   assert.throws(()=>auditCalculationCatalogueHistoryContinuity(records),/data properties/);
   assert.equal(invoked,false);
+});
+
+
+test("combined history audit accepts valid chain, record binding and continuity",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const records=[record(a,b),record(b,c)];
+  const chain=(awaitImportNotUsed(records));
+  const report=auditCalculationCatalogueHistory(records,chain);
+  assert.equal(report.valid,true);
+  assert.equal(report.chainValid,true);
+  assert.equal(report.recordsBound,true);
+  assert.equal(report.continuityValid,true);
+  assert.equal(report.checkedTransitions,1);
+  assert.equal(report.issueCount,0);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.issues));
+});
+
+test("combined history audit distinguishes chain tampering from continuity breaks",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const other=catalogue("Different baseline");
+  const c=catalogue("Fixture v3","1.0.2");
+  const records=[record(a,b),record(other,c)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const report=auditCalculationCatalogueHistory(records,chain);
+  assert.equal(report.chainValid,true);
+  assert.equal(report.recordsBound,true);
+  assert.equal(report.continuityValid,false);
+  assert.equal(report.valid,false);
+  assert.equal(report.issues[0].reason,"catalogue-transition-discontinuity");
+  const altered={...chain,headFingerprint:"00000000"};
+  const failed=auditCalculationCatalogueHistory(records,altered);
+  assert.equal(failed.chainValid,false);
+  assert.equal(failed.valid,false);
+  assert.equal(failed.issues[0].scope,"chain");
+});
+
+test("combined history audit reports record substitution against a valid chain",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const replacement=[record(a,c)];
+  const report=auditCalculationCatalogueHistory(replacement,chain);
+  assert.equal(report.chainValid,false);
+  assert.equal(report.recordsBound,false);
+  assert.equal(report.valid,false);
+  assert.equal(report.issues[0].reason,"record-fingerprint-mismatch");
 });

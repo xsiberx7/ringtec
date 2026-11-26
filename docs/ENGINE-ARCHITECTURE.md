@@ -81,3 +81,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Catalogue history continuity (Stage 91)
 `auditCalculationCatalogueHistoryContinuity(records)` verifies each record fingerprint, validates its previous/current catalogue snapshots, and checks that adjacent records form an exact catalogue transition. It returns a frozen report with indexed issues. The underlying FNV-1a fingerprints remain non-cryptographic and do not authenticate authorship or provide persistence.
+
+
+### Unified catalogue history audit (Stage 92)
+`auditCalculationCatalogueHistory(records, chain)` combines chain verification, record-to-link fingerprint binding and adjacent catalogue transition continuity. The immutable report exposes separate validity flags, checked transition count, head fingerprint when the chain is valid, and scoped issue details. It remains non-cryptographic in-memory integrity checking, not authenticated or persistent audit storage.
