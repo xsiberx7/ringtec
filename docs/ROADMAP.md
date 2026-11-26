@@ -826,3 +826,8 @@ Birleşik RING proses zincirine isteğe bağlı fitil bobini net kütlesi (g), d
 ## Stage 207 — ölçülen ara hız ve iki kademeli çekim kapanışı
 
 Fitil proses zincirine isteğe bağlı ölçülen ara çekim hızı girdisini ekle. Bu analiz yalnızca ölçülen fitil besleme hızı, ara hız ve iplik çıkış hızı birlikte mevcutsa çalışsın. İlk kademe çekimini ara/besleme hızı, ikinci kademe çekimini çıkış/ara hız oranından; toplam kademeli çekimi bu iki oranın çarpımından hesapla. Doğrudan çıkış/besleme toplam çekimi ile mutlak ve bağıl kapanış farkını göster. Ara hız pozitif doğrulansın; ara hız tek başına girilirse açık hata verilsin. Makine silindir geometrisi, çekim zonu veya ayar parametresi varsayma; bu yalnızca üç kullanıcı ölçümünün matematiksel oran analizidir. Önceki fitil bobini, ölçülen hız, proses zinciri ve bütün kalıcı modüller korunur.
+
+
+## Stage 208 — ölçülen çıkış uzunluğundan bağımsız kütle akışı kapanışı
+
+Ölçülen iplik çıkış hızı girildiğinde, aktif iğ sayısıyla saatlik toplam iplik uzunluğunu ayrıca hesapla. Bu uzunluğu iplik tex, Nm ve Ne doğrusal yoğunluklarına ayrı ayrı uygulayarak üç bağımsız kütle akışı (kg/saat) yolu üret; sonuçları kanonik üretim formülüyle karşılaştırıp her biri için kapanış farkını göster. Hesap yalnızca kullanıcı ölçümü ve girilmiş iplik numarası/aktif iğ sayısıyla yapılır; sıfırdan tolerans, makine limiti veya kalibrasyon sonucu türetilmez. Önceki kademeli çekim, fitil, kop ve tüm kalıcı modüller korunur.
