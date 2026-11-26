@@ -9,11 +9,21 @@ export function fromTex(tex){
  tex=positive(tex,"Tex");
  return {tex,nm:1000/tex,ne:590.5/tex,dtex:tex*10};
 }
-export function twistConversions(tpm){tpm=positive(tpm,"TPM");return {tpm,tpi:tpm/39.3701};}
+export function twistConversions(tpm) {
+ tpm = positive(tpm, "TPM");
+ const tpi = tpm / 39.3701;
+ if (!Number.isFinite(tpi) || tpi <= 0) throw Error("TPI dönüşüm sonucu sonlu ve pozitif olmalıdır.");
+ return { tpm, tpi };
+}
 export function twistCoefficient(tex,tpm){
  tex=positive(tex,"Tex");tpm=positive(tpm,"TPM");
- const alphaMetric=tpm*Math.sqrt(tex)/1000;
- const ne=590.5/tex, tpi=tpm/39.3701, alphaEnglish=tpi/Math.sqrt(ne);
+ const alphaMetric = tpm * Math.sqrt(tex) / 1000;
+ const ne = 590.5 / tex;
+ const tpi = twistConversions(tpm).tpi;
+ const alphaEnglish = tpi / Math.sqrt(ne);
+ if (![alphaMetric, alphaEnglish].every(value => Number.isFinite(value) && value > 0)) {
+  throw Error("Büküm katsayısı sonucu sonlu ve pozitif olmalıdır.");
+ }
  return {alphaMetric,alphaEnglish,conventionNote:"Values use stated conventions; verify the coefficient convention against the cited ring-yarn technical source."};
 }
 export function multiplyDrafts(drafts){if(!Array.isArray(drafts)||drafts.length===0)throw Error("Draft list required.");return drafts.reduce((p,v)=>p*positive(v,"Draft"),1);}
