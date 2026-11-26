@@ -1,5 +1,5 @@
 // Typed drafting and roller-kinematics calculations for the canonical Rieter RING engine.
-import { ringDraftFromLinearDensity, requiredInputTexForDraft, rollerSurfaceSpeedMPerMin, ringDraftFromRollerSpeeds, compareLinearDensityAndRollerDraft } from "./drafting-calculations.js";
+import { ringDraftFromLinearDensity, requiredInputTexForDraft, rollerSurfaceSpeedMPerMin, ringDraftFromRollerSpeeds, compareLinearDensityAndRollerDraft, ringDraftZonesFromRollerSpeeds } from "./drafting-calculations.js";
 
 const domain = "ring-spinning";
 const version = "1.0.0";
@@ -10,6 +10,8 @@ const assumptions = Object.freeze([
   "Roller draft uses front-roller surface speed divided by back-roller surface speed.",
   "Entered diameters and rpm are user-supplied measured or documented values; no machine defaults or limits are inferred.",
   "Theoretical surface speed excludes slip, deformation, apron effects, eccentricity and measurement uncertainty.",
+  "The three-zone calculation uses entered back, middle and front roller surface speeds; break draft is middle/back and main draft is front/middle.",
+  "The three-roller arrangement is a generic calculation convention, not proof that a particular machine has this exact drafting layout.",
   "The comparison between linear-density draft and roller-speed draft is a numerical difference only, not a machine fault diagnosis or setting recommendation."
 ]);
 const n = (name, min = Number.MIN_VALUE) => ({ name, type: "number", min });
@@ -23,6 +25,7 @@ export function createDraftingCalculationDefinitions() {
     make("ring.draft.required-input-tex", "Hedef çekime göre gereken giriş tex", [n("outputTex"), n("targetDraft")], "tex", "Giriş tex = çıkış tex × hedef çekim", ({ outputTex, targetDraft }) => requiredInputTexForDraft(outputTex, targetDraft)),
     make("ring.roller.surface-speed", "Silindir çevresel hızı", [n("diameterMm"), n("rpm")], "m/min", "Çevresel hız = pi × çap(mm) × devir(dak⁻¹) / 1000", ({ diameterMm, rpm }) => rollerSurfaceSpeedMPerMin(diameterMm, rpm)),
     make("ring.draft.from-roller-speeds", "Silindir hızlarından çekim oranı", [n("frontRollerDiameterMm"), n("frontRollerRpm"), n("backRollerDiameterMm"), n("backRollerRpm")], "kat", "Çekim = ön silindir çevresel hızı / arka silindir çevresel hızı", input => ringDraftFromRollerSpeeds(input).rollerDraftRatio),
-    make("ring.draft.roller-vs-linear-density-difference", "Silindir ve doğrusal yoğunluk çekim farkı", [n("inputTex"), n("outputTex"), n("frontRollerDiameterMm"), n("frontRollerRpm"), n("backRollerDiameterMm"), n("backRollerRpm")], "%", "Fark(%) = (silindir çekimi − tex çekimi) / tex çekimi × 100", input => compareLinearDensityAndRollerDraft(input).differencePercent)
+    make("ring.draft.roller-vs-linear-density-difference", "Silindir ve doğrusal yoğunluk çekim farkı", [n("inputTex"), n("outputTex"), n("frontRollerDiameterMm"), n("frontRollerRpm"), n("backRollerDiameterMm"), n("backRollerRpm")], "%", "Fark(%) = (silindir çekimi − tex çekimi) / tex çekimi × 100", input => compareLinearDensityAndRollerDraft(input).differencePercent),
+    make("ring.draft.zone-break-main-total", "Üç silindirden koparma, ana ve toplam çekim", [n("frontRollerDiameterMm"), n("frontRollerRpm"), n("middleRollerDiameterMm"), n("middleRollerRpm"), n("backRollerDiameterMm"), n("backRollerRpm")], "çoklu sonuç", "Koparma çekimi = orta/arka çevresel hız; ana çekim = ön/orta çevresel hız; toplam çekim = ön/arka çevresel hız", input => ringDraftZonesFromRollerSpeeds(input))
   ];
 }

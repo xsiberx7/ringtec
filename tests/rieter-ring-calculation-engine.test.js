@@ -7,12 +7,13 @@ import { coreYarnComposition, elastaneDraftContribution, ringYarnProductionKgPer
 test("canonical Rieter RING engine registers all calculation modules together",()=>{
  const engine=createRieterRingCalculationEngine();
  assert.equal(engine.domain,"ring-spinning");
- assert.equal(engine.list().length, 93);
+ assert.equal(engine.list().length, 94);
  assert.ok(engine.has("ring.roving.total-draft"));
  assert.ok(engine.has("ring.core-yarn.final-elastane-from-draft"));
  assert.ok(engine.has("ring.production.target-plan.required-teams"));
  assert.ok(engine.has("ring.draft.from-linear-density"));
  assert.ok(engine.has("ring.draft.from-roller-speeds"));
+ assert.ok(engine.has("ring.draft.zone-break-main-total"));
  assert.ok(engine.has("ring.twist.coefficient.metric"));
  assert.ok(engine.has("ring.quality.count-deviation-percent"));
  assert.ok(engine.has("ring.kinematics.reference-peripheral-speed"));

@@ -436,3 +436,8 @@ Add the eight requested fitil calculation groups to the canonical engine and Tur
 ## Stage 125 — Birleşik KOPS hesaplama merkezi
 
 Kops hedef/ağırlık, iplik kütle-uzunluk ve paket geometri ekranlarını tek bir KOPS merkezinde birleştir. Alt modülleri sekmeli gezinmeyle koru, mevcut kanonik formülleri aynen yeniden kullan ve ayrı navigasyon öğelerini tek merkez girişine indir. Yeni formül, varsayılan makine değeri veya Rieter'e özgü limit ekleme.
+
+
+## Stage 126 — üç silindirli çekim bölgeleri
+
+Mevcut çekim ekranını ve kanonik çekim hesaplamalarını genişlet. Kullanıcının girdiği ön, orta ve arka silindir çapı/devirlerinden çevresel hızları, koparma çekimini (orta/arka), ana çekimi (ön/orta), toplam çekimi (ön/arka) ve bölgesel çarpım kontrolünü hesapla. Tex tabanlı toplam çekimle karşılaştırmayı koru. Yeni bir navigasyon ekranı veya mevcut toplam çekim formüllerinin kopyası oluşturma. Üç silindirli düzen varsayımını açıkça belirt; makineye özgü ayar, apron etkisi veya limit uydurma.

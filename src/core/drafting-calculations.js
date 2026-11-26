@@ -46,3 +46,21 @@ export function compareLinearDensityAndRollerDraft({ inputTex, outputTex, frontR
     differencePercent: (roller.rollerDraftRatio - linear.draftRatio) / linear.draftRatio * 100
   };
 }
+
+// Three-roller theoretical draft-zone split: break draft = middle/back;
+// main draft = front/middle; total draft = front/back.
+export function ringDraftZonesFromRollerSpeeds({
+  frontRollerDiameterMm, frontRollerRpm,
+  middleRollerDiameterMm, middleRollerRpm,
+  backRollerDiameterMm, backRollerRpm
+}) {
+  const frontSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(frontRollerDiameterMm, frontRollerRpm);
+  const middleSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(middleRollerDiameterMm, middleRollerRpm);
+  const backSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(backRollerDiameterMm, backRollerRpm);
+  if (middleSurfaceSpeedMPerMin <= backSurfaceSpeedMPerMin) throw new Error("Orta silindir çevresel hızı arka silindir hızından büyük olmalıdır.");
+  if (frontSurfaceSpeedMPerMin <= middleSurfaceSpeedMPerMin) throw new Error("Ön silindir çevresel hızı orta silindir hızından büyük olmalıdır.");
+  const breakDraftRatio = middleSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin;
+  const mainDraftRatio = frontSurfaceSpeedMPerMin / middleSurfaceSpeedMPerMin;
+  const totalDraftRatio = frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin;
+  return { frontSurfaceSpeedMPerMin, middleSurfaceSpeedMPerMin, backSurfaceSpeedMPerMin, breakDraftRatio, mainDraftRatio, totalDraftRatio, combinedDraftRatio: breakDraftRatio * mainDraftRatio };
+}

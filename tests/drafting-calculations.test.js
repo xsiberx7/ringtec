@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { ringDraftFromLinearDensity, requiredInputTexForDraft, rollerSurfaceSpeedMPerMin, ringDraftFromRollerSpeeds, compareLinearDensityAndRollerDraft } from "../src/core/drafting-calculations.js";
+import { ringDraftFromLinearDensity, requiredInputTexForDraft, rollerSurfaceSpeedMPerMin, ringDraftFromRollerSpeeds, compareLinearDensityAndRollerDraft, ringDraftZonesFromRollerSpeeds } from "../src/core/drafting-calculations.js";
 
 test("linear-density draft and reverse input tex calculations", () => {
   assert.equal(ringDraftFromLinearDensity(500, 25).draftRatio, 20);
@@ -36,14 +36,44 @@ test("roller speed draft and cross-check are calculated without machine defaults
   }), /büyük olmalıdır/);
 });
 
+test("three roller speeds split drafting into break, main and total draft", () => {
+  const result = ringDraftZonesFromRollerSpeeds({
+    frontRollerDiameterMm: 30, frontRollerRpm: 1000,
+    middleRollerDiameterMm: 25, middleRollerRpm: 300,
+    backRollerDiameterMm: 20, backRollerRpm: 100
+  });
+  assert.equal(result.breakDraftRatio, 3.75);
+  assert.equal(result.mainDraftRatio, 4);
+  assert.equal(result.totalDraftRatio, 15);
+  assert.equal(result.combinedDraftRatio, 15);
+  assert.throws(() => ringDraftZonesFromRollerSpeeds({
+    frontRollerDiameterMm: 30, frontRollerRpm: 100,
+    middleRollerDiameterMm: 25, middleRollerRpm: 300,
+    backRollerDiameterMm: 20, backRollerRpm: 100
+  }), /Ön silindir/);
+  assert.throws(() => ringDraftZonesFromRollerSpeeds({
+    frontRollerDiameterMm: 30, frontRollerRpm: 1000,
+    middleRollerDiameterMm: 25, middleRollerRpm: 50,
+    backRollerDiameterMm: 20, backRollerRpm: 100
+  }), /Orta silindir/);
+});
+
 test("drafting calculations are registered in the canonical Rieter RING engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 93);
+  assert.equal(engine.list().length, 94);
   assert.equal(engine.run("ring.draft.from-linear-density", { inputTex: 500, outputTex: 25 }).value, 20);
   assert.equal(engine.run("ring.draft.required-input-tex", { outputTex: 25, targetDraft: 20 }).value, 500);
   assert.ok(Math.abs(engine.run("ring.roller.surface-speed", { diameterMm: 30, rpm: 1000 }).value - Math.PI * 30) < 1e-12);
   assert.equal(engine.run("ring.draft.from-roller-speeds", {
     frontRollerDiameterMm: 30, frontRollerRpm: 1000, backRollerDiameterMm: 25, backRollerRpm: 240
   }).value, 5);
+  const zones = engine.run("ring.draft.zone-break-main-total", {
+    frontRollerDiameterMm: 30, frontRollerRpm: 1000,
+    middleRollerDiameterMm: 25, middleRollerRpm: 300,
+    backRollerDiameterMm: 20, backRollerRpm: 100
+  }).value;
+  assert.equal(zones.breakDraftRatio, 3.75);
+  assert.equal(zones.mainDraftRatio, 4);
+  assert.equal(zones.totalDraftRatio, 15);
   assert.throws(() => engine.run("ring.draft.from-linear-density", { inputTex: 500, outputTex: 25, extra: 1 }), /Unknown inputs/);
 });

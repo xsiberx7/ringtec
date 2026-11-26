@@ -5,8 +5,8 @@ const readNumber = value => Number(String(value).trim().replace(",", "."));
 export function renderDraftingScreen(engine, app) {
   app.innerHTML = `
 <section class="panel">
-  <div class="panel-heading"><div><p class="eyebrow">RIETER RING · ÇEKİM HESAPLAMALARI</p><h2>Fitil çekimi ve silindir hızları</h2></div><span class="pill">Teorik kinematik</span></div>
-  <p class="intro">Fitil ve çıkış ipliği doğrusal yoğunluklarından toplam çekimi; girilen silindir çapı ve devirlerinden çevresel hızları ve silindir çekimini hesaplayın.</p>
+  <div class="panel-heading"><div><p class="eyebrow">RIETER RING · ÇEKİM HESAPLAMALARI</p><h2>Fitil çekimi ve silindir hızları</h2></div><span class="pill">Teorik hesap</span></div>
+  <p class="intro">Fitil ve çıkış ipliği doğrusal yoğunluklarından toplam çekimi; arka, orta ve ön silindir değerlerinden koparma, ana ve toplam çekimi hesaplayın.</p>
   <form id="drafting-form" novalidate>
     <fieldset><legend>1. İplik doğrusal yoğunlukları</legend><div class="grid">
       <label>Giriş fitil doğrusal yoğunluğu (tex)<input name="inputTex" inputmode="decimal" placeholder="Fitil tex" required></label>
@@ -16,7 +16,11 @@ export function renderDraftingScreen(engine, app) {
       <label>Ön silindir çapı (mm)<input name="frontRollerDiameterMm" inputmode="decimal" placeholder="Ölçülen çap" required></label>
       <label>Ön silindir devri (dev/dak)<input name="frontRollerRpm" inputmode="decimal" placeholder="RPM" required></label>
     </div></fieldset>
-    <fieldset><legend>3. Arka silindir değerleri</legend><div class="grid">
+    <fieldset><legend>3. Orta silindir değerleri</legend><div class="grid">
+      <label>Orta silindir çapı (mm)<input name="middleRollerDiameterMm" inputmode="decimal" placeholder="Ölçülen çap" required></label>
+      <label>Orta silindir devri (dev/dak)<input name="middleRollerRpm" inputmode="decimal" placeholder="RPM" required></label>
+    </div></fieldset>
+    <fieldset><legend>4. Arka silindir değerleri</legend><div class="grid">
       <label>Arka silindir çapı (mm)<input name="backRollerDiameterMm" inputmode="decimal" placeholder="Ölçülen çap" required></label>
       <label>Arka silindir devri (dev/dak)<input name="backRollerRpm" inputmode="decimal" placeholder="RPM" required></label>
     </div></fieldset>
@@ -24,7 +28,7 @@ export function renderDraftingScreen(engine, app) {
     <p id="drafting-error" class="error" role="alert" hidden></p>
   </form>
   <section id="drafting-result" class="results" aria-live="polite" hidden></section>
-  <p class="disclaimer">Çap ve devirler kullanıcı tarafından girilir; makineye özgü silindir düzeni veya ayar varsayılmaz. Çevresel hız hesabı teoriktir; kayma, apron etkisi, deformasyon ve ölçüm belirsizliği dahil değildir. Silindir çekimi ile tex çekimi arasındaki fark tek başına arıza veya ayar önerisi değildir. Rieter modeline özgü apron, break draft, silindir aralığı ve limitler doğrulanmış teknik doküman olmadan hesaplanmaz.</p>
+  <p class="disclaimer">Koparma çekimi = orta/arka silindir çevresel hız oranı; ana çekim = ön/orta silindir çevresel hız oranı. Toplam çekim bu iki oranın çarpımına eşittir. Çap ve devirler kullanıcı tarafından girilir; makineye özgü ayar veya limit varsayılmaz. Hesaplar teoriktir; kayma, apron etkisi, deformasyon ve ölçüm belirsizliği dahil değildir. Makinenizin çekim düzeni üç silindir hızına bu şekilde karşılık gelmiyorsa bu bölgesel hesap uygulanmamalıdır.</p>
 </section>`;
   const form = app.querySelector("#drafting-form");
   const error = app.querySelector("#drafting-error");
@@ -37,24 +41,29 @@ export function renderDraftingScreen(engine, app) {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
       const linear = engine.run("ring.draft.from-linear-density", { inputTex: values.inputTex, outputTex: values.outputTex }).value;
-      const roller = engine.run("ring.draft.from-roller-speeds", {
+      const zones = engine.run("ring.draft.zone-break-main-total", {
         frontRollerDiameterMm: values.frontRollerDiameterMm, frontRollerRpm: values.frontRollerRpm,
+        middleRollerDiameterMm: values.middleRollerDiameterMm, middleRollerRpm: values.middleRollerRpm,
         backRollerDiameterMm: values.backRollerDiameterMm, backRollerRpm: values.backRollerRpm
       }).value;
-      const frontSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.frontRollerDiameterMm, rpm: values.frontRollerRpm }).value;
-      const backSpeed = engine.run("ring.roller.surface-speed", { diameterMm: values.backRollerDiameterMm, rpm: values.backRollerRpm }).value;
-      const difference = engine.run("ring.draft.roller-vs-linear-density-difference", values).value;
-      const requiredInputTex = engine.run("ring.draft.required-input-tex", { outputTex: values.outputTex, targetDraft: roller }).value;
+      const requiredInputTex = engine.run("ring.draft.required-input-tex", { outputTex: values.outputTex, targetDraft: zones.totalDraftRatio }).value;
+      const difference = (zones.totalDraftRatio - linear) / linear * 100;
+      const theoreticalOutputTex = values.inputTex / zones.totalDraftRatio;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Çekim ve silindir hızları</h3></div><span class="pill">Teorik sonuç</span></div>
         <div class="results-grid">
-          <article class="metric featured"><span>Doğrusal yoğunluktan toplam çekim</span><strong>${fmt(linear)} kat</strong></article>
-          <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(frontSpeed)} m/dak</strong></article>
-          <article class="metric"><span>Arka silindir çevresel hızı</span><strong>${fmt(backSpeed)} m/dak</strong></article>
-          <article class="metric"><span>Silindir hızlarından çekim</span><strong>${fmt(roller)} kat</strong></article>
-          <article class="metric"><span>Silindir çekimine göre gereken giriş tex</span><strong>${fmt(requiredInputTex)} tex</strong></article>
-          <article class="metric"><span>İki çekim hesabı arasındaki fark</span><strong>${fmt(difference)} %</strong></article>
-        </div>`;
+          <article class="metric featured"><span>Toplam çekim (silindir hızları)</span><strong>${fmt(zones.totalDraftRatio)} kat</strong></article>
+          <article class="metric"><span>Koparma / break draft</span><strong>${fmt(zones.breakDraftRatio)} kat</strong></article>
+          <article class="metric"><span>Ana / main draft</span><strong>${fmt(zones.mainDraftRatio)} kat</strong></article>
+          <article class="metric"><span>Doğrusal yoğunluktan toplam çekim</span><strong>${fmt(linear)} kat</strong></article>
+          <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(zones.frontSurfaceSpeedMPerMin)} m/dak</strong></article>
+          <article class="metric"><span>Orta silindir çevresel hızı</span><strong>${fmt(zones.middleSurfaceSpeedMPerMin)} m/dak</strong></article>
+          <article class="metric"><span>Arka silindir çevresel hızı</span><strong>${fmt(zones.backSurfaceSpeedMPerMin)} m/dak</strong></article>
+          <article class="metric"><span>Silindir çekimine göre teorik çıkış tex</span><strong>${fmt(theoreticalOutputTex)} tex</strong></article>
+          <article class="metric"><span>Hedef çıkış tex için gereken giriş</span><strong>${fmt(requiredInputTex)} tex</strong></article>
+          <article class="metric"><span>Silindir ve tex toplam çekim farkı</span><strong>${fmt(difference)} %</strong></article>
+        </div>
+        <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(zones.combinedDraftRatio)} kat. Hesaplanan toplam çekim = ${fmt(zones.totalDraftRatio)} kat.</p>`;
       output.hidden = false;
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";

@@ -109,7 +109,7 @@ Every calculation must record: stable ID, formula and convention, units, input b
 
 
 ## Formula coverage audit — 26 November 2026
-The canonical Rieter RING engine currently registers 78 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
+The canonical Rieter RING engine currently registers 94 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
 Priority gaps for subsequent implementation/review:
 - Package build and winding geometry: diameter growth, package density profile, winding length/angle and traverse relationships; source-gated until package and winding-system documentation is available.
 - Drafting-zone distribution: break/main/total draft and roller/apron setting calculations; source-gated to the exact drafting arrangement and Rieter manual.
@@ -139,3 +139,8 @@ All values are user-entered theoretical inputs; no sensor, camera, laboratory or
 ## Birleşik KOPS hesaplama merkezi
 
 Mevcut `ring-cop-target`, `ring-yarn-mass-length` ve `ring-package-geometry` hesaplama modülleri tek bir Türkçe **KOPS hesaplama merkezi** altında sunulur. Merkez; brüt/net kops ağırlığı ve masura darası, hedef kops adedi ve A/B senaryo karşılaştırması, tex üzerinden net iplik kütlesi/uzunluğu dönüşümleri ve ölçülmüş kops geometrisi/doluluk senaryolarını bir araya getirir. Var olan kanonik formüller yeniden kullanılır; yinelenen formül veya yeni makine sabiti eklenmez. Geometri kapasitesi yalnızca açıkça girilen görünür paket yoğunluğuna bağlıdır.
+
+
+## Çekim bölgeleri — üç silindir hız hesabı (Stage 126)
+
+Mevcut **Çekim & silindir** ekranı genişletildi; ayrı bir çekim ekranı veya yinelenen toplam çekim formülü oluşturulmadı. Kullanıcının girdiği arka, orta ve ön silindir çapı/devirlerinden çevresel hızlar hesaplanır; koparma çekimi orta/arka, ana çekim ön/orta, toplam çekim ön/arka hız oranıdır. Bölgesel çekimlerin çarpımı ayrıca kontrol sonucu olarak gösterilir. Fitil ve çıkış bileşeni tex değerlerinden hesaplanan toplam çekim ile silindir hızlarından bulunan toplam çekim karşılaştırılır. Üç silindirli bölgesel ilişki genel teorik modeldir; yalnızca makinenin gerçek çekim düzeni bu yerleşime uyuyorsa uygulanır. Kayma, apron davranışı ve makineye özgü ayarlar/limitler tahmin edilmez.
