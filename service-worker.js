@@ -1,0 +1,95 @@
+const CACHE_NAME = "ringtex-offline-v1";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./src/styles.css",
+  "./src/main.js",
+  "./src/core/balloon-geometry-calculations.js",
+  "./src/core/calculation-engine.js",
+  "./src/core/calculation-module-assembly.js",
+  "./src/core/calculation-registry.js",
+  "./src/core/calculations.js",
+  "./src/core/core-yarn-calculations.js",
+  "./src/core/drafting-calculations.js",
+  "./src/core/elastane.js",
+  "./src/core/engine-tests.js",
+  "./src/core/engine.js",
+  "./src/core/measurement-range-calculations.js",
+  "./src/core/quality-indicator-calculations.js",
+  "./src/core/register-balloon-geometry-calculations.js",
+  "./src/core/register-core-yarn-calculations.js",
+  "./src/core/register-drafting-calculations.js",
+  "./src/core/register-measurement-range-calculations.js",
+  "./src/core/register-quality-indicator-calculations.js",
+  "./src/core/register-reverse-calculations.js",
+  "./src/core/register-ring-cop-target-calculations.js",
+  "./src/core/register-ring-kinematics-calculations.js",
+  "./src/core/register-ring-package-geometry-calculations.js",
+  "./src/core/register-ring-yarn-mass-length-calculations.js",
+  "./src/core/register-roving-calculations.js",
+  "./src/core/register-skill-calculations.js",
+  "./src/core/register-target-production-calculations.js",
+  "./src/core/result-validation.js",
+  "./src/core/rieter-ring-calculation-engine.js",
+  "./src/core/rieter-ring-context.js",
+  "./src/core/ring-cop-target-calculations.js",
+  "./src/core/ring-kinematics-calculations.js",
+  "./src/core/ring-package-geometry-calculations.js",
+  "./src/core/ring-reverse-calculations.js",
+  "./src/core/ring-yarn-mass-length-calculations.js",
+  "./src/core/roving-calculations.js",
+  "./src/core/skill-calculations.js",
+  "./src/core/target-production-calculations.js",
+  "./src/core/units.js",
+  "./src/core/validators.js",
+  "./src/ui/balloon-geometry-screen.js",
+  "./src/ui/calculation-dashboard-screen.js",
+  "./src/ui/count-conversion-screen.js",
+  "./src/ui/drafting-screen.js",
+  "./src/ui/elastane-advanced-screen.js",
+  "./src/ui/elastane-yield-form.js",
+  "./src/ui/elastane-yield-screen.js",
+  "./src/ui/half-cop-yield-form.js",
+  "./src/ui/half-cop-yield-screen.js",
+  "./src/ui/input-validation.js",
+  "./src/ui/kops-center-screen.js",
+  "./src/ui/quality-indicators-screen.js",
+  "./src/ui/quality-validation.js",
+  "./src/ui/ring-cop-target-screen.js",
+  "./src/ui/ring-kinematics-screen.js",
+  "./src/ui/ring-package-geometry-screen.js",
+  "./src/ui/ring-yarn-mass-length-screen.js",
+  "./src/ui/roving-calculations-screen.js",
+  "./src/ui/roving-runtime-form.js",
+  "./src/ui/target-production-screen.js",
+  "./src/ui/twist-screen.js",
+  "./src/ui/yarn-target-planner-screen.js"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).then(response => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+      return response;
+    }).catch(() => caches.match("./index.html")));
+    return;
+  }
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+    }
+    return response;
+  })));
+});
