@@ -332,3 +332,7 @@ Support independently chained history segments with a defensive audit of every s
 
 ## Stage 100 — Ordered segmented history assembly
 Add deterministic assembly of independently chained history segments using explicit zero-based segment indexes and a declared total count. Sort segments by index, detect duplicates and missing indexes, reject inconsistent metadata and invalid segment chains, and verify catalogue continuity across ordered boundaries. Return the merged immutable record sequence only when all checks pass.
+
+
+## Stage 101 — Assembled catalogue history review
+Add a single review report over independently chained history segments. Only after deterministic assembly, per-segment integrity/semantic checks and cross-segment continuity succeed, derive the existing change summary and compatibility timeline from the ordered records. Withhold both derived views when assembly fails. Preserve independent segment-chain scope; do not claim a global authenticated chain or persistent audit storage.

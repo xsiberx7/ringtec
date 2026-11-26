@@ -117,3 +117,7 @@ The defensive audit rejects histories above 10,000 entries before copying the co
 
 ### Ordered segmented history assembly (Stage 100)
 `assembleCalculationCatalogueHistorySegments(segments)` accepts segments with `segmentIndex`, `totalSegments`, `records`, and `chain`. It sorts by the explicit zero-based index, checks metadata consistency, detects duplicate and missing indexes, validates each segment's independent chain and semantic history, and checks cross-segment catalogue continuity. The merged frozen record sequence is exposed only if every check succeeds. This is an in-memory assembly contract, not cryptographic authentication or durable storage.
+
+
+### Assembled catalogue history review (Stage 101)
+`reviewAssembledCalculationCatalogueHistorySegments(segments)` composes ordered segment assembly with the existing immutable change summary and compatibility-risk timeline. Derived summaries are produced only when every segment's independent integrity/semantic audit, segment index check and cross-segment continuity check succeeds. Invalid assembly returns categorized findings and no partial summaries. Segment chains remain independent; the report does not imply one global authenticated chain, cryptographic integrity or durable audit storage.

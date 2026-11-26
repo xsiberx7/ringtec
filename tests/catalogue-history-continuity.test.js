@@ -12,7 +12,8 @@ import {
   auditCalculationCatalogueHistoryIntegrity,
   auditCalculationCatalogueHistoryDefensively,
   auditCalculationCatalogueHistorySegments,
-  assembleCalculationCatalogueHistorySegments
+  assembleCalculationCatalogueHistorySegments,
+  reviewAssembledCalculationCatalogueHistorySegments
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -433,4 +434,71 @@ test("segmented history assembly rejects inconsistent metadata and discontinuous
     {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)}
   ]);
   assert.ok(boundary.issues.some(issue=>issue.reason==="segment-transition-discontinuity"));
+});
+
+
+test("assembled history review summarizes and analyzes verified segments in deterministic order",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const first=[record(a,b)];
+  const second=[record(b,c)];
+  const input=[
+    {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)},
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)}
+  ];
+  const report=reviewAssembledCalculationCatalogueHistorySegments(input);
+  assert.equal(report.valid,true);
+  assert.equal(report.assemblyValid,true);
+  assert.equal(report.summaryValid,true);
+  assert.equal(report.compatibilityValid,true);
+  assert.deepEqual(report.orderedSegmentIndexes,[0,1]);
+  assert.equal(report.recordCount,2);
+  assert.equal(report.summary.recordCount,2);
+  assert.equal(report.compatibility.recordCount,2);
+  assert.equal(report.issueCount,0);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.summary));
+  assert.ok(Object.isFrozen(report.compatibility));
+  assert.ok(Object.isFrozen(report.orderedSegmentIndexes));
+  assert.ok(Object.isFrozen(report.issues));
+  assert.equal(input[0].records,second);
+});
+
+test("assembled history review withholds derived summaries when segment assembly is invalid",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:2,records,chain:createCalculationCatalogueHistoryChain(records)}
+  ]);
+  assert.equal(report.valid,false);
+  assert.equal(report.assemblyValid,false);
+  assert.equal(report.summaryValid,false);
+  assert.equal(report.compatibilityValid,false);
+  assert.equal(report.summary,null);
+  assert.equal(report.compatibility,null);
+  assert.ok(report.issues.some(issue=>issue.reason==="missing-segments"));
+});
+
+test("assembled history review handles empty input as an invalid incomplete assembly",()=>{
+  const report=reviewAssembledCalculationCatalogueHistorySegments([]);
+  assert.equal(report.valid,false);
+  assert.equal(report.recordCount,0);
+  assert.equal(report.summary,null);
+  assert.equal(report.compatibility,null);
+  assert.ok(report.issueCount>0);
+});
+
+test("assembled history review reports downstream review failures without exposing partial summaries",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const validSegment={segmentIndex:0,totalSegments:1,records,chain:createCalculationCatalogueHistoryChain(records)};
+  // A proxy is not accepted by the assembly snapshot boundary, so failure is contained as an assembly finding.
+  const invalid=reviewAssembledCalculationCatalogueHistorySegments([new Proxy(validSegment,{get(){throw new Error("unexpected read");}})]);
+  assert.equal(invalid.valid,false);
+  assert.equal(invalid.summary,null);
+  assert.equal(invalid.compatibility,null);
+  assert.ok(Object.isFrozen(invalid.issues));
 });

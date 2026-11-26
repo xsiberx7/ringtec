@@ -976,3 +976,75 @@ export function assembleCalculationCatalogueHistorySegments(segments) {
     records:valid?Object.freeze(flattened):null
   });
 }
+
+
+/**
+ * Builds a review report for independently chained catalogue history segments.
+ * Segment chains remain independently scoped; this does not create a global chain.
+ */
+export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
+  const assembly=assembleCalculationCatalogueHistorySegments(segments);
+  if(!assembly.valid) {
+    const issues=Object.freeze(assembly.issues.map(issue=>Object.freeze({
+      category:"assembly",
+      ...issue
+    })));
+    return Object.freeze({
+      schemaVersion:1,
+      valid:false,
+      assemblyValid:false,
+      summaryValid:false,
+      compatibilityValid:false,
+      segmentCount:assembly.segmentCount,
+      expectedSegmentCount:assembly.expectedSegmentCount??null,
+      recordCount:assembly.recordCount,
+      orderedSegmentIndexes:assembly.orderedSegmentIndexes??Object.freeze([]),
+      summary:null,
+      compatibility:null,
+      issueCount:issues.length,
+      issues
+    });
+  }
+
+  try {
+    const summary=summarizeCalculationCatalogueHistory(assembly.records);
+    const compatibility=analyzeCalculationCatalogueCompatibilityHistory(assembly.records);
+    const issues=Object.freeze([]);
+    return Object.freeze({
+      schemaVersion:1,
+      valid:true,
+      assemblyValid:true,
+      summaryValid:true,
+      compatibilityValid:true,
+      segmentCount:assembly.segmentCount,
+      expectedSegmentCount:assembly.expectedSegmentCount,
+      recordCount:assembly.recordCount,
+      orderedSegmentIndexes:assembly.orderedSegmentIndexes,
+      summary,
+      compatibility,
+      issueCount:0,
+      issues
+    });
+  } catch(error) {
+    const issues=Object.freeze([Object.freeze({
+      category:"review",
+      reason:"assembled-history-review-failed",
+      message:error.message
+    })]);
+    return Object.freeze({
+      schemaVersion:1,
+      valid:false,
+      assemblyValid:true,
+      summaryValid:false,
+      compatibilityValid:false,
+      segmentCount:assembly.segmentCount,
+      expectedSegmentCount:assembly.expectedSegmentCount,
+      recordCount:assembly.recordCount,
+      orderedSegmentIndexes:assembly.orderedSegmentIndexes,
+      summary:null,
+      compatibility:null,
+      issueCount:issues.length,
+      issues
+    });
+  }
+}
