@@ -583,3 +583,8 @@ Add a permanent Turkish screen composing canonical engine calculations for deliv
 ## Stage 156 — drafting forward/reverse closure validation
 
 Extend the existing permanent drafting workflow with explicit numerical closure checks. Forward calculations report the difference between the entered roving tex and the input tex implied by roller-derived total draft, plus the arithmetic closure of break × main versus total draft. Reverse calculations feed the derived middle/front roller RPM values back through the canonical forward roller-speed formulas and report reconstructed break and total draft differences. Preserve the existing engine formulas, trace records, local history categories and module navigation. Do not apply arbitrary pass/fail tolerances or machine-specific operating limits; expose numerical differences for engineering review.
+
+
+## Stage 157 — büküm, numara ve ring çıkış zinciri çift yönlü kapanış kontrolü
+
+Mevcut kalıcı büküm ekranını kanonik Formula Engine üzerinden genişlet. Tex değerinden Nm ve Ne karşılıklarını mevcut dönüşüm tanımlarını tekrar kullanarak göster; TPM→TPI, metrik/İngiliz büküm katsayısı ve iğ devri/TPM→çıkış hızı hesaplarını koru. Hesaplanan çıkış hızından mevcut ters büküm formülüyle TPM'yi, ters yönde tekrar çıkış hızını ve çıkış hızı×TPM ile iğ devri kapanışını doğrula. Sonuç farklarını sayısal değer olarak göster; keyfî tolerans, kabul eşiği veya makine ayarı üretme. Mevcut formül izleri, yerel geçmiş ve modül navigasyonu korunur.
