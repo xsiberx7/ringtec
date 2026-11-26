@@ -46,3 +46,5 @@ Uygulama yalnızca Rieter RING ring iplik hesaplamalarına odaklanır. Soru-ceva
 npm test ile çekirdek ve form-adaptör testlerini çalıştırın.
 
 - İki farklı net kops ağırlığında aynı hedef kg için gereken kops adedini ve planlanan net miktarı A/B karşılaştırma.
+
+- Yerel hesaplama geçmişi kayıtları ISO tarih, metin uzunluğu, sayısal değer ve iç içe girdi doğrulamasından geçirilir; bozuk kayıtlar listelenmez. Girdi anlık görüntüleri derin dondurulur. Depolama erişimi veya kayıt başarısızlığı ilgili ekranda açıklanır.
