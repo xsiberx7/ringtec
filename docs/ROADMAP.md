@@ -698,3 +698,7 @@ Birden fazla ölçüm alt grubu için genel ortalamayı, grup içi kareler topla
 ## Stage 179 — eşit olmayan alt grup büyüklüklerinde ağırlıklı ortalama yayılımı
 
 Alt grup ortalamalarının yayılımı için grup büyüklüklerini frekans ağırlığı kabul eden ağırlıklı örnek varyansını ve standart sapmasını ekle. Ağırlıklı merkez mevcut genel ölçüm ortalamasıyla aynı olmalı; payda N - Σ(nᵢ²)/N biçiminde hesaplanmalı. Tek alt grup veya sıfır payda durumunda sonucu tanımsız bırak. Eşit grup büyüklüklerinde sonuç mevcut alt grup ortalamalarının örnek standart sapmasıyla eşleşmeli. Bu betimsel göstergeyi proses yeterliliği/kararlılık kararı veya istatistiksel çıkarım olarak sunma.
+
+## Stage 180 — çekim bölgeleri ve silindir hızlarında ölçüm değişkenliği yayılımı
+
+Mevcut tekrarlı ölçüm hata yayılımını, kanonik Formula Engine üzerinden koparma çekimi, ana çekim ve ön/orta/arka silindir çevresel hızlarını kapsayacak şekilde genişlet. Her yeni çıktı için mevcut merkezî fark türev kararlılığı, korelasyon/kovaryans, bağımsız RSS ve simetrik 2n deterministik karşılaştırma yöntemlerini aynen uygula; raporda mühendislik birimleriyle göster. Toplam çekim, doğrusal yoğunluk çekimi, teorik çıkış tex ve tek uç kütle akışı sonuçlarını koru. Yeni hesaplar yalnızca mevcut kullanıcı girdilerinden türetilir; makineye özgü parametre, tolerans, kabul limiti veya ayar önerisi eklenmez. Hata yayılımı tekrarlı ölçüm istatistiklerine dayalı yaklaşık analizdir; tam belirsizlik bütçesi, güven aralığı veya proses uygunluk kararı değildir.
