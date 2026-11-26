@@ -11,7 +11,12 @@ export function calculateYarnTargetPlan(engine,raw){
  if(read(raw.activeSpindleCount)>read(raw.machineSpindleCount))throw new Error("Aktif iğ sayısı toplam iğ sayısını aşamaz.");
  if(read(raw.efficiencyPercent)<=0||read(raw.efficiencyPercent)>100)throw new Error("Verim %0 ile %100 arasında, sıfırdan büyük olmalıdır.");
  const scenario=production*read(raw.efficiencyPercent)/100;
- const values={targetTex,rovingTex,totalDraft,deliverySpeedMMin:delivery,theoreticalKgPerHour:production,scenarioKgPerHour:scenario,frontSurfaceSpeedMPerMin:speed};
+ const zoneKeys=["frontZoneDiameterMm","frontZoneRpm","middleZoneDiameterMm","middleZoneRpm","backZoneDiameterMm","backZoneRpm"];
+ const zonePresent=zoneKeys.filter(k=>String(raw[k]??"").trim()!=="").length;
+ if(zonePresent!==0&&zonePresent!==zoneKeys.length)throw new Error("Silindir karşılaştırması için tüm altı alan girilmeli veya boş bırakılmalıdır.");
+ let zone=null;
+ if(zonePresent===zoneKeys.length){const z={frontRollerDiameterMm:read(raw.frontZoneDiameterMm),frontRollerRpm:read(raw.frontZoneRpm),middleRollerDiameterMm:read(raw.middleZoneDiameterMm),middleRollerRpm:read(raw.middleZoneRpm),backRollerDiameterMm:read(raw.backZoneDiameterMm),backRollerRpm:read(raw.backZoneRpm)};zone=engine.run("ring.draft.total-from-three-roller-speeds",z).value;}
+ const values={targetTex,rovingTex,totalDraft,deliverySpeedMPerMin:delivery,theoreticalKgPerHour:production,scenarioKgPerHour:scenario,frontSurfaceSpeedMPerMin:speed,rollerDraft:zone};
  return Object.freeze(values);
 }
 export function renderYarnTargetPlannerScreen(engine,app){
