@@ -201,3 +201,9 @@ test("core-yarn count conversion rejects overflow and underflow through canonica
   assert.throws(() => ringYarnCountConversion(Number.MIN_VALUE, "Nm", "Tex"));
   assert.throws(() => ringYarnCountConversion(Number.MAX_VALUE, "Tex", "dTex"));
 });
+
+test("spindle-speed twist calculation is explicitly identified as a nominal approximation",()=>{
+ const definition=createRieterRingCalculationEngine().list().find(item=>item.id==="ring.twist.from-speed");
+ assert.match(definition.label,/Nominal/);
+ assert.match(definition.formula,/kopça gecikmesi.*ihmal/i);
+});
