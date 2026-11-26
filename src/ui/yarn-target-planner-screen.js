@@ -7,7 +7,7 @@ export function calculateYarnTargetPlan(engine,raw){
  const totalDraft=engine.run("ring.draft.from-linear-density",{inputTex:rovingTex,outputTex:targetTex}).value;
  const delivery=engine.run("ring.delivery.from-twist",{spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm)}).value;
  const production=engine.run("ring.production.target-plan.theoretical-kg-per-hour",{machineSpindleCount:read(raw.machineSpindleCount),activeSpindleCount:read(raw.activeSpindleCount),yarnTex:targetTex,spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm),fullCopNetGrams:1,targetNetKg:1,currentNetKg:0,efficiencyPercent:100,wastePercent:0}).value;
- const speed=engine.run("ring.roller.surface-speed",{diameterMm:read(raw.frontDiameterMm),rpm:read(raw.frontRpm)}).value;
+ const speed=(raw.frontDiameterMm&&raw.frontRpm)?engine.run("ring.roller.surface-speed",{diameterMm:read(raw.frontDiameterMm),rpm:read(raw.frontRpm)}).value:null;
  if(read(raw.activeSpindleCount)>read(raw.machineSpindleCount))throw new Error("Aktif iğ sayısı toplam iğ sayısını aşamaz.");
  if(read(raw.efficiencyPercent)<=0||read(raw.efficiencyPercent)>100)throw new Error("Verim %0 ile %100 arasında, sıfırdan büyük olmalıdır.");
  const scenario=production*read(raw.efficiencyPercent)/100;
@@ -20,8 +20,8 @@ export function renderYarnTargetPlannerScreen(engine,app){
  <p class="intro">Hedef iplik numarası, fitil numarası, çekim, büküm, iğ devri ve üretim senaryosunu aynı ekranda ilişkilendirir. Girdiler sizin değerlerinizdir.</p>
  <form id="yarn-target-form" novalidate>
  <fieldset><legend>1. Hedef iplik ve fitil</legend><div class="grid">
- <label>Hedef iplik numarası<div class="pair"><input name="targetCount" inputmode="decimal" required><select name="targetUnit"><option>Ne</option><option>Nm</option><option>tex</option><option>dtex</option></select></div></label>
- <label>Fitil numarası<div class="pair"><input name="rovingCount" inputmode="decimal" required><select name="rovingUnit"><option>tex</option><option>dtex</option><option>Nm</option><option>Ne</option></select></div></label>
+ <label>Hedef iplik numarası<div class="pair"><input name="targetCount" inputmode="decimal" required><select name="targetUnit"><option value="ne">Ne</option><option value="nm">Nm</option><option value="tex">tex</option><option value="dtex">dtex</option></select></div></label>
+ <label>Fitil numarası<div class="pair"><input name="rovingCount" inputmode="decimal" required><select name="rovingUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></div></label>
  <label>Fitil bükümü (isteğe bağlı, TPM)<input name="rovingTwistTpm" inputmode="decimal" placeholder="Bilinen fitil bükümü"></label>
  </div><p class="hint">Fitil bükümü bilgi alanıdır; çekim/numara formülünde doğrudan kullanılmaz. Özlü iplikte hedef numara kılıf bileşenine aitse, kılıf tex değerini hedef olarak girin.</p></fieldset>
  <fieldset><legend>2. İplik bükümü ve iğ devri</legend><div class="grid">
