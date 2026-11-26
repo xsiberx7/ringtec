@@ -169,7 +169,6 @@ function assembleCalculationModules(modules) {
   const owners = new Map();
   const definitions = [];
   const inventory = [];
-  const catalogue = [];
 
   for (const module of preparedModules) {
     const { name, rawDefinitions } = module;
@@ -187,7 +186,6 @@ function assembleCalculationModules(modules) {
       }
       owners.set(id, name);
       calculationIds.push(id);
-      catalogue.push(catalogueMetadata(definition, name));
       definitions.push(definition);
     }
     inventory.push(Object.freeze({
@@ -202,8 +200,7 @@ function assembleCalculationModules(modules) {
     modules: Object.freeze(inventory),
     definitions: Object.freeze(definitions),
     moduleCount: inventory.length,
-    calculationCount: definitions.length,
-    catalogue: Object.freeze(catalogue)
+    calculationCount: definitions.length
   });
 }
 
@@ -316,7 +313,12 @@ export function compareCalculationModuleInventories(previousInventory, currentIn
 
 export function describeCalculationCatalogue(modules) {
   const assembly = assembleCalculationModules(modules);
-  return Object.freeze({schemaVersion:1,modules:assembly.modules,calculations:assembly.catalogue,moduleCount:assembly.moduleCount,calculationCount:assembly.calculationCount});
+  const calculations = assembly.definitions.map((definition) => {
+    const id = readDefinitionId(definition, "catalogue");
+    const owner = assembly.modules.find((module) => module.calculationIds.includes(id));
+    return catalogueMetadata(definition, owner?.name ?? "catalogue");
+  });
+  return Object.freeze({schemaVersion:1,modules:assembly.modules,calculations:Object.freeze(calculations),moduleCount:assembly.moduleCount,calculationCount:assembly.calculationCount});
 }
 export function compareCalculationCatalogues(beforeCatalogue, afterCatalogue) {
   function validate(catalogue,label) {
