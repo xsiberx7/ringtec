@@ -66,3 +66,7 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
 }));
 renderCalculationDashboardScreen(app,openPanel);
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
