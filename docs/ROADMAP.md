@@ -441,3 +441,8 @@ Kops hedef/ağırlık, iplik kütle-uzunluk ve paket geometri ekranlarını tek 
 ## Stage 126 — üç silindirli çekim bölgeleri
 
 Mevcut çekim ekranını ve kanonik çekim hesaplamalarını genişlet. Kullanıcının girdiği ön, orta ve arka silindir çapı/devirlerinden çevresel hızları, koparma çekimini (orta/arka), ana çekimi (ön/orta), toplam çekimi (ön/arka) ve bölgesel çarpım kontrolünü hesapla. Tex tabanlı toplam çekimle karşılaştırmayı koru. Yeni bir navigasyon ekranı veya mevcut toplam çekim formüllerinin kopyası oluşturma. Üç silindirli düzen varsayımını açıkça belirt; makineye özgü ayar, apron etkisi veya limit uydurma.
+
+
+## Stage 127 — hedef çekimden silindir devri
+
+Mevcut çekim ekranına ters hesap alanı ekle. Hedef toplam çekim, hedef koparma çekimi, kullanıcı tarafından girilmiş silindir çapları ve referans arka silindir devrinden gerekli orta/ön silindir devirlerini ve türetilmiş ana çekimi hesapla. Ayrı ekran oluşturma; makineye özgü dişli, limit veya ayar varsayma.
