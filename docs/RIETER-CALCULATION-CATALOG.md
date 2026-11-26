@@ -106,3 +106,18 @@ Status vocabulary:
 
 ## Formula and source governance
 Every calculation must record: stable ID, formula and convention, units, input bounds, machine applicability, assumptions, source title/revision/page or URL, verification status, tests and version. OCR/PDF extracted values remain candidates until reviewed. No undocumented Rieter constants or machine limits may be filled with guessed values.
+
+
+## Formula coverage audit — 26 November 2026
+The canonical Rieter RING engine currently registers 78 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
+Priority gaps for subsequent implementation/review:
+- Package build and winding geometry: diameter growth, package density profile, winding length/angle and traverse relationships; source-gated until package and winding-system documentation is available.
+- Drafting-zone distribution: break/main/total draft and roller/apron setting calculations; source-gated to the exact drafting arrangement and Rieter manual.
+- Production-loss decomposition: end-break, piecing, doffing, restart and stoppage scenarios, separately parameterized and based on entered measurements.
+- Roving and component material balance: shift/day/target-batch input demand, waste split and bobbin-change interval; generic balance can be implemented, while machine-specific values remain explicit inputs.
+- Balloon/traveller mechanics: actual traveller speed, balloon diameter/shape, yarn tension and friction require measured traveller speed or validated physical/empirical models. Spindle RPM multiplied by ring circumference is only a reference peripheral speed, not actual traveller speed.
+- Energy, power and specific energy are not in the current RING calculation engine and must not be inferred without measured machine power/energy data.
+- Machine limits, spindle-speed envelopes, approved ring/traveller combinations, spindle gauge, attachments and model-specific settings remain blocked pending exact Rieter model/year/configuration documentation.
+- Laboratory quality statistics beyond the existing count/twist deviation, CV, range and break-rate indicators need clearly defined test methods and actual measured data; Uster/imperfection/strength/hairiness outputs must not be predicted from settings alone.
+
+The existing `ring.traveller.speed` calculation ID is retained for compatibility, but its label and formula explicitly identify the result as a ring-diameter reference peripheral speed based on spindle RPM. It does not calculate actual traveller speed.
