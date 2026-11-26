@@ -102,3 +102,23 @@ test("forward and reverse drafting workflows reject coercible and ambiguous inpu
   assert.throws(() => calculateReverseDraftingResults(engine, { ...reverse, targetTotalDraft: value }));
  }
 });
+
+test("forward drafting workflow compares theoretical input and output mass flow per end", () => {
+  const result = calculateDraftingResults(createRieterRingCalculationEngine(), forward);
+  assert.ok(Math.abs(result.inputMassFlowKgPerHourPerEnd - (100 * result.backSpeed * 60 / 1000000)) < 1e-14);
+  assert.ok(Math.abs(result.outputMassFlowKgPerHourPerEnd - (20 * result.frontSpeed * 60 / 1000000)) < 1e-14);
+  assert.ok(Math.abs(result.massFlowDifferenceKgPerHourPerEnd - (result.outputMassFlowKgPerHourPerEnd - result.inputMassFlowKgPerHourPerEnd)) < 1e-14);
+  assert.ok(Math.abs(result.massFlowDifferencePercent - 20) < 1e-10);
+});
+
+test("mass-flow closure is zero when roller draft equals the tex draft", () => {
+  const result = calculateDraftingResults(createRieterRingCalculationEngine(), { ...forward, inputTex: "120" });
+  assert.ok(Math.abs(result.massFlowDifferenceKgPerHourPerEnd) < 1e-14);
+  assert.ok(Math.abs(result.massFlowDifferencePercent) < 1e-10);
+});
+
+test("drafting screen explains the theoretical mass-flow boundary", async () => {
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Fitil giriş kütle akışı/);
+  assert.match(source, /ideal ve kayıpsız akış varsayımıyla/);
+});
