@@ -280,3 +280,7 @@ Add a release-readiness evaluator that verifies change classifications, allows m
 
 ## Stage 87 — Catalogue history records
 Create immutable, executor-free catalogue history record snapshots linking catalogue description, comparison diff and release readiness evaluation. No persistence or identity-authentication service is implied.
+
+
+## Stage 88 — Catalogue history integrity check
+History record fingerprints use deterministic canonical JSON and FNV-1a 32-bit, with a verification helper and tampering tests. The fingerprint is not cryptographic and does not establish authorship.

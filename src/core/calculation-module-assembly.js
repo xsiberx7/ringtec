@@ -413,13 +413,9 @@ export function createCalculationCatalogueHistoryRecord(previousCatalogue,curren
   const release = evaluateCalculationCatalogueRelease(comparison,review);
   const current = catalogueMetadataSnapshot(currentCatalogue);
   const previous = catalogueMetadataSnapshot(previousCatalogue);
-  return Object.freeze({
-    schemaVersion:1,
-    previousCatalogue:previous,
-    currentCatalogue:current,
-    comparison,
-    release
-  });
+  const body={schemaVersion:1,previousCatalogue:previous,currentCatalogue:current,comparison,release};
+  const integrity=Object.freeze({algorithm:"fnv1a-32-canonical-json",fingerprint:catalogueIntegrityFingerprint(body)});
+  return Object.freeze({...body,integrity});
 }
 
 function catalogueMetadataSnapshot(catalogue) {
@@ -434,4 +430,34 @@ function catalogueMetadataSnapshot(catalogue) {
   const calculations=snapshotArray(snapshot.calculations,"Catalogue calculations").map((entry)=>catalogueMetadata(entry,"history snapshot"));
   if (calculations.length!==snapshot.calculationCount || modules.length!==snapshot.moduleCount) throw new Error("Catalogue history snapshot counts are inconsistent.");
   return Object.freeze({schemaVersion:1,modules:Object.freeze(modules),calculations:Object.freeze(calculations),moduleCount:modules.length,calculationCount:calculations.length});
+}
+
+
+function stableCatalogueSerialize(value) {
+  if (Array.isArray(value)) return "["+value.map(stableCatalogueSerialize).join(",")+"]";
+  if (value && typeof value==="object") {
+    const keys=Object.keys(value).sort();
+    return "{"+keys.map((key)=>JSON.stringify(key)+":"+stableCatalogueSerialize(value[key])).join(",")+"}";
+  }
+  return JSON.stringify(value);
+}
+
+function catalogueIntegrityFingerprint(value) {
+  const serialized=stableCatalogueSerialize(value);
+  let hash=2166136261;
+  for(let i=0;i<serialized.length;i++){
+    hash^=serialized.charCodeAt(i);
+    hash=Math.imul(hash,16777619);
+  }
+  return (hash>>>0).toString(16).padStart(8,"0");
+}
+
+export function verifyCalculationCatalogueHistoryRecord(record) {
+  const candidate=readApprovalRecord(record,["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"History record");
+  if(candidate.schemaVersion!==1) throw new Error("History record schema version is unsupported.");
+  const integrity=readApprovalRecord(candidate.integrity,["algorithm","fingerprint"],"History integrity");
+  if(integrity.algorithm!=="fnv1a-32-canonical-json") throw new Error("History integrity algorithm is unsupported.");
+  const body={schemaVersion:1,previousCatalogue:candidate.previousCatalogue,currentCatalogue:candidate.currentCatalogue,comparison:candidate.comparison,release:candidate.release};
+  const actual=catalogueIntegrityFingerprint(body);
+  return Object.freeze({valid:actual===integrity.fingerprint,algorithm:integrity.algorithm,expected:integrity.fingerprint,actual});
 }

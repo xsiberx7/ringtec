@@ -65,3 +65,7 @@ The versioned catalogue captures immutable calculation metadata without executor
 
 ## Catalogue history record (Stage 87)
 `createCalculationCatalogueHistoryRecord(previousCatalogue,currentCatalogue,review)` creates an immutable, executor-free snapshot record with a structural and metadata diff and release-gate evaluation. Record creation is deterministic for the supplied snapshots and review input; it does not persist to storage or authenticate reviewer identity.
+
+
+## Catalogue record integrity (Stage 88)
+History records include a deterministic canonical-JSON FNV-1a 32-bit fingerprint. `verifyCalculationCatalogueHistoryRecord` recomputes it and reports match/mismatch. This is a corruption/change detection aid, not a cryptographic signature, secure hash, authenticated audit trail or storage guarantee.

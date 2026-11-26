@@ -416,3 +416,17 @@ test("catalogue history records link immutable metadata snapshots and release ev
  assert.ok(Object.isFrozen(record.currentCatalogue.calculations[0]));
  assert.equal(Object.hasOwn(record.currentCatalogue.calculations[0],"calculate"),false);
 });
+
+
+test("catalogue history integrity detects record mutation or tampering", async () => {
+ const {describeCalculationCatalogue,createCalculationCatalogueHistoryRecord,verifyCalculationCatalogueHistoryRecord}=await import("../src/core/calculation-module-assembly.js");
+ const make=(label)=>describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.history.integrity",label,domain:"ring-spinning",inputs:[],outputUnit:"tex",formula:"result = 1",version:"1.0.0",calculate:()=>1
+ }]}]);
+ const record=createCalculationCatalogueHistoryRecord(make("Old"),make("New"));
+ const check=verifyCalculationCatalogueHistoryRecord(record);
+ assert.equal(check.valid,true);
+ assert.equal(check.algorithm,"fnv1a-32-canonical-json");
+ const forged={...record,release:{...record.release,status:"blocked"}};
+ assert.equal(verifyCalculationCatalogueHistoryRecord(forged).valid,false);
+});
