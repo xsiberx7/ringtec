@@ -9,7 +9,7 @@ test("skill calculations are registered in the canonical engine without a parall
   const definitions = createSkillCalculationDefinitions();
   assert.equal(definitions.length, 14);
   for (const definition of definitions) assert.ok(engine.has(definition.id), definition.id);
-  assert.equal(engine.list().length, 108);
+  assert.equal(engine.list().length, 109);
 });
 
 test("count conversion engine results preserve helper parity and declared conventions", () => {
