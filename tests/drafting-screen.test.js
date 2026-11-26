@@ -272,7 +272,7 @@ test("drafting measurement series rejects empty, malformed, non-positive and mis
 
 test("drafting measurement series rejects non-finite derived statistics", () => {
   assert.throws(() => calculateDraftingMeasurementSeries({
-    ...forward, measurements_inputTex: "1e308;1e308"
+    ...forward, measurements_inputTex: "1e308;9e307"
   }), /sonlu/);
 });
 
