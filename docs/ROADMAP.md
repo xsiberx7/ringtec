@@ -478,3 +478,8 @@ Ana navigasyonun ilk öğesi ve uygulamanın açılış ekranı `Tekstil Teknik 
 ## Stage 134 — Hesaplama merkezi ve çevrimdışı uygulama kabuğu
 
 Merkezi soru-cevap ekranını ana akıştan çıkar; uygulama açılışını yalnızca ring iplik hesaplama kategorilerini gösteren Hesaplama Merkezi yap. Mevcut hesaplama ekranlarını ve canonical Formula Engine'i koru. Soru merkezi kaynak/test dosyalarını ve yalnızca bu ekrana ait stilleri kaldır. PWA manifesti, uygulama simgesi ve tüm çekirdek/UI modüllerini ilk kurulumda önbelleğe alan service worker ekle; kurulumdan sonraki hesaplamalar ağ bağlantısı gerektirmesin. Hesaplama dışı özellik, canlı veri veya yapay zekâ sohbeti ekleme.
+
+
+## Stage 135 — traceable calculation output and offline history
+
+Introduce a bounded device-local calculation history utility with safe handling for unavailable, malformed or quota-limited storage. Extend the yarn-count conversion interface to expose canonical Formula Engine trace metadata for each conversion step: calculation ID, formula, version, output unit, exact inputs, source attribution and assumptions. Persist the latest 30 conversion summaries locally, show recent entries, and allow the user to clear them. Preserve the existing numeric conversion helper API and all canonical formulas. Add regression tests for trace completeness, immutability, history bounds, malformed storage and clear behavior.
