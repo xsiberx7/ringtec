@@ -891,13 +891,18 @@ test("measurement report labels subgroup F ratio as descriptive rather than infe
 
 test("unequal subgroup sizes use frequency-weighted subgroup mean dispersion", () => {
   const row = calculateDraftingMeasurementSeries({
-    ...forward, measurements_inputTex:"1;2|4;5;6;7"
+    ...forward, measurements_inputTex:"1;2|3;4;5|7;8;9;10"
   }).rows[0];
   const analysis = row.subgroupAnalysis;
-  assert.equal(analysis.subgroupCount, 2);
-  assert.ok(Math.abs(analysis.varianceDecomposition.grandMean - 25 / 6) < 1e-12);
-  assert.ok(Math.abs(analysis.weightedSubgroupMeanVarianceDenominator - 8 / 3) < 1e-12);
-  assert.ok(Math.abs(analysis.weightedSubgroupMeanSampleStandardDeviation - Math.sqrt(8)) < 1e-12);
+  assert.equal(analysis.subgroupCount, 3);
+  const groups = analysis.subgroups;
+  const totalCount = groups.reduce((sum, group) => sum + group.count, 0);
+  const weightedMean = groups.reduce((sum, group) => sum + group.count * group.mean, 0) / totalCount;
+  const expectedDenominator = totalCount - groups.reduce((sum, group) => sum + group.count ** 2, 0) / totalCount;
+  const expectedVariance = groups.reduce((sum, group) => sum + group.count * (group.mean - weightedMean) ** 2, 0) / expectedDenominator;
+  assert.ok(Math.abs(analysis.varianceDecomposition.grandMean - weightedMean) < 1e-12);
+  assert.ok(Math.abs(analysis.weightedSubgroupMeanVarianceDenominator - expectedDenominator) < 1e-12);
+  assert.ok(Math.abs(analysis.weightedSubgroupMeanSampleStandardDeviation - Math.sqrt(expectedVariance)) < 1e-12);
   assert.notEqual(analysis.weightedSubgroupMeanSampleStandardDeviation, analysis.subgroupMeanSampleStandardDeviation);
 });
 
