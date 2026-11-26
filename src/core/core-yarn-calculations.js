@@ -3,6 +3,7 @@
 // All tex values refer to final yarn linear density unless named "undrafted".
 import { positiveNumber, finiteNumber, integerNumber, boundedNumber } from "./validators.js";
 import { ringDiameterReferenceSpeedMPerSec } from "./ring-kinematics-calculations.js";
+import { toTex, fromTex } from "./units.js";
 
 const positive = (v, name) => positiveNumber(v, name);
 const percent = (v, name) => boundedNumber(v, 0, 100, name);
@@ -76,6 +77,46 @@ export function coreYarnFromComponents(sheathTex, undraftedElastaneTex, elastane
     totalYarnTex: total,
     elastanePercent: finiteResult(elastane.finalElastaneTex / total * 100, "Elastan kütle yüzdesi"),
     sheathPercent: finiteResult(sheath / total * 100, "Kılıf kütle yüzdesi")
+  };
+}
+
+
+// Converts between the canonical ring-yarn count units without duplicating formulas.
+export function ringYarnCountConversion(value, fromUnit, toUnit) {
+  const tex = toTex(value, fromUnit);
+  return { value, fromUnit, tex, toUnit, convertedValue: fromTex(tex, toUnit) };
+}
+
+// Splits a final yarn count into mass-balanced component linear densities.
+// Component count values are tex-equivalent labels, not independently spun yarn counts.
+export function coreYarnCompositionFromCount(totalCount, countUnit, elastanePercent, componentUnit = countUnit) {
+  const totalTex = toTex(totalCount, countUnit);
+  const composition = coreYarnComposition(totalTex, elastanePercent);
+  return {
+    ...composition,
+    totalCount,
+    countUnit,
+    componentUnit,
+    sheathCountEquivalent: fromTex(composition.sheathTex, componentUnit),
+    elastaneCountEquivalent: fromTex(composition.elastaneTex, componentUnit)
+  };
+}
+
+// Reconstructs the final yarn count from entered sheath and undrafted elastane labels.
+export function coreYarnCountFromComponents({
+  sheathValue, sheathUnit, undraftedElastaneValue, undraftedElastaneUnit,
+  elastaneDraftRatio, outputUnit
+}) {
+  const sheathTex = toTex(sheathValue, sheathUnit);
+  const undraftedElastaneTex = toTex(undraftedElastaneValue, undraftedElastaneUnit);
+  const result = coreYarnFromComponents(sheathTex, undraftedElastaneTex, elastaneDraftRatio);
+  return {
+    ...result,
+    sheathValue, sheathUnit, undraftedElastaneValue, undraftedElastaneUnit,
+    outputUnit,
+    totalYarnCount: fromTex(result.totalYarnTex, outputUnit),
+    sheathCountEquivalent: fromTex(result.sheathTex, outputUnit),
+    finalElastaneCountEquivalent: fromTex(result.finalElastaneTex, outputUnit)
   };
 }
 
