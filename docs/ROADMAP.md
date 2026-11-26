@@ -639,3 +639,8 @@ Mevcut ölçüm serisi raporuna, en az iki tekrarı bulunan giriş/çıkış tex
 ## Stage 168 — ölçüm korelasyonları ve kovaryans destekli hata yayılımı
 
 Çekim ölçüm raporundaki birinci dereceden hata yayılımını isteğe bağlı korelasyon matrisiyle genişlet. Kullanıcı, en az iki tekrarı bulunan ölçüm serileri arasındaki Pearson korelasyon katsayılarını JSON çift anahtarlarıyla girebilir; belirtilmeyen çiftler sıfır korelasyon varsayılır. Katsayıları -1/+1 aralığında doğrula, çiftlerin yinelenmesini engelle ve korelasyon matrisinin pozitif yarı tanımlı olmasını denetle. Kovaryans terimlerini işaretli sayısal türevlerle hesapla; korelasyon verisi yoksa mevcut bağımsızlık/RSS yöntemi aynen sürsün. Kullanıcı tarafından girilen korelasyonların kaynağı doğrulanmadan istatistiksel gerçek kabul edilmemesi gerektiğini açıkla. Sistematik hata, kalibrasyon, toplam belirsizlik veya güven aralığı iddiasında bulunma.
+
+
+## Stage 169 — doğrusal olmayan deterministik hata yayılımı çapraz kontrolü
+
+Kovaryans destekli birinci dereceden hata yayılımına, korelasyon matrisinin Cholesky faktöründen türetilen simetrik 2n kontrol noktaları eklendi. Her tekrarlı ölçüm girdisi için pozitif/negatif yönlerde deterministik noktalar oluşturulur; tüm girişlerin pozitif tanım alanında kalması zorunludur. Bu noktalardaki teorik çekim çıktılarının ortalaması, popülasyon standart sapması ve min–maks aralığı hesaplanır; birinci dereceden sonuçla farkı raporlanır. Bu yöntem deterministik bir kübür yaklaşımıdır; tam olasılık dağılımı, Monte Carlo simülasyonu, mutlak sınır veya güven aralığı değildir. Önceki kovaryans/RSS hesabı, 256 köşe analizi ve ölçüm serileri korunur.
