@@ -147,6 +147,35 @@ V6 Türkçe broşürü, ürün sayfasındaki özet verilerden daha ayrıntılı 
 
 **K 48 ürün sayfası ve broşür ayrımı:** Ürün sayfası maksimum iğ sayısını 1.824 olarak verir ve 70/75 mm iğ aralığı seçeneklerini listeler; 70 mm için 1.824 ve 75 mm için 1.632 ayrımı V6 broşürünün makine verileri tablosunda yer alır. İplik numarası, çekim, motor ve emiş verileri kaynağın sürümüne ve makine konfigürasyonuna bağlıdır. Örneğin ürün sayfasındaki 8–120 mekanik çekim ile V6 broşüründeki 8–130 değeri ayrı kaynak kayıtları olarak korunur. Varyant ve sürüm belirsizken tek bir limit seçilmez.
 
+
+### Yeni nesil G 38 — Rieter V1 Türkçe broşür referansı
+
+**Kaynak:** Rieter, *Yeni G 38 jenerasyonu ile üst düzey ring ve kompakt iplik üretimi*, V1 Türkçe, 3694-v1 tr.  
+https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-new-generation-v4-brochure-3694-v1-100153-tr.pdf
+
+Bu kaynak, G 38 ürün sayfası ve V5 teknik broşüründen ayrı bir yeni nesil ürün/performans kaydı olarak uygulama kataloğuna eklenmiştir. Üretici beyanları genel hesaplama katsayısı veya her makine için garanti olarak kullanılmaz.
+
+| Broşürdeki açıklama | Kaynakta bildirilen değer | Kullanım notu |
+|---|---:|---|
+| İğ devri | 28.000 dev/dak'a kadar | Yüksek hız paketi ve uygun donanım bağlamı |
+| Teslim hızı | 40 m/dak'a kadar | İplik özellikleri ve eğirme parametrelerine bağlı |
+| Takım değiştirme döngüsü | 90 saniye; özet bölümünde 90 saniyeden kısa | Üretici sistem beyanı; her kurulu makine için garanti değil |
+| SERVOdisc taşıma hızı | 45 kops/dakikaya kadar | Autoconer X6 bağlantısı bağlamında |
+| SERVOdisc iyileşmesi | Önceki çözüme göre %12 daha hızlı | Bobin makinesi bağlantı konfigürasyonuna bağlı |
+| Yüksek Hız Paketi üretim iddiası | %12'ye kadar daha fazla üretim | Yalnızca tarif edilen eşleştirilmiş paket karşılaştırması |
+| Kops içeriği | %10'a kadar daha fazla | DUI 16 ve 34 mm bilezik karşılaştırması |
+| Kısa balon ayarı | Sabit kopuş oranında %2'ye kadar üretim artışı | Kopuş azaltımı alternatifi; iki kazanım toplanmaz |
+
+**Yüksek Hız Paketi:** LENA 28 iğ + 34 mm bilezik + DUI 16 masura bileşenleri birlikte tanımlanır. Bu kombinasyon tüm G 38 makinelerinde varsayılmaz.
+
+**Kısa balon ayarı:** Broşür, kopuşların azaltılması ve kopça ömrünün uzatılması veya kopuş oranı sabitken %2'ye kadar üretim artışı seçeneklerini açıklar. Bunlar alternatif üretici beyanlarıdır. Ne 60 pamuk örneğinde +3.000 dev/dak ve yılda +21 ton ifadesi, broşürün örnek koşullarına bağlıdır; genel üretim çarpanı değildir.
+
+**FE / SE:** Yeni nesil G 38, FE için elektronik FLEXIdraft ve SE için yarı elektronik çekim sistemi ile modüler sunulur. İplik numarası değişimindeki panel/manuel ayar açıklamaları varyantına göre ayrıdır; gerçek makinenin revizyonu ve donanım listesi doğrulanmalıdır.
+
+**Ek sistemler:** Broşür tek kanallı kompaktlama düzeninin ana emiş ünitesini kullandığını ve ek emiş tesisatı/motor gerektirmediğini açıklar. Güç takibi yeni nesil G 38 için standart konfigürasyon olarak belirtilir; bu özellik önceki G 38 nesillerine otomatik olarak taşınmaz.
+
+Bu yeni nesil kaynak kaydı, eski G 38 V5 kaynaklarını silmez veya onların yerine geçmez. Seri numarasına özgü kullanım talimatı ve gerçek donanım listesi her zaman önceliklidir.
+
 ## Uygulama entegrasyon kuralları
 
 1. Bu referans aralıkları kullanıcı girdilerinin yerine geçmez; alanlara otomatik değer olarak yazılmaz.
