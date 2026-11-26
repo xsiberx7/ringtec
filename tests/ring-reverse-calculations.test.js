@@ -20,7 +20,8 @@ test("shift production, target duration and cop count",()=>{
  assert.equal(copCountForTargetMass(10,500).requiredWholeCopCount,20);
 });
 
-\ntest("reverse calculations reject overflowed and underflowed derived values", () => {
+
+test("reverse calculations reject overflowed and underflowed derived values", () => {
   assert.throws(() => targetElastaneFromSheath(Number.MAX_VALUE, 50), /sonlu/);
   assert.throws(() => targetElastaneFromSheath(Number.MAX_VALUE, 99), /sonlu/);
   assert.throws(() => requiredUndraftedElastaneTex(Number.MAX_VALUE, 50, 2), /sonlu/);
