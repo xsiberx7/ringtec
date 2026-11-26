@@ -54,7 +54,7 @@ export function calculateTargetProductionPlan(engine, raw) {
 function safe(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
 function renderProductionHistory(storage) {
-  const entries = readCalculationHistory(storage).filter(entry => entry.calculationId === "ring.production.target-plan.workflow");
+  const entries = readCalculationHistory(storage, "ring.production.target-plan.workflow");
   if (!entries.length) return '<p class="hint">Henüz kaydedilmiş hedef üretim hesabı yok. Kayıtlar bu cihazda tutulur.</p>';
   return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `<li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.label)} · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
 }
@@ -95,7 +95,7 @@ export function renderTargetProductionScreen(engine, app) {
   const output = app.querySelector("#target-production-result");
   const history = app.querySelector("#target-production-history");
   app.querySelector("#clear-target-production-history").addEventListener("click", () => {
-    if (readCalculationHistory(storage).some(entry => entry.calculationId === "ring.production.target-plan.workflow")) clearCalculationHistory(storage);
+    clearCalculationHistory(storage, "ring.production.target-plan.workflow");
     history.innerHTML = renderProductionHistory(storage);
   });
   form.addEventListener("submit", event => {
