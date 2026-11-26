@@ -1,17 +1,15 @@
 import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
+import { positiveNumber } from "../core/validators.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
-const readNumber = value => Number(String(value).trim().replace(",", "."));
 const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 function parsePositiveInputs(raw, keys) {
   const values = {};
   for (const key of keys) {
-    const value = readNumber(raw[key] ?? "");
-    if (!Number.isFinite(value) || value <= 0) throw new Error("Tüm çekim, çap ve devir girdileri sıfırdan büyük geçerli sayılar olmalıdır.");
-    values[key] = value;
+    values[key] = positiveNumber(raw[key], key);
   }
   return values;
 }
