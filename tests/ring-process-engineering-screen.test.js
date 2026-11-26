@@ -725,3 +725,10 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/Stage 202 proses zinciri kapanışı/);
  assert.match(source,/Süre bazlı net kütle kapanışı/);
 });
+
+
+test("ring process screen starts with an editable 1824 active-spindle value",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/name="activeSpindleCount" inputmode="numeric" value="1824" required/);
+ assert.doesNotMatch(source,/name="activeSpindleCount"[^>]*(?:readonly|disabled)/i);
+});
