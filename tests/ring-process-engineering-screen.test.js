@@ -196,3 +196,29 @@ test("RING process screen identifies ideal traveller force as a point-mass estim
  assert.match(source,/İdeal noktasal kütle merkezcil kuvveti/);
  assert.match(source,/gerçek kopça hızı, temas kuvveti, iplik gerilimi veya makine çalışma limiti değildir/);
 });
+
+
+test("RING process chain compares measured traveller rpm and spindle reference peripheral speed",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,ringDiameterMm:"40",travellerRpm:"15800"}).result;
+ const expectedRingSpeed=Math.PI*.04*16000/60;
+ const expectedTravellerSpeed=Math.PI*.04*15800/60;
+ assert.ok(Math.abs(r.travellerSpeedComparison.spindleReferencePeripheralSpeedMPerSec-expectedRingSpeed)<1e-12);
+ assert.ok(Math.abs(r.travellerSpeedComparison.travellerMeasuredPeripheralSpeedMPerSec-expectedTravellerSpeed)<1e-12);
+ assert.equal(r.travellerSpeedComparison.rpmDifference,200);
+ assert.ok(Math.abs(r.travellerSpeedComparison.peripheralSpeedDifferenceMPerSec-(expectedRingSpeed-expectedTravellerSpeed))<1e-12);
+ assert.ok(Math.abs(r.closure.travellerPeripheralSpeedReconstructionMPerSec)<1e-12);
+});
+test("RING measured traveller speed comparison requires ring diameter and accepts optional standalone comparison",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.travellerSpeedComparison,null);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,travellerRpm:"15800"}),/bilezik çapı da girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,ringDiameterMm:"40"}),/balon çapı veya ölçülen kopça devri/);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,ringDiameterMm:"40",travellerRpm:"0"}));
+ assert.throws(()=>calculateRingProcessChain(e,{...input,ringDiameterMm:"40",travellerRpm:"15800",balloonMaxDiameterMm:"80"}),/not/);
+});
+test("RING process screen labels traveller rpm as a measured external input and avoids slip claims",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Ölçülen kopça devri \(dev\/dak · isteğe bağlı\)/);
+ assert.match(source,/Ölçülen kopça devrinden çevresel hız/);
+ assert.match(source,/devir farkı gerçek kayma, kopça gecikmesi veya gerilim modeli değildir/);
+});
