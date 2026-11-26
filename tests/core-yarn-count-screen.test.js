@@ -8,12 +8,12 @@ import { PERMANENT_CALCULATION_MODULES } from "../src/app/module-catalog.js";
 test("core-yarn count screen decomposes final count into mass-balanced components", () => {
  const r=calculateCoreYarnFromFinalCount(createRieterRingCalculationEngine(),{totalCount:"50",countUnit:"Nm",elastanePercent:"4",componentUnit:"Tex"});
  assert.ok(Math.abs(r.result.totalYarnTex-20)<1e-12); assert.ok(Math.abs(r.result.sheathTex-19.2)<1e-12); assert.ok(Math.abs(r.result.elastaneTex-.8)<1e-12);
- assert.equal(r.traces[0].calculationId,"ring.core-yarn.composition-from-count");
+ assert.equal(r.traces[0].calculationId,"ring.count.to-tex"); assert.ok(r.traces.length>=3); assert.ok(r.traces.every(t=>t.formula && t.version));
 });
 test("core-yarn count screen reconstructs final count from mixed-unit components",()=>{
  const r=calculateCoreYarnFromComponents(createRieterRingCalculationEngine(),{sheathValue:"19,2",sheathUnit:"Tex",undraftedElastaneValue:"32",undraftedElastaneUnit:"dTex",elastaneDraftRatio:"4",outputUnit:"Nm"});
  assert.ok(Math.abs(r.result.totalYarnTex-20)<1e-12); assert.ok(Math.abs(r.result.finalElastaneTex-.8)<1e-12); assert.ok(Math.abs(r.result.totalYarnCount-50)<1e-12);
- assert.equal(r.traces[0].calculationId,"ring.core-yarn.count-from-components");
+ assert.equal(r.traces[0].calculationId,"ring.count.to-tex"); assert.ok(r.traces.some(t=>t.calculationId==="ring.core-yarn.final-elastane-from-draft")); assert.ok(r.traces.some(t=>t.calculationId==="ring.core-yarn.total-tex-from-components"));
 });
 test("core-yarn count screen validates numeric values, units and elastane draft",()=>{
  const e=createRieterRingCalculationEngine();
