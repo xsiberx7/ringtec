@@ -55,3 +55,7 @@ Each execution result now includes an immutable identity record containing the s
 
 ## Output boundary audit (Stage 60)
 The canonical facade preserves the registry's numeric output contract: calculation values must be finite numeric primitives. Regression coverage confirms rejection of invalid values and propagation of calculation exceptions without partial result envelopes, while valid finite zero and signed outputs remain unchanged.
+
+
+## Facade trace contract (Stage 61)
+The public engine result envelope must retain the registry identity descriptor unchanged and keep its ID, domain, version, formula and output unit aligned with the corresponding result fields. Provenance remains a snapshotted immutable record; null source attribution remains explicit. Nested trace collections remain immutable at the facade boundary.

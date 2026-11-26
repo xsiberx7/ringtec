@@ -172,3 +172,7 @@ Keep raw calculation executor functions private to the canonical registry execut
 
 ## Stage 60 — engine facade output boundary audit
 Add facade-level tests for rejected non-finite and non-numeric outputs and propagated calculation exceptions, plus preservation of legitimate finite zero and signed values. No formulas or output conventions change.
+
+
+## Stage 61 — facade result trace consistency audit
+Verify the public calculation engine facade preserves identity-to-result field consistency, null source attribution, immutable provenance snapshots and frozen nested trace collections. No calculation formula, unit, machine setting or operational data is changed.

@@ -183,3 +183,28 @@ test("engine facade preserves finite signed and zero outputs without coercion",(
  assert.equal(engine.run("ring.test.facade-zero",{tex:1}).value,0);
  assert.equal(engine.run("ring.test.facade-negative",{tex:1}).value,-12.5);
 });
+
+
+test("engine facade preserves a consistent immutable result identity and provenance trace",()=>{
+ const engine=createCalculationEngine();
+ const provenance={sourceType:"manual",reference:"Reviewed calculation fixture",revision:"r1"};
+ engine.register({...definition("ring.test.facade-trace"),source:null,provenance,assumptions:["Explicit user input"]});
+ provenance.reference="mutated after registration";
+ const result=engine.run("ring.test.facade-trace",{tex:31});
+ assert.deepEqual(result.identity,{
+  id:result.calculationId,
+  domain:result.domain,
+  version:result.version,
+  formula:result.formula,
+  outputUnit:result.unit
+ });
+ assert.equal(result.source,null);
+ assert.deepEqual(result.provenance,{sourceType:"manual",reference:"Reviewed calculation fixture",revision:"r1"});
+ assert.ok(Object.isFrozen(result));
+ assert.ok(Object.isFrozen(result.identity));
+ assert.ok(Object.isFrozen(result.provenance));
+ assert.ok(Object.isFrozen(result.inputs));
+ assert.ok(Object.isFrozen(result.assumptions));
+ assert.throws(()=>{result.identity.outputUnit="kg";},TypeError);
+ assert.throws(()=>{result.provenance.reference="changed";},TypeError);
+});
