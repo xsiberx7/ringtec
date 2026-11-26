@@ -12,7 +12,7 @@ const GROUPS = [
   { title: "Fitil, üretim ve kops", items: [
     ["roving-runtime", "Fitil bobini bitişi", "Bobin uzunluğu · tüketim · süre"],
     ["roving-calculations", "Fitil hesapları", "Numara · çekim · fitil üretimi"],
-    ["production", "Üretim hesapları", "Teorik kapasite · senaryolar"],
+    ["target-production", "Üretim hesapları", "Teorik kapasite · senaryolar"],
     ["kops-center", "KOPS hesaplama merkezi", "Ağırlık · uzunluk · paket geometrisi"],
     ["half-cop-yield", "Yarım kops tamamlama", "Hedef net kops ağırlığı"],
     ["target-production", "Hedef üretim planlama", "Hedef kg · takım · süre"]
