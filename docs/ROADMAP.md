@@ -517,3 +517,7 @@ Harden the shared device-local calculation history: validate timestamps, identif
 ## Stage 142 — rounded-result representation consistency
 
 Normalize rounded negative zero to ordinary numeric zero so equivalent displayed results do not carry a hidden sign bit. Preserve the established EPSILON-assisted rounding algorithm, supported 0–12 decimal-place range, and existing signed half-step behavior. Add regression tests for negative-zero normalization and positive/negative half-step boundaries; do not change textile formulas, unit conventions, or machine assumptions.
+
+## Stage 143 — strict yarn-count conversion inputs
+
+Route Nm, Ne, tex and dtex conversion inputs through the shared strict numeric validator. Accept Turkish decimal commas and decimal points while rejecting implicit JavaScript coercions, blank values, non-finite numbers and ambiguous separators. Preserve existing conversion constants, supported units, positive-result guards and canonical formulas.
