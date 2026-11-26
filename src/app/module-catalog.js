@@ -5,6 +5,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "twist", title: "Büküm hesapları", description: "TPM · TPI · büküm katsayısı", group: "Temel iplik hesapları" },
   { id: "yarn-target", title: "Hedef iplik oluşturma", description: "Numara · çekim · teorik üretim", group: "Temel iplik hesapları" },
   { id: "draft", title: "Çekim ve silindirler", description: "Bölgesel çekim · çevresel hız · devir", group: "Ring makinesi ve çekim" },
+  { id: "ring-process-engineering", title: "Ring proses mühendisliği", description: "İğ devri · büküm · çıkış hızı · üretim · tutarlılık", group: "Ring makinesi ve çekim" },
   { id: "ring-kinematics", title: "Bilezik ve iğ kinematiği", description: "Çevre · frekans · açısal hız", group: "Ring makinesi ve çekim" },
   { id: "balloon", title: "Balon geometrisi", description: "Geometrik ölçüler · referans hız", group: "Ring makinesi ve çekim" },
   { id: "roving-runtime", title: "Fitil bobini bitişi", description: "Bobin uzunluğu · tüketim · süre", group: "Fitil, üretim ve kops" },
