@@ -80,3 +80,59 @@ test("screen reports local calculation history storage status", async () => {
   assert.match(source, /id="target-production-history-status" role="status"/);
   assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
 });
+
+test("target production measurement uncertainty propagates repeated input series to continuous outputs", async () => {
+  const { calculateTargetProductionMeasurementUncertainty } = await import("../src/ui/target-production-screen.js");
+  const result = calculateTargetProductionMeasurementUncertainty(createRieterRingCalculationEngine(), {
+    ...raw,
+    measurements_yarnCount: "19,9;20;20,1",
+    measurements_spindleRpm: "17990;18000;18010",
+    measurements_twistTpm: "898;900;902",
+    measurements_fullCopNetGrams: "99,8;100;100,2",
+    measurements_efficiencyPercent: "84;85;86",
+    measurements_wastePercent: "0,8;1;1,2"
+  });
+  assert.equal(result.method, "FIRST_ORDER_RSS_INDEPENDENT");
+  assert.equal(result.inputs.length, 6);
+  assert.deepEqual(Object.keys(result.outputs), [
+    "saleableKgPerTeam", "theoreticalKgPerHour", "saleableKgPerHour",
+    "runtimeMinutes", "deliverySpeedMMin"
+  ]);
+  for (const output of Object.values(result.outputs)) {
+    assert.ok(Number.isFinite(output.nominal));
+    assert.ok(Number.isFinite(output.combinedStandardUncertainty));
+    assert.ok(Number.isFinite(output.relativePercent));
+    assert.equal(output.contributingInputCount, 6);
+  }
+  assert.ok(result.outputs.saleableKgPerHour.combinedStandardUncertainty > 0);
+  assert.ok(result.outputs.runtimeMinutes.combinedStandardUncertainty > 0);
+  assert.equal(result.derivativeStability.deliverySpeedMMin.relativeStepFactors.length, 5);
+  assert.ok(Object.isFrozen(result) && Object.isFrozen(result.outputs));
+});
+
+test("target production uncertainty handles efficiency and waste measurement boundaries", async () => {
+  const { calculateTargetProductionMeasurementUncertainty } = await import("../src/ui/target-production-screen.js");
+  const result = calculateTargetProductionMeasurementUncertainty(createRieterRingCalculationEngine(), {
+    ...raw, efficiencyPercent: "100", wastePercent: "0",
+    measurements_efficiencyPercent: "99;100",
+    measurements_wastePercent: "0;1"
+  });
+  assert.ok(Number.isFinite(result.outputs.saleableKgPerHour.combinedStandardUncertainty));
+  assert.ok(result.outputs.saleableKgPerHour.combinedStandardUncertainty > 0);
+});
+
+test("target production uncertainty validates repeated series and documents excluded discrete outputs", async () => {
+  const { calculateTargetProductionMeasurementUncertainty } = await import("../src/ui/target-production-screen.js");
+  const engine = createRieterRingCalculationEngine();
+  assert.throws(() => calculateTargetProductionMeasurementUncertainty(engine, raw), /en az bir tekrarlı ölçüm serisi/);
+  assert.throws(() => calculateTargetProductionMeasurementUncertainty(engine, {
+    ...raw, measurements_yarnCount: "20"
+  }), /en az iki/);
+  assert.throws(() => calculateTargetProductionMeasurementUncertainty(engine, {
+    ...raw, measurements_wastePercent: "99;100"
+  }), /100'den küçük/);
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/target-production-screen.js", import.meta.url), "utf8");
+  assert.match(source, /tam takım adedi ve takım üstü miktar ayrık\/tamsayılı sonuç/);
+  assert.match(source, /aktif iğ adedi sabit kabul edilir/);
+});
