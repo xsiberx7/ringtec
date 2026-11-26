@@ -457,6 +457,10 @@ test("measurement error propagation incorporates supplied correlation covariance
   assert.ok(negative.outputs.linearDraft.combinedStandardUncertainty >
     independent.outputs.linearDraft.combinedStandardUncertainty);
   assert.equal(positive.correlationPairs["inputTex|outputTex"], 1);
+  assert.ok(positive.outputs.linearDraft.covarianceAdjustmentPercent < 0);
+  assert.ok(negative.outputs.linearDraft.covarianceAdjustmentPercent > 0);
+  assert.ok(positive.outputs.linearDraft.independentStandardUncertainty > 0);
+  assert.ok(Number.isFinite(positive.outputs.linearDraft.covarianceAdjustment));
 });
 
 test("measurement error propagation rejects invalid correlation coefficients and unknown pairs", () => {
@@ -572,4 +576,14 @@ test("measurement report exposes derivative step stability diagnostics", async (
   assert.match(source, /Sayısal türev adım kararlılığı/);
   assert.match(source, /derivativeStability/);
   assert.match(source, /evrensel kabul eşiği veya doğruluk garantisi değildir/);
+});
+
+
+test("measurement report displays independent and covariance contributions separately", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Bağımsız std\. bileşen/);
+  assert.match(source, /Kovaryans düzeltmesi/);
+  assert.match(source, /covarianceAdjustmentPercent/);
+  assert.match(source, /pozitif değer artırıcı, negatif değer azaltıcı etkiyi gösterir/);
 });
