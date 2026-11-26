@@ -7,7 +7,7 @@ async function filesUnder(directory) {
   const entries = await readdir(new URL(`../${directory}/`, import.meta.url), { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
-    const relative = join(directory, entry.name).replaceAll("\\\\", "/");
+    const relative = join(directory, entry.name);
     if (entry.isDirectory()) files.push(...await filesUnder(relative));
     else if (entry.isFile()) files.push(relative);
   }
@@ -16,15 +16,16 @@ async function filesUnder(directory) {
 
 test("offline app shell precaches every shipped source and asset file", async () => {
   const source = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  const match = source.match(/const APP_SHELL = ([\\s\\S]*?);/);
-  assert.ok(match, "service worker must declare an app shell");
-  const resources = JSON.parse(match[1]);
+  const start = source.indexOf("const APP_SHELL = ") + "const APP_SHELL = ".length;
+  const end = source.indexOf(";\n\nself.addEventListener", start);
+  assert.ok(start > 0 && end > start, "service worker must declare a JSON app shell");
+  const resources = JSON.parse(source.slice(start, end));
   assert.ok(resources.includes("./index.html"));
   assert.ok(resources.includes("./manifest.webmanifest"));
   assert.ok(resources.includes("./assets/ringtex-icon.svg"));
   for (const resource of resources) {
-    const path = new URL(`../${resource.replace(/^\\.\\//, "")}`, import.meta.url);
-    await access(path);
+    const relative = resource.startsWith("./") ? resource.slice(2) : resource;
+    await access(new URL(`../${relative}`, import.meta.url));
   }
   for (const directory of ["src", "assets"]) {
     for (const file of await filesUnder(directory)) assert.ok(resources.includes(`./${file}`), `offline shell missing ${file}`);
