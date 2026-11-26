@@ -308,3 +308,7 @@ Provide immutable per-record and aggregate change summaries derived by recomputi
 
 ## Stage 94 — Compatibility risk history analysis
 Analyze compatibility risk across ordered verified history records. Report risk levels, escalation/de-escalation events, consecutive review periods and review outcomes in an immutable timeline.
+
+
+## Stage 95 — Catalogue history semantic audit
+Recompute each record's catalogue comparison and release review result from its snapshots. Detect re-fingerprinted records whose stored comparison or release decision does not match the derived semantics; report immutable indexed issues.

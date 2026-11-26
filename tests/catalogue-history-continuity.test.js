@@ -7,7 +7,8 @@ import {
   createCalculationCatalogueHistoryChain,
   auditCalculationCatalogueHistory,
   summarizeCalculationCatalogueHistory,
-  analyzeCalculationCatalogueCompatibilityHistory
+  analyzeCalculationCatalogueCompatibilityHistory,
+  auditCalculationCatalogueHistorySemantics
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -194,4 +195,51 @@ test("compatibility history reports consecutive review-required periods and empt
   assert.equal(report.peakSeverity,0);
   assert.equal(report.totals.escalations,0);
   assert.deepEqual(report.events,[]);
+});
+
+
+test("semantic history audit accepts correctly derived comparison and release records",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const report=auditCalculationCatalogueHistorySemantics([record(a,b)]);
+  assert.equal(report.valid,true);
+  assert.equal(report.checkedRecords,1);
+  assert.equal(report.issueCount,0);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.issues));
+});
+
+test("semantic history audit detects a re-fingerprinted but incorrect stored comparison",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const original=record(a,b);
+  const forgedComparison={...original.comparison,compatibilityRisk:"potentially-breaking"};
+  const forgedBody={schemaVersion:1,previousCatalogue:original.previousCatalogue,currentCatalogue:original.currentCatalogue,comparison:forgedComparison,release:original.release};
+  const forged={...forgedBody,integrity:{algorithm:"fnv1a-32-canonical-json",fingerprint:(()=>{let h=2166136261;const text=JSON.stringify(Object.fromEntries(Object.entries(forgedBody).sort(([x],[y])=>x.localeCompare(y))));for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,"0");})()}};
+  const report=auditCalculationCatalogueHistorySemantics([forged]);
+  assert.equal(report.valid,false);
+  assert.equal(report.issues[0].reason,"comparison-semantic-mismatch");
+});
+
+test("semantic history audit detects a release decision inconsistent with recomputed risk",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture formula","1.0.1",{formula:"tex * 2"});
+  const original=record(a,b);
+  const forgedRelease={...original.release,status:"ready",review:null};
+  const body={schemaVersion:1,previousCatalogue:original.previousCatalogue,currentCatalogue:original.currentCatalogue,comparison:original.comparison,release:forgedRelease};
+  const serialize=value=>Array.isArray(value)?"["+value.map(serialize).join(",")+"]":value&&typeof value==="object"?"{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+serialize(value[key])).join(",")+"}":JSON.stringify(value);
+  let hash=2166136261;const serialized=serialize(body);for(let i=0;i<serialized.length;i++){hash^=serialized.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  const forged={...body,integrity:{algorithm:"fnv1a-32-canonical-json",fingerprint:(hash>>>0).toString(16).padStart(8,"0")}};
+  const report=auditCalculationCatalogueHistorySemantics([forged]);
+  assert.equal(report.valid,false);
+  assert.equal(report.issues[0].reason,"release-semantic-mismatch");
+});
+
+test("semantic history audit reports malformed records and accepts empty history",()=>{
+  const invalid=auditCalculationCatalogueHistorySemantics([{}]);
+  assert.equal(invalid.valid,false);
+  assert.equal(invalid.issues[0].reason,"invalid-record");
+  const empty=auditCalculationCatalogueHistorySemantics([]);
+  assert.equal(empty.valid,true);
+  assert.equal(empty.recordCount,0);
 });

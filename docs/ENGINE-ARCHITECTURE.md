@@ -93,3 +93,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Compatibility risk history analysis (Stage 94)
 `analyzeCalculationCatalogueCompatibilityHistory(records)` verifies each history fingerprint, recomputes catalogue diffs from metadata snapshots, and emits an immutable risk timeline with escalation/de-escalation flags, consecutive review periods and release review outcomes. It is advisory only and does not authorize releases.
+
+
+### Catalogue history semantic audit (Stage 95)
+`auditCalculationCatalogueHistorySemantics(records)` verifies record fingerprints, recomputes catalogue diffs and re-evaluates release review metadata from the recorded decision. It distinguishes comparison-semantic and release-semantic mismatches. This remains a non-cryptographic, in-memory integrity audit and does not authenticate authorship.

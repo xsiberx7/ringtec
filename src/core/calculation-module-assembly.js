@@ -695,3 +695,43 @@ export function analyzeCalculationCatalogueCompatibilityHistory(records) {
     events:Object.freeze(events)
   });
 }
+
+
+export function auditCalculationCatalogueHistorySemantics(records) {
+  const entries=snapshotArray(records,"Catalogue semantic audit records");
+  const issues=[];
+  for(let index=0;index<entries.length;index++){
+    try{
+      const verified=verifyCalculationCatalogueHistoryRecord(entries[index]);
+      if(!verified.valid){
+        issues.push(Object.freeze({index,reason:"record-integrity-mismatch"}));
+        continue;
+      }
+      const item=readApprovalRecord(entries[index],["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"History record");
+      const before=catalogueMetadataSnapshot(item.previousCatalogue);
+      const after=catalogueMetadataSnapshot(item.currentCatalogue);
+      const expectedDiff=compareCalculationCatalogues(before,after);
+      const suppliedDiff=readApprovalRecord(item.comparison,["schemaVersion","addedModules","removedModules","addedCalculations","removedCalculations","movedCalculations","changedDependencies","moduleOrderChanged","changedCalculations","compatibilityRisk"],"Stored catalogue comparison");
+      if(stableCatalogueSerialize(expectedDiff)!==stableCatalogueSerialize(suppliedDiff)){
+        issues.push(Object.freeze({index,reason:"comparison-semantic-mismatch"}));
+      }
+      const suppliedRelease=readApprovalRecord(item.release,["status","compatibilityRisk","requiresReview","changedCalculationIds","review"],"Stored catalogue release");
+      const review=suppliedRelease.review;
+      const expectedRelease=evaluateCalculationCatalogueRelease(expectedDiff,review);
+      if(stableCatalogueSerialize(expectedRelease)!==stableCatalogueSerialize(suppliedRelease)){
+        issues.push(Object.freeze({index,reason:"release-semantic-mismatch"}));
+      }
+    }catch(error){
+      issues.push(Object.freeze({index,reason:"invalid-record",message:error.message}));
+    }
+  }
+  const frozenIssues=Object.freeze(issues);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:frozenIssues.length===0,
+    recordCount:entries.length,
+    checkedRecords:entries.length,
+    issueCount:frozenIssues.length,
+    issues:frozenIssues
+  });
+}
