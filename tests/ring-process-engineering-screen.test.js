@@ -52,3 +52,37 @@ test("integrated engineering screen documents cross-module closure without machi
  assert.match(source,/Modüller arası kapanış farkları/);
  assert.match(source,/keyfî tolerans veya makine kabul limiti değildir/);
 });
+
+test("RING process chain closes fitil and yarn mass flow through canonical formulas",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(engine,{...input,rovingTex:"30"});
+ assert.equal(r.result.rovingBalance.totalDraft,1.5);
+ assert.ok(Math.abs(r.result.rovingBalance.feedSpeedMPerMin-20/1.5)<1e-12);
+ assert.ok(Math.abs(r.result.rovingBalance.rovingConsumptionKgPerHour-24)<1e-10);
+ assert.ok(Math.abs(r.result.rovingBalance.yarnProductionKgPerHour-24)<1e-10);
+ assert.ok(Math.abs(r.result.rovingBalance.massFlowDifferenceKgPerHour)<1e-10);
+ assert.ok(r.result.rovingBalance.relativeDifferencePercent<1e-10);
+ assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.total-draft"));
+ assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.feed-speed"));
+ assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.consumption"));
+ assert.equal(r.result.closure.rovingMassFlowDifferenceKgPerHour,0);
+});
+
+test("RING process fitil mass-balance input remains optional and validates draft compatibility",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const baseline=calculateRingProcessChain(engine,input).result;
+ assert.equal(baseline.rovingBalance,null);
+ assert.deepEqual(Object.keys(baseline.closure),[
+  "nmTexDifference","neTexDifference","twistDeliveryDifference",
+  "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference"
+ ]);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"20"}),/Fitil tex değeri çıkış bileşeni tex değerinden büyük/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"0"}));
+});
+
+test("RING process engineering screen exposes optional fitil and yarn mass-flow closure",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Fitil numarası \(tex · isteğe bağlı\)/);
+ assert.match(source,/Fitil–iplik kütle akışı farkı/);
+ assert.match(source,/verim %100 ve fire %0/);
+});
