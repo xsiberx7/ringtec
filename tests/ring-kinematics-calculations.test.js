@@ -33,3 +33,10 @@ test("ring kinematics reject overflowed geometric and rotational results", () =>
  assert.throws(() => spindleAngularVelocityRadPerSec(Number.MAX_VALUE), /sonlu/);
  assert.throws(() => ringDiameterReferenceSpeedMPerSec(Number.MAX_VALUE, Number.MAX_VALUE), /sonlu/);
 });
+
+test("ring kinematics screen uses strict shared numeric input validation", async () => {
+ const { readFile } = await import("node:fs/promises");
+ const source = await readFile(new URL("../src/ui/ring-kinematics-screen.js", import.meta.url), "utf8");
+ assert.match(source, /positiveNumber/);
+ assert.doesNotMatch(source, /Number\(String\(value\)/);
+});
