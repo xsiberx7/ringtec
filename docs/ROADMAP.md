@@ -766,3 +766,8 @@ Birleşik RING proses zincirine isteğe bağlı hedef net üretim (kg/saat) gird
 ## Stage 195 — hedef üretim, tam iğ sayısı ve çalışma süresi kapanış doğrulaması
 
 Stage 194 ters iğ sayısı çözümünü çalışma süresiyle aynı senaryoda çapraz doğrula. Hedef kg/saat × girilen süre ile, bulunan minimum tam iğ sayısının kanonik net kg/saat kapasitesi × aynı süre sonucunu ayrı ayrı hesapla; toplam kg farkını raporla. Bir iğ daha az kullanıldığında kanonik net kapasitenin hedefin altında kaldığını doğrulayarak minimum tam iğ sınırını göster. Yeni formül kopyası oluşturma; mevcut kanonik ring.reverse.production-for-duration ve üretim planı formüllerini kullan, hesap izlerine ekle. Hedef üretim isteğe bağlı kalır; önceki proses zinciri ve tüm kalıcı modüller korunur. Bu doğrulama matematiksel senaryo olup fiziksel makine iğ kapasitesi veya çalışma limiti değildir.
+
+
+## Stage 196 — hedef toplam net kilogram için gereken çalışma süresi
+
+Birleşik RING proses ekranına isteğe bağlı hedef toplam net üretim (kg) girdisi ekle. Kanonik `ring.reverse.duration-for-target` formülüyle mevcut aktif iğ/verim/fire senaryosunda hedef miktara ulaşma süresini hesapla. Hedef saatlik üretim de girilmişse, Stage 194 minimum tam iğ planının kanonik net kapasitesiyle aynı hedef kilogram için ikinci süreyi hesapla; süre farkını göster. Her iki yolun kg/saat × saat kapanışını doğrula ve formül izlerine ekle. Hedef toplam kg girdisi isteğe bağlı ve pozitif olmalı; yeni formül veya makine varsayılanı ekleme. Mevcut proses ve modüller korunur; sonuçlar matematiksel senaryodur.
