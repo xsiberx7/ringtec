@@ -1826,3 +1826,111 @@ export function createCalculationCatalogueHistoryBackupAuditReport(backups,refer
     ])
   });
 }
+
+
+const MAX_CATALOGUE_HISTORY_AUDIT_REPORTS=1000;
+
+/**
+ * Compares an ordered series of immutable backup audit reports. This is a
+ * structural trend view only; it does not re-open archives or perform writes.
+ */
+export function compareCalculationCatalogueHistoryBackupAuditReports(reports) {
+  let entries;
+  try {
+    entries=snapshotArray(reports,"Catalogue history audit report series");
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,reportCount:0,items:Object.freeze([]),
+      comparisons:Object.freeze([]),
+      issues:Object.freeze([Object.freeze({code:"invalid-audit-report-series",message:error.message})])
+    });
+  }
+  if(entries.length>MAX_CATALOGUE_HISTORY_AUDIT_REPORTS) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,reportCount:entries.length,items:Object.freeze([]),
+      comparisons:Object.freeze([]),
+      issues:Object.freeze([Object.freeze({code:"audit-report-series-limit-exceeded",maximum:MAX_CATALOGUE_HISTORY_AUDIT_REPORTS})])
+    });
+  }
+  const items=[];
+  const issues=[];
+  for(let index=0;index<entries.length;index+=1) {
+    try {
+      const report=readApprovalRecord(entries[index],[
+        "schemaVersion","valid","referenceTime","maxAgeMs","backupCount","summary","issueCodes","recovery","restorePerformed"
+      ],"Catalogue history audit report");
+      const summary=readApprovalRecord(report.summary,[
+        "validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount",
+        "duplicateArchiveCount","comparisonCount","relationCounts","recoveryReviewable"
+      ],"Catalogue history audit summary");
+      const recovery=readApprovalRecord(report.recovery,["reviewable","decision","restorePerformed"],"Catalogue history recovery summary");
+      const relationCounts=readApprovalRecord(summary.relationCounts,[
+        "unchanged","append-only-extension","shorter-prefix","prefix-divergence","same-timestamp"
+      ],"Catalogue history relation counts");
+      const issueCodes=snapshotArray(report.issueCodes,"Catalogue history audit issue codes");
+      if(report.schemaVersion!==1||typeof report.valid!=="boolean"||
+        !Number.isFinite(report.referenceTime)||report.referenceTime<0||
+        !Number.isFinite(report.maxAgeMs)||report.maxAgeMs<0||
+        !Number.isSafeInteger(report.backupCount)||report.backupCount<0||
+        report.restorePerformed!==false||recovery.restorePerformed!==false||
+        typeof recovery.reviewable!=="boolean"||
+        typeof summary.recoveryReviewable!=="boolean"||
+        summary.recoveryReviewable!==recovery.reviewable||
+        !issueCodes.every(code=>typeof code==="string"&&code.length>0)||
+        !["candidate-for-manual-review","manual-review-required"].includes(recovery.decision)||
+        !["validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount","duplicateArchiveCount","comparisonCount"].every(key=>Number.isSafeInteger(summary[key])&&summary[key]>=0)||
+        !Object.values(relationCounts).every(value=>Number.isSafeInteger(value)&&value>=0)) {
+        throw new Error("Audit report fields do not match the supported summary contract.");
+      }
+      const normalized=Object.freeze({
+        index,valid:report.valid,referenceTime:report.referenceTime,maxAgeMs:report.maxAgeMs,
+        backupCount:report.backupCount,
+        validBackupCount:summary.validBackupCount,invalidBackupCount:summary.invalidBackupCount,
+        freshBackupCount:summary.freshBackupCount,staleBackupCount:summary.staleBackupCount,
+        duplicateArchiveCount:summary.duplicateArchiveCount,comparisonCount:summary.comparisonCount,
+        relationCounts:Object.freeze({...relationCounts}),
+        recoveryReviewable:recovery.reviewable,
+        issueCodes:Object.freeze([...new Set(issueCodes)].sort())
+      });
+      if(items.length&&normalized.referenceTime<items[items.length-1].referenceTime) {
+        throw new Error("Audit report reference times must be in nondecreasing order.");
+      }
+      items.push(normalized);
+    } catch(error) {
+      issues.push(Object.freeze({code:"invalid-audit-report",index,message:error.message}));
+    }
+  }
+  const comparisons=[];
+  for(let index=1;index<items.length;index+=1) {
+    const previous=items[index-1],current=items[index];
+    const changedFields=[];
+    for(const key of [
+      "valid","maxAgeMs","backupCount","validBackupCount","invalidBackupCount",
+      "freshBackupCount","staleBackupCount","duplicateArchiveCount","comparisonCount","recoveryReviewable"
+    ]) if(previous[key]!==current[key]) changedFields.push(key);
+    if(JSON.stringify(previous.relationCounts)!==JSON.stringify(current.relationCounts)) changedFields.push("relationCounts");
+    const addedIssueCodes=current.issueCodes.filter(code=>!previous.issueCodes.includes(code));
+    const resolvedIssueCodes=previous.issueCodes.filter(code=>!current.issueCodes.includes(code));
+    if(addedIssueCodes.length||resolvedIssueCodes.length) changedFields.push("issueCodes");
+    const policyChanged=previous.maxAgeMs!==current.maxAgeMs;
+    comparisons.push(Object.freeze({
+      fromIndex:previous.index,toIndex:current.index,
+      fromReferenceTime:previous.referenceTime,toReferenceTime:current.referenceTime,
+      relation:changedFields.length===0?"unchanged":"report-changed",
+      policyChanged,changedFields:Object.freeze(changedFields),
+      addedIssueCodes:Object.freeze(addedIssueCodes),
+      resolvedIssueCodes:Object.freeze(resolvedIssueCodes)
+    }));
+  }
+  return Object.freeze({
+    schemaVersion:1,valid:issues.length===0,reportCount:entries.length,
+    validReportCount:items.length,invalidReportCount:issues.length,
+    items:Object.freeze(items),comparisons:Object.freeze(comparisons),
+    issues:Object.freeze(issues),
+    warnings:Object.freeze([
+      "This comparison tracks changes in audit summaries; it does not prove that backup files were retained or unchanged.",
+      "A changed freshness policy is reported separately and can affect counts without any archive-content change.",
+      "Audit report comparisons do not authenticate source reports or trigger restore operations."
+    ])
+  });
+}

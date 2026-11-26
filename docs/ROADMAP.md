@@ -379,3 +379,7 @@ Compare up to 1,000 timestamped, independently validated archive snapshots in ca
 
 ## Stage 112 — Unified backup and recovery audit report
 Add `createCalculationCatalogueHistoryBackupAuditReport(backups, referenceTime, maxAgeMs)` as a single immutable view over backup freshness, adjacent history continuity, recovery-candidate review and duplicate archive fingerprints. Snapshot descriptor values once before composing the bounded read-only audits, expose aggregate relation/count summaries and stable issue codes, and never return serialized archive payloads. Reject unsafe or oversized inputs explicitly. The report does not restore or write data; duplicate fingerprints are not authentication, and freshness/continuity do not prove durable storage, trusted authorship or completeness.
+
+
+## Stage 113 — Backup audit report trend comparison
+Add `compareCalculationCatalogueHistoryBackupAuditReports(reports)` to compare an ordered, bounded series of Stage 112 summary reports. Validate and snapshot only the documented summary fields, preserve report order, require nondecreasing reference times, classify unchanged versus changed reports, and expose changed fields plus added/resolved issue-code sets. Mark freshness-policy changes separately so policy shifts are not mistaken for archive-content changes. Reject unsafe and oversized inputs; never re-open archives, authenticate reports or restore/write data.

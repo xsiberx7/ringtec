@@ -25,7 +25,8 @@ import {
   auditCalculationCatalogueHistoryBackupSchedule,
   compareCalculationCatalogueHistoryBackupSeries,
   assessCalculationCatalogueHistoryBackupRecovery,
-  createCalculationCatalogueHistoryBackupAuditReport
+  createCalculationCatalogueHistoryBackupAuditReport,
+  compareCalculationCatalogueHistoryBackupAuditReports
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -1044,4 +1045,43 @@ test("unified backup audit rejects oversized collections before sub-audits",()=>
   assert.equal(report.valid,false);
   assert.equal(report.issueCodes[0],"backup-audit-limit-exceeded");
   assert.equal(report.schedule,null);
+});
+
+
+test("backup audit report series compares summary changes and issue-code deltas",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const first=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200);
+  const second=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized},{capturedAt:950,serialized}],1000,200);
+  const report=compareCalculationCatalogueHistoryBackupAuditReports([first,second]);
+  assert.equal(report.valid,true);
+  assert.equal(report.reportCount,2);
+  assert.equal(report.comparisons[0].relation,"report-changed");
+  assert.ok(report.comparisons[0].changedFields.includes("backupCount"));
+  assert.ok(Object.isFrozen(report.items[0]));
+  assert.equal(report.comparisons[0].policyChanged,false);
+});
+
+test("backup audit report series distinguishes policy changes and rejects reversed time",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const a=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:900,serialized}],1000,200);
+  const b=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:900,serialized}],1100,300);
+  const report=compareCalculationCatalogueHistoryBackupAuditReports([a,b]);
+  assert.equal(report.valid,true);
+  assert.equal(report.comparisons[0].policyChanged,true);
+  assert.ok(report.comparisons[0].changedFields.includes("maxAgeMs"));
+  const reversed=compareCalculationCatalogueHistoryBackupAuditReports([b,a]);
+  assert.equal(reversed.valid,false);
+  assert.equal(reversed.invalidReportCount,1);
+});
+
+test("backup audit report series rejects unsafe report properties and oversized inputs",()=>{
+  let reads=0;
+  const unsafe={};
+  Object.defineProperty(unsafe,"schemaVersion",{enumerable:true,get(){reads+=1;return 1;}});
+  assert.equal(compareCalculationCatalogueHistoryBackupAuditReports([unsafe]).valid,false);
+  assert.equal(reads,0);
+  const oversized=compareCalculationCatalogueHistoryBackupAuditReports(Array(1001).fill(null));
+  assert.equal(oversized.issues[0].code,"audit-report-series-limit-exceeded");
 });
