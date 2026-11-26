@@ -399,3 +399,20 @@ test("catalogue release gate rejects forged classifications and accessor-backed 
  assert.throws(()=>evaluateCalculationCatalogueRelease(risky,review),/enumerable data properties/);
  assert.equal(invoked,false);
 });
+
+
+test("catalogue history records link immutable metadata snapshots and release evaluations", async () => {
+ const {describeCalculationCatalogue,createCalculationCatalogueHistoryRecord}=await import("../src/core/calculation-module-assembly.js");
+ const make=(label)=>describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.history.sample",label,domain:"ring-spinning",inputs:[],outputUnit:"tex",formula:"result = 1",version:"1.0.0",source:"ref",calculate:()=>1
+ }]}]);
+ const before=make("Old"),after=make("New");
+ const record=createCalculationCatalogueHistoryRecord(before,after);
+ assert.equal(record.schemaVersion,1);
+ assert.equal(record.release.status,"ready");
+ assert.equal(record.comparison.changedCalculations[0].compatibility,"metadata-only");
+ assert.ok(Object.isFrozen(record));
+ assert.ok(Object.isFrozen(record.previousCatalogue));
+ assert.ok(Object.isFrozen(record.currentCatalogue.calculations[0]));
+ assert.equal(Object.hasOwn(record.currentCatalogue.calculations[0],"calculate"),false);
+});
