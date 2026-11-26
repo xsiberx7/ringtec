@@ -14,7 +14,8 @@ export function roundResult(value,digits=2){
  if(!Number.isInteger(digits)||digits<0||digits>12)throw Error("Yuvarlama basamağı 0-12 arasında tam sayı olmalıdır.");
  const factor=10**digits;
  const rounded=Math.round((value+Number.EPSILON)*factor)/factor;
- return resultNumber(rounded,"Yuvarlanmış sonuç");
+ // Avoid exposing JavaScript's signed negative zero in displayed results.
+ return resultNumber(Object.is(rounded,-0)?0:rounded,"Yuvarlanmış sonuç");
 }
 export function checkedRatio(numerator,denominator,{field="Oran",min=0,max=Infinity}={}){
  resultNumber(numerator,"Pay");resultNumber(denominator,"Payda");
