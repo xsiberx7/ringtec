@@ -509,3 +509,7 @@ Merkezi soru-cevap ekranını ana akıştan çıkar; uygulama açılışını ya
 ## Stage 135 — traceable calculation output and offline history
 
 Introduce a bounded device-local calculation history utility with safe handling for unavailable, malformed or quota-limited storage. Extend the yarn-count conversion interface to expose canonical Formula Engine trace metadata for each conversion step: calculation ID, formula, version, output unit, exact inputs, source attribution and assumptions. Persist the latest 30 conversion summaries locally, show recent entries, and allow the user to clear them. Preserve the existing numeric conversion helper API and all canonical formulas. Add regression tests for trace completeness, immutability, history bounds, malformed storage and clear behavior.
+
+## Stage 141 — local history data integrity and storage feedback
+
+Harden the shared device-local calculation history: validate timestamps, identifiers, labels, units, finite numeric values and nested JSON-compatible input snapshots; discard malformed records and deeply freeze returned snapshots. Report whether local storage is readable, surface save/clear failures in each calculation screen, and preserve category isolation. Cover malformed records, nested non-finite values, deep immutability, denied storage access, and quota/write failures with tests.
