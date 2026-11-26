@@ -78,6 +78,22 @@ test("integrated engineering screen documents cross-module closure without machi
  assert.match(source,/keyfî tolerans veya makine kabul limiti değildir/);
 });
 
+test("RING measured delivery speed reconciles mass flow independently through tex, Nm and Ne",()=>{
+ const result=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,measuredYarnDeliverySpeedMMin:"18"}).result;
+ const a=result.measuredDeliveryAnalysis;
+ assert.equal(a.measuredYarnLengthPerHourM,1080000);
+ assert.ok(Math.abs(a.measuredDeliveryProductionKgPerHour-21.6)<1e-10);
+ assert.ok(Math.abs(a.measuredMassFromTexKgPerHour-21.6)<1e-10);
+ assert.ok(Math.abs(a.measuredMassFromNmKgPerHour-21.6)<1e-10);
+ assert.ok(Math.abs(a.measuredMassFromNeKgPerHour-21.6)<1e-10);
+ for(const key of ["measuredTexMassClosureKgPerHour","measuredNmMassClosureKgPerHour","measuredNeMassClosureKgPerHour"]) assert.ok(Math.abs(a[key])<1e-10,key);
+});
+test("RING measured output UI exposes independent count-system mass flow closures",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Ölçülen uzunluktan tex kütle akışı/);
+ assert.match(source,/Ölçülen uzunluktan Nm \/ Ne kütle akışı/);
+ assert.match(source,/Ölçülen kütle kapanış farkları/);
+});
 test("RING measured intermediate speed reconciles two draft stages with direct total draft",()=>{
  const engine=createRieterRingCalculationEngine();
  const result=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12",measuredIntermediateRovingSpeedMMin:"15",measuredYarnDeliverySpeedMMin:"18"}).result;
