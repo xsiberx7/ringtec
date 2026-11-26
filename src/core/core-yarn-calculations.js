@@ -24,8 +24,8 @@ const count = (v, name) => {
 export function coreYarnComposition(totalYarnTex, elastanePercent) {
   const totalTex = positive(totalYarnTex, "Toplam iplik tex");
   const share = percent(elastanePercent, "Elastan yüzdesi");
-  const elastaneTex = totalTex * share / 100;
-  const sheathTex = totalTex - elastaneTex;
+  const elastaneTex = finiteResult(totalTex * share / 100, "Final elastan tex");
+  const sheathTex = finiteResult(totalTex - elastaneTex, "Kılıf tex");
   return {
     totalYarnTex: totalTex,
     elastanePercent: share,
@@ -41,7 +41,7 @@ export function elastaneDraftContribution(undraftedElastaneTex, draftRatio) {
   const inputTex = positive(undraftedElastaneTex, "Beslenen elastan tex");
   const draft = positive(draftRatio, "Elastan çekim oranı");
   if (draft <= 1) throw new Error("Elastan çekim oranı 1'den büyük olmalıdır.");
-  const finalTex = inputTex / draft;
+  const finalTex = positiveResult(inputTex / draft, "Çekim sonrası elastan tex");
   return {
     undraftedElastaneTex: inputTex,
     draftRatio: draft,
@@ -53,29 +53,29 @@ export function elastaneDraftFromSpeeds(deliverySpeedMMin, feedSpeedMMin) {
   const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
   const feed = positive(feedSpeedMMin, "Elastan besleme hızı");
   if (delivery <= feed) throw new Error("Çıkış hızı, tanımlanan elastan besleme hızından büyük olmalıdır.");
-  return { deliverySpeedMMin: delivery, feedSpeedMMin: feed, draftRatio: delivery / feed };
+  return { deliverySpeedMMin: delivery, feedSpeedMMin: feed, draftRatio: positiveResult(delivery / feed, "Elastan çekim oranı") };
 }
 
 export function elastaneFeedSpeed(deliverySpeedMMin, draftRatio) {
   const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
   const draft = positive(draftRatio, "Elastan çekim oranı");
   if (draft <= 1) throw new Error("Elastan çekim oranı 1'den büyük olmalıdır.");
-  return { deliverySpeedMMin: delivery, draftRatio: draft, feedSpeedMMin: delivery / draft };
+  return { deliverySpeedMMin: delivery, draftRatio: draft, feedSpeedMMin: positiveResult(delivery / draft, "Elastan besleme hızı") };
 }
 
 // Reconstructs final core-yarn count and component mass percentages from component inputs.
 export function coreYarnFromComponents(sheathTex, undraftedElastaneTex, elastaneDraftRatio) {
   const sheath = positive(sheathTex, "Kılıf ipliği tex");
   const elastane = elastaneDraftContribution(undraftedElastaneTex, elastaneDraftRatio);
-  const total = sheath + elastane.finalElastaneTex;
+  const total = positiveResult(sheath + elastane.finalElastaneTex, "Özlü iplik toplam tex");
   return {
     sheathTex: sheath,
     undraftedElastaneTex: elastane.undraftedElastaneTex,
     elastaneDraftRatio: elastane.draftRatio,
     finalElastaneTex: elastane.finalElastaneTex,
     totalYarnTex: total,
-    elastanePercent: elastane.finalElastaneTex / total * 100,
-    sheathPercent: sheath / total * 100
+    elastanePercent: finiteResult(elastane.finalElastaneTex / total * 100, "Elastan kütle yüzdesi"),
+    sheathPercent: finiteResult(sheath / total * 100, "Kılıf kütle yüzdesi")
   };
 }
 
@@ -105,14 +105,14 @@ export function coreYarnComponentConsumption({ sheathTex, finalElastaneTex, deli
   const spindles = count(spindleCount, "İğ sayısı");
   const efficiency = percent(efficiencyPercent, "Verim");
   const factor = speed * spindles * 60 / 1_000_000 * efficiency / 100;
-  const sheathKgPerHour = sheath * factor;
-  const elastaneKgPerHour = elastane * factor;
-  const totalKgPerHour = sheathKgPerHour + elastaneKgPerHour;
+  const sheathKgPerHour = finiteResult(sheath * factor, "Kılıf tüketimi");
+  const elastaneKgPerHour = finiteResult(elastane * factor, "Elastan tüketimi");
+  const totalKgPerHour = finiteResult(sheathKgPerHour + elastaneKgPerHour, "Toplam bileşen tüketimi");
   return {
     sheathKgPerHour,
     elastaneKgPerHour,
     totalKgPerHour,
-    elastanePercent: totalKgPerHour === 0 ? 0 : elastaneKgPerHour / totalKgPerHour * 100,
+    elastanePercent: totalKgPerHour === 0 ? 0 : finiteResult(elastaneKgPerHour / totalKgPerHour * 100, "Tüketim elastan yüzdesi"),
     efficiencyPercent: efficiency
   };
 }
@@ -155,8 +155,8 @@ export function elastaneYarnYieldFromMass(elastaneMassKg, finalElastanePercent, 
   if (loss >= 100) throw new Error("Elastan kayıp yüzdesi yüzde 100’den küçük olmalıdır.");
   if (share <= 0) throw new Error("Nihai elastan yüzdesi sıfırdan büyük olmalıdır.");
   if (share >= 100) throw new Error("Nihai elastan yüzdesi yüzde 100'den küçük olmalıdır.");
-  const usableElastaneKg = mass * (1 - loss / 100);
-  const theoreticalYarnKg = usableElastaneKg / (share / 100);
+  const usableElastaneKg = finiteResult(mass * (1 - loss / 100), "Kullanılabilir elastan kg");
+  const theoreticalYarnKg = positiveResult(usableElastaneKg / (share / 100), "Teorik nihai iplik kg");
   return { elastaneMassKg: mass, usableElastaneKg, finalElastanePercent: share, elastaneLossPercent: loss, theoreticalYarnKg };
 }
 
@@ -165,7 +165,7 @@ export function elastanePercentFromTex(totalYarnTex, finalElastaneTex) {
   const total = positive(totalYarnTex, "Toplam nihai iplik tex");
   const elastane = positive(finalElastaneTex, "Final elastan tex");
   if (elastane >= total) throw new Error("Final elastan tex, toplam iplik tex değerinden küçük olmalıdır.");
-  return elastane / total * 100;
+  return finiteResult(elastane / total * 100, "Elastan yüzdesi");
 }
 
 
@@ -182,7 +182,7 @@ export function ringHalfCopFillYieldKg({ spindleCount, fullCopNetGrams, currentC
     fullCopNetGrams: full,
     currentCopNetGrams: current,
     additionalGramsPerCop,
-    additionalYarnKg: spindles * additionalGramsPerCop / 1000
+    additionalYarnKg: finiteResult(spindles * additionalGramsPerCop / 1000, "İlave iplik kg")
   };
 }
 
