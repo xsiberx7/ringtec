@@ -568,3 +568,8 @@ Add cross-module regression scenarios linking roving tex and draft to the final 
 ## Stage 153 — ring yarn count and core-yarn component count conversion
 
 Connect core-yarn component calculations to the existing canonical Nm, Ne, tex and dtex conversion helpers. Add direct count-unit conversion, final-count-to-component mass-share decomposition, and mixed-unit sheath/undrafted-elastane inputs that reconstruct final core-yarn tex and output count. Keep component count values explicitly labelled as tex-equivalent count representations, preserve final-versus-undrafted elastane semantics, and reject invalid, overflowed or underflowed conversions through the shared guards. Add round-trip, mass-share and mixed-unit regression tests; do not duplicate unit formulas or infer machine settings.
+
+
+## Stage 154 — integrated core-yarn count engineering screen
+
+Add a permanent Turkish first-class module for final yarn count decomposition and reverse reconstruction from sheath and undrafted elastane inputs. Reuse the canonical formula engine for every conversion and component calculation; show tex-based mass balance, component count equivalents, explicit elastane draft convention, formula traces, and category-isolated local history. Route the screen from the permanent module catalog, primary navigation and dashboard. Preserve all existing calculation modules and do not infer machine settings or machine-specific limits.
