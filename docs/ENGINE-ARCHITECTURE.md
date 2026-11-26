@@ -63,3 +63,7 @@ The public engine result envelope must retain the registry identity descriptor u
 
 ## Registration boundary audit (Stage 62)
 The engine facade accepts only the supported `ring-spinning` domain at construction. Registration delegates definition inspection to the shared registry, which validates own enumerable data descriptors before reading metadata. This avoids executing a caller-supplied domain getter in the facade and preserves atomic rollback for batch registration.
+
+
+## Immutable inventory snapshots (Stage 63)
+The public engine inventory API returns a fresh frozen array on every call, with each metadata record frozen and detached from registry state. Nested schema and provenance structures retain their registration-time immutable snapshots. Inventory results omit calculation executors and cannot be edited by consumers; callers must request a new snapshot after registration changes.

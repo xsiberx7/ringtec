@@ -235,3 +235,23 @@ test("engine batch registration remains atomic when a later domain descriptor is
  assert.equal(engine.has("ring.test.batch-safe-first"),false);
  assert.equal(engine.has("ring.test.batch-domain-accessor"),false);
 });
+
+
+test("engine inventory snapshots and every metadata record are immutable and detached",()=>{
+ const engine=createCalculationEngine();
+ engine.register({...definition("ring.test.immutable-inventory"),provenance:{sourceType:"manual",reference:"Inventory fixture"}});
+ const first=engine.list();
+ assert.ok(Object.isFrozen(first));
+ assert.ok(Object.isFrozen(first[0]));
+ assert.ok(Object.isFrozen(first[0].inputs));
+ assert.ok(Object.isFrozen(first[0].provenance));
+ assert.equal(Object.hasOwn(first[0],"calculate"),false);
+ assert.throws(()=>{first.push({id:"ring.fake"});},TypeError);
+ assert.throws(()=>{first[0].id="ring.fake";},TypeError);
+ assert.throws(()=>{first[0].provenance.reference="changed";},TypeError);
+ const second=engine.list();
+ assert.notEqual(first,second);
+ assert.notEqual(first[0],second[0]);
+ assert.equal(second.length,1);
+ assert.equal(second[0].id,"ring.test.immutable-inventory");
+});

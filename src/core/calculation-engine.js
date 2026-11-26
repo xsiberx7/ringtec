@@ -24,7 +24,10 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
       const result = runRegisteredCalculation(registry, id, values);
       return Object.freeze({ ...result, inputs: Object.freeze({ ...result.inputs }), assumptions: Object.freeze([...result.assumptions]) });
     },
-    list() { return listCalculations(registry); },
+    list() {
+      // Return a detached, immutable inventory snapshot; never expose registry entries or executors.
+      return Object.freeze(listCalculations(registry).map((metadata) => Object.freeze(metadata)));
+    },
     has(id) { return registry.has(id); },
     get(id) {
       const definition = registry.get(id);

@@ -180,3 +180,7 @@ Verify the public calculation engine facade preserves identity-to-result field c
 
 ## Stage 62 — facade registration descriptor safety
 Restrict engine construction to the supported ring-spinning domain and remove the facade's pre-validation read of the definition domain. Delegate metadata inspection to the registry's descriptor-safe boundary; test that domain accessors are rejected without execution and that failed batch registration remains atomic. No formulas, units, machine settings or operational data are changed.
+
+
+## Stage 63 — immutable facade inventory snapshots
+Freeze each detached calculation inventory array and its metadata records at the public engine boundary. Verify nested schema/provenance immutability, executor omission, caller mutation rejection and fresh snapshot identity across calls. No formulas, units, machine settings or operational data are changed.
