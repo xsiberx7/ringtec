@@ -15,3 +15,6 @@ Align the direct registry inventory API with the immutable inventory guarantees 
 
 ## Boundaries
 No formulas, units, machine assumptions, provenance claims or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45760016119`: 211 tests passed, 0 failed, 0 skipped.
