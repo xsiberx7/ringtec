@@ -41,7 +41,7 @@ test("twist workflow rejects blank, zero, negative and non-finite inputs", () =>
 test("twist screen exposes trace details and bounded local history controls", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/twist-screen.js", import.meta.url), "utf8");
-  assert.match(source, /trace\.formula/);
+  assert.match(source, /renderCalculationTraceList\(result\.traces\)/);
   assert.match(source, /trace\.version/);
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-twist-history/);
