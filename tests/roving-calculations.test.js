@@ -1,4 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { createRieterRingCalculationEngine } from '../src/core/rieter-ring-calculation-engine.js';
 import { createCalculationRegistry, listCalculations, runRegisteredCalculation } from '../src/core/calculation-registry.js';
 import { createCalculationEngine } from '../src/core/calculation-engine.js';
 import { createRovingCalculationDefinitions, registerRovingCalculations } from '../src/core/register-roving-calculations.js';
