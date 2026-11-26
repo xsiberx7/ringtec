@@ -1120,8 +1120,8 @@ export function auditCalculationCatalogueHistorySegmentReviewConsistency(report)
     let compatibilityDetailCount=0;
     for(let index=0;index<segments.length;index++) {
       const segment=readApprovalRecord(segments[index],["segmentIndex","startRecordIndex","endRecordIndex","recordCount","summary","compatibility"],"Segment review");
-      const localSummary=readApprovalRecord(segment.summary,["recordCount","totals","changes"],"Segment summary");
-      const localCompatibility=readApprovalRecord(segment.compatibility,["recordCount","peakSeverity","totals","events"],"Segment compatibility review");
+      const localSummary=readApprovalRecord(segment.summary,["schemaVersion","recordCount","totals","changes"],"Segment summary");
+      const localCompatibility=readApprovalRecord(segment.compatibility,["schemaVersion","recordCount","peakSeverity","totals","events"],"Segment compatibility review");
       if(!Number.isSafeInteger(segment.startRecordIndex)||!Number.isSafeInteger(segment.endRecordIndex)||
          segment.startRecordIndex!==expectedStart||segment.endRecordIndex-segment.startRecordIndex!==segment.recordCount||
          localSummary.recordCount!==segment.recordCount||localCompatibility.recordCount!==segment.recordCount) {
