@@ -10,6 +10,7 @@ import { createDraftingCalculationDefinitions } from "./register-drafting-calcul
 import { createQualityIndicatorCalculationDefinitions } from "./register-quality-indicator-calculations.js";
 import { createMeasurementRangeCalculationDefinitions } from "./register-measurement-range-calculations.js";
 import { createRingKinematicsCalculationDefinitions } from "./register-ring-kinematics-calculations.js";
+import { createBalloonGeometryCalculationDefinitions } from "./register-balloon-geometry-calculations.js";
 import { createRingPackageGeometryCalculationDefinitions } from "./register-ring-package-geometry-calculations.js";
 import { createRingYarnMassLengthCalculationDefinitions } from "./register-ring-yarn-mass-length-calculations.js";
 import { createRingCopTargetCalculationDefinitions } from "./register-ring-cop-target-calculations.js";
@@ -26,6 +27,7 @@ export function createRieterRingCalculationEngine() {
     { name: "quality-indicator", definitions: createQualityIndicatorCalculationDefinitions() },
     { name: "measurement-range", definitions: createMeasurementRangeCalculationDefinitions() },
     { name: "ring-kinematics", definitions: createRingKinematicsCalculationDefinitions() },
+    { name: "balloon-geometry", definitions: createBalloonGeometryCalculationDefinitions() },
     { name: "ring-package-geometry", definitions: createRingPackageGeometryCalculationDefinitions() },
     { name: "ring-yarn-mass-length", definitions: createRingYarnMassLengthCalculationDefinitions() },
     { name: "ring-cop-target", definitions: createRingCopTargetCalculationDefinitions() }
