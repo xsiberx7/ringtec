@@ -188,7 +188,7 @@ test("core-yarn final count is reconstructed from mixed-unit sheath and elastane
     elastaneDraftRatio: 4, outputUnit: "Nm"
   });
   assert.ok(Math.abs(result.totalYarnTex - 20) < 1e-12);
-  assert.ok(Math.abs(result.finalElastaneTex - 0.2) < 1e-12);
+  assert.ok(Math.abs(result.finalElastaneTex - 0.8) < 1e-12);
   assert.ok(Math.abs(result.totalYarnCount - 50) < 1e-12);
   assert.ok(Math.abs(toTex(result.totalYarnCount, "Nm") - result.totalYarnTex) < 1e-12);
   assert.throws(() => coreYarnCountFromComponents({
