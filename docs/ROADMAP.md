@@ -461,3 +461,7 @@ Bir ekran içinde hedef iplik/fitil numarasını ortak numara dönüşüm motoru
 ## Stage 130 — Çekim tutarlılığı karşılaştırması
 
 Stage 129 planlayıcıya isteğe bağlı üç silindir çap/devir alanları ekle. Altı değer birlikte girilirse mevcut kanonik üç-silindir toplam çekim hesabı kullanılır; numara/fitil tex oranı ile yüzde farkı karşılaştırmalı gösterilir. Eksik alanları reddet. Üç silindirli teorik düzen varsayımını açıkla; Rieter makine ayarı/limit veya üretim reçetesi çıkarma.
+
+
+## Stage 131 — Hedef planlayıcı giriş doğrulaması
+Planlayıcıda zorunlu sayısal alanların geçerliliğini ve pozitif değerlerini hesaplama öncesi denetle. İsteğe bağlı ön silindir çap/devir çiftinin eksik girilmesini reddet; üç silindir karşılaştırmasında tüm altı değerin pozitif ve geçerli olmasını zorunlu kıl. Yeni makine varsayımı veya ayar reçetesi üretme.
