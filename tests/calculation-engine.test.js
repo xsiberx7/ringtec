@@ -159,3 +159,27 @@ test("engine exposes a frozen formula identity alongside result trace",()=>{
  assert.ok(Object.isFrozen(result.identity));
  assert.throws(()=>{result.identity.version="2";},TypeError);
 });
+
+
+test("engine facade rejects non-finite, non-numeric and throwing calculation outputs without returning a result",()=>{
+ const engine=createCalculationEngine();
+ for(const [id,calculate] of [
+  ["ring.test.facade-nan",()=>NaN],
+  ["ring.test.facade-infinity",()=>-Infinity],
+  ["ring.test.facade-string",()=> "42"],
+  ["ring.test.facade-object",()=>({value:42})]
+ ]) {
+  engine.register({...definition(id),calculate});
+  assert.throws(()=>engine.run(id,{tex:1}),/non-finite numeric result/);
+ }
+ engine.register({...definition("ring.test.facade-throw"),calculate:()=>{throw new Error("calculation fixture failed");}});
+ assert.throws(()=>engine.run("ring.test.facade-throw",{tex:1}),/calculation fixture failed/);
+});
+
+test("engine facade preserves finite signed and zero outputs without coercion",()=>{
+ const engine=createCalculationEngine();
+ engine.register({...definition("ring.test.facade-zero"),calculate:()=>0});
+ engine.register({...definition("ring.test.facade-negative"),calculate:()=>-12.5});
+ assert.equal(engine.run("ring.test.facade-zero",{tex:1}).value,0);
+ assert.equal(engine.run("ring.test.facade-negative",{tex:1}).value,-12.5);
+});

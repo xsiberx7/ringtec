@@ -52,3 +52,6 @@ Reverse production and mass-balance definitions are registered by the canonical 
 ## Calculation identity (Stage 58)
 Each execution result now includes an immutable identity record containing the stable calculation ID, domain, formula version, formula expression/convention label, and declared output unit. This identity is a trace descriptor, not a cryptographic hash or proof of formula correctness; definitions must still be reviewed and sourced. Consumers should preserve it when exporting or comparing results.
 \n\n## Trace identity consistency (Stage 59)\nCalculation result identity is checked against the calculation result trace fields (ID, domain, version, formula and output unit). Identity is a frozen descriptor; mutability regression tests protect its fields and consistency.\n
+
+## Output boundary audit (Stage 60)
+The canonical facade preserves the registry's numeric output contract: calculation values must be finite numeric primitives. Regression coverage confirms rejection of invalid values and propagation of calculation exceptions without partial result envelopes, while valid finite zero and signed outputs remain unchanged.

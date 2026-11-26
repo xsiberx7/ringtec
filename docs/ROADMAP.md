@@ -169,3 +169,6 @@ Move calculation input runtime validation to the canonical registry execution bo
 ## Stage 54 — validated engine inspection boundary
 Keep raw calculation executor functions private to the canonical registry execution path. The engine metadata inspection API returns a frozen definition view without exposing the underlying `calculate` callback, while inventory snapshots remain detached from registry state. Add regression tests proving metadata inspection cannot bypass runtime input validation or mutate the canonical inventory. Preserve all ring-yarn formulas, units, source metadata and machine assumptions.
 \n\n## Stage 59 — calculation identity consistency audit\nAdd regression coverage proving the immutable identity descriptor is internally consistent with the result trace fields and resistant to mutation. No formula, machine setting or operational workflow is added.\n
+
+## Stage 60 — engine facade output boundary audit
+Add facade-level tests for rejected non-finite and non-numeric outputs and propagated calculation exceptions, plus preservation of legitimate finite zero and signed values. No formulas or output conventions change.
