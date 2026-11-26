@@ -311,3 +311,32 @@ test("RING process screen labels theoretical cop equivalents and discloses ideal
  assert.match(source,/gerçek doffing\/kop değiştirme çevrimi/);
  assert.match(source,/teorik eşdeğerdir/);
 });
+
+test("RING cop package analysis decomposes theoretical output into equal active-spindle equivalents",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100"}).result;
+ const c=r.copPackageBalance;
+ assert.equal(c.activeSpindleCount,1000);
+ assert.ok(Math.abs(c.netYarnPerActiveSpindleGrams-169.344)<1e-10);
+ assert.ok(Math.abs(c.theoreticalCopEquivalentPerSpindle-0.14112)<1e-12);
+ assert.equal(c.completedCopEquivalentPerSpindle,0);
+ assert.ok(Math.abs(c.residualNetYarnPerSpindleGrams-169.344)<1e-10);
+ assert.ok(Math.abs(c.partialCopFillPerSpindle-0.14112)<1e-12);
+ assert.ok(Math.abs(r.closure.copPerSpindleMassReconstructionGrams)<1e-9);
+ assert.ok(Math.abs(r.closure.copPerSpindleEquivalentReconstruction)<1e-12);
+ assert.ok(Math.abs(r.closure.copPerSpindleResidualReconstructionGrams)<1e-9);
+});
+test("RING per-spindle cop equivalents scale with active spindle count without changing machine total",()=>{
+ const e=createRieterRingCalculationEngine();
+ const a=calculateRingProcessChain(e,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100",activeSpindleCount:"500"}).result.copPackageBalance;
+ const b=calculateRingProcessChain(e,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100",activeSpindleCount:"1000"}).result.copPackageBalance;
+ assert.equal(a.theoreticalCopEquivalentCount,b.theoreticalCopEquivalentCount);
+ assert.ok(Math.abs(a.theoreticalCopEquivalentPerSpindle-b.theoreticalCopEquivalentPerSpindle*2)<1e-12);
+ assert.ok(Math.abs(a.netYarnPerActiveSpindleGrams-b.netYarnPerActiveSpindleGrams*2)<1e-10);
+});
+test("RING process screen exposes per-spindle cop equivalents and equal-distribution limitation",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Aktif iğ başına net iplik/);
+ assert.match(source,/Aktif iğ başına kop eşdeğeri/);
+ assert.match(source,/İğ başına kalan teorik iplik/);
+ assert.match(source,/toplam net üretimin aktif iğlere eşit dağıldığı varsayımına dayanır/);
+});
