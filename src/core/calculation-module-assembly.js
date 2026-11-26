@@ -895,3 +895,84 @@ export function auditCalculationCatalogueHistorySegments(segments) {
     issues:frozenIssues
   });
 }
+
+
+export function assembleCalculationCatalogueHistorySegments(segments) {
+  let entries;
+  try {
+    entries=snapshotArray(segments,"Catalogue history assembly segments");
+    if(entries.length>MAX_CATALOGUE_HISTORY_SEGMENTS) throw new Error("Catalogue history segment count exceeds the maximum of "+MAX_CATALOGUE_HISTORY_SEGMENTS+".");
+  } catch(error) {
+    const issues=Object.freeze([Object.freeze({reason:"invalid-segment-collection",message:error.message})]);
+    return Object.freeze({schemaVersion:1,valid:false,segmentCount:null,recordCount:0,missingSegmentIndexes:Object.freeze([]),issues,records:null});
+  }
+
+  const issues=[];
+  const normalized=[];
+  let expectedTotal=null;
+  let totalRecords=0;
+  for(let position=0;position<entries.length;position++) {
+    try {
+      const item=readApprovalRecord(entries[position],["segmentIndex","totalSegments","records","chain"],"Catalogue history assembly segment");
+      if(!Number.isSafeInteger(item.segmentIndex)||item.segmentIndex<0||
+         !Number.isSafeInteger(item.totalSegments)||item.totalSegments<1||
+         item.segmentIndex>=item.totalSegments) {
+        throw new Error("Segment index and total segment count are invalid.");
+      }
+      if(expectedTotal===null) expectedTotal=item.totalSegments;
+      else if(expectedTotal!==item.totalSegments) throw new Error("Segments disagree about total segment count.");
+      const records=snapshotArray(item.records,"Catalogue history assembly records");
+      totalRecords+=records.length;
+      if(totalRecords>MAX_CATALOGUE_HISTORY_AUDIT_RECORDS) throw new Error("Catalogue history assembly exceeds the maximum of "+MAX_CATALOGUE_HISTORY_AUDIT_RECORDS+" records.");
+      const audit=auditCalculationCatalogueHistoryDefensively(records,item.chain);
+      if(!audit.valid) issues.push(Object.freeze({reason:"segment-integrity-invalid",segmentIndex:item.segmentIndex,findings:audit.issues}));
+      normalized.push({segmentIndex:item.segmentIndex,records});
+    } catch(error) {
+      issues.push(Object.freeze({reason:"invalid-segment",position,message:error.message}));
+    }
+  }
+
+  const seen=new Set();
+  for(const segment of normalized) {
+    if(seen.has(segment.segmentIndex)) issues.push(Object.freeze({reason:"duplicate-segment-index",segmentIndex:segment.segmentIndex}));
+    seen.add(segment.segmentIndex);
+  }
+  const missing=[];
+  if(expectedTotal!==null) {
+    for(let index=0;index<expectedTotal;index++) if(!seen.has(index)) missing.push(index);
+  }
+  if(missing.length) issues.push(Object.freeze({reason:"missing-segments",missingSegmentIndexes:Object.freeze(missing)}));
+
+  const ordered=[...normalized].sort((a,b)=>a.segmentIndex-b.segmentIndex);
+  const flattened=[];
+  for(const segment of ordered) flattened.push(...segment.records);
+  for(let index=1;index<ordered.length;index++) {
+    const previous=ordered[index-1].records;
+    const current=ordered[index].records;
+    if(!previous.length||!current.length) continue;
+    try {
+      const prior=readApprovalRecord(previous[previous.length-1],["schemaVersion","currentCatalogue"],"Previous segment record");
+      const next=readApprovalRecord(current[0],["schemaVersion","previousCatalogue"],"Next segment record");
+      if(stableCatalogueSerialize(catalogueMetadataSnapshot(prior.currentCatalogue))!==stableCatalogueSerialize(catalogueMetadataSnapshot(next.previousCatalogue))) {
+        issues.push(Object.freeze({reason:"segment-transition-discontinuity",previousSegmentIndex:ordered[index-1].segmentIndex,segmentIndex:ordered[index].segmentIndex}));
+      }
+    } catch(error) {
+      issues.push(Object.freeze({reason:"invalid-segment-boundary",segmentIndex:ordered[index].segmentIndex,message:error.message}));
+    }
+  }
+
+  const frozenIssues=Object.freeze(issues);
+  const valid=issues.length===0&&expectedTotal===entries.length&&normalized.length===entries.length&&seen.size===entries.length;
+  return Object.freeze({
+    schemaVersion:1,
+    valid,
+    segmentCount:entries.length,
+    expectedSegmentCount:expectedTotal,
+    recordCount:totalRecords,
+    missingSegmentIndexes:Object.freeze(missing),
+    orderedSegmentIndexes:Object.freeze(ordered.map(segment=>segment.segmentIndex)),
+    issueCount:frozenIssues.length,
+    issues:frozenIssues,
+    records:valid?Object.freeze(flattened):null
+  });
+}

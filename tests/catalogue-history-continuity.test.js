@@ -11,7 +11,8 @@ import {
   auditCalculationCatalogueHistorySemantics,
   auditCalculationCatalogueHistoryIntegrity,
   auditCalculationCatalogueHistoryDefensively,
-  auditCalculationCatalogueHistorySegments
+  auditCalculationCatalogueHistorySegments,
+  assembleCalculationCatalogueHistorySegments
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -381,4 +382,55 @@ test("segmented history audit rejects malformed segments and oversized archives"
   assert.equal(tooMany.valid,false);
   assert.equal(tooMany.inputValid,false);
   assert.equal(tooMany.issues[0].reason,"invalid-segment-collection");
+});
+
+
+test("segmented history assembly sorts out-of-order segments and returns a frozen merged sequence",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const first=[record(a,b)];
+  const second=[record(b,c)];
+  const result=assembleCalculationCatalogueHistorySegments([
+    {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)},
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)}
+  ]);
+  assert.equal(result.valid,true);
+  assert.deepEqual(result.orderedSegmentIndexes,[0,1]);
+  assert.equal(result.recordCount,2);
+  assert.equal(result.records.length,2);
+  assert.ok(Object.isFrozen(result.records));
+});
+
+test("segmented history assembly identifies missing and duplicate segment indexes",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const segment={segmentIndex:0,totalSegments:2,records,chain:createCalculationCatalogueHistoryChain(records)};
+  const missing=assembleCalculationCatalogueHistorySegments([segment]);
+  assert.equal(missing.valid,false);
+  assert.deepEqual(missing.missingSegmentIndexes,[1]);
+  const duplicate=assembleCalculationCatalogueHistorySegments([segment,segment]);
+  assert.equal(duplicate.valid,false);
+  assert.ok(duplicate.issues.some(issue=>issue.reason==="duplicate-segment-index"));
+});
+
+test("segmented history assembly rejects inconsistent metadata and discontinuous ordered segments",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const disconnected=catalogue("Unrelated baseline");
+  const c=catalogue("Fixture v3","1.0.2");
+  const first=[record(a,b)];
+  const second=[record(disconnected,c)];
+  const result=assembleCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)},
+    {segmentIndex:1,totalSegments:3,records:second,chain:createCalculationCatalogueHistoryChain(second)}
+  ]);
+  assert.equal(result.valid,false);
+  assert.ok(result.issues.some(issue=>issue.reason==="invalid-segment"));
+  const boundary=assembleCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)},
+    {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)}
+  ]);
+  assert.ok(boundary.issues.some(issue=>issue.reason==="segment-transition-discontinuity"));
 });

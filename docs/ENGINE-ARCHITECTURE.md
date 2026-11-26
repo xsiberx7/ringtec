@@ -113,3 +113,7 @@ The defensive audit rejects histories above 10,000 entries before copying the co
 
 ### Segmented catalogue history audit (Stage 99)
 `auditCalculationCatalogueHistorySegments(segments)` validates each segment's records against its own chain using the defensive audit boundary, then compares the last current catalogue of each non-empty segment with the next segment's first previous catalogue. It caps archives at 1,000 segments and 10,000 records in total. Segment chains remain independently scoped; the aggregate report does not claim a single authenticated chain or persistent storage.
+
+
+### Ordered segmented history assembly (Stage 100)
+`assembleCalculationCatalogueHistorySegments(segments)` accepts segments with `segmentIndex`, `totalSegments`, `records`, and `chain`. It sorts by the explicit zero-based index, checks metadata consistency, detects duplicate and missing indexes, validates each segment's independent chain and semantic history, and checks cross-segment catalogue continuity. The merged frozen record sequence is exposed only if every check succeeds. This is an in-memory assembly contract, not cryptographic authentication or durable storage.

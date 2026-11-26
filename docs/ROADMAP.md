@@ -328,3 +328,7 @@ Bound the defensive audit to 10,000 history records and reject oversized inputs 
 
 ## Stage 99 — Segmented catalogue history audit
 Support independently chained history segments with a defensive audit of every segment and an explicit continuity check across adjacent segment boundaries. Enforce a maximum of 1,000 segments and the existing 10,000-record total bound; return immutable aggregate findings without treating separate segment chains as one authenticated chain.
+
+
+## Stage 100 — Ordered segmented history assembly
+Add deterministic assembly of independently chained history segments using explicit zero-based segment indexes and a declared total count. Sort segments by index, detect duplicates and missing indexes, reject inconsistent metadata and invalid segment chains, and verify catalogue continuity across ordered boundaries. Return the merged immutable record sequence only when all checks pass.
