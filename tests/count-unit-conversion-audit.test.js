@@ -42,3 +42,17 @@ test("ordinary finite conversions retain their existing results", () => {
   assert.equal(toTex(200, "dTex"), 20);
   assert.equal(fromTex(20, "dTex"), 200);
 });
+
+test("count conversions accept Turkish decimal commas consistently", () => {
+  assert.equal(toTex("20,5", "Nm"), 1000 / 20.5);
+  assert.equal(toTex("29,525", "Ne"), 20);
+  assert.equal(fromTex("20,5", "Tex"), 20.5);
+  assert.equal(fromTex("20,5", "dTex"), 205);
+});
+
+test("count conversions reject implicit JavaScript coercions and ambiguous numeric text", () => {
+  for (const value of [null, true, false, [], [20], {}, " ", "0x14", "1,2.3", "1,2,3"]) {
+    assert.throws(() => toTex(value, "Tex"), /geçerli bir sayı|boş bırakılamaz|sayısal ve sonlu/);
+    assert.throws(() => fromTex(value, "Tex"), /geçerli bir sayı|boş bırakılamaz|sayısal ve sonlu/);
+  }
+});
