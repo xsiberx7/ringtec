@@ -4,7 +4,7 @@ import { createCalculationRegistry, registerCalculation, getCalculation, listCal
 const definition = { id:"ring.test.linear", label:"Ring test calculation", domain:"ring-spinning", inputs:[{name:"speed"},{name:"factor"}], outputUnit:"rpm", formula:"speed × factor", version:"1.0.0", source:"Test-only fixture", assumptions:["Deterministic test inputs"], calculate:({speed,factor})=>speed*factor };
 test("registry accepts only ring-spinning definitions and preserves metadata",()=>{
  const registry=createCalculationRegistry(); const added=registerCalculation(registry,definition);
- assert.equal(getCalculation(registry,definition.id),added); assert.equal(listCalculations(registry).length,1);
+ assert.deepEqual(getCalculation(registry,definition.id),added); assert.equal(Object.hasOwn(added,"calculate"),false); assert.equal(listCalculations(registry).length,1);
  assert.throws(()=>registerCalculation(registry,{...definition,id:"outside",domain:"weaving"})); assert.throws(()=>registerCalculation(registry,definition));
 });
 test("registered calculation returns value, unit, source and traceable inputs",()=>{
@@ -208,4 +208,25 @@ test("registry result exposes immutable identity fields",()=>{
  const result=runRegisteredCalculation(registry,definition.id,{speed:4,factor:2});
  assert.deepEqual(result.identity,{id:definition.id,domain:"ring-spinning",version:"1.0.0",formula:"speed × factor",outputUnit:"rpm"});
  assert.ok(Object.isFrozen(result.identity));
+});
+
+
+test("registry handle is opaque and cannot be mutated or treated as a Map",()=>{
+ const registry=createCalculationRegistry();
+ assert.ok(Object.isFrozen(registry));
+ assert.equal(Object.getPrototypeOf(registry),null);
+ assert.equal(registry instanceof Map,false);
+ assert.equal(Reflect.ownKeys(registry).length,0);
+ assert.equal(typeof registry.set,"undefined");
+ assert.equal(typeof registry.clear,"undefined");
+ assert.throws(()=>registerCalculation(new Map(),definition),/handle is invalid/);
+});
+
+test("registry inspection never exposes calculation executors",()=>{
+ const registry=createCalculationRegistry();
+ const added=registerCalculation(registry,definition);
+ assert.equal(Object.hasOwn(added,"calculate"),false);
+ assert.equal(Object.hasOwn(getCalculation(registry,definition.id),"calculate"),false);
+ assert.equal(Object.hasOwn(listCalculations(registry)[0],"calculate"),false);
+ assert.ok(Object.isFrozen(added));
 });

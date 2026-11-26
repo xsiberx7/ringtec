@@ -75,3 +75,7 @@ The facade snapshots batch-definition arrays using own property descriptors befo
 
 ## Registration return boundary (Stage 65)
 Single and batch registration return frozen public metadata projections, never the internal registry entries. The calculation executor is omitted from every registration response. The same projection helper is used by metadata lookup, keeping the facade's public inspection contract consistent while execution remains available only through `run`.
+
+
+## Opaque registry boundary (Stage 66)
+The calculation registry is now an opaque frozen handle backed by module-private WeakMap state, not a caller-mutable Map. Registry inspection and registration return frozen metadata projections without executors. The facade uses registry operations for lookup, presence checks and atomic batch registration; internal entries and the backing Map remain inaccessible through the handle. Direct registry APIs reject forged Map instances.

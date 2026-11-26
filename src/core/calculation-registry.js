@@ -3,6 +3,19 @@ const RING_DOMAIN = "ring-spinning";
 const DEFINITION_KEYS = new Set(["id", "label", "domain", "inputs", "outputUnit", "formula", "version", "source", "provenance", "assumptions", "calculate"]);
 const PROVENANCE_KEYS = new Set(["sourceType", "reference", "revision", "accessedAt", "notes"]);
 const INPUT_KEYS = new Set(["name", "type", "required", "integer", "min", "max", "enum"]);
+const REGISTRY_STATE = new WeakMap();
+
+function stateFor(registry) {
+  const state = REGISTRY_STATE.get(registry);
+  if (!state) throw new Error("Calculation registry handle is invalid.");
+  return state;
+}
+
+function publicMetadata(entry) {
+  if (!entry) return null;
+  const { calculate, ...metadata } = entry;
+  return Object.freeze(metadata);
+}
 
 function snapshotRecord(record, field, allowedKeys) {
   if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error(field + " must be a plain object.");
@@ -91,10 +104,10 @@ function freezeInputSpec(spec) {
   return Object.freeze(copy);
 }
 
-export function createCalculationRegistry() { return new Map(); }
+export function createCalculationRegistry() { const handle = Object.freeze(Object.create(null)); REGISTRY_STATE.set(handle, new Map()); return handle; }
 
 export function registerCalculation(registry, definition) {
-  if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
+  const state = stateFor(registry);
   const safeDefinition = snapshotRecord(definition, "Calculation definition", DEFINITION_KEYS);
   const { id, label, domain, inputs, outputUnit, formula, version, source, assumptions, calculate } = safeDefinition;
   requireNonblankText(id, "Calculation id");
@@ -114,22 +127,20 @@ export function registerCalculation(registry, definition) {
   const assumptionList = assumptions === undefined ? [] : snapshotArray(assumptions, "Calculation assumptions");
   for (const assumption of assumptionList) requireNonblankText(assumption, "Calculation assumption");
   if (typeof calculate !== "function") throw new Error("Calculation implementation is required.");
-  if (registry.has(id)) throw new Error("Duplicate calculation id: " + id);
+  if (state.has(id)) throw new Error("Duplicate calculation id: " + id);
   const immutableInputs = Object.freeze(snapshotArray(inputs, "Calculation inputs").map(freezeInputSpec));
   const immutableAssumptions = Object.freeze([...assumptionList]);
   const entry = Object.freeze({ id, label, domain, inputs: immutableInputs, outputUnit, formula, version, source: source ?? null, provenance, assumptions: immutableAssumptions, calculate });
-  registry.set(id, entry);
-  return entry;
+  state.set(id, entry);
+  return publicMetadata(entry);
 }
 
 export function getCalculation(registry, id) {
-  if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
-  return registry.get(id) ?? null;
+  return publicMetadata(stateFor(registry).get(id) ?? null);
 }
 
 export function listCalculations(registry) {
-  if (!(registry instanceof Map)) throw new Error("Calculation registry must be a Map.");
-  return [...registry.values()].map(({ calculate, ...metadata }) => metadata);
+  return [...stateFor(registry).values()].map(publicMetadata);
 }
 
 export function validateCalculationInputs(definition, values) {
@@ -162,7 +173,7 @@ export function validateCalculationInputs(definition, values) {
 }
 
 export function runRegisteredCalculation(registry, id, inputValues) {
-  const definition = getCalculation(registry, id);
+  const definition = stateFor(registry).get(id);
   if (!definition) throw new Error("Unknown ring calculation: " + id);
   const safeValues = validateCalculationInputs(definition, inputValues);
   const value = definition.calculate(Object.freeze(safeValues));
@@ -183,4 +194,22 @@ export function runRegisteredCalculation(registry, id, inputValues) {
     assumptions,
     inputs
   });
+}
+
+
+export function hasCalculation(registry, id) {
+  return stateFor(registry).has(id);
+}
+
+export function registerCalculations(registry, definitions) {
+  const state = stateFor(registry);
+  const entries = snapshotArray(definitions, "Calculation definitions");
+  const before = new Map(state);
+  try {
+    return Object.freeze(entries.map((definition) => registerCalculation(registry, definition)));
+  } catch (error) {
+    state.clear();
+    for (const [id, entry] of before) state.set(id, entry);
+    throw error;
+  }
 }

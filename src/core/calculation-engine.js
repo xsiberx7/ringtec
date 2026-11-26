@@ -28,7 +28,7 @@ function snapshotDefinitions(definitions) {
   }
   return snapshot;
 }
-import { createCalculationRegistry, registerCalculation, listCalculations, runRegisteredCalculation } from "./calculation-registry.js";
+import { createCalculationRegistry, registerCalculation, registerCalculations, getCalculation, listCalculations, hasCalculation, runRegisteredCalculation } from "./calculation-registry.js";
 
 export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
   if (domain !== "ring-spinning") throw new Error("Only the ring-spinning engine domain is supported.");
@@ -42,13 +42,9 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     },
     registerMany(definitions) {
       const safeDefinitions = snapshotDefinitions(definitions);
-      const before = new Map(registry);
-      try { return Object.freeze(safeDefinitions.map((definition) => engine.register(definition))); }
-      catch (error) { registry.clear(); for (const [key, value] of before) registry.set(key, value); throw error; }
+      return registerCalculations(registry, safeDefinitions);
     },
     run(id, values) {
-      const definition = registry.get(id);
-      if (!definition) throw new Error("Unknown calculation: " + id);
       const result = runRegisteredCalculation(registry, id, values);
       return Object.freeze({ ...result, inputs: Object.freeze({ ...result.inputs }), assumptions: Object.freeze([...result.assumptions]) });
     },
@@ -56,12 +52,8 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
       // Return a detached, immutable inventory snapshot; never expose registry entries or executors.
       return Object.freeze(listCalculations(registry).map((metadata) => Object.freeze(metadata)));
     },
-    has(id) { return registry.has(id); },
-    get(id) {
-      const definition = registry.get(id);
-      if (!definition) return null;
-      return publicMetadata(definition);
-    }
+    has(id) { return hasCalculation(registry, id); },
+    get(id) { return getCalculation(registry, id); }
   };
   return Object.freeze(engine);
 }

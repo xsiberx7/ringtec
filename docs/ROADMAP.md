@@ -192,3 +192,7 @@ Harden registerMany by validating and snapshotting the batch array through own p
 
 ## Stage 65 — registration return boundary
 Ensure register and registerMany return frozen public metadata projections rather than internal registry entries. Calculation executors must remain private and reachable only through the execution API. Add regression coverage for both single and batch registration results.
+
+
+## Stage 66 — opaque registry boundary
+Replace the externally mutable Map-shaped registry with a frozen opaque handle backed by private WeakMap state. Ensure registration and inspection return frozen executor-free metadata, preserve atomic batch registration, and reject forged registry objects.
