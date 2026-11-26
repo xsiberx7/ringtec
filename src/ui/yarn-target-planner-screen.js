@@ -2,7 +2,7 @@ const fmt = v => new Intl.NumberFormat("tr-TR",{maximumFractionDigits:4}).format
 const read = v => Number(String(v??"").trim().replace(",","."));
 const units=["tex","dtex","nm","ne"];
 export function calculateYarnTargetPlan(engine,raw){
- const targetTex=engine.run("ring.count.to-tex",{value:read(raw.targetCount),unit:raw.targetUnit}).value;
+ const requiredKeys=["targetCount","rovingCount","twistTpm","spindleRpm","machineSpindleCount","activeSpindleCount","efficiencyPercent"];\n for(const key of requiredKeys){const v=read(raw[key]);if(!Number.isFinite(v)||v<=0)throw new Error("Zorunlu sayısal alanlar sıfırdan büyük ve geçerli olmalıdır.");}\n const frontPair=["frontDiameterMm","frontRpm"];const frontPresent=frontPair.filter(k=>String(raw[k]??"").trim()!=="").length;if(frontPresent!==0&&frontPresent!==2)throw new Error("Ön silindir referansı için çap ve devir birlikte girilmelidir.");\n const targetTex=engine.run("ring.count.to-tex",{value:read(raw.targetCount),unit:raw.targetUnit}).value;
  const rovingTex=engine.run("ring.count.to-tex",{value:read(raw.rovingCount),unit:raw.rovingUnit}).value;
  const totalDraft=engine.run("ring.draft.from-linear-density",{inputTex:rovingTex,outputTex:targetTex}).value;
  const delivery=engine.run("ring.delivery.from-twist",{spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm)}).value;
@@ -15,7 +15,7 @@ export function calculateYarnTargetPlan(engine,raw){
  const zonePresent=zoneKeys.filter(k=>String(raw[k]??"").trim()!=="").length;
  if(zonePresent!==0&&zonePresent!==zoneKeys.length)throw new Error("Silindir karşılaştırması için tüm altı alan girilmeli veya boş bırakılmalıdır.");
  let zone=null;
- if(zonePresent===zoneKeys.length){const z={frontRollerDiameterMm:read(raw.frontZoneDiameterMm),frontRollerRpm:read(raw.frontZoneRpm),middleRollerDiameterMm:read(raw.middleZoneDiameterMm),middleRollerRpm:read(raw.middleZoneRpm),backRollerDiameterMm:read(raw.backZoneDiameterMm),backRollerRpm:read(raw.backZoneRpm)};zone=engine.run("ring.draft.total-from-three-roller-speeds",z).value;}
+ if(zonePresent===zoneKeys.length){for(const key of zoneKeys){const v=read(raw[key]);if(!Number.isFinite(v)||v<=0)throw new Error("Silindir çapları ve devirleri sıfırdan büyük olmalıdır.");}const z={frontRollerDiameterMm:read(raw.frontZoneDiameterMm),frontRollerRpm:read(raw.frontZoneRpm),middleRollerDiameterMm:read(raw.middleZoneDiameterMm),middleRollerRpm:read(raw.middleZoneRpm),backRollerDiameterMm:read(raw.backZoneDiameterMm),backRollerRpm:read(raw.backZoneRpm)};zone=engine.run("ring.draft.total-from-three-roller-speeds",z).value;}
  const values={targetTex,rovingTex,totalDraft,deliverySpeedMMin:delivery,theoreticalKgPerHour:production,scenarioKgPerHour:scenario,frontSurfaceSpeedMPerMin:speed,rollerDraft:zone};
  return Object.freeze(values);
 }
