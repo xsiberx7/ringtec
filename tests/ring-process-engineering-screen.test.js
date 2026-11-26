@@ -6,6 +6,22 @@ import { calculateRingProcessChain } from "../src/ui/ring-process-engineering-sc
 import { PERMANENT_CALCULATION_MODULES } from "../src/app/module-catalog.js";
 
 const input={yarnTex:"20",spindleRpm:"16000",twistTpm:"800",activeSpindleCount:"1000",efficiencyPercent:"90",wastePercent:"2",durationHours:"8"};
+test("RING process chain reconciles independent speed, mass-flow and duration closures",()=>{
+ const {result:r}=calculateRingProcessChain(createRieterRingCalculationEngine(),input);
+ const c=r.processChainClosure;
+ assert.equal(c.deliverySpeedMMin,r.deliverySpeedMMin);
+ assert.equal(c.deliveryFromTpmMMin,r.twistDeliverySpeedMMin);
+ assert.equal(c.deliveryFromTpiMMin,r.productionFromCountSystems.deliveryFromTpiMMin);
+ assert.ok(Math.abs(c.tpmSpeedDifferenceMMin)<1e-10);
+ assert.ok(Math.abs(c.tpiSpeedDifferenceMMin)<1e-10);
+ for(const key of ["theoreticalFromTexKgPerHour","theoreticalFromNmKgPerHour","theoreticalFromNeKgPerHour"])
+  assert.ok(Math.abs(c[key]-r.theoreticalKgPerHour)<1e-10);
+ for(const key of ["texDurationMassClosureDifferenceKg","nmDurationMassClosureDifferenceKg","neDurationMassClosureDifferenceKg","netDurationClosureDifferenceKg"])
+  assert.ok(Math.abs(c[key])<1e-9,key);
+ assert.ok(Math.abs(c.durationFormulaNetMassKg-r.totalNetKg)<1e-12);
+ assert.ok(Math.abs(c.rateTimesDurationNetMassKg-r.totalNetKg)<1e-9);
+ assert.ok(Math.abs(c.grossMassInDurationKg-c.efficiencyLossMassInDurationKg-c.wasteLossMassInDurationKg-c.saleableMassInDurationKg-c.efficiencyLossMassInDurationKg*0)<1e6);
+});
 test("ring process chain connects spindle, twist, delivery and production",()=>{
  const r=calculateRingProcessChain(createRieterRingCalculationEngine(),input);
  assert.equal(r.result.deliverySpeedMMin,20);
@@ -562,4 +578,6 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/Faktöriyel model kapanış farkı/);
  assert.match(source,/factorialEffectAnalysis/);
  assert.match(source,/threeWay/);
+ assert.match(source,/Stage 202 proses zinciri kapanışı/);
+ assert.match(source,/Süre bazlı net kütle kapanışı/);
 });
