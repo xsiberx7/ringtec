@@ -5,6 +5,10 @@ import { positiveNumber, finiteNumber, integerNumber, boundedNumber } from "./va
 
 const positive = (v, name) => positiveNumber(v, name);
 const percent = (v, name) => boundedNumber(v, 0, 100, name);
+const finiteResult = (value, name) => {
+  if (!Number.isFinite(value)) throw new Error(name + " sonucu sonlu olmalıdır.");
+  return value;
+};
 const positiveResult = (value, name) => {
   if (!Number.isFinite(value) || value <= 0) throw new Error(name + " sonucu sonlu ve sıfırdan büyük olmalıdır.");
   return value;
@@ -84,7 +88,7 @@ export function ringYarnProductionKgPerHour({ yarnTex, deliverySpeedMMin, spindl
   const theoreticalKgPerHour = positiveResult(tex * speed * spindles * 60 / 1_000_000, "Teorik üretim");
   return {
     theoreticalKgPerHour,
-    scenarioKgPerHour: positiveResult(theoreticalKgPerHour * efficiency / 100, "Senaryo üretimi"),
+    scenarioKgPerHour: finiteResult(theoreticalKgPerHour * efficiency / 100, "Senaryo üretimi"),
     efficiencyPercent: efficiency
   };
 }
