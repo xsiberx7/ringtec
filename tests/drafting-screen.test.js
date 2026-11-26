@@ -887,3 +887,40 @@ test("measurement report labels subgroup F ratio as descriptive rather than infe
   assert.match(source, /Betimsel F oranı/);
   assert.match(source, /hipotez testi\/p-değeri/);
 });
+
+
+test("unequal subgroup sizes use frequency-weighted subgroup mean dispersion", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2|4;5;6;7"
+  }).rows[0];
+  const analysis = row.subgroupAnalysis;
+  assert.equal(analysis.subgroupCount, 2);
+  assert.ok(Math.abs(analysis.varianceDecomposition.grandMean - 25 / 6) < 1e-12);
+  assert.ok(Math.abs(analysis.weightedSubgroupMeanVarianceDenominator - 8 / 3) < 1e-12);
+  assert.ok(Math.abs(analysis.weightedSubgroupMeanSampleStandardDeviation - Math.sqrt(8)) < 1e-12);
+  assert.notEqual(analysis.weightedSubgroupMeanSampleStandardDeviation, analysis.subgroupMeanSampleStandardDeviation);
+});
+
+test("equal subgroup sizes preserve equal-weight subgroup mean sample deviation", () => {
+  const analysis = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2|4;5"
+  }).rows[0].subgroupAnalysis;
+  assert.ok(Math.abs(
+    analysis.weightedSubgroupMeanSampleStandardDeviation - analysis.subgroupMeanSampleStandardDeviation
+  ) < 1e-12);
+});
+
+test("weighted subgroup mean dispersion is unavailable for a single subgroup", () => {
+  const analysis = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2;3"
+  }).rows[0].subgroupAnalysis;
+  assert.equal(analysis.weightedSubgroupMeanSampleStandardDeviation, null);
+  assert.equal(analysis.weightedSubgroupMeanVarianceDenominator, 0);
+});
+
+test("measurement report explains frequency-weighted subgroup dispersion", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Ağırlıklı grup ort\. std\. sapma/);
+  assert.match(source, /grup büyüklüklerini frekans ağırlığı olarak kullanır/);
+});
