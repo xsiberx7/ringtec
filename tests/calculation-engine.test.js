@@ -409,9 +409,11 @@ test("engine preserves frozen executor snapshot and detached immutable trace inp
  const result=engine.run("ring.test.engine-executor-snapshot",input);
  assert.equal(result.value,1);
  assert.equal(executorInput.__proto__,"kept");
+ assert.equal(Object.getPrototypeOf(result.inputs),null);
  assert.equal(Object.hasOwn(result.inputs,"__proto__"),true);
  assert.equal(result.inputs.__proto__,"kept");
  assert.equal(Object.isFrozen(result.inputs),true);
+ assert.equal(result.inputs.constructor,undefined);
 });
 
 

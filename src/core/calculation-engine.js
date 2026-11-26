@@ -66,8 +66,8 @@ export function createCalculationEngine(options = {}) {
       return registerCalculations(registry, safeDefinitions);
     },
     run(id, values) {
-      const result = runRegisteredCalculation(registry, id, values);
-      return Object.freeze({ ...result, inputs: Object.freeze({ ...result.inputs }), assumptions: Object.freeze([...result.assumptions]) });
+      // Registry results already contain detached, deeply immutable trace data.
+      return runRegisteredCalculation(registry, id, values);
     },
     list() {
       // Return a detached, immutable inventory snapshot; never expose registry entries or executors.

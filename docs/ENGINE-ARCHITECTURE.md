@@ -115,3 +115,7 @@ The facade's batch registration snapshots the definitions array using own proper
 
 ## Canonical input field names (Stage 75)
 Input schema field names must be nonblank and already trimmed. Leading or trailing whitespace is rejected rather than silently normalized, preserving exact field identity between schema declarations, caller input objects and calculation traces. Existing RINGTEX field names remain unchanged.
+
+
+## Prototype-isolated result trace inputs (Stage 76)
+Returned calculation trace inputs now retain a null prototype as well as immutability. This prevents omitted optional keys such as `toString` and `constructor` from appearing through inherited properties in result consumers. The engine facade returns the registry's already detached immutable result rather than rebuilding it into an ordinary object.

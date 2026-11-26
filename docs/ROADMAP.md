@@ -232,3 +232,7 @@ Verify registerMany rejects accessor, sparse and decorated definition arrays bef
 
 ## Stage 75 — canonical input field names
 Reject input schema names containing leading or trailing whitespace. Do not silently trim or rewrite field names; preserve exact identity across schema validation, calculation inputs and result traces. Confirm all existing RINGTEX field names remain valid.
+
+
+## Stage 76 — prototype-isolated result trace inputs
+Keep result trace input records null-prototype and frozen, so absent optional keys cannot appear through inherited Object properties. Preserve explicit special own keys as ordinary data and avoid redundant facade cloning of an already immutable registry result.

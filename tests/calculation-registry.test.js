@@ -324,10 +324,11 @@ test("executor receives one frozen isolated snapshot and trace preserves special
  const result=runRegisteredCalculation(registry,"ring.test.executor-snapshot",input);
  assert.equal(result.value,1);
  assert.equal(observed.__proto__,"trace-value");
- assert.equal(Object.getPrototypeOf(result.inputs),Object.prototype);
+ assert.equal(Object.getPrototypeOf(result.inputs),null);
  assert.equal(Object.hasOwn(result.inputs,"__proto__"),true);
  assert.equal(result.inputs.__proto__,"trace-value");
  assert.equal(Object.isFrozen(result.inputs),true);
+ assert.equal(result.inputs.toString,undefined);
 });
 
 
