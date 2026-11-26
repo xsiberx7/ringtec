@@ -83,6 +83,63 @@ export function calculateReverseDraftingResults(engine, raw) {
   });
 }
 
+export function calculateDraftingSensitivity(engine, raw) {
+  const base = parsePositiveInputs(raw, ["inputTex", "outputTex", "frontRollerDiameterMm", "frontRollerRpm", "middleRollerDiameterMm", "middleRollerRpm", "backRollerDiameterMm", "backRollerRpm"]);
+  const readUncertainty = (value, label) => {
+    const n = Number(String(value ?? "").trim().replace(",", "."));
+    if (!Number.isFinite(n) || n < 0 || n >= 100) throw new Error(label + " 0 ile 100 arasında olmalıdır (100 hariç).");
+    return n / 100;
+  };
+  const texU = readUncertainty(raw.texUncertaintyPercent, "Tex ölçüm belirsizliği");
+  const diameterU = readUncertainty(raw.diameterUncertaintyPercent, "Silindir çapı belirsizliği");
+  const rpmU = readUncertainty(raw.rpmUncertaintyPercent, "Silindir devri belirsizliği");
+  const keys = Object.keys(base);
+  const ranges = {
+    totalDraft: { min: Infinity, max: -Infinity },
+    linearDraft: { min: Infinity, max: -Infinity },
+    theoreticalOutputTex: { min: Infinity, max: -Infinity },
+    inputMassFlowKgPerHourPerEnd: { min: Infinity, max: -Infinity },
+    outputMassFlowKgPerHourPerEnd: { min: Infinity, max: -Infinity }
+  };
+  const uncertaintyFor = key => key === "inputTex" || key === "outputTex" ? texU :
+    key.endsWith("DiameterMm") ? diameterU : rpmU;
+  const update = (range, value) => { range.min = Math.min(range.min, value); range.max = Math.max(range.max, value); };
+  for (let mask = 0; mask < 256; mask += 1) {
+    const sample = {};
+    keys.forEach((key, index) => {
+      const u = uncertaintyFor(key);
+      sample[key] = base[key] * (1 + ((mask >> index) & 1 ? 1 : -1) * u);
+    });
+    const zone = {
+      frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
+      middleRollerDiameterMm: sample.middleRollerDiameterMm, middleRollerRpm: sample.middleRollerRpm,
+      backRollerDiameterMm: sample.backRollerDiameterMm, backRollerRpm: sample.backRollerRpm
+    };
+    const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", zone).value;
+    const frontSpeed = engine.run("ring.roller.surface-speed", { diameterMm: sample.frontRollerDiameterMm, rpm: sample.frontRollerRpm }).value;
+    const backSpeed = engine.run("ring.roller.surface-speed", { diameterMm: sample.backRollerDiameterMm, rpm: sample.backRollerRpm }).value;
+    update(ranges.totalDraft, totalDraft);
+    update(ranges.linearDraft, sample.inputTex / sample.outputTex);
+    update(ranges.theoreticalOutputTex, sample.inputTex / totalDraft);
+    update(ranges.inputMassFlowKgPerHourPerEnd, sample.inputTex * backSpeed * 60 / 1000000);
+    update(ranges.outputMassFlowKgPerHourPerEnd, sample.outputTex * frontSpeed * 60 / 1000000);
+  }
+  const nominal = calculateDraftingResults(engine, Object.fromEntries(keys.map(key => [key, String(base[key])])));
+  const result = Object.fromEntries(Object.entries(ranges).map(([key, range]) => [key, Object.freeze(range)]));
+  return Object.freeze({
+    nominalTotalDraft: nominal.totalDraft,
+    nominalLinearDraft: nominal.linear,
+    nominalTheoreticalOutputTex: nominal.theoreticalOutputTex,
+    nominalInputMassFlowKgPerHourPerEnd: nominal.inputMassFlowKgPerHourPerEnd,
+    nominalOutputMassFlowKgPerHourPerEnd: nominal.outputMassFlowKgPerHourPerEnd,
+    uncertainty: Object.freeze({
+      texPercent: texU * 100, diameterPercent: diameterU * 100, rpmPercent: rpmU * 100
+    }),
+    ranges: Object.freeze(result),
+    cornerEvaluations: 256
+  });
+}
+
 function renderHistory(storage) {
   const entries = readCalculationHistory(storage, "ring.draft.*");
   if (!entries.length) return '<p class="hint">Henüz kaydedilmiş çekim hesabı yok. Kayıtlar bu cihazda tutulur.</p>';
@@ -132,6 +189,24 @@ export function renderDraftingScreen(engine, app) {
       <p id="drafting-reverse-error" class="error" role="alert" hidden></p>
     </form>
     <section id="drafting-reverse-result" class="results" aria-live="polite" hidden></section>
+  <fieldset class="sub-panel"><legend>6. Ölçüm belirsizliği ve çekim hassasiyeti</legend>
+    <p class="intro">İleri çekim formundaki aynı nominal değerleri buraya girin. Tex, silindir çapı ve devir için ayrı bağıl belirsizlik yüzdeleri tanımlayın. Sekiz girdinin tüm alt/üst kombinasyonları taranarak teorik sonuç aralıkları hesaplanır.</p>
+    <form id="drafting-sensitivity-form" novalidate><div class="grid">
+      <label>Giriş fitil tex<input name="inputTex" inputmode="decimal" required></label>
+      <label>Çıkış tex<input name="outputTex" inputmode="decimal" required></label>
+      <label>Ön silindir çapı (mm)<input name="frontRollerDiameterMm" inputmode="decimal" required></label>
+      <label>Ön silindir devri (dev/dak)<input name="frontRollerRpm" inputmode="decimal" required></label>
+      <label>Orta silindir çapı (mm)<input name="middleRollerDiameterMm" inputmode="decimal" required></label>
+      <label>Orta silindir devri (dev/dak)<input name="middleRollerRpm" inputmode="decimal" required></label>
+      <label>Arka silindir çapı (mm)<input name="backRollerDiameterMm" inputmode="decimal" required></label>
+      <label>Arka silindir devri (dev/dak)<input name="backRollerRpm" inputmode="decimal" required></label>
+      <label>Tex belirsizliği (%)<input name="texUncertaintyPercent" inputmode="decimal" value="0" required></label>
+      <label>Çap belirsizliği (%)<input name="diameterUncertaintyPercent" inputmode="decimal" value="0" required></label>
+      <label>Devir belirsizliği (%)<input name="rpmUncertaintyPercent" inputmode="decimal" value="0" required></label>
+    </div><button class="primary" type="submit">Hassasiyet aralığını hesapla</button><p id="drafting-sensitivity-error" class="error" role="alert" hidden></p></form>
+    <section id="drafting-sensitivity-result" class="results" aria-live="polite" hidden></section>
+  </fieldset>
+
   <section class="subpanel"><div class="panel-heading"><h3>Son çekim hesaplamaları</h3><button class="secondary-button" id="clear-drafting-history" type="button">Geçmişi temizle</button></div><div id="drafting-history">${renderHistory(storage)}</div><p class="hint" id="drafting-history-status" role="status"></p></section>
   </fieldset>
   <p class="disclaimer">Koparma çekimi = orta/arka silindir çevresel hız oranı; ana çekim = ön/orta silindir çevresel hız oranı. Toplam çekim bu iki oranın çarpımına eşittir. Ters hesapta arka silindir devri referans alınır; orta ve ön devirler hedef oranlardan türetilir. Çap ve devirler kullanıcı tarafından girilir; makineye özgü ayar veya limit varsayılmaz. Hesaplar teoriktir; kayma, apron etkisi, deformasyon ve ölçüm belirsizliği dahil değildir. Makinenizin çekim düzeni üç silindir hızına bu şekilde karşılık gelmiyorsa bu bölgesel hesap uygulanmamalıdır.</p>
@@ -227,4 +302,31 @@ export function renderDraftingScreen(engine, app) {
       reverseError.hidden = false;
     }
   });
+  const sensitivityForm = app.querySelector("#drafting-sensitivity-form");
+  const sensitivityError = app.querySelector("#drafting-sensitivity-error");
+  const sensitivityOutput = app.querySelector("#drafting-sensitivity-result");
+  sensitivityForm.addEventListener("submit", event => {
+    event.preventDefault(); sensitivityError.hidden = true; sensitivityOutput.hidden = true;
+    try {
+      const result = calculateDraftingSensitivity(engine, Object.fromEntries(new FormData(sensitivityForm).entries()));
+      const range = (key, unit) => `${fmt(result.ranges[key].min)} – ${fmt(result.ranges[key].max)} ${unit}`;
+      sensitivityOutput.innerHTML = `
+       <div class="result-heading"><div><p class="eyebrow">BELİRSİZLİK ANALİZİ</p><h3>Teorik sonuç aralıkları</h3></div><span class="pill">256 köşe hesabı</span></div>
+       <div class="results-grid">
+        <article class="metric"><span>Nominal toplam çekim</span><strong>${fmt(result.nominalTotalDraft)} kat</strong></article>
+        <article class="metric"><span>Toplam çekim aralığı</span><strong>${range("totalDraft","kat")}</strong></article>
+        <article class="metric"><span>Doğrusal yoğunluk çekim aralığı</span><strong>${range("linearDraft","kat")}</strong></article>
+        <article class="metric"><span>Teorik çıkış tex aralığı</span><strong>${range("theoreticalOutputTex","tex")}</strong></article>
+        <article class="metric"><span>Fitil giriş kütle akışı aralığı (tek uç)</span><strong>${range("inputMassFlowKgPerHourPerEnd","kg/saat")}</strong></article>
+        <article class="metric"><span>İplik çıkış kütle akışı aralığı (tek uç)</span><strong>${range("outputMassFlowKgPerHourPerEnd","kg/saat")}</strong></article>
+       </div>
+       <p class="hint">Kullanılan bağıl belirsizlikler: tex %${fmt(result.uncertainty.texPercent)}, çap %${fmt(result.uncertainty.diameterPercent)}, devir %${fmt(result.uncertainty.rpmPercent)}. Aralıklar bağımsız alt/üst sınırların tüm 256 kombinasyonundan elde edilir; istatistiksel güven aralığı değildir. Belirsizlik girdileri ölçüm cihazı/ölçüm yöntemi verilerinden kullanıcı tarafından belirlenmelidir. Kayma, apron etkisi, lif davranışı ve makine limitleri modellenmez.</p>`;
+      sensitivityOutput.hidden = false;
+    } catch (err) {
+      sensitivityError.textContent = err instanceof Error ? err.message : "Hassasiyet hesabı yapılamadı.";
+      sensitivityError.hidden = false;
+    }
+  });
+
+
 }
