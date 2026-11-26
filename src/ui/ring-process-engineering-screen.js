@@ -323,13 +323,12 @@ export function renderRingProcessEngineeringScreen(engine, app) {
     <label>Senaryo süresi (saat)<input name="durationHours" inputmode="decimal" placeholder="Hesaplanacak süre" required></label>
     <label>Hedef net üretim (kg/saat · isteğe bağlı)<input name="targetKgPerHour" inputmode="decimal" placeholder="Hedefe göre aktif iğ sayısı"></label>
     <label>Hedef toplam net üretim (kg · isteğe bağlı)<input name="targetNetKg" inputmode="decimal" placeholder="Hedef toplam iplik miktarı"></label>
-   </div></fieldset>
+   </div><p class="hint">Verim ve fire ölçülmüş değer olmak zorunda değildir; senaryo girdisidir. Makineye ait varsayılan oran kullanılmaz. Hedef net üretim girilirse gerekli tam iğ sayısı, verim × (1 − fire) birleşik net verim senaryosuyla ters çözülür ve aynı verim/fire girdileriyle yeniden doğrulanır.</p></fieldset>
    <fieldset><legend>3. İkinci RING senaryosu karşılaştırması (isteğe bağlı)</legend><div class="grid">
     <label>İkinci senaryo iplik numarası (tex)<input name="comparisonYarnTex" inputmode="decimal" placeholder="Doğrulanmış ikinci tex değeri"></label>
     <label>İkinci senaryo iğ devri (dev/dak)<input name="comparisonSpindleRpm" inputmode="decimal" placeholder="Karşılaştırma RPM değeri"></label>
     <label>İkinci senaryo büküm (TPM)<input name="comparisonTwistTpm" inputmode="decimal" placeholder="Karşılaştırma TPM değeri"></label>
    </div><p class="hint">Üç alan birlikte girilmelidir. Aktif iğ sayısı, verim, fire ve çalışma süresi ilk senaryoyla aynı tutulur; ikinci senaryonun çıkış hızı, teorik/net üretimi ve kilogram farkları hesaplanır. Bu yalnızca matematiksel senaryo karşılaştırmasıdır; makine ayarı veya çalışma önerisi değildir.</p></fieldset>
-   </div><p class="hint">Verim ve fire ölçülmüş değer olmak zorunda değildir; senaryo girdisidir. Makineye ait varsayılan oran kullanılmaz. Hedef net üretim girilirse gerekli tam iğ sayısı, verim × (1 − fire) birleşik net verim senaryosuyla ters çözülür ve aynı verim/fire girdileriyle yeniden doğrulanır.</p></fieldset>
    <button class="primary" type="submit">Proses zincirini hesapla ve doğrula</button>
    <p id="ring-process-error" class="error" role="alert" hidden></p>
   </form>
