@@ -188,3 +188,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Restore preflight receipt history archive (Stage 118)
 `exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(history, receipts)` exports a verified Stage 117 chain together with its compact Stage 116 receipts. `importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized)` enforces a 1 MiB limit, validates the versioned envelope fingerprint, verifies each receipt and the complete ordered chain, and returns deeply frozen data. This is a portable JSON archive, not durable persistence, reviewer authentication, a cryptographic signature or restore execution.
+
+
+### Receipt-history archive restore preflight (Stage 119)
+`planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized, currentHistory, currentReceipts)` validates the incoming Stage 118 archive and the current Stage 117 chain against its supplied receipts independently. Its immutable plan exposes both counts and head fingerprints and requires a separate backup before replacing non-empty current history. Invalid input blocks replacement and every result explicitly retains `restoreApplied:false`. The function never creates a backup, persists data, authorizes restoration or performs a write.

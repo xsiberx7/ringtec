@@ -403,3 +403,7 @@ Add an ordered, bounded chain over Stage 116 restore-preflight receipts. Bind ea
 
 ## Stage 118 — Restore preflight receipt history archive
 Add a versioned, bounded JSON archive for the Stage 117 receipt-history chain. Export the verified chain and its complete compact receipt sequence; import checks the envelope fingerprint, schema, every Stage 116 receipt and exact Stage 117 link binding before returning deeply frozen data. Enforce a 1 MiB serialized-size limit and reject unsupported formats or tampering. The archive is a portable data representation only: no persistence, restore execution, reviewer authentication or cryptographic guarantee is implied.
+
+
+## Stage 119 — Receipt-history archive restore preflight
+Add a read-only preflight for replacing a current Stage 117 receipt history with a validated Stage 118 archive. Independently validate incoming archive and current chain/receipt sequence, expose counts and head fingerprints, and require a separate backup whenever current history is non-empty. Invalid input blocks replacement; every result explicitly records `restoreApplied:false`. This is planning only: it does not create a backup, authorize a reviewer or perform storage writes.

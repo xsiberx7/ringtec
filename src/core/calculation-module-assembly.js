@@ -2417,3 +2417,35 @@ export function importCalculationCatalogueHistoryBackupAuditReportChainRestorePr
     integrity:Object.freeze({algorithm:integrity.algorithm,fingerprint:integrity.fingerprint})
   });
 }
+
+
+/** Non-mutating restore preflight for an archived receipt history. */
+export function planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized,currentHistory,currentReceipts) {
+  let incoming;
+  try {
+    incoming=importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized);
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+      decision:"reject-incoming-receipt-history",restoreApplied:false,
+      issues:Object.freeze([Object.freeze({code:"incoming-receipt-history-invalid",message:error.message})])
+    });
+  }
+  const currentCheck=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(currentHistory,currentReceipts);
+  if(!currentCheck.valid) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+      decision:"reject-current-receipt-history",restoreApplied:false,
+      issues:Object.freeze([Object.freeze({code:"current-receipt-history-invalid",reason:currentCheck.reason})])
+    });
+  }
+  const backupRequired=currentCheck.count>0;
+  return Object.freeze({
+    schemaVersion:1,valid:true,replaceAllowed:true,backupRequired,
+    decision:backupRequired?"replacement-after-separate-backup":"replacement-eligible",
+    incomingReceiptCount:incoming.receiptCount,currentReceiptCount:currentCheck.count,
+    incomingHeadFingerprint:incoming.history.headFingerprint,
+    currentHeadFingerprint:currentCheck.headFingerprint,
+    restoreApplied:false,issues:Object.freeze([])
+  });
+}
