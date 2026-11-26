@@ -16,7 +16,7 @@ export function calculateYarnTargetPlan(engine,raw){
  if(zonePresent!==0&&zonePresent!==zoneKeys.length)throw new Error("Silindir karşılaştırması için tüm altı alan girilmeli veya boş bırakılmalıdır.");
  let zone=null;
  if(zonePresent===zoneKeys.length){const z={frontRollerDiameterMm:read(raw.frontZoneDiameterMm),frontRollerRpm:read(raw.frontZoneRpm),middleRollerDiameterMm:read(raw.middleZoneDiameterMm),middleRollerRpm:read(raw.middleZoneRpm),backRollerDiameterMm:read(raw.backZoneDiameterMm),backRollerRpm:read(raw.backZoneRpm)};zone=engine.run("ring.draft.total-from-three-roller-speeds",z).value;}
- const values={targetTex,rovingTex,totalDraft,deliverySpeedMMin:delivery.deliverySpeedMMin,theoreticalKgPerHour:production,scenarioKgPerHour:scenario,frontSurfaceSpeedMPerMin:speed,rollerDraft:zone};
+ const values={targetTex,rovingTex,totalDraft,deliverySpeedMMin:delivery,theoreticalKgPerHour:production,scenarioKgPerHour:scenario,frontSurfaceSpeedMPerMin:speed,rollerDraft:zone};
  return Object.freeze(values);
 }
 export function renderYarnTargetPlannerScreen(engine,app){
