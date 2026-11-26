@@ -233,6 +233,77 @@ export function calculateDraftingMeasurementCrossValidation(engine, raw) {
   });
 }
 
+
+export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
+  const measurements = calculateDraftingMeasurementSeries(raw);
+  const base = parsePositiveInputs(raw, MEASUREMENT_FIELDS.map(([key]) => key));
+  const measured = Object.fromEntries(measurements.rows.map(row => [row.key, row]));
+  const evaluate = sample => {
+    const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", {
+      frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
+      middleRollerDiameterMm: sample.middleRollerDiameterMm, middleRollerRpm: sample.middleRollerRpm,
+      backRollerDiameterMm: sample.backRollerDiameterMm, backRollerRpm: sample.backRollerRpm
+    }).value;
+    const frontSpeed = engine.run("ring.roller.surface-speed", {
+      diameterMm: sample.frontRollerDiameterMm, rpm: sample.frontRollerRpm
+    }).value;
+    const backSpeed = engine.run("ring.roller.surface-speed", {
+      diameterMm: sample.backRollerDiameterMm, rpm: sample.backRollerRpm
+    }).value;
+    return {
+      totalDraft,
+      linearDraft: sample.inputTex / sample.outputTex,
+      theoreticalOutputTex: sample.inputTex / totalDraft,
+      inputMassFlowKgPerHourPerEnd: sample.inputTex * backSpeed * 60 / 1000000,
+      outputMassFlowKgPerHourPerEnd: sample.outputTex * frontSpeed * 60 / 1000000
+    };
+  };
+  const nominal = evaluate(base);
+  const contributions = Object.fromEntries(Object.keys(nominal).map(key => [key, []]));
+  const inputContributions = [];
+  for (const [key, row] of Object.entries(measured)) {
+    if (row.sampleStandardDeviation === null) continue;
+    const step = base[key] * 1e-5;
+    const low = evaluate({ ...base, [key]: base[key] - step });
+    const high = evaluate({ ...base, [key]: base[key] + step });
+    const outputEffects = {};
+    for (const outputKey of Object.keys(nominal)) {
+      const derivative = (high[outputKey] - low[outputKey]) / (2 * step);
+      const standardContribution = Math.abs(derivative) * row.sampleStandardDeviation;
+      if (!Number.isFinite(derivative) || !Number.isFinite(standardContribution)) {
+        throw new Error("Ölçüm hata yayılımı sonlu bir aralıkta hesaplanamadı.");
+      }
+      contributions[outputKey].push(standardContribution);
+      outputEffects[outputKey] = Object.freeze({ derivative, standardContribution });
+    }
+    inputContributions.push(Object.freeze({
+      key, label: row.label, unit: row.unit, count: row.count,
+      sampleStandardDeviation: row.sampleStandardDeviation,
+      outputEffects: Object.freeze(outputEffects)
+    }));
+  }
+  const outputs = Object.fromEntries(Object.keys(nominal).map(key => {
+    const terms = contributions[key];
+    const combinedStandardUncertainty = Math.sqrt(terms.reduce((sum, value) => sum + value * value, 0));
+    const relativePercent = combinedStandardUncertainty / Math.abs(nominal[key]) * 100;
+    if (!Number.isFinite(combinedStandardUncertainty) || !Number.isFinite(relativePercent)) {
+      throw new Error("Birleşik ölçüm değişkenliği sonlu bir aralıkta hesaplanamadı.");
+    }
+    return [key, Object.freeze({
+      nominal: nominal[key], combinedStandardUncertainty, relativePercent,
+      contributingInputCount: terms.length
+    })];
+  }));
+  return Object.freeze({
+    method: "RSS_FIRST_ORDER_INDEPENDENT",
+    measuredInputCount: inputContributions.length,
+    measuredSeriesCount: measurements.measuredFieldCount,
+    excludedSingleReadingCount: measurements.rows.filter(row => row.sampleStandardDeviation === null).length,
+    inputs: Object.freeze(inputContributions),
+    outputs: Object.freeze(outputs)
+  });
+}
+
 export function calculateDraftingSensitivity(engine, raw) {
   const base = parsePositiveInputs(raw, ["inputTex", "outputTex", "frontRollerDiameterMm", "frontRollerRpm", "middleRollerDiameterMm", "middleRollerRpm", "backRollerDiameterMm", "backRollerRpm"]);
   const readUncertainty = (value, label) => {
@@ -518,6 +589,7 @@ export function renderDraftingScreen(engine, app) {
       const reportInput = { ...nominal, ...measured };
       const result = calculateDraftingMeasurementSeries(reportInput);
       const crossValidation = calculateDraftingMeasurementCrossValidation(engine, reportInput);
+      const errorPropagation = calculateDraftingMeasurementErrorPropagation(engine, reportInput);
       const metricLabels = {
         totalDraft: ["Toplam çekim", "kat"], linearDraft: ["Doğrusal yoğunluk çekimi", "kat"],
         theoreticalOutputTex: ["Teorik çıkış tex", "tex"],
@@ -543,6 +615,15 @@ export function renderDraftingScreen(engine, app) {
           return `<tr><td>${label}</td><td>${fmt(item.declaredMin)} – ${fmt(item.declaredMax)} ${unit}</td><td>${fmt(item.min)} – ${fmt(item.max)} ${unit}</td><td>${item.expandsDeclaredRange ? "Evet" : "Hayır"}</td></tr>`;
         }).join("")}
         </tbody></table></div>
+        <h3>Ölçüm değişkenliğinin çıktılara hata yayılımı</h3>
+        <p class="intro">En az iki tekrarı bulunan ölçüm serilerinin örnek standart sapmaları, nominal girdiler çevresindeki sayısal türevlerle birleştirilir.</p>
+        <div class="table-wrap"><table><thead><tr><th>Çıktı</th><th>Nominal</th><th>Birleşik std. belirsizlik</th><th>Bağıl etki</th><th>Katkı veren girdi</th></tr></thead><tbody>
+        \${Object.entries(errorPropagation.outputs).map(([key, item]) => {
+          const [label, unit] = metricLabels[key];
+          return \`<tr><td>\${label}</td><td>\${fmt(item.nominal)} \${unit}</td><td>\${fmt(item.combinedStandardUncertainty)} \${unit}</td><td>%\${fmt(item.relativePercent)}</td><td>\${item.contributingInputCount}</td></tr>\`;
+        }).join("")}
+        </tbody></table></div>
+        <p class="hint">Yöntem: birinci dereceden sayısal hata yayılımı ve bağımsız girdiler varsayımıyla kareler toplamının karekökü (RSS). Yalnızca en az iki tekrarı olan ölçüm serileri hesaba katılır; tek ölçümlü ve girilmemiş seriler katkı sağlamaz. Sonuçlar gözlenen tekrarlanabilirlikten türetilmiş yaklaşık değişkenlik göstergesidir; korelasyon, sistematik hata, cihaz kalibrasyonu, toplam ölçüm belirsizliği veya güven aralığı değildir. Bağımsızlık varsayımı doğrulanmadıkça gerçek birleşik belirsizlik olarak yorumlanmamalıdır.</p>
         <p class="hint">Çapraz doğrulama, ölçülen örneklerin gözlenen min–maks zarfını deterministik olarak yeniden hesaplar; ölçüm yapılmayan girdilerde kullanıcı belirsizlik aralığını korur. Gözlenen zarfın tanımlı aralığı aşması bir inceleme işaretidir, otomatik hata veya proses uygunluk kararı değildir. Örnek min–maks değerleri gerçek fiziksel sınır, güven aralığı ya da ölçüm belirsizliği bütçesi sayılmaz. Bu sonuçlar istatistiksel kapsama faktörü, kalibrasyon veya makine toleransı üretmez. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
       measurementOutput.hidden = false;
     } catch (err) {
