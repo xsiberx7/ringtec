@@ -79,3 +79,7 @@ Single and batch registration return frozen public metadata projections, never t
 
 ## Opaque registry boundary (Stage 66)
 The calculation registry is now an opaque frozen handle backed by module-private WeakMap state, not a caller-mutable Map. Registry inspection and registration return frozen metadata projections without executors. The facade uses registry operations for lookup, presence checks and atomic batch registration; internal entries and the backing Map remain inaccessible through the handle. Direct registry APIs reject forged Map instances.
+
+
+## Engine construction options boundary (Stage 67)
+The engine factory now accepts a plain options record and validates its own property descriptors before reading values. Only an enumerable data property named `domain` is supported; accessors, inherited/hidden/symbol/unknown properties, arrays, class instances and invalid domains are rejected without invoking caller getters. An omitted options argument retains the canonical ring-spinning default.

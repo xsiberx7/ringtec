@@ -30,7 +30,28 @@ function snapshotDefinitions(definitions) {
 }
 import { createCalculationRegistry, registerCalculation, registerCalculations, getCalculation, listCalculations, hasCalculation, runRegisteredCalculation } from "./calculation-registry.js";
 
-export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
+function readEngineOptions(options) {
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    throw new Error("Calculation engine options must be a plain object.");
+  }
+  const prototype = Object.getPrototypeOf(options);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new Error("Calculation engine options must be a plain object.");
+  }
+  let domain = "ring-spinning";
+  for (const key of Reflect.ownKeys(options)) {
+    if (key !== "domain") throw new Error("Unsupported calculation engine option: " + String(key));
+    const descriptor = Object.getOwnPropertyDescriptor(options, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new Error("Calculation engine options must be enumerable data properties: " + key);
+    }
+    domain = descriptor.value;
+  }
+  return domain;
+}
+
+export function createCalculationEngine(options = {}) {
+  const domain = readEngineOptions(options);
   if (domain !== "ring-spinning") throw new Error("Only the ring-spinning engine domain is supported.");
   const registry = createCalculationRegistry();
   const engine = {

@@ -196,3 +196,7 @@ Ensure register and registerMany return frozen public metadata projections rathe
 
 ## Stage 66 — opaque registry boundary
 Replace the externally mutable Map-shaped registry with a frozen opaque handle backed by private WeakMap state. Ensure registration and inspection return frozen executor-free metadata, preserve atomic batch registration, and reject forged registry objects.
+
+
+## Stage 67 — engine construction options boundary
+Validate the engine factory options as a plain own-data record before reading values. Reject accessors without execution, inherited/hidden/symbol/unknown keys, non-plain containers and unsupported domains while preserving the default ring-spinning configuration.

@@ -312,3 +312,31 @@ test("batch registration returns only public metadata and never exposes executor
  assert.equal(engine.run("ring.test.batch-public-a",{tex:3}).value,4);
  assert.equal(engine.run("ring.test.batch-public-b",{tex:3}).value,5);
 });
+
+
+test("engine options reject accessors without executing them",()=>{
+ let executed=false;
+ const options={};
+ Object.defineProperty(options,"domain",{enumerable:true,get(){executed=true;return "ring-spinning";}});
+ assert.throws(()=>createCalculationEngine(options),/enumerable data properties/);
+ assert.equal(executed,false);
+});
+
+test("engine options reject inherited, hidden, symbol and unknown properties",()=>{
+ const inherited=Object.create({domain:"ring-spinning"});
+ const hidden={}; Object.defineProperty(hidden,"domain",{value:"ring-spinning"});
+ const symbol={domain:"ring-spinning"}; symbol[Symbol("extra")]=true;
+ const unknown={domain:"ring-spinning",debug:true};
+ for(const options of [inherited,hidden,symbol,unknown]) assert.throws(()=>createCalculationEngine(options));
+});
+
+test("engine options accept only plain records and the supported own domain value",()=>{
+ assert.equal(createCalculationEngine().domain,"ring-spinning");
+ assert.equal(createCalculationEngine({domain:"ring-spinning"}).domain,"ring-spinning");
+ const nullPrototype=Object.assign(Object.create(null),{domain:"ring-spinning"});
+ assert.equal(createCalculationEngine(nullPrototype).domain,"ring-spinning");
+ assert.throws(()=>createCalculationEngine(null),/plain object/);
+ assert.throws(()=>createCalculationEngine([]),/plain object/);
+ assert.throws(()=>createCalculationEngine(new (class Options {constructor(){this.domain="ring-spinning";}})()),/plain object/);
+ assert.throws(()=>createCalculationEngine({domain:"weaving"}),/Only the ring-spinning engine domain/);
+});
