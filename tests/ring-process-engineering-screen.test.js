@@ -94,6 +94,27 @@ test("RING measured output UI exposes independent count-system mass flow closure
  assert.match(source,/Ölçülen uzunluktan Nm \/ Ne kütle akışı/);
  assert.match(source,/Ölçülen kütle kapanış farkları/);
 });
+test("RING measured roving feed independently closes tex Nm Ne mass flow and compares yarn output",()=>{
+ const e=createRieterRingCalculationEngine();
+ const result=calculateRingProcessChain(e,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12",measuredYarnDeliverySpeedMMin:"18"}).result;
+ const a=result.rovingBalance.measuredFeedAnalysis;
+ const expectedLength=12*60*input.activeSpindleCount;
+ const expectedFeedMass=expectedLength*30/1_000_000;
+ assert.equal(a.measuredRovingLengthPerHourM,expectedLength);
+ assert.ok(Math.abs(a.measuredFeedMassFromTexKgPerHour-expectedFeedMass)<1e-10);
+ assert.ok(Math.abs(a.measuredFeedMassFromNmKgPerHour-expectedFeedMass)<1e-10);
+ assert.ok(Math.abs(a.measuredFeedMassFromNeKgPerHour-expectedFeedMass)<1e-10);
+ for(const key of ["measuredFeedTexFormulaClosureKgPerHour","measuredFeedNmFormulaClosureKgPerHour","measuredFeedNeFormulaClosureKgPerHour"]) assert.ok(Math.abs(a[key])<1e-9,key);
+ assert.ok(Math.abs(a.measuredFeedToOutputMassDifferenceKgPerHour-(expectedFeedMass-a.measuredOutputMassKgPerHour))<1e-10);
+ assert.ok(Math.abs(a.measuredProcessMassFlowDifferenceKgPerHour-(a.measuredFeedImpliedConsumptionKgPerHour-a.measuredOutputMassKgPerHour))<1e-10);
+});
+test("RING measured roving mass balance UI exposes independent input and output paths",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Ölçülen fitil uzunluğu/);
+ assert.match(source,/Fitil kütle akışı \(tex \/ Nm \/ Ne\)/);
+ assert.match(source,/Fitil giriş – iplik çıkış kütle farkı/);
+ assert.match(source,/ölçülen hızlar ve doğrusal yoğunluklardan türetilen matematiksel karşılaştırmadır/);
+});
 test("RING measured intermediate speed reconciles two draft stages with direct total draft",()=>{
  const engine=createRieterRingCalculationEngine();
  const result=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12",measuredIntermediateRovingSpeedMMin:"15",measuredYarnDeliverySpeedMMin:"18"}).result;
