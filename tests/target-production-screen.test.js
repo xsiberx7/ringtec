@@ -71,3 +71,12 @@ test("target production history is isolated from other calculation categories", 
   assert.match(source, /readCalculationHistory\(storage, "ring\.production\.target-plan\.workflow"\)/);
   assert.match(source, /clearCalculationHistory\(storage, "ring\.production\.target-plan\.workflow"\)/);
 });
+
+
+test("screen reports local calculation history storage status", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/target-production-screen.js", import.meta.url), "utf8");
+  assert.match(source, /getCalculationHistoryStorageStatus/);
+  assert.match(source, /id="target-production-history-status" role="status"/);
+  assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
+});
