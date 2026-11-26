@@ -148,7 +148,7 @@ export function getCalculation(registry, id) {
 }
 
 export function listCalculations(registry) {
-  return [...stateFor(registry).values()].map(publicMetadata);
+  return Object.freeze([...stateFor(registry).values()].map(publicMetadata));
 }
 
 export function validateCalculationInputs(definition, values) {

@@ -216,3 +216,7 @@ Build the validated executor input record with a null prototype so omitted optio
 
 ## Stage 71 — frozen executor snapshot and trace separation
 Freeze the validated executor input snapshot once, pass that exact immutable snapshot to calculation code, and produce a detached immutable trace copy. Verify special own keys remain data in both boundaries and executor mutation cannot alter trace values.
+
+
+## Stage 72 — frozen registry inventory snapshots
+Make the direct registry inventory API return a frozen detached array of frozen executor-free metadata projections. Test caller mutation rejection and prove later registrations do not alter earlier snapshots.

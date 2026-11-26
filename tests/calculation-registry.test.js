@@ -329,3 +329,19 @@ test("executor receives one frozen isolated snapshot and trace preserves special
  assert.equal(result.inputs.__proto__,"trace-value");
  assert.equal(Object.isFrozen(result.inputs),true);
 });
+
+
+test("direct registry inventory is a frozen detached metadata snapshot", () => {
+ const registry=createCalculationRegistry();
+ registerCalculation(registry,{...definition,id:"ring.test.inventory-one"});
+ const first=listCalculations(registry);
+ assert.ok(Object.isFrozen(first));
+ assert.ok(Object.isFrozen(first[0]));
+ assert.equal(first[0].id,"ring.test.inventory-one");
+ assert.throws(()=>first.push({id:"ring.fake"}),TypeError);
+ assert.throws(()=>{first[0].id="ring.changed";},TypeError);
+ registerCalculation(registry,{...definition,id:"ring.test.inventory-two"});
+ assert.equal(first.length,1);
+ assert.equal(listCalculations(registry).length,2);
+ assert.equal(getCalculation(registry,"ring.test.inventory-one").id,"ring.test.inventory-one");
+});

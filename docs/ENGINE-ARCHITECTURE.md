@@ -99,3 +99,7 @@ Validated calculation inputs are copied into a null-prototype record before the 
 
 ## Frozen executor snapshot and trace separation (Stage 71)
 The validated null-prototype input snapshot is frozen once and the exact same immutable object is passed to the calculation executor. The result envelope receives a detached frozen copy of those accepted own data fields. Special own keys such as `__proto__` remain data properties in the trace rather than changing its prototype.
+
+
+## Frozen registry inventory snapshots (Stage 72)
+The direct registry inventory API returns a frozen array containing frozen executor-free metadata projections. The snapshot is detached from registry state: later registrations do not alter earlier inventory results, and callers cannot mutate the returned collection or its entries.
