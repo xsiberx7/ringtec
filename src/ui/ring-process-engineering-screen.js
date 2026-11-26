@@ -1,0 +1,88 @@
+import { renderCalculationTraceList } from "./calculation-trace.js";
+import { positiveNumber } from "../core/validators.js";
+
+const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 5 }).format(value);
+const read = (value, label, allowZero = false) => {
+ const n=Number(String(value??"").trim().replace(",","."));
+ if(!Number.isFinite(n)||(allowZero?n<0:n<=0)) throw new Error(label+" geçerli bir "+(allowZero?"sıfır veya pozitif":"pozitif")+" sayı olmalıdır.");
+ return n;
+};
+const esc = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+export function calculateRingProcessChain(engine, input) {
+ const spindleRpm=read(input.spindleRpm,"İğ devri");
+ const twistTpm=read(input.twistTpm,"Büküm");
+ const yarnTex=read(input.yarnTex,"İplik numarası");
+ const activeSpindleCount=read(input.activeSpindleCount,"Aktif iğ sayısı");
+ const efficiencyPercent=read(input.efficiencyPercent,"Verim yüzdesi");
+ const wastePercent=read(input.wastePercent,"Fire yüzdesi",true);
+ if(!Number.isInteger(activeSpindleCount)) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
+ if(efficiencyPercent>100||wastePercent>=100) throw new Error("Verim 0–100, fire 0–100 aralığında ve fire 100'den küçük olmalıdır.");
+ const common={machineSpindleCount:activeSpindleCount,activeSpindleCount,yarnTex,spindleRpm,twistTpm,fullCopNetGrams:1,targetNetKg:1,currentNetKg:0,efficiencyPercent,wastePercent};
+ const delivery=engine.run("ring.production.target-plan.delivery-speed",common);
+ const theoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",common);
+ const saleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",common);
+ const frequency=engine.run("ring.kinematics.spindle-frequency",{spindleRpm});
+ const angular=engine.run("ring.kinematics.angular-velocity",{spindleRpm});
+ const reverse=engine.run("ring.reverse.required-delivery-speed",{targetKgPerHour:theoretical.value,yarnTex,spindleCount:activeSpindleCount,efficiencyPercent:100});
+ const durationHours=read(input.durationHours,"Çalışma süresi");
+ const duration=engine.run("ring.reverse.production-for-duration",{kgPerHour:saleable.value,durationHours});
+ const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration];
+ const difference=delivery.value-reverse.value;
+ const relativeDifferencePercent=reverse.value===0?0:Math.abs(difference)/reverse.value*100;
+ return Object.freeze({result:Object.freeze({
+  deliverySpeedMMin:delivery.value,theoreticalKgPerHour:theoretical.value,
+  saleableKgPerHour:saleable.value,spindleFrequencyHz:frequency.value,
+  angularVelocityRadPerSec:angular.value,reverseDeliverySpeedMMin:reverse.value,
+  consistencyDifferenceMMin:difference,consistencyRelativePercent:relativeDifferencePercent,
+  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent
+ }),traces:Object.freeze(traces)});
+}
+
+export function renderRingProcessEngineeringScreen(engine, app) {
+ app.innerHTML=`
+ <section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">RIETER RING · PROSES MÜHENDİSLİĞİ</p><h2>Ring proses zinciri ve hesap tutarlılığı</h2></div><span class="pill">Birleşik hesap</span></div>
+  <p class="intro">İğ devri, büküm, iplik numarası ve aktif iğ sayısından çıkış hızını ve teorik üretimi birlikte hesaplayın. Aynı üretim değerinden ters yönde bulunan çıkış hızıyla matematiksel tutarlılığı kontrol edin.</p>
+  <form id="ring-process-form" novalidate>
+   <fieldset><legend>1. İplik ve ring çalışma girdileri</legend><div class="grid">
+    <label>İplik numarası (tex)<input name="yarnTex" inputmode="decimal" placeholder="Doğrulanmış tex değeri" required></label>
+    <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
+    <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
+    <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ adedi" required></label>
+   </div></fieldset>
+   <fieldset><legend>2. Teorik üretim senaryosu</legend><div class="grid">
+    <label>Verim (%)<input name="efficiencyPercent" inputmode="decimal" placeholder="Kullanıcı senaryosu" required></label>
+    <label>Fire (%)<input name="wastePercent" inputmode="decimal" value="0" required></label>
+    <label>Senaryo süresi (saat)<input name="durationHours" inputmode="decimal" placeholder="Hesaplanacak süre" required></label>
+   </div><p class="hint">Verim ve fire ölçülmüş değer olmak zorunda değildir; senaryo girdisidir. Makineye ait varsayılan oran kullanılmaz.</p></fieldset>
+   <button class="primary" type="submit">Proses zincirini hesapla ve doğrula</button>
+   <p id="ring-process-error" class="error" role="alert" hidden></p>
+  </form>
+  <section id="ring-process-result" class="results" aria-live="polite" hidden></section>
+  <p class="disclaimer">Çıkış hızı = iğ devri / büküm kabulüyle teorik hesap yapılır. Üretim, tex doğrusal yoğunluğu ve aktif iğ sayısına dayanır. Bu ekran kopça gerçek hızı, makine kapasite limiti, kalite sonucu veya üretim garantisi çıkarmaz. Rieter modeline özgü değerler kullanıcı tarafından doğrulanmalıdır.</p>
+ </section>`;
+ const form=app.querySelector("#ring-process-form"),error=app.querySelector("#ring-process-error"),output=app.querySelector("#ring-process-result");
+ form.addEventListener("submit",event=>{
+  event.preventDefault();error.hidden=true;output.hidden=true;
+  try{
+   const calc=calculateRingProcessChain(engine,Object.fromEntries(new FormData(form).entries())),r=calc.result;
+   const consistent=r.consistencyRelativePercent<1e-9;
+   output.innerHTML=`
+    <div class="result-heading"><div><p class="eyebrow">BİRLEŞİK MÜHENDİSLİK SONUCU</p><h3>Ring proses hesap özeti</h3></div><span class="pill">${consistent?"Ters hesap tutarlı":"Kontrol gerekli"}</span></div>
+    <div class="results-grid">
+     <article class="metric featured"><span>Hesaplanan çıkış hızı</span><strong>${fmt(r.deliverySpeedMMin)} m/dak</strong><small>İğ devri / büküm</small></article>
+     <article class="metric"><span>Teorik üretim</span><strong>${fmt(r.theoreticalKgPerHour)} kg/saat</strong><small>Verim ve fire öncesi</small></article>
+     <article class="metric"><span>Senaryolu net üretim</span><strong>${fmt(r.saleableKgPerHour)} kg/saat</strong><small>Verim ve fire sonrası</small></article>
+     <article class="metric"><span>Girilen süre için net miktar</span><strong>${fmt(r.totalNetKg)} kg</strong><small>${fmt(r.durationHours)} saat</small></article>
+     <article class="metric"><span>İğ frekansı</span><strong>${fmt(r.spindleFrequencyHz)} Hz</strong></article>
+     <article class="metric"><span>İğ açısal hızı</span><strong>${fmt(r.angularVelocityRadPerSec)} rad/s</strong></article>
+     <article class="metric"><span>Ters hesap çıkış hızı</span><strong>${fmt(r.reverseDeliverySpeedMMin)} m/dak</strong></article>
+     <article class="metric"><span>İleri / ters hız farkı</span><strong>${fmt(r.consistencyDifferenceMMin)} m/dak</strong><small>Bağıl fark: ${fmt(r.consistencyRelativePercent)}%</small></article>
+    </div>
+    <p class="hint">Kontrol girdileri: ${fmt(r.yarnTex)} tex · ${fmt(r.spindleRpm)} dev/dak · ${fmt(r.twistTpm)} TPM · ${fmt(r.activeSpindleCount)} aktif iğ · verim ${fmt(r.efficiencyPercent)}% · fire ${fmt(r.wastePercent)}%.</p>
+    ${renderCalculationTraceList(calc.traces,"Proses zinciri formül izi")}`;
+   output.hidden=false;
+  }catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}
+ });
+}
