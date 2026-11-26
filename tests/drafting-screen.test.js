@@ -172,3 +172,55 @@ test("drafting screen integrates a separate measurement-sensitivity workflow", a
   assert.match(source, /256 köşe hesabı/);
   assert.match(source, /calculateDraftingSensitivity/);
 });
+
+
+test("one-at-a-time drafting sensitivity reports all eight inputs and ranks output-tex span", () => {
+  const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"1", diameterUncertaintyPercent:"0,5", rpmUncertaintyPercent:"0,25"
+  });
+  assert.equal(result.sensitivities.length, 8);
+  assert.equal(new Set(result.sensitivities.map(item => item.key)).size, 8);
+  assert.ok(result.sensitivities.every(item =>
+    Number.isFinite(item.metrics.totalDraft.span) &&
+    Number.isFinite(item.metrics.theoreticalOutputTex.span) &&
+    Number.isFinite(item.metrics.inputMassFlowKgPerHourPerEnd.span) &&
+    Number.isFinite(item.metrics.outputMassFlowKgPerHourPerEnd.span)
+  ));
+  for (let i = 1; i < result.sensitivities.length; i += 1) {
+    assert.ok(result.sensitivities[i - 1].metrics.theoreticalOutputTex.span >= result.sensitivities[i].metrics.theoreticalOutputTex.span);
+  }
+  assert.ok(Object.isFrozen(result.sensitivities));
+  assert.ok(result.sensitivities.every(item => Object.isFrozen(item) && Object.isFrozen(item.metrics)));
+});
+
+test("one-at-a-time drafting sensitivity gives zero spans for zero uncertainty", () => {
+  const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0"
+  });
+  assert.ok(result.sensitivities.every(item =>
+    Object.values(item.metrics).every(metric => metric.span === 0 && metric.low === metric.high)
+  ));
+});
+
+test("one-at-a-time drafting sensitivity isolates a single uncertain input", () => {
+  const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0"
+  });
+  const isolated = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"1"
+  });
+  const byKey = Object.fromEntries(isolated.sensitivities.map(item => [item.key, item]));
+  assert.ok(byKey.frontRollerRpm.metrics.theoreticalOutputTex.span > 0);
+  assert.equal(byKey.middleRollerRpm.metrics.theoreticalOutputTex.span, 0);
+  assert.equal(byKey.backRollerRpm.metrics.theoreticalOutputTex.span, 0);
+  assert.equal(byKey.inputTex.metrics.theoreticalOutputTex.span, 0);
+  assert.ok(byKey.frontRollerRpm.metrics.outputMassFlowKgPerHourPerEnd.span > 0);
+});
+
+test("drafting sensitivity UI explains one-at-a-time analysis limitations", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Tek değişkenli duyarlılık katkısı/);
+  assert.match(source, /istatistiksel varyans katkısı değildir/);
+  assert.match(source, /result\.sensitivities\.map/);
+});
