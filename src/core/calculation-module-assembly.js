@@ -509,7 +509,7 @@ export function verifyCalculationCatalogueHistoryChainRecords(chain,records) {
 export function auditCalculationCatalogueHistoryContinuity(records) {
   const entries = snapshotArray(records, "Catalogue history continuity records");
   const issues = [];
-  for ( (let index = 0; index < entries.length; index++) {
+  for (let index = 0; index < entries.length; index++) {
     let verified;
     try {
       verified = verifyCalculationCatalogueHistoryRecord(entries[index]);
