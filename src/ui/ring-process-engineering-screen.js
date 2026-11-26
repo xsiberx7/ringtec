@@ -58,7 +58,7 @@ export function calculateRingProcessChain(engine, input) {
   const comparisonGross=comparisonTheoretical.value*efficiencyPercent/100;
   const comparisonEfficiencyLoss=comparisonTheoretical.value-comparisonGross;
   const comparisonWasteLoss=comparisonGross*wastePercent/100;
-  const comparisonScenario=Object.freeze({
+  comparisonScenario=Object.freeze({
    yarnTex:comparisonYarnTex,spindleRpm:comparisonSpindleRpm,twistTpm:comparisonTwistTpm,
    deliverySpeedMMin:comparisonDelivery.value,theoreticalKgPerHour:comparisonTheoretical.value,
    grossKgPerHour:comparisonGross,efficiencyLossKgPerHour:comparisonEfficiencyLoss,
