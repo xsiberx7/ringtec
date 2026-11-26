@@ -37,7 +37,8 @@ import {
   createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory,
   verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory,
   exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
-  importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive
+  importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
+  planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
