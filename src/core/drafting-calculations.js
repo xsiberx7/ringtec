@@ -86,7 +86,7 @@ export function ringRollerSpeedsForTargetDraft({
   if (targetBreakDraft <= 1) throw new Error("Hedef koparma çekimi 1'den büyük olmalıdır.");
   if (targetTotalDraft <= targetBreakDraft) throw new Error("Hedef toplam çekim, hedef koparma çekiminden büyük olmalıdır.");
   const backSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(backRollerDiameterMm, backRollerRpm);
-  const mainDraftRatio = targetTotalDraft / targetBreakDraft;
+  const mainDraftRatio = positiveResult(targetTotalDraft / targetBreakDraft, "Ana çekim");
   const middleSurfaceSpeedMPerMin = backSurfaceSpeedMPerMin * targetBreakDraft;
   const frontSurfaceSpeedMPerMin = middleSurfaceSpeedMPerMin * mainDraftRatio;
   const rpmFromSurfaceSpeed = (speed, diameter) => speed * 1000 / (Math.PI * positive(diameter, "Silindir çapı"));
