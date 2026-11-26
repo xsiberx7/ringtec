@@ -515,13 +515,35 @@ export function renderDraftingScreen(engine, app) {
     try {
       const nominal = Object.fromEntries(new FormData(sensitivityForm).entries());
       const measured = Object.fromEntries(new FormData(measurementForm).entries());
-      const result = calculateDraftingMeasurementSeries({ ...nominal, ...measured });
+      const reportInput = { ...nominal, ...measured };
+      const result = calculateDraftingMeasurementSeries(reportInput);
+      const crossValidation = calculateDraftingMeasurementCrossValidation(engine, reportInput);
+      const metricLabels = {
+        totalDraft: ["Toplam çekim", "kat"], linearDraft: ["Doğrusal yoğunluk çekimi", "kat"],
+        theoreticalOutputTex: ["Teorik çıkış tex", "tex"],
+        inputMassFlowKgPerHourPerEnd: ["Giriş kütle akışı / uç", "kg/saat"],
+        outputMassFlowKgPerHourPerEnd: ["Çıkış kütle akışı / uç", "kg/saat"]
+      };
       measurementOutput.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">ÖLÇÜM SERİSİ RAPORU</p><h3>Nominal değer ve ölçüm karşılaştırması</h3></div><span class="pill">${result.measuredFieldCount} ölçüm grubu</span></div>
         <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Girilen belirsizlik</th><th>Std. sapma / belirsizlik</th><th>Nominal sapma / belirsizlik</th><th>Nominal fark</th></tr></thead><tbody>
         ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${row.uncertaintyPercent === null ? "—" : "%" + fmt(row.uncertaintyPercent)}</td><td>${row.repeatabilityToBoundRatio === null ? "—" : fmt(row.repeatabilityToBoundRatio) + "×"}</td><td>${row.nominalBiasToBoundRatio === null ? "—" : fmt(row.nominalBiasToBoundRatio) + "×"}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
         </tbody></table></div>
-        <p class="hint">Belirsizlik karşılaştırması yalnızca kullanıcı tarafından girilen bağıl sınır ile ölçüm serisinin değişim katsayısını ve nominal sapmasını yan yana koyar. Oranlar istatistiksel kapsama faktörü, kalibrasyon sonucu veya uygunluk kararı değildir. Tek ölçümde tekrarlanabilirlik oranı; sıfır belirsizlikte oranlar tanımsızdır ve çizgi (—) gösterilir. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
+        <h3>Ölçüm zarfı çapraz doğrulaması</h3>
+        <p class="intro">Ölçülen serilerin min–maks aralıkları, ölçüm girilmeyen girdilerde ise tanımlı belirsizlik sınırları kullanılarak 256 köşe yeniden hesaplandı.</p>
+        <div class="table-wrap"><table><thead><tr><th>Girdi</th><th>Tanımlı alt–üst</th><th>Ölçülen min–maks</th><th>Tanımlı aralığın dışına taşma</th></tr></thead><tbody>
+        ${crossValidation.fieldComparisons.map(item => {
+          const field = MEASUREMENT_FIELDS.find(([key]) => key === item.key);
+          return `<tr><td>${safe(field[1])}</td><td>${fmt(item.declaredMin)} – ${fmt(item.declaredMax)} ${field[2]}</td><td>${item.measuredCount ? fmt(item.measuredMin) + " – " + fmt(item.measuredMax) + " " + field[2] : "Ölçüm yok"}</td><td>${item.extendsDeclaredRange === null ? "—" : item.extendsDeclaredRange ? "Evet" : "Hayır"}</td></tr>`;
+        }).join("")}
+        </tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Hesaplanan çıktı</th><th>Tanımlı belirsizlik aralığı</th><th>Ölçüm zarfı aralığı</th><th>Aralık dışına taşma</th></tr></thead><tbody>
+        ${Object.entries(crossValidation.outputComparisons).map(([key, item]) => {
+          const [label, unit] = metricLabels[key];
+          return `<tr><td>${label}</td><td>${fmt(item.declaredMin)} – ${fmt(item.declaredMax)} ${unit}</td><td>${fmt(item.min)} – ${fmt(item.max)} ${unit}</td><td>${item.expandsDeclaredRange ? "Evet" : "Hayır"}</td></tr>`;
+        }).join("")}
+        </tbody></table></div>
+        <p class="hint">Çapraz doğrulama, ölçülen örneklerin gözlenen min–maks zarfını deterministik olarak yeniden hesaplar; ölçüm yapılmayan girdilerde kullanıcı belirsizlik aralığını korur. Gözlenen zarfın tanımlı aralığı aşması bir inceleme işaretidir, otomatik hata veya proses uygunsuzluğu değildir. Örnek min–maks değerleri gerçek fiziksel sınır, güven aralığı ya da ölçüm belirsizliği bütçesi sayılmaz. Bu sonuçlar istatistiksel kapsama faktörü, kalibrasyon veya makine toleransı üretmez. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
       measurementOutput.hidden = false;
     } catch (err) {
       measurementError.textContent = err instanceof Error ? err.message : "Ölçüm raporu oluşturulamadı.";
