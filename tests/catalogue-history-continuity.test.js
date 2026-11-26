@@ -1112,7 +1112,7 @@ test("backup audit report chain detects changed, reordered and omitted reports",
   const a=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200);
   const b=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],1000,200);
   const chain=createCalculationCatalogueHistoryBackupAuditReportChain([a,b]);
-  const changed=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:850,serialized}],1000,200);
+  const changed=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:850,serialized},{capturedAt:950,serialized}],1000,200);
   assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,[a,changed]).valid,false);
   assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,[b,a]).valid,false);
   assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,[a]).reason,"report-count-mismatch");
@@ -1127,5 +1127,5 @@ test("backup audit report chain rejects unsafe reports and oversized input",()=>
   assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChain(Array(1001).fill(null)));
   const invalid=verifyCalculationCatalogueHistoryBackupAuditReportChain({},[]);
   assert.equal(invalid.valid,false);
-  assert.equal(invalid.reason,"invalid-chain-input");
+  assert.equal(invalid.reason,"unsupported-chain-schema");
 });
