@@ -929,3 +929,43 @@ test("measurement report explains frequency-weighted subgroup dispersion", async
   assert.match(source, /Ağırlıklı grup ort\. std\. sapma/);
   assert.match(source, /grup büyüklüklerini frekans ağırlığı olarak kullanır/);
 });
+
+test("measurement error propagation covers break/main drafts and all roller surface speeds", () => {
+  const result = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward,
+    measurements_inputTex:"99;101",
+    measurements_frontRollerDiameterMm:"27.9;28.1",
+    measurements_frontRollerRpm:"299;301",
+    measurements_middleRollerDiameterMm:"27.9;28.1",
+    measurements_middleRollerRpm:"99;101",
+    measurements_backRollerDiameterMm:"27.9;28.1",
+    measurements_backRollerRpm:"49;51"
+  });
+  const expected = [
+    "breakDraft", "mainDraft", "totalDraft", "linearDraft",
+    "frontRollerSurfaceSpeed", "middleRollerSurfaceSpeed", "backRollerSurfaceSpeed",
+    "theoreticalOutputTex", "inputMassFlowKgPerHourPerEnd", "outputMassFlowKgPerHourPerEnd"
+  ];
+  assert.deepEqual(Object.keys(result.outputs), expected);
+  for (const key of expected) {
+    const output = result.outputs[key];
+    assert.ok(Number.isFinite(output.nominal), key + " nominal");
+    assert.ok(Number.isFinite(output.combinedStandardUncertainty), key + " standard uncertainty");
+    assert.ok(Number.isFinite(output.relativePercent), key + " relative effect");
+    assert.ok(Number.isFinite(result.nonlinearComparison[key].standardDeviation), key + " nonlinear comparison");
+    assert.equal(result.derivativeStability[key].relativeStepFactors.length, 5);
+  }
+  assert.ok(result.outputs.breakDraft.combinedStandardUncertainty > 0);
+  assert.ok(result.outputs.mainDraft.combinedStandardUncertainty > 0);
+  assert.ok(result.outputs.middleRollerSurfaceSpeed.combinedStandardUncertainty > 0);
+});
+
+test("measurement propagation report labels zone drafts and roller surface speeds", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Koparma çekimi/);
+  assert.match(source, /Ana çekim/);
+  assert.match(source, /Ön silindir çevresel hızı/);
+  assert.match(source, /Orta silindir çevresel hızı/);
+  assert.match(source, /Arka silindir çevresel hızı/);
+});
