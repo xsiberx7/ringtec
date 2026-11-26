@@ -831,3 +831,8 @@ Fitil proses zincirine isteğe bağlı ölçülen ara çekim hızı girdisini ek
 ## Stage 208 — ölçülen çıkış uzunluğundan bağımsız kütle akışı kapanışı
 
 Ölçülen iplik çıkış hızı girildiğinde, aktif iğ sayısıyla saatlik toplam iplik uzunluğunu ayrıca hesapla. Bu uzunluğu iplik tex, Nm ve Ne doğrusal yoğunluklarına ayrı ayrı uygulayarak üç bağımsız kütle akışı (kg/saat) yolu üret; sonuçları kanonik üretim formülüyle karşılaştırıp her biri için kapanış farkını göster. Hesap yalnızca kullanıcı ölçümü ve girilmiş iplik numarası/aktif iğ sayısıyla yapılır; sıfırdan tolerans, makine limiti veya kalibrasyon sonucu türetilmez. Önceki kademeli çekim, fitil, kop ve tüm kalıcı modüller korunur.
+
+
+## Stage 209 — ölçülen fitil girişinden bağımsız kütle akışı ve iplik çıkışıyla denge
+
+Kullanıcı ölçümlü fitil besleme hızı girildiğinde, aktif iğ sayısıyla saatlik toplam fitil uzunluğunu bağımsız hesapla. Fitil tex, kanonik Tex→Nm ve Tex→Ne dönüşümleriyle üç ayrı kütle akışı (kg/saat) üret; bunları mevcut kanonik fitil tüketim formülüyle ayrı ayrı kapat. Ölçülen iplik çıkış hızı varsa ölçülen çıkış uzunluğundan türetilen iplik kütle akışıyla fitil giriş kütle akışını karşılaştır; çıkış hızı girilmemişse yalnızca mevcut teorik çıkış hızını kullan. İmzalı kg/saat farkı ve çıkışa göre bağıl farkı göster. Bu karşılaştırma gerçek proses kaybı, fire, verim veya kalite ölçümü değildir. Sadece kullanıcı ölçümlerini ve kanonik birim dönüşümlerini kullan; makine varsayılanı, tolerans veya ayar önerisi ekleme. Önceki fitil kademeleri, bobin hesabı ve tüm RING modülleri korunur.
