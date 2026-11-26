@@ -13,3 +13,6 @@ Harden module composition so metadata is read without executing caller-controlle
 
 ## Boundaries
 No calculation definition, formula, unit or machine assumption is changed.
+
+## CI verification
+- GitHub Actions run `45763829063`: 226 tests passed, 0 failed, 0 skipped.
