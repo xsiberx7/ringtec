@@ -383,3 +383,7 @@ Add `createCalculationCatalogueHistoryBackupAuditReport(backups, referenceTime, 
 
 ## Stage 113 — Backup audit report trend comparison
 Add `compareCalculationCatalogueHistoryBackupAuditReports(reports)` to compare an ordered, bounded series of Stage 112 summary reports. Validate and snapshot only the documented summary fields, preserve report order, require nondecreasing reference times, classify unchanged versus changed reports, and expose changed fields plus added/resolved issue-code sets. Mark freshness-policy changes separately so policy shifts are not mistaken for archive-content changes. Reject unsafe and oversized inputs; never re-open archives, authenticate reports or restore/write data.
+
+
+## Stage 114 — Backup audit report integrity chain
+Add an ordered, bounded chain over Stage 112 audit-report summary projections. Each link binds its index, prior link fingerprint, report-summary fingerprint and reference time; verification must validate both link continuity and exact correspondence to the supplied report series. Reject unsafe report fields, non-monotonic reference times and collections above 1,000. Use the existing FNV-1a 32-bit canonical-JSON fingerprint only as a non-cryptographic integrity signal; do not describe it as authentication or tamper-proof security. The chain contains no archive payloads and performs no restore or persistence.

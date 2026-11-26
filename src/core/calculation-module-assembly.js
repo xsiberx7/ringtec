@@ -1938,3 +1938,114 @@ export function compareCalculationCatalogueHistoryBackupAuditReports(reports) {
     ])
   });
 }
+
+
+const MAX_CATALOGUE_HISTORY_AUDIT_CHAIN_ENTRIES=1000;
+
+function snapshotBackupAuditReportPayload(value,index) {
+  const report=readApprovalRecord(value,[
+    "schemaVersion","valid","referenceTime","maxAgeMs","backupCount","summary",
+    "schedule","continuity","recovery","archiveSet","issueCodes","issues","restorePerformed","warnings"
+  ],"Catalogue history backup audit report");
+  const summary=readApprovalRecord(report.summary,[
+    "validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount",
+    "duplicateArchiveCount","comparisonCount","relationCounts","recoveryReviewable"
+  ],"Catalogue history backup audit summary");
+  const relationCounts=readApprovalRecord(summary.relationCounts,[
+    "unchanged","append-only-extension","shorter-prefix","prefix-divergence","same-timestamp"
+  ],"Catalogue history relation counts");
+  const issueCodes=snapshotArray(report.issueCodes,"Catalogue history audit issue codes");
+  if(report.schemaVersion!==1||typeof report.valid!=="boolean"||
+    !Number.isFinite(report.referenceTime)||report.referenceTime<0||
+    !Number.isFinite(report.maxAgeMs)||report.maxAgeMs<0||
+    !Number.isSafeInteger(report.backupCount)||report.backupCount<0||
+    report.restorePerformed!==false||typeof summary.recoveryReviewable!=="boolean"||
+    !issueCodes.every(code=>typeof code==="string"&&code.length>0)||
+    !["validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount","duplicateArchiveCount","comparisonCount"].every(key=>Number.isSafeInteger(summary[key])&&summary[key]>=0)||
+    !Object.values(relationCounts).every(value=>Number.isSafeInteger(value)&&value>=0)) {
+    throw new Error("Audit report does not match the supported chain payload contract at index "+index+".");
+  }
+  return Object.freeze({
+    schemaVersion:1,index,valid:report.valid,referenceTime:report.referenceTime,
+    maxAgeMs:report.maxAgeMs,backupCount:report.backupCount,
+    validBackupCount:summary.validBackupCount,invalidBackupCount:summary.invalidBackupCount,
+    freshBackupCount:summary.freshBackupCount,staleBackupCount:summary.staleBackupCount,
+    duplicateArchiveCount:summary.duplicateArchiveCount,comparisonCount:summary.comparisonCount,
+    relationCounts:Object.freeze({...relationCounts}),
+    recoveryReviewable:summary.recoveryReviewable,
+    issueCodes:Object.freeze([...new Set(issueCodes)].sort())
+  });
+}
+
+/**
+ * Links ordered audit-report summaries into a tamper-evident structural chain.
+ * FNV-1a is a non-cryptographic fingerprint, not authentication.
+ */
+export function createCalculationCatalogueHistoryBackupAuditReportChain(reports) {
+  const entries=snapshotArray(reports,"Catalogue history backup audit reports");
+  if(entries.length>MAX_CATALOGUE_HISTORY_AUDIT_CHAIN_ENTRIES) {
+    throw new Error("Catalogue history backup audit report chain exceeds the 1,000 report limit.");
+  }
+  const payloads=entries.map((report,index)=>snapshotBackupAuditReportPayload(report,index));
+  for(let index=1;index<payloads.length;index++) {
+    if(payloads[index].referenceTime<payloads[index-1].referenceTime) {
+      throw new Error("Catalogue history backup audit reports must be ordered by nondecreasing reference time.");
+    }
+  }
+  let previousFingerprint=null;
+  const links=payloads.map((payload,index)=>{
+    const reportFingerprint=catalogueIntegrityFingerprint(payload);
+    const linkBody={schemaVersion:1,index,previousFingerprint,reportFingerprint,referenceTime:payload.referenceTime};
+    const link=Object.freeze({...linkBody,fingerprint:catalogueIntegrityFingerprint(linkBody)});
+    previousFingerprint=link.fingerprint;
+    return link;
+  });
+  return Object.freeze({
+    schemaVersion:1,count:links.length,links:Object.freeze(links),
+    headFingerprint:previousFingerprint,
+    algorithm:"fnv1a-32-canonical-json"
+  });
+}
+
+/** Verifies both link continuity and exact binding to the supplied report series. */
+export function verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,reports) {
+  try {
+    const candidate=readApprovalRecord(chain,["schemaVersion","count","links","headFingerprint","algorithm"],"Catalogue history backup audit report chain");
+    if(candidate.schemaVersion!==1||candidate.algorithm!=="fnv1a-32-canonical-json") {
+      return Object.freeze({valid:false,recordsValid:false,reason:"unsupported-chain-schema"});
+    }
+    const links=snapshotArray(candidate.links,"Catalogue history backup audit report chain links");
+    const entries=snapshotArray(reports,"Catalogue history backup audit reports");
+    if(entries.length>MAX_CATALOGUE_HISTORY_AUDIT_CHAIN_ENTRIES||candidate.count!==links.length||entries.length!==links.length) {
+      return Object.freeze({valid:false,recordsValid:false,reason:"report-count-mismatch"});
+    }
+    let previousFingerprint=null;
+    for(let index=0;index<links.length;index++) {
+      const link=readApprovalRecord(links[index],[
+        "schemaVersion","index","previousFingerprint","reportFingerprint","referenceTime","fingerprint"
+      ],"Catalogue history backup audit report chain link");
+      const payload=snapshotBackupAuditReportPayload(entries[index],index);
+      const reportFingerprint=catalogueIntegrityFingerprint(payload);
+      const linkBody={schemaVersion:1,index,previousFingerprint,reportFingerprint:link.reportFingerprint,referenceTime:link.referenceTime};
+      if(link.schemaVersion!==1||link.index!==index||
+        link.previousFingerprint!==previousFingerprint||
+        link.reportFingerprint!==reportFingerprint||
+        link.referenceTime!==payload.referenceTime||
+        catalogueIntegrityFingerprint(linkBody)!==link.fingerprint) {
+        return Object.freeze({valid:false,recordsValid:false,index,reason:"report-link-integrity-mismatch"});
+      }
+      if(index>0&&payload.referenceTime<previousReferenceTime) {
+        return Object.freeze({valid:false,recordsValid:false,index,reason:"report-time-order-invalid"});
+      }
+      previousFingerprint=link.fingerprint;
+      previousReferenceTime=payload.referenceTime;
+    }
+    const valid=previousFingerprint===candidate.headFingerprint;
+    return Object.freeze({
+      valid,recordsValid:valid,count:links.length,headFingerprint:previousFingerprint,
+      reason:valid?"valid":"head-mismatch"
+    });
+  } catch(error) {
+    return Object.freeze({valid:false,recordsValid:false,reason:"invalid-chain-input",message:error.message});
+  }
+}

@@ -26,7 +26,9 @@ import {
   compareCalculationCatalogueHistoryBackupSeries,
   assessCalculationCatalogueHistoryBackupRecovery,
   createCalculationCatalogueHistoryBackupAuditReport,
-  compareCalculationCatalogueHistoryBackupAuditReports
+  compareCalculationCatalogueHistoryBackupAuditReports,
+  createCalculationCatalogueHistoryBackupAuditReportChain,
+  verifyCalculationCatalogueHistoryBackupAuditReportChain
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -1084,4 +1086,46 @@ test("backup audit report series rejects unsafe report properties and oversized 
   assert.equal(reads,0);
   const oversized=compareCalculationCatalogueHistoryBackupAuditReports(Array(1001).fill(null));
   assert.equal(oversized.issues[0].code,"audit-report-series-limit-exceeded");
+});
+
+
+test("backup audit report chain binds ordered report summaries and verifies head",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const reports=[
+    createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200),
+    createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized},{capturedAt:950,serialized}],1000,200)
+  ];
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain(reports);
+  const verified=verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,reports);
+  assert.equal(verified.valid,true);
+  assert.equal(verified.recordsValid,true);
+  assert.equal(verified.count,2);
+  assert.equal(chain.algorithm,"fnv1a-32-canonical-json");
+  assert.ok(Object.isFrozen(chain.links));
+  assert.equal(JSON.stringify(chain).includes(serialized),false);
+});
+
+test("backup audit report chain detects changed, reordered and omitted reports",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const a=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200);
+  const b=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],1000,200);
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain([a,b]);
+  const changed=createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:850,serialized}],1000,200);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,[a,changed]).valid,false);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,[b,a]).valid,false);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,[a]).reason,"report-count-mismatch");
+});
+
+test("backup audit report chain rejects unsafe reports and oversized input",()=>{
+  let reads=0;
+  const unsafe={};
+  Object.defineProperty(unsafe,"schemaVersion",{enumerable:true,get(){reads+=1;return 1;}});
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChain([unsafe]));
+  assert.equal(reads,0);
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChain(Array(1001).fill(null)));
+  const invalid=verifyCalculationCatalogueHistoryBackupAuditReportChain({},[]);
+  assert.equal(invalid.valid,false);
+  assert.equal(invalid.reason,"invalid-chain-input");
 });
