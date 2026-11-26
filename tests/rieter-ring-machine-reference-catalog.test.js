@@ -31,6 +31,10 @@ test("G38 FE and SE source-page specifications are not merged", () => {
   assert.equal(fe.specifications.find(({ key }) => key === "twistRange").value, "200–3000");
   assert.equal(se.specifications.find(({ key }) => key === "twistRange").value, "400–3000");
   assert.equal(se.specifications.some(({ key }) => key === "variospinDraft"), false);
+  assert.equal(product.specifications.find(({ key }) => key === "spindleSpeed").value, 28000);
+  assert.equal(product.specifications.find(({ key }) => key === "deliverySpeed").value, 40);
+  assert.match(product.url, /^https:\/\/www\\.rieter\\.com\//);
+  assert.match(g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-tr").url, /brochure-3236-v5/);
 });
 
 test("G38 brochure V5 preserves FE/SE-specific yarn and draft ranges", () => {
