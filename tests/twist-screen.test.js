@@ -54,3 +54,12 @@ test("twist history reads and clears only twist workflow entries", async () => {
   assert.match(source, /readCalculationHistory\(storage, "ring\.twist\.calculation-workflow"\)/);
   assert.match(source, /clearCalculationHistory\(storage, "ring\.twist\.calculation-workflow"\)/);
 });
+
+
+test("screen reports local calculation history storage status", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/twist-screen.js", import.meta.url), "utf8");
+  assert.match(source, /getCalculationHistoryStorageStatus/);
+  assert.match(source, /id="twist-history-status" role="status"/);
+  assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
+});
