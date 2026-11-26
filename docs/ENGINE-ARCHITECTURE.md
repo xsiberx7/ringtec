@@ -109,3 +109,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Bounded catalogue history audit workload (Stage 98)
 The defensive audit rejects histories above 10,000 entries before copying the collection or invoking downstream checks. This bounds per-call audit work and avoids allocating a snapshot for oversized input; callers should audit long-lived archives in explicitly managed segments.
+
+
+### Segmented catalogue history audit (Stage 99)
+`auditCalculationCatalogueHistorySegments(segments)` validates each segment's records against its own chain using the defensive audit boundary, then compares the last current catalogue of each non-empty segment with the next segment's first previous catalogue. It caps archives at 1,000 segments and 10,000 records in total. Segment chains remain independently scoped; the aggregate report does not claim a single authenticated chain or persistent storage.

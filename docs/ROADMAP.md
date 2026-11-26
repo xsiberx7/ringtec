@@ -324,3 +324,7 @@ Add a defensive audit entry point that converts malformed collections and chain 
 
 ## Stage 98 — Bounded catalogue history audit workload
 Bound the defensive audit to 10,000 history records and reject oversized inputs before snapshot allocation or downstream chain, continuity and semantic checks. Return an immutable limit finding with declared and maximum counts.
+
+
+## Stage 99 — Segmented catalogue history audit
+Support independently chained history segments with a defensive audit of every segment and an explicit continuity check across adjacent segment boundaries. Enforce a maximum of 1,000 segments and the existing 10,000-record total bound; return immutable aggregate findings without treating separate segment chains as one authenticated chain.

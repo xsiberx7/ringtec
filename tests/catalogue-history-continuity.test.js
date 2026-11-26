@@ -10,7 +10,8 @@ import {
   analyzeCalculationCatalogueCompatibilityHistory,
   auditCalculationCatalogueHistorySemantics,
   auditCalculationCatalogueHistoryIntegrity,
-  auditCalculationCatalogueHistoryDefensively
+  auditCalculationCatalogueHistoryDefensively,
+  auditCalculationCatalogueHistorySegments
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -331,4 +332,53 @@ test("defensive catalogue audit enforces its record limit before copying or audi
   assert.equal(report.issues[0].receivedRecords,10001);
   assert.equal(report.checkedSemanticRecords,0);
   assert.ok(Object.isFrozen(report.issues[0]));
+});
+
+
+test("segmented history audit validates independent chains and cross-segment continuity",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const first=[record(a,b)];
+  const second=[record(b,c)];
+  const report=auditCalculationCatalogueHistorySegments([
+    {records:first,chain:createCalculationCatalogueHistoryChain(first)},
+    {records:second,chain:createCalculationCatalogueHistoryChain(second)}
+  ]);
+  assert.equal(report.valid,true);
+  assert.equal(report.segmentCount,2);
+  assert.equal(report.recordCount,2);
+  assert.equal(report.validSegmentCount,2);
+  assert.equal(report.boundariesChecked,1);
+  assert.equal(report.issueCount,0);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.issues));
+});
+
+test("segmented history audit detects a broken transition between otherwise valid segments",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const disconnected=catalogue("Unrelated baseline");
+  const c=catalogue("Fixture v3","1.0.2");
+  const first=[record(a,b)];
+  const second=[record(disconnected,c)];
+  const report=auditCalculationCatalogueHistorySegments([
+    {records:first,chain:createCalculationCatalogueHistoryChain(first)},
+    {records:second,chain:createCalculationCatalogueHistoryChain(second)}
+  ]);
+  assert.equal(report.valid,false);
+  assert.equal(report.validSegmentCount,2);
+  assert.ok(report.issues.some(issue=>issue.reason==="segment-transition-discontinuity"));
+});
+
+test("segmented history audit rejects malformed segments and oversized archives",()=>{
+  const malformed=auditCalculationCatalogueHistorySegments([null]);
+  assert.equal(malformed.valid,false);
+  assert.equal(malformed.inputValid,true);
+  assert.ok(malformed.issues.some(issue=>issue.reason==="invalid-segment"));
+  const oversized=new Array(1001);
+  const tooMany=auditCalculationCatalogueHistorySegments(oversized);
+  assert.equal(tooMany.valid,false);
+  assert.equal(tooMany.inputValid,false);
+  assert.equal(tooMany.issues[0].reason,"invalid-segment-collection");
 });

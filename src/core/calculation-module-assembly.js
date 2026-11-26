@@ -820,3 +820,78 @@ export function auditCalculationCatalogueHistoryDefensively(records,chain) {
     issues:frozenIssues
   });
 }
+
+
+const MAX_CATALOGUE_HISTORY_SEGMENTS=1000;
+
+export function auditCalculationCatalogueHistorySegments(segments) {
+  const issues=[];
+  let segmentEntries;
+  try {
+    segmentEntries=snapshotArray(segments,"Catalogue history segments");
+    if(segmentEntries.length>MAX_CATALOGUE_HISTORY_SEGMENTS) {
+      throw new Error("Catalogue history segment count exceeds the maximum of "+MAX_CATALOGUE_HISTORY_SEGMENTS+".");
+    }
+  } catch(error) {
+    const frozenIssues=Object.freeze([Object.freeze({category:"input",reason:"invalid-segment-collection",message:error.message})]);
+    return Object.freeze({schemaVersion:1,valid:false,inputValid:false,segmentCount:null,recordCount:0,validSegmentCount:0,boundariesChecked:0,issueCount:1,issues:frozenIssues});
+  }
+
+  let totalRecords=0;
+  const prepared=[];
+  for(let index=0;index<segmentEntries.length;index++) {
+    try {
+      const descriptor=readApprovalRecord(segmentEntries[index],["records","chain"],"Catalogue history segment");
+      const records=snapshotArray(descriptor.records,"Catalogue history segment records");
+      totalRecords+=records.length;
+      if(totalRecords>MAX_CATALOGUE_HISTORY_AUDIT_RECORDS) {
+        issues.push(Object.freeze({category:"input",segmentIndex:index,reason:"history-limit-exceeded",maximumRecords:MAX_CATALOGUE_HISTORY_AUDIT_RECORDS,receivedRecords:totalRecords}));
+        break;
+      }
+      const report=auditCalculationCatalogueHistoryDefensively(records,descriptor.chain);
+      prepared.push({index,records,report});
+      for(const issue of report.issues) issues.push(Object.freeze({category:"segment",segmentIndex:index,...issue}));
+    } catch(error) {
+      issues.push(Object.freeze({category:"segment",segmentIndex:index,reason:"invalid-segment",message:error.message}));
+      prepared.push({index,records:null,report:null});
+    }
+  }
+
+  let boundariesChecked=0;
+  let previousLast=null;
+  for(const segment of prepared) {
+    if(!segment.records?.length) continue;
+    const first=segment.records[0];
+    if(previousLast) {
+      boundariesChecked++;
+      try {
+        const prior=readApprovalRecord(previousLast,["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"Previous segment history record");
+        const next=readApprovalRecord(first,["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"Next segment history record");
+        const priorCurrent=catalogueMetadataSnapshot(prior.currentCatalogue);
+        const nextPrevious=catalogueMetadataSnapshot(next.previousCatalogue);
+        if(stableCatalogueSerialize(priorCurrent)!==stableCatalogueSerialize(nextPrevious)) {
+          issues.push(Object.freeze({category:"boundary",segmentIndex:segment.index,reason:"segment-transition-discontinuity"}));
+        }
+      } catch(error) {
+        issues.push(Object.freeze({category:"boundary",segmentIndex:segment.index,reason:"invalid-segment-boundary",message:error.message}));
+      }
+    }
+    previousLast=segment.records[segment.records.length-1];
+  }
+
+  const validSegmentCount=prepared.filter(segment=>segment.report?.valid===true).length;
+  const inputValid=issues.every(issue=>issue.category!=="input");
+  const frozenIssues=Object.freeze(issues);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:inputValid&&prepared.length===segmentEntries.length&&validSegmentCount===segmentEntries.length&&
+      !issues.some(issue=>issue.category==="boundary"),
+    inputValid,
+    segmentCount:segmentEntries.length,
+    recordCount:totalRecords,
+    validSegmentCount,
+    boundariesChecked,
+    issueCount:frozenIssues.length,
+    issues:frozenIssues
+  });
+}
