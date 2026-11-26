@@ -119,3 +119,32 @@ test("RING process engineering screen exposes separate final elastane tex and co
  assert.match(source,/Özlü iplik kütle akışı farkı/);
  assert.match(source,/Beslenen ham elastan dtex değeri değildir/);
 });
+
+
+test("RING elastane feed analysis reconciles spindle-twist delivery with draft, final tex and mass consumption",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,undraftedElastaneDtex:"250",elastaneDraftRatio:"5",finalElastaneTex:"5"}).result;
+ assert.equal(r.deliverySpeedMMin,20);
+ assert.equal(r.elastaneFeedBalance.feedSpeedMMin,4);
+ assert.equal(r.elastaneFeedBalance.undraftedElastaneTex,25);
+ assert.equal(r.elastaneFeedBalance.calculatedFinalElastaneTex,5);
+ assert.equal(r.elastaneFeedBalance.elastaneConsumptionKgPerHour,6);
+ assert.equal(r.elastaneFeedBalance.enteredFinalElastaneTexDifference,0);
+ assert.equal(r.closure.elastaneFinalTexDifference,0);
+});
+
+test("RING elastane feed analysis is optional and requires paired dtex and draft inputs",()=>{
+ const engine=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(engine,input).result.elastaneFeedBalance,null);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,undraftedElastaneDtex:"250"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,elastaneDraftRatio:"5"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,undraftedElastaneDtex:"250",elastaneDraftRatio:"1"}),/1'den büyük/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,undraftedElastaneDtex:"250",elastaneDraftRatio:"5",finalElastaneTex:"0"}));
+});
+
+test("RING process screen distinguishes raw elastane dtex from final tex and shows feed consumption",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Beslenen ham elastan \(dtex · isteğe bağlı\)/);
+ assert.match(source,/Elastan çekim oranı/);
+ assert.match(source,/Ham elastan teorik tüketimi/);
+ assert.match(source,/Final tex giriş farkı/);
+});
