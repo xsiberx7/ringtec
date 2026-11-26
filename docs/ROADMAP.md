@@ -415,3 +415,7 @@ Add an immutable, caller-identified receipt for a valid Stage 119 receipt-histor
 
 ## Stage 121 — Receipt-history archive preflight decision receipt chain
 Add a bounded, ordered integrity chain over Stage 120 decision receipts. Each link binds its index, previous link fingerprint, exact receipt fingerprint, operation ID and review timestamp. Verification checks each Stage 120 receipt, link continuity, order, unique operation IDs, exact receipt sequence and head fingerprint. The chain is immutable and limited to 1,000 entries; empty genesis is valid. FNV-1a is non-cryptographic and provides no reviewer authentication or restore authorization.
+
+
+## Stage 121 — Receipt-history archive preflight decision receipt chain
+Create and verify an ordered integrity chain over Stage 120 archive-plan decision receipts. Bind each link to its index, prior fingerprint, exact receipt fingerprint, operation ID and review timestamp. Reject invalid receipts, unsafe accessors, duplicate operation IDs, decreasing review times and histories above 1,000 entries; support an empty genesis. FNV-1a remains non-cryptographic and this in-memory chain does not authenticate reviewers, persist receipts or execute restoration.

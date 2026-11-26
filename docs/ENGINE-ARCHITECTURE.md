@@ -200,3 +200,7 @@ The Stage 119 replacement plan can now be captured as an immutable, caller-ident
 
 ## Stage 121 — Receipt-history archive preflight decision receipt chain
 Stage 120 decision receipts can now be assembled into an immutable, bounded chain. Every link binds the prior fingerprint, the exact receipt fingerprint, operation ID, review timestamp and sequence index. Verification revalidates each decision receipt and rejects altered, reordered, omitted, duplicated or time-reversed entries. The 1,000-entry cap bounds processing; an empty genesis chain is valid. This is integrity/traceability evidence only, not authentication, authorization or restore execution; FNV-1a remains non-cryptographic.
+
+
+### Receipt-history archive preflight decision receipt chain (Stage 121)
+`createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(receipts)` creates an ordered chain over Stage 120 decision receipts. Its verifier checks each receipt, link fingerprint, exact sequence binding, unique operation IDs and nondecreasing review times. The chain is capped at 1,000 entries and supports an empty genesis. FNV-1a is non-cryptographic; no persistence, reviewer authentication or restore execution is provided.
