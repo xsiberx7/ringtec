@@ -69,7 +69,7 @@ test("reverse drafting workflow rejects break draft equal to or above total draf
 test("drafting screen renders trace and local history controls for both workflows", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
-  assert.match(source, /renderTraceList\(result\.traces\)/);
+  assert.match(source, /renderCalculationTraceList\(result\.traces\)/);
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-drafting-history/);
 });
