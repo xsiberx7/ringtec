@@ -10,6 +10,17 @@ const medianOf = values => {
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
+const calculateSequenceTrend = values => {
+  if (values.length < 2) return Object.freeze({ available: false, slopePerReading: null, intercept: null, rSquared: null, firstToLastChange: null, firstToLastChangePercent: null, direction: "INSUFFICIENT_READINGS" });
+  const n = values.length, meanX = (n + 1) / 2, meanY = values.reduce((sum, value) => sum + value, 0) / n;
+  let covariance = 0, sumSquaresX = 0, sumSquaresY = 0;
+  values.forEach((value, index) => { const dx = index + 1 - meanX, dy = value - meanY; covariance += dx * dy; sumSquaresX += dx * dx; sumSquaresY += dy * dy; });
+  const slopePerReading = covariance / sumSquaresX, intercept = meanY - slopePerReading * meanX;
+  const rSquared = sumSquaresY === 0 ? 1 : Math.max(0, Math.min(1, covariance * covariance / (sumSquaresX * sumSquaresY)));
+  const firstToLastChange = values[n - 1] - values[0], firstToLastChangePercent = firstToLastChange / values[0] * 100;
+  if (![slopePerReading, intercept, rSquared, firstToLastChange, firstToLastChangePercent].every(Number.isFinite)) throw new Error("Ölçüm sırası trend analizi sonlu bir aralıkta hesaplanamadı.");
+  return Object.freeze({ available: true, slopePerReading, intercept, rSquared, firstToLastChange, firstToLastChangePercent, direction: slopePerReading > 0 ? "INCREASING" : slopePerReading < 0 ? "DECREASING" : "FLAT" });
+};
 const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 function parsePositiveInputs(raw, keys) {
@@ -139,6 +150,7 @@ export function calculateDraftingMeasurementSeries(raw) {
     const outlierThreshold = 3.5;
     const outlierPositions = medianAbsoluteDeviation === 0 ? [] :
       modifiedZScores.flatMap((score, index) => Math.abs(score) > outlierThreshold ? [index + 1] : []);
+    const sequenceTrend = calculateSequenceTrend(values);
     const sampleStandardDeviation = values.length > 1 ? Math.sqrt(sumSquares / (values.length - 1)) : null;
     const coefficientOfVariationPercent = sampleStandardDeviation === null ? null : sampleStandardDeviation / mean * 100;
     const bias = mean - nominal[key], biasPercent = bias / nominal[key] * 100;
@@ -165,7 +177,7 @@ export function calculateDraftingMeasurementSeries(raw) {
       outlierScreeningStatus: values.length < 3 ? "INSUFFICIENT_READINGS" :
         medianAbsoluteDeviation === 0 ? "ZERO_MAD_UNRESOLVED" :
           outlierPositions.length ? "REVIEW_FLAGGED" : "NO_FLAGGED_VALUES",
-      sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent,
+      sequenceTrend, sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent,
       uncertaintyPercent, repeatabilityToBoundRatio, nominalBiasToBoundRatio }));
   }
   if (!rows.length) throw new Error("En az bir ölçüm serisi girin.");
@@ -742,9 +754,9 @@ export function renderDraftingScreen(engine, app) {
       };
       measurementOutput.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">ÖLÇÜM SERİSİ RAPORU</p><h3>Nominal değer ve ölçüm karşılaştırması</h3></div><span class="pill">${result.measuredFieldCount} ölçüm grubu</span></div>
-        <p class="hint">Sağlam tarama: medyan ve MAD (medyan mutlak sapma) raporlanır. MAD sıfırsa modified z-skoru tanımsızdır ve hiçbir değer otomatik işaretlenmez. En az üç ölçümde |modified z| &gt; 3,5 yalnızca inceleme işaretidir; ölçümler silinmez, düzeltilmez ve proses uygunsuzluğu kararı verilmez.</p>
-        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Medyan</th><th>MAD</th><th>Aykırı gözlem taraması</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Girilen belirsizlik</th><th>Std. sapma / belirsizlik</th><th>Nominal sapma / belirsizlik</th><th>Nominal fark</th></tr></thead><tbody>
-        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.median)} ${row.unit}</td><td>${fmt(row.medianAbsoluteDeviation)} ${row.unit}</td><td>${row.outlierScreeningStatus === "INSUFFICIENT_READINGS" ? "En az 3 ölçüm gerekli" : row.outlierScreeningStatus === "ZERO_MAD_UNRESOLVED" ? "MAD sıfır; skor hesaplanamadı" : row.outlierCount ? "İncele: " + row.outlierPositions.join(", ") : "İşaretlenen yok"}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${row.uncertaintyPercent === null ? "—" : "%" + fmt(row.uncertaintyPercent)}</td><td>${row.repeatabilityToBoundRatio === null ? "—" : fmt(row.repeatabilityToBoundRatio) + "×"}</td><td>${row.nominalBiasToBoundRatio === null ? "—" : fmt(row.nominalBiasToBoundRatio) + "×"}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
+        <p class="hint">Sağlam tarama: medyan ve MAD (medyan mutlak sapma) raporlanır. MAD sıfırsa modified z-skoru tanımsızdır ve hiçbir değer otomatik işaretlenmez. En az üç ölçümde |modified z| &gt; 3,5 yalnızca inceleme işaretidir; ölçümler silinmez, düzeltilmez ve proses uygunsuzluğu kararı verilmez. Sıra trendi, girilen sıraya göre doğrusal regresyon eğimini gösteren betimsel bir göstergedir; zaman veya proses nedeni hakkında tek başına kanıt değildir.</p>
+        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Medyan</th><th>MAD</th><th>Aykırı gözlem taraması</th><th>Sıra trendi</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Girilen belirsizlik</th><th>Std. sapma / belirsizlik</th><th>Nominal sapma / belirsizlik</th><th>Nominal fark</th></tr></thead><tbody>
+        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.median)} ${row.unit}</td><td>${fmt(row.medianAbsoluteDeviation)} ${row.unit}</td><td>${row.outlierScreeningStatus === "INSUFFICIENT_READINGS" ? "En az 3 ölçüm gerekli" : row.outlierScreeningStatus === "ZERO_MAD_UNRESOLVED" ? "MAD sıfır; skor hesaplanamadı" : row.outlierCount ? "İncele: " + row.outlierPositions.join(", ") : "İşaretlenen yok"}</td><td>${row.sequenceTrend.available ? (row.sequenceTrend.direction === "INCREASING" ? "Artan" : row.sequenceTrend.direction === "DECREASING" ? "Azalan" : "Sabit") + " · " + fmt(row.sequenceTrend.slopePerReading) + " " + row.unit + "/ölçüm; R² " + fmt(row.sequenceTrend.rSquared) : "En az 2 ölçüm gerekli"}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${row.uncertaintyPercent === null ? "—" : "%" + fmt(row.uncertaintyPercent)}</td><td>${row.repeatabilityToBoundRatio === null ? "—" : fmt(row.repeatabilityToBoundRatio) + "×"}</td><td>${row.nominalBiasToBoundRatio === null ? "—" : fmt(row.nominalBiasToBoundRatio) + "×"}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
         </tbody></table></div>
         <h3>Ölçüm zarfı çapraz doğrulaması</h3>
         <p class="intro">Ölçülen serilerin min–maks aralıkları, ölçüm girilmeyen girdilerde ise tanımlı belirsizlik sınırları kullanılarak 256 köşe yeniden hesaplandı.</p>
