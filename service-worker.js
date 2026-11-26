@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v5";
+const CACHE_NAME = "ringtex-offline-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -37,6 +37,10 @@ const APP_SHELL = [
   "./src/core/rieter-ring-calculation-engine.js",
   "./src/core/rieter-ring-context.js",
   "./src/core/rieter-machine-reference-catalog.js",
+  "./src/core/rieter-ring-machine-reference-catalog.js",
+  "./src/core/g38-machine-length-calculations.js",
+  "./src/core/register-g38-machine-length-calculations.js",
+  "./src/ui/g38-machine-length-screen.js",
   "./src/core/ring-cop-target-calculations.js",
   "./src/core/ring-kinematics-calculations.js",
   "./src/core/ring-package-geometry-calculations.js",

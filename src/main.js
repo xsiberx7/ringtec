@@ -12,6 +12,7 @@ import{renderYarnCountConversionScreen}from"./ui/count-conversion-screen.js";
 import{renderCoreYarnCountScreen}from"./ui/core-yarn-count-screen.js";
 import{renderQualityIndicatorsScreen}from"./ui/quality-indicators-screen.js";
 import{renderRingKinematicsScreen}from"./ui/ring-kinematics-screen.js";
+import{renderG38MachineLengthScreen}from"./ui/g38-machine-length-screen.js";
 import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-screen.js";
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
@@ -34,7 +35,7 @@ function panel(){return `
 <div id="remaining" class="grid" hidden><label>Kalan net fitil ağırlığı (g)<input name="remainingNetRovingGrams" inputmode="decimal" placeholder="Masura hariç fitil" required></label></div></fieldset>
 <fieldset><legend>3. Rieter RING çalışma değerleri</legend><div class="grid">
 <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="İğ devri" required></label><label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Tur/metre" required></label>
-<label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" placeholder="Toplam iğ sayısı" required></label><label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" placeholder="Aktif iğ sayısı" required></label></div>
+<label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" value="1824" required></label><label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" value="1824" required></label></div>
 <p class="hint">Makinenizin doğrulanmış toplam iğ sayısını ve hesaplamada kullanılacak aktif iğ sayısını girin. Aktif iğ sayısı toplam iğ sayısını aşamaz.</p></fieldset>
 <button class="primary" type="submit">Bitiş süresini hesapla</button><p id="error" class="error" role="alert" hidden></p></form>
 <section id="results" class="results" aria-live="polite" hidden></section>
@@ -65,6 +66,7 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);
  else if(b.dataset.panel==="quality")renderQualityIndicatorsScreen(engine,app);
  else if(b.dataset.panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);
+ else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="ring-process-engineering")renderRingProcessEngineeringScreen(engine,app);
  else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);
  else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app);

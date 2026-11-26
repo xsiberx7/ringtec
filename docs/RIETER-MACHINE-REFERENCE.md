@@ -26,6 +26,8 @@ https://www.rieter.com/products/systems/ring-spinning-machines/ring-spinning-mac
 
 **Kaynak:** Rieter'ın G 38 Türkçe teknik broşürü (PDF): https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-ring-spinning-machine-brochure-3236-v5-94319-tr.pdf
 
+**Paralel İngilizce V5 kaynağı:** https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-ring-spinning-machine-brochure-3236-v5-100402-en.pdf
+
 Broşürün ayrıntılı tabloları genel ürün sayfasından daha fazla konfigürasyon ayrımı içerir. Bunlar da yalnızca kaynak referansıdır:
 
 - **FE:** Standart tüm ham maddeler için yayımlanan aralık 132–3,7 tex; Nm 7,5–270; Ne 4,5–160. VARIOspin seçeneği ayrı olarak 132–2,4 tex; Nm 7,5–423; Ne 4,5–250 şeklinde yayımlanır.
@@ -37,7 +39,30 @@ Bu ayrıntılar hesaplama motoruna otomatik limit, preset veya makine profili ol
 
 **Hammadde notu:** Rieter sayfası pamuk, sentetik lifler ve 63 mm'ye kadar karışımları belirtir. Bu ifade her lif/karışım için otomatik proses uygunluğu anlamına gelmez.
 
+**Kaynak doğrulama notu — basınçlı hava tüketimi:** Türkçe V5 PDF tablosunda tüketim birimi `Nm³/s` yazılmıştır; aynı V5 broşürünün Rieter alan adındaki İngilizce sürümünde aynı üç sayısal değer açıkça `Nm³/h` olarak verilir (1.440 iğe kadar yaklaşık 1,5; 1.632 iğe kadar 1,75; 1.824 iğe kadar 2 Nm³/h). Bu paralel kaynak, Türkçe tablodaki `/s` gösteriminin kuvvetle muhtemel yazım/baskı hatası olduğunu gösterir; yine de kaynak sürümleri ayrı tutulur ve Türkçe satır sessizce değiştirilmez. Bu tüketim değerleri mevcut aşamada hesaplama motoruna, otomatik uyarıya veya varsayılan makine profiline aktarılmaz.
+
 **Varyant notu:** FE ve SE iplik numarası, büküm ve çekim aralıkları aynı değildir. FE/SE seçimi yapılmadan tek bir G 38 aralığı kullanılamaz. Kaynakta belirtilmeyen SE VARIOspin aralığı boş bırakılır; tahmin edilmez.
+
+### G 38 makine uzunluğu hesaplaması
+
+Rieter V5 Türkçe broşürünün 30. sayfasındaki formül, uygulamada ayrı bir hesaplama olarak tanımlandı:
+
+`L = (iğ sayısı / 2 × iğler arası mesafe) + ara tahrik (IMD) + sabit C`
+
+- IMD uzunluğu 600 mm'dir; seçilmediyse 0 mm eklenir.
+- Sabit C, tek/çift taraflı emiş ve makine sonu seçimine göre alınır: C1 (ROBOload + WILDload), C2 (ROBOload), C3 (bobin makinesi bağlantısı).
+- Tek taraflı emiş 1.440 iğe kadar; çift taraflı emiş 1.296 iğden itibaren ve IMD ile birlikte tanımlanır.
+- IMD olmadan 1.248 iğe kadar tüm ham maddeler; 70 mm iğ aralığında %100 pamuk için 1.440 iğe kadar izin verilen broşür konfigürasyonu uygulanır.
+- Hesap, 48 iğ/seksiyon esasını korur. Standart minimum 288 iğdir; broşürde 144 iğ seçeneği yalnızca talep üzerine belirtilir. Uygulamada bu seçenek ancak kullanıcı özel sipariş konfigürasyonunu ayrıca işaretlerse hesaplanır.
+- Sonuç makine yerleşim uzunluğudur; bina/servis boşlukları ve müşteri özel ekipmanları dahil değildir.
+
+Broşürün örnek konfigürasyonu (1.824 iğ, 70 mm, IMD, çift taraflı emiş, bobin makinesi bağlantısı) için hesap: `63.840 + 600 + 5.636 = 70.076 mm`. Bu örnek, hesaplama testinde birebir doğrulanır.
+
+### Uygulama referans kataloğu — kaynak sürümlü kayıt
+
+G 38 için uygulama içi salt okunur teknik kayıt, ayrı `src/core/rieter-ring-machine-reference-catalog.js` modülünde tutulur. Makine sınıfı `RING`, teknoloji alt türü `ring` olarak korunur. FE ve SE varyantlarının değerleri her kaynak kaydında ayrı tutulur. COMPACTdrum, COMPACTapron ve COMPACTeasy yalnızca isteğe bağlı kompaktlama donanımlarıdır; G 38'i K serisi kompakt iplik makinesi sınıfına dönüştürmez.
+
+Ürün sayfasındaki ortak üst değerler ile V5 Türkçe broşüründeki iğ aralığına bağlı kapasite ve FE/SE ayrıntıları farklı kaynak kayıtlarında saklanır. Ürün sayfası maksimum iğ sayısını 1.824 olarak özetler; broşür 70 mm iğ aralığında 1.824, 75 mm'de 1.632 değerini verir. Bu nedenle 1.824 değeri 75 mm konfigürasyonuna taşınmaz. Kaynaklarda bulunmayan değerler boş bırakılır; hesaplama varsayılanı veya otomatik limit oluşturulmaz.
 
 ## Rieter G 37 — yayımlanmış broşür verileri
 

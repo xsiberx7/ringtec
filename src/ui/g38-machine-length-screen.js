@@ -1,0 +1,66 @@
+import { calculateRieterG38MachineLengthMm } from "../core/g38-machine-length-calculations.js";
+
+const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(value);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+export function renderG38MachineLengthScreen(engine, app) {
+  app.innerHTML = `
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">RIETER G 38 · MAKİNE GEOMETRİSİ</p><h2>Makine uzunluğu hesabı</h2></div><span class="pill">Broşür formülü</span></div>
+  <p class="intro">Rieter G 38 Türkçe V5 broşüründeki makine uzunluğu formülünü, seçtiğiniz iğ sayısı ve gerçek makine konfigürasyonuyla hesaplayın.</p>
+  <form id="g38-length-form" novalidate>
+    <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
+      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" value="1824" required></label>
+      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70" selected>70 mm</option><option value="75">75 mm</option></select></label>
+    </div><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (Rieter broşüründe yalnızca talep üzerine)</label></fieldset>
+    <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
+      <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
+      <label>Makine sonu konfigürasyonu<select name="endConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="roboload-wildload">ROBOload + WILDload (C1)</option><option value="roboload">ROBOload (C2)</option><option value="winder-link">Bobin makinesi bağlantısı (C3)</option></select></label>
+    </div></fieldset>
+    <fieldset><legend>3. Tahrik ve ham madde</legend><div class="grid">
+      <label>Ara tahrik (IMD)<select name="intermediateDrive" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="with-imd">Var · 600 mm</option><option value="without-imd">Yok</option></select></label>
+      <label>Ham madde grubu<select name="rawMaterialCategory" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="cotton">%100 pamuk</option><option value="other">Diğer ham maddeler / karışımlar</option></select></label>
+    </div></fieldset>
+    <button class="primary" type="submit">Makine uzunluğunu hesapla</button>
+    <p id="g38-length-error" class="error" role="alert" hidden></p>
+  </form>
+  <section id="g38-length-result" class="results" aria-live="polite" hidden></section>
+  <p class="disclaimer">Kaynak: Rieter G 38 Türkçe teknik broşürü, 3236-v5 tr 2410, sayfa 30. Standart minimum 288 iğdir; 144 iğ seçeneği yalnızca talep üzerine belirtilmiştir ve gerçek makine sipariş konfigürasyonuyla doğrulanmalıdır. Hesap yalnızca broşürde tanımlanan geometrik makine uzunluğunu verir; bina yerleşim boşlukları, servis erişimi ve müşteri özel ekipmanları dahil değildir. Makinenizin gerçek opsiyonları ve üretim konfigürasyonu doğrulanmalıdır.</p>
+</section>`;
+  const form = app.querySelector("#g38-length-form");
+  const error = app.querySelector("#g38-length-error");
+  const output = app.querySelector("#g38-length-result");
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    error.hidden = true;
+    output.hidden = true;
+    try {
+      const raw = Object.fromEntries(new FormData(form).entries());
+      const input = {
+        spindleCount: Number(raw.spindleCount),
+        spindleGaugeMm: Number(raw.spindleGaugeMm),
+        suctionConfiguration: raw.suctionConfiguration,
+        endConfiguration: raw.endConfiguration,
+        intermediateDrive: raw.intermediateDrive,
+        rawMaterialCategory: raw.rawMaterialCategory,
+        special144SpindleConfiguration: raw.special144SpindleConfiguration === "on"
+      };
+      const result = calculateRieterG38MachineLengthMm(input);
+      const canonical = engine.run("rieter.g38.machine-length", input);
+      if (canonical.value !== result.totalLengthMm) throw new Error("Hesaplama motoru ile ayrıntı dökümü uyuşmuyor.");
+      output.innerHTML = `
+        <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Rieter G 38 makine uzunluğu</h3></div><span class="pill">V5 · sayfa 30</span></div>
+        <div class="results-grid">
+          <article class="metric featured"><span>Toplam makine uzunluğu</span><strong>${fmt(result.totalLengthMm)} mm</strong><small>${fmt(result.totalLengthMm / 1000)} m</small></article>
+          <article class="metric"><span>İğ grubu uzunluğu</span><strong>${fmt(result.spindleSectionLengthMm)} mm</strong></article>
+          <article class="metric"><span>Ara tahrik (IMD)</span><strong>${fmt(result.intermediateDriveMm)} mm</strong></article>
+          <article class="metric"><span>Sabit C uzunluğu</span><strong>${fmt(result.fixedLengthMm)} mm</strong></article>
+        </div>
+        <p class="hint">L = (${fmt(result.spindleCount)} / 2 × ${fmt(result.spindleGaugeMm)}) + ${fmt(result.intermediateDriveMm)} + ${fmt(result.fixedLengthMm)} = ${fmt(result.totalLengthMm)} mm</p>`;
+      output.hidden = false;
+    } catch (err) {
+      error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
+      error.hidden = false;
+    }
+  });
+}

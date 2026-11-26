@@ -197,3 +197,7 @@ button, input, select { touch-action: manipulation; }
 
 /* Android accessibility: keep interactive controls comfortably tappable. */
 button, input, select { min-height: 48px; }
+
+/* Explicit, optional special-order configuration control. */
+.special-config { display:flex; align-items:center; gap:10px; margin:12px 0 4px; line-height:1.4; }
+.special-config .special-checkbox { width:20px; min-width:20px; min-height:20px; height:20px; margin:0; flex:0 0 20px; accent-color:var(--accent); }

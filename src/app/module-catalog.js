@@ -7,6 +7,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "draft", title: "Çekim ve silindirler", description: "Bölgesel çekim · çevresel hız · devir", group: "Ring makinesi ve çekim" },
   { id: "ring-process-engineering", title: "Ring proses mühendisliği", description: "İğ devri · büküm · çıkış hızı · üretim · tutarlılık", group: "Ring makinesi ve çekim" },
   { id: "ring-kinematics", title: "Bilezik ve iğ kinematiği", description: "Çevre · frekans · açısal hız", group: "Ring makinesi ve çekim" },
+  { id: "g38-machine-length", title: "Rieter G 38 makine uzunluğu", description: "İğ sayısı · iğ aralığı · IMD · emiş konfigürasyonu", group: "Ring makinesi ve çekim" },
   { id: "balloon", title: "Balon geometrisi", description: "Geometrik ölçüler · referans hız", group: "Ring makinesi ve çekim" },
   { id: "roving-runtime", title: "Fitil bobini bitişi", description: "Bobin uzunluğu · tüketim · süre", group: "Fitil, üretim ve kops" },
   { id: "roving-calculations", title: "Fitil hesapları", description: "Numara · çekim · fitil üretimi", group: "Fitil, üretim ve kops" },
