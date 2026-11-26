@@ -65,7 +65,8 @@ const APP_SHELL = [
   "./src/ui/twist-screen.js",
   "./src/ui/yarn-target-planner-screen.js",
   "./assets/ringtex-icon.svg",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./src/core/calculation-history.js"
 ];
 
 self.addEventListener("install", event => {
