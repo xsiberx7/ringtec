@@ -102,3 +102,31 @@ test("Lycra package and consumption calculations reject overflow, underflow and 
   assert.throws(() => elastaneBobbinsForTargetMass(1e16, 1), /güvenli tam sayı/);
   assert.throws(() => elastaneMassForTargetYarnKg(Number.MAX_VALUE, 50), /sonlu/);
 });
+
+
+test("core-yarn component mass balance reconciles count, share and hourly consumption", () => {
+  for (const [sheathTex, undraftedTex, draft] of [[19, 4, 4], [28.5, 6, 3], [9.6, 2, 2.5]]) {
+    const composition = coreYarnFromComponents(sheathTex, undraftedTex, draft);
+    const split = coreYarnComposition(composition.totalYarnTex, composition.elastanePercent);
+    assert.ok(Math.abs(split.sheathTex - sheathTex) < 1e-12);
+    assert.ok(Math.abs(split.elastaneTex - composition.finalElastaneTex) < 1e-12);
+    assert.ok(Math.abs(composition.sheathPercent + composition.elastanePercent - 100) < 1e-12);
+    const consumption = coreYarnComponentConsumption({
+      sheathTex, finalElastaneTex: composition.finalElastaneTex,
+      deliverySpeedMMin: 18, spindleCount: 1200, efficiencyPercent: 87
+    });
+    assert.ok(Math.abs(consumption.totalKgPerHour -
+      (consumption.sheathKgPerHour + consumption.elastaneKgPerHour)) < 1e-12);
+    assert.ok(Math.abs(consumption.elastanePercent - composition.elastanePercent) < 1e-12);
+  }
+});
+
+test("core-yarn composition and consumption reject non-finite derived results", () => {
+  assert.throws(() => coreYarnComposition(Number.MAX_VALUE, 50), /sonlu/);
+  assert.throws(() => elastaneDraftContribution(Number.MAX_VALUE, 1.0000000000000002), /sonlu/);
+  assert.throws(() => coreYarnFromComponents(Number.MAX_VALUE, Number.MAX_VALUE, 2), /sonlu/);
+  assert.throws(() => coreYarnComponentConsumption({
+    sheathTex: Number.MAX_VALUE, finalElastaneTex: 1,
+    deliverySpeedMMin: Number.MAX_VALUE, spindleCount: 1000
+  }), /sonlu/);
+});
