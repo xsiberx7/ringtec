@@ -1500,7 +1500,7 @@ export function createCalculationCatalogueHistoryRestorePreflightReceipt(plan,op
   }
   let incomingFingerprint=null;
   if(snapshot.ready) {
-    const incoming=readApprovalRecord(snapshot.incomingArchive,["integrity","recordCount"],"Incoming catalogue history archive");
+    const incoming=readApprovalRecord(snapshot.incomingArchive,["schemaVersion","valid","format","recordCount","records","chain","integrity","audit"],"Incoming catalogue history archive");
     const integrity=readApprovalRecord(incoming.integrity,["algorithm","fingerprint"],"Incoming archive integrity");
     if(integrity.algorithm!=="fnv1a-32-canonical-json"||typeof integrity.fingerprint!=="string"||
        !Number.isSafeInteger(incoming.recordCount)||incoming.recordCount<0||
