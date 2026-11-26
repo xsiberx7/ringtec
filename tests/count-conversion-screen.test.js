@@ -47,3 +47,11 @@ test("conversion to tex returns one canonical trace and preserves legacy numeric
   assert.equal(result.traces.length, 1);
   assert.equal(convertYarnCount(engine, { value: "500", fromUnit: "dtex", toUnit: "tex" }), 50);
 });
+
+
+test("count conversion history is isolated from other calculation categories", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/count-conversion-screen.js", import.meta.url), "utf8");
+  assert.match(source, /readCalculationHistory\(storage, "ring\.count\.conversion-workflow"\)/);
+  assert.match(source, /clearCalculationHistory\(storage, "ring\.count\.conversion-workflow"\)/);
+});
