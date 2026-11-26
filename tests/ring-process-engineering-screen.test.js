@@ -396,3 +396,36 @@ test("RING process screen exposes target duration closure and minimum spindle bo
  assert.match(source,/targetDurationProductionDifferenceKg/);
  assert.match(source,/oneFewerSpindleBelowTarget/);
 });
+
+test("RING target total mass solves required duration through canonical reverse formula",()=>{
+ const e=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(e,{...input,targetNetKg:"500"}).result;
+ const p=r.targetMassPlan;
+ assert.equal(p.targetNetKg,500);
+ assert.ok(Math.abs(p.currentScenarioDurationHours-500/r.saleableKgPerHour)<1e-12);
+ assert.ok(Math.abs(p.currentScenarioDurationHours-23.62037037037037)<1e-10);
+ assert.equal(p.targetSpindleDurationHours,undefined);
+ assert.ok(Math.abs(r.closure.targetMassDurationReconstructionHours)<1e-12);
+});
+test("RING target total mass compares current and target-spindle scenario durations",()=>{
+ const e=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(e,{...input,targetKgPerHour:"30",targetNetKg:"500"}).result;
+ const p=r.targetMassPlan;
+ assert.equal(p.targetSpindleCount,1418);
+ assert.ok(p.targetSpindleDurationHours<p.currentScenarioDurationHours);
+ assert.ok(Math.abs(p.targetSpindleDurationHours-500/p.targetSpindleKgPerHour)<1e-12);
+ assert.ok(Math.abs(p.durationSavedHours-(p.currentScenarioDurationHours-p.targetSpindleDurationHours))<1e-12);
+ assert.ok(Math.abs(r.closure.targetMassSpindleDurationReconstructionHours)<1e-12);
+});
+test("RING target total mass remains optional and rejects nonpositive values",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.targetMassPlan,null);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,targetNetKg:"0"}));
+});
+test("RING process screen exposes target total mass duration analysis",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Hedef toplam net üretim/);
+ assert.match(source,/Hedef toplam kg için mevcut senaryo süresi/);
+ assert.match(source,/Hedef iğ planıyla gereken süre/);
+ assert.match(source,/ring\.reverse\.duration-for-target/);
+});
