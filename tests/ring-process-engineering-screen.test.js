@@ -517,7 +517,7 @@ test("RING process sensitivity analysis evaluates yarn tex, spindle RPM and twis
  const [tex,rpm,twist]=p.rows;
  assert.ok(Math.abs(tex.saleableElasticity-1)<1e-9);
  assert.ok(Math.abs(rpm.saleableElasticity-1)<1e-9);
- assert.ok(Math.abs(twist.saleableElasticity+1)<1e-9);
+ assert.ok(Math.abs(twist.saleableElasticity-(-1/(1-0.01*0.01)))<1e-9);
  assert.ok(tex.highSaleableKgPerHour>tex.lowSaleableKgPerHour);
  assert.ok(rpm.highSaleableKgPerHour>rpm.lowSaleableKgPerHour);
  assert.ok(twist.highSaleableKgPerHour<twist.lowSaleableKgPerHour);
