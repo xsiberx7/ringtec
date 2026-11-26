@@ -513,3 +513,7 @@ Introduce a bounded device-local calculation history utility with safe handling 
 ## Stage 141 — local history data integrity and storage feedback
 
 Harden the shared device-local calculation history: validate timestamps, identifiers, labels, units, finite numeric values and nested JSON-compatible input snapshots; discard malformed records and deeply freeze returned snapshots. Report whether local storage is readable, surface save/clear failures in each calculation screen, and preserve category isolation. Cover malformed records, nested non-finite values, deep immutability, denied storage access, and quota/write failures with tests.
+
+## Stage 142 — rounded-result representation consistency
+
+Normalize rounded negative zero to ordinary numeric zero so equivalent displayed results do not carry a hidden sign bit. Preserve the established EPSILON-assisted rounding algorithm, supported 0–12 decimal-place range, and existing signed half-step behavior. Add regression tests for negative-zero normalization and positive/negative half-step boundaries; do not change textile formulas, unit conventions, or machine assumptions.
