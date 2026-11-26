@@ -558,3 +558,8 @@ Strengthen the shared core-yarn calculation path so reconstructed final tex, ela
 ## Stage 151 — fitil calculation mass balance and numeric integrity
 
 Cross-check roving tex, total draft, feed speed and delivered sheath-component tex as one conserved linear-density relationship. Separate efficiency-adjusted output from explicit roving waste when calculating required feed mass. Harden fitil count conversions, flyer twist/delivery, theoretical capacity, package mass/length, runtime and bobbin-count outputs against non-finite, underflowed and unsafe derived values. Add reciprocal and mass-balance regression tests; retain the permanent Fitil module and avoid inferring Rieter model-specific operating limits.
+
+
+## Stage 152 — integrated fitil, elastane and core-yarn mass balance
+
+Add cross-module regression scenarios linking roving tex and draft to the final sheath tex, elastane undrafted tex and draft to final elastane tex, and both component feeds to final yarn production. Reconcile efficiency-adjusted component outputs with core-yarn consumption and keep explicit roving waste as an additional feed requirement rather than silently changing final yarn composition. Preserve all existing permanent Fitil and Elastane modules; do not infer machine-specific operating settings.
