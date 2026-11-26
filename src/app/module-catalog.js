@@ -12,6 +12,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "target-production", title: "Hedef üretim planlama", description: "Teorik kapasite · senaryolar", group: "Fitil, üretim ve kops" },
   { id: "kops-center", title: "KOPS hesaplama merkezi", description: "Ağırlık · uzunluk · paket geometrisi", group: "Fitil, üretim ve kops" },
   { id: "half-cop-yield", title: "Yarım kops tamamlama", description: "Hedef net kops ağırlığı", group: "Fitil, üretim ve kops" },
+  { id: "core-yarn-count", title: "Özlü iplik numarası ve bileşen analizi", description: "Nihai numara · kılıf · elastan çekimi · kütle dengesi", group: "Özel ring iplik ve ölçüm hesapları" },
   { id: "elastane", title: "Elastan / Lycra", description: "Özlü iplik bileşen hesabı", group: "Özel ring iplik ve ölçüm hesapları" },
   { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel ring iplik ve ölçüm hesapları" },
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Özel ring iplik ve ölçüm hesapları" }
