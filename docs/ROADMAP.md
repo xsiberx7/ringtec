@@ -718,3 +718,7 @@ Fitil modülüne RING fitil bobini çalışma/besleme analizi ekle. Kanonik Form
 ## Stage 184 — RING fitil–iplik kütle akışı kapanış doğrulaması
 
 Birleşik RING proses mühendisliği ekranına isteğe bağlı doğrulanmış fitil tex girdisi ekle. Kanonik Formula Engine üzerinden fitil/çıkış iplik doğrusal yoğunluğu oranını, fitil besleme hızını ve %100 verim/%0 fire teorik bazında fitil tüketimini hesapla. Aynı aktif iğ sayısı ve ring çıkış hızıyla hesaplanan teorik iplik üretim kütle akışına karşılaştır; mutlak ve bağıl kapanış farkını göster. Kullanıcı fitil tex girmediğinde mevcut ekran ve kapanış veri yapısı değişmeden çalışmalı. Fitil tex, çıkış iplik tex değerinden büyük olmalı; makineye özgü çekim sınırı veya kabul toleransı varsayılmamalı. Formül izleri ve mevcut modüller korunur.
+
+## Stage 185 — RING özlü iplik bileşen kütle akışı kapanış doğrulaması
+
+Birleşik RING proses zincirine isteğe bağlı çekim sonrası final elastan tex girdisi ekle. Nihai iplik tex değerinden kılıf tex'i ayır; kanonik Formula Engine ile kılıf, elastan ve toplam bileşen tüketimini aynı ring çıkış hızı ve aktif iğ sayısında, verim %100 teorik bazında hesapla. Toplam bileşen kütle akışını bağımsız teorik ring iplik üretimiyle karşılaştır ve mutlak/bağıl kapanış farkını göster. Ham beslenen elastan dtex'i final elastan tex ile karıştırma; elastan tex nihai iplikteki çekim sonrası doğrusal yoğunluk olmalıdır. Girdi isteğe bağlı kalmalı; mevcut fitil dengesi ve diğer proses kapanışları korunmalı. Makineye özgü limit veya kabul toleransı varsayma.
