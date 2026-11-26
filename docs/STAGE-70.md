@@ -16,3 +16,6 @@ Ensure calculation executors receive only the validated input values and no inhe
 
 ## Boundaries
 No formulas, units, machine assumptions, provenance claims or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45759767451`: 208 tests passed, 0 failed, 0 skipped.
