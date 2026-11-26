@@ -348,3 +348,7 @@ Add an explicit consistency audit that verifies segment record ranges, detail co
 
 ## Stage 104 — Catalogue history archive round-trip
 Add a bounded JSON export/import boundary for audited catalogue history records and their chain. Verify the archive envelope fingerprint before running the complete chain, continuity and semantic audit; reject malformed, oversized, tampered or invalid archives. Imported data is returned as a deeply frozen snapshot. The FNV-1a fingerprint is a corruption check, not cryptographic authentication.
+
+
+## Stage 105 — Version-aware archive assessment
+Add a non-throwing import assessment that reports schema compatibility, validation phase and stable issue codes. Keep schema version 1 as the only supported archive contract until a historical version has an explicit documented shape and tested migration. Reject legacy and future versions rather than guessing, coercing or silently migrating them.

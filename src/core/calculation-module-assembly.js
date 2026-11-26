@@ -1248,3 +1248,80 @@ export function importCalculationCatalogueHistoryArchive(serialized) {
     audit
   });
 }
+
+
+/**
+ * Provides a non-throwing, version-aware import assessment.
+ * Only schema version 1 is currently supported; unknown versions are never guessed or coerced.
+ */
+export function assessCalculationCatalogueHistoryArchive(serialized) {
+  let sourceSchemaVersion=null;
+  let phase="input";
+  try {
+    if(typeof serialized!=="string") throw new Error("Catalogue history archive must be a JSON string.");
+    if(serialized.length===0||serialized.length>MAX_CATALOGUE_HISTORY_ARCHIVE_CHARS) {
+      throw new Error("Catalogue history archive has an invalid serialized size.");
+    }
+    phase="parse";
+    let parsed;
+    try {
+      parsed=JSON.parse(serialized);
+    } catch(error) {
+      throw new Error("Catalogue history archive contains invalid JSON.");
+    }
+    if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)) {
+      const descriptor=Object.getOwnPropertyDescriptor(parsed,"schemaVersion");
+      if(descriptor&&Object.hasOwn(descriptor,"value")) sourceSchemaVersion=descriptor.value;
+    }
+    phase="compatibility";
+    if(sourceSchemaVersion!==1) {
+      const reason=Number.isSafeInteger(sourceSchemaVersion)&&sourceSchemaVersion<1
+        ?"unsupported-legacy-schema"
+        :"unsupported-schema-version";
+      return Object.freeze({
+        schemaVersion:1,
+        ok:false,
+        compatibility:"unsupported",
+        phase,
+        sourceSchemaVersion,
+        targetSchemaVersion:1,
+        migrationApplied:false,
+        issues:Object.freeze([Object.freeze({code:reason,message:"No explicit migration is registered for this archive schema version."})]),
+        archive:null
+      });
+    }
+    phase="validation";
+    const archive=importCalculationCatalogueHistoryArchive(serialized);
+    return Object.freeze({
+      schemaVersion:1,
+      ok:true,
+      compatibility:"current",
+      phase:"complete",
+      sourceSchemaVersion:1,
+      targetSchemaVersion:1,
+      migrationApplied:false,
+      issues:Object.freeze([]),
+      archive
+    });
+  } catch(error) {
+    const message=error.message;
+    let code="invalid-archive";
+    if(message.includes("JSON string")) code="invalid-input-type";
+    else if(message.includes("serialized size")) code="archive-size-invalid";
+    else if(message.includes("invalid JSON")) code="json-parse-failed";
+    else if(message.includes("fingerprint")) code="fingerprint-mismatch";
+    else if(message.includes("integrity or semantic validation")) code="history-validation-failed";
+    else if(message.includes("integrity metadata")||message.includes("plain object")) code="invalid-envelope";
+    return Object.freeze({
+      schemaVersion:1,
+      ok:false,
+      compatibility:sourceSchemaVersion===null?"unknown":"invalid",
+      phase,
+      sourceSchemaVersion,
+      targetSchemaVersion:1,
+      migrationApplied:false,
+      issues:Object.freeze([Object.freeze({code,message})]),
+      archive:null
+    });
+  }
+}

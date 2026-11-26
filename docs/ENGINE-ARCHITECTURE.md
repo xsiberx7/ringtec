@@ -133,3 +133,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Catalogue history archive round-trip (Stage 104)
 `exportCalculationCatalogueHistoryArchive(records, chain)` exports only history that passes the defensive chain, continuity and semantic audit. `importCalculationCatalogueHistoryArchive(serialized)` applies an 8 MiB serialized-size limit, parses JSON without executing code, verifies the canonical archive-envelope fingerprint, reruns the complete history audit and returns deeply frozen records and chain snapshots. The FNV-1a 32-bit fingerprint detects accidental changes but is not cryptographic authentication or a digital signature; archives are not proof of trusted authorship.
+
+
+### Version-aware archive assessment (Stage 105)
+`assessCalculationCatalogueHistoryArchive(serialized)` returns a frozen, non-throwing assessment with compatibility state, source/target schema versions, validation phase, stable issue codes and the imported archive only on success. Version 1 is the only supported schema. Older and newer versions are explicitly rejected until a documented source schema and deterministic, tested migration are available; no implicit migration is performed.

@@ -16,7 +16,8 @@ import {
   reviewAssembledCalculationCatalogueHistorySegments,
   auditCalculationCatalogueHistorySegmentReviewConsistency,
   exportCalculationCatalogueHistoryArchive,
-  importCalculationCatalogueHistoryArchive
+  importCalculationCatalogueHistoryArchive,
+  assessCalculationCatalogueHistoryArchive
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -666,4 +667,51 @@ test("catalogue history archive refuses to export invalid history and rejects in
   // Recompute the envelope checksum to prove that chain validation is independent of the checksum.
   const reserialized=JSON.stringify({...body,integrity:archive.integrity});
   assert.throws(()=>importCalculationCatalogueHistoryArchive(reserialized),/fingerprint mismatch/);
+});
+
+
+test("archive assessment reports current schema compatibility without migration",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const archive=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const assessment=assessCalculationCatalogueHistoryArchive(archive);
+  assert.equal(assessment.ok,true);
+  assert.equal(assessment.compatibility,"current");
+  assert.equal(assessment.sourceSchemaVersion,1);
+  assert.equal(assessment.targetSchemaVersion,1);
+  assert.equal(assessment.migrationApplied,false);
+  assert.equal(assessment.phase,"complete");
+  assert.equal(assessment.archive.audit.valid,true);
+  assert.ok(Object.isFrozen(assessment.issues));
+});
+
+test("archive assessment rejects legacy and future versions without guessing migrations",()=>{
+  for(const version of [0,2,999]) {
+    const assessment=assessCalculationCatalogueHistoryArchive(JSON.stringify({
+      schemaVersion:version,
+      format:"ringtex-catalogue-history-archive"
+    }));
+    assert.equal(assessment.ok,false);
+    assert.equal(assessment.compatibility,"unsupported");
+    assert.equal(assessment.sourceSchemaVersion,version);
+    assert.equal(assessment.targetSchemaVersion,1);
+    assert.equal(assessment.migrationApplied,false);
+    assert.equal(assessment.phase,"compatibility");
+    assert.ok(["unsupported-legacy-schema","unsupported-schema-version"].includes(assessment.issues[0].code));
+  }
+});
+
+test("archive assessment classifies malformed input and fingerprint errors",()=>{
+  assert.equal(assessCalculationCatalogueHistoryArchive("{").issues[0].code,"json-parse-failed");
+  assert.equal(assessCalculationCatalogueHistoryArchive(null).issues[0].code,"invalid-input-type");
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const archive=JSON.parse(exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records)));
+  archive.records[0].release.decision="reject";
+  const assessment=assessCalculationCatalogueHistoryArchive(JSON.stringify(archive));
+  assert.equal(assessment.ok,false);
+  assert.equal(assessment.issues[0].code,"fingerprint-mismatch");
+  assert.equal(assessment.archive,null);
 });
