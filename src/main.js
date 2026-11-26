@@ -49,7 +49,6 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
- else if(b.dataset.panel==="production")renderTargetProductionScreen(engine,app);
  else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);
  else if(b.dataset.panel==="roving-runtime")render();
  else if(b.dataset.panel==="roving-calculations")renderRovingCalculationsScreen(engine,app);
