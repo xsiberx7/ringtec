@@ -497,8 +497,8 @@ Planlayıcıda zorunlu sayısal alanların geçerliliğini ve pozitif değerleri
 Üç silindirli teorik karşılaştırma çıktısında koparma çekimi, ana çekim, bunların toplamı ve silindir hızları ile doğrusal yoğunluktan hesaplanan toplam çekim arasındaki yüzde fark gösterilir. Tüm hesaplar mevcut kanonik çekim formüllerini çağırır; sonuçlar makine ayarı veya arıza teşhisi değildir.
 
 
-## Stage 133 — Merkezi teknik soru ekranı
-Ana navigasyonun ilk öğesi ve uygulamanın açılış ekranı `Tekstil Teknik Soru Merkezi` olarak konumlandırıldı. Konu kartları mevcut numara, çekim, büküm, üretim, fitil, KOPS ve kalite ekranlarına yönlendirir. Metin sorusu için sınırlı anahtar kelime yönlendirmesi vardır; serbest metinli yapay zekâ yanıt servisi henüz bağlı değildir ve bu durum kullanıcıya açıkça bildirilir. Sayısal hesaplama yalnızca mevcut hesaplama ekranlarında yapılır.
+## Historical Stage 133 — Merkezi teknik soru ekranı (superseded; not in current product)
+Bu kayıt yalnızca geçmiş geliştirme adımını açıklar. Stage 134 ile soru merkezi ana akıştan çıkarılmıştır; güncel RINGTEX ürününde soru-cevap, sohbet, yapay zekâ öğretmeni veya akademi ekranı bulunmaz. Güncel açılış ekranı yalnızca RING hesaplama merkezidir. Bu tarihsel not, özelliğin yeniden eklenmesine izin vermez.
 
 
 ## Stage 134 — Hesaplama merkezi ve çevrimdışı uygulama kabuğu
@@ -864,3 +864,8 @@ Pin all Capacitor packages to the official 8.6.2 patch release. Configure the bu
 ## Stage 215 — Android emülatöründe gerçek uygulama başlatma duman testi
 
 Android debug APK'sini API 36 Google APIs x86_64 sanal cihazına kur ve uygulamayı Android başlatıcısı üzerinden aç. Paket sürecinin, ana etkinliğin ve öne gelen pencerenin başladığını; ekran görüntüsünün üretilebildiğini ve uygulama sürecinde çökme kaydı oluşmadığını doğrula. API 36 emülatöründeki UiTestAutomationBridge kök düğüm hatası nedeniyle UIAutomator XML dökümüne bağımlı olma; bunun yerine pencere odağı ve ekran yakalama denetimlerini kullan. Emülatör donanım hızlandırmasını CI üzerinde etkinleştir; test adımına süre sınırı koy ve betiği bağımsız/tekrar çalıştırılabilir tut. Bu test uygulamanın emülatörde başlatılıp görüntü üretebildiğini doğrular; WebView DOM işlevselliği, gerçek fiziksel telefon, farklı üretici WebView davranışları, uzun süreli depolama, ekran/klavye etkileşimi veya imzalı dağıtım sürümünün kabul testlerinin yerine geçmez. Hesaplama formülleri ve kalıcı RING modülleri değiştirilmez.
+
+
+## Stage 216 — Ürün kapsamı ve kalıcı modül koruma denetimi
+
+Güncel uygulama girişini, kalıcı modül kataloğunu, dokümantasyonu ve erişilebilir GitHub geçmişini denetle. Eski Stage 133 soru merkezi kaydını tarihsel/superseded olarak işaretle; soru-cevap, sohbet, AI öğretmeni veya akademi ekranı güncel ürün özelliği değildir ve geri eklenmemelidir. Filtre (Filter) modülü, kullanıcı tarafından Fitil/Roving'den ayrı ve korunması gereken bir modül olarak tanımlanmıştır; ancak mevcut main kaynak ağacında filter/filtre modül kimliği, ekranı veya hesaplama uygulaması bulunamamış, erişilebilir eski RINGTEX aşama dallarında da bu ada sahip bir kaynak dosya bulunamamıştır. Filtre'nin önceki davranışına ilişkin doğrulanabilir işlev/formül tanımı bulunmadığından tahminî bir hesaplama oluşturulmaz. Bu açık koruma/geri kazanım eksiği olarak kaydedilir; Filtre'nin asıl işlevi kaynak veya doğrulanmış gereksinim bulunana kadar tamamlanmış sayılmaz. Fitil ve Elastan/Lycra modülleri ayrı kalır. RINGTEX'in Rieter RING kapsamı ve mevcut hesaplama motoru korunur.
