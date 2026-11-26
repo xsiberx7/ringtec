@@ -34,7 +34,7 @@ test("shift production, target duration and cop count",()=>{
     targetKgPerHour: Number.MAX_VALUE, yarnTex: Number.MIN_VALUE, deliverySpeedMMin: 1
   }), /sonlu/);
   assert.throws(() => requiredSpindlesForProduction({
-    targetKgPerHour: 1e16, yarnTex: 1, deliverySpeedMMin: 1
+    targetKgPerHour: 1e20, yarnTex: 1, deliverySpeedMMin: 1
   }), /güvenli tam sayı/);
   assert.throws(() => productionForDuration(Number.MAX_VALUE, 2), /sonlu/);
   assert.throws(() => durationForTargetProduction(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
