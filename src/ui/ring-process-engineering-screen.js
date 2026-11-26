@@ -474,7 +474,7 @@ export function calculateRingProcessChain(engine, input) {
  if(travellerMassInput){
   const travellerMassMg=read(travellerMassInput,"Kopça kütlesi");
   const effectiveRadiusMm=read(travellerRadiusInput,"Kopça etkin dönme yarıçapı");
-  const acceleration=engine.run("ring.kinematics.centripetal-acceleration",{spindleRpm});
+  const acceleration=engine.run("ring.kinematics.centripetal-acceleration",{effectiveRadiusMm,spindleRpm});
   const force=engine.run("ring.kinematics.ideal-traveller-centripetal-force",{travellerMassMg,effectiveRadiusMm,spindleRpm});
   travellerForce=Object.freeze({travellerMassMg,effectiveRadiusMm,centripetalAccelerationMPerSec2:acceleration.value,idealCentripetalForceN:force.value,idealCentripetalForceMilliN:force.value*1000});
   coreYarnTraces.push(acceleration,force);
