@@ -90,3 +90,11 @@ test("screen reports local calculation history storage status", async () => {
   assert.match(source, /id="drafting-history-status" role="status"/);
   assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
 });
+
+test("forward and reverse drafting workflows reject coercible and ambiguous inputs", () => {
+ const engine = createRieterRingCalculationEngine();
+ for (const value of ["0x64", "1,2.3", "Infinity", " ", true, null]) {
+  assert.throws(() => calculateDraftingResults(engine, { ...forward, inputTex: value }));
+  assert.throws(() => calculateReverseDraftingResults(engine, { ...reverse, targetTotalDraft: value }));
+ }
+});
