@@ -10,9 +10,9 @@ export function renderG38MachineLengthScreen(engine, app) {
   <p class="intro">Rieter G 38 Türkçe V5 broşüründeki makine uzunluğu formülünü, seçtiğiniz iğ sayısı ve gerçek makine konfigürasyonuyla hesaplayın.</p>
   <form id="g38-length-form" novalidate>
     <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
-      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="288" step="48" inputmode="numeric" placeholder="Örn. 1.824" required></label>
+      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="Örn. 1.824" required></label>
       <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="70">70 mm</option><option value="75">75 mm</option></select></label>
-    </div></fieldset>
+    </div><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (Rieter broşüründe yalnızca talep üzerine)</label></fieldset>
     <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
       <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
       <label>Makine sonu konfigürasyonu<select name="endConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="roboload-wildload">ROBOload + WILDload (C1)</option><option value="roboload">ROBOload (C2)</option><option value="winder-link">Bobin makinesi bağlantısı (C3)</option></select></label>
@@ -25,7 +25,7 @@ export function renderG38MachineLengthScreen(engine, app) {
     <p id="g38-length-error" class="error" role="alert" hidden></p>
   </form>
   <section id="g38-length-result" class="results" aria-live="polite" hidden></section>
-  <p class="disclaimer">Kaynak: Rieter G 38 Türkçe teknik broşürü, 3236-v5 tr 2410, sayfa 30. Hesap yalnızca broşürde tanımlanan geometrik makine uzunluğunu verir; bina yerleşim boşlukları, servis erişimi ve müşteri özel ekipmanları dahil değildir. Makinenizin gerçek opsiyonları ve üretim konfigürasyonu doğrulanmalıdır.</p>
+  <p class="disclaimer">Kaynak: Rieter G 38 Türkçe teknik broşürü, 3236-v5 tr 2410, sayfa 30. Standart minimum 288 iğdir; 144 iğ seçeneği yalnızca talep üzerine belirtilmiştir ve gerçek makine sipariş konfigürasyonuyla doğrulanmalıdır. Hesap yalnızca broşürde tanımlanan geometrik makine uzunluğunu verir; bina yerleşim boşlukları, servis erişimi ve müşteri özel ekipmanları dahil değildir. Makinenizin gerçek opsiyonları ve üretim konfigürasyonu doğrulanmalıdır.</p>
 </section>`;
   const form = app.querySelector("#g38-length-form");
   const error = app.querySelector("#g38-length-error");
@@ -42,7 +42,8 @@ export function renderG38MachineLengthScreen(engine, app) {
         suctionConfiguration: raw.suctionConfiguration,
         endConfiguration: raw.endConfiguration,
         intermediateDrive: raw.intermediateDrive,
-        rawMaterialCategory: raw.rawMaterialCategory
+        rawMaterialCategory: raw.rawMaterialCategory,
+        special144SpindleConfiguration: raw.special144SpindleConfiguration === "on"
       };
       const result = calculateRieterG38MachineLengthMm(input);
       const canonical = engine.run("rieter.g38.machine-length", input);
