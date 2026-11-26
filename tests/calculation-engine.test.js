@@ -115,12 +115,12 @@ test("engine metadata inspection never exposes raw calculation executors",()=>{
  assert.equal(engine.get("missing"),null);
 });
 
-test("mutating a returned inventory array cannot alter the canonical registry",()=>{
+test("returned inventory arrays reject mutation without altering the canonical registry",()=>{
  const engine=createCalculationEngine();
  engine.register(definition("ring.test.inventory-isolation"));
  const inventory=engine.list();
- inventory.length=0;
- inventory.push({id:"ring.fake.injected"});
+ assert.throws(()=>{inventory.length=0;},TypeError);
+ assert.throws(()=>{inventory.push({id:"ring.fake.injected"});},TypeError);
  assert.equal(engine.has("ring.test.inventory-isolation"),true);
  assert.equal(engine.has("ring.fake.injected"),false);
  assert.equal(engine.list().length,1);
