@@ -465,3 +465,45 @@ test("RING process screen exposes separated efficiency and waste loss metrics",a
  assert.match(source,/productionLossDurationClosureKg/);
  assert.match(source,/Üretim kayıp dengesi:/);
 });
+
+test("RING process compares a second user-defined yarn count, spindle speed and twist scenario",()=>{
+ const e=createRieterRingCalculationEngine();
+ const baseline=calculateRingProcessChain(e,input).result;
+ const r=calculateRingProcessChain(e,{...input,comparisonYarnTex:"20",comparisonSpindleRpm:"18000",comparisonTwistTpm:"900"}).result;
+ const p=r.comparisonScenario;
+ assert.equal(p.deliverySpeedMMin,20);
+ assert.equal(p.theoreticalKgPerHour,baseline.theoreticalKgPerHour);
+ assert.equal(p.saleableKgPerHour,baseline.saleableKgPerHour);
+ assert.equal(p.totalNetKg,baseline.totalNetKg);
+ assert.equal(p.deliveryDifferenceMMin,0);
+ assert.equal(p.saleableDifferenceKgPerHour,0);
+ assert.ok(Math.abs(r.closure.comparisonTheoreticalReconstructionKgPerHour)<1e-12);
+ assert.ok(Math.abs(r.closure.comparisonSaleableReconstructionKgPerHour)<1e-12);
+ assert.ok(r.traces.some(x=>x.calculationId==="ring.production.target-plan.delivery-speed"));
+});
+test("RING comparison scenario quantifies changed yarn count, spindle speed and twist without changing baseline",()=>{
+ const e=createRieterRingCalculationEngine();
+ const base=calculateRingProcessChain(e,input).result;
+ const r=calculateRingProcessChain(e,{...input,comparisonYarnTex:"30",comparisonSpindleRpm:"18000",comparisonTwistTpm:"900"}).result;
+ const p=r.comparisonScenario;
+ assert.equal(p.deliverySpeedMMin,20);
+ assert.equal(p.theoreticalKgPerHour,36);
+ assert.equal(p.saleableKgPerHour,31.752);
+ assert.equal(p.totalNetKg,254.016);
+ assert.equal(r.result,undefined);
+ assert.equal(r.baseline?.saleableKgPerHour,undefined);
+ assert.equal(base.saleableKgPerHour,21.168);
+ assert.ok(Math.abs(p.saleableDifferenceKgPerHour-10.584)<1e-10);
+});
+test("RING comparison scenario is optional and requires all three explicit inputs",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.comparisonScenario,null);
+ for(const patch of [{comparisonYarnTex:"20"},{comparisonSpindleRpm:"18000"},{comparisonTwistTpm:"900"},{comparisonYarnTex:"0",comparisonSpindleRpm:"18000",comparisonTwistTpm:"900"}]) assert.throws(()=>calculateRingProcessChain(e,{...input,...patch}));
+});
+test("RING process screen exposes second scenario comparison and limitations",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/İkinci RING senaryosu karşılaştırması/);
+ assert.match(source,/İkinci senaryo net üretim/);
+ assert.match(source,/aynı aktif iğ sayısı, verim, fire ve çalışma süresini/);
+ assert.match(source,/comparisonSaleableReconstructionKgPerHour/);
+});
