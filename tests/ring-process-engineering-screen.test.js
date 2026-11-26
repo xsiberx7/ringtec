@@ -537,6 +537,14 @@ test("RING combined sensitivity evaluates all eight simultaneous parameter corne
   assert.ok(Math.abs(scenario.saleableDifferenceKgPerHour-(scenario.saleableKgPerHour-base.saleableKgPerHour))<1e-12);
  }
  assert.ok(calc.traces.length>=58);
+ const effects=calc.result.sensitivityAnalysis.factorialEffectAnalysis.saleableProduction;
+ assert.equal(effects.terms.length,7);
+ assert.ok(effects.maxAbsoluteReconstructionError<1e-10);
+ for(const term of effects.terms) assert.equal(term.effect,2*term.coefficient);
+ const deliveryEffects=calc.result.sensitivityAnalysis.factorialEffectAnalysis.deliverySpeed;
+ const theoreticalEffects=calc.result.sensitivityAnalysis.factorialEffectAnalysis.theoreticalProduction;
+ assert.ok(deliveryEffects.maxAbsoluteReconstructionError<1e-10);
+ assert.ok(theoreticalEffects.maxAbsoluteReconstructionError<1e-10);
 });
 test("RING process sensitivity analysis is optional and rejects invalid perturbation percentages",()=>{
  const e=createRieterRingCalculationEngine();
@@ -551,4 +559,6 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/makine toleransı veya çalışma aralığı değildir/);
  assert.match(source,/Birleşik üç parametre duyarlılığı/);
  assert.match(source,/8 köşe senaryosu/);
+ assert.match(source,/Faktöriyel model kapanış farkı/);
+ assert.match(source,/üçlü tex × iğ devri × büküm etkileşimi/);
 });
