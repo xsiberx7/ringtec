@@ -32,7 +32,7 @@ test("target production workflow exposes canonical count and production traces",
 test("target production workflow returns immutable explicit input snapshot", () => {
   const result = calculateTargetProductionPlan(createRieterRingCalculationEngine(), { ...raw, yarnCount: "20,5" });
   assert.equal(result.values.yarnCount, 20.5);
-  assert.equal(result.yarnTex, 20.5);
+  assert.equal(result.values.yarnTex, 20.5);
   assert.ok(Object.isFrozen(result));
   assert.ok(Object.isFrozen(result.values));
   assert.ok(Object.isFrozen(result.traces));
