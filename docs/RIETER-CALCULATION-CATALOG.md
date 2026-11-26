@@ -171,5 +171,10 @@ Hedef iplik planlayıcısı zorunlu sayısal girişleri geçerli/pozitif olarak 
 Hedef iplik planlayıcısı, üç silindir girişleri mevcut olduğunda kanonik formüllerle koparma çekimini, ana çekimi ve toplam çekimi verir. Ayrıca `ring.draft.roller-vs-linear-density-difference` üzerinden silindir hızlarından bulunan toplam çekimin fitil/hedef tex oranına göre yüzde farkını gösterir. Bu fark yalnızca teorik sayısal karşılaştırmadır.
 
 
-## Stage 133 — Soru merkezi giriş noktası
-Soru merkezi uygulama açılışına ve ana menünün ilk sırasına alındı. Konu eşleştirme yalnızca ilgili mevcut hesaplama ekranına yönlendirir; AI yanıt üretimi veya kaynak doğrulama servisi henüz mevcut değildir. Bu nedenle sistem tamamlanmamış AI yanıtını varmış gibi sunmaz.
+## Historical Stage 133 — Soru merkezi giriş noktası (superseded; not in current product)
+Bu tarihsel kayıt Stage 134 ile yürürlükten kaldırılmıştır. Güncel RINGTEX'te soru merkezi, sohbet, AI yanıtı, AI öğretmeni veya akademi özelliği yoktur; uygulama yalnızca Rieter RING mühendislik hesaplama merkezidir.
+
+
+## Filtre modülü koruma denetimi — 26 Kasım 2026
+
+Filtre (Filter), Fitil/Roving'den ayrı ve korunması gereken mevcut modül olarak kullanıcı gereksiniminde tanımlanmıştır. Ancak incelenen güncel main kaynak ağacında Filtre modül kimliği, ekranı, formülü veya işlev kodu bulunamamıştır; erişilebilir eski RINGTEX aşama dallarında da Filtre'ye ait kaynak dosyası saptanmamıştır. Önceki konuşma kayıtlarında modülün adı ve ayrı tutulması gereği mevcut olsa da ekran/işlev/formül ayrıntısı yer almamaktadır. Bu nedenle Filtre işlevleri uydurulmayacak; modül geri kazanım işi açık kalacak ve kaynak/işlev tanımı bulunmadan tamamlandı olarak işaretlenmeyecektir. Fitil ve Elastan/Lycra ayrı modüller olarak korunur.
