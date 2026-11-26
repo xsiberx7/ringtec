@@ -1,14 +1,16 @@
 import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
 import { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
+import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 }).format(value);
 const planIds = ["required-teams", "remaining-net-kg", "net-kg-per-team", "planned-surplus-kg", "theoretical-kg-per-hour", "saleable-kg-per-hour", "runtime-minutes", "delivery-speed"];
 
 export function calculateTargetProductionPlan(engine, raw) {
-  const yarnTex = engine.run("ring.count.to-tex", {
+  const countTrace = engine.run("ring.count.to-tex", {
     value: parseLocalizedNumber(raw.yarnCount, "İplik numarası"),
     unit: raw.yarnUnit
-  }).value;
+  });
+  const yarnTex = countTrace.value;
   const values = {
     machineSpindleCount: parseLocalizedNumber(raw.machineSpindleCount, "Makinenin toplam iğ sayısı"),
     activeSpindleCount: parseLocalizedNumber(raw.activeSpindleCount, "Aktif iğ sayısı"),
@@ -26,9 +28,12 @@ export function calculateTargetProductionPlan(engine, raw) {
   validatePercentRange(values.wastePercent, "Fire/kayıp senaryosu");
   if (values.targetNetKg <= 0) throw new Error("Hedef net üretim sıfırdan büyük olmalıdır.");
   if (values.currentNetKg < 0) throw new Error("Mevcut net üretim negatif olamaz.");
+  const traces = [countTrace];
   const result = {};
   for (const id of planIds) {
-    result[id] = engine.run("ring.production.target-plan." + id, values).value;
+    const trace = engine.run("ring.production.target-plan." + id, values);
+    traces.push(trace);
+    result[id] = trace.value;
   }
   return Object.freeze({
     requiredTeams: result["required-teams"],
@@ -39,11 +44,26 @@ export function calculateTargetProductionPlan(engine, raw) {
     saleableKgPerHour: result["saleable-kg-per-hour"],
     runtimeMinutes: result["runtime-minutes"],
     deliverySpeedMMin: result["delivery-speed"],
-    activeSpindleCount: values.activeSpindleCount
+    activeSpindleCount: values.activeSpindleCount,
+    values: Object.freeze({ ...values, yarnCount: parseLocalizedNumber(raw.yarnCount, "İplik numarası"), yarnUnit: raw.yarnUnit }),
+    traces: Object.freeze(traces)
   });
 }
 
+function safe(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function renderProductionTraceList(traces) {
+  return `<div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traces.map((trace, index) => `<article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong><span>Formül: ${safe(trace.formula)}</span><span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span><span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span><span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span><span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span></article>`).join("")}</div>`;
+}
+
+function renderProductionHistory(storage) {
+  const entries = readCalculationHistory(storage).filter(entry => entry.calculationId === "ring.production.target-plan.workflow");
+  if (!entries.length) return '<p class="hint">Henüz kaydedilmiş hedef üretim hesabı yok. Kayıtlar bu cihazda tutulur.</p>';
+  return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `<li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.label)} · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
+}
+
 export function renderTargetProductionScreen(engine, app) {
+  const storage = getCalculationHistoryStorage();
   app.innerHTML = `
 <section class="panel">
   <div class="panel-heading"><div><p class="eyebrow">RIETER RING · ÜRETİM PLANLAMA</p><h2>Makine öncesi hedef üretim ve takım planı</h2></div><span class="pill">Teorik senaryo</span></div>
@@ -70,11 +90,17 @@ export function renderTargetProductionScreen(engine, app) {
     <p id="target-production-error" class="error" role="alert" hidden></p>
   </form>
   <section id="target-production-result" class="results" aria-live="polite" hidden></section>
+  <section class="subpanel"><div class="panel-heading"><h3>Son hedef üretim hesaplamaları</h3><button class="secondary-button" id="clear-target-production-history" type="button">Geçmişi temizle</button></div><div id="target-production-history">${renderProductionHistory(storage)}</div></section>
   <p class="disclaimer">Ön üretim planlama tahminidir; ölçülmüş gerçek üretim veya makine ayarı önerisi değildir. Çıkış hızı RPM / TPM bağıntısından hesaplanır. Süre kesintisiz senaryo üretim hızına göre tahmindir. Takım, aktif her iğde bir tam kops ve eşit net kops gramajı varsayar. Rieter modelinin teknik sınırları ve proses uygunluğu ayrıca doğrulanmalıdır.</p>
 </section>`;
   const form = app.querySelector("#target-production-form");
   const error = app.querySelector("#target-production-error");
   const output = app.querySelector("#target-production-result");
+  const history = app.querySelector("#target-production-history");
+  app.querySelector("#clear-target-production-history").addEventListener("click", () => {
+    if (readCalculationHistory(storage).some(entry => entry.calculationId === "ring.production.target-plan.workflow")) clearCalculationHistory(storage);
+    history.innerHTML = renderProductionHistory(storage);
+  });
   form.addEventListener("submit", event => {
     event.preventDefault(); error.hidden = true; output.hidden = true;
     if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -95,8 +121,11 @@ export function renderTargetProductionScreen(engine, app) {
           <article class="metric"><span>Hedef için tahmini süre</span><strong>${fmt(result.runtimeMinutes)} dakika</strong><small>${formatDuration(result.runtimeMinutes)}</small></article>
           <article class="metric"><span>Hesaplanan çıkış hızı</span><strong>${fmt(result.deliverySpeedMMin)} m/dak</strong></article>
           <article class="metric"><span>Bir takımda kops adedi</span><strong>${fmt(result.activeSpindleCount)}</strong></article>
-        </div>`;
+        </div>
+        ${renderProductionTraceList(result.traces)}`;
       output.hidden = false;
+      saveCalculationHistory(storage, { calculationId: "ring.production.target-plan.workflow", label: "Hedef üretim ve takım planı", value: result.requiredTeams, outputUnit: "takım", inputs: result.values, timestamp: new Date().toISOString() });
+      history.innerHTML = renderProductionHistory(storage);
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
       error.hidden = false;
