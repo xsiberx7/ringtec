@@ -109,7 +109,7 @@ Every calculation must record: stable ID, formula and convention, units, input b
 
 
 ## Formula coverage audit — 26 November 2026
-The canonical Rieter RING engine currently registers 99 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
+The canonical Rieter RING engine currently registers 105 calculation definitions across yarn count/twist, roving, drafting, core yarn, production planning, package mass/length/geometry, reverse solving, kinematics and measurement-based quality indicators. This is a useful implemented core, not exhaustive production coverage.
 Priority gaps for subsequent implementation/review:
 - Package build and winding geometry: diameter growth, package density profile, winding length/angle and traverse relationships; source-gated until package and winding-system documentation is available.
 - Drafting-zone distribution: break/main/total draft and roller/apron setting calculations; source-gated to the exact drafting arrangement and Rieter manual.
@@ -144,3 +144,10 @@ Mevcut `ring-cop-target`, `ring-yarn-mass-length` ve `ring-package-geometry` hes
 ## Çekim bölgeleri — üç silindir hız hesabı (Stage 126)
 
 Mevcut **Çekim & silindir** ekranı genişletildi; ayrı bir çekim ekranı veya yinelenen toplam çekim formülü oluşturulmadı. Kullanıcının girdiği arka, orta ve ön silindir çapı/devirlerinden çevresel hızlar hesaplanır; koparma çekimi orta/arka, ana çekim ön/orta, toplam çekim ön/arka hız oranıdır. Bölgesel çekimlerin çarpımı ayrıca kontrol sonucu olarak gösterilir. Fitil ve çıkış bileşeni tex değerlerinden hesaplanan toplam çekim ile silindir hızlarından bulunan toplam çekim karşılaştırılır. Üç silindirli bölgesel ilişki genel teorik modeldir; yalnızca makinenin gerçek çekim düzeni bu yerleşime uyuyorsa uygulanır. Kayma, apron davranışı ve makineye özgü ayarlar/limitler tahmin edilmez.
+
+
+## 10. Balloon geometry — Stage 128
+- Maximum balloon diameter / balloon height ratio (**Implemented core; user-entered geometry**).
+- Ideal right-circular-cone envelope slant length, lateral area and volume (**Implemented core; envelope approximation only**).
+- Circumference at maximum balloon diameter and corresponding spindle-based boundary peripheral reference speed (**Implemented core; not actual yarn or traveller speed**).
+- Actual balloon profile, yarn trajectory, tension, force, friction, balloon stability and machine-specific limits remain **Measurement-required / Source-gated**; these are not inferred by the cone approximation.
