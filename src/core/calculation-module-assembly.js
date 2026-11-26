@@ -1857,13 +1857,17 @@ export function compareCalculationCatalogueHistoryBackupAuditReports(reports) {
   for(let index=0;index<entries.length;index+=1) {
     try {
       const report=readApprovalRecord(entries[index],[
-        "schemaVersion","valid","referenceTime","maxAgeMs","backupCount","summary","issueCodes","recovery","restorePerformed"
+        "schemaVersion","valid","referenceTime","maxAgeMs","backupCount","summary",
+        "schedule","continuity","recovery","archiveSet","issueCodes","issues","restorePerformed","warnings"
       ],"Catalogue history audit report");
       const summary=readApprovalRecord(report.summary,[
         "validBackupCount","invalidBackupCount","freshBackupCount","staleBackupCount",
         "duplicateArchiveCount","comparisonCount","relationCounts","recoveryReviewable"
       ],"Catalogue history audit summary");
-      const recovery=readApprovalRecord(report.recovery,["reviewable","decision","restorePerformed"],"Catalogue history recovery summary");
+      const recovery=readApprovalRecord(report.recovery,[
+        "schemaVersion","reviewable","decision","restorePerformed","candidate",
+        "eligibleBackupCount","ambiguousNewestCandidateCount","scheduleSummary","seriesSummary","issues","warnings"
+      ],"Catalogue history recovery summary");
       const relationCounts=readApprovalRecord(summary.relationCounts,[
         "unchanged","append-only-extension","shorter-prefix","prefix-divergence","same-timestamp"
       ],"Catalogue history relation counts");
