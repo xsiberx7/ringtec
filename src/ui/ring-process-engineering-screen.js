@@ -242,6 +242,7 @@ export function calculateRingProcessChain(engine, input) {
   deliveryFromTpiMMin
  });
  const rovingTexInput=String(input.rovingTex??"").trim();
+ const rovingMeasuredFeedSpeedInput=String(input.rovingMeasuredFeedSpeedMMin??"").trim();
  const finalElastaneTexInput=String(input.finalElastaneTex??"").trim();
  const undraftedElastaneDtexInput=String(input.undraftedElastaneDtex??"").trim();
  const elastaneDraftRatioInput=String(input.elastaneDraftRatio??"").trim();
@@ -262,6 +263,7 @@ export function calculateRingProcessChain(engine, input) {
  let copPackageBalance=null;
  const rovingTraces=[];
  const coreYarnTraces=[];
+ if(rovingMeasuredFeedSpeedInput&&!rovingTexInput) throw new Error("Ölçülen fitil besleme hızı için fitil tex değeri de girilmelidir.");
  if(rovingTexInput){
   const rovingTex=read(rovingTexInput,"Fitil numarası (tex)");
   const draft=engine.run("ring.roving.total-draft",{rovingTex,outputTex:yarnTex});
@@ -270,11 +272,31 @@ export function calculateRingProcessChain(engine, input) {
    rovingTex,deliverySpeedMMin:delivery.value,totalDraft:draft.value,
    spindleCount:activeSpindleCount,efficiencyPercent:100,wastePercent:0
   });
+  let measuredFeedAnalysis=null;
+  if(rovingMeasuredFeedSpeedInput){
+   const measuredFeedSpeedMMin=read(rovingMeasuredFeedSpeedInput,"Ölçülen fitil besleme hızı");
+   const measuredDraft=measuredFeedSpeedMMin/delivery.value;
+   const measuredConsumption=engine.run("ring.roving.consumption",{
+    rovingTex,deliverySpeedMMin:delivery.value,totalDraft:measuredDraft,
+    spindleCount:activeSpindleCount,efficiencyPercent:100,wastePercent:0
+   });
+   measuredFeedAnalysis=Object.freeze({
+    measuredFeedSpeedMMin,measuredDraft,
+    feedSpeedDifferenceMMin:measuredFeedSpeedMMin-feed.value,
+    feedSpeedDifferencePercent:(measuredFeedSpeedMMin-feed.value)/feed.value*100,
+    draftDifference:measuredDraft-draft.value,
+    measuredFeedImpliedConsumptionKgPerHour:measuredConsumption.value,
+    measuredFeedMassFlowDifferenceKgPerHour:measuredConsumption.value-theoretical.value,
+    measuredFeedConsumptionDifferenceKgPerHour:measuredConsumption.value-consumption.value
+   });
+   rovingTraces.push(measuredConsumption);
+  }
   rovingTraces.push(draft,feed,consumption);
   rovingBalance=Object.freeze({rovingTex,totalDraft:draft.value,feedSpeedMMin:feed.value,
    rovingConsumptionKgPerHour:consumption.value,yarnProductionKgPerHour:theoretical.value,
    massFlowDifferenceKgPerHour:consumption.value-theoretical.value,
-   relativeDifferencePercent:theoretical.value===0?null:Math.abs(consumption.value-theoretical.value)/theoretical.value*100});
+   relativeDifferencePercent:theoretical.value===0?null:Math.abs(consumption.value-theoretical.value)/theoretical.value*100,
+   measuredFeedAnalysis});
  }
  if(finalElastaneTexInput){
   const finalElastaneTex=read(finalElastaneTexInput,"Çekim sonrası elastan tex");
@@ -420,7 +442,7 @@ export function calculateRingProcessChain(engine, input) {
   productionLossDurationClosureKg:productionLossBalance.theoreticalKgInDuration-productionLossBalance.efficiencyLossKgInDuration-productionLossBalance.wasteLossKgInDuration-productionLossBalance.saleableKgInDuration,
   comparisonTheoreticalReconstructionKgPerHour:comparisonScenario?.theoreticalReconstructionDifferenceKgPerHour??0,
   comparisonSaleableReconstructionKgPerHour:comparisonScenario?.saleableReconstructionDifferenceKgPerHour??0,
-  ...(rovingBalance?{rovingMassFlowDifferenceKgPerHour:rovingBalance.massFlowDifferenceKgPerHour}:{}),
+  ...(rovingBalance?{rovingMassFlowDifferenceKgPerHour:rovingBalance.massFlowDifferenceKgPerHour,...(rovingBalance.measuredFeedAnalysis?{rovingMeasuredFeedSpeedDifferenceMMin:rovingBalance.measuredFeedAnalysis.feedSpeedDifferenceMMin,rovingMeasuredDraftDifference:rovingBalance.measuredFeedAnalysis.draftDifference,rovingMeasuredFeedMassFlowDifferenceKgPerHour:rovingBalance.measuredFeedAnalysis.measuredFeedMassFlowDifferenceKgPerHour}:{}):{}),
   ...(coreYarnBalance?{coreYarnMassFlowDifferenceKgPerHour:coreYarnBalance.massFlowDifferenceKgPerHour}:{}),
   ...(elastaneFeedBalance&&elastaneFeedBalance.enteredFinalElastaneTexDifference!==null?{elastaneFinalTexDifference:elastaneFeedBalance.enteredFinalElastaneTexDifference}:{}),
   ...(geometryKinematics?{ringBalloonSpeedRatioDifference:geometryKinematics.speedRatio-geometryKinematics.diameterRatio}:{}),
@@ -451,6 +473,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
    <fieldset><legend>1. İplik ve ring çalışma girdileri</legend><div class="grid">
     <label>İplik numarası (tex)<input name="yarnTex" inputmode="decimal" placeholder="Doğrulanmış tex değeri" required></label>
     <label>Fitil numarası (tex · isteğe bağlı)<input name="rovingTex" inputmode="decimal" placeholder="Doğrulanmış fitil tex değeri"></label>
+    <label>Ölçülen fitil besleme hızı (m/dak · isteğe bağlı)<input name="rovingMeasuredFeedSpeedMMin" inputmode="decimal" placeholder="Ölçülmüş besleme hızı"></label>
     <label>Çekim sonrası elastan (tex · isteğe bağlı)<input name="finalElastaneTex" inputmode="decimal" placeholder="Ölçülen / doğrulanmış final tex"></label>
     <label>Beslenen ham elastan (dtex · isteğe bağlı)<input name="undraftedElastaneDtex" inputmode="decimal" placeholder="Bobin/filament dtex"></label>
     <label>Elastan çekim oranı (· isteğe bağlı)<input name="elastaneDraftRatio" inputmode="decimal" placeholder="Doğrulanmış çekim oranı"></label>
@@ -524,10 +547,10 @@ export function renderRingProcessEngineeringScreen(engine, app) {
      <article class="metric"><span>Tex/Nm/Ne süre kütle kapanışları</span><strong>${fmt(r.processChainClosure.texDurationMassClosureDifferenceKg)} / ${fmt(r.processChainClosure.nmDurationMassClosureDifferenceKg)} / ${fmt(r.processChainClosure.neDurationMassClosureDifferenceKg)} kg</strong><small>Uzunluk × doğrusal yoğunluk − teorik süre kütlesi</small></article>
      ${r.elastaneFeedBalance?`<article class="metric"><span>Elastan besleme hızı</span><strong>${fmt(r.elastaneFeedBalance.feedSpeedMMin)} m/dak</strong><small>Ring çıkış hızı / girilen çekim oranı</small></article><article class="metric"><span>Çekim sonrası hesaplanan elastan</span><strong>${fmt(r.elastaneFeedBalance.calculatedFinalElastaneTex)} tex</strong><small>Ham ${fmt(r.elastaneFeedBalance.undraftedElastaneDtex)} dtex · çekim ${fmt(r.elastaneFeedBalance.elastaneDraftRatio)}</small></article><article class="metric"><span>Ham elastan teorik tüketimi</span><strong>${fmt(r.elastaneFeedBalance.elastaneConsumptionKgPerHour)} kg/saat</strong></article>${r.elastaneFeedBalance.enteredFinalElastaneTexDifference===null?"":`<article class="metric"><span>Final tex giriş farkı</span><strong>${fmt(r.elastaneFeedBalance.enteredFinalElastaneTexDifference)} tex</strong></article>`}`:""}
      ${r.coreYarnBalance?`<article class="metric"><span>Özlü iplik kılıf tex</span><strong>${fmt(r.coreYarnBalance.sheathTex)} tex</strong></article><article class="metric"><span>Çekim sonrası elastan payı</span><strong>${fmt(r.coreYarnBalance.elastanePercent)}%</strong><small>${fmt(r.coreYarnBalance.finalElastaneTex)} tex</small></article><article class="metric"><span>Kılıf tüketimi</span><strong>${fmt(r.coreYarnBalance.sheathKgPerHour)} kg/saat</strong></article><article class="metric"><span>Elastan tüketimi</span><strong>${fmt(r.coreYarnBalance.elastaneKgPerHour)} kg/saat</strong></article><article class="metric"><span>Toplam bileşen tüketimi</span><strong>${fmt(r.coreYarnBalance.totalComponentKgPerHour)} kg/saat</strong></article><article class="metric"><span>Özlü iplik kütle akışı farkı</span><strong>${fmt(r.coreYarnBalance.massFlowDifferenceKgPerHour)} kg/saat</strong><small>Bağıl fark: ${fmt(r.coreYarnBalance.relativeDifferencePercent)}%</small></article>`:""}
-     ${r.rovingBalance?`<article class="metric"><span>Fitil toplam çekimi</span><strong>${fmt(r.rovingBalance.totalDraft)} kat</strong><small>Fitil / çıkış iplik tex</small></article><article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.rovingBalance.feedSpeedMMin)} m/dak</strong></article><article class="metric"><span>Hesaplanan fitil tüketimi</span><strong>${fmt(r.rovingBalance.rovingConsumptionKgPerHour)} kg/saat</strong><small>Verim %100, fire %0 teorik karşılaştırma</small></article><article class="metric"><span>Fitil–iplik kütle akışı farkı</span><strong>${fmt(r.rovingBalance.massFlowDifferenceKgPerHour)} kg/saat</strong><small>Bağıl fark: ${fmt(r.rovingBalance.relativeDifferencePercent)}%</small></article>`:""}
+     ${r.rovingBalance?`<article class="metric"><span>Fitil toplam çekimi</span><strong>${fmt(r.rovingBalance.totalDraft)} kat</strong><small>Fitil / çıkış iplik tex</small></article><article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.rovingBalance.feedSpeedMMin)} m/dak</strong></article><article class="metric"><span>Hesaplanan fitil tüketimi</span><strong>${fmt(r.rovingBalance.rovingConsumptionKgPerHour)} kg/saat</strong><small>Verim %100, fire %0 teorik karşılaştırma</small></article><article class="metric"><span>Fitil–iplik kütle akışı farkı</span><strong>${fmt(r.rovingBalance.massFlowDifferenceKgPerHour)} kg/saat</strong><small>Bağıl fark: ${fmt(r.rovingBalance.relativeDifferencePercent)}%</small></article>${r.rovingBalance.measuredFeedAnalysis ? "<article class=\"metric\"><span>Ölçülen fitil besleme hızı farkı</span><strong>"+fmt(r.rovingBalance.measuredFeedAnalysis.feedSpeedDifferenceMMin)+" m/dak</strong><small>Bağıl fark: "+fmt(r.rovingBalance.measuredFeedAnalysis.feedSpeedDifferencePercent)+"%</small></article><article class=\"metric\"><span>Ölçülen beslemeden türetilen çekim</span><strong>"+fmt(r.rovingBalance.measuredFeedAnalysis.measuredDraft)+" kat</strong><small>Tex oranı çekiminden fark: "+fmt(r.rovingBalance.measuredFeedAnalysis.draftDifference)+"</small></article><article class=\"metric\"><span>Ölçülen besleme hızından fitil tüketimi</span><strong>"+fmt(r.rovingBalance.measuredFeedAnalysis.measuredFeedImpliedConsumptionKgPerHour)+" kg/saat</strong><small>Teorik iplik üretiminden fark: "+fmt(r.rovingBalance.measuredFeedAnalysis.measuredFeedMassFlowDifferenceKgPerHour)+" kg/saat</small></article>" : ""}`:""}
     </div>
     ${r.copPackageBalance?`<p class="hint">Kop oluşum süresi tek iğ için sabit teorik çıkış hızından türetilir. Çalışma süresindeki kop miktarı toplam net üretimin kop net kütlesine bölünmesiyle bulunan teorik eşdeğerdir. İğ başına değerler toplam net üretimin aktif iğlere eşit dağıldığı varsayımına dayanır; gerçek iğ bazlı üretim ölçümü, doffing/kop değiştirme çevrimi veya fiilî kop sayımı değildir.</p>`:""}
-    ${r.rovingBalance?`<p class="hint">Fitil–iplik kütle dengesi, fitil ve iplik kütle akışlarını verim %100 ve fire %0 teorik bazında karşılaştırır. Gerçek proses kaybı veya makine kabul limiti değildir.</p>`:""}
+    ${r.rovingBalance?`<p class="hint">Fitil–iplik kütle dengesi, fitil ve iplik kütle akışlarını verim %100 ve fire %0 teorik bazında karşılaştırır. Ölçülen fitil besleme hızı girilirse bu hızdan matematiksel çekim ve fitil tüketimi türetilerek tex oranı ve iplik kütle akışıyla ayrıca karşılaştırılır. Ölçüm, makine kabul limiti veya ayar önerisi değildir.</p>`:""}
     ${r.elastaneFeedBalance?`<p class="hint">Ham elastan besleme analizi, ring çıkış hızı ve kullanıcı tarafından girilen çekim oranından besleme hızını; ham dtex ve çekim oranından final tex ile teorik elastan tüketimini hesaplar. Bu oran makine ayarı önerisi değildir; ölçülen değerlerle doğrulanmalıdır.</p>`:""}
     ${r.coreYarnBalance?`<p class="hint">Özlü iplik bileşen dengesi, çekim sonrası elastan tex ve kılıf tex toplamını nihai iplik tex ile eşleştirir. Kılıf ve elastan tüketimleri aynı ring çıkış uzunluğu ve aktif iğ sayısında, verim %100 teorik bazında hesaplanır. Beslenen ham elastan dtex değeri değildir; çekim sonrası final elastan tex girilmelidir. Makine kabul toleransı veya proses uygunluğu sonucu değildir.</p>`:""}
     <p class="hint">Stage 202 proses zinciri kapanışı, TPM ve TPI yollarından bulunan çıkış hızlarını; tex, Nm ve Ne üzerinden uzunluk-kütle hesaplarını; saatlik net üretim × süre sonucunu bağımsız süre formülüyle karşılaştırır. Sıfıra yakın farklar yalnızca kullanılan formüllerin aritmetik tutarlılığını gösterir; gerçek makine ölçümü veya kabul toleransı değildir.</p>
