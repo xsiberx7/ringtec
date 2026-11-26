@@ -14,3 +14,7 @@ Both snapshots are validated before comparison. Counts must match their contents
 
 ## Boundaries
 This is a structural inventory diff, not proof of formula equivalence. No formulas, units, machine assumptions or calculation results are changed.
+
+## CI verification
+- GitHub Actions run `45764458598`: 235 tests passed, 0 failed, 0 skipped.
+- Follow-up regression coverage verifies relative order changes among retained modules.

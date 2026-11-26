@@ -302,3 +302,19 @@ test("inventory comparison rejects malformed and accessor-backed snapshots", asy
  assert.throws(() => compareCalculationModuleInventories(accessor, valid), /enumerable data property/);
  assert.equal(invoked, false);
 });
+
+
+test("inventory comparison detects relative order changes among retained modules", async () => {
+ const { describeCalculationModules, compareCalculationModuleInventories } = await import("../src/core/calculation-module-assembly.js");
+ const before = describeCalculationModules([
+  { name: "alpha", definitions: [] },
+  { name: "beta", definitions: [] },
+  { name: "gamma", definitions: [] }
+ ]);
+ const after = describeCalculationModules([
+  { name: "beta", definitions: [] },
+  { name: "alpha", definitions: [] },
+  { name: "gamma", definitions: [] }
+ ]);
+ assert.equal(compareCalculationModuleInventories(before, after).moduleOrderChanged, true);
+});
