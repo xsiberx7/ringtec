@@ -40,9 +40,12 @@ export function calculateRingProcessChain(engine, input) {
  const finalElastaneTexInput=String(input.finalElastaneTex??"").trim();
  const undraftedElastaneDtexInput=String(input.undraftedElastaneDtex??"").trim();
  const elastaneDraftRatioInput=String(input.elastaneDraftRatio??"").trim();
+ const ringDiameterInput=String(input.ringDiameterMm??"").trim();
+ const balloonDiameterInput=String(input.balloonMaxDiameterMm??"").trim();
  let rovingBalance=null;
  let coreYarnBalance=null;
  let elastaneFeedBalance=null;
+ let geometryKinematics=null;
  const rovingTraces=[];
  const coreYarnTraces=[];
  if(rovingTexInput){
@@ -84,6 +87,17 @@ export function calculateRingProcessChain(engine, input) {
   elastaneFeedBalance=Object.freeze({undraftedElastaneDtex,undraftedElastaneTex:undraftedTex.value,elastaneDraftRatio,feedSpeedMMin:feedSpeed.value,calculatedFinalElastaneTex:finalTex.value,elastaneConsumptionKgPerHour:consumption.value,enteredFinalElastaneTexDifference:enteredFinalDifference});
   coreYarnTraces.push(undraftedTex,feedSpeed,finalTex,consumption);
  }
+ if(Boolean(ringDiameterInput)!==Boolean(balloonDiameterInput)) throw new Error("Bilezik çapı ve maksimum balon çapı birlikte girilmelidir.");
+ if(ringDiameterInput){
+  const ringDiameterMm=read(ringDiameterInput,"Bilezik çapı");
+  const balloonMaxDiameterMm=read(balloonDiameterInput,"Maksimum balon çapı");
+  const ringSpeed=engine.run("ring.kinematics.reference-peripheral-speed",{ringDiameterMm,spindleRpm});
+  const balloonCircumference=engine.run("ring.balloon.maximum-diameter-circumference",{maxDiameterMm:balloonMaxDiameterMm});
+  const balloonSpeed=engine.run("ring.balloon.boundary-peripheral-speed",{maxDiameterMm:balloonMaxDiameterMm,spindleRpm});
+  const diameterRatio=balloonMaxDiameterMm/ringDiameterMm;
+  geometryKinematics=Object.freeze({ringDiameterMm,balloonMaxDiameterMm,ringReferenceSpeedMPerSec:ringSpeed.value,balloonBoundarySpeedMPerMin:balloonSpeed.value,balloonBoundarySpeedMPerSec:balloonSpeed.value/60,ringCircumferenceReferenceM:engine.run("ring.kinematics.circumference",{ringDiameterMm}).value,balloonBoundaryCircumferenceM:balloonCircumference.value,diameterRatio,speedRatio:balloonSpeed.value/(ringSpeed.value*60)});
+  coreYarnTraces.push(ringSpeed,balloonCircumference,balloonSpeed);
+ }
  const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction,...rovingTraces,...coreYarnTraces];
  const difference=delivery.value-reverse.value;
  const relativeDifferencePercent=reverse.value===0?0:Math.abs(difference)/reverse.value*100;
@@ -96,7 +110,8 @@ export function calculateRingProcessChain(engine, input) {
   theoreticalProductionDifference:independentProduction.value-theoretical.value,
   ...(rovingBalance?{rovingMassFlowDifferenceKgPerHour:rovingBalance.massFlowDifferenceKgPerHour}:{}),
   ...(coreYarnBalance?{coreYarnMassFlowDifferenceKgPerHour:coreYarnBalance.massFlowDifferenceKgPerHour}:{}),
-  ...(elastaneFeedBalance&&elastaneFeedBalance.enteredFinalElastaneTexDifference!==null?{elastaneFinalTexDifference:elastaneFeedBalance.enteredFinalElastaneTexDifference}:{})
+  ...(elastaneFeedBalance&&elastaneFeedBalance.enteredFinalElastaneTexDifference!==null?{elastaneFinalTexDifference:elastaneFeedBalance.enteredFinalElastaneTexDifference}:{}),
+  ...(geometryKinematics?{ringBalloonSpeedRatioDifference:geometryKinematics.speedRatio-geometryKinematics.diameterRatio}:{})
  });
  return Object.freeze({result:Object.freeze({
   deliverySpeedMMin:delivery.value,theoreticalKgPerHour:theoretical.value,
@@ -106,7 +121,7 @@ export function calculateRingProcessChain(engine, input) {
   yarnNm:countNm.value,yarnNe:countNe.value,nmRoundTripTex:nmRoundTrip.value,neRoundTripTex:neRoundTrip.value,
   twistTpi:twistTpi.value,twistDeliverySpeedMMin:twistDelivery.value,reverseTwistTpm:reverseTwist.value,
   reverseTwistDeliverySpeedMMin:reverseTwistDelivery.value,independentTheoreticalKgPerHour:independentProduction.value,closure,
-  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance,coreYarnBalance,elastaneFeedBalance
+  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance,coreYarnBalance,elastaneFeedBalance,geometryKinematics
  }),traces:Object.freeze(traces)});
 }
 
@@ -122,6 +137,8 @@ export function renderRingProcessEngineeringScreen(engine, app) {
     <label>Çekim sonrası elastan (tex · isteğe bağlı)<input name="finalElastaneTex" inputmode="decimal" placeholder="Ölçülen / doğrulanmış final tex"></label>
     <label>Beslenen ham elastan (dtex · isteğe bağlı)<input name="undraftedElastaneDtex" inputmode="decimal" placeholder="Bobin/filament dtex"></label>
     <label>Elastan çekim oranı (· isteğe bağlı)<input name="elastaneDraftRatio" inputmode="decimal" placeholder="Doğrulanmış çekim oranı"></label>
+    <label>Bilezik çapı (mm · isteğe bağlı)<input name="ringDiameterMm" inputmode="decimal" placeholder="Ölçüm / teknik doküman"></label>
+    <label>Maksimum balon çapı (mm · isteğe bağlı)<input name="balloonMaxDiameterMm" inputmode="decimal" placeholder="Ölçüm / teknik doküman"></label>
     <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
     <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
     <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ adedi" required></label>
@@ -135,7 +152,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
    <p id="ring-process-error" class="error" role="alert" hidden></p>
   </form>
   <section id="ring-process-result" class="results" aria-live="polite" hidden></section>
-  <p class="disclaimer">Çıkış hızı = iğ devri / büküm kabulüyle teorik hesap yapılır. Üretim, tex doğrusal yoğunluğu ve aktif iğ sayısına dayanır. Bu ekran kopça gerçek hızı, makine kapasite limiti, kalite sonucu veya üretim garantisi çıkarmaz. Rieter modeline özgü değerler kullanıcı tarafından doğrulanmalıdır.</p>
+  <p class="disclaimer">Bilezik ve balon çapı girilirse yalnızca nominal dairesel geometriden türetilen referans çevresel hızlar karşılaştırılır; bunlar gerçek kopça/ iplik hızı veya balon kararlılığı değildir. Bilezik ve balon çapları birlikte girilmelidir. Çıkış hızı = iğ devri / büküm kabulüyle teorik hesap yapılır. Üretim, tex doğrusal yoğunluğu ve aktif iğ sayısına dayanır. Bu ekran kopça gerçek hızı, makine kapasite limiti, kalite sonucu veya üretim garantisi çıkarmaz. Rieter modeline özgü değerler kullanıcı tarafından doğrulanmalıdır.</p>
  </section>`;
  const form=app.querySelector("#ring-process-form"),error=app.querySelector("#ring-process-error"),output=app.querySelector("#ring-process-result");
  form.addEventListener("submit",event=>{
@@ -150,6 +167,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
      <article class="metric"><span>Teorik üretim</span><strong>${fmt(r.theoreticalKgPerHour)} kg/saat</strong><small>Verim ve fire öncesi</small></article>
      <article class="metric"><span>Senaryolu net üretim</span><strong>${fmt(r.saleableKgPerHour)} kg/saat</strong><small>Verim ve fire sonrası</small></article>
      <article class="metric"><span>Girilen süre için net miktar</span><strong>${fmt(r.totalNetKg)} kg</strong><small>${fmt(r.durationHours)} saat</small></article>
+     ${r.geometryKinematics?`<article class="metric"><span>Bilezik çapında referans hız</span><strong>${fmt(r.geometryKinematics.ringReferenceSpeedMPerSec)} m/s</strong></article><article class="metric"><span>Balon maksimum çap sınırında hız</span><strong>${fmt(r.geometryKinematics.balloonBoundarySpeedMPerSec)} m/s</strong></article><article class="metric"><span>Balon / bilezik çap oranı</span><strong>${fmt(r.geometryKinematics.diameterRatio)}</strong></article><article class="metric"><span>Çevresel hız oranı</span><strong>${fmt(r.geometryKinematics.speedRatio)}</strong><small>İdeal dairesel geometri oranı</small></article>`:""}
      <article class="metric"><span>İğ frekansı</span><strong>${fmt(r.spindleFrequencyHz)} Hz</strong></article>
      <article class="metric"><span>İğ açısal hızı</span><strong>${fmt(r.angularVelocityRadPerSec)} rad/s</strong></article>
      <article class="metric"><span>Ters hesap çıkış hızı</span><strong>${fmt(r.reverseDeliverySpeedMMin)} m/dak</strong></article>
