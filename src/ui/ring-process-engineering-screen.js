@@ -579,7 +579,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
     <label>Kop adedi (isteğe bağlı)<input name="copCount" inputmode="numeric" placeholder="Tartılan kop adedi"></label>
     <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
     <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
-    <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ adedi" required></label>
+    <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" value="1824" required></label>
    </div></fieldset>
    <fieldset><legend>2. Teorik üretim senaryosu</legend><div class="grid">
     <label>Verim (%)<input name="efficiencyPercent" inputmode="decimal" placeholder="Kullanıcı senaryosu" required></label>
