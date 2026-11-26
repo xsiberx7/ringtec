@@ -78,6 +78,43 @@ test("integrated engineering screen documents cross-module closure without machi
  assert.match(source,/keyfî tolerans veya makine kabul limiti değildir/);
 });
 
+test("RING fitil bobbin mass, length, per-spindle runtime and stock coverage reconcile",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const result=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingBobbinNetGrams:"1000",rovingBobbinLengthM:"33333.3333333333",rovingBobbinCount:"100"}).result;
+ const b=result.rovingBobbinBalance;
+ assert.equal(b.netBobbinGrams,1000);
+ assert.equal(b.bobbinCount,100);
+ assert.ok(Math.abs(b.massFromLengthGrams-1000)<1e-8);
+ assert.ok(Math.abs(b.lengthFromMassM-33333.3333333333)<1e-8);
+ assert.equal(b.totalStockNetKg,100);
+ assert.ok(Math.abs(b.totalStockLengthM-3333333.33333333)<1e-6);
+ assert.ok(Math.abs(b.activeSpindleConsumptionGramsPerHour-24)<1e-10);
+ assert.ok(Math.abs(b.perSpindleBobbinRuntimeHours-1000/24)<1e-10);
+ assert.ok(Math.abs(b.lengthBasedBobbinRuntimeHours-b.perSpindleBobbinRuntimeHours)<1e-8);
+ assert.ok(Math.abs(b.totalStockCoverageHours-100/24)<1e-10);
+ assert.equal(b.bobbinConsumptionPerHour,24);
+ assert.ok(Math.abs(b.bobbinMassLengthClosureGrams)<1e-8);
+ assert.ok(Math.abs(b.stockMassLengthClosureKg)<1e-10);
+ assert.ok(Math.abs(b.runtimeClosureDifferenceHours)<1e-8);
+ assert.equal(result.closure.rovingBobbinMassLengthClosureGrams,b.bobbinMassLengthClosureGrams);
+ assert.equal(result.closure.rovingBobbinStockMassLengthClosureKg,b.stockMassLengthClosureKg);
+});
+test("RING fitil bobbin inputs are optional, grouped and validated",()=>{
+ const engine=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(engine,input).result.rovingBobbinBalance,null);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingBobbinNetGrams:"1000"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingBobbinNetGrams:"1000",rovingBobbinLengthM:"30000",rovingBobbinCount:"2"}),/fitil tex değeri de girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingBobbinNetGrams:"1000",rovingBobbinLengthM:"30000",rovingBobbinCount:"1.5"}),/tam sayı/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingBobbinNetGrams:"0",rovingBobbinLengthM:"30000",rovingBobbinCount:"2"}),/pozitif sayı/);
+});
+test("RING process screen exposes fitil bobbin mass, length and runtime reconciliation",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Fitil bobini net kütlesi/);
+ assert.match(source,/Fitil bobini uzunluğu/);
+ assert.match(source,/Stokun teorik çalışma karşılığı/);
+ assert.match(source,/rovingBobbinBalance/);
+ assert.match(source,/gerçek bobin değişim zamanı veya makine duruşu ölçümü değildir/);
+});
 test("RING process chain closes fitil and yarn mass flow through canonical formulas",()=>{
  const engine=createRieterRingCalculationEngine();
  const r=calculateRingProcessChain(engine,{...input,rovingTex:"30"});
