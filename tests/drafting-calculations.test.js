@@ -106,3 +106,22 @@ test("drafting calculations are registered in the canonical Rieter RING engine",
   assert.ok(engine.run("ring.draft.reverse-front-rpm", reverseInputs).value > 0);
   assert.throws(() => engine.run("ring.draft.from-linear-density", { inputTex: 500, outputTex: 25, extra: 1 }), /Unknown inputs/);
 });
+
+test("drafting formulas reject overflowed intermediate and final results", () => {
+ assert.throws(() => rollerSurfaceSpeedMPerMin(Number.MAX_VALUE, Number.MAX_VALUE), /sonlu/);
+ assert.throws(() => ringDraftFromLinearDensity(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
+ assert.throws(() => requiredInputTexForDraft(Number.MAX_VALUE, 2), /sonlu/);
+ assert.throws(() => ringDraftZonesFromRollerSpeeds({
+  frontRollerDiameterMm: Number.MAX_VALUE, frontRollerRpm: 1,
+  middleRollerDiameterMm: 2, middleRollerRpm: 1,
+  backRollerDiameterMm: 1, backRollerRpm: Number.MIN_VALUE
+ }), /sonlu/);
+});
+
+test("reverse drafting rejects overflow in derived main draft and roller rpm", () => {
+ assert.throws(() => ringRollerSpeedsForTargetDraft({
+  targetTotalDraft: Number.MAX_VALUE, targetBreakDraft: Number.MIN_VALUE,
+  frontRollerDiameterMm: 1, middleRollerDiameterMm: 1, backRollerDiameterMm: 1,
+  backRollerRpm: 1
+ }), /sonlu/);
+});
