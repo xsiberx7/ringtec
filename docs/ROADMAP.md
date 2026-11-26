@@ -521,3 +521,7 @@ Normalize rounded negative zero to ordinary numeric zero so equivalent displayed
 ## Stage 143 — strict yarn-count conversion inputs
 
 Route Nm, Ne, tex and dtex conversion inputs through the shared strict numeric validator. Accept Turkish decimal commas and decimal points while rejecting implicit JavaScript coercions, blank values, non-finite numbers and ambiguous separators. Preserve existing conversion constants, supported units, positive-result guards and canonical formulas.
+
+## Stage 144 — twist conversion and coefficient numeric audit
+
+Use shared strict numeric validation for yarn tex, TPM and spindle RPM in the twist workflow. Guard TPM-to-TPI and metric/English coefficient results against overflow and underflow to zero. Preserve the stated TPI divisor, Ne constant and alpha conventions; add tests for Turkish decimal commas, malformed numeric text and extreme finite values. Do not infer machine settings or change coefficient definitions.
