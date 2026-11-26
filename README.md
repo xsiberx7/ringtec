@@ -30,8 +30,10 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Fitil bobini bitiş süresi kesintisiz çalışma varsayımına dayalı teorik tahmindir; duruş, kopuş, ekleme, bobin değişimi ve atık kendiliğinden varsayılmaz.
 - Kops zarf hacmi ideal geometrik yaklaşımdır; görünür paket yoğunluğu kullanıcı girdisidir. Sarım yapısı, sarım uzunluğu veya makineye özgü paket oluşumu tahmin edilmez.
 
-## Uygulama
-index.html dosyasını modern bir tarayıcıda açın. Fitil bobini ve kops geometrisi ekranları mevcut canonical Rieter RING hesaplama motorunu kullanır.
+## Uygulama ve çevrimdışı kullanım
+RINGTEX, kurulumdan sonra çevrimdışı kullanılabilen bir web uygulaması (PWA) olarak hazırlanır. İlk açılışta uygulama HTTPS üzerinden yüklenmeli ve service worker önbelleğinin kurulması beklenmelidir. Sonraki açılışlarda ana ekran, hesaplama arayüzü ve önbelleğe alınan tüm hesaplama modülleri internet olmadan kullanılabilir. Tarayıcıdan ana ekrana ekleme/uygulama yükleme seçeneği desteklenir. `file://` üzerinden doğrudan açılış service worker desteği sağlamaz.
+
+Uygulama yalnızca Rieter RING ring iplik hesaplamalarına odaklanır. Soru-cevap ve genel amaçlı yapay zekâ modülü ürün kapsamı dışındadır. Tüm ekranlar mevcut canonical Rieter RING hesaplama motorunu kullanır.
 
 ## Test
 npm test ile çekirdek ve form-adaptör testlerini çalıştırın.
