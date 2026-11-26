@@ -37,7 +37,7 @@ Bu ayrıntılar hesaplama motoruna otomatik limit, preset veya makine profili ol
 
 **Hammadde notu:** Rieter sayfası pamuk, sentetik lifler ve 63 mm'ye kadar karışımları belirtir. Bu ifade her lif/karışım için otomatik proses uygunluğu anlamına gelmez.
 
-**Kaynak doğrulama notu — basınçlı hava tüketimi:** Türkçe V5 PDF metin tablosunda tüketim birimi `Nm³/s` olarak çıkarılırken, aynı dokümanın İngilizce sürümünde `Nm³/h` gösterimi bulunuyor. Birim farkı orijinal sayfa görseli ve üretici teyidiyle kesinleştirilmeden sayısal tüketim değeri hesaplama motoruna alınmaz. Bu nedenle bu değer şu an yalnızca doğrulama bekleyen kaynak notudur; uygulamada hesaplama, uyarı veya karşılaştırma için kullanılmaz.
+**Kaynak doğrulama notu — basınçlı hava tüketimi:** Türkçe V5 PDF tablosunda tüketim birimi `Nm³/s` yazılmıştır; aynı V5 broşürünün Rieter alan adındaki İngilizce sürümünde aynı üç sayısal değer açıkça `Nm³/h` olarak verilir (1.440 iğe kadar yaklaşık 1,5; 1.632 iğe kadar 1,75; 1.824 iğe kadar 2 Nm³/h). Bu paralel kaynak, Türkçe tablodaki `/s` gösteriminin kuvvetle muhtemel yazım/baskı hatası olduğunu gösterir; yine de kaynak sürümleri ayrı tutulur ve Türkçe satır sessizce değiştirilmez. Bu tüketim değerleri mevcut aşamada hesaplama motoruna, otomatik uyarıya veya varsayılan makine profiline aktarılmaz.
 
 **Varyant notu:** FE ve SE iplik numarası, büküm ve çekim aralıkları aynı değildir. FE/SE seçimi yapılmadan tek bir G 38 aralığı kullanılamaz. Kaynakta belirtilmeyen SE VARIOspin aralığı boş bırakılır; tahmin edilmez.
 
