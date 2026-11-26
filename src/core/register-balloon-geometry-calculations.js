@@ -1,0 +1,15 @@
+// Generic idealized balloon-envelope geometry for the canonical RING engine.
+import {balloonDiameterHeightRatio,balloonConicalEnvelopeSlantLengthM,balloonConicalEnvelopeLateralAreaM2,balloonConicalEnvelopeVolumeM3,balloonMaximumDiameterCircumferenceM,balloonBoundaryPeripheralSpeedMPerMin} from "./balloon-geometry-calculations.js";
+const domain="ring-spinning",version="1.0.0";
+const source="Generic right-circular-cone envelope geometry and circumference kinematics; not a Rieter model-specific balloon, yarn-path, tension or operating-limit model.";
+const assumptions=Object.freeze(["The balloon envelope is idealized as a right circular cone with a pointed apex and a circular maximum-diameter boundary.","The entered balloon height and maximum diameter are user-supplied geometric values in millimetres.","Slant length, lateral area and volume describe the idealized cone envelope only; they are not the actual yarn trajectory, occupied yarn volume or balloon shape under operation.","Boundary peripheral speed is the circumference at the entered maximum diameter multiplied by entered spindle rpm; it is not measured yarn or traveller speed.","The model excludes balloon curvature, yarn delivery, traveller lag, air drag, yarn tension, friction, balloon-control rings and machine-specific geometry.","No Rieter model defaults, approved dimensions, operating ranges or safety limits are inferred."]);
+const n=name=>({name,type:"number",min:Number.MIN_VALUE});
+const make=(id,label,inputs,outputUnit,formula,calculate)=>({id,label,domain,version,source,assumptions,inputs,outputUnit,formula,calculate});
+export function createBalloonGeometryCalculationDefinitions(){return[
+make("ring.balloon.diameter-height-ratio","Balon çapı / yükseklik oranı",[n("maxDiameterMm"),n("heightMm")],"oran","Oran = maksimum balon çapı / balon yüksekliği",({maxDiameterMm,heightMm})=>balloonDiameterHeightRatio(maxDiameterMm,heightMm)),
+make("ring.balloon.conical-envelope-slant-length","İdeal konik zarf eğik uzunluğu",[n("maxDiameterMm"),n("heightMm")],"m","L = √(H² + (D/2)²)",({maxDiameterMm,heightMm})=>balloonConicalEnvelopeSlantLengthM(maxDiameterMm,heightMm)),
+make("ring.balloon.conical-envelope-lateral-area","İdeal konik zarf yan alanı",[n("maxDiameterMm"),n("heightMm")],"m²","A = π × (D/2) × L",({maxDiameterMm,heightMm})=>balloonConicalEnvelopeLateralAreaM2(maxDiameterMm,heightMm)),
+make("ring.balloon.conical-envelope-volume","İdeal konik zarf hacmi",[n("maxDiameterMm"),n("heightMm")],"m³","V = π × (D/2)² × H / 3",({maxDiameterMm,heightMm})=>balloonConicalEnvelopeVolumeM3(maxDiameterMm,heightMm)),
+make("ring.balloon.maximum-diameter-circumference","Maksimum çap çevresi",[n("maxDiameterMm")],"m","C = π × D",({maxDiameterMm})=>balloonMaximumDiameterCircumferenceM(maxDiameterMm)),
+make("ring.balloon.boundary-peripheral-speed","Maksimum çap sınırında referans çevresel hız",[n("maxDiameterMm"),n("spindleRpm")],"m/min","v = π × D × RPM",({maxDiameterMm,spindleRpm})=>balloonBoundaryPeripheralSpeedMPerMin(maxDiameterMm,spindleRpm))
+];}
