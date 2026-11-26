@@ -152,8 +152,7 @@ const REFERENCES = [
       compactingDevices: ["COMPACTdrum", "COMPACTapron", "COMPACTeasy"],
       note: "Optional compacting devices enable compact yarn production on this ring machine; they do not reclassify G 38 as a K-series compact spinning machine."
     }
-  }
-  ,
+  },
   {
     manufacturer: "Rieter",
     machineFamily: "RING",
