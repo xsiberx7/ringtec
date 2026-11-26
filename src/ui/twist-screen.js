@@ -1,16 +1,17 @@
 import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
+import { positiveNumber } from "../core/validators.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
 const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 export function calculateTwistResults(engine, raw) {
-  const values = Object.fromEntries(["yarnTex", "twistTpm", "spindleRpm"].map(key => {
-    const value = Number(String(raw[key] ?? "").trim().replace(",", "."));
-    if (!Number.isFinite(value) || value <= 0) throw new Error("İplik tex, büküm TPM ve iğ devri sıfırdan büyük geçerli değerler olmalıdır.");
-    return [key, value];
-  }));
+  const values = Object.fromEntries([
+    ["yarnTex", "İplik tex"],
+    ["twistTpm", "Büküm TPM"],
+    ["spindleRpm", "İğ devri RPM"]
+  ].map(([key, label]) => [key, positiveNumber(raw[key], label)]));
   const traces = [
     engine.run("ring.twist.tpm-to-tpi", { tpm: values.twistTpm }),
     engine.run("ring.twist.coefficient.metric", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
