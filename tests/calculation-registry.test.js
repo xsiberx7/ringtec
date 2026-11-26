@@ -9,7 +9,7 @@ test("registry accepts only ring-spinning definitions and preserves metadata",()
 });
 test("registered calculation returns value, unit, source and traceable inputs",()=>{
  const registry=createCalculationRegistry(); registerCalculation(registry,definition);
- assert.deepEqual(runRegisteredCalculation(registry,definition.id,{speed:100,factor:2}),{calculationId:"ring.test.linear",domain:"ring-spinning",value:200,unit:"rpm",formula:"speed × factor",version:"1.0.0",source:"Test-only fixture",assumptions:["Deterministic test inputs"],inputs:{speed:100,factor:2}});
+ assert.deepEqual(runRegisteredCalculation(registry,definition.id,{speed:100,factor:2}),{calculationId:"ring.test.linear",domain:"ring-spinning",value:200,unit:"rpm",formula:"speed × factor",version:"1.0.0",source:"Test-only fixture",provenance:null,assumptions:["Deterministic test inputs"],inputs:{speed:100,factor:2}});
  assert.throws(()=>runRegisteredCalculation(registry,definition.id,{speed:100})); assert.throws(()=>runRegisteredCalculation(registry,"missing",{}));
 });
 test("registered input schemas are isolated from caller mutation",()=>{
