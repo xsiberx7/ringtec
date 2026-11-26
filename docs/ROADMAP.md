@@ -598,3 +598,8 @@ Kalıcı ring proses mühendisliği ekranında kanonik Formula Engine'in ayrı h
 ## Stage 159 — çekim zincirinde fitil/iplik kütle akışı kapanışı
 
 Mevcut ileri çekim ekranında giriş fitili kütle akışını arka silindir çevresel hızı ve giriş tex ile; çıkış ipliği/kılıf bileşeni kütle akışını ön silindir çevresel hızı ve çıkış tex ile tek uç için teorik kg/saat olarak hesapla. İki akışın mutlak ve giriş akışına göre bağıl farkını göster. Kütle akışının tex (g/1000 m) ve m/dak birimlerinden türetildiğini açıkla. İdeal kayıpsız matematiksel karşılaştırmayı kayıp, kayma, nem, ölçüm belirsizliği veya makine arızası teşhisi olarak sunma; eşik veya ayar önerisi üretme. Mevcut çekim formülleri, geçmiş ve izler korunur.
+
+
+## Stage 160 — birleşik fitil, elastan ve ring kütle dengesi
+
+Mevcut özlü iplik numarası ekranına üçüncü, kalıcı proses hesaplama akışı ekle. Kanonik Formula Engine tanımlarını kullanarak fitil toplam çekiminden besleme hızını ve fitil giriş kütle akışını; elastan çekim oranından besleme hızını, çekim sonrası tex değerini ve elastan giriş akışını hesapla. Bunları kılıf, final elastan ve toplam nihai iplik teorik çıkış akışlarıyla ayrı ayrı karşılaştır. Toplam bileşen tüketimini bağımsız ring teorik üretim formülüyle kapat. Bütün makine ve proses girdileri kullanıcı tarafından sağlanır. Kapanış farkları ideal/kayıpsız matematiksel karşılaştırmadır; makine kabul limiti, kayıp tahmini veya arıza teşhisi değildir. Mevcut iki özlü iplik numarası iş akışı, geçmiş ve kalıcı modül korunur.
