@@ -20,11 +20,12 @@ export function createG38MachineLengthCalculationDefinitions() {
       "Ara tahrik varsa 600 mm eklenir; yoksa 0 mm eklenir.",
       "Tek taraflı emiş en fazla 1.440 iğ için; çift taraflı emiş 1.296 iğden itibaren ve ara tahrikle birlikte kullanılır.",
       "Ara tahriksiz kapasite 1.248 iğe kadar tüm ham maddeler; 70 mm iğ aralığında %100 pamuk için 1.440 iğe kadardır.",
-      "Minimum 288 iğ ve 48 iğ/seksiyon esas alınır; 144 iğlik özel seçenek bu hesaplamaya dahil değildir.",
+      "Standart minimum 288 iğdir; broşürde 144 iğ yalnızca talep üzerine belirtilir ve hesapta ayrı özel sipariş onayıyla seçilmelidir.",
       "Sonuç makine yerleşim uzunluğu için broşürdeki geometrik hesaplamadır; saha servis boşlukları, bina kolonları ve müşteri özel donanımları dahil değildir."
     ],
     inputs: [
-      { name: "spindleCount", type: "number", integer: true, min: 288 },
+      { name: "spindleCount", type: "number", integer: true, min: 144 },
+      { name: "special144SpindleConfiguration", type: "boolean", required: false },
       { name: "spindleGaugeMm", type: "number", enum: [70, 75] },
       { name: "suctionConfiguration", type: "string", enum: ["single-sided", "double-sided"] },
       { name: "endConfiguration", type: "string", enum: ["roboload-wildload", "roboload", "winder-link"] },
