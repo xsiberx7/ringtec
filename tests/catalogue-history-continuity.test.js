@@ -40,7 +40,9 @@ import {
   importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
   planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
   createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt,
-  verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt
+  verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt,
+  createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory,
+  verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -1368,4 +1370,60 @@ test("receipt-history archive preflight decision receipt detects tampering and r
   assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,"",2200));
   assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,"bad",-1));
   assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt({}).valid,false);
+});
+
+
+function makeArchivePlanDecisionReceipt(operationId,reviewedAt) {
+  const incoming=[makeRestorePreflightReceipt("stage121-source-"+operationId,reviewedAt-20)];
+  const incomingHistory=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(incoming);
+  const serialized=exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(incomingHistory,incoming);
+  const currentHistory=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory([]);
+  const plan=planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized,currentHistory,[]);
+  return createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,operationId,reviewedAt);
+}
+
+test("receipt-history archive plan decision receipt history forms a verified ordered chain",()=>{
+  const receipts=[makeArchivePlanDecisionReceipt("stage121-a",2300),makeArchivePlanDecisionReceipt("stage121-b",2400)];
+  const history=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(receipts);
+  const verified=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(history,receipts);
+  assert.equal(verified.valid,true);
+  assert.equal(verified.receiptsValid,true);
+  assert.equal(verified.count,2);
+  assert.equal(history.links[0].previousFingerprint,null);
+  assert.equal(history.algorithm,"fnv1a-32-canonical-json");
+  assert.ok(Object.isFrozen(history.links));
+  assert.ok(Object.isFrozen(history.links[0]));
+});
+
+test("receipt-history archive plan decision receipt history detects tampering, reorder and omission",()=>{
+  const receipts=[makeArchivePlanDecisionReceipt("stage121-c",2500),makeArchivePlanDecisionReceipt("stage121-d",2600)];
+  const history=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(receipts);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(history,[receipts[1],receipts[0]]).valid,false);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(history,[receipts[0]]).reason,"receipt-count-mismatch");
+  const altered={...receipts[0],reviewedAt:2550};
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(history,[altered,receipts[1]]).valid,false);
+  const tampered={...history,links:[{...history.links[0],operationId:"forged"},history.links[1]]};
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(tampered,receipts).valid,false);
+});
+
+test("receipt-history archive plan decision receipt history rejects unsafe, duplicate and out-of-order receipts",()=>{
+  let reads=0;
+  const unsafe={};
+  Object.defineProperty(unsafe,"schemaVersion",{enumerable:true,get(){reads+=1;return 1;}});
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory([unsafe]));
+  assert.equal(reads,0);
+  const repeated=makeArchivePlanDecisionReceipt("stage121-repeat",2700);
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory([repeated,repeated]));
+  const reversed=[makeArchivePlanDecisionReceipt("stage121-later",2900),makeArchivePlanDecisionReceipt("stage121-earlier",2800)];
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(reversed));
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(Array(1001).fill(null)));
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory({},[]).valid,false);
+});
+
+test("receipt-history archive plan decision receipt history supports empty genesis",()=>{
+  const history=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory([]);
+  const verified=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(history,[]);
+  assert.equal(verified.valid,true);
+  assert.equal(verified.count,0);
+  assert.equal(history.headFingerprint,null);
 });

@@ -411,3 +411,7 @@ Add a read-only preflight for replacing a current Stage 117 receipt history with
 
 ## Stage 120 — Receipt-history archive restore preflight decision receipt
 Add an immutable, caller-identified receipt for a valid Stage 119 receipt-history archive replacement preflight. Bind the operation ID, review timestamp, incoming/current receipt-history head fingerprints, receipt counts, backup-required decision and explicit `restoreApplied:false` state. Verify the complete receipt fingerprint and decision/count consistency; reject malformed or edited receipts. The receipt records a reviewed plan only: it does not prove a separate backup exists, authenticate the reviewer, authorize replacement or execute persistence. FNV-1a remains a non-cryptographic integrity signal.
+
+
+## Stage 121 — Receipt-history archive preflight decision receipt chain
+Add a bounded, ordered integrity chain over Stage 120 decision receipts. Each link binds its index, previous link fingerprint, exact receipt fingerprint, operation ID and review timestamp. Verification checks each Stage 120 receipt, link continuity, order, unique operation IDs, exact receipt sequence and head fingerprint. The chain is immutable and limited to 1,000 entries; empty genesis is valid. FNV-1a is non-cryptographic and provides no reviewer authentication or restore authorization.

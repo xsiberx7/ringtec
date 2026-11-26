@@ -196,3 +196,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ## Stage 120 — Receipt-history archive preflight decision receipt
 The Stage 119 replacement plan can now be captured as an immutable, caller-identified receipt. The receipt binds both history heads, incoming/current receipt counts, the backup gate, operation ID, review time and `restoreApplied:false`. Its verifier detects field edits and enforces the relationship between current receipt count, backup requirement and decision. This is review evidence only; it does not create a backup, authenticate a reviewer, authorize replacement or write storage. The FNV-1a fingerprint is non-cryptographic.
+
+
+## Stage 121 — Receipt-history archive preflight decision receipt chain
+Stage 120 decision receipts can now be assembled into an immutable, bounded chain. Every link binds the prior fingerprint, the exact receipt fingerprint, operation ID, review timestamp and sequence index. Verification revalidates each decision receipt and rejects altered, reordered, omitted, duplicated or time-reversed entries. The 1,000-entry cap bounds processing; an empty genesis chain is valid. This is integrity/traceability evidence only, not authentication, authorization or restore execution; FNV-1a remains non-cryptographic.
