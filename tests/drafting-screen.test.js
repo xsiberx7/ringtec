@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries, calculateDraftingSensitivity } from "../src/ui/drafting-screen.js";
+import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries, calculateDraftingSensitivity, calculateDraftingMeasurementCrossValidation } from "../src/ui/drafting-screen.js";
 
 const forward = {
   inputTex: "100", outputTex: "20",
@@ -333,4 +333,54 @@ test("measurement report renders uncertainty ratios without implying conformity"
   assert.match(source, /Std\. sapma \/ belirsizlik/);
   assert.match(source, /Nominal sapma \/ belirsizlik/);
   assert.match(source, /uygunluk kararı değildir/);
+});
+
+
+test("measurement cross-validation uses observed input envelopes and declared bounds for missing series", () => {
+  const result = calculateDraftingMeasurementCrossValidation(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"1", diameterUncertaintyPercent:"0,5", rpmUncertaintyPercent:"0,25",
+    measurements_inputTex:"99;100;101",
+    measurements_frontRollerRpm:"299;300;301"
+  });
+  assert.equal(result.cornerEvaluations, 256);
+  assert.equal(result.measuredFieldCount, 2);
+  const inputTex = result.fieldComparisons.find(item => item.key === "inputTex");
+  assert.equal(inputTex.measuredMin, 99);
+  assert.equal(inputTex.measuredMax, 101);
+  assert.equal(inputTex.extendsDeclaredRange, false);
+  const outputTex = result.fieldComparisons.find(item => item.key === "outputTex");
+  assert.equal(outputTex.measuredCount, 0);
+  assert.equal(outputTex.measuredMin, null);
+  assert.equal(outputTex.extendsDeclaredRange, null);
+  assert.ok(result.outputComparisons.theoreticalOutputTex.min > 0);
+  assert.ok(Number.isFinite(result.outputComparisons.theoreticalOutputTex.max));
+  assert.ok(Object.isFrozen(result) && Object.isFrozen(result.fieldComparisons));
+});
+
+test("measurement cross-validation flags measured values outside user-declared input bounds", () => {
+  const result = calculateDraftingMeasurementCrossValidation(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"0,1", diameterUncertaintyPercent:"0,1", rpmUncertaintyPercent:"0,1",
+    measurements_inputTex:"98;100;102",
+    measurements_backRollerDiameterMm:"27;28;29"
+  });
+  const tex = result.fieldComparisons.find(item => item.key === "inputTex");
+  assert.equal(tex.extendsDeclaredRange, true);
+  assert.ok(tex.lowerExtension > 0 && tex.upperExtension > 0);
+  const diameter = result.fieldComparisons.find(item => item.key === "backRollerDiameterMm");
+  assert.equal(diameter.extendsDeclaredRange, true);
+  assert.ok(result.outputComparisons.theoreticalOutputTex.expandsDeclaredRange);
+});
+
+test("measurement cross-validation preserves nominal sensitivity envelope when measured series match nominal", () => {
+  const raw = {
+    ...forward, texUncertaintyPercent:"1", diameterUncertaintyPercent:"0,5", rpmUncertaintyPercent:"0,25",
+    measurements_inputTex:"100;100;100",
+    measurements_outputTex:"20;20;20"
+  };
+  const result = calculateDraftingMeasurementCrossValidation(createRieterRingCalculationEngine(), raw);
+  const input = result.fieldComparisons.find(item => item.key === "inputTex");
+  assert.equal(input.extendsDeclaredRange, false);
+  assert.equal(input.lowerExtension, 0);
+  assert.equal(input.upperExtension, 0);
+  assert.ok(result.outputComparisons.theoreticalOutputTex.min > 0);
 });
