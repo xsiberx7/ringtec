@@ -99,3 +99,49 @@ test("twist workflow exposes numerical closure values without arbitrary toleranc
   assert.match(source, /Kapanış farkları/);
   assert.match(source, /tolerans veya makine kabul limiti tanımlanmaz/);
 });
+
+test("twist measurement uncertainty propagates repeated tex, TPM and RPM readings", async () => {
+  const { calculateTwistMeasurementErrorPropagation } = await import("../src/ui/twist-screen.js");
+  const result = calculateTwistMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    yarnTex: "20", twistTpm: "800", spindleRpm: "16000",
+    measurements_yarnTex: "19;21",
+    measurements_twistTpm: "799;801",
+    measurements_spindleRpm: "15990;16010"
+  });
+  assert.equal(result.method, "FIRST_ORDER_RSS_INDEPENDENT");
+  assert.equal(result.inputs.length, 3);
+  assert.deepEqual(Object.keys(result.outputs), [
+    "tpi", "nm", "ne", "metricCoefficient", "englishCoefficient", "delivery"
+  ]);
+  for (const output of Object.values(result.outputs)) {
+    assert.ok(Number.isFinite(output.nominal));
+    assert.ok(Number.isFinite(output.combinedStandardUncertainty));
+    assert.ok(Number.isFinite(output.relativePercent));
+    assert.equal(output.contributingInputCount, 3);
+  }
+  assert.ok(result.outputs.delivery.combinedStandardUncertainty > 0);
+  assert.ok(result.outputs.metricCoefficient.combinedStandardUncertainty > 0);
+  assert.equal(result.derivativeStability.delivery.relativeStepFactors.length, 5);
+  assert.ok(Object.isFrozen(result) && Object.isFrozen(result.outputs));
+});
+
+test("twist measurement uncertainty requires at least one repeated series and two readings per series", async () => {
+  const { calculateTwistMeasurementErrorPropagation } = await import("../src/ui/twist-screen.js");
+  const engine = createRieterRingCalculationEngine();
+  const base = { yarnTex: "20", twistTpm: "800", spindleRpm: "16000" };
+  assert.throws(() => calculateTwistMeasurementErrorPropagation(engine, base), /en az bir tekrarlı ölçüm serisi/);
+  assert.throws(() => calculateTwistMeasurementErrorPropagation(engine, {
+    ...base, measurements_yarnTex: "20"
+  }), /en az iki/);
+  assert.throws(() => calculateTwistMeasurementErrorPropagation(engine, {
+    ...base, measurements_twistTpm: "800;0"
+  }));
+});
+
+test("twist measurement report exposes repeated-reading uncertainty and its limitations", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/twist-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Tekrarlı ölçümlerin büküm sonuçlarına belirsizlik yayılımı/);
+  assert.match(source, /Birleşik std\. belirsizlik/);
+  assert.match(source, /ölçüm serilerinin bağımsız olduğu varsayılır/);
+});
