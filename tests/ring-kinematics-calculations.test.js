@@ -20,7 +20,7 @@ test("reference peripheral speed is circumference times spindle frequency", () =
 
 test("ring geometry and spindle kinematics are scalar calculations in the canonical engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 105);
+  assert.equal(engine.list().length, 108);
   assert.ok(Math.abs(engine.run("ring.kinematics.circumference", { ringDiameterMm: 40 }).value - Math.PI * 0.04) < 1e-12);
   assert.equal(engine.run("ring.kinematics.spindle-frequency", { spindleRpm: 18000 }).value, 300);
   assert.ok(Math.abs(engine.run("ring.kinematics.angular-velocity", { spindleRpm: 18000 }).value - 600 * Math.PI) < 1e-10);
