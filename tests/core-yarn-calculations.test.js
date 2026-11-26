@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
 import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
