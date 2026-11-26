@@ -123,3 +123,52 @@ test("drafting screen explains the theoretical mass-flow boundary", async () => 
   assert.match(source, /Fitil giriş kütle akışı/);
   assert.match(source, /ideal ve kayıpsız akış varsayımıyla/);
 });
+
+import { calculateDraftingSensitivity } from "../src/ui/drafting-screen.js";
+
+test("drafting sensitivity returns exact nominal values when uncertainties are zero", () => {
+  const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0"
+  });
+  assert.equal(result.cornerEvaluations, 256);
+  assert.equal(result.ranges.totalDraft.min, result.ranges.totalDraft.max);
+  assert.equal(result.ranges.linearDraft.min, result.ranges.linearDraft.max);
+  assert.equal(result.ranges.theoreticalOutputTex.min, result.ranges.theoreticalOutputTex.max);
+  assert.ok(Math.abs(result.nominalTotalDraft - 6) < 1e-12);
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.ranges));
+});
+
+test("drafting sensitivity propagates tex, diameter and rpm uncertainty through all corners", () => {
+  const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"1,5", diameterUncertaintyPercent:"0,2", rpmUncertaintyPercent:"0,1"
+  });
+  for (const range of Object.values(result.ranges)) {
+    assert.ok(range.min > 0);
+    assert.ok(range.max > range.min);
+    assert.ok(Number.isFinite(range.min) && Number.isFinite(range.max));
+  }
+  assert.equal(result.uncertainty.texPercent, 1.5);
+  assert.equal(result.uncertainty.diameterPercent, 0.2);
+  assert.equal(result.uncertainty.rpmPercent, 0.1);
+});
+
+test("drafting sensitivity rejects invalid nominal and uncertainty inputs", () => {
+  const engine = createRieterRingCalculationEngine();
+  for (const patch of [
+    {texUncertaintyPercent:"100"}, {diameterUncertaintyPercent:"-1"},
+    {rpmUncertaintyPercent:"NaN"}, {frontRollerDiameterMm:"0"}
+  ]) {
+    assert.throws(() => calculateDraftingSensitivity(engine, {
+      ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0", ...patch
+    }));
+  }
+});
+
+test("drafting screen integrates a separate measurement-sensitivity workflow", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /drafting-sensitivity-form/);
+  assert.match(source, /256 köşe hesabı/);
+  assert.match(source, /calculateDraftingSensitivity/);
+});
