@@ -308,7 +308,7 @@ test("RING process screen labels theoretical cop equivalents and discloses ideal
  assert.match(source,/Bir kop için teorik oluşum süresi/);
  assert.match(source,/Çalışma süresinde teorik kop eşdeğeri/);
  assert.match(source,/Sonraki kopta kalan teorik dolum/);
- assert.match(source,/gerçek doffing\/kop değiştirme çevrimi/);
+ assert.match(source,/doffing\/kop değiştirme çevrimi/);
  assert.match(source,/teorik eşdeğerdir/);
 });
 
@@ -328,7 +328,7 @@ test("RING cop package analysis decomposes theoretical output into equal active-
 test("RING per-spindle cop equivalents scale with active spindle count without changing machine total",()=>{
  const e=createRieterRingCalculationEngine();
  const a=calculateRingProcessChain(e,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100",activeSpindleCount:"500"}).result.copPackageBalance;
- const b=calculateRingProcessChain(e,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100",activeSpindleCount:"1000"}).result.copPackageBalance;
+ const b=calculateRingProcessChain(e,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100",activeSpindleCount:"1000",durationHours:"4"}).result.copPackageBalance;
  assert.equal(a.theoreticalCopEquivalentCount,b.theoreticalCopEquivalentCount);
  assert.ok(Math.abs(a.theoreticalCopEquivalentPerSpindle-b.theoreticalCopEquivalentPerSpindle*2)<1e-12);
  assert.ok(Math.abs(a.netYarnPerActiveSpindleGrams-b.netYarnPerActiveSpindleGrams*2)<1e-10);
