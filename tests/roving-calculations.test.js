@@ -39,3 +39,52 @@ test('fitil bobini net kütle ve uzunluk dönüşümleri',()=>{const m=rovingBob
 test('fitil ve iplik bileşeni ilişkisi yalnız matematiksel çekim döndürür',()=>{assert.equal(rovingYarnCountCompatibility(500,20).mathematicalDraft,25);assert.throws(()=>rovingYarnCountCompatibility(20,500));});
 test('fitil hedefi için teorik üretim süresi',()=>{const r=rovingTargetRuntime(120,30);assert.equal(r.runtimeHours,4);assert.equal(r.runtimeMinutes,240);});
 test('sekiz fitil hesap grubunun canonical engine kayıtları',()=>{const ids=createRieterRingCalculationEngine().list().map(x=>x.id);for(const id of ['ring.roving.count-to-tex','ring.roving.total-draft','ring.roving.flyer-twist','ring.roving.production-capacity','ring.roving.bobbin-length','ring.roving.consumption','ring.roving.yarn-count-compatibility','ring.roving.target-runtime'])assert.ok(ids.includes(id),id);});
+
+
+test('fitil hesapları tex, çekim, tüketim ve üretim kütle dengesini korur',()=>{
+ for(const [rovingTex,outputTex,draft,delivery,spindles] of [[190,19,10,20,1000],[300,25,12,24,800],[525,35,15,30,1200]]){
+  const derived=rovingDraftFromTex(rovingTex,outputTex);
+  assert.ok(Math.abs(derived.totalDraft-draft)<1e-12);
+  const feed=rovingFeedSpeed(delivery,draft);
+  assert.ok(Math.abs(rovingTex*feed.rovingFeedSpeedMMin-outputTex*delivery)<1e-10);
+  const usage=rovingConsumptionKgPerHour({rovingTex,deliverySpeedMMin:delivery,totalDraft:draft,spindleCount:spindles});
+  const outputKgPerHour=outputTex*delivery*spindles*60/1000000;
+  assert.ok(Math.abs(usage.theoreticalRovingKgPerHour-outputKgPerHour)<1e-10);
+  assert.ok(Math.abs(usage.requiredRovingKgPerHour-outputKgPerHour)<1e-10);
+ }
+});
+
+test('fitil verim ve kayıp ayrı uygulanır; kayıp yalnız gerekli besleme kütlesini artırır',()=>{
+ const base=rovingConsumptionKgPerHour({rovingTex:190,deliverySpeedMMin:20,totalDraft:10,spindleCount:1000});
+ const scenario=rovingConsumptionKgPerHour({rovingTex:190,deliverySpeedMMin:20,totalDraft:10,spindleCount:1000,efficiencyPercent:80,wastePercent:10});
+ assert.equal(base.theoreticalRovingKgPerHour,22.8);
+ assert.equal(scenario.scenarioOutputKgPerHour,18.24);
+ assert.ok(Math.abs(scenario.requiredRovingKgPerHour-20.266666666666666)<1e-10);
+});
+
+test('fitil dönüşüm ve ters hesaplar farklı birimlerde karşılıklı tutarlıdır',()=>{
+ for(const tex of [12.5,190,590.5,1200]){
+  const counts=rovingTexToCounts(tex);
+  assert.ok(Math.abs(rovingCountToTex(counts.ne,'ne')-tex)<1e-10);
+  assert.ok(Math.abs(rovingCountToTex(counts.nm,'nm')-tex)<1e-10);
+  assert.ok(Math.abs(rovingCountToTex(counts.dtex,'dtex')-tex)<1e-10);
+ }
+ for(const [rpm,twist] of [[600,20],[900,30],[1200,40]]){
+  const delivery=rovingDeliveryFromFlyerTwist(rpm,twist).deliverySpeedMMin;
+  assert.ok(Math.abs(rovingFlyerTwist(rpm,delivery).twistTpm-twist)<1e-12);
+ }
+});
+
+test('fitil türetilmiş sayısal sonuçlarda taşma, sıfıra yuvarlanma ve güvensiz bobin sayısını reddeder',()=>{
+ assert.throws(()=>rovingCountToTex(Number.MAX_VALUE,'nm'),/sonlu/);
+ assert.throws(()=>rovingTexToCounts(Number.MAX_VALUE),/sonlu/);
+ assert.throws(()=>rovingDraftFromTex(Number.MAX_VALUE,Number.MIN_VALUE),/sonlu/);
+ assert.throws(()=>requiredRovingTex(Number.MAX_VALUE,2),/sonlu/);
+ assert.throws(()=>rovingFeedSpeed(Number.MIN_VALUE,Number.MAX_VALUE),/sonlu ve sıfırdan büyük/);
+ assert.throws(()=>rovingConsumptionKgPerHour({rovingTex:Number.MAX_VALUE,deliverySpeedMMin:Number.MAX_VALUE,totalDraft:2,spindleCount:1000}),/sonlu/);
+ assert.throws(()=>rovingProductionKgPerHour({rovingTex:Number.MAX_VALUE,deliverySpeedMMin:Number.MAX_VALUE,activeFlyerCount:1000}),/sonlu/);
+ assert.throws(()=>rovingBobbinLength(Number.MAX_VALUE,Number.MIN_VALUE),/sonlu/);
+ assert.throws(()=>rovingBobbinMassFromLength(Number.MAX_VALUE,Number.MAX_VALUE),/sonlu/);
+ assert.throws(()=>rovingTargetRuntime(Number.MAX_VALUE,Number.MIN_VALUE),/sonlu/);
+ assert.throws(()=>rovingBobbinsForTargetMass(1e16,1),/güvenli tam sayı/);
+});
