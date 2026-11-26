@@ -214,7 +214,9 @@ test("RING measured traveller speed comparison requires ring diameter and accept
  assert.throws(()=>calculateRingProcessChain(e,{...input,travellerRpm:"15800"}),/bilezik çapı da girilmelidir/);
  assert.throws(()=>calculateRingProcessChain(e,{...input,ringDiameterMm:"40"}),/balon çapı veya ölçülen kopça devri/);
  assert.throws(()=>calculateRingProcessChain(e,{...input,ringDiameterMm:"40",travellerRpm:"0"}));
- assert.throws(()=>calculateRingProcessChain(e,{...input,ringDiameterMm:"40",travellerRpm:"15800",balloonMaxDiameterMm:"80"}),/not/);
+ const both=calculateRingProcessChain(e,{...input,ringDiameterMm:"40",travellerRpm:"15800",balloonMaxDiameterMm:"80"}).result;
+ assert.equal(both.geometryKinematics.diameterRatio,2);
+ assert.equal(both.travellerSpeedComparison.rpmDifference,200);
 });
 test("RING process screen labels traveller rpm as a measured external input and avoids slip claims",async()=>{
  const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
