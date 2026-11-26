@@ -730,3 +730,7 @@ Birleşik RING proses zincirine isteğe bağlı ham elastan dtex ve elastan çek
 ## Stage 187 — bilezik ve balon sınır çevresel hız çapraz doğrulaması
 
 Birleşik RING proses ekranına isteğe bağlı ve birlikte girilen nominal bilezik çapı ile maksimum balon çapı girdileri ekle. Kanonik Formula Engine'deki ring kinematiği ve ideal balon geometrisi hesaplarını yeniden kullanarak her iki çap sınırındaki referans çevresel hızları, çap oranını ve hız oranını göster. İdeal dairesel geometri nedeniyle hız oranı/çap oranı kapanış farkını raporla. Bu değerler gerçek kopça hızı, gerçek iplik hızı, balon profili/kararlılığı, gerilim veya sürtünme modeli değildir; makineye özgü limit ya da ayar önerisi üretme. Girdiler isteğe bağlı kalmalı; mevcut proses, elastan ve fitil hesaplamaları korunmalı.
+
+## Stage 188 — ideal kopça noktasal kütle merkezcil kuvvet hesabı
+
+Birleşik RING proses zincirine isteğe bağlı ve birlikte girilen kopça kütlesi (mg) ile doğrulanmış etkin dönme yarıçapı (mm) ekle. Kanonik ring kinematiği modülünde iğ devrinden açısal hız/merkezcil ivme ve SI birim dönüşümleriyle ideal noktasal kütle merkezcil kuvveti F=m·r·ω² hesapla. Kütle veya yarıçap için makine varsayılanı üretme. Sonucu yalnızca ideal kinematik tahmin olarak göster; gerçek kopça hızı/gecikmesi, temas kuvveti, sürtünme, aerodinamik sürükleme, iplik gerilimi, dinamik ring etkileşimi, çalışma limiti veya ayar önerisi çıkarma. İki girdi isteğe bağlı ve birlikte zorunlu olmalı; mevcut proses ve geometri hesapları korunmalı.
