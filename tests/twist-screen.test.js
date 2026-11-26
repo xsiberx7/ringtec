@@ -63,3 +63,12 @@ test("screen reports local calculation history storage status", async () => {
   assert.match(source, /id="twist-history-status" role="status"/);
   assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
 });
+
+test("twist workflow rejects coercible or ambiguous numeric strings", () => {
+ const engine = createRieterRingCalculationEngine();
+ for (const value of ["0x14", "1,2.3", "true", " ", true, null]) {
+  assert.throws(() => calculateTwistResults(engine, {
+   yarnTex: value, twistTpm: "800", spindleRpm: "16000"
+  }));
+ }
+});
