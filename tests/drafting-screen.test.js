@@ -747,7 +747,7 @@ test("lag-one autocorrelation is unavailable for short or constant adjacent sequ
   }).rows[0].sequenceTrend;
   assert.equal(two.lagOneAutocorrelation, null);
   const three = calculateDraftingMeasurementSeries({
-    ...forward, measurements_inputTex:"100;100;101"
+    ...forward, measurements_inputTex:"100;101;103"
   }).rows[0].sequenceTrend;
   assert.ok(Number.isFinite(three.lagOneAutocorrelation));
 });
