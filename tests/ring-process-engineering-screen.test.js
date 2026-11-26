@@ -78,6 +78,26 @@ test("integrated engineering screen documents cross-module closure without machi
  assert.match(source,/keyfî tolerans veya makine kabul limiti değildir/);
 });
 
+test("RING measured intermediate speed reconciles two draft stages with direct total draft",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const result=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12",measuredIntermediateRovingSpeedMMin:"15",measuredYarnDeliverySpeedMMin:"18"}).result;
+ const a=result.rovingBalance.measuredDraftStageAnalysis;
+ assert.equal(a.firstStageDraft,1.25);
+ assert.equal(a.secondStageDraft,1.2);
+ assert.equal(a.directDraft,1.5);
+ assert.equal(a.compoundedDraft,1.5);
+ assert.ok(Math.abs(a.stageDraftClosureDifference)<1e-12);
+ assert.ok(Math.abs(a.stageDraftClosureRelativePercent)<1e-10);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"30",measuredIntermediateRovingSpeedMMin:"15"}),/ölçülen fitil besleme ve iplik çıkış hızları/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12",measuredIntermediateRovingSpeedMMin:"0",measuredYarnDeliverySpeedMMin:"18"}),/pozitif sayı/);
+});
+test("RING process screen exposes measured intermediate draft stage comparison",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Ölçülen ara çekim hızı/);
+ assert.match(source,/Birinci kademe çekimi/);
+ assert.match(source,/Kademeli toplam çekim/);
+ assert.match(source,/silindir konumu, gerçek çekim zonu veya ayar önerisi/);
+});
 test("RING measured delivery and roving feed speeds reconcile the measured draft and mass flow",()=>{
  const engine=createRieterRingCalculationEngine();
  const measuredDelivery=calculateRingProcessChain(engine,{...input,measuredYarnDeliverySpeedMMin:"18"}).result;
