@@ -71,6 +71,27 @@ test("G38 brochure suction and compressed-air discrepancies remain documented by
   assert.ok(en.equipmentNotes.some(note => note.includes("p.31 electrical power table") && note.includes("1,488–1,632")));
 });
 
+
+test("G37 is a source-versioned Rieter ring machine with distinct 1200-spindle configuration", () => {
+  const g37 = getRieterRingMachineReference("g37");
+  assert.ok(g37);
+  assert.equal(g37.machineFamily, "RING");
+  assert.equal(g37.technology, "ring");
+  const tr = g37.sourceRecords.find(({ id }) => id === "g37-brochure-v7-tr");
+  const en = g37.sourceRecords.find(({ id }) => id === "g37-brochure-v7-en");
+  const portfolio = g37.sourceRecords.find(({ id }) => id === "g37-ring-portfolio-v2");
+  assert.ok(tr && en && portfolio);
+  assert.equal(tr.revision, "V7, Turkish");
+  assert.equal(en.revision, "V7, English");
+  assert.equal(tr.specifications.find(({ key }) => key === "maximumSpindlesAt70mmGauge").value, 1824);
+  assert.equal(tr.specifications.find(({ key }) => key === "maximumSpindlesAt75mmGauge").value, 1632);
+  assert.equal(tr.specifications.find(({ key }) => key === "twistRange").value, "400–3000");
+  assert.equal(tr.variants.find(({ id }) => id === "SE").specifications.find(({ key }) => key === "mechanicalDraft").value, "12–95");
+  assert.ok(tr.equipmentNotes.some(note => note.includes("separate G 37 1200 economic configuration")));
+  assert.match(portfolio.evidenceScope, /semi-electronic ring spinning machine/);
+  assert.ok(Object.isFrozen(g37.sourceRecords));
+});
+
 test("G38 source catalog is immutable and unknown models are not guessed", () => {
   const g38 = getRieterRingMachineReference("G38");
   assert.ok(Object.isFrozen(g38));
