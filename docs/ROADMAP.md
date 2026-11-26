@@ -654,3 +654,8 @@ Kovaryans destekli birinci dereceden hata yayılımına, korelasyon matrisinin C
 ## Stage 171 — kovaryans katkı bütçesi ve ölçüm değişkenliği ayrıştırması
 
 Birinci dereceden hata yayılımı raporunda her çıktı için bağımsız varyans toplamını, bunun standart sapma karşılığını ve korelasyon/kovaryans terimlerinin varyans üzerindeki net düzeltmesini ayrı göster. Kovaryans düzeltmesini bağımsız varyans toplamına göre yüzde olarak raporla; pozitif ve negatif etkinin birleşik standart sonucu hangi yönde değiştirdiğini açıkla. Korelasyon girilmediğinde düzeltme sıfır olmalı ve mevcut RSS sonucu değişmemeli. Bu ayrıştırma ölçüm belirsizliği bütçesinin yalnızca mevcut tekrarlı ölçüm girdileri ve kullanıcı tarafından sağlanan korelasyonlarla sınırlı yaklaşık bileşenidir; sistematik etkileri, kalibrasyonu veya tam belirsizlik bütçesini kapsamaz.
+
+
+## Stage 172 — ölçüm serilerinde sağlam istatistik ve aykırı gözlem taraması
+
+Her ölçüm serisi için medyan ve MAD (medyan mutlak sapma) hesapla. En az üç gözlem ve MAD sıfırdan farklı olduğunda modified z-skorunu 0.6744897501960817 × (x − medyan) / MAD olarak üret; mutlak skor 3,5 değerini aşan konumları yalnızca inceleme amacıyla işaretle. MAD sıfır olduğunda skorları tanımsız bırak ve otomatik işaretleme yapma. Ham ortalama, standart sapma, min–maks, nominal sapma ve mevcut mühendislik hesaplarının girdileri değiştirilmeden korunur; hiçbir ölçüm otomatik silinmez, düzeltilmez veya reddedilmez. Bu eşik evrensel proses sınırı ya da uygunsuzluk kararı değildir.
