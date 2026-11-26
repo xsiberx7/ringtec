@@ -119,6 +119,44 @@ export function calculateCoreYarnProcessBalance(engine, input) {
   return Object.freeze({ result, traces: Object.freeze(traces) });
 }
 
+export function calculateCoreYarnReverseDesign(engine, input) {
+  const targetTotalTex = number(input.targetTotalTex, "Hedef nihai iplik tex");
+  const finalElastanePercent = number(input.finalElastanePercent, "Final elastan yüzdesi");
+  const undraftedElastaneTex = number(input.undraftedElastaneTex, "Beslenen elastan tex");
+  const rovingTotalDraft = number(input.rovingTotalDraft, "Fitil toplam çekim");
+  const deliverySpeedMMin = number(input.deliverySpeedMMin, "Ring çıkış hızı");
+  const spindleCount = number(input.spindleCount, "Aktif iğ sayısı");
+  if (finalElastanePercent >= 100) throw new Error("Final elastan yüzdesi 100'den küçük olmalıdır.");
+  if (spindleCount % 1 !== 0) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
+  const finalElastaneTex = targetTotalTex * finalElastanePercent / 100;
+  const sheathTex = targetTotalTex - finalElastaneTex;
+  const elastaneDraftRatio = undraftedElastaneTex / finalElastaneTex;
+  if (elastaneDraftRatio <= 1) throw new Error("Girilen elastan tex ve hedef oran, 1'den büyük bir elastan çekim oranı üretmiyor.");
+  if (rovingTotalDraft <= 1) throw new Error("Fitil toplam çekim 1'den büyük olmalıdır.");
+  const traces = [];
+  const requiredRoving = engine.run("ring.roving.required-tex", { outputTex: sheathTex, totalDraft: rovingTotalDraft });
+  const rovingFeed = engine.run("ring.roving.feed-speed", { deliverySpeedMMin, totalDraft: rovingTotalDraft });
+  const elastaneFeed = engine.run("ring.core-yarn.feed-speed", { deliverySpeedMMin, draftRatio: elastaneDraftRatio });
+  const finalElastane = engine.run("ring.core-yarn.final-elastane-from-draft", { undraftedElastaneTex, draftRatio: elastaneDraftRatio });
+  const totalTex = engine.run("ring.core-yarn.total-tex-from-components", { sheathTex, undraftedElastaneTex, elastaneDraftRatio });
+  const production = engine.run("ring.core-yarn.total-consumption", {
+    sheathTex, finalElastaneTex: finalElastane.value, deliverySpeedMMin, spindleCount, efficiencyPercent: 100
+  });
+  const independentProduction = engine.run("ring.production.theoretical", { yarnTex: targetTotalTex, deliverySpeedMMin, spindleCount });
+  traces.push(requiredRoving, rovingFeed, elastaneFeed, finalElastane, totalTex, production, independentProduction);
+  const result = Object.freeze({
+    targetTotalTex, finalElastanePercent, finalElastaneTex: finalElastane.value,
+    sheathTex, requiredRovingTex: requiredRoving.value, undraftedElastaneTex,
+    elastaneDraftRatio, rovingTotalDraft, rovingFeedSpeedMMin: rovingFeed.value,
+    elastaneFeedSpeedMMin: elastaneFeed.value, reconstructedTotalTex: totalTex.value,
+    totalTexDifference: totalTex.value - targetTotalTex,
+    componentProductionKgPerHour: production.value,
+    independentProductionKgPerHour: independentProduction.value,
+    productionDifferenceKgPerHour: production.value - independentProduction.value
+  });
+  return Object.freeze({ result, traces: Object.freeze(traces) });
+}
+
 export function renderCoreYarnCountScreen(engine, app) {
   const storage = getCalculationHistoryStorage();
   app.innerHTML = `
@@ -144,6 +182,17 @@ export function renderCoreYarnCountScreen(engine, app) {
  </div><p class="hint">Çekim oranı = ring çıkış hızı / elastan besleme hızı. Oran 1'den büyük olmalıdır. Kılıf değeri nihai iplikteki kılıf bileşenini temsil eder.</p>
  <button class="primary" type="submit">Nihai iplik numarasını hesapla</button><p class="error" id="core-count-components-error" role="alert" hidden></p></form>
  <section id="core-count-components-result" class="results" aria-live="polite" hidden></section></section>
+ <section class="subpanel"><h3>4. Nihai iplikten geriye doğru proses hesabı</h3>
+ <p class="hint">Hedef nihai tex ve final elastan yüzdesinden kılıf tex, gerekli fitil tex, elastan çekim oranı ve iki besleme hızı hesaplanır. Bu matematiksel ters çözüm makine uygunluğu veya ayar tavsiyesi değildir.</p>
+ <form id="core-reverse-design-form" novalidate><div class="grid">
+ <label>Hedef nihai iplik (tex)<input name="targetTotalTex" inputmode="decimal" required></label>
+ <label>Final elastan oranı (%)<input name="finalElastanePercent" inputmode="decimal" required></label>
+ <label>Beslenen elastan (çekim öncesi tex)<input name="undraftedElastaneTex" inputmode="decimal" required></label>
+ <label>Fitil toplam çekim (kat)<input name="rovingTotalDraft" inputmode="decimal" required></label>
+ <label>Ring çıkış hızı (m/dak)<input name="deliverySpeedMMin" inputmode="decimal" required></label>
+ <label>Aktif iğ sayısı<input name="spindleCount" inputmode="numeric" required></label>
+ </div><button class="primary" type="submit">Ters proses hesabını yap</button><p class="error" id="core-reverse-design-error" role="alert" hidden></p></form>
+ <section id="core-reverse-design-result" class="results" aria-live="polite" hidden></section></section>
  <section class="subpanel"><h3>3. Fitil–elastan–ring birleşik kütle dengesi</h3>
  <p class="hint">Fitil beslemesini kılıf çıkışıyla, elastan beslemesini çekim sonrası bileşenle ve toplam bileşen akışını bağımsız ring üretimiyle karşılaştırır. Veriler kullanıcı tarafından girilir.</p>
  <form id="core-process-balance-form" novalidate><div class="grid">
@@ -228,6 +277,35 @@ export function renderCoreYarnCountScreen(engine, app) {
     } catch (err) {
       balanceError.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
       balanceError.hidden = false;
+    }
+  });
+
+  const reverseForm = app.querySelector("#core-reverse-design-form");
+  const reverseError = app.querySelector("#core-reverse-design-error");
+  const reverseOutput = app.querySelector("#core-reverse-design-result");
+  reverseForm.addEventListener("submit", event => {
+    event.preventDefault(); reverseError.hidden = true; reverseOutput.hidden = true;
+    try {
+      const calculation = calculateCoreYarnReverseDesign(engine, Object.fromEntries(new FormData(reverseForm).entries()));
+      const r = calculation.result;
+      reverseOutput.innerHTML = `
+       <div class="results-grid">
+        <article class="metric"><span>Gerekli kılıf tex</span><strong>${fmt(r.sheathTex)} tex</strong></article>
+        <article class="metric"><span>Gerekli fitil tex</span><strong>${fmt(r.requiredRovingTex)} tex</strong></article>
+        <article class="metric"><span>Gerekli elastan çekim oranı</span><strong>${fmt(r.elastaneDraftRatio)} kat</strong></article>
+        <article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.rovingFeedSpeedMMin)} m/dak</strong></article>
+        <article class="metric"><span>Elastan besleme hızı</span><strong>${fmt(r.elastaneFeedSpeedMMin)} m/dak</strong></article>
+        <article class="metric"><span>Yeniden hesaplanan nihai tex</span><strong>${fmt(r.reconstructedTotalTex)} tex</strong></article>
+        <article class="metric"><span>Nihai tex kapanış farkı</span><strong>${fmt(r.totalTexDifference)} tex</strong></article>
+        <article class="metric"><span>Teorik bileşen üretimi</span><strong>${fmt(r.componentProductionKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Bağımsız ring üretimi</span><strong>${fmt(r.independentProductionKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Üretim kapanış farkı</span><strong>${fmt(r.productionDifferenceKgPerHour)} kg/saat</strong></article>
+       </div><p class="hint">Ters hesap yalnızca girilen hedef ve çekim varsayımlarının matematiksel çözümüdür. Gerçek makine limiti, proses kararlılığı veya malzeme uygunluğu değerlendirmesi yapmaz.</p>
+       ` + renderCalculationTraceList(calculation.traces);
+      reverseOutput.hidden = false;
+    } catch (err) {
+      reverseError.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
+      reverseError.hidden = false;
     }
   });
 
