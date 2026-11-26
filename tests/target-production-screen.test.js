@@ -133,6 +133,6 @@ test("target production uncertainty validates repeated series and documents excl
   }), /100'den küçük/);
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/target-production-screen.js", import.meta.url), "utf8");
-  assert.match(source, /tam takım adedi ve takım üstü miktar ayrık\/tamsayılı sonuç/);
+  assert.match(source, /[Tt]am takım adedi ve takım üstü miktar ayrık\/tamsayılı sonuç/);
   assert.match(source, /aktif iğ adedi sabit kabul edilir/);
 });
