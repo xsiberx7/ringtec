@@ -57,12 +57,16 @@ export function calculateRingProcessChain(engine, input) {
  const travellerMassInput=String(input.travellerMassMg??"").trim();
  const travellerRadiusInput=String(input.travellerEffectiveRadiusMm??"").trim();
  const travellerRpmInput=String(input.travellerRpm??"").trim();
+ const copGrossInput=String(input.copGrossGrams??"").trim();
+ const copTareInput=String(input.copTareGrams??"").trim();
+ const copCountInput=String(input.copCount??"").trim();
  let rovingBalance=null;
  let coreYarnBalance=null;
  let elastaneFeedBalance=null;
  let geometryKinematics=null;
  let travellerForce=null;
  let travellerSpeedComparison=null;
+ let copPackageBalance=null;
  const rovingTraces=[];
  const coreYarnTraces=[];
  if(rovingTexInput){
@@ -127,6 +131,20 @@ export function calculateRingProcessChain(engine, input) {
    coreYarnTraces.push(ringCircumference,spindleReferenceSpeed,travellerMeasuredSpeed);
   }
  }
+ if(Boolean(copGrossInput)+Boolean(copTareInput)+Boolean(copCountInput) !== 0 && !(copGrossInput&&copTareInput&&copCountInput)) throw new Error("Dolu kop ağırlığı, boş masura darası ve kop adedi birlikte girilmelidir.");
+ if(copGrossInput){
+  const grossBobbinGrams=read(copGrossInput,"Dolu kop ağırlığı");
+  const cardboardTubeTareGrams=read(copTareInput,"Boş masura darası",true);
+  const bobbinCount=read(copCountInput,"Kop adedi");
+  if(!Number.isInteger(bobbinCount)) throw new Error("Kop adedi tam sayı olmalıdır.");
+  const netCop=engine.run("ring.package.net-cop-weight",{grossBobbinGrams,cardboardTubeTareGrams});
+  const totalMass=engine.run("ring.package.total-net-yarn-mass",{grossBobbinGrams,cardboardTubeTareGrams,bobbinCount});
+  const lengthPerCopM=netCop.value*1000/yarnTex;
+  const totalLengthM=lengthPerCopM*bobbinCount;
+  const calculatedLengthMassKg=totalLengthM*yarnTex/1_000_000;
+  copPackageBalance=Object.freeze({grossBobbinGrams,cardboardTubeTareGrams,bobbinCount,netCopGrams:netCop.value,totalNetMassKg:totalMass.value,lengthPerCopM,totalLengthM,calculatedLengthMassKg,productionDurationNetKg:duration.value,massDifferenceKg:totalMass.value-duration.value,relativeMassDifferencePercent:duration.value===0?null:Math.abs(totalMass.value-duration.value)/duration.value*100});
+  coreYarnTraces.push(netCop,totalMass);
+ }
  if(Boolean(travellerMassInput)!==Boolean(travellerRadiusInput)) throw new Error("Kopça kütlesi ve etkin dönme yarıçapı birlikte girilmelidir.");
  if(travellerMassInput){
   const travellerMassMg=read(travellerMassInput,"Kopça kütlesi");
@@ -155,7 +173,8 @@ export function calculateRingProcessChain(engine, input) {
   ...(elastaneFeedBalance&&elastaneFeedBalance.enteredFinalElastaneTexDifference!==null?{elastaneFinalTexDifference:elastaneFeedBalance.enteredFinalElastaneTexDifference}:{}),
   ...(geometryKinematics?{ringBalloonSpeedRatioDifference:geometryKinematics.speedRatio-geometryKinematics.diameterRatio}:{}),
   ...(travellerForce?{travellerForceReconstructionN:travellerForce.idealCentripetalForceN-(travellerForce.travellerMassMg/1_000_000)*(travellerForce.effectiveRadiusMm/1000)*travellerForce.centripetalAccelerationMPerSec2}:{}),
-  ...(travellerSpeedComparison?{travellerPeripheralSpeedReconstructionMPerSec:travellerSpeedComparison.spindleReferencePeripheralSpeedMPerSec-travellerSpeedComparison.travellerMeasuredPeripheralSpeedMPerSec-travellerSpeedComparison.peripheralSpeedDifferenceMPerSec}:{})
+  ...(travellerSpeedComparison?{travellerPeripheralSpeedReconstructionMPerSec:travellerSpeedComparison.spindleReferencePeripheralSpeedMPerSec-travellerSpeedComparison.travellerMeasuredPeripheralSpeedMPerSec-travellerSpeedComparison.peripheralSpeedDifferenceMPerSec}:{}),
+  ...(copPackageBalance?{copPackageLengthMassDifferenceKg:copPackageBalance.calculatedLengthMassKg-copPackageBalance.totalNetMassKg}:{})
  });
  return Object.freeze({result:Object.freeze({
   deliverySpeedMMin:delivery.value,theoreticalKgPerHour:theoretical.value,
@@ -165,7 +184,7 @@ export function calculateRingProcessChain(engine, input) {
   yarnNm:countNm.value,yarnNe:countNe.value,nmRoundTripTex:nmRoundTrip.value,neRoundTripTex:neRoundTrip.value,
   twistTpi:twistTpi.value,twistDeliverySpeedMMin:twistDelivery.value,reverseTwistTpm:reverseTwist.value,
   reverseTwistDeliverySpeedMMin:reverseTwistDelivery.value,independentTheoreticalKgPerHour:independentProduction.value,productionFromCountSystems,closure,
-  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance,coreYarnBalance,elastaneFeedBalance,geometryKinematics,travellerForce,travellerSpeedComparison
+  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance,coreYarnBalance,elastaneFeedBalance,geometryKinematics,travellerForce,travellerSpeedComparison,copPackageBalance
  }),traces:Object.freeze(traces)});
 }
 
@@ -186,6 +205,9 @@ export function renderRingProcessEngineeringScreen(engine, app) {
     <label>Kopça kütlesi (mg · isteğe bağlı)<input name="travellerMassMg" inputmode="decimal" placeholder="Ölçülmüş / doğrulanmış kütle"></label>
     <label>Kopça etkin dönme yarıçapı (mm · isteğe bağlı)<input name="travellerEffectiveRadiusMm" inputmode="decimal" placeholder="Doğrulanmış etkin yarıçap"></label>
     <label>Ölçülen kopça devri (dev/dak · isteğe bağlı)<input name="travellerRpm" inputmode="decimal" placeholder="Harici ölçüm / doğrulanmış veri"></label>
+    <label>Dolu kop ağırlığı (g · isteğe bağlı)<input name="copGrossGrams" inputmode="decimal" placeholder="Tartılmış dolu kop"></label>
+    <label>Boş masura darası (g · isteğe bağlı)<input name="copTareGrams" inputmode="decimal" placeholder="Tartılmış boş masura"></label>
+    <label>Kop adedi (isteğe bağlı)<input name="copCount" inputmode="numeric" placeholder="Tartılan kop adedi"></label>
     <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
     <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
     <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ adedi" required></label>
@@ -199,7 +221,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
    <p id="ring-process-error" class="error" role="alert" hidden></p>
   </form>
   <section id="ring-process-result" class="results" aria-live="polite" hidden></section>
-  <p class="disclaimer">Ölçülen kopça devri girilirse bu ölçümün bilezik çapındaki çevresel hız karşılığı iğ referans hızıyla karşılaştırılır; devir farkı gerçek kayma, kopça gecikmesi veya gerilim modeli değildir. Kopça kütlesi ve etkin dönme yarıçapı birlikte girilirse F=m·r·ω² ile ideal noktasal kütle modeli hesaplanır; bu değer gerçek kopça hızı, temas kuvveti, iplik gerilimi veya makine çalışma limiti değildir. Bilezik ve balon çapı girilirse yalnızca nominal dairesel geometriden türetilen referans çevresel hızlar karşılaştırılır; bunlar gerçek kopça/ iplik hızı veya balon kararlılığı değildir. Balon çapı için bilezik çapı da gereklidir; bilezik çapı tek başına yalnızca ölçülen kopça devri karşılaştırmasında kullanılabilir. Çıkış hızı = iğ devri / büküm kabulüyle teorik hesap yapılır. Üretim, tex doğrusal yoğunluğu ve aktif iğ sayısına dayanır. Bu ekran kopça gerçek hızı, makine kapasite limiti, kalite sonucu veya üretim garantisi çıkarmaz. Rieter modeline özgü değerler kullanıcı tarafından doğrulanmalıdır.</p>
+  <p class="disclaimer">Ölçülen kopça devri girilirse bu ölçümün bilezik çapındaki çevresel hız karşılığı iğ referans hızıyla karşılaştırılır; devir farkı gerçek kayma, kopça gecikmesi veya gerilim modeli değildir. Kopça kütlesi ve etkin dönme yarıçapı birlikte girilirse F=m·r·ω² ile ideal noktasal kütle modeli hesaplanır; bu değer gerçek kopça hızı, temas kuvveti, iplik gerilimi veya makine çalışma limiti değildir. Dolu kop, boş masura darası ve kop adedi birlikte girilirse net kop kütlesi, toplam paket kütlesi ve tex üzerinden teorik iplik uzunluğu hesaplanır. Paket kütlesi girilen çalışma süresinin senaryolu net üretimiyle karşılaştırılır; bu fark paketleme/fire ölçümü veya kalite kabul sonucu değildir. Bilezik ve balon çapı girilirse yalnızca nominal dairesel geometriden türetilen referans çevresel hızlar karşılaştırılır; bunlar gerçek kopça/ iplik hızı veya balon kararlılığı değildir. Balon çapı için bilezik çapı da gereklidir; bilezik çapı tek başına yalnızca ölçülen kopça devri karşılaştırmasında kullanılabilir. Çıkış hızı = iğ devri / büküm kabulüyle teorik hesap yapılır. Üretim, tex doğrusal yoğunluğu ve aktif iğ sayısına dayanır. Bu ekran kopça gerçek hızı, makine kapasite limiti, kalite sonucu veya üretim garantisi çıkarmaz. Rieter modeline özgü değerler kullanıcı tarafından doğrulanmalıdır.</p>
  </section>`;
  const form=app.querySelector("#ring-process-form"),error=app.querySelector("#ring-process-error"),output=app.querySelector("#ring-process-result");
  form.addEventListener("submit",event=>{
@@ -216,6 +238,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
      <article class="metric"><span>Girilen süre için net miktar</span><strong>${fmt(r.totalNetKg)} kg</strong><small>${fmt(r.durationHours)} saat</small></article>
      ${r.geometryKinematics?`<article class="metric"><span>Bilezik çapında referans hız</span><strong>${fmt(r.geometryKinematics.ringReferenceSpeedMPerSec)} m/s</strong></article><article class="metric"><span>Balon maksimum çap sınırında hız</span><strong>${fmt(r.geometryKinematics.balloonBoundarySpeedMPerSec)} m/s</strong></article><article class="metric"><span>Balon / bilezik çap oranı</span><strong>${fmt(r.geometryKinematics.diameterRatio)}</strong></article><article class="metric"><span>Çevresel hız oranı</span><strong>${fmt(r.geometryKinematics.speedRatio)}</strong><small>İdeal dairesel geometri oranı</small></article>`:""}
      ${r.travellerSpeedComparison?`<article class="metric"><span>İğ referans çevresel hızı</span><strong>${fmt(r.travellerSpeedComparison.spindleReferencePeripheralSpeedMPerSec)} m/s</strong></article><article class="metric"><span>Ölçülen kopça devrinden çevresel hız</span><strong>${fmt(r.travellerSpeedComparison.travellerMeasuredPeripheralSpeedMPerSec)} m/s</strong></article><article class="metric"><span>İğ − kopça devir farkı</span><strong>${fmt(r.travellerSpeedComparison.rpmDifference)} dev/dak</strong></article><article class="metric"><span>İğ − kopça çevresel hız farkı</span><strong>${fmt(r.travellerSpeedComparison.peripheralSpeedDifferenceMPerSec)} m/s</strong><small>Bağıl devir farkı: ${fmt(r.travellerSpeedComparison.relativeRpmDifferencePercent)}%</small></article>`:""}
+     ${r.copPackageBalance?`<article class="metric"><span>Bir kop net iplik kütlesi</span><strong>${fmt(r.copPackageBalance.netCopGrams)} g</strong><small>Dolu kop − boş masura darası</small></article><article class="metric"><span>Toplam kop net iplik kütlesi</span><strong>${fmt(r.copPackageBalance.totalNetMassKg)} kg</strong><small>${fmt(r.copPackageBalance.bobbinCount)} kop</small></article><article class="metric"><span>Bir kop teorik iplik uzunluğu</span><strong>${fmt(r.copPackageBalance.lengthPerCopM)} m</strong></article><article class="metric"><span>Toplam teorik iplik uzunluğu</span><strong>${fmt(r.copPackageBalance.totalLengthM)} m</strong></article><article class="metric"><span>Uzunluk × tex kütle kontrolü</span><strong>${fmt(r.copPackageBalance.calculatedLengthMassKg)} kg</strong><small>Kop kütlesi farkı: ${fmt(r.closure.copPackageLengthMassDifferenceKg)} kg</small></article><article class="metric"><span>Üretim süresi net miktarıyla fark</span><strong>${fmt(r.copPackageBalance.massDifferenceKg)} kg</strong><small>Bağıl fark: ${fmt(r.copPackageBalance.relativeMassDifferencePercent)}%</small></article>`:""}
      ${r.travellerForce?`<article class="metric"><span>İdeal merkezcil ivme</span><strong>${fmt(r.travellerForce.centripetalAccelerationMPerSec2)} m/s²</strong></article><article class="metric"><span>İdeal noktasal kütle merkezcil kuvveti</span><strong>${fmt(r.travellerForce.idealCentripetalForceN)} N</strong><small>${fmt(r.travellerForce.idealCentripetalForceMilliN)} mN · gerçek kopça kuvveti değildir</small></article>`:""}
      <article class="metric"><span>İğ frekansı</span><strong>${fmt(r.spindleFrequencyHz)} Hz</strong></article>
      <article class="metric"><span>İğ açısal hızı</span><strong>${fmt(r.angularVelocityRadPerSec)} rad/s</strong></article>
