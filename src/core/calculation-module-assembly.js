@@ -151,6 +151,7 @@ function assembleCalculationModules(modules) {
     }));
   }
   return Object.freeze({
+    schemaVersion: 1,
     modules: Object.freeze(inventory),
     definitions: Object.freeze(definitions),
     moduleCount: inventory.length,
@@ -168,5 +169,98 @@ export function describeCalculationModules(modules) {
     modules: assembly.modules,
     moduleCount: assembly.moduleCount,
     calculationCount: assembly.calculationCount
+  });
+}
+
+
+function readInventoryField(object, key, label) {
+  if (!object || typeof object !== "object" || Array.isArray(object)) throw new Error(label + " must be an object.");
+  const prototype = Object.getPrototypeOf(object);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error(label + " must be a plain object.");
+  const descriptor = Object.getOwnPropertyDescriptor(object, key);
+  if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw new Error(label + " field must be an enumerable data property: " + key);
+  return descriptor.value;
+}
+
+function snapshotInventory(inventory, label) {
+  const schemaVersion = readInventoryField(inventory, "schemaVersion", label);
+  const modulesValue = readInventoryField(inventory, "modules", label);
+  const moduleCount = readInventoryField(inventory, "moduleCount", label);
+  const calculationCount = readInventoryField(inventory, "calculationCount", label);
+  if (schemaVersion !== 1) throw new Error(label + " has an unsupported schema version.");
+  const rawModules = snapshotArray(modulesValue, label + " modules");
+  const names = new Set();
+  const owners = new Map();
+  const modules = rawModules.map((rawModule) => {
+    const name = readInventoryField(rawModule, "name", label + " module");
+    const dependencies = snapshotArray(readInventoryField(rawModule, "dependsOn", label + " module"), label + " dependencies");
+    const ids = snapshotArray(readInventoryField(rawModule, "calculationIds", label + " module"), label + " calculation IDs");
+    const count = readInventoryField(rawModule, "calculationCount", label + " module");
+    if (typeof name !== "string" || !name.trim() || name !== name.trim() || names.has(name)) throw new Error(label + " contains an invalid or duplicate module name.");
+    names.add(name);
+    if (!Number.isSafeInteger(count) || count !== ids.length) throw new Error(label + " module calculation count is inconsistent: " + name);
+    const seenDependencies = new Set();
+    for (const dependency of dependencies) {
+      if (typeof dependency !== "string" || !dependency.trim() || dependency !== dependency.trim() || seenDependencies.has(dependency) || dependency === name) {
+        throw new Error(label + " contains invalid dependencies for module: " + name);
+      }
+      seenDependencies.add(dependency);
+    }
+    const seenIds = new Set();
+    for (const id of ids) {
+      if (typeof id !== "string" || !CALCULATION_ID.test(id) || seenIds.has(id) || owners.has(id)) throw new Error(label + " contains an invalid or duplicate calculation ID: " + id);
+      seenIds.add(id);
+      owners.set(id, name);
+    }
+    return { name, dependsOn: dependencies, calculationIds: ids };
+  });
+  if (!Number.isSafeInteger(moduleCount) || moduleCount !== modules.length) throw new Error(label + " module count is inconsistent.");
+  if (!Number.isSafeInteger(calculationCount) || calculationCount !== owners.size) throw new Error(label + " calculation count is inconsistent.");
+  const positions = new Map(modules.map((module, index) => [module.name, index]));
+  for (let index = 0; index < modules.length; index++) {
+    for (const dependency of modules[index].dependsOn) {
+      if (!positions.has(dependency) || positions.get(dependency) >= index) throw new Error(label + " contains an unknown or out-of-order dependency: " + dependency);
+    }
+  }
+  return { modules, owners };
+}
+
+export function compareCalculationModuleInventories(previousInventory, currentInventory) {
+  const previous = snapshotInventory(previousInventory, "Previous calculation inventory");
+  const current = snapshotInventory(currentInventory, "Current calculation inventory");
+  const previousNames = new Set(previous.modules.map((module) => module.name));
+  const currentNames = new Set(current.modules.map((module) => module.name));
+  const addedModules = current.modules.filter((module) => !previousNames.has(module.name)).map((module) => module.name);
+  const removedModules = previous.modules.filter((module) => !currentNames.has(module.name)).map((module) => module.name);
+  const previousIds = new Set(previous.owners.keys());
+  const currentIds = new Set(current.owners.keys());
+  const addedCalculations = [...current.owners.keys()].filter((id) => !previousIds.has(id));
+  const removedCalculations = [...previous.owners.keys()].filter((id) => !currentIds.has(id));
+  const movedCalculations = [...current.owners.entries()]
+    .filter(([id, owner]) => previous.owners.has(id) && previous.owners.get(id) !== owner)
+    .map(([id, to]) => Object.freeze({ id, from: previous.owners.get(id), to }));
+  const changedDependencies = current.modules
+    .filter((module) => previousNames.has(module.name))
+    .filter((module) => {
+      const oldModule = previous.modules.find((entry) => entry.name === module.name);
+      return oldModule.dependsOn.length !== module.dependsOn.length ||
+        oldModule.dependsOn.some((dependency, index) => dependency !== module.dependsOn[index]);
+    })
+    .map((module) => {
+      const oldModule = previous.modules.find((entry) => entry.name === module.name);
+      return Object.freeze({ module: module.name, previous: Object.freeze([...oldModule.dependsOn]), current: Object.freeze([...module.dependsOn]) });
+    });
+  const previousCommonOrder = previous.modules.map((module) => module.name).filter((name) => currentNames.has(name));
+  const currentCommonOrder = current.modules.map((module) => module.name).filter((name) => previousNames.has(name));
+  const moduleOrderChanged = previousCommonOrder.some((name, index) => name !== currentCommonOrder[index]);
+  return Object.freeze({
+    schemaVersion: 1,
+    addedModules: Object.freeze(addedModules),
+    removedModules: Object.freeze(removedModules),
+    addedCalculations: Object.freeze(addedCalculations),
+    removedCalculations: Object.freeze(removedCalculations),
+    movedCalculations: Object.freeze(movedCalculations),
+    changedDependencies: Object.freeze(changedDependencies),
+    moduleOrderChanged
   });
 }

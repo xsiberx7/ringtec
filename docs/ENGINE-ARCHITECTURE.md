@@ -49,3 +49,7 @@ Module descriptors may declare explicit `dependsOn` module names. Assembly valid
 
 ## Immutable module ownership inventory (Stage 83)
 The assembly layer exposes a read-only module inventory derived from the same validated assembly pass used for registration. Each module entry reports its stable name, declared dependencies, ordered calculation IDs and count; the top-level snapshot reports module and calculation totals. It intentionally excludes formula bodies, input schemas and executor functions. All inventory levels and arrays are frozen, and invalid ownership/dependency graphs cannot produce an inventory.
+
+
+## Versioned calculation catalogue comparison (Stage 84)
+Module inventories carry schema version 1. The comparison API validates both snapshots and reports added/removed modules, added/removed calculation IDs, ownership moves, changed dependency declarations and relative order changes among modules present in both snapshots. The result is immutable. Malformed counts, duplicate IDs, invalid dependency references and accessor-backed fields are rejected. This is structural catalogue comparison only; it does not claim that formulas or machine assumptions are equivalent.

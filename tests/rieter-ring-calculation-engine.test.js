@@ -248,3 +248,57 @@ test("module inventory rejects duplicate owners and invalid dependency graphs", 
   { name: "one", dependsOn: ["missing"], definitions: [] }
  ]), /Unknown calculation module dependency/);
 });
+
+
+test("versioned module inventories identify additions, removals, ownership and dependency changes", async () => {
+ const { describeCalculationModules, compareCalculationModuleInventories } = await import("../src/core/calculation-module-assembly.js");
+ const previous = describeCalculationModules([
+  { name: "base", definitions: [{ id: "ring.base.a" }, { id: "ring.shared.value" }] },
+  { name: "derived", dependsOn: ["base"], definitions: [{ id: "ring.old.value" }] },
+  { name: "legacy", definitions: [{ id: "ring.legacy.value" }] }
+ ]);
+ const current = describeCalculationModules([
+  { name: "base", definitions: [{ id: "ring.base.a" }] },
+  { name: "derived", dependsOn: ["base"], definitions: [{ id: "ring.shared.value" }, { id: "ring.new.value" }] },
+  { name: "extra", definitions: [{ id: "ring.extra.value" }] }
+ ]);
+ assert.equal(previous.schemaVersion, 1);
+ const diff = compareCalculationModuleInventories(previous, current);
+ assert.deepEqual(diff.addedModules, ["extra"]);
+ assert.deepEqual(diff.removedModules, ["legacy"]);
+ assert.deepEqual(diff.addedCalculations, ["ring.new.value", "ring.extra.value"]);
+ assert.deepEqual(diff.removedCalculations, ["ring.old.value", "ring.legacy.value"]);
+ assert.deepEqual(diff.movedCalculations, [{ id: "ring.shared.value", from: "base", to: "derived" }]);
+ assert.deepEqual(diff.changedDependencies, []);
+ assert.equal(diff.moduleOrderChanged, false);
+ assert.ok(Object.isFrozen(diff));
+ assert.ok(Object.isFrozen(diff.addedCalculations));
+ assert.ok(Object.isFrozen(diff.movedCalculations[0]));
+});
+
+test("inventory comparison detects dependency declaration changes", async () => {
+ const { describeCalculationModules, compareCalculationModuleInventories } = await import("../src/core/calculation-module-assembly.js");
+ const before = describeCalculationModules([
+  { name: "foundation", definitions: [] },
+  { name: "feature", dependsOn: ["foundation"], definitions: [] }
+ ]);
+ const after = describeCalculationModules([
+  { name: "foundation", definitions: [] },
+  { name: "feature", dependsOn: [], definitions: [] }
+ ]);
+ const diff = compareCalculationModuleInventories(before, after);
+ assert.deepEqual(diff.changedDependencies, [{ module: "feature", previous: ["foundation"], current: [] }]);
+ assert.equal(diff.moduleOrderChanged, false);
+});
+
+test("inventory comparison rejects malformed and accessor-backed snapshots", async () => {
+ const { describeCalculationModules, compareCalculationModuleInventories } = await import("../src/core/calculation-module-assembly.js");
+ const valid = describeCalculationModules([{ name: "base", definitions: [{ id: "ring.base" }] }]);
+ const invalid = { ...valid, calculationCount: 99 };
+ assert.throws(() => compareCalculationModuleInventories(valid, invalid), /calculation count is inconsistent/);
+ let invoked = false;
+ const accessor = {};
+ Object.defineProperty(accessor, "schemaVersion", { enumerable: true, get() { invoked = true; return 1; } });
+ assert.throws(() => compareCalculationModuleInventories(accessor, valid), /enumerable data property/);
+ assert.equal(invoked, false);
+});

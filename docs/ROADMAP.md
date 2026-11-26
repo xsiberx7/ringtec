@@ -264,3 +264,7 @@ Support explicit module-level `dependsOn` declarations. Reject unknown, repeated
 
 ## Stage 83 — immutable module ownership inventory
 Expose a frozen descriptive inventory from the validated module assembly: module names, explicit dependencies, ordered calculation IDs, per-module counts and aggregate counts. Keep formula bodies, input schemas and executor functions out of the inventory. Generate it from the same validation path as registration so invalid graphs or duplicate ownership cannot be described as valid.
+
+
+## Stage 84 — versioned calculation catalogue comparison
+Version the immutable module inventory and compare two snapshots. Report module and calculation additions/removals, calculation ownership moves, dependency changes and relative registration-order changes. Validate snapshot structure and reject malformed counts, duplicate IDs, invalid dependencies and accessor-backed fields. Do not infer formula equivalence or alter calculation behavior.
