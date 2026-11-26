@@ -312,3 +312,7 @@ Analyze compatibility risk across ordered verified history records. Report risk 
 
 ## Stage 95 — Catalogue history semantic audit
 Recompute each record's catalogue comparison and release review result from its snapshots. Detect re-fingerprinted records whose stored comparison or release decision does not match the derived semantics; report immutable indexed issues.
+
+
+## Stage 96 — Integrated catalogue history integrity report
+Combine chain binding, transition continuity and semantic comparison/release checks in one immutable report with independent status flags and categorized issues.

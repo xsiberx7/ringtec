@@ -97,3 +97,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Catalogue history semantic audit (Stage 95)
 `auditCalculationCatalogueHistorySemantics(records)` verifies record fingerprints, recomputes catalogue diffs and re-evaluates release review metadata from the recorded decision. It distinguishes comparison-semantic and release-semantic mismatches. This remains a non-cryptographic, in-memory integrity audit and does not authenticate authorship.
+
+
+### Integrated catalogue history integrity report (Stage 96)
+`auditCalculationCatalogueHistoryIntegrity(records, chain)` combines chain integrity/record binding, catalogue transition continuity and semantic recomputation of stored comparison/release data. It exposes independent validity flags and categorized indexed issues. It remains non-cryptographic and in-memory.

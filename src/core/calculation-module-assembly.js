@@ -735,3 +735,29 @@ export function auditCalculationCatalogueHistorySemantics(records) {
     issues:frozenIssues
   });
 }
+
+
+export function auditCalculationCatalogueHistoryIntegrity(records,chain) {
+  const entries=snapshotArray(records,"Catalogue history integrity records");
+  const chainAudit=auditCalculationCatalogueHistory(entries,chain);
+  const semanticAudit=auditCalculationCatalogueHistorySemantics(entries);
+  const issues=[
+    ...chainAudit.issues.map(issue=>Object.freeze({category:"chain-or-continuity",...issue})),
+    ...semanticAudit.issues.map(issue=>Object.freeze({category:"semantic",...issue}))
+  ];
+  const frozenIssues=Object.freeze(issues);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:chainAudit.valid&&semanticAudit.valid,
+    recordCount:entries.length,
+    chainValid:chainAudit.chainValid,
+    recordsBound:chainAudit.recordsBound,
+    continuityValid:chainAudit.continuityValid,
+    semanticsValid:semanticAudit.valid,
+    checkedTransitions:chainAudit.checkedTransitions,
+    checkedSemanticRecords:semanticAudit.checkedRecords,
+    headFingerprint:chainAudit.headFingerprint,
+    issueCount:frozenIssues.length,
+    issues:frozenIssues
+  });
+}

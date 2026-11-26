@@ -8,7 +8,8 @@ import {
   auditCalculationCatalogueHistory,
   summarizeCalculationCatalogueHistory,
   analyzeCalculationCatalogueCompatibilityHistory,
-  auditCalculationCatalogueHistorySemantics
+  auditCalculationCatalogueHistorySemantics,
+  auditCalculationCatalogueHistoryIntegrity
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -242,4 +243,45 @@ test("semantic history audit reports malformed records and accepts empty history
   const empty=auditCalculationCatalogueHistorySemantics([]);
   assert.equal(empty.valid,true);
   assert.equal(empty.recordCount,0);
+});
+
+
+test("integrated catalogue history integrity audit accepts valid chain and semantics",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const report=auditCalculationCatalogueHistoryIntegrity(records,chain);
+  assert.equal(report.valid,true);
+  assert.equal(report.chainValid,true);
+  assert.equal(report.recordsBound,true);
+  assert.equal(report.continuityValid,true);
+  assert.equal(report.semanticsValid,true);
+  assert.equal(report.checkedSemanticRecords,1);
+  assert.equal(report.issueCount,0);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.issues));
+});
+
+test("integrated catalogue history integrity audit separates semantic and chain failures",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const forged={...records[0],comparison:{...records[0].comparison,compatibilityRisk:"potentially-breaking"}};
+  const report=auditCalculationCatalogueHistoryIntegrity([forged],chain);
+  assert.equal(report.valid,false);
+  assert.equal(report.chainValid,false);
+  assert.equal(report.semanticsValid,false);
+  assert.ok(report.issues.some(issue=>issue.category==="chain-or-continuity"));
+  assert.ok(report.issues.some(issue=>issue.category==="semantic"));
+});
+
+test("integrated catalogue history integrity audit handles empty chain and records",()=>{
+  const report=auditCalculationCatalogueHistoryIntegrity([],createCalculationCatalogueHistoryChain([]));
+  assert.equal(report.valid,true);
+  assert.equal(report.recordCount,0);
+  assert.equal(report.checkedTransitions,0);
+  assert.equal(report.checkedSemanticRecords,0);
+  assert.deepEqual(report.issues,[]);
 });
