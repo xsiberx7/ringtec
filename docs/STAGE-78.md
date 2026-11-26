@@ -12,3 +12,6 @@ Verify deep snapshot isolation across public engine metadata boundaries.
 
 ## Boundaries
 No formula, unit, machine assumption, source truth claim or operational workflow is changed.
+
+## CI verification
+- GitHub Actions run `45763441042`: 220 tests passed, 0 failed, 0 skipped.
