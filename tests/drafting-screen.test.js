@@ -680,3 +680,47 @@ test("measurement report exposes sequence trend as descriptive rather than causa
   assert.match(source, /R²/);
   assert.match(source, /tek başına kanıt değildir/);
 });
+
+
+test("measurement series calculates three-reading moving averages and consecutive changes", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;12;15;18"
+  }).rows.find(item => item.key === "inputTex");
+  assert.deepEqual(row.sequenceDiagnostics.movingAverages, [
+    { startPosition:1, endPosition:3, value: 37 / 3 },
+    { startPosition:2, endPosition:4, value: 15 }
+  ]);
+  assert.equal(row.sequenceDiagnostics.latestMovingAverage, 15);
+  assert.deepEqual(row.sequenceDiagnostics.consecutiveChanges.map(item => item.absoluteChange), [2,3,3]);
+  assert.deepEqual(row.sequenceDiagnostics.consecutiveChanges.map(item => item.percentChange), [20,25,20]);
+  assert.equal(row.sequenceDiagnostics.largestAbsoluteChange.fromPosition, 2);
+  assert.equal(row.sequenceDiagnostics.largestAbsoluteChange.toPosition, 3);
+  assert.equal(row.sequenceDiagnostics.largestAbsolutePercentChange.percentChange, 25);
+});
+
+test("measurement series reports moving average unavailable for fewer than three readings", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;12"
+  }).rows.find(item => item.key === "inputTex");
+  assert.equal(row.sequenceDiagnostics.latestMovingAverage, null);
+  assert.deepEqual(row.sequenceDiagnostics.movingAverages, []);
+  assert.equal(row.sequenceDiagnostics.consecutiveChanges.length, 1);
+  assert.equal(row.sequenceDiagnostics.consecutiveChanges[0].absoluteChange, 2);
+});
+
+test("measurement series retains ordered rolling windows and zero-change percentages", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;10;10;10"
+  }).rows.find(item => item.key === "inputTex");
+  assert.deepEqual(row.sequenceDiagnostics.movingAverages.map(item => item.value), [10,10]);
+  assert.deepEqual(row.sequenceDiagnostics.consecutiveChanges.map(item => item.percentChange), [0,0,0]);
+  assert.equal(row.sequenceDiagnostics.largestAbsoluteChange.absoluteChange, 0);
+});
+
+test("measurement report explains moving average and adjacent changes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /3'lü hareketli ortalama/);
+  assert.match(source, /ardışık değişim değerleri/);
+  assert.match(source, /hiçbir ölçüm çıkarılmaz/);
+});
