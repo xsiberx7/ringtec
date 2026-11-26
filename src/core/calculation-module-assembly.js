@@ -517,9 +517,9 @@ export function auditCalculationCatalogueHistoryContinuity(records) {
         issues.push(Object.freeze({index, reason:"record-integrity-mismatch"}));
         continue;
       }
-      const record = readApprovalRecord(entries[index], ["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"], "History record");
-      const previous = catalogueMetadataSnapshot(record.previousCatalogue);
-      const current = catalogueMetadataSnapshot(record.currentCatalogue);
+      const historyEntry = readApprovalRecord(entries[index], ["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"], "History record");
+      const previous = catalogueMetadataSnapshot(historyEntry.previousCatalogue);
+      const current = catalogueMetadataSnapshot(historyEntry.currentCatalogue);
       if (index > 0) {
         const priorRecord = readApprovalRecord(entries[index - 1], ["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"], "Previous history record");
         const priorCurrent = catalogueMetadataSnapshot(priorRecord.currentCatalogue);
@@ -527,7 +527,7 @@ export function auditCalculationCatalogueHistoryContinuity(records) {
           issues.push(Object.freeze({index, reason:"catalogue-transition-discontinuity"}));
         }
       }
-      if (record.schemaVersion !== 1) issues.push(Object.freeze({index, reason:"unsupported-record-schema"}));
+      if (historyEntry.schemaVersion !== 1) issues.push(Object.freeze({index, reason:"unsupported-record-schema"}));
       // Ensure each record carries a valid, internally consistent catalogue transition.
       compareCalculationCatalogues(previous, current);
     } catch (error) {
