@@ -524,7 +524,8 @@ test("symmetric cubature matches first-order propagation for linear output relat
     measurements_inputTex:"99;101",
     measurements_outputTex:"19;21"
   });
-  const linear = result.nonlinearComparison.linearDraft;
+  // theoreticalOutputTex is linear in inputTex while roller speeds remain fixed.
+  const linear = result.nonlinearComparison.theoreticalOutputTex;
   assert.ok(Math.abs(linear.standardDeviation - linear.firstOrderStandardDeviation) < 1e-9);
 });
 
@@ -541,4 +542,34 @@ test("measurement report renders nonlinear cubature comparison and caveat", asyn
   assert.match(source, /Doğrusal olmayan kontrol – simetrik 2n noktası/);
   assert.match(source, /SYMMETRIC_CUBATURE_2N/);
   assert.match(source, /dağılımın tam simülasyonu veya mutlak üst\/alt sınır değildir/);
+});
+
+
+test("measurement error propagation reports finite multi-step derivative stability diagnostics", () => {
+  const result = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward,
+    measurements_inputTex:"99;101",
+    measurements_outputTex:"19;21",
+    measurements_frontRollerRpm:"299;301"
+  });
+  assert.equal(result.derivativeStability.theoreticalOutputTex.relativeStepFactors.length, 5);
+  for (const item of Object.values(result.derivativeStability)) {
+    assert.ok(item.maxAdjacentChangePercent >= 0);
+    assert.ok(Number.isFinite(item.maxAdjacentChangePercent));
+  }
+  for (const input of result.inputs) {
+    for (const effect of Object.values(input.outputEffects)) {
+      assert.equal(effect.derivativeSeries.length, 5);
+      assert.ok(Number.isFinite(effect.derivative));
+      assert.ok(Number.isFinite(effect.maxAdjacentChangePercent));
+    }
+  }
+});
+
+test("measurement report exposes derivative step stability diagnostics", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Sayısal türev adım kararlılığı/);
+  assert.match(source, /derivativeStability/);
+  assert.match(source, /evrensel kabul eşiği veya doğruluk garantisi değildir/);
 });
