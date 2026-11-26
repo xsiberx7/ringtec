@@ -471,8 +471,8 @@ test("RING process screen exposes separated efficiency and waste loss metrics",a
 test("RING process compares a second user-defined yarn count, spindle speed and twist scenario",()=>{
  const e=createRieterRingCalculationEngine();
  const baseline=calculateRingProcessChain(e,input).result;
- const r=calculateRingProcessChain(e,{...input,comparisonYarnTex:"20",comparisonSpindleRpm:"18000",comparisonTwistTpm:"900"}).result;
- const p=r.comparisonScenario;
+ const calc=calculateRingProcessChain(e,{...input,comparisonYarnTex:"20",comparisonSpindleRpm:"18000",comparisonTwistTpm:"900"});
+ const r=calc.result,p=r.comparisonScenario;
  assert.equal(p.deliverySpeedMMin,20);
  assert.equal(p.theoreticalKgPerHour,baseline.theoreticalKgPerHour);
  assert.equal(p.saleableKgPerHour,baseline.saleableKgPerHour);
@@ -481,7 +481,7 @@ test("RING process compares a second user-defined yarn count, spindle speed and 
  assert.equal(p.saleableDifferenceKgPerHour,0);
  assert.ok(Math.abs(r.closure.comparisonTheoreticalReconstructionKgPerHour)<1e-12);
  assert.ok(Math.abs(r.closure.comparisonSaleableReconstructionKgPerHour)<1e-12);
- assert.ok(r.traces.some(x=>x.calculationId==="ring.production.target-plan.delivery-speed"));
+ assert.ok(calc.traces.some(x=>x.calculationId==="ring.production.target-plan.delivery-speed"));
 });
 test("RING comparison scenario quantifies changed yarn count, spindle speed and twist without changing baseline",()=>{
  const e=createRieterRingCalculationEngine();
