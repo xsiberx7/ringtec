@@ -202,19 +202,22 @@ test("one-at-a-time drafting sensitivity gives zero spans for zero uncertainty",
   ));
 });
 
-test("one-at-a-time drafting sensitivity isolates a single uncertain input", () => {
-  const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
-    ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0"
+test("one-at-a-time drafting sensitivity respects grouped user uncertainty classes", () => {
+  const texOnly = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+    ...forward, texUncertaintyPercent:"1", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0"
   });
-  const isolated = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
+  const byTex = Object.fromEntries(texOnly.sensitivities.map(item => [item.key, item]));
+  assert.ok(byTex.inputTex.metrics.theoreticalOutputTex.span > 0);
+  assert.ok(byTex.outputTex.metrics.linearDraft.span > 0);
+  assert.equal(byTex.frontRollerRpm.metrics.totalDraft.span, 0);
+  assert.equal(byTex.backRollerDiameterMm.metrics.totalDraft.span, 0);
+  const rpmOnly = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
     ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"1"
   });
-  const byKey = Object.fromEntries(isolated.sensitivities.map(item => [item.key, item]));
-  assert.ok(byKey.frontRollerRpm.metrics.theoreticalOutputTex.span > 0);
-  assert.equal(byKey.middleRollerRpm.metrics.theoreticalOutputTex.span, 0);
-  assert.equal(byKey.backRollerRpm.metrics.theoreticalOutputTex.span, 0);
-  assert.equal(byKey.inputTex.metrics.theoreticalOutputTex.span, 0);
-  assert.ok(byKey.frontRollerRpm.metrics.outputMassFlowKgPerHourPerEnd.span > 0);
+  const byRpm = Object.fromEntries(rpmOnly.sensitivities.map(item => [item.key, item]));
+  assert.ok(byRpm.frontRollerRpm.metrics.totalDraft.span > 0);
+  assert.ok(byRpm.backRollerRpm.metrics.totalDraft.span > 0);
+  assert.equal(byRpm.middleRollerRpm.metrics.totalDraft.span, 0);
 });
 
 test("drafting sensitivity UI explains one-at-a-time analysis limitations", async () => {
