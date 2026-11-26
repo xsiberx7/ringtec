@@ -123,7 +123,7 @@ test("core-yarn component mass balance reconciles count, share and hourly consum
 
 test("core-yarn composition and consumption reject non-finite derived results", () => {
   assert.throws(() => coreYarnComposition(Number.MAX_VALUE, 50), /sonlu/);
-  assert.throws(() => elastaneDraftContribution(Number.MAX_VALUE, 1.0000000000000002), /sonlu/);
+  assert.throws(() => elastaneDraftContribution(Number.MIN_VALUE, 2), /sonlu/);
   assert.throws(() => coreYarnFromComponents(Number.MAX_VALUE, Number.MAX_VALUE, 2), /sonlu/);
   assert.throws(() => coreYarnComponentConsumption({
     sheathTex: Number.MAX_VALUE, finalElastaneTex: 1,
