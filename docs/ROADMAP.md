@@ -659,3 +659,8 @@ Birinci dereceden hata yayılımı raporunda her çıktı için bağımsız vary
 ## Stage 172 — ölçüm serilerinde sağlam istatistik ve aykırı gözlem taraması
 
 Her ölçüm serisi için medyan ve MAD (medyan mutlak sapma) hesapla. En az üç gözlem ve MAD sıfırdan farklı olduğunda modified z-skorunu 0.6744897501960817 × (x − medyan) / MAD olarak üret; mutlak skor 3,5 değerini aşan konumları yalnızca inceleme amacıyla işaretle. MAD sıfır olduğunda skorları tanımsız bırak ve otomatik işaretleme yapma. Ham ortalama, standart sapma, min–maks, nominal sapma ve mevcut mühendislik hesaplarının girdileri değiştirilmeden korunur; hiçbir ölçüm otomatik silinmez, düzeltilmez veya reddedilmez. Bu eşik evrensel proses sınırı ya da uygunsuzluk kararı değildir.
+
+
+## Stage 173 — ölçüm serilerinde sıra trendi
+
+Ölçüm değerlerinin girildiği sırayı koruyarak basit doğrusal regresyon eğimi, kesişim, R², ilk-son gözlem farkı ve yüzde değişimi hesapla. Eğimi ölçüm başına birimle raporla; artan/azalan/sabit yönünü betimsel olarak göster. Tek gözlemde trendi kullanılamaz işaretle. Bu analiz yalnızca giriş sırasını temel alır: zaman damgası, süreç nedeni, istatistiksel anlamlılık veya proses kontrol sınırı iddiası taşımaz. Önceki ortalama, standart sapma, medyan/MAD, aykırı gözlem taraması ve hesaplama girdileri korunur.
