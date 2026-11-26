@@ -248,3 +248,7 @@ Verify that caller mutation after registration cannot alter nested input schemas
 
 ## Stage 79 — canonical inventory integrity audit
 Audit the complete assembled Rieter RING calculation inventory for unique canonical IDs, supported domain, nonblank formula/version/unit metadata, declared input schemas and assumptions, immutable nested metadata, executor privacy and immutable optional provenance. Do not imply that metadata presence proves source approval. No formulas, units or machine assumptions are changed.
+
+
+## Stage 80 — calculation module assembly and ownership
+Give each canonical calculation module a stable name, preserve explicit registration order, and preflight canonical IDs across module boundaries. Reject duplicate module names and report both owners when calculation IDs collide, before registry mutation. Keep the flattened definition list immutable and use the existing atomic registration boundary.

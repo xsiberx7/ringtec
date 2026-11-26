@@ -131,3 +131,7 @@ The public registration, lookup and inventory projections must retain detached i
 
 ## Canonical inventory integrity audit (Stage 79)
 The assembled Rieter RING engine inventory is checked as a whole: calculation IDs are unique and canonical; each definition declares the supported domain, nonblank identity/formula/unit metadata, input schema and assumptions; public metadata and nested collections are immutable; executors are not exposed. Optional provenance remains explicitly nullable and, when present, immutable. This audit does not infer source approval or change formulas.
+
+
+## Calculation module assembly and ownership (Stage 80)
+The canonical engine declares each calculation module by a stable module name and an explicit definition list. Assembly preserves declaration order, rejects repeated module names and noncanonical IDs, and detects duplicate calculation IDs before registry mutation while naming both conflicting modules. The flattened definition list is immutable; final registration remains atomic through the shared engine facade. No formulas, units or machine assumptions are changed.

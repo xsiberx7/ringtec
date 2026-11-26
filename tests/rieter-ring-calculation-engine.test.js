@@ -90,3 +90,41 @@ test("canonical RING inventory has unique canonical IDs and complete trace metad
  assert.ok(ids.includes("ring.roving.count-to-tex"));
  assert.ok(ids.includes("ring.core-yarn.final-elastane-from-draft"));
 });
+
+
+test("module assembly preserves declared order and returns an immutable flattened list", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ const first = { id: "ring.module-a.first", marker: "a" };
+ const second = { id: "ring.module-b.second", marker: "b" };
+ const result = flattenCalculationModules([
+  { name: "module-a", definitions: [first] },
+  { name: "module-b", definitions: [second] }
+ ]);
+ assert.deepEqual(result, [first, second]);
+ assert.ok(Object.isFrozen(result));
+ assert.equal(result[0], first);
+ assert.equal(result[1], second);
+ assert.throws(() => result.push({ id: "ring.extra" }), TypeError);
+});
+
+test("module assembly reports both owners of a duplicate calculation ID", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ assert.throws(
+  () => flattenCalculationModules([
+   { name: "roving", definitions: [{ id: "ring.shared.calculation" }] },
+   { name: "drafting", definitions: [{ id: "ring.shared.calculation" }] }
+  ]),
+  /Duplicate calculation id "ring.shared.calculation" in modules "roving" and "drafting"/
+ );
+});
+
+test("module assembly rejects duplicate module names and noncanonical IDs", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ assert.throws(() => flattenCalculationModules([
+  { name: "roving", definitions: [] },
+  { name: "roving", definitions: [] }
+ ]), /Duplicate calculation module name/);
+ assert.throws(() => flattenCalculationModules([
+  { name: "roving", definitions: [{ id: "Ring.Invalid" }] }
+ ]), /Invalid calculation id/);
+});

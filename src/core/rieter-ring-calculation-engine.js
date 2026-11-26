@@ -1,5 +1,6 @@
 // Canonical Rieter RING calculation engine assembled from typed module definitions.
 import { createCalculationEngine } from "./calculation-engine.js";
+import { flattenCalculationModules } from "./calculation-module-assembly.js";
 import { createRovingCalculationDefinitions } from "./register-roving-calculations.js";
 import { createCoreYarnCalculationDefinitions } from "./register-core-yarn-calculations.js";
 import { createReverseCalculationDefinitions } from "./register-reverse-calculations.js";
@@ -15,19 +16,20 @@ import { createRingCopTargetCalculationDefinitions } from "./register-ring-cop-t
 
 export function createRieterRingCalculationEngine() {
   const engine = createCalculationEngine({ domain: "ring-spinning" });
-  engine.registerMany([
-    ...createRovingCalculationDefinitions(),
-    ...createCoreYarnCalculationDefinitions(),
-    ...createReverseCalculationDefinitions(),
-    ...createSkillCalculationDefinitions(),
-    ...createTargetProductionCalculationDefinitions(),
-    ...createDraftingCalculationDefinitions(),
-    ...createQualityIndicatorCalculationDefinitions(),
-    ...createMeasurementRangeCalculationDefinitions(),
-    ...createRingKinematicsCalculationDefinitions(),
-    ...createRingPackageGeometryCalculationDefinitions(),
-    ...createRingYarnMassLengthCalculationDefinitions(),
-    ...createRingCopTargetCalculationDefinitions()
-  ]);
+  const modules = [
+    { name: "roving", definitions: createRovingCalculationDefinitions() },
+    { name: "core-yarn", definitions: createCoreYarnCalculationDefinitions() },
+    { name: "reverse", definitions: createReverseCalculationDefinitions() },
+    { name: "skill", definitions: createSkillCalculationDefinitions() },
+    { name: "target-production", definitions: createTargetProductionCalculationDefinitions() },
+    { name: "drafting", definitions: createDraftingCalculationDefinitions() },
+    { name: "quality-indicator", definitions: createQualityIndicatorCalculationDefinitions() },
+    { name: "measurement-range", definitions: createMeasurementRangeCalculationDefinitions() },
+    { name: "ring-kinematics", definitions: createRingKinematicsCalculationDefinitions() },
+    { name: "ring-package-geometry", definitions: createRingPackageGeometryCalculationDefinitions() },
+    { name: "ring-yarn-mass-length", definitions: createRingYarnMassLengthCalculationDefinitions() },
+    { name: "ring-cop-target", definitions: createRingCopTargetCalculationDefinitions() }
+  ];
+  engine.registerMany(flattenCalculationModules(modules));
   return engine;
 }

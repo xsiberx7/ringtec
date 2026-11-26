@@ -1,0 +1,39 @@
+// Validates module ownership and preserves the declared registration order.
+const CALCULATION_ID = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
+
+export function flattenCalculationModules(modules) {
+  if (!Array.isArray(modules)) throw new Error("Calculation modules must be an array.");
+  const moduleNames = new Set();
+  const owners = new Map();
+  const definitions = [];
+
+  for (const module of modules) {
+    if (!module || typeof module !== "object" || Array.isArray(module)) {
+      throw new Error("Each calculation module must be a descriptor object.");
+    }
+    const { name, definitions: entries } = module;
+    if (typeof name !== "string" || !name.trim() || name !== name.trim()) {
+      throw new Error("Calculation module names must be nonblank trimmed text.");
+    }
+    if (moduleNames.has(name)) throw new Error("Duplicate calculation module name: " + name);
+    moduleNames.add(name);
+    if (!Array.isArray(entries)) throw new Error("Calculation module definitions must be an array: " + name);
+
+    for (const definition of entries) {
+      if (!definition || typeof definition !== "object" || Array.isArray(definition)) {
+        throw new Error("Invalid calculation definition in module: " + name);
+      }
+      const id = definition.id;
+      if (typeof id !== "string" || !CALCULATION_ID.test(id)) {
+        throw new Error("Invalid calculation id in module: " + name);
+      }
+      const previousOwner = owners.get(id);
+      if (previousOwner !== undefined) {
+        throw new Error('Duplicate calculation id "' + id + '" in modules "' + previousOwner + '" and "' + name + '".');
+      }
+      owners.set(id, name);
+      definitions.push(definition);
+    }
+  }
+  return Object.freeze(definitions);
+}
