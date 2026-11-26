@@ -124,7 +124,7 @@ test("drafting screen explains the theoretical mass-flow boundary", async () => 
   assert.match(source, /ideal ve kayıpsız akış varsayımıyla/);
 });
 
-import { calculateDraftingSensitivity } from "../src/ui/drafting-screen.js";
+import { calculateDraftingSensitivity, calculateDraftingMeasurementSeries } from "../src/ui/drafting-screen.js";
 
 test("drafting sensitivity returns exact nominal values when uncertainties are zero", () => {
   const result = calculateDraftingSensitivity(createRieterRingCalculationEngine(), {
@@ -226,4 +226,61 @@ test("drafting sensitivity UI explains one-at-a-time analysis limitations", asyn
   assert.match(source, /Tek değişkenli duyarlılık katkısı/);
   assert.match(source, /istatistiksel varyans katkısı değildir/);
   assert.match(source, /result\.sensitivities\.map/);
+});
+
+
+test("drafting measurement series reports descriptive statistics and nominal bias", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward,
+    measurements_inputTex: "99,9; 100; 100,1",
+    measurements_frontRollerRpm: "299; 301"
+  });
+  assert.equal(result.measuredFieldCount, 2);
+  const tex = result.rows.find(row => row.key === "inputTex");
+  assert.equal(tex.count, 3);
+  assert.ok(Math.abs(tex.mean - 100) < 1e-12);
+  assert.ok(Math.abs(tex.range - 0.2) < 1e-12);
+  assert.ok(Math.abs(tex.sampleStandardDeviation - 0.1) < 1e-12);
+  assert.equal(tex.bias, 0);
+  const rpm = result.rows.find(row => row.key === "frontRollerRpm");
+  assert.equal(rpm.count, 2);
+  assert.equal(rpm.mean, 300);
+  assert.ok(Math.abs(rpm.sampleStandardDeviation - Math.sqrt(2)) < 1e-12);
+  assert.ok(Object.isFrozen(result) && Object.isFrozen(result.rows) && result.rows.every(Object.isFrozen));
+});
+
+test("drafting measurement series permits one reading without inventing sample deviation", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, measurements_outputTex: "20,5"
+  });
+  const row = result.rows[0];
+  assert.equal(row.count, 1);
+  assert.equal(row.sampleStandardDeviation, null);
+  assert.equal(row.coefficientOfVariationPercent, null);
+  assert.ok(Math.abs(row.bias - 0.5) < 1e-12);
+});
+
+test("drafting measurement series rejects empty, malformed, non-positive and missing series", () => {
+  const nominal = { ...forward };
+  for (const value of ["20;", ";20", "20;;21", "20,1.2", "0", "-1", "Infinity"]) {
+    assert.throws(() => calculateDraftingMeasurementSeries({
+      ...nominal, measurements_outputTex: value
+    }));
+  }
+  assert.throws(() => calculateDraftingMeasurementSeries(nominal), /En az bir ölçüm serisi/);
+});
+
+test("drafting measurement series rejects non-finite derived statistics", () => {
+  assert.throws(() => calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex: "1e308;1e308"
+  }), /sonlu/);
+});
+
+test("drafting measurement report is integrated with nominal sensitivity inputs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /drafting-measurement-form/);
+  assert.match(source, /calculateDraftingMeasurementSeries/);
+  assert.match(source, /örnek standart sapmasıdır/);
+  assert.match(source, /ölçüm ortalaması − hassasiyet analizindeki nominal giriş/);
 });
