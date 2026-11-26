@@ -17,6 +17,12 @@ Release gates: Rieter RING-only scope, formula authority, exact units, explicit 
 
 ## Stage 137 — drafting calculation trace and local history
 ## Stage 138 — target production calculation trace and local history
+## Stage 139 — shared calculation trace presentation
+
+Create one shared UI renderer for canonical Formula Engine trace records. Standardize calculation ID, formula, version, output unit, exact inputs, source attribution and assumptions across yarn-count conversion, twist, forward/reverse drafting and theoretical target-production screens. Escape all metadata before HTML rendering, add accessible labels, test malformed metadata and verify offline precaching. Keep formula execution in the existing engine and do not alter calculation semantics.
+
+
+
 
 Extend the theoretical pre-run target production planner with immutable trace metadata for yarn-count conversion and every canonical target-plan formula. Show calculation ID, formula, version, inputs, unit, source and assumptions. Save the explicit user-entered scenario values and required-team result in the bounded device-local history, with a clear-history control. Preserve the existing canonical formulas and keep the feature strictly theoretical; do not add machine defaults, operating recommendations or live production management.
 
