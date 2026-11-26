@@ -1746,3 +1746,83 @@ export function auditCalculationCatalogueHistoryBackupSchedule(backups,reference
     issues:Object.freeze([])
   });
 }
+
+
+/**
+ * Builds one immutable, read-only report from a single defensive snapshot of
+ * timestamped catalogue-history backups. No archive payloads are returned.
+ */
+export function createCalculationCatalogueHistoryBackupAuditReport(backups,referenceTime,maxAgeMs) {
+  let entries;
+  try {
+    entries=snapshotArray(backups,"Catalogue history backup audit");
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,referenceTime,maxAgeMs,backupCount:0,
+      summary:Object.freeze({validBackupCount:0,invalidBackupCount:0,freshBackupCount:0,staleBackupCount:0,duplicateArchiveCount:0,comparisonCount:0}),
+      schedule:null,continuity:null,recovery:null,archiveSet:null,
+      issueCodes:Object.freeze(["invalid-backup-audit-input"]),
+      issues:Object.freeze([Object.freeze({code:"invalid-backup-audit-input",message:error.message})]),
+      restorePerformed:false
+    });
+  }
+  if(entries.length>MAX_CATALOGUE_HISTORY_BACKUP_SCHEDULE_ENTRIES) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,referenceTime,maxAgeMs,backupCount:entries.length,
+      summary:Object.freeze({validBackupCount:0,invalidBackupCount:entries.length,freshBackupCount:0,staleBackupCount:0,duplicateArchiveCount:0,comparisonCount:0}),
+      schedule:null,continuity:null,recovery:null,archiveSet:null,
+      issueCodes:Object.freeze(["backup-audit-limit-exceeded"]),
+      issues:Object.freeze([Object.freeze({code:"backup-audit-limit-exceeded",maximum:MAX_CATALOGUE_HISTORY_BACKUP_SCHEDULE_ENTRIES})]),
+      restorePerformed:false
+    });
+  }
+  const normalized=[];
+  const normalizationIssues=[];
+  for(let index=0;index<entries.length;index+=1) {
+    try {
+      const entry=readApprovalRecord(entries[index],["capturedAt","serialized"],"Catalogue history backup audit entry");
+      normalized.push(Object.freeze({capturedAt:entry.capturedAt,serialized:entry.serialized}));
+    } catch(error) {
+      normalized.push(Object.freeze({capturedAt:null,serialized:null}));
+      normalizationIssues.push(Object.freeze({code:"invalid-backup-entry",index}));
+    }
+  }
+  const stableEntries=Object.freeze(normalized);
+  const serializedArchives=Object.freeze(stableEntries.map(entry=>entry.serialized));
+  const schedule=auditCalculationCatalogueHistoryBackupSchedule(stableEntries,referenceTime,maxAgeMs);
+  const continuity=compareCalculationCatalogueHistoryBackupSeries(stableEntries);
+  const recovery=assessCalculationCatalogueHistoryBackupRecovery(stableEntries,referenceTime,maxAgeMs);
+  const archiveSet=analyzeCalculationCatalogueHistoryArchiveSet(serializedArchives);
+  const issueCodes=new Set(normalizationIssues.map(issue=>issue.code));
+  for(const report of [schedule,continuity,recovery,archiveSet]) {
+    for(const issue of report.issues??[]) issueCodes.add(issue.code);
+  }
+  const relationCounts={};
+  for(const comparison of continuity.comparisons??[]) {
+    relationCounts[comparison.relation]=(relationCounts[comparison.relation]??0)+1;
+  }
+  const summary=Object.freeze({
+    validBackupCount:schedule.validBackupCount,
+    invalidBackupCount:schedule.invalidBackupCount,
+    freshBackupCount:schedule.freshBackupCount,
+    staleBackupCount:schedule.staleBackupCount,
+    duplicateArchiveCount:archiveSet.duplicateArchiveCount,
+    comparisonCount:continuity.comparisons.length,
+    relationCounts:Object.freeze(relationCounts),
+    recoveryReviewable:recovery.reviewable
+  });
+  const valid=schedule.valid&&continuity.valid&&archiveSet.valid&&normalizationIssues.length===0;
+  return Object.freeze({
+    schemaVersion:1,valid,referenceTime,maxAgeMs,backupCount:stableEntries.length,
+    summary,schedule,continuity,recovery,archiveSet,
+    issueCodes:Object.freeze([...issueCodes]),
+    issues:Object.freeze(normalizationIssues),
+    restorePerformed:false,
+    warnings:Object.freeze([
+      "This consolidated report is read-only and never restores or writes catalogue history.",
+      "Duplicate fingerprints identify matching archive content; they are not cryptographic authentication.",
+      "Freshness and structural continuity do not prove durable storage, trusted authorship or completeness.",
+      "Shorter-prefix and divergent histories require external context and do not prove data loss."
+    ])
+  });
+}

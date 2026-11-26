@@ -24,7 +24,8 @@ import {
   verifyCalculationCatalogueHistoryBackup,
   auditCalculationCatalogueHistoryBackupSchedule,
   compareCalculationCatalogueHistoryBackupSeries,
-  assessCalculationCatalogueHistoryBackupRecovery
+  assessCalculationCatalogueHistoryBackupRecovery,
+  createCalculationCatalogueHistoryBackupAuditReport
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -989,4 +990,58 @@ test("backup recovery assessment requires review for divergent candidate history
   assert.equal(report.reviewable,false);
   assert.ok(report.issues.some(issue=>issue.code==="candidate-history-needs-review"));
   assert.equal(report.restorePerformed,false);
+});
+
+
+test("unified backup audit report reconciles freshness, continuity, recovery and duplicate archives",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const report=createCalculationCatalogueHistoryBackupAuditReport([
+    {capturedAt:800,serialized},{capturedAt:950,serialized}
+  ],1000,300);
+  assert.equal(report.valid,true);
+  assert.equal(report.summary.validBackupCount,2);
+  assert.equal(report.summary.freshBackupCount,2);
+  assert.equal(report.summary.duplicateArchiveCount,1);
+  assert.equal(report.summary.relationCounts.unchanged,1);
+  assert.equal(report.recovery.reviewable,true);
+  assert.equal(report.restorePerformed,false);
+  assert.ok(Object.isFrozen(report));
+  assert.ok(Object.isFrozen(report.summary.relationCounts));
+  assert.equal(JSON.stringify(report).includes(serialized),false);
+});
+
+test("unified backup audit aggregates stale and invalid archive findings",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const report=createCalculationCatalogueHistoryBackupAuditReport([
+    {capturedAt:100,serialized},{capturedAt:950,serialized:"{"}
+  ],1000,100);
+  assert.equal(report.valid,false);
+  assert.equal(report.summary.staleBackupCount,1);
+  assert.equal(report.summary.invalidBackupCount,1);
+  assert.ok(report.issueCodes.includes("backup-schedule-invalid"));
+  assert.equal(report.recovery.reviewable,false);
+  assert.equal(report.restorePerformed,false);
+});
+
+test("unified backup audit snapshots descriptor values once and isolates accessors",()=>{
+  let reads=0;
+  const entry={};
+  Object.defineProperty(entry,"capturedAt",{enumerable:true,get(){reads+=1;return 950;}});
+  Object.defineProperty(entry,"serialized",{enumerable:true,get(){reads+=1;return "{";}});
+  const report=createCalculationCatalogueHistoryBackupAuditReport([entry],1000,100);
+  assert.equal(reads,2);
+  assert.equal(report.summary.invalidBackupCount,1);
+  const unsafe=[];
+  Object.defineProperty(unsafe,"0",{enumerable:true,get(){throw new Error("must not run");}});
+  Object.defineProperty(unsafe,"length",{value:1});
+  assert.equal(createCalculationCatalogueHistoryBackupAuditReport(unsafe,1000,100).issueCodes[0],"invalid-backup-audit-input");
+});
+
+test("unified backup audit rejects oversized collections before sub-audits",()=>{
+  const report=createCalculationCatalogueHistoryBackupAuditReport(Array(1001).fill(null),1000,100);
+  assert.equal(report.valid,false);
+  assert.equal(report.issueCodes[0],"backup-audit-limit-exceeded");
+  assert.equal(report.schedule,null);
 });

@@ -160,3 +160,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Backup recovery candidate assessment (Stage 111)
 `assessCalculationCatalogueHistoryBackupRecovery(backups, referenceTime, maxAgeMs)` composes the Stage 109 schedule audit and Stage 110 archive-series comparison. It identifies a unique newest fresh valid archive as a candidate for manual review only. Invalid series, stale-only collections, ambiguous newest timestamps and candidate-adjacent shorter-prefix/divergence/equal-time comparisons require manual review and block the reviewable state. The assessment is immutable and read-only; it does not restore data, verify durable storage or authenticate archive authorship.
+
+
+### Unified backup and recovery audit report (Stage 112)
+`createCalculationCatalogueHistoryBackupAuditReport(backups, referenceTime, maxAgeMs)` takes one defensive snapshot of the caller's timestamped backup descriptors, then composes the existing freshness, continuity, recovery-candidate and archive-set audits from that stable snapshot. Its immutable summary includes freshness/validity totals, duplicate archive count and continuity relation totals; detailed component reports remain available for traceability. Serialized archive payloads are never returned. Unsafe arrays and collections above 1,000 entries are rejected. The report is read-only: it never restores or writes data. Fingerprints are corruption checks rather than authentication, and freshness or structural continuity cannot establish durable storage, trusted authorship or completeness.

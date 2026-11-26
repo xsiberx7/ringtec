@@ -375,3 +375,7 @@ Compare up to 1,000 timestamped, independently validated archive snapshots in ca
 
 ## Stage 111 — Backup recovery candidate assessment
 `assessCalculationCatalogueHistoryBackupRecovery(backups, referenceTime, maxAgeMs)` combines archive validation, freshness policy and adjacent snapshot comparisons to identify a unique newest fresh candidate for manual review. It blocks automated readiness when the series is invalid, no fresh valid candidate exists, the newest timestamp is ambiguous, or candidate-adjacent history comparisons indicate a shorter prefix, divergence or equal-time ambiguity. It never performs restore or writes data; a candidate is not an instruction to restore. Freshness, fingerprints and structural continuity do not prove durability, authenticity or completeness.
+
+
+## Stage 112 — Unified backup and recovery audit report
+Add `createCalculationCatalogueHistoryBackupAuditReport(backups, referenceTime, maxAgeMs)` as a single immutable view over backup freshness, adjacent history continuity, recovery-candidate review and duplicate archive fingerprints. Snapshot descriptor values once before composing the bounded read-only audits, expose aggregate relation/count summaries and stable issue codes, and never return serialized archive payloads. Reject unsafe or oversized inputs explicitly. The report does not restore or write data; duplicate fingerprints are not authentication, and freshness/continuity do not prove durable storage, trusted authorship or completeness.
