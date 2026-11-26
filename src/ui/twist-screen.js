@@ -1,8 +1,40 @@
+import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
-const readNumber = value => Number(String(value).trim().replace(",", "."));
+const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+export function calculateTwistResults(engine, raw) {
+  const values = Object.fromEntries(["yarnTex", "twistTpm", "spindleRpm"].map(key => {
+    const value = Number(String(raw[key] ?? "").trim().replace(",", "."));
+    if (!Number.isFinite(value) || value <= 0) throw new Error("İplik tex, büküm TPM ve iğ devri sıfırdan büyük geçerli değerler olmalıdır.");
+    return [key, value];
+  }));
+  const traces = [
+    engine.run("ring.twist.tpm-to-tpi", { tpm: values.twistTpm }),
+    engine.run("ring.twist.coefficient.metric", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
+    engine.run("ring.twist.coefficient.english", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
+    engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: values.twistTpm })
+  ];
+  return Object.freeze({
+    values: Object.freeze(values),
+    tpi: traces[0].value,
+    metricCoefficient: traces[1].value,
+    englishCoefficient: traces[2].value,
+    delivery: traces[3].value,
+    traces: Object.freeze(traces)
+  });
+}
+
+function renderHistory(storage) {
+  const entries = readCalculationHistory(storage);
+  if (!entries.length) return '<p class="hint">Henüz kaydedilmiş büküm hesabı yok. Kayıtlar bu cihazda tutulur.</p>';
+  return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `
+    <li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.inputs.yarnTex)} tex · ${safe(entry.inputs.twistTpm)} TPM · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
+}
 
 export function renderTwistScreen(engine, app) {
+  const storage = getCalculationHistoryStorage();
   app.innerHTML = `
 <section class="panel">
   <div class="panel-heading"><div><p class="eyebrow">RIETER RING · BÜKÜM HESAPLAMALARI</p><h2>Büküm ve büküm katsayısı</h2></div><span class="pill">Konvansiyon açık</span></div>
@@ -17,32 +49,50 @@ export function renderTwistScreen(engine, app) {
     <p id="twist-error" class="error" role="alert" hidden></p>
   </form>
   <section id="twist-result" class="results" aria-live="polite" hidden></section>
+  <section class="subpanel"><div class="panel-heading"><h3>Son büküm hesaplamaları</h3><button class="secondary-button" id="clear-twist-history" type="button">Geçmişi temizle</button></div><div id="twist-history">${renderHistory(storage)}</div></section>
   <p class="disclaimer">Metrik katsayı αm = TPM × √tex / 1000; İngiliz katsayı αe = TPI / √Ne olarak hesaplanır. Ne = 590,5 / tex ve TPI = TPM / 39,3701 dönüşüm kabulleri kullanılır. Katsayı sistemleri farklı konvansiyonlarla tanımlanabildiğinden sonuçlar kullanılan formül ve birimlerle birlikte değerlendirilmelidir. Bu değerler Rieter makine ayarı veya mukavemet garantisi değildir.</p>
 </section>`;
   const form = app.querySelector("#twist-form");
   const error = app.querySelector("#twist-error");
   const output = app.querySelector("#twist-result");
+  const history = app.querySelector("#twist-history");
+  app.querySelector("#clear-twist-history").addEventListener("click", () => {
+    clearCalculationHistory(storage);
+    history.innerHTML = renderHistory(storage);
+  });
   form.addEventListener("submit", event => {
-    event.preventDefault();
-    error.hidden = true;
-    output.hidden = true;
+    event.preventDefault(); error.hidden = true; output.hidden = true;
     try {
-      const raw = Object.fromEntries(new FormData(form).entries());
-      const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
-      const tpi = engine.run("ring.twist.tpm-to-tpi", { tpm: values.twistTpm }).value;
-      const metricCoefficient = engine.run("ring.twist.coefficient.metric", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }).value;
-      const englishCoefficient = engine.run("ring.twist.coefficient.english", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }).value;
-      const delivery = engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: values.twistTpm }).value;
+      const values = Object.fromEntries(new FormData(form).entries());
+      const result = calculateTwistResults(engine, values);
+      const traceHtml = result.traces.map((trace, index) => `
+        <article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong>
+          <span>Formül: ${safe(trace.formula)}</span>
+          <span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span>
+          <span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span>
+          <span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span>
+          <span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span>
+        </article>`).join("");
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Büküm teknik değerleri</h3></div><span class="pill">Teorik hesap</span></div>
         <div class="results-grid">
-          <article class="metric featured"><span>Metrik büküm katsayısı (αm)</span><strong>${fmt(metricCoefficient)}</strong></article>
-          <article class="metric"><span>İngiliz büküm katsayısı (αe)</span><strong>${fmt(englishCoefficient)}</strong></article>
-          <article class="metric"><span>Büküm karşılığı</span><strong>${fmt(tpi)} TPI</strong></article>
-          <article class="metric"><span>İğ devri ve TPM'den çıkış hızı</span><strong>${fmt(delivery)} m/dak</strong></article>
+          <article class="metric featured"><span>Metrik büküm katsayısı (αm)</span><strong>${fmt(result.metricCoefficient)}</strong></article>
+          <article class="metric"><span>İngiliz büküm katsayısı (αe)</span><strong>${fmt(result.englishCoefficient)}</strong></article>
+          <article class="metric"><span>Büküm karşılığı</span><strong>${fmt(result.tpi)} TPI</strong></article>
+          <article class="metric"><span>İğ devri ve TPM'den çıkış hızı</span><strong>${fmt(result.delivery)} m/dak</strong></article>
         </div>
+        <div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traceHtml}</div>
         <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne</p>`;
       output.hidden = false;
+      saveCalculationHistory(storage, {
+        calculationId: "ring.twist.calculation-workflow",
+        label: "Büküm ve büküm katsayısı",
+        value: result.metricCoefficient,
+        outputUnit: "αm",
+        inputs: { yarnTex: result.values.yarnTex, twistTpm: result.values.twistTpm, spindleRpm: result.values.spindleRpm },
+        timestamp: new Date().toISOString()
+      });
+      history.innerHTML = renderHistory(storage);
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
       error.hidden = false;
