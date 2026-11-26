@@ -26,6 +26,8 @@ https://www.rieter.com/products/systems/ring-spinning-machines/ring-spinning-mac
 
 **Kaynak:** Rieter'ın G 38 Türkçe teknik broşürü (PDF): https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-ring-spinning-machine-brochure-3236-v5-94319-tr.pdf
 
+**Paralel İngilizce V5 kaynağı:** https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-ring-spinning-machine-brochure-3236-v5-100402-en.pdf
+
 Broşürün ayrıntılı tabloları genel ürün sayfasından daha fazla konfigürasyon ayrımı içerir. Bunlar da yalnızca kaynak referansıdır:
 
 - **FE:** Standart tüm ham maddeler için yayımlanan aralık 132–3,7 tex; Nm 7,5–270; Ne 4,5–160. VARIOspin seçeneği ayrı olarak 132–2,4 tex; Nm 7,5–423; Ne 4,5–250 şeklinde yayımlanır.
