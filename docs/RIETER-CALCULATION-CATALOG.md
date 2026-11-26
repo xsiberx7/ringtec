@@ -156,3 +156,8 @@ Mevcut **Çekim & silindir** ekranı genişletildi; ayrı bir çekim ekranı vey
 ## Stage 129 — Hedef iplik oluşturma planlayıcısı
 
 Yeni birleşik ekran, mevcut canonical count conversion, drafting, delivery ve production hesaplarını tekrar yazmadan bağlar. Hedef count/fitil count, toplam çekim, TPM/RPM'den teorik çıkış ve aktif iğ/verim senaryolu üretimi aynı sonuç görünümünde sunar; opsiyonel ön silindir hız referansı kullanıcı verileriyle hesaplanır. Bu ekran bir ayar reçetesi veya makine uygunluk doğrulaması değildir.
+
+
+## Stage 130 — Çekim tutarlılığı karşılaştırması
+
+Stage 129 planlayıcıya isteğe bağlı üç silindir çap/devir alanları ekle. Altı değer birlikte girilirse mevcut kanonik üç-silindir toplam çekim hesabı kullanılır; numara/fitil tex oranı ile yüzde farkı karşılaştırmalı gösterilir. Eksik alanları reddet. Üç silindirli teorik düzen varsayımını açıkla; Rieter makine ayarı/limit veya üretim reçetesi çıkarma.
