@@ -99,6 +99,6 @@ test("Lycra package and consumption calculations reject overflow, underflow and 
   assert.throws(() => elastaneBobbinRuntimeMinutes(Number.MAX_VALUE, Number.MIN_VALUE, Number.MIN_VALUE), /sonlu/);
   assert.throws(() => elastaneConsumptionKgPerHour({elastaneDtex:Number.MAX_VALUE,feedSpeedMMin:Number.MAX_VALUE,spindleCount:1000}), /sonlu/);
   assert.throws(() => elastaneBobbinsForTargetMass(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
-  assert.throws(() => elastaneBobbinsForTargetMass(Number.MAX_VALUE, 1), /güvenli tam sayı/);
+  assert.throws(() => elastaneBobbinsForTargetMass(1e16, 1), /güvenli tam sayı/);
   assert.throws(() => elastaneMassForTargetYarnKg(Number.MAX_VALUE, 50), /sonlu/);
 });
