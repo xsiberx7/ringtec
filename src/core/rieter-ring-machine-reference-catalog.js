@@ -84,6 +84,7 @@ const REFERENCES = [
           { key: "mainsVoltage", value: "380–440", unit: "V" },
           { key: "mainsFrequency", value: "50 / 60", unit: "Hz" },
           { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" },
+          { key: "compressedAirConsumption", value: "1.5 / 1.75 / 2", unit: "Nm³/s", qualification: "As printed in Turkish V5; conflicts with official English V5 source unit Nm³/h. Preserve source transcription; do not use as an engineering input." },
           { key: "ringDiameterAt70mmGauge", value: "34; 36; 38; 40; 42; 45", unit: "mm" },
           { key: "ringDiameterAt75mmGauge", value: "42; 45; 48; 51; (54)", unit: "mm", qualification: "54 mm shown in parentheses in brochure" },
           { key: "tubeLengthAt70mmGauge", value: "180–230", unit: "mm" },
@@ -120,6 +121,28 @@ const REFERENCES = [
           "Brochure lists ring diameters, tube lengths and DUI options by machine configuration",
           "Exhaust-air power and flow depend on spindle count and suction configuration; do not infer a universal value",
           "Optional COMPACTdrum, COMPACTapron and COMPACTeasy are listed as add-on equipment"
+        ]
+      },
+      {
+        id: "g38-brochure-v5-en",
+        sourceType: "manufacturer-official-brochure",
+        title: "Rieter Ring Spinning Machine G 38",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-ring-spinning-machine-brochure-3236-v5-100402-en.pdf",
+        revision: "V5, English",
+        accessedAt: "2026-11-26",
+        specifications: [
+          { key: "compressedAirConsumptionUpTo1440Spindles", value: 1.5, unit: "Nm³/h" },
+          { key: "compressedAirConsumptionUpTo1632Spindles", value: 1.75, unit: "Nm³/h" },
+          { key: "compressedAirConsumptionUpTo1824Spindles", value: 2, unit: "Nm³/h" },
+          { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" },
+          { key: "singleSidedExhaustAirAt1632Spindles", value: 9400, unit: "m³/h" },
+          { key: "doubleSidedExhaustAirAt1632Spindles", value: 9400, unit: "m³/h" },
+          { key: "doubleSidedExhaustAirAt1824Spindles", value: 10500, unit: "m³/h" }
+        ],
+        equipmentNotes: [
+          "The English V5 source explicitly prints compressed-air consumption in Nm³/h.",
+          "The Turkish V5 source prints the same three consumption values with Nm³/s; both source records are retained without silently overwriting either transcription.",
+          "The consumption values are reference-only and are not used as machine defaults, calculation limits, or engineering recommendations."
         ]
       }
     ],
