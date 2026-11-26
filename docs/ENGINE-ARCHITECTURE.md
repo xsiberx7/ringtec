@@ -137,3 +137,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Version-aware archive assessment (Stage 105)
 `assessCalculationCatalogueHistoryArchive(serialized)` returns a frozen, non-throwing assessment with compatibility state, source/target schema versions, validation phase, stable issue codes and the imported archive only on success. Version 1 is the only supported schema. Older and newer versions are explicitly rejected until a documented source schema and deterministic, tested migration are available; no implicit migration is performed.
+
+
+### Archive restore preflight and backup gate (Stage 106)
+`planCalculationCatalogueHistoryArchiveRestore(serialized, currentRecords, currentChain)` independently validates the incoming archive and current history. It returns a frozen, non-mutating preflight plan and proposes snapshot replacement only when both sides pass. A separate backup is marked required when current history contains records. The function does not create that backup or perform a restore; callers must complete the backup and obtain any needed confirmation before a destructive write.

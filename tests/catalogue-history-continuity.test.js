@@ -17,7 +17,8 @@ import {
   auditCalculationCatalogueHistorySegmentReviewConsistency,
   exportCalculationCatalogueHistoryArchive,
   importCalculationCatalogueHistoryArchive,
-  assessCalculationCatalogueHistoryArchive
+  assessCalculationCatalogueHistoryArchive,
+  planCalculationCatalogueHistoryArchiveRestore
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -714,4 +715,55 @@ test("archive assessment classifies malformed input and fingerprint errors",()=>
   assert.equal(assessment.ok,false);
   assert.equal(assessment.issues[0].code,"fingerprint-mismatch");
   assert.equal(assessment.archive,null);
+});
+
+
+test("archive restore preflight requires a verified backup before replacing existing history",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const incoming=[record(a,b)];
+  const incomingChain=createCalculationCatalogueHistoryChain(incoming);
+  const serialized=exportCalculationCatalogueHistoryArchive(incoming,incomingChain);
+  const existing=[record(b,catalogue("Fixture v3","1.0.2"))];
+  const existingChain=createCalculationCatalogueHistoryChain(existing);
+  const plan=planCalculationCatalogueHistoryArchiveRestore(serialized,existing,existingChain);
+  assert.equal(plan.ready,true);
+  assert.equal(plan.action,"replace-history-snapshot");
+  assert.equal(plan.backupRequired,true);
+  assert.equal(plan.backupStatus,"required-before-restore");
+  assert.equal(plan.incomingRecordCount,1);
+  assert.equal(plan.currentHistory.recordCount,1);
+  assert.equal(plan.issues.length,0);
+  assert.ok(Object.isFrozen(plan));
+  assert.ok(Object.isFrozen(plan.warnings));
+});
+
+test("archive restore preflight blocks invalid incoming and current history without mutation",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const serialized=exportCalculationCatalogueHistoryArchive(records,chain);
+  const badIncoming=JSON.parse(serialized);
+  badIncoming.integrity.fingerprint="00000000";
+  const blockedIncoming=planCalculationCatalogueHistoryArchiveRestore(JSON.stringify(badIncoming),records,chain);
+  assert.equal(blockedIncoming.ready,false);
+  assert.equal(blockedIncoming.action,"none");
+  assert.equal(blockedIncoming.issues[0].code,"incoming-archive-invalid");
+  const blockedCurrent=planCalculationCatalogueHistoryArchiveRestore(serialized,records,{...chain,headFingerprint:"00000000"});
+  assert.equal(blockedCurrent.ready,false);
+  assert.equal(blockedCurrent.action,"none");
+  assert.equal(blockedCurrent.issues[0].code,"current-history-audit-failed");
+});
+
+test("archive restore preflight marks empty valid current history as not requiring backup",()=>{
+  const a=catalogue("Fixture");
+  const records=[record(a,catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const empty=[];
+  const emptyChain=createCalculationCatalogueHistoryChain(empty);
+  const plan=planCalculationCatalogueHistoryArchiveRestore(serialized,empty,emptyChain);
+  assert.equal(plan.ready,true);
+  assert.equal(plan.backupRequired,false);
+  assert.equal(plan.backupStatus,"not-required-for-empty-current-history");
 });

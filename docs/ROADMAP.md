@@ -352,3 +352,7 @@ Add a bounded JSON export/import boundary for audited catalogue history records 
 
 ## Stage 105 — Version-aware archive assessment
 Add a non-throwing import assessment that reports schema compatibility, validation phase and stable issue codes. Keep schema version 1 as the only supported archive contract until a historical version has an explicit documented shape and tested migration. Reject legacy and future versions rather than guessing, coercing or silently migrating them.
+
+
+## Stage 106 — Archive restore preflight and backup gate
+Add a non-mutating restore planner that validates the incoming archive and the current history independently before proposing replacement. Require a separate backup whenever current history is non-empty, expose explicit blocked/ready states, and never write or replace data as part of preflight. Preserve the warning that the archive fingerprint is not authentication.

@@ -1325,3 +1325,69 @@ export function assessCalculationCatalogueHistoryArchive(serialized) {
     });
   }
 }
+
+
+/**
+ * Builds a non-mutating restore preflight. A valid incoming archive is not applied;
+ * callers must preserve a separate backup before any destructive replacement.
+ */
+export function planCalculationCatalogueHistoryArchiveRestore(serialized,currentRecords,currentChain) {
+  const assessment=assessCalculationCatalogueHistoryArchive(serialized);
+  if(!assessment.ok) {
+    return Object.freeze({
+      schemaVersion:1,
+      ready:false,
+      action:"none",
+      backupRequired:false,
+      incomingArchive:null,
+      currentHistory:null,
+      issues:Object.freeze([Object.freeze({code:"incoming-archive-invalid",details:assessment.issues})])
+    });
+  }
+  let records;
+  let currentAudit;
+  try {
+    records=snapshotArray(currentRecords,"Current catalogue history records");
+    currentAudit=auditCalculationCatalogueHistoryDefensively(records,currentChain);
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,
+      ready:false,
+      action:"none",
+      backupRequired:false,
+      incomingArchive:null,
+      currentHistory:null,
+      issues:Object.freeze([Object.freeze({code:"current-history-invalid",message:error.message})])
+    });
+  }
+  if(!currentAudit.valid) {
+    return Object.freeze({
+      schemaVersion:1,
+      ready:false,
+      action:"none",
+      backupRequired:false,
+      incomingArchive:null,
+      currentHistory:null,
+      issues:Object.freeze([Object.freeze({code:"current-history-audit-failed",details:currentAudit.issues})])
+    });
+  }
+  const backupRequired=records.length>0;
+  return Object.freeze({
+    schemaVersion:1,
+    ready:true,
+    action:"replace-history-snapshot",
+    backupRequired,
+    backupStatus:backupRequired?"required-before-restore":"not-required-for-empty-current-history",
+    incomingArchive:assessment.archive,
+    currentHistory:Object.freeze({
+      recordCount:records.length,
+      audit:currentAudit
+    }),
+    incomingRecordCount:assessment.archive.recordCount,
+    warnings:Object.freeze([
+      "This is a preflight plan only; no data is written or replaced.",
+      "Archive fingerprints detect accidental changes but do not authenticate authorship."
+    ]),
+    issues:Object.freeze([])
+  });
+}
