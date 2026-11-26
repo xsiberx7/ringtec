@@ -7,3 +7,5 @@ test("integrated planner rejects invalid spindle count or efficiency",()=>{asser
 
 test("planner optionally compares roller-derived draft against count-derived draft",()=>{const z={...base,frontZoneDiameterMm:"30",frontZoneRpm:"1200",middleZoneDiameterMm:"30",middleZoneRpm:"600",backZoneDiameterMm:"30",backZoneRpm:"60"};const result=calculateYarnTargetPlan(engine,z);assert.ok(result.rollerDraft>1);});
 test("planner rejects incomplete optional roller comparison",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,frontZoneDiameterMm:"30"}));});
+
+test("planner rejects incomplete optional front roller reference",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,frontDiameterMm:"28"}));});\ntest("planner rejects nonpositive optional roller values",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,frontZoneDiameterMm:"30",frontZoneRpm:"1200",middleZoneDiameterMm:"30",middleZoneRpm:"600",backZoneDiameterMm:"30",backZoneRpm:"0"}));});\ntest("planner rejects invalid required numeric inputs",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,spindleRpm:"NaN"}));});
