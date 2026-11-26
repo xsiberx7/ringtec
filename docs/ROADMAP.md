@@ -771,3 +771,8 @@ Stage 194 ters iğ sayısı çözümünü çalışma süresiyle aynı senaryoda 
 ## Stage 196 — hedef toplam net kilogram için gereken çalışma süresi
 
 Birleşik RING proses ekranına isteğe bağlı hedef toplam net üretim (kg) girdisi ekle. Kanonik `ring.reverse.duration-for-target` formülüyle mevcut aktif iğ/verim/fire senaryosunda hedef miktara ulaşma süresini hesapla. Hedef saatlik üretim de girilmişse, Stage 194 minimum tam iğ planının kanonik net kapasitesiyle aynı hedef kilogram için ikinci süreyi hesapla; süre farkını göster. Her iki yolun kg/saat × saat kapanışını doğrula ve formül izlerine ekle. Hedef toplam kg girdisi isteğe bağlı ve pozitif olmalı; yeni formül veya makine varsayılanı ekleme. Mevcut proses ve modüller korunur; sonuçlar matematiksel senaryodur.
+
+
+## Stage 197 — RING üretiminde verim ve fire kayıplarının ayrı kütle dengesi
+
+Birleşik RING proses zincirinde kanonik teorik üretim, kullanıcı verim senaryosu ve fire/kayıp oranını ayrı adımlarda göster. Teorik üretimden verim sonrası brüt üretime geçişteki farkı verim kaynaklı kayıp; brüt üretimden satılabilir net üretime geçişteki farkı fire/kayıp kaynaklı kütle farkı olarak hesapla. Saatlik değerlerin yanında girilen çalışma süresine ait teorik, brüt, iki ayrı kayıp ve net kilogram miktarlarını raporla. Saatlik ve süre bazında toplam kütle kapanışlarını doğrula. Mevcut kanonik üretim formüllerini değiştirme veya çoğaltma; verim ve fire girdilerini ayrı tut. Bu ayrıştırma yalnızca kullanıcı senaryosunun matematiksel muhasebesidir, ölçülmüş makine kaybı/kalite kararı değildir. Önceki hedef iğ sayısı, hedef süre, kop, fitil, elastan ve tüm kalıcı modüller korunur.
