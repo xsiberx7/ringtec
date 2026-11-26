@@ -10,25 +10,70 @@ const number = (value, label, allowZero = false) => {
   return n;
 };
 
+function toTexTrace(engine, value, unit) {
+  return engine.run("ring.count.to-tex", { value, unit: unit.toLowerCase() });
+}
+function fromTexTrace(engine, tex, unit) {
+  if (unit === "Tex") return null;
+  const id = { dTex:"ring.count.from-tex.dtex", Nm:"ring.count.from-tex.nm", Ne:"ring.count.from-tex.ne" }[unit];
+  return engine.run(id, { tex });
+}
+
 export function calculateCoreYarnFromFinalCount(engine, input) {
   if (!units.includes(input.countUnit) || !units.includes(input.componentUnit)) throw new Error("Numara birimi seçimi geçersiz.");
-  if (Number(String(input.elastanePercent).trim().replace(",", ".")) >= 100) throw new Error("Özlü iplikte elastan oranı 100% değerinden küçük olmalıdır.");
-  const trace = engine.run("ring.core-yarn.composition-from-count", {
-    totalCount: number(input.totalCount, "Nihai iplik numarası"), countUnit: input.countUnit,
-    elastanePercent: number(input.elastanePercent, "Nihai elastan yüzdesi"), componentUnit: input.componentUnit
+  const totalCount = number(input.totalCount, "Nihai iplik numarası");
+  const elastanePercent = number(input.elastanePercent, "Nihai elastan yüzdesi");
+  if (elastanePercent >= 100) throw new Error("Özlü iplikte elastan oranı 100% değerinden küçük olmalıdır.");
+  const traces = [];
+  const totalTrace = toTexTrace(engine, totalCount, input.countUnit);
+  traces.push(totalTrace);
+  const sheathTrace = engine.run("ring.core-yarn.sheath-tex", { totalYarnTex: totalTrace.value, elastanePercent });
+  const elastaneTrace = engine.run("ring.core-yarn.elastane-tex", { totalYarnTex: totalTrace.value, elastanePercent });
+  traces.push(sheathTrace, elastaneTrace);
+  const sheathCountTrace = fromTexTrace(engine, sheathTrace.value, input.componentUnit);
+  const elastaneCountTrace = fromTexTrace(engine, elastaneTrace.value, input.componentUnit);
+  if (sheathCountTrace) traces.push(sheathCountTrace);
+  if (elastaneCountTrace) traces.push(elastaneCountTrace);
+  const result = Object.freeze({
+    totalCount, countUnit:input.countUnit, totalYarnTex:totalTrace.value,
+    elastanePercent, sheathPercent:100-elastanePercent,
+    sheathTex:sheathTrace.value, elastaneTex:elastaneTrace.value,
+    componentUnit:input.componentUnit,
+    sheathCountEquivalent:sheathCountTrace?.value ?? sheathTrace.value,
+    elastaneCountEquivalent:elastaneCountTrace?.value ?? elastaneTrace.value
   });
-  return Object.freeze({ result: trace.value, traces: Object.freeze([trace]) });
+  return Object.freeze({ result, traces:Object.freeze(traces) });
 }
 
 export function calculateCoreYarnFromComponents(engine, input) {
   if (!units.includes(input.sheathUnit) || !units.includes(input.undraftedElastaneUnit) || !units.includes(input.outputUnit)) throw new Error("Numara birimi seçimi geçersiz.");
-  const trace = engine.run("ring.core-yarn.count-from-components", {
-    sheathValue: number(input.sheathValue, "Kılıf numarası"), sheathUnit: input.sheathUnit,
-    undraftedElastaneValue: number(input.undraftedElastaneValue, "Beslenen elastan numarası"),
-    undraftedElastaneUnit: input.undraftedElastaneUnit,
-    elastaneDraftRatio: number(input.elastaneDraftRatio, "Elastan çekim oranı"), outputUnit: input.outputUnit
+  const sheathValue = number(input.sheathValue, "Kılıf numarası");
+  const undraftedElastaneValue = number(input.undraftedElastaneValue, "Beslenen elastan numarası");
+  const elastaneDraftRatio = number(input.elastaneDraftRatio, "Elastan çekim oranı");
+  if (elastaneDraftRatio <= 1) throw new Error("Elastan çekim oranı 1'den büyük olmalıdır.");
+  const traces = [];
+  const sheathTrace = toTexTrace(engine, sheathValue, input.sheathUnit);
+  const undraftedTrace = toTexTrace(engine, undraftedElastaneValue, input.undraftedElastaneUnit);
+  const finalElastaneTrace = engine.run("ring.core-yarn.final-elastane-from-draft", {
+    undraftedElastaneTex:undraftedTrace.value, draftRatio:elastaneDraftRatio
   });
-  return Object.freeze({ result: trace.value, traces: Object.freeze([trace]) });
+  const totalTrace = engine.run("ring.core-yarn.total-tex-from-components", {
+    sheathTex:sheathTrace.value, undraftedElastaneTex:undraftedTrace.value, elastaneDraftRatio
+  });
+  const percentTrace = engine.run("ring.core-yarn.elastane-percent-from-tex", {
+    totalYarnTex:totalTrace.value, finalElastaneTex:finalElastaneTrace.value
+  });
+  const outputTrace = fromTexTrace(engine, totalTrace.value, input.outputUnit);
+  traces.push(sheathTrace, undraftedTrace, finalElastaneTrace, totalTrace, percentTrace);
+  if (outputTrace) traces.push(outputTrace);
+  const result = Object.freeze({
+    sheathTex:sheathTrace.value, undraftedElastaneTex:undraftedTrace.value,
+    elastaneDraftRatio, finalElastaneTex:finalElastaneTrace.value,
+    totalYarnTex:totalTrace.value, elastanePercent:percentTrace.value,
+    sheathPercent:100-percentTrace.value, outputUnit:input.outputUnit,
+    totalYarnCount:outputTrace?.value ?? totalTrace.value
+  });
+  return Object.freeze({ result, traces:Object.freeze(traces) });
 }
 
 function historyMarkup(storage) {
