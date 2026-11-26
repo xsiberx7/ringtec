@@ -49,5 +49,5 @@ test("G38 machine-length formula is registered in the canonical Rieter engine", 
   const engine = createRieterRingCalculationEngine();
   assert.equal(engine.has("rieter.g38.machine-length"), true);
   const result = engine.run("rieter.g38.machine-length", example);
-  assert.equal(result.value.totalLengthMm, 70076);
+  assert.equal(result.value, 70076);
 });
