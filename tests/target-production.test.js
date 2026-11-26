@@ -50,3 +50,16 @@ test("rejects impossible machine counts and invalid process assumptions", () => 
   assert.throws(() => ringTargetProductionPlan({ ...input, twistTpm: 0 }));
   assert.throws(() => ringTargetProductionPlan({ ...input, currentNetKg: -1 }));
 });
+
+
+test("target plan reuses the shared delivery, production and cop-count calculation paths", () => {
+  const engine = createRieterRingCalculationEngine();
+  const result = ringTargetProductionPlan(input);
+  const sharedSpeed = engine.run("ring.delivery.from-twist", { spindleRpm: input.spindleRpm, twistTpm: input.twistTpm }).value;
+  const sharedProduction = engine.run("ring.production.theoretical", { yarnTex: input.yarnTex, deliverySpeedMMin: sharedSpeed, spindleCount: input.activeSpindleCount }).value;
+  const sharedCopCount = engine.run("ring.package.required-cop-count", { targetNetKg: result.remainingNetKg, netCopGrams: input.fullCopNetGrams }).value;
+  assert.equal(result.deliverySpeedMMin, sharedSpeed);
+  assert.equal(result.theoreticalKgPerHour, sharedProduction);
+  assert.equal(result.requiredCopCount, sharedCopCount);
+  assert.equal(result.requiredTeams, Math.ceil(sharedCopCount / input.activeSpindleCount));
+});

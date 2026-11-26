@@ -1,4 +1,6 @@
 import { positiveNumber, boundedNumber, integerNumber, finiteNumber } from "./validators.js";
+import { ringYarnProductionKgPerHour, ringDeliveryFromTwist } from "./core-yarn-calculations.js";
+import { requiredRingCopCountForTarget } from "./ring-cop-target-calculations.js";
 
 const positive = (value, name) => positiveNumber(value, name);
 const percent = (value, name) => boundedNumber(value, 0, 100, name);
@@ -28,14 +30,15 @@ export function ringTargetProductionPlan(input) {
   const wastePercent = percent(input.wastePercent, "Fire/kayıp senaryosu");
   if (wastePercent >= 100) throw new Error("Fire/kayıp yüzde 100'den küçük olmalıdır.");
 
-  const deliverySpeedMMin = spindleRpm / twistTpm;
-  const theoreticalKgPerHour = yarnTex * deliverySpeedMMin * activeSpindleCount * 60 / 1_000_000;
+  const deliverySpeedMMin = ringDeliveryFromTwist(spindleRpm, twistTpm).deliverySpeedMMin;
+  const theoreticalKgPerHour = ringYarnProductionKgPerHour({ yarnTex, deliverySpeedMMin, spindleCount: activeSpindleCount, efficiencyPercent: 100 }).theoreticalKgPerHour;
   const scenarioGrossKgPerHour = theoreticalKgPerHour * efficiencyPercent / 100;
   const saleableKgPerHour = scenarioGrossKgPerHour * (1 - wastePercent / 100);
   const remainingNetKg = Math.max(0, targetNetKg - currentNetKg);
   // A full cop net weight is already the saleable package mass; do not deduct process waste twice.
   const saleableKgPerTeam = activeSpindleCount * fullCopNetGrams / 1000;
-  const requiredTeams = remainingNetKg === 0 ? 0 : Math.ceil(remainingNetKg / saleableKgPerTeam);
+  const requiredCopCount = remainingNetKg === 0 ? 0 : requiredRingCopCountForTarget({ targetNetKg: remainingNetKg, netCopGrams: fullCopNetGrams });
+  const requiredTeams = remainingNetKg === 0 ? 0 : Math.ceil(requiredCopCount / activeSpindleCount);
   const plannedTeamNetKg = requiredTeams * saleableKgPerTeam;
   const plannedSurplusKg = Math.max(0, plannedTeamNetKg - remainingNetKg);
   const runtimeMinutes = remainingNetKg === 0 ? 0 : remainingNetKg / saleableKgPerHour * 60;
@@ -45,6 +48,6 @@ export function ringTargetProductionPlan(input) {
     deliverySpeedMMin, fullCopNetGrams, targetNetKg, currentNetKg,
     remainingNetKg, efficiencyPercent, wastePercent, theoreticalKgPerHour,
     scenarioGrossKgPerHour, saleableKgPerHour, grossKgPerTeam: activeSpindleCount * fullCopNetGrams / 1000,
-    saleableKgPerTeam, requiredTeams, plannedSurplusKg, runtimeMinutes
+    saleableKgPerTeam, requiredCopCount, requiredTeams, plannedSurplusKg, runtimeMinutes
   });
 }
