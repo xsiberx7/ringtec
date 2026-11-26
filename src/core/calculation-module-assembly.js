@@ -951,8 +951,8 @@ export function assembleCalculationCatalogueHistorySegments(segments) {
     const current=ordered[index].records;
     if(!previous.length||!current.length) continue;
     try {
-      const prior=readApprovalRecord(previous[previous.length-1],["schemaVersion","currentCatalogue"],"Previous segment record");
-      const next=readApprovalRecord(current[0],["schemaVersion","previousCatalogue"],"Next segment record");
+      const prior=readApprovalRecord(previous[previous.length-1],["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"Previous segment record");
+      const next=readApprovalRecord(current[0],["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"Next segment record");
       if(stableCatalogueSerialize(catalogueMetadataSnapshot(prior.currentCatalogue))!==stableCatalogueSerialize(catalogueMetadataSnapshot(next.previousCatalogue))) {
         issues.push(Object.freeze({reason:"segment-transition-discontinuity",previousSegmentIndex:ordered[index-1].segmentIndex,segmentIndex:ordered[index].segmentIndex}));
       }
