@@ -36,7 +36,24 @@ export function calculateRingProcessChain(engine, input) {
  const reverseTwist=engine.run("ring.twist.from-speed",{spindleRpm,deliverySpeedMMin:twistDelivery.value});
  const reverseTwistDelivery=engine.run("ring.delivery.from-twist",{spindleRpm,twistTpm:reverseTwist.value});
  const independentProduction=engine.run("ring.production.theoretical",{yarnTex,deliverySpeedMMin:delivery.value,spindleCount:activeSpindleCount});
- const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction];
+ const rovingTexInput=String(input.rovingTex??"").trim();
+ let rovingBalance=null;
+ const rovingTraces=[];
+ if(rovingTexInput){
+  const rovingTex=read(rovingTexInput,"Fitil numarası (tex)");
+  const draft=engine.run("ring.roving.total-draft",{rovingTex,outputTex:yarnTex});
+  const feed=engine.run("ring.roving.feed-speed",{deliverySpeedMMin:delivery.value,totalDraft:draft.value});
+  const consumption=engine.run("ring.roving.consumption",{
+   rovingTex,deliverySpeedMMin:delivery.value,totalDraft:draft.value,
+   spindleCount:activeSpindleCount,efficiencyPercent:100,wastePercent:0
+  });
+  rovingTraces.push(draft,feed,consumption);
+  rovingBalance=Object.freeze({rovingTex,totalDraft:draft.value,feedSpeedMMin:feed.value,
+   rovingConsumptionKgPerHour:consumption.value,yarnProductionKgPerHour:theoretical.value,
+   massFlowDifferenceKgPerHour:consumption.value-theoretical.value,
+   relativeDifferencePercent:theoretical.value===0?null:Math.abs(consumption.value-theoretical.value)/theoretical.value*100});
+ }
+ const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction,...rovingTraces];
  const difference=delivery.value-reverse.value;
  const relativeDifferencePercent=reverse.value===0?0:Math.abs(difference)/reverse.value*100;
  const closure=Object.freeze({
@@ -45,7 +62,8 @@ export function calculateRingProcessChain(engine, input) {
   twistDeliveryDifference:twistDelivery.value-delivery.value,
   reverseTwistDifference:reverseTwist.value-twistTpm,
   twistRoundTripDeliveryDifference:reverseTwistDelivery.value-twistDelivery.value,
-  theoreticalProductionDifference:independentProduction.value-theoretical.value
+  theoreticalProductionDifference:independentProduction.value-theoretical.value,
+  ...(rovingBalance?{rovingMassFlowDifferenceKgPerHour:rovingBalance.massFlowDifferenceKgPerHour}:{})
  });
  return Object.freeze({result:Object.freeze({
   deliverySpeedMMin:delivery.value,theoreticalKgPerHour:theoretical.value,
@@ -55,7 +73,7 @@ export function calculateRingProcessChain(engine, input) {
   yarnNm:countNm.value,yarnNe:countNe.value,nmRoundTripTex:nmRoundTrip.value,neRoundTripTex:neRoundTrip.value,
   twistTpi:twistTpi.value,twistDeliverySpeedMMin:twistDelivery.value,reverseTwistTpm:reverseTwist.value,
   reverseTwistDeliverySpeedMMin:reverseTwistDelivery.value,independentTheoreticalKgPerHour:independentProduction.value,closure,
-  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent
+  durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent,rovingBalance
  }),traces:Object.freeze(traces)});
 }
 
@@ -67,6 +85,7 @@ export function renderRingProcessEngineeringScreen(engine, app) {
   <form id="ring-process-form" novalidate>
    <fieldset><legend>1. İplik ve ring çalışma girdileri</legend><div class="grid">
     <label>İplik numarası (tex)<input name="yarnTex" inputmode="decimal" placeholder="Doğrulanmış tex değeri" required></label>
+    <label>Fitil numarası (tex · isteğe bağlı)<input name="rovingTex" inputmode="decimal" placeholder="Doğrulanmış fitil tex değeri"></label>
     <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
     <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
     <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ adedi" required></label>
@@ -102,7 +121,9 @@ export function renderRingProcessEngineeringScreen(engine, app) {
      <article class="metric"><span>İplik numarası eşdeğerleri</span><strong>${fmt(r.yarnNm)} Nm · ${fmt(r.yarnNe)} Ne</strong><small>Geri dönüş: ${fmt(r.nmRoundTripTex)} / ${fmt(r.neRoundTripTex)} tex</small></article>
      <article class="metric"><span>Büküm eşdeğeri</span><strong>${fmt(r.twistTpi)} TPI</strong><small>Geri hesap: ${fmt(r.reverseTwistTpm)} TPM</small></article>
      <article class="metric"><span>Bağımsız üretim formülü</span><strong>${fmt(r.independentTheoreticalKgPerHour)} kg/saat</strong><small>Hedef üretim modülüyle karşılaştırma</small></article>
+     ${r.rovingBalance?`<article class="metric"><span>Fitil toplam çekimi</span><strong>${fmt(r.rovingBalance.totalDraft)} kat</strong><small>Fitil / çıkış iplik tex</small></article><article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.rovingBalance.feedSpeedMMin)} m/dak</strong></article><article class="metric"><span>Hesaplanan fitil tüketimi</span><strong>${fmt(r.rovingBalance.rovingConsumptionKgPerHour)} kg/saat</strong><small>Verim %100, fire %0 teorik karşılaştırma</small></article><article class="metric"><span>Fitil–iplik kütle akışı farkı</span><strong>${fmt(r.rovingBalance.massFlowDifferenceKgPerHour)} kg/saat</strong><small>Bağıl fark: ${fmt(r.rovingBalance.relativeDifferencePercent)}%</small></article>`:""}
     </div>
+    ${r.rovingBalance?`<p class="hint">Fitil–iplik kütle dengesi, fitil ve iplik kütle akışlarını verim %100 ve fire %0 teorik bazında karşılaştırır. Gerçek proses kaybı veya makine kabul limiti değildir.</p>`:""}
     <p class="hint">Modüller arası kapanış farkları: Nm→tex ${fmt(r.closure.nmTexDifference)} · Ne→tex ${fmt(r.closure.neTexDifference)} · büküm/çıkış hızı ${fmt(r.closure.twistDeliveryDifference)} m/dak · ters büküm ${fmt(r.closure.reverseTwistDifference)} TPM · üretim ${fmt(r.closure.theoreticalProductionDifference)} kg/saat. Bunlar matematiksel farklardır; keyfî tolerans veya makine kabul limiti değildir.</p>
     <p class="hint">Kontrol girdileri: ${fmt(r.yarnTex)} tex · ${fmt(r.spindleRpm)} dev/dak · ${fmt(r.twistTpm)} TPM · ${fmt(r.activeSpindleCount)} aktif iğ · verim ${fmt(r.efficiencyPercent)}% · fire ${fmt(r.wastePercent)}%.</p>
     ${renderCalculationTraceList(calc.traces,"Proses zinciri formül izi")}`;
