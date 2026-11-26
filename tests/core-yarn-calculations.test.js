@@ -148,3 +148,56 @@ test('özlü iplik toplam üretimi kılıf ve elastan tüketiminin toplamına e�
   assert.ok(Math.abs(result.sheathKgPerHour+result.elastaneKgPerHour-result.totalKgPerHour)<1e-12);
  }
 });
+
+
+import { toTex, fromTex } from "../src/core/units.js";
+import {
+  ringYarnCountConversion, coreYarnCompositionFromCount, coreYarnCountFromComponents
+} from "../src/core/core-yarn-calculations.js";
+
+test("ring yarn count conversions use the canonical Nm Ne Tex and dTex definitions", () => {
+  for (const unit of ["Nm", "Ne", "Tex", "dTex"]) {
+    const start = unit === "Nm" ? 30 : unit === "Ne" ? 20 : unit === "Tex" ? 25 : 250;
+    const tex = toTex(start, unit);
+    const roundTrip = ringYarnCountConversion(start, unit, unit);
+    assert.ok(Math.abs(roundTrip.convertedValue - start) < 1e-12);
+    for (const target of ["Nm", "Ne", "Tex", "dTex"]) {
+      const converted = ringYarnCountConversion(start, unit, target);
+      assert.ok(Math.abs(toTex(converted.convertedValue, target) - tex) < 1e-10);
+      assert.ok(Math.abs(fromTex(tex, target) - converted.convertedValue) < 1e-10);
+    }
+  }
+  assert.throws(() => ringYarnCountConversion(20, "Nm", "unsupported"));
+  assert.throws(() => ringYarnCountConversion(0, "Tex", "Nm"));
+});
+
+test("core-yarn composition from final count preserves component mass shares", () => {
+  const result = coreYarnCompositionFromCount(50, "Nm", 4, "Ne");
+  assert.ok(Math.abs(result.totalYarnTex - 20) < 1e-12);
+  assert.ok(Math.abs(result.elastaneTex - 0.8) < 1e-12);
+  assert.ok(Math.abs(result.sheathTex - 19.2) < 1e-12);
+  assert.ok(Math.abs(toTex(result.sheathCountEquivalent, "Ne") - result.sheathTex) < 1e-12);
+  assert.ok(Math.abs(toTex(result.elastaneCountEquivalent, "Ne") - result.elastaneTex) < 1e-12);
+  assert.throws(() => coreYarnCompositionFromCount(50, "Nm", 100));
+});
+
+test("core-yarn final count is reconstructed from mixed-unit sheath and elastane inputs", () => {
+  const result = coreYarnCountFromComponents({
+    sheathValue: 19.2, sheathUnit: "Tex",
+    undraftedElastaneValue: 8, undraftedElastaneUnit: "dTex",
+    elastaneDraftRatio: 4, outputUnit: "Nm"
+  });
+  assert.ok(Math.abs(result.totalYarnTex - 20) < 1e-12);
+  assert.ok(Math.abs(result.finalElastaneTex - 0.2) < 1e-12);
+  assert.ok(Math.abs(result.totalYarnCount - 50) < 1e-12);
+  assert.ok(Math.abs(toTex(result.totalYarnCount, "Nm") - result.totalYarnTex) < 1e-12);
+  assert.throws(() => coreYarnCountFromComponents({
+    sheathValue: 19, sheathUnit: "Tex", undraftedElastaneValue: 8,
+    undraftedElastaneUnit: "dTex", elastaneDraftRatio: 1, outputUnit: "Nm"
+  }));
+});
+
+test("core-yarn count conversion rejects overflow and underflow through canonical guards", () => {
+  assert.throws(() => ringYarnCountConversion(Number.MIN_VALUE, "Nm", "Tex"));
+  assert.throws(() => ringYarnCountConversion(Number.MAX_VALUE, "Tex", "Nm"));
+});
