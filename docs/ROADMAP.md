@@ -578,3 +578,8 @@ Add a permanent Turkish first-class module for final yarn count decomposition an
 ## Stage 155 — integrated ring process engineering chain
 
 Add a permanent Turkish screen composing canonical engine calculations for delivery speed from spindle RPM and TPM, theoretical and efficiency/waste-adjusted output, spindle frequency/angular velocity, duration output, and reverse delivery-speed consistency. Show all scalar calculation traces and disclose the equations' assumptions. All production scenario factors are explicit user inputs; do not imply measured traveller speed, machine limits, guaranteed output or model-specific settings. Preserve existing modules.
+
+
+## Stage 156 — drafting forward/reverse closure validation
+
+Extend the existing permanent drafting workflow with explicit numerical closure checks. Forward calculations report the difference between the entered roving tex and the input tex implied by roller-derived total draft, plus the arithmetic closure of break × main versus total draft. Reverse calculations feed the derived middle/front roller RPM values back through the canonical forward roller-speed formulas and report reconstructed break and total draft differences. Preserve the existing engine formulas, trace records, local history categories and module navigation. Do not apply arbitrary pass/fail tolerances or machine-specific operating limits; expose numerical differences for engineering review.
