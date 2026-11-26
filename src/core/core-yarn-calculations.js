@@ -158,7 +158,7 @@ export function coreYarnComponentConsumption({ sheathTex, finalElastaneTex, deli
   };
 }
 
-// Twist is spindle revolutions per minute divided by yarn delivery metres per minute.
+// Nominal ring twist estimate: spindle RPM divided by yarn delivery metres per minute. Actual twist is inserted by the traveller; its small speed lag is omitted here.
 export function ringTwistFromSpeed(spindleRpm, deliverySpeedMMin) {
   const rpm = positive(spindleRpm, "İğ devri");
   const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
