@@ -18,6 +18,12 @@ Release gates: Rieter RING-only scope, formula authority, exact units, explicit 
 ## Stage 137 — drafting calculation trace and local history
 ## Stage 138 — target production calculation trace and local history
 ## Stage 139 — shared calculation trace presentation
+## Stage 140 — category-isolated local calculation history
+
+Extend the shared local history API with exact-ID and prefix filters for reading and clearing entries. Scope count conversion, twist, drafting (forward and reverse), and theoretical target production screens to their own workflow categories. A screen's clear-history action must preserve all unrelated categories. Add storage-level and screen-integration tests for category isolation while retaining the bounded 30-entry store and the existing all-history clear API for explicit internal use.
+
+
+
 
 Create one shared UI renderer for canonical Formula Engine trace records. Standardize calculation ID, formula, version, output unit, exact inputs, source attribution and assumptions across yarn-count conversion, twist, forward/reverse drafting and theoretical target-production screens. Escape all metadata before HTML rendering, add accessible labels, test malformed metadata and verify offline precaching. Keep formula execution in the existing engine and do not alter calculation semantics.
 
