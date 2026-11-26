@@ -33,7 +33,7 @@ test("core-yarn count screen is permanently catalogued and routed",async()=>{
 import { calculateCoreYarnProcessBalance } from "../src/ui/core-yarn-count-screen.js";
 
 test("combined roving, elastane and ring process closes component mass flows", () => {
-  const result = calculateCoreYarnProcessBalance(engine(), {
+  const result = calculateCoreYarnProcessBalance(createRieterRingCalculationEngine(), {
     rovingTex: "95", sheathTex: "19", undraftedElastaneTex: "4",
     rovingTotalDraft: "5", elastaneDraftRatio: "4",
     deliverySpeedMMin: "20", spindleCount: "1000"
@@ -53,7 +53,7 @@ test("combined roving, elastane and ring process closes component mass flows", (
 });
 
 test("combined process balance exposes differences for inconsistent roving draft", () => {
-  const r = calculateCoreYarnProcessBalance(engine(), {
+  const r = calculateCoreYarnProcessBalance(createRieterRingCalculationEngine(), {
     rovingTex: "100", sheathTex: "19", undraftedElastaneTex: "4",
     rovingTotalDraft: "5", elastaneDraftRatio: "4",
     deliverySpeedMMin: "20", spindleCount: "1000"
@@ -65,7 +65,7 @@ test("combined process balance exposes differences for inconsistent roving draft
 test("combined process balance rejects invalid physical inputs", () => {
   const input = {rovingTex:"95",sheathTex:"19",undraftedElastaneTex:"4",rovingTotalDraft:"5",elastaneDraftRatio:"4",deliverySpeedMMin:"20",spindleCount:"1000"};
   for (const patch of [{rovingTotalDraft:"1"},{elastaneDraftRatio:"1"},{spindleCount:"2.5"},{deliverySpeedMMin:"0"}]) {
-    assert.throws(() => calculateCoreYarnProcessBalance(engine(), {...input,...patch}));
+    assert.throws(() => calculateCoreYarnProcessBalance(createRieterRingCalculationEngine(), {...input,...patch}));
   }
 });
 
