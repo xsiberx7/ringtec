@@ -132,6 +132,6 @@ export function listRieterCompactRingMachineReferences() {
 
 export function getRieterCompactRingMachineReference(model) {
   if (typeof model !== "string" || !model.trim()) throw new Error("A Rieter compact ring machine model is required.");
-  const normalized = model.trim().toUpperCase().replace(/\\s+/g, " ");
-  return RIETER_COMPACT_RING_MACHINE_REFERENCES.find((entry) => entry.model.toUpperCase() === normalized) ?? null;
+  const normalized = model.trim().toUpperCase().replace(/\s+/g, "");
+  return RIETER_COMPACT_RING_MACHINE_REFERENCES.find((entry) => entry.model.toUpperCase().replace(/\s+/g, "") === normalized) ?? null;
 }
