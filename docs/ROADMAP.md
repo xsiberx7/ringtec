@@ -761,3 +761,8 @@ Stage 192 toplam makine teorik kop eşdeğeri hesabını, girilen aktif iğ say�
 ## Stage 194 — hedef net üretim için gerekli aktif iğ sayısının ters çözümü
 
 Birleşik RING proses zincirine isteğe bağlı hedef net üretim (kg/saat) girdisi ekle. Mevcut iğ devri, büküm ve iplik tex değerlerinden hesaplanan çıkış hızını; kullanıcı verim ve fire senaryosuyla birlikte kullan. Kanonik `ring.reverse.required-spindles` formülünü birleşik net verim `verim × (1 − fire)` ile çağırarak hedefi karşılayan minimum tam aktif iğ sayısını bul. Bulunan iğ sayısını aynı kanonik üretim planı ile, verim ve fire ayrı girdileri korunarak tekrar hesapla; net kapasiteyi, hedef üzeri kg/saat farkını ve yüzde marjını göster. Hedef girdisi isteğe bağlıdır; sıfır/negatif değer reddedilir. Hesap yalnızca matematiksel kapasite senaryosudur; makinenin fiziksel iğ adedi, model limiti, hız sınırı, kurulum veya operasyon önerisi değildir. Mevcut hesaplar ve modüller korunur.
+
+
+## Stage 195 — hedef üretim, tam iğ sayısı ve çalışma süresi kapanış doğrulaması
+
+Stage 194 ters iğ sayısı çözümünü çalışma süresiyle aynı senaryoda çapraz doğrula. Hedef kg/saat × girilen süre ile, bulunan minimum tam iğ sayısının kanonik net kg/saat kapasitesi × aynı süre sonucunu ayrı ayrı hesapla; toplam kg farkını raporla. Bir iğ daha az kullanıldığında kanonik net kapasitenin hedefin altında kaldığını doğrulayarak minimum tam iğ sınırını göster. Yeni formül kopyası oluşturma; mevcut kanonik ring.reverse.production-for-duration ve üretim planı formüllerini kullan, hesap izlerine ekle. Hedef üretim isteğe bağlı kalır; önceki proses zinciri ve tüm kalıcı modüller korunur. Bu doğrulama matematiksel senaryo olup fiziksel makine iğ kapasitesi veya çalışma limiti değildir.
