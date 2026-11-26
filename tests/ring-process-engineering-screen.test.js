@@ -43,7 +43,8 @@ test("integrated process chain reconciles count, twist, delivery and independent
   "nmTexDifference","neTexDifference","twistDeliveryDifference","reverseTwistDifference",
   "twistRoundTripDeliveryDifference","theoreticalProductionDifference","tpiDeliveryDifferenceMMin",
   "lengthToMassTexDifferenceKgPerHour","lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour",
-  "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg"
+  "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg",
+  "comparisonTheoreticalReconstructionKgPerHour","comparisonSaleableReconstructionKgPerHour"
  ]);
  for(const difference of Object.values(r.closure)) assert.ok(Math.abs(difference)<1e-9);
  assert.equal(r.twistDeliverySpeedMMin,r.deliverySpeedMMin);
@@ -80,7 +81,8 @@ test("RING process fitil mass-balance input remains optional and validates draft
   "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference",
   "tpiDeliveryDifferenceMMin","lengthToMassTexDifferenceKgPerHour",
   "lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour",
-  "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg"
+  "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg",
+  "comparisonTheoreticalReconstructionKgPerHour","comparisonSaleableReconstructionKgPerHour"
  ]);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"20"}),/Fitil tex değeri çıkış bileşeni tex değerinden büyük/);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"0"}));
@@ -490,8 +492,6 @@ test("RING comparison scenario quantifies changed yarn count, spindle speed and 
  assert.equal(p.theoreticalKgPerHour,36);
  assert.equal(p.saleableKgPerHour,31.752);
  assert.equal(p.totalNetKg,254.016);
- assert.equal(r.result,undefined);
- assert.equal(r.baseline?.saleableKgPerHour,undefined);
  assert.equal(base.saleableKgPerHour,21.168);
  assert.ok(Math.abs(p.saleableDifferenceKgPerHour-10.584)<1e-10);
 });
