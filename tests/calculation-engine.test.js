@@ -372,3 +372,19 @@ test("engine identifier APIs enforce canonical lowercase segmented IDs",()=>{
  engine.register(definition("ring.valid-id.v2"));
  assert.equal(engine.has("ring.valid-id.v2"),true);
 });
+
+
+test("engine calculation receives prototype-isolated optional input snapshots",()=>{
+ const engine=createCalculationEngine();
+ let observed;
+ engine.register({
+  ...definition("ring.test.engine-prototype-safe"),
+  inputs:[{name:"toString",type:"string",required:false},{name:"constructor",type:"string",required:false}],
+  calculate(values){
+   observed=Object.getPrototypeOf(values);
+   return values.toString===undefined&&values.constructor===undefined?1:0;
+  }
+ });
+ assert.equal(engine.run("ring.test.engine-prototype-safe",{}).value,1);
+ assert.equal(observed,null);
+});

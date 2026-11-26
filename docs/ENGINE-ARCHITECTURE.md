@@ -91,3 +91,7 @@ All public registry lookup, presence-check and execution paths require a nonblan
 
 ## Canonical calculation ID grammar (Stage 69)
 Calculation IDs are lowercase, begin with a letter, and use dot- or hyphen-separated alphanumeric segments. Registration, lookup, presence checks and execution share this grammar. Invalid punctuation, whitespace, control characters and uppercase IDs are rejected rather than normalized, so stored identity and caller references remain exact and deterministic. Existing canonical RINGTEX IDs follow this format.
+
+
+## Prototype-isolated calculation input snapshots (Stage 70)
+Validated calculation inputs are copied into a null-prototype record before the calculation executor is called. Optional fields whose names overlap inherited Object properties (for example `toString` or `constructor`) therefore remain truly absent when omitted. Explicit own data fields such as `__proto__` are treated as ordinary input keys, not prototype mutation instructions. Result trace inputs remain detached immutable snapshots.

@@ -208,3 +208,7 @@ Require primitive nonblank string identifiers for registry lookup, presence chec
 
 ## Stage 69 — canonical calculation identifier grammar
 Enforce one exact lowercase segmented identifier grammar at registration and all public lookup/execution boundaries. Reject uppercase, whitespace, control characters, repeated/leading/trailing separators and unsupported punctuation without silently normalizing IDs. Verify representative canonical RINGTEX IDs remain valid. No formulas, units, machine assumptions or operational data are changed.
+
+
+## Stage 70 — prototype-isolated calculation input snapshots
+Build the validated executor input record with a null prototype so omitted optional fields cannot appear as inherited Object members. Confirm special-looking input keys are treated as ordinary own data, and preserve detached immutable result trace inputs. No formula or operational workflow changes.

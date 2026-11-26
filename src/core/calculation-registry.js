@@ -156,7 +156,7 @@ export function validateCalculationInputs(definition, values) {
   const prototype = Object.getPrototypeOf(values);
   if (prototype !== Object.prototype && prototype !== null) throw new Error("Calculation inputs must be a plain object.");
   const allowed = new Set(definition.inputs.map(({ name }) => name));
-  const safeValues = {};
+  const safeValues = Object.create(null);
   for (const key of Reflect.ownKeys(values)) {
     if (typeof key !== "string") throw new Error("Calculation input keys must be strings.");
     const descriptor = Object.getOwnPropertyDescriptor(values, key);

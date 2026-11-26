@@ -271,3 +271,33 @@ test("registration accepts only canonical lowercase segmented calculation IDs", 
   assert.equal(added.id,id);
  }
 });
+
+
+test("optional input snapshots do not inherit Object prototype properties", () => {
+ const registry=createCalculationRegistry();
+ let observed;
+ registerCalculation(registry,{
+  ...definition,
+  id:"ring.test.prototype-safe-inputs",
+  inputs:[
+   {name:"toString",type:"string",required:false},
+   {name:"constructor",type:"string",required:false},
+   {name:"__proto__",type:"string",required:false}
+  ],
+  calculate(values){
+   observed={prototype:Object.getPrototypeOf(values),toString:values.toString,constructor:values.constructor,protoValue:values.__proto__};
+   return values.toString===undefined&&values.constructor===undefined&&values.__proto__===undefined?1:0;
+  }
+ });
+ const result=runRegisteredCalculation(registry,"ring.test.prototype-safe-inputs",{});
+ assert.equal(result.value,1);
+ assert.equal(observed.prototype,null);
+ assert.equal(observed.toString,undefined);
+ assert.equal(observed.constructor,undefined);
+ assert.equal(observed.protoValue,undefined);
+ const supplied=Object.create(null);
+ Object.defineProperty(supplied,"__proto__",{value:"plain-text",enumerable:true});
+ const second=runRegisteredCalculation(registry,"ring.test.prototype-safe-inputs",supplied);
+ assert.equal(second.value,0);
+ assert.equal(observed.protoValue,"plain-text");
+});
