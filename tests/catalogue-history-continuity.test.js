@@ -9,7 +9,8 @@ import {
   summarizeCalculationCatalogueHistory,
   analyzeCalculationCatalogueCompatibilityHistory,
   auditCalculationCatalogueHistorySemantics,
-  auditCalculationCatalogueHistoryIntegrity
+  auditCalculationCatalogueHistoryIntegrity,
+  auditCalculationCatalogueHistoryDefensively
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -284,4 +285,36 @@ test("integrated catalogue history integrity audit handles empty chain and recor
   assert.equal(report.checkedTransitions,0);
   assert.equal(report.checkedSemanticRecords,0);
   assert.deepEqual(report.issues,[]);
+});
+
+
+test("defensive catalogue audit converts malformed collections and chains into immutable findings",()=>{
+  const badCollection=auditCalculationCatalogueHistoryDefensively(null,{});
+  assert.equal(badCollection.valid,false);
+  assert.equal(badCollection.inputValid,false);
+  assert.equal(badCollection.issues[0].reason,"invalid-record-collection");
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const badChain=auditCalculationCatalogueHistoryDefensively(records,{});
+  assert.equal(badChain.valid,false);
+  assert.equal(badChain.inputValid,true);
+  assert.equal(badChain.chainValid,false);
+  assert.ok(badChain.issues.some(issue=>issue.reason==="invalid-chain-input"));
+  assert.ok(Object.isFrozen(badChain));
+  assert.ok(Object.isFrozen(badChain.issues));
+});
+
+test("defensive catalogue audit rejects sparse and accessor-backed record arrays without invoking getters",()=>{
+  let invoked=false;
+  const accessor=[];
+  Object.defineProperty(accessor,"0",{enumerable:true,get(){invoked=true;throw new Error("getter executed");}});
+  accessor.length=1;
+  const sparse=new Array(1);
+  const accessorReport=auditCalculationCatalogueHistoryDefensively(accessor,{});
+  const sparseReport=auditCalculationCatalogueHistoryDefensively(sparse,{});
+  assert.equal(accessorReport.inputValid,false);
+  assert.equal(sparseReport.inputValid,false);
+  assert.equal(invoked,false);
+  assert.equal(accessorReport.issues[0].reason,"invalid-record-collection");
 });

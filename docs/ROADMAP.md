@@ -316,3 +316,7 @@ Recompute each record's catalogue comparison and release review result from its 
 
 ## Stage 96 — Integrated catalogue history integrity report
 Combine chain binding, transition continuity and semantic comparison/release checks in one immutable report with independent status flags and categorized issues.
+
+
+## Stage 97 — Defensive catalogue history audit
+Add a defensive audit entry point that converts malformed collections and chain inputs into immutable findings, avoids invoking accessor-backed array entries, and preserves independent chain, continuity and semantic status where inputs permit.

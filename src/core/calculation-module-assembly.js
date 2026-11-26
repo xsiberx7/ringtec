@@ -761,3 +761,51 @@ export function auditCalculationCatalogueHistoryIntegrity(records,chain) {
     issues:frozenIssues
   });
 }
+
+
+export function auditCalculationCatalogueHistoryDefensively(records,chain) {
+  let entries=[];
+  const issues=[];
+  let recordsReadable=true;
+  try {
+    entries=snapshotArray(records,"Catalogue history defensive audit records");
+  } catch(error) {
+    recordsReadable=false;
+    issues.push(Object.freeze({category:"input",reason:"invalid-record-collection",message:error.message}));
+  }
+  let chainAudit=null;
+  if(recordsReadable) {
+    try {
+      chainAudit=auditCalculationCatalogueHistory(entries,chain);
+      for(const issue of chainAudit.issues) issues.push(Object.freeze({category:"chain-or-continuity",...issue}));
+    } catch(error) {
+      issues.push(Object.freeze({category:"chain-or-continuity",reason:"invalid-chain-input",message:error.message}));
+    }
+  }
+  let semanticAudit=null;
+  if(recordsReadable) {
+    try {
+      semanticAudit=auditCalculationCatalogueHistorySemantics(entries);
+      for(const issue of semanticAudit.issues) issues.push(Object.freeze({category:"semantic",...issue}));
+    } catch(error) {
+      issues.push(Object.freeze({category:"semantic",reason:"semantic-audit-input-error",message:error.message}));
+    }
+  }
+  const frozenIssues=Object.freeze(issues);
+  const chainValid=chainAudit?.chainValid===true;
+  const recordsBound=chainAudit?.recordsBound===true;
+  const continuityValid=chainAudit?.continuityValid===true;
+  const semanticsValid=semanticAudit?.valid===true;
+  return Object.freeze({
+    schemaVersion:1,
+    valid:recordsReadable&&chainAudit?.valid===true&&semanticsValid,
+    inputValid:recordsReadable,
+    recordCount:recordsReadable?entries.length:null,
+    chainValid,recordsBound,continuityValid,semanticsValid,
+    checkedTransitions:chainAudit?.checkedTransitions??0,
+    checkedSemanticRecords:semanticAudit?.checkedRecords??0,
+    headFingerprint:chainAudit?.headFingerprint??null,
+    issueCount:frozenIssues.length,
+    issues:frozenIssues
+  });
+}

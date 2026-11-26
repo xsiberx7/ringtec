@@ -101,3 +101,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Integrated catalogue history integrity report (Stage 96)
 `auditCalculationCatalogueHistoryIntegrity(records, chain)` combines chain integrity/record binding, catalogue transition continuity and semantic recomputation of stored comparison/release data. It exposes independent validity flags and categorized indexed issues. It remains non-cryptographic and in-memory.
+
+
+### Defensive catalogue history audit (Stage 97)
+`auditCalculationCatalogueHistoryDefensively(records, chain)` is the untrusted-input boundary for the integrated audit. It catches malformed collection/chain input, reports categorized immutable findings and does not invoke accessor-backed array entries. Strict lower-level audit APIs remain available.
