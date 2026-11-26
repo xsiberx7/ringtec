@@ -334,7 +334,8 @@ test("RING process screen exposes ring-balloon reference speed comparison with l
 test("RING process chain calculates optional ideal traveller point-mass force",()=>{
  const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,travellerMassMg:"10",travellerEffectiveRadiusMm:"20"}).result;
  const omega=2*Math.PI*16000/60;
- assert.ok(Math.abs(r.travellerForce.idealCentripetalForceN-(10/1e6)*.02*omega**2)<1e-12);
+ assert.ok(Math.abs(r.travellerForce.centripetalAccelerationMPerSec2-.02*omega**2)<1e-9);
+  assert.ok(Math.abs(r.travellerForce.idealCentripetalForceN-(10/1e6)*.02*omega**2)<1e-12);
  assert.ok(Math.abs(r.closure.travellerForceReconstructionN)<1e-12);
 });
 test("RING traveller force inputs are optional, paired and positive",()=>{
