@@ -51,7 +51,7 @@ Rieter V5 Türkçe broşürünün 30. sayfasındaki formül, uygulamada ayrı bi
 - Sabit C, tek/çift taraflı emiş ve makine sonu seçimine göre alınır: C1 (ROBOload + WILDload), C2 (ROBOload), C3 (bobin makinesi bağlantısı).
 - Tek taraflı emiş 1.440 iğe kadar; çift taraflı emiş 1.296 iğden itibaren ve IMD ile birlikte tanımlanır.
 - IMD olmadan 1.248 iğe kadar tüm ham maddeler; 70 mm iğ aralığında %100 pamuk için 1.440 iğe kadar izin verilen broşür konfigürasyonu uygulanır.
-- Hesap, 48 iğ/seksiyon ve 288 iğ minimumunu esas alır; 144 iğlik özel seçenek bu hesapta kapsanmaz.
+- Hesap, 48 iğ/seksiyon esasını korur. Standart minimum 288 iğdir; broşürde 144 iğ seçeneği yalnızca talep üzerine belirtilir. Uygulamada bu seçenek ancak kullanıcı özel sipariş konfigürasyonunu ayrıca işaretlerse hesaplanır.
 - Sonuç makine yerleşim uzunluğudur; bina/servis boşlukları ve müşteri özel ekipmanları dahil değildir.
 
 Broşürün örnek konfigürasyonu (1.824 iğ, 70 mm, IMD, çift taraflı emiş, bobin makinesi bağlantısı) için hesap: `63.840 + 600 + 5.636 = 70.076 mm`. Bu örnek, hesaplama testinde birebir doğrulanır.
