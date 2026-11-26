@@ -119,3 +119,7 @@ Input schema field names must be nonblank and already trimmed. Leading or traili
 
 ## Prototype-isolated result trace inputs (Stage 76)
 Returned calculation trace inputs now retain a null prototype as well as immutability. This prevents omitted optional keys such as `toString` and `constructor` from appearing through inherited properties in result consumers. The engine facade returns the registry's already detached immutable result rather than rebuilding it into an ordinary object.
+
+
+## Result trace envelope contract (Stage 77)
+The execution result envelope has a fixed public field set. Its immutable identity descriptor must align with the envelope's calculation ID, domain, version, formula and output unit. Provenance, assumptions and input snapshots remain frozen; input snapshots retain a null prototype. Regression coverage verifies the complete contract on the public engine facade without changing any engineering formula or unit.

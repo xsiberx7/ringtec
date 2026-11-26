@@ -236,3 +236,7 @@ Reject input schema names containing leading or trailing whitespace. Do not sile
 
 ## Stage 76 — prototype-isolated result trace inputs
 Keep result trace input records null-prototype and frozen, so absent optional keys cannot appear through inherited Object properties. Preserve explicit special own keys as ordinary data and avoid redundant facade cloning of an already immutable registry result.
+
+
+## Stage 77 — result trace envelope contract
+Verify the exact public result field set and the alignment of the immutable identity descriptor with the trace envelope. Confirm provenance, assumptions and input snapshots remain immutable and the input record remains prototype-isolated at the public engine boundary. No formulas, units, machine assumptions or operational workflows are changed.

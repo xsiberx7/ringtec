@@ -45,3 +45,45 @@ test("calculation identity is an immutable descriptor consistent with result tra
   assert.throws(() => { result.identity.version = "changed"; }, TypeError);
   assert.throws(() => { result.identity.id = "other"; }, TypeError);
 });
+
+
+test("result trace envelope exposes a complete immutable and internally aligned contract", async () => {
+  const { createCalculationEngine } = await import("../src/core/calculation-engine.js");
+  const engine = createCalculationEngine();
+  engine.register({
+    id: "ring.test.trace-envelope",
+    label: "Trace envelope fixture",
+    domain: "ring-spinning",
+    inputs: [{ name: "amount", type: "number", required: true }],
+    outputUnit: "tex",
+    formula: "amount × 2",
+    version: "1.0.0",
+    source: "trace fixture",
+    provenance: { sourceType: "test", reference: "fixture-77", revision: "1" },
+    assumptions: ["fixture only"],
+    calculate: ({ amount }) => amount * 2,
+  });
+
+  const result = engine.run("ring.test.trace-envelope", { amount: 12 });
+  assert.deepEqual(Object.keys(result), [
+    "calculationId", "identity", "domain", "value", "unit", "formula",
+    "version", "source", "provenance", "assumptions", "inputs",
+  ]);
+  assert.equal(result.calculationId, result.identity.id);
+  assert.equal(result.domain, result.identity.domain);
+  assert.equal(result.version, result.identity.version);
+  assert.equal(result.formula, result.identity.formula);
+  assert.equal(result.unit, result.identity.outputUnit);
+  assert.equal(result.value, 24);
+  assert.equal(Object.getPrototypeOf(result.inputs), null);
+  assert.deepEqual(result.inputs, Object.assign(Object.create(null), { amount: 12 }));
+  assert.deepEqual(result.provenance, {
+    sourceType: "test", reference: "fixture-77", revision: "1",
+  });
+  for (const value of [result, result.identity, result.provenance, result.assumptions, result.inputs]) {
+    assert.ok(Object.isFrozen(value));
+  }
+  assert.throws(() => { result.provenance.reference = "changed"; }, TypeError);
+  assert.throws(() => { result.assumptions.push("changed"); }, TypeError);
+  assert.throws(() => { result.inputs.amount = 99; }, TypeError);
+});
