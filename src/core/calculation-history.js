@@ -1,5 +1,7 @@
 const STORAGE_KEY = "ringtex.calculation-history.v1";
 const MAX_ENTRIES = 30;
+const MAX_TEXT_LENGTH = 160;
+const MAX_INPUT_DEPTH = 6;
 
 function matchesFilter(entry, filter) {
   if (!filter) return true;
@@ -9,15 +11,38 @@ function matchesFilter(entry, filter) {
     : entry.calculationId === filter;
 }
 
+function isSafeInput(value, depth = 0) {
+  if (depth > MAX_INPUT_DEPTH) return false;
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (Array.isArray(value)) return value.length <= 100 && value.every(item => isSafeInput(item, depth + 1));
+  if (typeof value !== "object" || Object.getPrototypeOf(value) !== Object.prototype) return false;
+  return Object.keys(value).length <= 100
+    && Object.entries(value).every(([key, item]) => key.length <= MAX_TEXT_LENGTH && isSafeInput(item, depth + 1));
+}
+
 function validEntry(entry) {
-  return Boolean(entry && typeof entry === "object"
-    && typeof entry.calculationId === "string"
-    && typeof entry.label === "string"
-    && typeof entry.outputUnit === "string"
+  return Boolean(entry && typeof entry === "object" && !Array.isArray(entry)
+    && typeof entry.calculationId === "string" && entry.calculationId.trim().length > 0 && entry.calculationId.length <= MAX_TEXT_LENGTH
+    && typeof entry.label === "string" && entry.label.trim().length > 0 && entry.label.length <= MAX_TEXT_LENGTH
+    && typeof entry.outputUnit === "string" && entry.outputUnit.trim().length > 0 && entry.outputUnit.length <= 40
     && Number.isFinite(entry.value)
-    && entry.inputs && typeof entry.inputs === "object"
-    && !Array.isArray(entry.inputs)
-    && typeof entry.timestamp === "string");
+    && entry.inputs && typeof entry.inputs === "object" && !Array.isArray(entry.inputs)
+    && isSafeInput(entry.inputs)
+    && typeof entry.timestamp === "string" && Number.isFinite(Date.parse(entry.timestamp))
+    && /^\\d{4}-\\d{2}-\\d{2}T/.test(entry.timestamp));
+}
+
+function freezeDeep(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(freezeDeep);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function immutableEntry(entry) {
+  return freezeDeep(JSON.parse(JSON.stringify(entry)));
 }
 
 export function readCalculationHistory(storage, filter = null) {
@@ -27,10 +52,8 @@ export function readCalculationHistory(storage, filter = null) {
     if (!raw) return [];
     const entries = JSON.parse(raw);
     if (!Array.isArray(entries)) return [];
-    return entries.filter(entry => validEntry(entry) && matchesFilter(entry, filter)).slice(0, MAX_ENTRIES).map(entry => Object.freeze({
-      ...entry,
-      inputs: Object.freeze({ ...entry.inputs })
-    }));
+    return entries.filter(entry => validEntry(entry) && matchesFilter(entry, filter))
+      .slice(0, MAX_ENTRIES).map(immutableEntry);
   } catch {
     return [];
   }
@@ -40,7 +63,7 @@ export function saveCalculationHistory(storage, entry) {
   if (!storage || typeof storage.setItem !== "function" || !validEntry(entry)) return false;
   try {
     const current = readCalculationHistory(storage);
-    const next = [entry, ...current].slice(0, MAX_ENTRIES);
+    const next = [immutableEntry(entry), ...current].slice(0, MAX_ENTRIES);
     storage.setItem(STORAGE_KEY, JSON.stringify(next));
     return true;
   } catch {
@@ -49,12 +72,14 @@ export function saveCalculationHistory(storage, entry) {
 }
 
 export function clearCalculationHistory(storage, filter = null) {
-  if (!storage || typeof storage.removeItem !== "function") return false;
+  if (!storage) return false;
   try {
     if (!filter) {
+      if (typeof storage.removeItem !== "function") return false;
       storage.removeItem(STORAGE_KEY);
       return true;
     }
+    if (typeof storage.setItem !== "function") return false;
     const remaining = readCalculationHistory(storage).filter(entry => !matchesFilter(entry, filter));
     storage.setItem(STORAGE_KEY, JSON.stringify(remaining));
     return true;
@@ -68,5 +93,17 @@ export function getCalculationHistoryStorage() {
     return globalThis.localStorage;
   } catch {
     return null;
+  }
+}
+
+export function getCalculationHistoryStorageStatus(storage) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+    return Object.freeze({ available: false, message: "Bu cihazda yerel geçmiş depolaması kullanılamıyor." });
+  }
+  try {
+    storage.getItem(STORAGE_KEY);
+    return Object.freeze({ available: true, message: "" });
+  } catch {
+    return Object.freeze({ available: false, message: "Yerel geçmişe erişilemiyor. Tarayıcı depolama iznini kontrol edin." });
   }
 }
