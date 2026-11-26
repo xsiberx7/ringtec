@@ -1432,7 +1432,7 @@ test("receipt-history archive plan decision receipt history supports empty genes
 
 
 test("receipt-history archive preflight decision chain archive round-trips immutable verified receipts",()=>{
-  const receipts=[makeArchivePlanReceipt("stage122-a",4000),makeArchivePlanReceipt("stage122-b",4100)];
+  const receipts=[makeArchivePlanDecisionReceipt("stage122-a",4000),makeArchivePlanDecisionReceipt("stage122-b",4100)];
   const history=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(receipts);
   const serialized=exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistoryArchive(history,receipts);
   const imported=importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistoryArchive(serialized);
@@ -1444,7 +1444,7 @@ test("receipt-history archive preflight decision chain archive round-trips immut
 });
 
 test("receipt-history archive preflight decision chain archive rejects tampering, unsupported formats and oversized data",()=>{
-  const receipts=[makeArchivePlanReceipt("stage122-c",4200)];
+  const receipts=[makeArchivePlanDecisionReceipt("stage122-c",4200)];
   const history=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(receipts);
   const serialized=exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistoryArchive(history,receipts);
   const altered=JSON.parse(serialized);
