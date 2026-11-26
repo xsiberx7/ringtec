@@ -1,4 +1,4 @@
-import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
@@ -115,7 +115,7 @@ export function renderDraftingScreen(engine, app) {
       <p id="drafting-reverse-error" class="error" role="alert" hidden></p>
     </form>
     <section id="drafting-reverse-result" class="results" aria-live="polite" hidden></section>
-  <section class="subpanel"><div class="panel-heading"><h3>Son çekim hesaplamaları</h3><button class="secondary-button" id="clear-drafting-history" type="button">Geçmişi temizle</button></div><div id="drafting-history">${renderHistory(storage)}</div></section>
+  <section class="subpanel"><div class="panel-heading"><h3>Son çekim hesaplamaları</h3><button class="secondary-button" id="clear-drafting-history" type="button">Geçmişi temizle</button></div><div id="drafting-history">${renderHistory(storage)}</div><p class="hint" id="drafting-history-status" role="status"></p></section>
   </fieldset>
   <p class="disclaimer">Koparma çekimi = orta/arka silindir çevresel hız oranı; ana çekim = ön/orta silindir çevresel hız oranı. Toplam çekim bu iki oranın çarpımına eşittir. Ters hesapta arka silindir devri referans alınır; orta ve ön devirler hedef oranlardan türetilir. Çap ve devirler kullanıcı tarafından girilir; makineye özgü ayar veya limit varsayılmaz. Hesaplar teoriktir; kayma, apron etkisi, deformasyon ve ölçüm belirsizliği dahil değildir. Makinenizin çekim düzeni üç silindir hızına bu şekilde karşılık gelmiyorsa bu bölgesel hesap uygulanmamalıdır.</p>
 </section>`;
@@ -126,8 +126,12 @@ export function renderDraftingScreen(engine, app) {
   const reverseError = app.querySelector("#drafting-reverse-error");
   const reverseOutput = app.querySelector("#drafting-reverse-result");
   const history = app.querySelector("#drafting-history");
+  const historyStatus = app.querySelector("#drafting-history-status");
+  const storageStatus = getCalculationHistoryStorageStatus(storage);
+  historyStatus.textContent = storageStatus.message;
   app.querySelector("#clear-drafting-history").addEventListener("click", () => {
-    clearCalculationHistory(storage, "ring.draft.*");
+    const cleared = clearCalculationHistory(storage, "ring.draft.*");
+    historyStatus.textContent = cleared ? "" : "Geçmiş temizlenemedi. Cihaz depolama alanını kontrol edin.";
     history.innerHTML = renderHistory(storage);
   });
 
@@ -152,11 +156,12 @@ export function renderDraftingScreen(engine, app) {
         <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(result.breakDraft * result.mainDraft)} kat. Hesaplanan toplam çekim = ${fmt(result.totalDraft)} kat.</p>
         ${renderCalculationTraceList(result.traces)}`;
       output.hidden = false;
-      saveCalculationHistory(storage, {
+      const saved = saveCalculationHistory(storage, {
         calculationId: "ring.draft.forward-workflow", label: "İleri çekim ve silindir hızları",
         value: result.totalDraft, outputUnit: "kat",
         inputs: result.values, timestamp: new Date().toISOString()
       });
+      historyStatus.textContent = saved ? "" : "Hesaplama yapıldı ancak geçmişe kaydedilemedi. Cihaz depolama alanını kontrol edin.";
       history.innerHTML = renderHistory(storage);
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
