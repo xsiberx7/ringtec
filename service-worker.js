@@ -1,11 +1,14 @@
-const CACHE_NAME = "ringtex-offline-v2";
+const CACHE_NAME = "ringtex-offline-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./src/styles.css",
-  "./src/main.js",
+  "./manifest.webmanifest",
+  "./service-worker.js",
+  "./assets/ringtex-icon.svg",
+  "./src/app/module-catalog.js",
   "./src/core/balloon-geometry-calculations.js",
   "./src/core/calculation-engine.js",
+  "./src/core/calculation-history.js",
   "./src/core/calculation-module-assembly.js",
   "./src/core/calculation-registry.js",
   "./src/core/calculations.js",
@@ -42,9 +45,13 @@ const APP_SHELL = [
   "./src/core/target-production-calculations.js",
   "./src/core/units.js",
   "./src/core/validators.js",
+  "./src/main.js",
+  "./src/skills/registry.js",
+  "./src/styles.css",
   "./src/ui/balloon-geometry-screen.js",
   "./src/ui/calculation-dashboard-screen.js",
   "./src/ui/calculation-trace.js",
+  "./src/ui/core-yarn-count-screen.js",
   "./src/ui/count-conversion-screen.js",
   "./src/ui/drafting-screen.js",
   "./src/ui/elastane-advanced-screen.js",
@@ -59,15 +66,13 @@ const APP_SHELL = [
   "./src/ui/ring-cop-target-screen.js",
   "./src/ui/ring-kinematics-screen.js",
   "./src/ui/ring-package-geometry-screen.js",
+  "./src/ui/ring-process-engineering-screen.js",
   "./src/ui/ring-yarn-mass-length-screen.js",
   "./src/ui/roving-calculations-screen.js",
   "./src/ui/roving-runtime-form.js",
   "./src/ui/target-production-screen.js",
   "./src/ui/twist-screen.js",
-  "./src/ui/yarn-target-planner-screen.js",
-  "./assets/ringtex-icon.svg",
-  "./manifest.webmanifest",
-  "./src/core/calculation-history.js"
+  "./src/ui/yarn-target-planner-screen.js"
 ];
 
 self.addEventListener("install", event => {
