@@ -1391,3 +1391,137 @@ export function planCalculationCatalogueHistoryArchiveRestore(serialized,current
     issues:Object.freeze([])
   });
 }
+
+
+const MAX_CATALOGUE_HISTORY_ARCHIVE_SET_SIZE=1000;
+
+/**
+ * Audits a bounded archive collection and groups byte-independent identical,
+ * successfully verified archive fingerprints. Fingerprints are not signatures.
+ */
+export function analyzeCalculationCatalogueHistoryArchiveSet(serializedArchives) {
+  let entries;
+  try {
+    entries=snapshotArray(serializedArchives,"Catalogue history archive set");
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,
+      valid:false,
+      archiveCount:0,
+      validArchiveCount:0,
+      invalidArchiveCount:0,
+      duplicateArchiveCount:0,
+      items:Object.freeze([]),
+      duplicateGroups:Object.freeze([]),
+      issues:Object.freeze([Object.freeze({code:"invalid-archive-set",message:error.message})])
+    });
+  }
+  if(entries.length>MAX_CATALOGUE_HISTORY_ARCHIVE_SET_SIZE) {
+    return Object.freeze({
+      schemaVersion:1,
+      valid:false,
+      archiveCount:entries.length,
+      validArchiveCount:0,
+      invalidArchiveCount:entries.length,
+      duplicateArchiveCount:0,
+      items:Object.freeze([]),
+      duplicateGroups:Object.freeze([]),
+      issues:Object.freeze([Object.freeze({code:"archive-set-limit-exceeded",maximum:MAX_CATALOGUE_HISTORY_ARCHIVE_SET_SIZE})])
+    });
+  }
+  const groups=new Map();
+  const items=[];
+  let validArchiveCount=0;
+  let invalidArchiveCount=0;
+  for(let index=0;index<entries.length;index+=1) {
+    const assessment=assessCalculationCatalogueHistoryArchive(entries[index]);
+    if(!assessment.ok) {
+      invalidArchiveCount+=1;
+      items.push(Object.freeze({
+        index,
+        valid:false,
+        fingerprint:null,
+        recordCount:null,
+        issueCodes:Object.freeze(assessment.issues.map(issue=>issue.code))
+      }));
+      continue;
+    }
+    validArchiveCount+=1;
+    const fingerprint=assessment.archive.integrity.fingerprint;
+    const item=Object.freeze({
+      index,
+      valid:true,
+      fingerprint,
+      recordCount:assessment.archive.recordCount,
+      issueCodes:Object.freeze([])
+    });
+    items.push(item);
+    if(!groups.has(fingerprint)) groups.set(fingerprint,[]);
+    groups.get(fingerprint).push(index);
+  }
+  const duplicateGroups=[];
+  let duplicateArchiveCount=0;
+  for(const [fingerprint,indexes] of groups) {
+    if(indexes.length<2) continue;
+    duplicateArchiveCount+=indexes.length-1;
+    duplicateGroups.push(Object.freeze({
+      fingerprint,
+      archiveIndexes:Object.freeze([...indexes]),
+      duplicateCount:indexes.length-1
+    }));
+  }
+  return Object.freeze({
+    schemaVersion:1,
+    valid:invalidArchiveCount===0,
+    archiveCount:entries.length,
+    validArchiveCount,
+    invalidArchiveCount,
+    duplicateArchiveCount,
+    items:Object.freeze(items),
+    duplicateGroups:Object.freeze(duplicateGroups),
+    issues:Object.freeze([])
+  });
+}
+
+/**
+ * Creates a traceable record of a restore preflight decision only.
+ * It does not attest that a backup was made or that data was restored.
+ */
+export function createCalculationCatalogueHistoryRestorePreflightReceipt(plan,operationId) {
+  if(typeof operationId!=="string"||operationId.trim().length===0||operationId.length>128) {
+    throw new Error("Restore preflight operation identifier must be a non-empty string of at most 128 characters.");
+  }
+  const snapshot=readApprovalRecord(plan,[
+    "schemaVersion","ready","action","backupRequired","backupStatus",
+    "incomingArchive","currentHistory","incomingRecordCount","issues"
+  ],"Catalogue history restore plan");
+  if(snapshot.schemaVersion!==1||typeof snapshot.ready!=="boolean"||!Array.isArray(snapshot.issues)) {
+    throw new Error("Catalogue history restore plan is invalid.");
+  }
+  let incomingFingerprint=null;
+  if(snapshot.ready) {
+    const incoming=readApprovalRecord(snapshot.incomingArchive,["integrity","recordCount"],"Incoming catalogue history archive");
+    const integrity=readApprovalRecord(incoming.integrity,["algorithm","fingerprint"],"Incoming archive integrity");
+    if(integrity.algorithm!=="fnv1a-32-canonical-json"||typeof integrity.fingerprint!=="string"||
+       !Number.isSafeInteger(incoming.recordCount)||incoming.recordCount<0||
+       incoming.recordCount!==snapshot.incomingRecordCount) {
+      throw new Error("Catalogue history restore plan archive metadata is invalid.");
+    }
+    incomingFingerprint=integrity.fingerprint;
+  }
+  return Object.freeze({
+    schemaVersion:1,
+    operationId:operationId.trim(),
+    eventType:"restore-preflight",
+    decision:snapshot.ready?"ready-for-external-restore-workflow":"blocked",
+    restoreApplied:false,
+    backupRequired:snapshot.backupRequired===true,
+    backupStatus:typeof snapshot.backupStatus==="string"?snapshot.backupStatus:"not-applicable",
+    incomingFingerprint,
+    incomingRecordCount:Number.isSafeInteger(snapshot.incomingRecordCount)?snapshot.incomingRecordCount:null,
+    currentRecordCount:snapshot.currentHistory&&Number.isSafeInteger(snapshot.currentHistory.recordCount)
+      ?snapshot.currentHistory.recordCount:null,
+    issueCount:snapshot.issues.length,
+    issueCodes:Object.freeze(snapshot.issues.map(issue=>issue&&typeof issue.code==="string"?issue.code:"unknown-issue"))
+  });
+}

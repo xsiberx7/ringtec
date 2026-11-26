@@ -18,7 +18,9 @@ import {
   exportCalculationCatalogueHistoryArchive,
   importCalculationCatalogueHistoryArchive,
   assessCalculationCatalogueHistoryArchive,
-  planCalculationCatalogueHistoryArchiveRestore
+  planCalculationCatalogueHistoryArchiveRestore,
+  analyzeCalculationCatalogueHistoryArchiveSet,
+  createCalculationCatalogueHistoryRestorePreflightReceipt
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -766,4 +768,66 @@ test("archive restore preflight marks empty valid current history as not requiri
   assert.equal(plan.ready,true);
   assert.equal(plan.backupRequired,false);
   assert.equal(plan.backupStatus,"not-required-for-empty-current-history");
+});
+
+
+test("archive set analysis detects verified duplicates but excludes invalid archives",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const invalid=JSON.parse(serialized);
+  invalid.integrity.fingerprint="00000000";
+  const report=analyzeCalculationCatalogueHistoryArchiveSet([serialized,serialized,JSON.stringify(invalid)]);
+  assert.equal(report.valid,false);
+  assert.equal(report.archiveCount,3);
+  assert.equal(report.validArchiveCount,2);
+  assert.equal(report.invalidArchiveCount,1);
+  assert.equal(report.duplicateArchiveCount,1);
+  assert.deepEqual(report.duplicateGroups[0].archiveIndexes,[0,1]);
+  assert.equal(report.items[2].valid,false);
+  assert.ok(Object.isFrozen(report.duplicateGroups[0].archiveIndexes));
+});
+
+test("archive set analysis handles empty and over-limit collections",()=>{
+  const empty=analyzeCalculationCatalogueHistoryArchiveSet([]);
+  assert.equal(empty.valid,true);
+  assert.equal(empty.archiveCount,0);
+  const excessive=analyzeCalculationCatalogueHistoryArchiveSet(Array(1001).fill(null));
+  assert.equal(excessive.valid,false);
+  assert.equal(excessive.issues[0].code,"archive-set-limit-exceeded");
+});
+
+test("restore preflight receipt records decision without claiming restore or backup completion",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const incoming=[record(a,b)];
+  const serialized=exportCalculationCatalogueHistoryArchive(incoming,createCalculationCatalogueHistoryChain(incoming));
+  const current=[record(b,catalogue("Fixture v3","1.0.2"))];
+  const plan=planCalculationCatalogueHistoryArchiveRestore(serialized,current,createCalculationCatalogueHistoryChain(current));
+  const receipt=createCalculationCatalogueHistoryRestorePreflightReceipt(plan,"restore-op-001");
+  assert.equal(receipt.eventType,"restore-preflight");
+  assert.equal(receipt.decision,"ready-for-external-restore-workflow");
+  assert.equal(receipt.restoreApplied,false);
+  assert.equal(receipt.backupRequired,true);
+  assert.equal(receipt.currentRecordCount,1);
+  assert.equal(receipt.incomingRecordCount,1);
+  assert.equal(receipt.incomingFingerprint,plan.incomingArchive.integrity.fingerprint);
+  assert.throws(()=>createCalculationCatalogueHistoryRestorePreflightReceipt(plan,""),/identifier/);
+});
+
+test("restore preflight receipt preserves blocked decision without incoming fingerprint",()=>{
+  const receipt=createCalculationCatalogueHistoryRestorePreflightReceipt({
+    schemaVersion:1,
+    ready:false,
+    action:"none",
+    backupRequired:false,
+    incomingArchive:null,
+    currentHistory:null,
+    issues:[{code:"incoming-archive-invalid"}]
+  },"restore-op-blocked");
+  assert.equal(receipt.decision,"blocked");
+  assert.equal(receipt.restoreApplied,false);
+  assert.equal(receipt.incomingFingerprint,null);
+  assert.deepEqual(receipt.issueCodes,["incoming-archive-invalid"]);
 });

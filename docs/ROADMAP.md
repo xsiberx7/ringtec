@@ -356,3 +356,7 @@ Add a non-throwing import assessment that reports schema compatibility, validati
 
 ## Stage 106 — Archive restore preflight and backup gate
 Add a non-mutating restore planner that validates the incoming archive and the current history independently before proposing replacement. Require a separate backup whenever current history is non-empty, expose explicit blocked/ready states, and never write or replace data as part of preflight. Preserve the warning that the archive fingerprint is not authentication.
+
+
+## Stage 107 — Archive set comparison and restore preflight traceability
+Add a bounded archive-set inventory that validates each archive independently and groups duplicate verified fingerprints without treating them as signatures. Add an immutable, caller-identified restore-preflight receipt that records the decision, incoming fingerprint, record counts and backup requirement while explicitly stating that no backup or restore has occurred. Keep actual persistence and execution outside this audit-only layer.
