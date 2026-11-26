@@ -340,3 +340,29 @@ test("RING process screen exposes per-spindle cop equivalents and equal-distribu
  assert.match(source,/İğ başına kalan teorik iplik/);
  assert.match(source,/toplam net üretimin aktif iğlere eşit dağıldığı varsayımına dayanır/);
 });
+
+test("RING process target solver derives whole active spindle requirement and validates net capacity",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,targetKgPerHour:"30"}).result;
+ const p=r.targetSpindlePlan;
+ assert.equal(p.requiredWholeSpindles,1418);
+ assert.equal(p.targetKgPerHour,30);
+ assert.ok(p.projectedNetKgPerHour>=30);
+ assert.ok(Math.abs(p.capacityMarginKgPerHour-(p.projectedNetKgPerHour-30))<1e-12);
+ assert.ok(p.capacityMarginPercent>=0);
+});
+test("RING process target spindle solver remains optional and responds to efficiency and waste",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.targetSpindlePlan,null);
+ const base=calculateRingProcessChain(e,{...input,targetKgPerHour:"30"}).result.targetSpindlePlan;
+ const lowerYield=calculateRingProcessChain(e,{...input,targetKgPerHour:"30",efficiencyPercent:"80",wastePercent:"5"}).result.targetSpindlePlan;
+ assert.ok(lowerYield.requiredWholeSpindles>base.requiredWholeSpindles);
+ assert.ok(lowerYield.projectedNetKgPerHour>=30);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,targetKgPerHour:"0"}));
+});
+test("RING process screen exposes optional target production and whole-spindle reverse solution",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Hedef net üretim \(kg\/saat · isteğe bağlı\)/);
+ assert.match(source,/Hedef için gereken aktif iğ/);
+ assert.match(source,/Gerekli iğ sayısıyla senaryolu kapasite/);
+ assert.match(source,/verim × \(1 − fire\) birleşik net verim senaryosuyla/);
+});
