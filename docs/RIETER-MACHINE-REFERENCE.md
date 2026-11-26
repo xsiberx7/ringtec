@@ -39,6 +39,12 @@ Bu ayrıntılar hesaplama motoruna otomatik limit, preset veya makine profili ol
 
 **Varyant notu:** FE ve SE iplik numarası, büküm ve çekim aralıkları aynı değildir. FE/SE seçimi yapılmadan tek bir G 38 aralığı kullanılamaz. Kaynakta belirtilmeyen SE VARIOspin aralığı boş bırakılır; tahmin edilmez.
 
+### Uygulama referans kataloğu — kaynak sürümlü kayıt
+
+G 38 için uygulama içi salt okunur teknik kayıt, ayrı `src/core/rieter-ring-machine-reference-catalog.js` modülünde tutulur. Makine sınıfı `RING`, teknoloji alt türü `ring` olarak korunur. FE ve SE varyantlarının değerleri her kaynak kaydında ayrı tutulur. COMPACTdrum, COMPACTapron ve COMPACTeasy yalnızca isteğe bağlı kompaktlama donanımlarıdır; G 38'i K serisi kompakt iplik makinesi sınıfına dönüştürmez.
+
+Ürün sayfasındaki ortak üst değerler ile V5 Türkçe broşüründeki iğ aralığına bağlı kapasite ve FE/SE ayrıntıları farklı kaynak kayıtlarında saklanır. Ürün sayfası maksimum iğ sayısını 1.824 olarak özetler; broşür 70 mm iğ aralığında 1.824, 75 mm'de 1.632 değerini verir. Bu nedenle 1.824 değeri 75 mm konfigürasyonuna taşınmaz. Kaynaklarda bulunmayan değerler boş bırakılır; hesaplama varsayılanı veya otomatik limit oluşturulmaz.
+
 ## Rieter G 37 — yayımlanmış broşür verileri
 
 **Kaynak:** Rieter, Ring Spinning Machine G 37 brochure (PDF)  
