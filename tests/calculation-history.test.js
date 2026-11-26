@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearCalculationHistory, readCalculationHistory, saveCalculationHistory } from "../src/core/calculation-history.js";
+import { clearCalculationHistory, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../src/core/calculation-history.js";
 
 function memoryStorage() {
   const data = new Map();
@@ -75,4 +75,49 @@ test("calculation history clears a category prefix and preserves unrelated entri
   assert.equal(clearCalculationHistory(storage, "ring.draft.*"), true);
   assert.deepEqual(readCalculationHistory(storage).map(item => item.value), [30]);
   assert.deepEqual(readCalculationHistory(storage, "ring.draft.*"), []);
+});
+
+
+test("calculation history rejects invalid timestamps and non-finite nested inputs", () => {
+  const storage = memoryStorage();
+  assert.equal(saveCalculationHistory(storage, { ...entry(1), timestamp: "not-a-date" }), false);
+  assert.equal(saveCalculationHistory(storage, { ...entry(1), inputs: { amount: Infinity } }), false);
+  assert.equal(saveCalculationHistory(storage, { ...entry(1), inputs: { amount: NaN } }), false);
+  assert.equal(saveCalculationHistory(storage, { ...entry(1), calculationId: " " }), false);
+  assert.deepEqual(readCalculationHistory(storage), []);
+});
+
+test("calculation history deeply freezes nested input snapshots", () => {
+  const storage = memoryStorage();
+  const snapshot = { roller: { front: 1200 }, samples: [1, 2] };
+  assert.equal(saveCalculationHistory(storage, { ...entry(4), inputs: snapshot }), true);
+  const saved = readCalculationHistory(storage)[0];
+  assert.ok(Object.isFrozen(saved.inputs.roller));
+  assert.ok(Object.isFrozen(saved.inputs.samples));
+  assert.throws(() => { saved.inputs.roller.front = 1; }, TypeError);
+});
+
+test("calculation history filters malformed records while retaining valid records", () => {
+  const storage = memoryStorage();
+  storage.setItem("ringtex.calculation-history.v1", JSON.stringify([
+    entry(12),
+    { ...entry(13), timestamp: "yesterday" },
+    { ...entry(14), inputs: { nested: { value: Infinity } } }
+  ]));
+  assert.deepEqual(readCalculationHistory(storage).map(item => item.value), [12]);
+});
+
+test("calculation history reports storage availability and read failures", () => {
+  assert.deepEqual(getCalculationHistoryStorageStatus(null), {
+    available: false, message: "Bu cihazda yerel geçmiş depolaması kullanılamıyor."
+  });
+  assert.equal(getCalculationHistoryStorageStatus(memoryStorage()).available, true);
+  const denied = { getItem() { throw new Error("denied"); }, setItem() {} };
+  assert.equal(getCalculationHistoryStorageStatus(denied).available, false);
+});
+
+test("scoped history clear requires writable storage and reports failure", () => {
+  const readOnly = { getItem() { return JSON.stringify([entry(1)]); } };
+  assert.equal(clearCalculationHistory(readOnly, "ring.count.*"), false);
+  assert.equal(clearCalculationHistory({ setItem() { throw new Error("quota"); } }, "ring.count.*"), false);
 });
