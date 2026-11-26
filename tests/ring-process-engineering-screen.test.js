@@ -174,3 +174,25 @@ test("RING process screen exposes ring-balloon reference speed comparison with l
  assert.match(source,/Balon maksimum çap sınırında hız/);
  assert.match(source,/gerçek kopça\/ iplik hızı veya balon kararlılığı değildir/);
 });
+
+
+test("RING process chain calculates optional ideal traveller point-mass force",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,travellerMassMg:"10",travellerEffectiveRadiusMm:"20"}).result;
+ const omega=2*Math.PI*16000/60;
+ assert.ok(Math.abs(r.travellerForce.idealCentripetalForceN-(10/1e6)*.02*omega**2)<1e-12);
+ assert.ok(Math.abs(r.closure.travellerForceReconstructionN)<1e-12);
+});
+test("RING traveller force inputs are optional, paired and positive",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.travellerForce,null);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,travellerMassMg:"10"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,travellerEffectiveRadiusMm:"20"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(e,{...input,travellerMassMg:"0",travellerEffectiveRadiusMm:"20"}));
+});
+test("RING process screen identifies ideal traveller force as a point-mass estimate",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Kopça kütlesi \(mg · isteğe bağlı\)/);
+ assert.match(source,/Kopça etkin dönme yarıçapı \(mm · isteğe bağlı\)/);
+ assert.match(source,/İdeal noktasal kütle merkezcil kuvveti/);
+ assert.match(source,/gerçek kopça hızı, temas kuvveti, iplik gerilimi veya makine çalışma limiti değildir/);
+});
