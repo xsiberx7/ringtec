@@ -37,6 +37,8 @@ Bu ayrıntılar hesaplama motoruna otomatik limit, preset veya makine profili ol
 
 **Hammadde notu:** Rieter sayfası pamuk, sentetik lifler ve 63 mm'ye kadar karışımları belirtir. Bu ifade her lif/karışım için otomatik proses uygunluğu anlamına gelmez.
 
+**Kaynak doğrulama notu — basınçlı hava tüketimi:** Türkçe V5 PDF metin tablosunda tüketim birimi `Nm³/s` olarak çıkarılırken, aynı dokümanın İngilizce sürümünde `Nm³/h` gösterimi bulunuyor. Birim farkı orijinal sayfa görseli ve üretici teyidiyle kesinleştirilmeden sayısal tüketim değeri hesaplama motoruna alınmaz. Bu nedenle bu değer şu an yalnızca doğrulama bekleyen kaynak notudur; uygulamada hesaplama, uyarı veya karşılaştırma için kullanılmaz.
+
 **Varyant notu:** FE ve SE iplik numarası, büküm ve çekim aralıkları aynı değildir. FE/SE seçimi yapılmadan tek bir G 38 aralığı kullanılamaz. Kaynakta belirtilmeyen SE VARIOspin aralığı boş bırakılır; tahmin edilmez.
 
 ### G 38 makine uzunluğu hesaplaması
