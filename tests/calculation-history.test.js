@@ -102,7 +102,7 @@ test("calculation history filters malformed records while retaining valid record
   storage.setItem("ringtex.calculation-history.v1", JSON.stringify([
     entry(12),
     { ...entry(13), timestamp: "yesterday" },
-    { ...entry(14), inputs: { nested: { value: Infinity } } }
+    { ...entry(14), inputs: { a: { b: { c: { d: { e: { f: { g: 1 } } } } } } } }
   ]));
   assert.deepEqual(readCalculationHistory(storage).map(item => item.value), [12]);
 });
