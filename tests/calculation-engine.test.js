@@ -413,3 +413,44 @@ test("engine preserves frozen executor snapshot and detached immutable trace inp
  assert.equal(result.inputs.__proto__,"kept");
  assert.equal(Object.isFrozen(result.inputs),true);
 });
+
+
+test("engine batch registration rejects accessor arrays without invoking getters or partial writes",()=>{
+ const engine=createCalculationEngine();
+ engine.register(definition("ring.test.facade-existing"));
+ let invoked=false;
+ const batch=[definition("ring.test.facade-first")];
+ Object.defineProperty(batch,"1",{enumerable:true,configurable:true,get(){invoked=true;return definition("ring.test.facade-second");}});
+ Object.defineProperty(batch,"length",{value:2});
+ assert.throws(()=>engine.registerMany(batch),/enumerable data properties/);
+ assert.equal(invoked,false);
+ assert.equal(engine.has("ring.test.facade-first"),false);
+ assert.equal(engine.has("ring.test.facade-existing"),true);
+});
+
+test("engine batch registration rejects sparse and decorated arrays before registry changes",()=>{
+ const engine=createCalculationEngine();
+ const sparse=[];
+ sparse.length=2;
+ sparse[1]=definition("ring.test.facade-sparse");
+ assert.throws(()=>engine.registerMany(sparse),/must not contain empty slots/);
+ const decorated=[definition("ring.test.facade-decorated")];
+ decorated.extra="not-an-index";
+ assert.throws(()=>engine.registerMany(decorated),/only indexed entries/);
+ assert.equal(engine.list().length,0);
+});
+
+test("engine successful batch returns immutable ordered metadata without executors",()=>{
+ const engine=createCalculationEngine();
+ const added=engine.registerMany([
+  definition("ring.test.facade-batch-a"),
+  definition("ring.test.facade-batch-b")
+ ]);
+ assert.ok(Object.isFrozen(added));
+ assert.deepEqual(added.map(item=>item.id),["ring.test.facade-batch-a","ring.test.facade-batch-b"]);
+ for(const item of added){
+  assert.ok(Object.isFrozen(item));
+  assert.equal(Object.hasOwn(item,"calculate"),false);
+ }
+ assert.equal(engine.list().length,2);
+});

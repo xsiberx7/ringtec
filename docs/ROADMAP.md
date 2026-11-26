@@ -224,3 +224,7 @@ Make the direct registry inventory API return a frozen detached array of frozen 
 
 ## Stage 73 — atomic batch registration verification
 Exercise multi-definition registration failures after an earlier successful item. Verify complete rollback for invalid IDs and duplicate conflicts, preservation of preexisting entries, and immutable ordered metadata on success.
+
+
+## Stage 74 — engine facade batch input boundary
+Verify registerMany rejects accessor, sparse and decorated definition arrays before registry mutation. Confirm getters are not invoked, failed batches leave inventory unchanged, and successful batches return immutable ordered executor-free metadata.
