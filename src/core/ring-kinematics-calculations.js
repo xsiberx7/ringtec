@@ -8,7 +8,7 @@ const positiveResult = (value, name) => {
 
 export function ringCircumferenceM(ringDiameterMm) {
   const diameter = positiveNumber(ringDiameterMm, "Bilezik çapı");
-  return positiveResult(Math.PI * diameter / 1000, "Bilezik çevresi");
+  return positiveResult(Math.PI * (diameter / 1000), "Bilezik çevresi");
 }
 
 export function spindleFrequencyHz(spindleRpm) {
