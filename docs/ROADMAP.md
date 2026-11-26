@@ -292,3 +292,7 @@ Link verified catalogue history records in order using previous-link references 
 
 ## Stage 90 — Chain-to-record binding
 Validate a catalogue history chain against the actual supplied records. Verify record count and match each independently verified history fingerprint to its link. Report mismatches without implying authenticated storage.
+
+
+## Stage 91 — Catalogue history continuity audit
+Audit ordered catalogue history records for exact transition continuity: each record's previous catalogue must match the preceding record's current catalogue. Revalidate catalogue snapshots and return an immutable indexed issue report. This is not cryptographic authentication or persistent audit storage.

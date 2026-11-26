@@ -504,3 +504,42 @@ export function verifyCalculationCatalogueHistoryChainRecords(chain,records) {
   }
   return Object.freeze({valid:true,recordsValid:true,count:entries.length,headFingerprint:chainCheck.headFingerprint,reason:"valid"});
 }
+
+
+export function auditCalculationCatalogueHistoryContinuity(records) {
+  const entries = snapshotArray(records, "Catalogue history continuity records");
+  const issues = [];
+  for ( (let index = 0; index < entries.length; index++) {
+    let verified;
+    try {
+      verified = verifyCalculationCatalogueHistoryRecord(entries[index]);
+      if (!verified.valid) {
+        issues.push(Object.freeze({index, reason:"record-integrity-mismatch"}));
+        continue;
+      }
+      const record = readApprovalRecord(entries[index], ["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"], "History record");
+      const previous = catalogueMetadataSnapshot(record.previousCatalogue);
+      const current = catalogueMetadataSnapshot(record.currentCatalogue);
+      if (index > 0) {
+        const priorRecord = readApprovalRecord(entries[index - 1], ["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"], "Previous history record");
+        const priorCurrent = catalogueMetadataSnapshot(priorRecord.currentCatalogue);
+        if (stableCatalogueSerialize(priorCurrent) !== stableCatalogueSerialize(previous)) {
+          issues.push(Object.freeze({index, reason:"catalogue-transition-discontinuity"}));
+        }
+      }
+      if (record.schemaVersion !== 1) issues.push(Object.freeze({index, reason:"unsupported-record-schema"}));
+      // Ensure each record carries a valid, internally consistent catalogue transition.
+      compareCalculationCatalogues(previous, current);
+    } catch (error) {
+      issues.push(Object.freeze({index, reason:"invalid-record", message:error.message}));
+    }
+  }
+  const frozenIssues = Object.freeze(issues);
+  return Object.freeze({
+    valid: frozenIssues.length === 0,
+    recordCount: entries.length,
+    checkedTransitions: Math.max(0, entries.length - 1),
+    issueCount: frozenIssues.length,
+    issues: frozenIssues
+  });
+}

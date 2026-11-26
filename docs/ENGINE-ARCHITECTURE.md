@@ -77,3 +77,7 @@ History record integrity fingerprints can be assembled into an ordered chain. Ea
 
 ## Catalogue chain record binding (Stage 90)
 A chain can be checked against the supplied history records, not only its link structure. Record count and each verified record fingerprint must match the corresponding chain link. This is integrity consistency checking, not cryptographic authentication.
+
+
+### Catalogue history continuity (Stage 91)
+`auditCalculationCatalogueHistoryContinuity(records)` verifies each record fingerprint, validates its previous/current catalogue snapshots, and checks that adjacent records form an exact catalogue transition. It returns a frozen report with indexed issues. The underlying FNV-1a fingerprints remain non-cryptographic and do not authenticate authorship or provide persistence.
