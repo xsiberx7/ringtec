@@ -95,7 +95,7 @@ https://www.rieter.com/fileadmin/user_upload/services/documents/after-sales/main
 | Teknolojik çekim önerisi | 8–80 kat |
 | İğ devri | 28.000 dev/dak'a kadar |
 | Teslim hızı | 40 m/dak'a kadar |
-| Maksimum iğ sayısı | 70 mm iğ aralığında 1.824; 75 mm'de 1.632 |
+| Maksimum iğ sayısı | 1.824 (ürün sayfasında yayımlanan genel üst değer; iğ aralığına göre ayrıntı V6 broşüründe) |
 | İğ aralığı | 70 / 75 mm |
 | Bireysel iğ izleme | ISM Premium |
 | Otomasyon | SERVOdisc, SERVOtrail, ROBOspin; Multilink/Multilot seçenekleri |
@@ -108,13 +108,17 @@ V6 Türkçe broşürü, ürün sayfasındaki özet verilerden daha ayrıntılı 
 - **Suni/sentetik elyaf ve karışımlar:** 29,5–6 tex; Nm 34–169; Ne 20–100.
 - **Opsiyonel ince pamuk:** 29,5–2,4 tex; Nm 34–423; Ne 20–250.
 - **Çekim:** Broşür standart mekanik çekimi 8–130 kat, teknolojik çekim aralığını 8–80 kat; VARIOspin mekanik çekimini 6–250 kat olarak verir. Ürün sayfasında standart mekanik çekim 8–120 kat gösterilir. Bu farklılık tek bir ortak aralığa indirgenmez; makine revizyonu, donanımı ve uygulanacak teknik doküman doğrulanmalıdır.
+- **İğ sayısı / iğ aralığı:** V6 broşürü 70 mm iğ aralığında en fazla 1.824, 75 mm'de en fazla 1.632 iğ; minimum 288 (144 talep üzerine) ve bölüm başına 48 iğ belirtir. Bu ayrıntı ürün sayfasının kısa özetine değil, V6 broşürüne aittir.
+- **Bilezik çapları:** 70 mm iğ aralığında 34 / 36 / 38 / 40 / 42 / 45 mm; 75 mm iğ aralığında 42 / 45 / 48 / 51 mm ve parantez içinde 54 mm seçeneği listelenir.
+- **Tüp ölçüleri:** 70 mm iğ aralığında 180–230 mm; 75 mm'de 220–250 mm tüp uzunluğu yayımlanır. DUI 18 ve DUI 20 seçenekleri listelenir; DUI 16 ise LENA 28 iğ ve 34 mm bilezik kombinasyonuyla ilişkilendirilir.
 - **Ana motor:** İğ sayısına bağlı olarak 55 kW ve IE4 seçenekleri 75 / 90 / 110 kW olarak yayımlanır.
 - **Çekim sistemi tahriki:** Broşür konfigürasyonuna göre standart 5–17,5 kW; IMD olmadan 4,4–8,8 kW; VARIOspin 4,4–15,6 kW.
 - **Bilezik bankı tahriki:** 1,75 kW.
+- **Şebeke ve yardımcı sistemler:** 380–440 V, 50/60 Hz; basınçlı hava asgari besleme basıncı 7 bar. Broşürde iğ sayısına göre yaklaşık 1,5 / 1,75 / 2 Nm³/h basınçlı hava tüketimi ve geçiş noktasında 50–200 Pa gerekli düşük basınç aralığı verilir.
 - **Kompaktlama sistemi:** Aşınmaya dayanıklı delikli tambur ve Detect hava kılavuz elemanı; ürün sayfası ek bir emiş sistemine ihtiyaç olmadığını belirtir.
 - **Yüksek hız paketi:** LENA 28 iğ, 34 mm bilezik ve DUI 16 tüp/iğ boyutu birlikte tanımlanır. Bu bileşenler makinenin gerçek opsiyon listesi doğrulanmadan otomatik uyumlu kabul edilmez.
 
-**K 48 ürün sayfası ve broşür ayrımı:** İplik numarası, çekim, motor ve emiş verileri kaynağın sürümüne ve makine konfigürasyonuna bağlıdır. Örneğin ürün sayfasındaki 8–120 mekanik çekim ile V6 broşüründeki 8–130 değeri ayrı kaynak kayıtları olarak korunur. Varyant ve sürüm belirsizken tek bir limit seçilmez.
+**K 48 ürün sayfası ve broşür ayrımı:** Ürün sayfası maksimum iğ sayısını 1.824 olarak verir ve 70/75 mm iğ aralığı seçeneklerini listeler; 70 mm için 1.824 ve 75 mm için 1.632 ayrımı V6 broşürünün makine verileri tablosunda yer alır. İplik numarası, çekim, motor ve emiş verileri kaynağın sürümüne ve makine konfigürasyonuna bağlıdır. Örneğin ürün sayfasındaki 8–120 mekanik çekim ile V6 broşüründeki 8–130 değeri ayrı kaynak kayıtları olarak korunur. Varyant ve sürüm belirsizken tek bir limit seçilmez.
 
 ## Uygulama entegrasyon kuralları
 
