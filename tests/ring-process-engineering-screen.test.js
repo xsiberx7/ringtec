@@ -560,5 +560,6 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/Birleşik üç parametre duyarlılığı/);
  assert.match(source,/8 köşe senaryosu/);
  assert.match(source,/Faktöriyel model kapanış farkı/);
- assert.match(source,/üçlü tex × iğ devri × büküm etkileşimi/);
+ assert.match(source,/factorialEffectAnalysis/);
+ assert.match(source,/threeWay/);
 });
