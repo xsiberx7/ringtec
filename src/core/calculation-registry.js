@@ -61,6 +61,10 @@ function requireNonblankText(value, field) {
   if (typeof value !== "string" || !value.trim()) throw new Error(field + " must be nonblank text.");
 }
 
+function requireCalculationId(id) {
+  requireNonblankText(id, "Calculation id");
+}
+
 export function validateInputSchema(inputs) {
   const entries = snapshotArray(inputs, "Calculation inputs");
   const names = new Set();
@@ -136,7 +140,9 @@ export function registerCalculation(registry, definition) {
 }
 
 export function getCalculation(registry, id) {
-  return publicMetadata(stateFor(registry).get(id) ?? null);
+  const state = stateFor(registry);
+  requireCalculationId(id);
+  return publicMetadata(state.get(id) ?? null);
 }
 
 export function listCalculations(registry) {
@@ -173,7 +179,9 @@ export function validateCalculationInputs(definition, values) {
 }
 
 export function runRegisteredCalculation(registry, id, inputValues) {
-  const definition = stateFor(registry).get(id);
+  const state = stateFor(registry);
+  requireCalculationId(id);
+  const definition = state.get(id);
   if (!definition) throw new Error("Unknown ring calculation: " + id);
   const safeValues = validateCalculationInputs(definition, inputValues);
   const value = definition.calculate(Object.freeze(safeValues));
@@ -198,7 +206,9 @@ export function runRegisteredCalculation(registry, id, inputValues) {
 
 
 export function hasCalculation(registry, id) {
-  return stateFor(registry).has(id);
+  const state = stateFor(registry);
+  requireCalculationId(id);
+  return state.has(id);
 }
 
 export function registerCalculations(registry, definitions) {

@@ -83,3 +83,7 @@ The calculation registry is now an opaque frozen handle backed by module-private
 
 ## Engine construction options boundary (Stage 67)
 The engine factory now accepts a plain options record and validates its own property descriptors before reading values. Only an enumerable data property named `domain` is supported; accessors, inherited/hidden/symbol/unknown properties, arrays, class instances and invalid domains are rejected without invoking caller getters. An omitted options argument retains the canonical ring-spinning default.
+
+
+## Calculation identifier boundary (Stage 68)
+All public registry lookup, presence-check and execution paths require a nonblank primitive string calculation ID. This prevents accidental coercion of objects or other values at error-reporting boundaries and keeps the identifier contract consistent with registration. Invalid IDs are rejected before lookup; unknown but well-formed string IDs retain the established null/false/unknown-calculation behavior. No formula, unit, machine assumption or operational workflow changes.

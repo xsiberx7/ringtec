@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCalculationRegistry, registerCalculation, getCalculation, listCalculations, runRegisteredCalculation } from "../src/core/calculation-registry.js";
+import { createCalculationRegistry, registerCalculation, getCalculation, listCalculations, hasCalculation, runRegisteredCalculation } from "../src/core/calculation-registry.js";
 const definition = { id:"ring.test.linear", label:"Ring test calculation", domain:"ring-spinning", inputs:[{name:"speed"},{name:"factor"}], outputUnit:"rpm", formula:"speed × factor", version:"1.0.0", source:"Test-only fixture", assumptions:["Deterministic test inputs"], calculate:({speed,factor})=>speed*factor };
 test("registry accepts only ring-spinning definitions and preserves metadata",()=>{
  const registry=createCalculationRegistry(); const added=registerCalculation(registry,definition);
@@ -229,4 +229,26 @@ test("registry inspection never exposes calculation executors",()=>{
  assert.equal(Object.hasOwn(getCalculation(registry,definition.id),"calculate"),false);
  assert.equal(Object.hasOwn(listCalculations(registry)[0],"calculate"),false);
  assert.ok(Object.isFrozen(added));
+});
+
+
+test("registry lookup and execution require primitive nonblank calculation IDs without coercion", () => {
+ const registry=createCalculationRegistry();
+ registerCalculation(registry,definition);
+ let coerced=false;
+ const hostileId={toString(){coerced=true;throw new Error("ID coercion executed");}};
+ for(const operation of [
+  ()=>getCalculation(registry,hostileId),
+  ()=>hasCalculation(registry,hostileId),
+  ()=>runRegisteredCalculation(registry,hostileId,{speed:1,factor:1})
+ ]) assert.throws(operation,/Calculation id must be nonblank text/);
+ assert.equal(coerced,false);
+ for(const invalid of ["", "   ", 7, null, undefined, Symbol("id")]) {
+  assert.throws(()=>getCalculation(registry,invalid),/Calculation id must be nonblank text/);
+  assert.throws(()=>hasCalculation(registry,invalid),/Calculation id must be nonblank text/);
+  assert.throws(()=>runRegisteredCalculation(registry,invalid,{speed:1,factor:1}),/Calculation id must be nonblank text/);
+ }
+ assert.equal(getCalculation(registry,definition.id).id,definition.id);
+ assert.equal(hasCalculation(registry,definition.id),true);
+ assert.equal(hasCalculation(registry,"ring.test.missing"),false);
 });

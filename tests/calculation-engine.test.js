@@ -340,3 +340,24 @@ test("engine options accept only plain records and the supported own domain valu
  assert.throws(()=>createCalculationEngine(new (class Options {constructor(){this.domain="ring-spinning";}})()),/plain object/);
  assert.throws(()=>createCalculationEngine({domain:"weaving"}),/Only the ring-spinning engine domain/);
 });
+
+
+test("engine lookup and execution reject invalid calculation IDs before coercion",()=>{
+ const engine=createCalculationEngine(); engine.register(definition("ring.test.id-boundary"));
+ let coerced=false;
+ const hostileId={toString(){coerced=true;throw new Error("ID coercion executed");}};
+ for(const operation of [
+  ()=>engine.get(hostileId),
+  ()=>engine.has(hostileId),
+  ()=>engine.run(hostileId,{tex:1})
+ ]) assert.throws(operation,/Calculation id must be nonblank text/);
+ assert.equal(coerced,false);
+ for(const invalid of ["", "   ", 7, null, undefined, Symbol("id")]) {
+  assert.throws(()=>engine.get(invalid),/Calculation id must be nonblank text/);
+  assert.throws(()=>engine.has(invalid),/Calculation id must be nonblank text/);
+  assert.throws(()=>engine.run(invalid,{tex:1}),/Calculation id must be nonblank text/);
+ }
+ assert.equal(engine.get("ring.test.id-boundary").id,"ring.test.id-boundary");
+ assert.equal(engine.has("ring.test.id-boundary"),true);
+ assert.equal(engine.has("ring.test.missing"),false);
+});
