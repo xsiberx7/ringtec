@@ -37,6 +37,8 @@ export function calculateDraftingResults(engine, raw) {
     values: Object.freeze(values), linear, breakDraft, mainDraft, totalDraft,
     frontSpeed, middleSpeed, backSpeed, requiredInputTex: requiredInput.value,
     difference: (totalDraft - linear) / linear * 100,
+    requiredInputTexDifference: requiredInput.value - values.inputTex,
+    zoneProductDifference: breakDraft * mainDraft - totalDraft,
     theoreticalOutputTex: values.inputTex / totalDraft,
     traces: Object.freeze(traces)
   });
@@ -57,9 +59,22 @@ export function calculateReverseDraftingResults(engine, raw) {
   const middleSpeed = engine.run("ring.roller.surface-speed", { diameterMm: inputs.middleRollerDiameterMm, rpm: middleRpm });
   const frontSpeed = engine.run("ring.roller.surface-speed", { diameterMm: inputs.frontRollerDiameterMm, rpm: frontRpm });
   traces.push(middleSpeed, frontSpeed);
+  const roundTripInputs = {
+    frontRollerDiameterMm: inputs.frontRollerDiameterMm, frontRollerRpm: frontRpm,
+    middleRollerDiameterMm: inputs.middleRollerDiameterMm, middleRollerRpm: middleRpm,
+    backRollerDiameterMm: inputs.backRollerDiameterMm, backRollerRpm: inputs.backRollerRpm
+  };
+  const roundTripBreak = engine.run("ring.draft.break-from-roller-speeds", roundTripInputs);
+  const roundTripMain = engine.run("ring.draft.main-from-roller-speeds", roundTripInputs);
+  const roundTripTotal = engine.run("ring.draft.total-from-three-roller-speeds", roundTripInputs);
+  traces.push(roundTripBreak, roundTripMain, roundTripTotal);
   return Object.freeze({
     inputs: Object.freeze(inputs), middleRpm, frontRpm, mainDraft,
     backSpeed: traces[3].value, middleSpeed: middleSpeed.value, frontSpeed: frontSpeed.value,
+    roundTripBreakDraft: roundTripBreak.value, roundTripMainDraft: roundTripMain.value,
+    roundTripTotalDraft: roundTripTotal.value,
+    roundTripTotalDifference: roundTripTotal.value - inputs.targetTotalDraft,
+    roundTripBreakDifference: roundTripBreak.value - inputs.targetBreakDraft,
     traces: Object.freeze(traces)
   });
 }
@@ -145,11 +160,16 @@ export function renderDraftingScreen(engine, app) {
           <article class="metric"><span>Ana / main draft</span><strong>${fmt(result.mainDraft)} kat</strong></article>
           <article class="metric"><span>Doğrusal yoğunluktan toplam çekim</span><strong>${fmt(result.linear)} kat</strong></article>
           <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(result.frontSpeed)} m/dak</strong></article>
+          <article class="metric"><span>Ters hesap yeniden toplam çekim</span><strong>${fmt(result.roundTripTotalDraft)} kat</strong></article>
+          <article class="metric"><span>Yeniden hesaplanan toplam çekim farkı</span><strong>${fmt(result.roundTripTotalDifference)} kat</strong></article>
+          <article class="metric"><span>Yeniden hesaplanan koparma çekimi</span><strong>${fmt(result.roundTripBreakDraft)} kat</strong></article>
           <article class="metric"><span>Orta silindir çevresel hızı</span><strong>${fmt(result.middleSpeed)} m/dak</strong></article>
           <article class="metric"><span>Arka silindir çevresel hızı</span><strong>${fmt(result.backSpeed)} m/dak</strong></article>
           <article class="metric"><span>Silindir çekimine göre teorik çıkış tex</span><strong>${fmt(result.theoreticalOutputTex)} tex</strong></article>
           <article class="metric"><span>Hedef çıkış tex için gereken giriş</span><strong>${fmt(result.requiredInputTex)} tex</strong></article>
           <article class="metric"><span>Silindir ve tex toplam çekim farkı</span><strong>${fmt(result.difference)} %</strong></article>
+          <article class="metric"><span>Hedef giriş tex ile hesaplanan fark</span><strong>${fmt(result.requiredInputTexDifference)} tex</strong></article>
+          <article class="metric"><span>Koparma × ana çekim − toplam çekim</span><strong>${fmt(result.zoneProductDifference)} kat</strong></article>
         </div>
         <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(result.breakDraft * result.mainDraft)} kat. Hesaplanan toplam çekim = ${fmt(result.totalDraft)} kat.</p>
         ${renderCalculationTraceList(result.traces)}`;
