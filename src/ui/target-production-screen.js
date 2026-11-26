@@ -1,4 +1,5 @@
 import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
+import { renderCalculationTraceList } from "./calculation-trace.js";
 import { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
 import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 
@@ -51,10 +52,6 @@ export function calculateTargetProductionPlan(engine, raw) {
 }
 
 function safe(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-
-function renderProductionTraceList(traces) {
-  return `<div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traces.map((trace, index) => `<article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong><span>Formül: ${safe(trace.formula)}</span><span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span><span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span><span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span><span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span></article>`).join("")}</div>`;
-}
 
 function renderProductionHistory(storage) {
   const entries = readCalculationHistory(storage).filter(entry => entry.calculationId === "ring.production.target-plan.workflow");
@@ -122,7 +119,7 @@ export function renderTargetProductionScreen(engine, app) {
           <article class="metric"><span>Hesaplanan çıkış hızı</span><strong>${fmt(result.deliverySpeedMMin)} m/dak</strong></article>
           <article class="metric"><span>Bir takımda kops adedi</span><strong>${fmt(result.activeSpindleCount)}</strong></article>
         </div>
-        ${renderProductionTraceList(result.traces)}`;
+        ${renderCalculationTraceList(result.traces)}`;
       output.hidden = false;
       saveCalculationHistory(storage, { calculationId: "ring.production.target-plan.workflow", label: "Hedef üretim ve takım planı", value: result.requiredTeams, outputUnit: "takım", inputs: result.values, timestamp: new Date().toISOString() });
       history.innerHTML = renderProductionHistory(storage);
