@@ -608,3 +608,8 @@ Mevcut özlü iplik numarası ekranına üçüncü, kalıcı proses hesaplama ak
 ## Stage 161 — nihai iplikten geriye doğru proses çözümü
 
 Mevcut özlü iplik ekranına ters proses hesaplama akışı ekle. Hedef nihai iplik tex ve final elastan yüzdesinden final elastan tex ile kılıf tex'i türet; çekim öncesi elastan tex değerinden gerekli elastan çekim oranını, kılıf tex ve fitil toplam çekiminden gerekli fitil tex değerini hesapla. Ring çıkış hızından fitil ve elastan besleme hızlarını kanonik formüllerle çöz. Bileşen toplam üretimini bağımsız ring teorik üretimiyle, yeniden kurulan nihai tex'i hedefle karşılaştır. Tüm girişler kullanıcı kontrollüdür; sonuç makine uygunluğu veya ayar tavsiyesi değildir. Mevcut modüller ve hesap izleri korunur.
+
+
+## Stage 162 — ölçüm belirsizliği ve çekim hassasiyeti
+
+Mevcut üç silindir çekim ekranına bağımsız bir hassasiyet analizi akışı ekle. Kullanıcı nominal giriş/çıkış tex, üç silindir çapı ve devrini; ayrıca tex, çap ve devir için ayrı bağıl belirsizlik yüzdelerini girer. Sekiz nominal girdinin tüm alt/üst kombinasyonlarını (256 köşe) kanonik çekim ve çevresel hız formülleriyle değerlendir; toplam çekim, tex çekimi, teorik çıkış tex ve tek uç kütle akışı için min–maks aralıkları üret. Sıfır belirsizlikte nominal sonuçla tam kapanış ve geçersiz belirsizliklerde doğrulama testleri ekle. Bu aralıklar istatistiksel güven aralığı değildir; kullanıcı kaynaklı ölçüm varsayımlarına dayalı deterministik sınır analizidir. Makine toleransı veya proses uygunluğu çıkarımı yapma.
