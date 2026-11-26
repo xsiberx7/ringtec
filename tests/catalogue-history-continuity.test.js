@@ -18,7 +18,7 @@ function catalogue(label, version="1.0.0", options={}) {
       label,
       domain:options.domain??"ring-spinning",
       inputs:[{name:"tex",type:"number",required:true,min:0}],
-      outputUnit:"tex",
+      outputUnit:options.outputUnit??"tex",
       formula:options.formula??"tex",
       version,
       source:null,
@@ -163,7 +163,7 @@ test("compatibility history tracks risk escalation, approval and de-escalation",
   const baseline=catalogue("Fixture");
   const metadata=catalogue("Fixture renamed","1.0.1");
   const formula=catalogue("Fixture formula","1.0.2",{formula:"tex * 2"});
-  const breaking=catalogue("Fixture breaking","1.0.3",{domain:"different-domain"});
+  const breaking=catalogue("Fixture breaking","1.0.3",{outputUnit:"kg"});
   const records=[
     record(baseline,metadata),
     record(metadata,formula),
