@@ -20,7 +20,9 @@ test("RING process chain reconciles independent speed, mass-flow and duration cl
   assert.ok(Math.abs(c[key])<1e-9,key);
  assert.ok(Math.abs(c.durationFormulaNetMassKg-r.totalNetKg)<1e-12);
  assert.ok(Math.abs(c.rateTimesDurationNetMassKg-r.totalNetKg)<1e-9);
- assert.ok(Math.abs(c.grossMassInDurationKg-c.efficiencyLossMassInDurationKg-c.wasteLossMassInDurationKg-c.saleableMassInDurationKg-c.efficiencyLossMassInDurationKg*0)<1e6);
+ assert.ok(Math.abs(c.grossMassInDurationKg+c.efficiencyLossMassInDurationKg-r.productionLossBalance.theoreticalKgInDuration)<1e-9);
+ assert.ok(Math.abs(c.grossMassInDurationKg-c.wasteLossMassInDurationKg-c.saleableMassInDurationKg)<1e-9);
+ assert.ok(Math.abs(c.theoreticalMassInDurationKg-r.productionLossBalance.theoreticalKgInDuration)<1e-12);
 });
 test("ring process chain connects spindle, twist, delivery and production",()=>{
  const r=calculateRingProcessChain(createRieterRingCalculationEngine(),input);
