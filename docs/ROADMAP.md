@@ -431,3 +431,8 @@ Add a read-only replacement preflight for the Stage 122 archive. Independently v
 
 ## Stage 124 — Expanded theoretical roving calculation suite
 Add the eight requested fitil calculation groups to the canonical engine and Turkish UI: count/linear-density conversion; draft and reverse required tex; flyer RPM-to-twist and reverse delivery speed; theoretical production capacity from explicit active flyer count; bobbin net mass and length; Rieter RING fitil consumption; mathematical fitil/yarn-component relationship; target quantity and theoretical runtime. Inputs are user-supplied; no sensor, camera, laboratory measurement or model-specific defaults. Machine-specific limits and compatibility remain source-gated.
+
+
+## Stage 125 — Birleşik KOPS hesaplama merkezi
+
+Kops hedef/ağırlık, iplik kütle-uzunluk ve paket geometri ekranlarını tek bir KOPS merkezinde birleştir. Alt modülleri sekmeli gezinmeyle koru, mevcut kanonik formülleri aynen yeniden kullan ve ayrı navigasyon öğelerini tek merkez girişine indir. Yeni formül, varsayılan makine değeri veya Rieter'e özgü limit ekleme.

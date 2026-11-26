@@ -134,3 +134,8 @@ The existing `ring.traveller.speed` calculation ID is retained for compatibility
 - Hedef fitil kütlesi ve senaryo kapasitesinden teorik üretim süresi (**Implemented core**).
 
 All values are user-entered theoretical inputs; no sensor, camera, laboratory or external live-machine measurement is required. Active flyer count is not inferred from a Rieter model. Efficiency is a scenario input. Machine-specific draft/speed limits, flyer arrangement and compatibility remain source-gated to the exact Rieter model and configuration. Bobbin length assumes nominal uniform tex and does not infer package density or winding geometry.
+
+
+## Birleşik KOPS hesaplama merkezi
+
+Mevcut `ring-cop-target`, `ring-yarn-mass-length` ve `ring-package-geometry` hesaplama modülleri tek bir Türkçe **KOPS hesaplama merkezi** altında sunulur. Merkez; brüt/net kops ağırlığı ve masura darası, hedef kops adedi ve A/B senaryo karşılaştırması, tex üzerinden net iplik kütlesi/uzunluğu dönüşümleri ve ölçülmüş kops geometrisi/doluluk senaryolarını bir araya getirir. Var olan kanonik formüller yeniden kullanılır; yinelenen formül veya yeni makine sabiti eklenmez. Geometri kapasitesi yalnızca açıkça girilen görünür paket yoğunluğuna bağlıdır.
