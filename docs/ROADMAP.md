@@ -859,3 +859,8 @@ Strengthen the local history storage health check so it verifies read, write, re
 ## Stage 214 — Capacitor Android runtime update and native input configuration
 
 Pin all Capacitor packages to the official 8.6.2 patch release. Configure the bundled SystemBars API for native safe-area handling with an initial viewport-fit cover hint, consistent with the existing viewport-fit=cover document and env(safe-area-inset-*) layout. Add an idempotent generated-project configuration step that sets the launcher activity to adjustResize and verifies the Android applicationId matches Capacitor appId. Integrate this step into local cap:sync and CI before native sync/build. Add unit tests for manifest validation, identity matching, idempotency and exact dependency/config pins. No calculation formulas or module IDs change.
+
+
+## Stage 215 — Android emülatöründe gerçek uygulama başlatma duman testi
+
+Android debug APK'sini API 36 Google APIs x86_64 sanal cihazına kur ve uygulamayı Android başlatıcısı üzerinden aç. Paket sürecinin ve ana etkinliğin başladığını, yerel WebView görünümünün Android arayüz ağacında bulunduğunu ve uygulama sürecinde çökme kaydı oluşmadığını doğrula. Emülatör donanım hızlandırmasını CI üzerinde etkinleştir; duman testi betiğini bağımsız ve tekrar çalıştırılabilir tut. Bu test uygulamanın emülatörde başlatılabildiğini doğrular; gerçek fiziksel telefon, farklı üretici WebView davranışları, uzun süreli depolama, ekran/klavye etkileşimi veya imzalı dağıtım sürümünün kabul testlerinin yerine geçmez. Hesaplama formülleri ve kalıcı RING modülleri değiştirilmez.
