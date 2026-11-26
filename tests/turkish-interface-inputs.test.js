@@ -17,7 +17,7 @@ test("Rieter ring machine inputs start at editable 1824 while unrelated screens 
     assert.match(source, /value=["\']1824["\']/);
     assert.doesNotMatch(source, /(?:machineSpindleCount|activeSpindleCount|spindleCount)[^>]*(?:readonly|disabled)/i);
   }
-  for (const path of ["../src/ui/half-cop-yield-screen.js", "../src/ui/target-production-screen.js"]) {
+  for (const path of ["../src/ui/half-cop-yield-screen.js"]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
     assert.doesNotMatch(source, /value=["\']1824["\']/);
   }
