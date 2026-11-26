@@ -121,3 +121,16 @@ Priority gaps for subsequent implementation/review:
 - Laboratory quality statistics beyond the existing count/twist deviation, CV, range and break-rate indicators need clearly defined test methods and actual measured data; Uster/imperfection/strength/hairiness outputs must not be predicted from settings alone.
 
 The existing `ring.traveller.speed` calculation ID is retained for compatibility, but its label and formula explicitly identify the result as a ring-diameter reference peripheral speed based on spindle RPM. It does not calculate actual traveller speed.
+
+
+## 11. Fitil hesapları — Rieter RING beslemesi
+- Ne/Nm/tex/dtex dönüşümleri ve tex'ten karşılıklı numara çıktıları (**Implemented core**).
+- Fitil / iplik bileşeni doğrusal yoğunluklarından toplam çekim ve ters fitil tex hesabı (**Implemented core**).
+- Flyer devri / fitil teslim hızından teorik büküm; flyer devri / bükümden ters teslim hızı (**Implemented core**).
+- Açıkça girilen tex, teslim hızı, aktif flyer sayısı ve verim senaryosundan teorik fitil kapasitesi (**Implemented core**).
+- Brüt bobin ağırlığı eksi masura darası ile net ağırlık; net ağırlık/tex ile uzunluk ve uzunluktan net ağırlık (**Implemented core**).
+- Rieter RING teslim hızı, toplam çekim ve aktif iğ sayısından fitil tüketimi (**Implemented core**).
+- Fitil ile iplik/kılıf bileşeni arasındaki matematiksel çekim oranı (**Implemented core; machine compatibility is not inferred**).
+- Hedef fitil kütlesi ve senaryo kapasitesinden teorik üretim süresi (**Implemented core**).
+
+All values are user-entered theoretical inputs; no sensor, camera, laboratory or external live-machine measurement is required. Active flyer count is not inferred from a Rieter model. Efficiency is a scenario input. Machine-specific draft/speed limits, flyer arrangement and compatibility remain source-gated to the exact Rieter model and configuration. Bobbin length assumes nominal uniform tex and does not infer package density or winding geometry.

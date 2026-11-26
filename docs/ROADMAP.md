@@ -427,3 +427,7 @@ Add a versioned JSON archive for the Stage 121 decision-receipt chain and its co
 
 ## Stage 123 — Decision receipt history archive restore preflight
 Add a read-only replacement preflight for the Stage 122 archive. Independently validate the incoming archive and current Stage 121 chain, report both counts and head fingerprints, and require a separate backup when current history is non-empty. Invalid incoming/current state blocks replacement. Every result explicitly retains `restoreApplied:false`; no backup creation, authorization, persistence or restore execution occurs.
+
+
+## Stage 124 — Expanded theoretical roving calculation suite
+Add the eight requested fitil calculation groups to the canonical engine and Turkish UI: count/linear-density conversion; draft and reverse required tex; flyer RPM-to-twist and reverse delivery speed; theoretical production capacity from explicit active flyer count; bobbin net mass and length; Rieter RING fitil consumption; mathematical fitil/yarn-component relationship; target quantity and theoretical runtime. Inputs are user-supplied; no sensor, camera, laboratory measurement or model-specific defaults. Machine-specific limits and compatibility remain source-gated.

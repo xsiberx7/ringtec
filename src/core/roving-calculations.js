@@ -49,3 +49,13 @@ export function rovingBobbinsForTargetMass(targetRovingKg, netRovingPerBobbinGra
   const exactCount = target * 1000 / net;
   return { targetRovingKg: target, netRovingPerBobbinGrams: net, exactCount, requiredWholeBobbinCount: Math.ceil(exactCount) };
 }
+
+// Theoretical flyer, production and package mass/length calculations; all values are explicit inputs.
+export function rovingFlyerTwist(flyerRpm,deliverySpeedMMin){const rpm=positive(flyerRpm,'Flyer devri'),speed=positive(deliverySpeedMMin,'Fitil teslim hızı');return{flyerRpm:rpm,deliverySpeedMMin:speed,twistTpm:rpm/speed};}
+export function rovingDeliveryFromFlyerTwist(flyerRpm,twistTpm){const rpm=positive(flyerRpm,'Flyer devri'),twist=positive(twistTpm,'Fitil bükümü');return{flyerRpm:rpm,twistTpm:twist,deliverySpeedMMin:rpm/twist};}
+export function rovingProductionKgPerHour({rovingTex,deliverySpeedMMin,activeFlyerCount,efficiencyPercent=100}){const tex=positive(rovingTex,'Fitil tex'),speed=positive(deliverySpeedMMin,'Teslim hızı'),flyers=positiveInteger(activeFlyerCount,'Aktif flyer sayısı'),eff=percent(efficiencyPercent,'Verim senaryosu'),theoreticalKgPerHour=tex*speed*flyers*60/1000000;return{theoreticalKgPerHour,scenarioKgPerHour:theoreticalKgPerHour*eff/100,efficiencyPercent:eff};}
+export function rovingBobbinNetMass(grossBobbinGrams,tubeTareGrams){const gross=positive(grossBobbinGrams,'Brüt bobin ağırlığı'),tare=positive(tubeTareGrams,'Masura darası');if(tare>=gross)throw Error('Masura darası brüt bobin ağırlığından küçük olmalıdır.');return{netRovingGrams:gross-tare};}
+export function rovingBobbinLength(netRovingGrams,rovingTex){const mass=positive(netRovingGrams,'Net fitil ağırlığı'),tex=positive(rovingTex,'Fitil tex');return{lengthM:mass*1000/tex};}
+export function rovingBobbinMassFromLength(lengthM,rovingTex){const length=positive(lengthM,'Fitil uzunluğu'),tex=positive(rovingTex,'Fitil tex');return{netRovingGrams:length*tex/1000};}
+export function rovingYarnCountCompatibility(rovingTex,yarnComponentTex){const roving=positive(rovingTex,'Fitil tex'),yarn=positive(yarnComponentTex,'İplik bileşeni tex');if(roving<=yarn)throw Error('Fitil tex, çıkış bileşeni tex değerinden büyük olmalıdır.');return{mathematicalDraft:roving/yarn};}
+export function rovingTargetRuntime(targetKg,productionKgPerHour){const target=positive(targetKg,'Hedef fitil kg'),rate=positive(productionKgPerHour,'Üretim kapasitesi');return{runtimeHours:target/rate,runtimeMinutes:target/rate*60};}
