@@ -15,6 +15,10 @@
 Release gates: Rieter RING-only scope, formula authority, exact units, explicit Lycra draft convention, source traceability, deterministic tests, no guessed machine constants and no unrelated textile modules.
 
 
+## Stage 136 — twist calculation trace and local history
+Extend the büküm screen with immutable canonical-engine traces for TPM→TPI, metric and English twist coefficients, and theoretical delivery speed. Show formula, version, inputs, unit, source and assumptions for each step. Save the metric coefficient with explicit tex/TPM/RPM inputs in the existing bounded device-local calculation history; allow the user to clear that history. Preserve the existing formulas and conventions; do not infer machine settings.
+
+
 ## Stage 13 — shared engine hardening
 Add an immutable orchestration facade over the existing registry, strict input schemas, safe result traces and atomic module registration. Preserve existing APIs while future modules adopt the facade.
 
