@@ -63,6 +63,29 @@ test("G38 machine length rejects invalid section counts and unsupported options"
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, endConfiguration: "unknown"}));
 });
 
+test("G38 144-spindle special order is accepted by the canonical engine only when explicitly selected", () => {
+  const engine = createRieterRingCalculationEngine();
+  const result = engine.run("rieter.g38.machine-length", {
+    spindleCount: 144,
+    spindleGaugeMm: 70,
+    suctionConfiguration: "single-sided",
+    endConfiguration: "winder-link",
+    intermediateDrive: "without-imd",
+    rawMaterialCategory: "cotton",
+    special144SpindleConfiguration: true
+  });
+  assert.equal(result.value, 9220);
+  assert.throws(() => engine.run("rieter.g38.machine-length", {
+    spindleCount: 144,
+    spindleGaugeMm: 70,
+    suctionConfiguration: "single-sided",
+    endConfiguration: "winder-link",
+    intermediateDrive: "without-imd",
+    rawMaterialCategory: "cotton",
+    special144SpindleConfiguration: false
+  }));
+});
+
 test("G38 machine-length formula is registered in the canonical Rieter engine", () => {
   const engine = createRieterRingCalculationEngine();
   assert.equal(engine.has("rieter.g38.machine-length"), true);
