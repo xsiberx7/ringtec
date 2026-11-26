@@ -11,3 +11,6 @@ Verify the public engine facade validates the definitions array before any regis
 
 ## Boundaries
 No formulas, units, machine assumptions, provenance claims or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45760331137`: 217 tests passed, 0 failed, 0 skipped.
