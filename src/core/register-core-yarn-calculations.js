@@ -3,6 +3,7 @@ import {
   coreYarnComposition, elastaneDraftContribution, elastaneDraftFromSpeeds,
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
   coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringHalfCopFillYieldKg,
+  elastaneConsumptionKgPerHour, elastaneBobbinLengthM, elastaneBobbinNetMassGrams, elastaneBobbinsForTargetMass, elastaneBobbinRuntimeMinutes, elastaneMassForTargetYarnKg,
   ringTravellerSpeedMPerSec, elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex
 } from "./core-yarn-calculations.js";
 
@@ -25,6 +26,12 @@ const make = (id, label, inputs, outputUnit, formula, calculate) => ({
 export function createCoreYarnCalculationDefinitions() {
   return [
     make("ring.core-yarn.elastane-tex-from-linear-density", "Elastan denye/dtex/tex değerini tex'e dönüştür", [n("value"), {name:"unit",type:"string",enum:["denier","dtex","tex"]}], "tex", "Denye / 9; dtex / 10; tex doğrudan", ({value,unit}) => elastaneLinearDensityToTex(value,unit)),
+    make("ring.core-yarn.elastane-consumption", "Likra saatlik tüketimi", [n("elastaneDtex"), n("feedSpeedMMin"), n("spindleCount",1,{integer:true}), pct("efficiencyPercent")], "kg/h", "dtex × besleme m/dak × aktif iğ × 60 / 10.000.000 × verim", v => elastaneConsumptionKgPerHour(v).scenarioKgPerHour),
+    make("ring.core-yarn.elastane-bobbin-length", "Likra bobin uzunluğu", [n("netMassGrams"), n("elastaneDtex")], "m", "Net gram × 10.000 / dtex", v => elastaneBobbinLengthM(v.netMassGrams,v.elastaneDtex).lengthM),
+    make("ring.core-yarn.elastane-bobbin-mass", "Likra uzunluğundan net ağırlık", [n("lengthM"), n("elastaneDtex")], "g", "Uzunluk × dtex / 10.000", v => elastaneBobbinNetMassGrams(v.lengthM,v.elastaneDtex).netMassGrams),
+    make("ring.core-yarn.elastane-bobbin-count", "Hedef için Likra bobin adedi", [n("targetKg"), n("netBobbinGrams")], "bobbin", "Yukarı yuvarla(hedef kg × 1.000 / net bobin gramı)", v => elastaneBobbinsForTargetMass(v.targetKg,v.netBobbinGrams).requiredWholeBobbinCount),
+    make("ring.core-yarn.elastane-bobbin-runtime", "Likra bobini teorik çalışma süresi", [n("netMassGrams"), n("elastaneDtex"), n("feedSpeedMMin")], "min", "Net gram × 10.000 / (dtex × besleme hızı)", v => elastaneBobbinRuntimeMinutes(v.netMassGrams,v.elastaneDtex,v.feedSpeedMMin).runtimeMinutes),
+    make("ring.core-yarn.elastane-for-target-yarn", "Hedef iplik için Likra ihtiyacı", [n("targetYarnKg"), pct("finalElastanePercent")], "kg", "Hedef iplik kg × Likra oranı / 100", v => elastaneMassForTargetYarnKg(v.targetYarnKg,v.finalElastanePercent).requiredElastaneKg),
     make("ring.core-yarn.elastane-percent-from-tex", "Nihai iplikte elastan oranı", [n("totalYarnTex"), n("finalElastaneTex")], "%", "Elastan yüzdesi = final elastan tex / toplam nihai iplik tex × 100", ({totalYarnTex,finalElastaneTex}) => elastanePercentFromTex(totalYarnTex,finalElastaneTex)),
     make("ring.core-yarn.elastane-yield-from-mass", "Mevcut elastan kütlesinden nihai iplik miktarı", [n("elastaneMassKg"), n("finalElastanePercent", 0, {max:100}), pct("elastaneLossPercent")], "kg", "Kullanılabilir elastan kg = mevcut kg × (1 − kayıp / 100); nihai iplik kg = kullanılabilir elastan kg / (nihai elastan yüzdesi / 100)", ({elastaneMassKg,finalElastanePercent,elastaneLossPercent}) => elastaneYarnYieldFromMass(elastaneMassKg,finalElastanePercent,elastaneLossPercent).theoreticalYarnKg),
     make("ring.core-yarn.sheath-tex", "Özlü iplik kılıf tex hesabı", [n("totalYarnTex"), pct("elastanePercent")], "tex", "Kılıf tex = toplam iplik tex × (1 − elastan oranı)", ({totalYarnTex,elastanePercent}) => coreYarnComposition(totalYarnTex,elastanePercent).sheathTex),

@@ -59,3 +59,13 @@ test("ring twist and delivery are reciprocal", () => {
 test("ring traveller surface speed is calculated", () => {
   assert.ok(Math.abs(ringTravellerSpeedMPerSec(18000, 45) - Math.PI * 0.045 * 300) < 1e-10);
 });
+
+import { elastaneConsumptionKgPerHour, elastaneBobbinLengthM, elastaneBobbinNetMassGrams, elastaneBobbinsForTargetMass, elastaneBobbinRuntimeMinutes, elastaneMassForTargetYarnKg } from "../src/core/core-yarn-calculations.js";
+test("Lycra dtex consumption and package calculations", () => {
+ assert.equal(elastaneConsumptionKgPerHour({elastaneDtex:40,feedSpeedMMin:30,spindleCount:1000}).theoreticalKgPerHour,7.2);
+ assert.equal(elastaneBobbinLengthM(400,40).lengthM,100000);
+ assert.equal(elastaneBobbinNetMassGrams(100000,40).netMassGrams,400);
+ assert.equal(elastaneBobbinRuntimeMinutes(400,40,30).runtimeMinutes,100000/30);
+ assert.equal(elastaneBobbinsForTargetMass(1,400).requiredWholeBobbinCount,3);
+ assert.equal(elastaneMassForTargetYarnKg(100,5).requiredElastaneKg,5);
+});

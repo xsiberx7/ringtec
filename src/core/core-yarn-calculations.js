@@ -177,3 +177,16 @@ export function ringHalfCopFillYieldKg({ spindleCount, fullCopNetGrams, currentC
     additionalYarnKg: spindles * additionalGramsPerCop / 1000
   };
 }
+
+
+// Theoretical Lycra consumption and package calculations; dtex = g / 10,000 m.
+export function elastaneConsumptionKgPerHour({elastaneDtex,feedSpeedMMin,spindleCount,efficiencyPercent=100}) {
+ const d=positive(elastaneDtex,"Likra dtex"),s=positive(feedSpeedMMin,"Likra besleme hızı"),c=count(spindleCount,"Aktif iğ sayısı"),e=percent(efficiencyPercent,"Verim");
+ const theoreticalKgPerHour=d*s*c*60/10_000_000;
+ return {theoreticalKgPerHour,scenarioKgPerHour:theoreticalKgPerHour*e/100,efficiencyPercent:e};
+}
+export function elastaneBobbinLengthM(netMassGrams,elastaneDtex){return{lengthM:positive(netMassGrams,"Net Likra gramı")*10_000/positive(elastaneDtex,"Likra dtex")};}
+export function elastaneBobbinNetMassGrams(lengthM,elastaneDtex){return{netMassGrams:positive(lengthM,"Likra uzunluğu")*positive(elastaneDtex,"Likra dtex")/10_000};}
+export function elastaneBobbinsForTargetMass(targetKg,netBobbinGrams){const n=positive(targetKg,"Hedef Likra kg")*1000/positive(netBobbinGrams,"Bobin net gramı");return{exactBobbinCount:n,requiredWholeBobbinCount:Math.ceil(n),surplusGrams:Math.ceil(n)*netBobbinGrams-targetKg*1000};}
+export function elastaneBobbinRuntimeMinutes(netMassGrams,elastaneDtex,feedSpeedMMin){return{runtimeMinutes:positive(netMassGrams,"Bobin net gramı")*10_000/(positive(elastaneDtex,"Likra dtex")*positive(feedSpeedMMin,"Likra besleme hızı"))};}
+export function elastaneMassForTargetYarnKg(targetYarnKg,finalElastanePercent){const yarn=positive(targetYarnKg,"Hedef nihai iplik kg"),share=percent(finalElastanePercent,"Likra oranı");if(share<=0||share>=100)throw new Error("Likra oranı yüzde 0 ile 100 arasında olmalıdır.");return{requiredElastaneKg:yarn*share/100,sheathKg:yarn*(1-share/100)};}
