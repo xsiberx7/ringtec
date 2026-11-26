@@ -152,6 +152,58 @@ const REFERENCES = [
           "The consumption values are reference-only and are not used as machine defaults, calculation limits, or engineering recommendations.",
           "The p.30 machine-length table states single-sided suction up to 1,440 spindles, while the p.31 electrical power table lists a 1,488–1,632 spindle single-sided suction power range. The geometry calculation follows the explicit p.30 machine-length constraint; the power table is not used to relax it."
         ]
+      },
+      {
+        id: "g38-new-generation-brochure-v1-tr",
+        sourceType: "manufacturer-official-brochure",
+        title: "Yeni G 38 jenerasyonu ile üst düzey ring ve kompakt iplik üretimi",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-new-generation-v4-brochure-3694-v1-100153-tr.pdf",
+        revision: "V1, Turkish",
+        accessedAt: "2026-11-27",
+        evidenceScope: "New-generation G 38 product brochure; source-specific performance and equipment descriptions, not universal operating targets.",
+        specifications: [
+          { key: "maximumSpindleSpeed", value: 28000, unit: "rpm", qualification: "mechanical maximum stated for the described high-speed configuration" },
+          { key: "maximumDeliverySpeed", value: 40, unit: "m/min", qualification: "up to; depends on yarn characteristics and spinning parameters" },
+          { key: "doffingCycle", value: 90, unit: "s", qualification: "brochure states 90 seconds on page 1 and less than 90 seconds in its summary; treat as a manufacturer claim for the described system" },
+          { key: "servoDiscCopTransportRate", value: 45, unit: "cops/min", qualification: "up to; transfer to Autoconer X6 described in the brochure" },
+          { key: "servoDiscTransportImprovement", value: 12, unit: "%", qualification: "faster than the previous solution, with winding-machine link applicability" },
+          { key: "highSpeedPackageProductionIncrease", value: 12, unit: "%", qualification: "manufacturer comparison for the described High-Speed Package configuration; not a universal calculation factor" },
+          { key: "highSpeedPackageCopContentIncrease", value: 10, unit: "%", qualification: "brochure comparison for DUI 16 and 34 mm ring configuration" },
+          { key: "shortBalloonAlternativeProductionIncrease", value: 2, unit: "%", qualification: "up to, while keeping ends-down rate constant; alternative to reducing ends down" },
+          { key: "shortBalloonExampleYarnCount", value: 60, unit: "Ne", qualification: "cotton example associated with a 21 ton/year production increase at +3000 rpm; example only" },
+          { key: "highSpeedPackageComponents", value: "LENA 28 spindle; 34 mm ring; DUI 16 tube", qualification: "components are described as a matched package" }
+        ],
+        variants: [
+          {
+            id: "FE",
+            name: "Fully electronic",
+            specifications: [
+              { key: "draftingSystem", value: "FLEXIdraft", qualification: "electronic drafting drive" },
+              { key: "yarnCountChange", value: "electronic panel setting", qualification: "as described in the new-generation brochure" },
+              { key: "variospin", value: "integrated option", qualification: "slub-yarn drive option" }
+            ]
+          },
+          {
+            id: "SE",
+            name: "Semi-electronic",
+            specifications: [
+              { key: "draftingSystem", value: "semi-electronic drafting drive" },
+              { key: "yarnCountChange", value: "manual drafting-system adjustment not required", qualification: "brochure description; confirm installed machine revision and configuration" }
+            ]
+          }
+        ],
+        equipmentNotes: [
+          "The brochure describes the new generation as a modular G 38 platform with FE and SE drafting-system variants.",
+          "Short-balloon setting balances balloon forces; the brochure describes either fewer ends down and longer traveler life, or up to 2% higher production at a constant ends-down rate. These are alternatives, not cumulative gains or universal guarantees.",
+          "The +3000 rpm and +21 ton/year statement is a Ne 60 cotton example tied to the described package and production assumptions; do not use it as a general production multiplier.",
+          "The High-Speed Package is the matched combination of LENA 28 spindle, 34 mm ring and DUI 16 tube. It is not a default for every G 38.",
+          "The brochure reports up to 12% more production and 10% more cop content for its described High-Speed Package comparison; retain as manufacturer comparison claims only.",
+          "SERVOdisc is described as up to 45 cops per minute to Autoconer X6 and 12% faster than the previous transport solution; applicability depends on the linked winding-machine configuration.",
+          "The brochure describes the single-channel compacting arrangement as using the main suction unit without an additional suction installation or motors. Confirm the actual installed compacting equipment.",
+          "Power monitoring is described as a standard configuration on the new G 38 generation; do not infer that it is installed on earlier generations.",
+          "Double-sided suction can transport the same air volume with less energy than single-sided suction in the described system; no universal energy-saving percentage is encoded.",
+          "The brochure is source-specific and does not override the machine's serial-number-specific operating instructions or installed equipment list."
+        ]
       }
     ],
     optionalCapabilities: {
