@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("Rieter G38 FE and SE published references remain distinct and source-linked", async () => {
   const reference = await readFile(new URL("../docs/RIETER-MACHINE-REFERENCE.md", import.meta.url), "utf8");
   assert.match(reference, /ring-spinning-machine-g-38/);
-  assert.match(reference, /İplik numarası \\| 4\\.5–160 Ne \\| 6\\.5–160 Ne/);
+  assert.ok(reference.includes("| İplik numarası | 4.5–160 Ne | 6.5–160 Ne |"));
   assert.match(reference, /200–3,000 T\/m \| 400–3,000 T\/m/);
   assert.match(reference, /VARIOspin ile çekim/);
 });
