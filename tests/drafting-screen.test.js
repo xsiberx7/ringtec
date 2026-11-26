@@ -281,7 +281,7 @@ test("drafting measurement report is integrated with nominal sensitivity inputs"
   assert.match(source, /drafting-measurement-form/);
   assert.match(source, /calculateDraftingMeasurementSeries/);
   assert.match(source, /örnek standart sapmasıdır/);
-  assert.match(source, /ölçüm ortalaması − hassasiyet analizindeki nominal giriş/);
+  assert.match(source, /Nominal fark = ölçüm ortalaması − nominal giriş/);
 });
 
 
