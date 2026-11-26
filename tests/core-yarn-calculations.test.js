@@ -69,3 +69,24 @@ test("Lycra dtex consumption and package calculations", () => {
  assert.equal(elastaneBobbinsForTargetMass(1,400).requiredWholeBobbinCount,3);
  assert.equal(elastaneMassForTargetYarnKg(100,5).requiredElastaneKg,5);
 });
+
+test("ring delivery and twist conversions remain reciprocal across representative inputs", () => {
+ for (const [rpm, tpm] of [[12000, 600], [18000, 900], [24000, 1200]]) {
+  const delivery = ringDeliveryFromTwist(rpm, tpm).deliverySpeedMMin;
+  const recovered = ringTwistFromSpeed(rpm, delivery).twistTpm;
+  assert.ok(Math.abs(recovered - tpm) < 1e-10);
+  assert.ok(Math.abs(delivery * tpm - rpm) < 1e-10);
+ }
+});
+
+test("twist, delivery and theoretical output reject overflowed results", () => {
+ assert.throws(() => ringDeliveryFromTwist(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
+ assert.throws(() => ringTwistFromSpeed(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
+ assert.throws(() => ringYarnProductionKgPerHour({
+  yarnTex: Number.MAX_VALUE, deliverySpeedMMin: Number.MAX_VALUE,
+  spindleCount: 1000
+ }), /sonlu/);
+ assert.equal(ringYarnProductionKgPerHour({
+  yarnTex: 20, deliverySpeedMMin: 20, spindleCount: 100, efficiencyPercent: 0
+ }).scenarioKgPerHour, 0);
+});
