@@ -82,8 +82,7 @@ const REFERENCES = [
           { key: "technologicalDraftRecommendation", value: "8–80", unit: "fold", qualification: "recommendation stated by Rieter" },
           { key: "spindleSpeed", value: 28000, unit: "rpm", qualification: "up to" },
           { key: "deliverySpeed", value: 40, unit: "m/min", qualification: "up to" },
-          { key: "maximumSpindlesAt70mmGauge", value: 1824, unit: "spindles" },
-          { key: "maximumSpindlesAt75mmGauge", value: 1632, unit: "spindles" },
+          { key: "maximumSpindles", value: 1824, unit: "spindles", qualification: "overall maximum stated on the product page; gauge-specific capacity is detailed in the V6 brochure" },
           { key: "spindleGauge", value: "70 / 75", unit: "mm" }
         ],
         equipmentNotes: [
@@ -112,7 +111,24 @@ const REFERENCES = [
           { key: "variospinMechanicalDraft", value: "6–250", unit: "fold" },
           { key: "spindleSpeed", value: 28000, unit: "rpm", qualification: "mechanical, up to" },
           { key: "mainDriveMotor", value: "55; 75 / 90 / 110 IE4", unit: "kW", qualification: "dependent on spindle count and motor option" },
-          { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" }
+          { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" },
+          { key: "maximumSpindlesAt70mmGauge", value: 1824, unit: "spindles" },
+          { key: "maximumSpindlesAt75mmGauge", value: 1632, unit: "spindles" },
+          { key: "minimumSpindles", value: 288, unit: "spindles", qualification: "144 on request" },
+          { key: "spindlesPerSection", value: 48, unit: "spindles" },
+          { key: "ringDiametersAt70mmGauge", value: "34 / 36 / 38 / 40 / 42 / 45", unit: "mm" },
+          { key: "ringDiametersAt75mmGauge", value: "42 / 45 / 48 / 51 / 54", unit: "mm", qualification: "54 mm shown in parentheses in the brochure" },
+          { key: "tubeLengthAt70mmGauge", value: "180–230", unit: "mm" },
+          { key: "tubeLengthAt75mmGauge", value: "220–250", unit: "mm" },
+          { key: "tubeSpindleDiameterOptions", value: "DUI 18 / DUI 20", qualification: "DUI 16 is associated with LENA 28 spindle and 34 mm ring" },
+          { key: "draftingSystemDriveStandard", value: "5–17.5", unit: "kW" },
+          { key: "draftingSystemDriveWithoutIMD", value: "4.4–8.8", unit: "kW" },
+          { key: "draftingSystemDriveVARIOspin", value: "4.4–15.6", unit: "kW" },
+          { key: "ringRailDrive", value: 1.75, unit: "kW" },
+          { key: "mainsVoltage", value: "380–440", unit: "V" },
+          { key: "mainsFrequency", value: "50 / 60", unit: "Hz" },
+          { key: "compressedAirConsumption", value: "approx. 1.5 / 1.75 / 2", unit: "Nm³/h", qualification: "up to 1440 / 1632 / 1824 spindles respectively" },
+          { key: "requiredUnderpressureAtTransitionPoint", value: "50–200", unit: "Pa" }
         ],
         equipmentNotes: [
           "Wear-resistant sieve drum and Detect air-guide element",
