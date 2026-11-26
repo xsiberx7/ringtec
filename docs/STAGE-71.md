@@ -16,3 +16,6 @@ Make the boundary between validated calculation inputs, executor code and return
 
 ## Boundaries
 No formulas, units, machine assumptions, provenance claims or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45759903808`: 210 tests passed, 0 failed, 0 skipped.
