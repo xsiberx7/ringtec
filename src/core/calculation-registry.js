@@ -1,6 +1,7 @@
 // Single registry for calculations in the RINGTEX ring-spinning domain.
 const RING_DOMAIN = "ring-spinning";
-const DEFINITION_KEYS = new Set(["id", "label", "domain", "inputs", "outputUnit", "formula", "version", "source", "provenance", "assumptions", "calculate"]);\nconst PROVENANCE_KEYS = new Set(["sourceType", "reference", "revision", "accessedAt", "notes"]);
+const DEFINITION_KEYS = new Set(["id", "label", "domain", "inputs", "outputUnit", "formula", "version", "source", "provenance", "assumptions", "calculate"]);
+const PROVENANCE_KEYS = new Set(["sourceType", "reference", "revision", "accessedAt", "notes"]);
 const INPUT_KEYS = new Set(["name", "type", "required", "integer", "min", "max", "enum"]);
 
 function snapshotRecord(record, field, allowedKeys) {
