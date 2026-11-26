@@ -82,6 +82,43 @@ function historyMarkup(storage) {
   return `<ul class="calculation-history-list">${entries.slice(0, 8).map(e => `<li><span><strong>${fmt(e.value)} ${esc(e.outputUnit)}</strong><small>${esc(e.label)} · ${esc(new Date(e.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
 }
 
+export function calculateCoreYarnProcessBalance(engine, input) {
+  const rovingTex = number(input.rovingTex, "Fitil giriş tex");
+  const sheathTex = number(input.sheathTex, "Kılıf çıkış tex");
+  const undraftedElastaneTex = number(input.undraftedElastaneTex, "Beslenen elastan tex");
+  const rovingTotalDraft = number(input.rovingTotalDraft, "Fitil toplam çekim");
+  const elastaneDraftRatio = number(input.elastaneDraftRatio, "Elastan çekim oranı");
+  const deliverySpeedMMin = number(input.deliverySpeedMMin, "Ring çıkış hızı");
+  const spindleCount = number(input.spindleCount, "Aktif iğ sayısı");
+  if (rovingTotalDraft <= 1 || elastaneDraftRatio <= 1) throw new Error("Fitil ve elastan çekim oranları 1'den büyük olmalıdır.");
+  if (!Number.isInteger(spindleCount)) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
+  const traces = [];
+  const rovingFeed = engine.run("ring.roving.feed-speed", { deliverySpeedMMin, totalDraft: rovingTotalDraft });
+  const rovingInput = engine.run("ring.roving.consumption", { rovingTex, deliverySpeedMMin, totalDraft: rovingTotalDraft, spindleCount, efficiencyPercent: 100, wastePercent: 0 });
+  const elastaneFeed = engine.run("ring.core-yarn.feed-speed", { deliverySpeedMMin, draftRatio: elastaneDraftRatio });
+  const finalElastane = engine.run("ring.core-yarn.final-elastane-from-draft", { undraftedElastaneTex, draftRatio: elastaneDraftRatio });
+  const elastaneInput = engine.run("ring.core-yarn.elastane-feed-consumption", { elastaneDtex: undraftedElastaneTex * 10, feedSpeedMMin: elastaneFeed.value, spindleCount, efficiencyPercent: 100 });
+  const components = { sheathTex, finalElastaneTex: finalElastane.value, deliverySpeedMMin, spindleCount, efficiencyPercent: 100 };
+  const sheathOutput = engine.run("ring.core-yarn.sheath-consumption", components);
+  const elastaneOutput = engine.run("ring.core-yarn.elastane-consumption", components);
+  const totalOutput = engine.run("ring.core-yarn.total-consumption", components);
+  const finalTex = engine.run("ring.core-yarn.total-tex-from-components", { sheathTex, undraftedElastaneTex, elastaneDraftRatio });
+  const independentOutput = engine.run("ring.production.theoretical", { yarnTex: finalTex.value, deliverySpeedMMin, spindleCount });
+  traces.push(rovingFeed, rovingInput, elastaneFeed, finalElastane, elastaneInput, sheathOutput, elastaneOutput, totalOutput, finalTex, independentOutput);
+  const result = Object.freeze({
+    rovingFeedSpeedMMin: rovingFeed.value, rovingInputKgPerHour: rovingInput.value,
+    sheathOutputKgPerHour: sheathOutput.value, rovingMassDifferenceKgPerHour: rovingInput.value - sheathOutput.value,
+    elastaneFeedSpeedMMin: elastaneFeed.value, finalElastaneTex: finalElastane.value,
+    elastaneInputKgPerHour: elastaneInput.value, elastaneOutputKgPerHour: elastaneOutput.value,
+    elastaneMassDifferenceKgPerHour: elastaneInput.value - elastaneOutput.value,
+    totalYarnTex: finalTex.value, totalComponentOutputKgPerHour: totalOutput.value,
+    independentTheoreticalKgPerHour: independentOutput.value,
+    totalProductionDifferenceKgPerHour: totalOutput.value - independentOutput.value,
+    componentSumDifferenceKgPerHour: totalOutput.value - sheathOutput.value - elastaneOutput.value
+  });
+  return Object.freeze({ result, traces: Object.freeze(traces) });
+}
+
 export function renderCoreYarnCountScreen(engine, app) {
   const storage = getCalculationHistoryStorage();
   app.innerHTML = `
@@ -107,6 +144,18 @@ export function renderCoreYarnCountScreen(engine, app) {
  </div><p class="hint">Çekim oranı = ring çıkış hızı / elastan besleme hızı. Oran 1'den büyük olmalıdır. Kılıf değeri nihai iplikteki kılıf bileşenini temsil eder.</p>
  <button class="primary" type="submit">Nihai iplik numarasını hesapla</button><p class="error" id="core-count-components-error" role="alert" hidden></p></form>
  <section id="core-count-components-result" class="results" aria-live="polite" hidden></section></section>
+ <section class="subpanel"><h3>3. Fitil–elastan–ring birleşik kütle dengesi</h3>
+ <p class="hint">Fitil beslemesini kılıf çıkışıyla, elastan beslemesini çekim sonrası bileşenle ve toplam bileşen akışını bağımsız ring üretimiyle karşılaştırır. Veriler kullanıcı tarafından girilir.</p>
+ <form id="core-process-balance-form" novalidate><div class="grid">
+ <label>Fitil giriş inceliği (tex)<input name="rovingTex" inputmode="decimal" required></label>
+ <label>Kılıf çıkış bileşeni (tex)<input name="sheathTex" inputmode="decimal" required></label>
+ <label>Beslenen elastan (çekim öncesi tex)<input name="undraftedElastaneTex" inputmode="decimal" required></label>
+ <label>Fitil toplam çekim (kat)<input name="rovingTotalDraft" inputmode="decimal" required></label>
+ <label>Elastan çekim oranı (kat)<input name="elastaneDraftRatio" inputmode="decimal" required></label>
+ <label>Ring çıkış hızı (m/dak)<input name="deliverySpeedMMin" inputmode="decimal" required></label>
+ <label>Aktif iğ sayısı<input name="spindleCount" inputmode="numeric" required></label>
+ </div><button class="primary" type="submit">Birleşik kütle dengesini hesapla</button><p class="error" id="core-process-balance-error" role="alert" hidden></p></form>
+ <section id="core-process-balance-result" class="results" aria-live="polite" hidden></section></section>
  <section class="subpanel"><div class="panel-heading"><h3>Son hesaplamalar</h3><button class="secondary-button" id="clear-core-count-history" type="button">Geçmişi temizle</button></div><div id="core-count-history">${historyMarkup(storage)}</div><p class="hint" id="core-count-history-status" role="status"></p></section>
  <p class="disclaimer">Bileşen numara eşdeğerleri doğrusal yoğunluk gösterimidir; bileşenlerin ayrı ayrı ring ipliği olarak üretildiği anlamına gelmez. Elastan çekim oranı açıkça tanımlanmıştır. Makine modeline özgü ayar veya uygunluk onayı verilmez; değerler ölçülmüş veya doğrulanmış kullanıcı girdileri olmalıdır.</p>
 </section>`;
@@ -149,4 +198,37 @@ export function renderCoreYarnCountScreen(engine, app) {
    <article class="metric"><span>Final elastan</span><strong>${fmt(r.finalElastaneTex)} tex</strong><small>${fmt(r.elastanePercent)}%</small></article>
    <article class="metric"><span>Beslenen elastan</span><strong>${fmt(r.undraftedElastaneTex)} tex</strong><small>Çekim oranı: ${fmt(r.elastaneDraftRatio)} kat</small></article></div>
    <p class="hint">Kontrol: kılıf + final elastan = ${fmt(r.sheathTex+r.finalElastaneTex)} tex.</p>`);
+  const balanceForm = app.querySelector("#core-process-balance-form");
+  const balanceError = app.querySelector("#core-process-balance-error");
+  const balanceOutput = app.querySelector("#core-process-balance-result");
+  balanceForm.addEventListener("submit", event => {
+    event.preventDefault(); balanceError.hidden = true; balanceOutput.hidden = true;
+    try {
+      const calculation = calculateCoreYarnProcessBalance(engine, Object.fromEntries(new FormData(balanceForm).entries()));
+      const r = calculation.result;
+      balanceOutput.innerHTML = `
+       <div class="results-grid">
+        <article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.rovingFeedSpeedMMin)} m/dak</strong></article>
+        <article class="metric"><span>Fitil giriş akışı</span><strong>${fmt(r.rovingInputKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Kılıf çıkış akışı</span><strong>${fmt(r.sheathOutputKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Fitil/kılıf akış farkı</span><strong>${fmt(r.rovingMassDifferenceKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Elastan besleme hızı</span><strong>${fmt(r.elastaneFeedSpeedMMin)} m/dak</strong></article>
+        <article class="metric"><span>Final elastan inceliği</span><strong>${fmt(r.finalElastaneTex)} tex</strong></article>
+        <article class="metric"><span>Elastan giriş akışı</span><strong>${fmt(r.elastaneInputKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Final elastan çıkış akışı</span><strong>${fmt(r.elastaneOutputKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Elastan akış farkı</span><strong>${fmt(r.elastaneMassDifferenceKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Nihai iplik</span><strong>${fmt(r.totalYarnTex)} tex</strong></article>
+        <article class="metric"><span>Bileşen toplamı</span><strong>${fmt(r.totalComponentOutputKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Bağımsız ring üretimi</span><strong>${fmt(r.independentTheoreticalKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Üretim kapanış farkı</span><strong>${fmt(r.totalProductionDifferenceKgPerHour)} kg/saat</strong></article>
+       </div>
+       <p class="hint">Karşılaştırmalar teorik, kayıpsız kütle akışıdır. Farklar makine kabul limiti, kayıp tahmini veya arıza teşhisi değildir.</p>
+       ` + renderCalculationTraceList(calculation.traces);
+      balanceOutput.hidden = false;
+    } catch (err) {
+      balanceError.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
+      balanceError.hidden = false;
+    }
+  });
+
 }
