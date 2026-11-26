@@ -1160,3 +1160,91 @@ export function auditCalculationCatalogueHistorySegmentReviewConsistency(report)
     issues:frozenIssues
   });
 }
+
+
+const MAX_CATALOGUE_HISTORY_ARCHIVE_CHARS=8*1024*1024;
+const CATALOGUE_HISTORY_ARCHIVE_FORMAT="ringtex-catalogue-history-archive";
+
+function freezeParsedArchiveValue(value) {
+  if(value&&typeof value==="object"&&!Object.isFrozen(value)) {
+    for(const key of Object.keys(value)) freezeParsedArchiveValue(value[key]);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/**
+ * Serializes a fully audited catalogue history and its independently scoped chain.
+ * The archive fingerprint is an accidental-corruption check, not cryptographic authentication.
+ */
+export function exportCalculationCatalogueHistoryArchive(records,chain) {
+  const entries=snapshotArray(records,"Catalogue history archive records");
+  const audit=auditCalculationCatalogueHistoryDefensively(entries,chain);
+  if(!audit.valid) throw new Error("Cannot export an invalid catalogue history archive.");
+  const body={
+    schemaVersion:1,
+    format:CATALOGUE_HISTORY_ARCHIVE_FORMAT,
+    records:entries,
+    chain
+  };
+  const archive={
+    ...body,
+    integrity:{
+      algorithm:"fnv1a-32-canonical-json",
+      fingerprint:catalogueIntegrityFingerprint(body)
+    }
+  };
+  const serialized=stableCatalogueSerialize(archive);
+  if(serialized.length>MAX_CATALOGUE_HISTORY_ARCHIVE_CHARS) {
+    throw new Error("Catalogue history archive exceeds the maximum serialized size.");
+  }
+  return serialized;
+}
+
+/**
+ * Imports a bounded JSON archive, verifies its fingerprint and complete history audit,
+ * and returns a deeply frozen snapshot without executing imported code.
+ */
+export function importCalculationCatalogueHistoryArchive(serialized) {
+  if(typeof serialized!=="string") throw new Error("Catalogue history archive must be a JSON string.");
+  if(serialized.length===0||serialized.length>MAX_CATALOGUE_HISTORY_ARCHIVE_CHARS) {
+    throw new Error("Catalogue history archive has an invalid serialized size.");
+  }
+  let parsed;
+  try {
+    parsed=JSON.parse(serialized);
+  } catch(error) {
+    throw new Error("Catalogue history archive contains invalid JSON.");
+  }
+  const archive=readApprovalRecord(parsed,["schemaVersion","format","records","chain","integrity"],"Catalogue history archive");
+  if(archive.schemaVersion!==1||archive.format!==CATALOGUE_HISTORY_ARCHIVE_FORMAT) {
+    throw new Error("Catalogue history archive format or schema version is unsupported.");
+  }
+  const integrity=readApprovalRecord(archive.integrity,["algorithm","fingerprint"],"Catalogue history archive integrity");
+  if(integrity.algorithm!=="fnv1a-32-canonical-json"||typeof integrity.fingerprint!=="string") {
+    throw new Error("Catalogue history archive integrity metadata is invalid.");
+  }
+  const body={
+    schemaVersion:archive.schemaVersion,
+    format:archive.format,
+    records:archive.records,
+    chain:archive.chain
+  };
+  const actual=catalogueIntegrityFingerprint(body);
+  if(actual!==integrity.fingerprint) throw new Error("Catalogue history archive fingerprint mismatch.");
+  const records=snapshotArray(archive.records,"Catalogue history archive records");
+  const audit=auditCalculationCatalogueHistoryDefensively(records,archive.chain);
+  if(!audit.valid) throw new Error("Catalogue history archive failed integrity or semantic validation.");
+  const frozenRecords=freezeParsedArchiveValue(records);
+  const frozenChain=freezeParsedArchiveValue(archive.chain);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:true,
+    format:CATALOGUE_HISTORY_ARCHIVE_FORMAT,
+    recordCount:frozenRecords.length,
+    records:Object.freeze(frozenRecords),
+    chain:frozenChain,
+    integrity:Object.freeze({algorithm:integrity.algorithm,fingerprint:integrity.fingerprint}),
+    audit
+  });
+}

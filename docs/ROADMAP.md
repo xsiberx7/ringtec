@@ -344,3 +344,7 @@ Extend the validated assembled-history review with immutable per-segment contrib
 
 ## Stage 103 — Segment/global review reconciliation
 Add an explicit consistency audit that verifies segment record ranges, detail coverage, additive catalogue-change totals, additive compatibility outcome totals and peak risk against the assembled global review. Keep escalation/de-escalation transitions global because transitions spanning segment boundaries are not additive from segment-local timelines. Suppress global derived summaries if reconciliation fails.
+
+
+## Stage 104 — Catalogue history archive round-trip
+Add a bounded JSON export/import boundary for audited catalogue history records and their chain. Verify the archive envelope fingerprint before running the complete chain, continuity and semantic audit; reject malformed, oversized, tampered or invalid archives. Imported data is returned as a deeply frozen snapshot. The FNV-1a fingerprint is a corruption check, not cryptographic authentication.

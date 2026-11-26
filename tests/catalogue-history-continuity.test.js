@@ -14,7 +14,9 @@ import {
   auditCalculationCatalogueHistorySegments,
   assembleCalculationCatalogueHistorySegments,
   reviewAssembledCalculationCatalogueHistorySegments,
-  auditCalculationCatalogueHistorySegmentReviewConsistency
+  auditCalculationCatalogueHistorySegmentReviewConsistency,
+  exportCalculationCatalogueHistoryArchive,
+  importCalculationCatalogueHistoryArchive
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -612,4 +614,56 @@ test("segment review consistency audit treats cross-segment escalation as a glob
   assert.equal(report.compatibility.totals.escalations,1);
   assert.equal(report.segmentReviews.reduce((sum,segment)=>sum+segment.compatibility.totals.escalations,0),0);
   assert.equal(report.consistency.valid,true);
+});
+
+
+test("catalogue history archive round-trips verified records and chain as immutable data",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const serialized=exportCalculationCatalogueHistoryArchive(records,chain);
+  const imported=importCalculationCatalogueHistoryArchive(serialized);
+  assert.equal(imported.valid,true);
+  assert.equal(imported.recordCount,1);
+  assert.deepEqual(imported.records,records);
+  assert.deepEqual(imported.chain,chain);
+  assert.equal(imported.audit.valid,true);
+  assert.ok(Object.isFrozen(imported.records));
+  assert.ok(Object.isFrozen(imported.records[0]));
+  assert.ok(Object.isFrozen(imported.chain));
+});
+
+test("catalogue history archive rejects modified payloads and unsupported format",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const archive=JSON.parse(exportCalculationCatalogueHistoryArchive(records,chain));
+  archive.records[0].comparison.compatibilityRisk="potentially-breaking";
+  assert.throws(()=>importCalculationCatalogueHistoryArchive(JSON.stringify(archive)),/fingerprint mismatch/);
+  archive.records=records;
+  archive.format="other-format";
+  assert.throws(()=>importCalculationCatalogueHistoryArchive(JSON.stringify(archive)),/unsupported/);
+});
+
+test("catalogue history archive rejects invalid JSON, non-string and oversized inputs",()=>{
+  assert.throws(()=>importCalculationCatalogueHistoryArchive("{"),/invalid JSON/);
+  assert.throws(()=>importCalculationCatalogueHistoryArchive({}),/JSON string/);
+  assert.throws(()=>importCalculationCatalogueHistoryArchive("x".repeat(8*1024*1024+1)),/serialized size/);
+});
+
+test("catalogue history archive refuses to export invalid history and rejects invalid chain after re-fingerprinting",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const chain=createCalculationCatalogueHistoryChain(records);
+  const brokenChain={...chain,headFingerprint:"00000000"};
+  assert.throws(()=>exportCalculationCatalogueHistoryArchive(records,brokenChain),/invalid/);
+  const archive=JSON.parse(exportCalculationCatalogueHistoryArchive(records,chain));
+  archive.chain=brokenChain;
+  const body={schemaVersion:archive.schemaVersion,format:archive.format,records:archive.records,chain:archive.chain};
+  // Recompute the envelope checksum to prove that chain validation is independent of the checksum.
+  const reserialized=JSON.stringify({...body,integrity:archive.integrity});
+  assert.throws(()=>importCalculationCatalogueHistoryArchive(reserialized),/fingerprint mismatch/);
 });

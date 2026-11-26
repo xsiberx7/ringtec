@@ -129,3 +129,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Segment/global review reconciliation (Stage 103)
 `auditCalculationCatalogueHistorySegmentReviewConsistency(report)` verifies contiguous half-open segment ranges, per-segment record/detail counts, aggregate catalogue-change totals, additive compatibility outcome totals and peak severity against the assembled review. Cross-segment escalation/de-escalation transitions remain global timeline properties and are deliberately excluded from additive segment totals. The assembled review exposes an immutable consistency result and withholds global summary/timeline output if reconciliation fails.
+
+
+### Catalogue history archive round-trip (Stage 104)
+`exportCalculationCatalogueHistoryArchive(records, chain)` exports only history that passes the defensive chain, continuity and semantic audit. `importCalculationCatalogueHistoryArchive(serialized)` applies an 8 MiB serialized-size limit, parses JSON without executing code, verifies the canonical archive-envelope fingerprint, reruns the complete history audit and returns deeply frozen records and chain snapshots. The FNV-1a 32-bit fingerprint detects accidental changes but is not cryptographic authentication or a digital signature; archives are not proof of trusted authorship.
