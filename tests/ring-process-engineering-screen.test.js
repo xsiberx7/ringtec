@@ -39,12 +39,13 @@ test("ring process engineering is a permanent routed module",async()=>{
 
 test("integrated process chain reconciles count, twist, delivery and independent production modules",()=>{
  const r=calculateRingProcessChain(createRieterRingCalculationEngine(),input).result;
- assert.deepEqual(r.closure,{
-  nmTexDifference:0,neTexDifference:0,twistDeliveryDifference:0,
-  reverseTwistDifference:0,twistRoundTripDeliveryDifference:0,theoreticalProductionDifference:0,
-  tpiDeliveryDifferenceMMin:0,lengthToMassTexDifferenceKgPerHour:0,
-  lengthToMassNmDifferenceKgPerHour:0,lengthToMassNeDifferenceKgPerHour:0
- });
+ assert.deepEqual(Object.keys(r.closure),[
+  "nmTexDifference","neTexDifference","twistDeliveryDifference","reverseTwistDifference",
+  "twistRoundTripDeliveryDifference","theoreticalProductionDifference","tpiDeliveryDifferenceMMin",
+  "lengthToMassTexDifferenceKgPerHour","lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour",
+  "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg"
+ ]);
+ for(const difference of Object.values(r.closure)) assert.ok(Math.abs(difference)<1e-9);
  assert.equal(r.twistDeliverySpeedMMin,r.deliverySpeedMMin);
  assert.equal(r.independentTheoreticalKgPerHour,r.theoreticalKgPerHour);
 });
@@ -78,7 +79,8 @@ test("RING process fitil mass-balance input remains optional and validates draft
   "nmTexDifference","neTexDifference","twistDeliveryDifference",
   "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference",
   "tpiDeliveryDifferenceMMin","lengthToMassTexDifferenceKgPerHour",
-  "lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour"
+  "lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour",
+  "productionLossSaleableReconstructionKgPerHour","productionLossHourlyClosureKgPerHour","productionLossDurationClosureKg"
  ]);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"20"}),/Fitil tex değeri çıkış bileşeni tex değerinden büyük/);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"0"}));
