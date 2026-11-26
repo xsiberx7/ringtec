@@ -27,14 +27,34 @@ export function calculateRingProcessChain(engine, input) {
  const reverse=engine.run("ring.reverse.required-delivery-speed",{targetKgPerHour:theoretical.value,yarnTex,spindleCount:activeSpindleCount,efficiencyPercent:100});
  const durationHours=read(input.durationHours,"Çalışma süresi");
  const duration=engine.run("ring.reverse.production-for-duration",{kgPerHour:saleable.value,durationHours});
- const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration];
+ const countNm=engine.run("ring.count.convert",{value:yarnTex,fromUnit:"Tex",toUnit:"Nm"});
+ const countNe=engine.run("ring.count.convert",{value:yarnTex,fromUnit:"Tex",toUnit:"Ne"});
+ const nmRoundTrip=engine.run("ring.count.convert",{value:countNm.value,fromUnit:"Nm",toUnit:"Tex"});
+ const neRoundTrip=engine.run("ring.count.convert",{value:countNe.value,fromUnit:"Ne",toUnit:"Tex"});
+ const twistTpi=engine.run("ring.twist.tpm-to-tpi",{tpm:twistTpm});
+ const twistDelivery=engine.run("ring.delivery.from-twist",{spindleRpm,twistTpm});
+ const reverseTwist=engine.run("ring.twist.from-speed",{spindleRpm,deliverySpeedMMin:twistDelivery.value});
+ const reverseTwistDelivery=engine.run("ring.delivery.from-twist",{spindleRpm,twistTpm:reverseTwist.value});
+ const independentProduction=engine.run("ring.production.theoretical",{yarnTex,deliverySpeedMMin:delivery.value,spindleCount:activeSpindleCount});
+ const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction];
  const difference=delivery.value-reverse.value;
  const relativeDifferencePercent=reverse.value===0?0:Math.abs(difference)/reverse.value*100;
+ const closure=Object.freeze({
+  nmTexDifference:nmRoundTrip.value-yarnTex,
+  neTexDifference:neRoundTrip.value-yarnTex,
+  twistDeliveryDifference:twistDelivery.value-delivery.value,
+  reverseTwistDifference:reverseTwist.value-twistTpm,
+  twistRoundTripDeliveryDifference:reverseTwistDelivery.value-twistDelivery.value,
+  theoreticalProductionDifference:independentProduction.value-theoretical.value
+ });
  return Object.freeze({result:Object.freeze({
   deliverySpeedMMin:delivery.value,theoreticalKgPerHour:theoretical.value,
   saleableKgPerHour:saleable.value,spindleFrequencyHz:frequency.value,
   angularVelocityRadPerSec:angular.value,reverseDeliverySpeedMMin:reverse.value,
   consistencyDifferenceMMin:difference,consistencyRelativePercent:relativeDifferencePercent,
+  yarnNm:countNm.value,yarnNe:countNe.value,nmRoundTripTex:nmRoundTrip.value,neRoundTripTex:neRoundTrip.value,
+  twistTpi:twistTpi.value,twistDeliverySpeedMMin:twistDelivery.value,reverseTwistTpm:reverseTwist.value,
+  reverseTwistDeliverySpeedMMin:reverseTwistDelivery.value,independentTheoreticalKgPerHour:independentProduction.value,closure,
   durationHours,totalNetKg:duration.value,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent
  }),traces:Object.freeze(traces)});
 }
@@ -79,7 +99,11 @@ export function renderRingProcessEngineeringScreen(engine, app) {
      <article class="metric"><span>İğ açısal hızı</span><strong>${fmt(r.angularVelocityRadPerSec)} rad/s</strong></article>
      <article class="metric"><span>Ters hesap çıkış hızı</span><strong>${fmt(r.reverseDeliverySpeedMMin)} m/dak</strong></article>
      <article class="metric"><span>İleri / ters hız farkı</span><strong>${fmt(r.consistencyDifferenceMMin)} m/dak</strong><small>Bağıl fark: ${fmt(r.consistencyRelativePercent)}%</small></article>
+     <article class="metric"><span>İplik numarası eşdeğerleri</span><strong>${fmt(r.yarnNm)} Nm · ${fmt(r.yarnNe)} Ne</strong><small>Geri dönüş: ${fmt(r.nmRoundTripTex)} / ${fmt(r.neRoundTripTex)} tex</small></article>
+     <article class="metric"><span>Büküm eşdeğeri</span><strong>${fmt(r.twistTpi)} TPI</strong><small>Geri hesap: ${fmt(r.reverseTwistTpm)} TPM</small></article>
+     <article class="metric"><span>Bağımsız üretim formülü</span><strong>${fmt(r.independentTheoreticalKgPerHour)} kg/saat</strong><small>Hedef üretim modülüyle karşılaştırma</small></article>
     </div>
+    <p class="hint">Modüller arası kapanış farkları: Nm→tex ${fmt(r.closure.nmTexDifference)} · Ne→tex ${fmt(r.closure.neTexDifference)} · büküm/çıkış hızı ${fmt(r.closure.twistDeliveryDifference)} m/dak · ters büküm ${fmt(r.closure.reverseTwistDifference)} TPM · üretim ${fmt(r.closure.theoreticalProductionDifference)} kg/saat. Bunlar matematiksel farklardır; keyfî tolerans veya makine kabul limiti değildir.</p>
     <p class="hint">Kontrol girdileri: ${fmt(r.yarnTex)} tex · ${fmt(r.spindleRpm)} dev/dak · ${fmt(r.twistTpm)} TPM · ${fmt(r.activeSpindleCount)} aktif iğ · verim ${fmt(r.efficiencyPercent)}% · fire ${fmt(r.wastePercent)}%.</p>
     ${renderCalculationTraceList(calc.traces,"Proses zinciri formül izi")}`;
    output.hidden=false;
