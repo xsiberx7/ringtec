@@ -284,3 +284,7 @@ Create immutable, executor-free catalogue history record snapshots linking catal
 
 ## Stage 88 — Catalogue history integrity check
 History record fingerprints use deterministic canonical JSON and FNV-1a 32-bit, with a verification helper and tampering tests. The fingerprint is not cryptographic and does not establish authorship.
+
+
+## Stage 89 — Catalogue history chain
+Link verified catalogue history records in order using previous-link references and deterministic fingerprints. Verify index, predecessor and head consistency; reject invalid records. This remains non-cryptographic in-memory integrity checking, not authenticated audit storage.

@@ -461,3 +461,33 @@ export function verifyCalculationCatalogueHistoryRecord(record) {
   const actual=catalogueIntegrityFingerprint(body);
   return Object.freeze({valid:actual===integrity.fingerprint,algorithm:integrity.algorithm,expected:integrity.fingerprint,actual});
 }
+
+
+export function createCalculationCatalogueHistoryChain(records) {
+  const entries=snapshotArray(records,"Catalogue history chain records");
+  let previousFingerprint=null;
+  const chain=entries.map((record,index)=>{
+    const verified=verifyCalculationCatalogueHistoryRecord(record);
+    if(!verified.valid) throw new Error("History chain includes an invalid record at index "+index+".");
+    const linkBody={schemaVersion:1,index,previousFingerprint,recordFingerprint:verified.actual};
+    const link=Object.freeze({...linkBody,fingerprint:catalogueIntegrityFingerprint(linkBody)});
+    previousFingerprint=link.fingerprint;
+    return link;
+  });
+  return Object.freeze({schemaVersion:1,count:chain.length,links:Object.freeze(chain),headFingerprint:previousFingerprint});
+}
+
+export function verifyCalculationCatalogueHistoryChain(chain) {
+  const candidate=readApprovalRecord(chain,["schemaVersion","count","links","headFingerprint"],"History chain");
+  if(candidate.schemaVersion!==1) throw new Error("History chain schema version is unsupported.");
+  const links=snapshotArray(candidate.links,"History chain links");
+  if(candidate.count!==links.length) throw new Error("History chain count is inconsistent.");
+  let previousFingerprint=null;
+  for(let index=0;index<links.length;index++){
+    const link=readApprovalRecord(links[index],["schemaVersion","index","previousFingerprint","recordFingerprint","fingerprint"],"History chain link");
+    const body={schemaVersion:1,index,previousFingerprint:link.previousFingerprint,recordFingerprint:link.recordFingerprint};
+    if(link.schemaVersion!==1||link.index!==index||link.previousFingerprint!==previousFingerprint||typeof link.recordFingerprint!=="string"||catalogueIntegrityFingerprint(body)!==link.fingerprint) return Object.freeze({valid:false,index,reason:"link-integrity-mismatch"});
+    previousFingerprint=link.fingerprint;
+  }
+  return Object.freeze({valid:previousFingerprint===candidate.headFingerprint,headFingerprint:previousFingerprint,reason:previousFingerprint===candidate.headFingerprint?"valid":"head-mismatch"});
+}

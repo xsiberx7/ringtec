@@ -69,3 +69,7 @@ The versioned catalogue captures immutable calculation metadata without executor
 
 ## Catalogue record integrity (Stage 88)
 History records include a deterministic canonical-JSON FNV-1a 32-bit fingerprint. `verifyCalculationCatalogueHistoryRecord` recomputes it and reports match/mismatch. This is a corruption/change detection aid, not a cryptographic signature, secure hash, authenticated audit trail or storage guarantee.
+
+
+## Catalogue history chain (Stage 89)
+History record integrity fingerprints can be assembled into an ordered chain. Each link records its index, the prior link fingerprint and the verified history-record fingerprint. Chain verification detects altered links and head mismatches. This is deterministic change detection only; FNV-1a is not cryptographic and the chain is not authenticated or persisted.

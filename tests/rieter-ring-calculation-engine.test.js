@@ -430,3 +430,17 @@ test("catalogue history integrity detects record mutation or tampering", async (
  const forged={...record,release:{...record.release,status:"blocked"}};
  assert.equal(verifyCalculationCatalogueHistoryRecord(forged).valid,false);
 });
+
+
+test("catalogue history chain links sequential records and detects altered links", async () => {
+ const {describeCalculationCatalogue,createCalculationCatalogueHistoryRecord,createCalculationCatalogueHistoryChain,verifyCalculationCatalogueHistoryChain}=await import("../src/core/calculation-module-assembly.js");
+ const make=(label)=>describeCalculationCatalogue([{name:"base",definitions:[{id:"ring.chain.sample",label,domain:"ring-spinning",inputs:[],outputUnit:"tex",formula:"result=1",version:"1",calculate:()=>1}]}]);
+ const one=createCalculationCatalogueHistoryRecord(make("One"),make("Two"));
+ const two=createCalculationCatalogueHistoryRecord(make("Two"),make("Three"));
+ const chain=createCalculationCatalogueHistoryChain([one,two]);
+ assert.equal(chain.count,2);
+ assert.equal(verifyCalculationCatalogueHistoryChain(chain).valid,true);
+ const altered={...chain,links:chain.links.map((link,index)=>index===1?{...link,previousFingerprint:"altered"}:link)};
+ assert.equal(verifyCalculationCatalogueHistoryChain(altered).valid,false);
+ assert.throws(()=>createCalculationCatalogueHistoryChain([one,{...two,release:{status:"tampered"}}]),/invalid record/);
+});
