@@ -268,6 +268,7 @@ export function calculateRingProcessChain(engine, input) {
  const rovingTraces=[];
  const coreYarnTraces=[];
  if(rovingMeasuredFeedSpeedInput&&!rovingTexInput) throw new Error("Ölçülen fitil besleme hızı için fitil tex değeri de girilmelidir.");
+ if([rovingBobbinNetGramsInput,rovingBobbinLengthMInput,rovingBobbinCountInput].some(Boolean)&&!rovingTexInput) throw new Error("Fitil bobini kütle-uzunluk hesabı için fitil tex değeri de girilmelidir.");
  if(rovingTexInput){
   const rovingTex=read(rovingTexInput,"Fitil numarası (tex)");
   const draft=engine.run("ring.roving.total-draft",{rovingTex,outputTex:yarnTex});
