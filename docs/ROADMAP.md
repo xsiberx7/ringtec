@@ -693,3 +693,8 @@ Mevcut ölçüm serisi girişini geriye dönük uyumlu biçimde genişlet: nokta
 ## Stage 178 — alt grup varyans bileşenlerinin ayrıştırılması
 
 Birden fazla ölçüm alt grubu için genel ortalamayı, grup içi kareler toplamını, gruplar arası kareler toplamını ve toplam kareler toplamını hesapla. Toplam kareler toplamının grup içi + gruplar arası bileşenlere eşitliğini ölçekli sayısal toleransla doğrula; serbestlik derecelerini ve ortalama kareleri raporla. Grup içi ortalama kare pozitifse betimsel F oranını göster, sıfırsa tanımsız bırak. F oranını yalnızca veri setinin betimsel varyans bileşeni karşılaştırması olarak sun; hipotez testi, p-değeri, kontrol limiti veya proses kararlılığı iddiası üretme. Tek alt gruplu eski girişlerin diğer hesapları değişmeden korunur.
+
+
+## Stage 179 — eşit olmayan alt grup büyüklüklerinde ağırlıklı ortalama yayılımı
+
+Alt grup ortalamalarının yayılımı için grup büyüklüklerini frekans ağırlığı kabul eden ağırlıklı örnek varyansını ve standart sapmasını ekle. Ağırlıklı merkez mevcut genel ölçüm ortalamasıyla aynı olmalı; payda N - Σ(nᵢ²)/N biçiminde hesaplanmalı. Tek alt grup veya sıfır payda durumunda sonucu tanımsız bırak. Eşit grup büyüklüklerinde sonuç mevcut alt grup ortalamalarının örnek standart sapmasıyla eşleşmeli. Bu betimsel göstergeyi proses yeterliliği/kararlılık kararı veya istatistiksel çıkarım olarak sunma.
