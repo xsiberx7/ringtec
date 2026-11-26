@@ -151,6 +151,88 @@ export function calculateDraftingMeasurementSeries(raw) {
   return Object.freeze({ rows: Object.freeze(rows), measuredFieldCount: rows.length, uncertainty });
 }
 
+export function calculateDraftingMeasurementCrossValidation(engine, raw) {
+  const measurements = calculateDraftingMeasurementSeries(raw);
+  const sensitivity = calculateDraftingSensitivity(engine, raw);
+  const keys = MEASUREMENT_FIELDS.map(([key]) => key);
+  const nominal = parsePositiveInputs(raw, keys);
+  const uncertaintyFor = key => key === "inputTex" || key === "outputTex"
+    ? sensitivity.uncertainty.texPercent / 100
+    : key.endsWith("DiameterMm") ? sensitivity.uncertainty.diameterPercent / 100
+      : sensitivity.uncertainty.rpmPercent / 100;
+  const measuredByKey = Object.fromEntries(measurements.rows.map(row => [row.key, row]));
+  const intervals = {};
+  const fieldComparisons = keys.map(key => {
+    const u = uncertaintyFor(key);
+    const declared = { min: nominal[key] * (1 - u), max: nominal[key] * (1 + u) };
+    const measured = measuredByKey[key];
+    const observed = measured ? { min: measured.min, max: measured.max } : null;
+    intervals[key] = observed || declared;
+    return Object.freeze({
+      key, nominal: nominal[key], declaredMin: declared.min, declaredMax: declared.max,
+      measuredMin: observed?.min ?? null, measuredMax: observed?.max ?? null,
+      measuredCount: measured?.count ?? 0,
+      extendsDeclaredRange: observed ? observed.min < declared.min || observed.max > declared.max : null,
+      lowerExtension: observed ? Math.max(0, declared.min - observed.min) : null,
+      upperExtension: observed ? Math.max(0, observed.max - declared.max) : null
+    });
+  });
+  const evaluate = sample => {
+    const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", {
+      frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
+      middleRollerDiameterMm: sample.middleRollerDiameterMm, middleRollerRpm: sample.middleRollerRpm,
+      backRollerDiameterMm: sample.backRollerDiameterMm, backRollerRpm: sample.backRollerRpm
+    }).value;
+    const frontSpeed = engine.run("ring.roller.surface-speed", {
+      diameterMm: sample.frontRollerDiameterMm, rpm: sample.frontRollerRpm
+    }).value;
+    const backSpeed = engine.run("ring.roller.surface-speed", {
+      diameterMm: sample.backRollerDiameterMm, rpm: sample.backRollerRpm
+    }).value;
+    return {
+      totalDraft,
+      theoreticalOutputTex: sample.inputTex / totalDraft,
+      linearDraft: sample.inputTex / sample.outputTex,
+      inputMassFlowKgPerHourPerEnd: sample.inputTex * backSpeed * 60 / 1000000,
+      outputMassFlowKgPerHourPerEnd: sample.outputTex * frontSpeed * 60 / 1000000
+    };
+  };
+  const ranges = {};
+  for (let mask = 0; mask < 256; mask += 1) {
+    const sample = {};
+    keys.forEach((key, index) => {
+      const interval = intervals[key];
+      sample[key] = (mask & (1 << index)) ? interval.max : interval.min;
+    });
+    const output = evaluate(sample);
+    for (const [key, value] of Object.entries(output)) {
+      if (!Number.isFinite(value) || value <= 0) throw new Error("Ölçüm zarfı hesaplaması sonlu ve pozitif sonuç üretmedi.");
+      if (!ranges[key]) ranges[key] = { min: value, max: value };
+      else {
+        ranges[key].min = Math.min(ranges[key].min, value);
+        ranges[key].max = Math.max(ranges[key].max, value);
+      }
+    }
+  }
+  const declaredMetricRanges = sensitivity.ranges;
+  const comparisons = Object.fromEntries(Object.entries(ranges).map(([key, range]) => {
+    const declared = declaredMetricRanges[key];
+    return [key, Object.freeze({
+      min: range.min, max: range.max, span: range.max - range.min,
+      declaredMin: declared.min, declaredMax: declared.max,
+      expandsDeclaredRange: range.min < declared.min || range.max > declared.max,
+      lowerExtension: Math.max(0, declared.min - range.min),
+      upperExtension: Math.max(0, range.max - declared.max)
+    })];
+  }));
+  return Object.freeze({
+    cornerEvaluations: 256,
+    measuredFieldCount: measurements.measuredFieldCount,
+    fieldComparisons: Object.freeze(fieldComparisons),
+    outputComparisons: Object.freeze(comparisons)
+  });
+}
+
 export function calculateDraftingSensitivity(engine, raw) {
   const base = parsePositiveInputs(raw, ["inputTex", "outputTex", "frontRollerDiameterMm", "frontRollerRpm", "middleRollerDiameterMm", "middleRollerRpm", "backRollerDiameterMm", "backRollerRpm"]);
   const readUncertainty = (value, label) => {
