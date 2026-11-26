@@ -553,3 +553,8 @@ Audit theoretical elastane consumption, bobbin length and net mass, bobbin runti
 ## Stage 150 — core-yarn component mass-balance reconciliation
 
 Strengthen the shared core-yarn calculation path so reconstructed final tex, elastane/sheath shares, and component hourly consumption remain mathematically consistent. Add finite-result guards at derived-value boundaries and regression scenarios that cross-check composition against component inputs and consumption percentages. Preserve explicit final-vs-undrafted elastane definitions and user-entered machine/feed assumptions; do not infer operating settings.
+
+
+## Stage 151 — fitil calculation mass balance and numeric integrity
+
+Cross-check roving tex, total draft, feed speed and delivered sheath-component tex as one conserved linear-density relationship. Separate efficiency-adjusted output from explicit roving waste when calculating required feed mass. Harden fitil count conversions, flyer twist/delivery, theoretical capacity, package mass/length, runtime and bobbin-count outputs against non-finite, underflowed and unsafe derived values. Add reciprocal and mass-balance regression tests; retain the permanent Fitil module and avoid inferring Rieter model-specific operating limits.
