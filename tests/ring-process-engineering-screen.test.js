@@ -224,3 +224,27 @@ test("RING process screen labels traveller rpm as a measured external input and 
  assert.match(source,/Ölçülen kopça devrinden çevresel hız/);
  assert.match(source,/devir farkı gerçek kayma, kopça gecikmesi veya gerilim modeli değildir/);
 });
+
+
+test("RING process chain cross-validates delivery through TPI and production through tex Nm and Ne",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),input).result;
+ const expectedTpiSpeed=(16000/(800/39.3701))/39.3701;
+ assert.ok(Math.abs(r.productionFromCountSystems.deliveryFromTpiMMin-expectedTpiSpeed)<1e-12);
+ assert.ok(Math.abs(r.productionFromCountSystems.deliveryFromTpiMMin-r.deliverySpeedMMin)<1e-10);
+ assert.equal(r.productionFromCountSystems.yarnLengthPerHourM,1200000);
+ assert.equal(r.productionFromCountSystems.massFromTexKgPerHour,24);
+ assert.ok(Math.abs(r.productionFromCountSystems.massFromNmKgPerHour-24)<1e-10);
+ assert.ok(Math.abs(r.productionFromCountSystems.massFromNeKgPerHour-24)<1e-10);
+ assert.ok(Math.abs(r.closure.tpiDeliveryDifferenceMMin)<1e-10);
+ assert.ok(Math.abs(r.closure.lengthToMassTexDifferenceKgPerHour)<1e-10);
+ assert.ok(Math.abs(r.closure.lengthToMassNmDifferenceKgPerHour)<1e-10);
+ assert.ok(Math.abs(r.closure.lengthToMassNeDifferenceKgPerHour)<1e-10);
+});
+test("RING unit-system cross-checks are visible and document conversion basis",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/TPI tabanlı bağımsız çıkış hızı/);
+ assert.match(source,/Uzunluk × Nm üretimi/);
+ assert.match(source,/Uzunluk × Ne üretimi/);
+ assert.match(source,/tpiDeliveryDifferenceMMin/);
+ assert.match(source,/lengthToMassNeDifferenceKgPerHour/);
+});
