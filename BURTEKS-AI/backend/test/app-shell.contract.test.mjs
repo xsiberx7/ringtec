@@ -1082,20 +1082,25 @@ test('chat migration enforces accepted contacts, RLS, reporting, blocking, and s
 
 test('offline service worker cache manifest points to existing application assets', async () => {
   const worker = await readFile(new URL('../../../src/service-worker.js', import.meta.url), 'utf8');
-  const match = worker.match(/const APP_FILES = \\[([\\s\\S]*?)\\];/);
-  assert.ok(match, 'APP_FILES manifest must be discoverable');
-  const paths = [...match[1].matchAll(/['\"]([^'\"]+)['\"]/g)].map((item) => item[1]);
+  const declaration = 'const APP_FILES = [';
+  const declarationStart = worker.indexOf(declaration);
+  assert.notEqual(declarationStart, -1, 'APP_FILES manifest must be discoverable');
+  const manifestStart = declarationStart + declaration.length;
+  const manifestEnd = worker.indexOf('];', manifestStart);
+  assert.notEqual(manifestEnd, -1, 'APP_FILES manifest must be closed');
+  const paths = [...worker.slice(manifestStart, manifestEnd).matchAll(/'([^']+)'/g)]
+    .map((item) => item[1]);
   assert.ok(paths.length > 20, 'offline cache should include the core app');
   for (const asset of paths) {
-    const localPath = asset.replace(/^\\.\\//, '');
+    const localPath = asset.startsWith('./') ? asset.slice(2) : asset;
     try {
       await readFile(new URL('../../../src/' + localPath, import.meta.url));
     } catch {
       assert.fail('offline cache asset is missing from source tree: ' + asset);
     }
   }
-  assert.match(worker, /cache\\.addAll\\(APP_FILES\\)/);
-  assert.match(worker, /clients\\.claim\\(\\)/);
+  assert.ok(worker.includes('cache.addAll(APP_FILES)'));
+  assert.ok(worker.includes('clients.claim()'));
 });
 
 
