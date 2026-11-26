@@ -41,17 +41,24 @@ test("ring kinematics screen uses strict shared numeric input validation", async
  assert.doesNotMatch(source, /Number\(String\(value\)/);
 });
 
+test("centripetal acceleration includes effective radius and uses SI units",()=>{
+ const rpm=18000,radiusMm=20,omega=2*Math.PI*rpm/60;
+ assert.ok(Math.abs(idealCentripetalAccelerationMPerSec2(radiusMm,rpm)-(radiusMm/1000)*omega**2)<1e-9);
+ assert.throws(()=>idealCentripetalAccelerationMPerSec2(0,rpm));
+ assert.throws(()=>idealCentripetalAccelerationMPerSec2(radiusMm,0));
+});
 
-test("ideal traveller point-mass centripetal acceleration and force use SI conversions",()=>{
+test("ideal traveller point-mass centripetal force uses SI mass, radius and acceleration",()=>{
  const rpm=18000,massMg=10,radiusMm=20,omega=2*Math.PI*rpm/60;
- assert.ok(Math.abs(idealCentripetalAccelerationMPerSec2(rpm)-omega**2)<1e-9);
  assert.ok(Math.abs(idealTravellerCentripetalForceN(massMg,radiusMm,rpm)-(massMg/1e6)*(radiusMm/1000)*omega**2)<1e-12);
  assert.throws(()=>idealTravellerCentripetalForceN(0,radiusMm,rpm));
 });
-test("centripetal kinematics are registered in the canonical engine with explicit inputs",()=>{
+
+test("centripetal kinematics are registered with explicit radius and speed inputs",()=>{
  const e=createRieterRingCalculationEngine();
  assert.equal(e.list().length,108);
- assert.ok(Math.abs(e.run("ring.kinematics.centripetal-acceleration",{spindleRpm:18000}).value-(600*Math.PI)**2)<1e-8);
+ assert.ok(Math.abs(e.run("ring.kinematics.centripetal-acceleration",{effectiveRadiusMm:20,spindleRpm:18000}).value-(0.02*(600*Math.PI)**2))<1e-8);
+ assert.throws(()=>e.run("ring.kinematics.centripetal-acceleration",{spindleRpm:18000}),/Missing required input/);
  assert.ok(e.run("ring.kinematics.ideal-traveller-centripetal-force",{travellerMassMg:10,effectiveRadiusMm:20,spindleRpm:18000}).value>0);
  assert.throws(()=>e.run("ring.kinematics.ideal-traveller-centripetal-force",{travellerMassMg:10,effectiveRadiusMm:20,spindleRpm:18000,ringDiameterMm:40}),/Unknown inputs/);
 });
