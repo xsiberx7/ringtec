@@ -525,3 +525,7 @@ Route Nm, Ne, tex and dtex conversion inputs through the shared strict numeric v
 ## Stage 144 — twist conversion and coefficient numeric audit
 
 Use shared strict numeric validation for yarn tex, TPM and spindle RPM in the twist workflow. Guard TPM-to-TPI and metric/English coefficient results against overflow and underflow to zero. Preserve the stated TPI divisor, Ne constant and alpha conventions; add tests for Turkish decimal commas, malformed numeric text and extreme finite values. Confirm the maximum finite TPM still yields a finite TPI under the stated divisor. Do not infer machine settings or change coefficient definitions.
+
+## Stage 145 — drafting numeric and unit-boundary audit
+
+Forward and reverse drafting workflows now use the shared strict decimal parser, including Turkish decimal-comma support and rejection of coercible or ambiguous values. Draft ratios, roller surface speeds, reverse-derived RPM, required input tex and comparison percentages are checked for finite, positive or finite-signed results as appropriate. Existing generic equations and entered-diameter/RPM assumptions are preserved; no machine-specific limits or settings are introduced. Regression tests cover malformed inputs and floating-point overflow boundaries.
