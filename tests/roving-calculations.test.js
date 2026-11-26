@@ -76,7 +76,7 @@ test('fitil dönüşüm ve ters hesaplar farklı birimlerde karşılıklı tutar
 });
 
 test('fitil türetilmiş sayısal sonuçlarda taşma, sıfıra yuvarlanma ve güvensiz bobin sayısını reddeder',()=>{
- assert.throws(()=>rovingCountToTex(Number.MAX_VALUE,'nm'),/sonlu/);
+ assert.throws(()=>rovingCountToTex(Number.MIN_VALUE,'nm'),/sonlu/);
  assert.throws(()=>rovingTexToCounts(Number.MAX_VALUE),/sonlu/);
  assert.throws(()=>rovingDraftFromTex(Number.MAX_VALUE,Number.MIN_VALUE),/sonlu/);
  assert.throws(()=>requiredRovingTex(Number.MAX_VALUE,2),/sonlu/);
