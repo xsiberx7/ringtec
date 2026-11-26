@@ -407,3 +407,7 @@ Add a versioned, bounded JSON archive for the Stage 117 receipt-history chain. E
 
 ## Stage 119 — Receipt-history archive restore preflight
 Add a read-only preflight for replacing a current Stage 117 receipt history with a validated Stage 118 archive. Independently validate incoming archive and current chain/receipt sequence, expose counts and head fingerprints, and require a separate backup whenever current history is non-empty. Invalid input blocks replacement; every result explicitly records `restoreApplied:false`. This is planning only: it does not create a backup, authorize a reviewer or perform storage writes.
+
+
+## Stage 120 — Receipt-history archive restore preflight decision receipt
+Add an immutable, caller-identified receipt for a valid Stage 119 receipt-history archive replacement preflight. Bind the operation ID, review timestamp, incoming/current receipt-history head fingerprints, receipt counts, backup-required decision and explicit `restoreApplied:false` state. Verify the complete receipt fingerprint and decision/count consistency; reject malformed or edited receipts. The receipt records a reviewed plan only: it does not prove a separate backup exists, authenticate the reviewer, authorize replacement or execute persistence. FNV-1a remains a non-cryptographic integrity signal.

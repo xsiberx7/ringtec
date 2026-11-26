@@ -192,3 +192,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Receipt-history archive restore preflight (Stage 119)
 `planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized, currentHistory, currentReceipts)` validates the incoming Stage 118 archive and the current Stage 117 chain against its supplied receipts independently. Its immutable plan exposes both counts and head fingerprints and requires a separate backup before replacing non-empty current history. Invalid input blocks replacement and every result explicitly retains `restoreApplied:false`. The function never creates a backup, persists data, authorizes restoration or performs a write.
+
+
+## Stage 120 — Receipt-history archive preflight decision receipt
+The Stage 119 replacement plan can now be captured as an immutable, caller-identified receipt. The receipt binds both history heads, incoming/current receipt counts, the backup gate, operation ID, review time and `restoreApplied:false`. Its verifier detects field edits and enforces the relationship between current receipt count, backup requirement and decision. This is review evidence only; it does not create a backup, authenticate a reviewer, authorize replacement or write storage. The FNV-1a fingerprint is non-cryptographic.

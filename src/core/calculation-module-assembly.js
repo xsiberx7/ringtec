@@ -2449,3 +2449,75 @@ export function planCalculationCatalogueHistoryBackupAuditReportChainRestorePref
     restoreApplied:false,issues:Object.freeze([])
   });
 }
+
+
+/** Creates an immutable receipt for a validated Stage 119 receipt-history archive preflight. */
+export function createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,operationId,reviewedAt) {
+  const candidate=readApprovalRecord(plan,[
+    "schemaVersion","valid","replaceAllowed","backupRequired","decision",
+    "incomingReceiptCount","currentReceiptCount","incomingHeadFingerprint",
+    "currentHeadFingerprint","restoreApplied","issues"
+  ],"Receipt-history archive restore preflight plan");
+  if(candidate.schemaVersion!==1||candidate.valid!==true||candidate.replaceAllowed!==true||
+    candidate.restoreApplied!==false||typeof candidate.backupRequired!=="boolean"||
+    !["replacement-after-separate-backup","replacement-eligible"].includes(candidate.decision)||
+    !Number.isSafeInteger(candidate.incomingReceiptCount)||candidate.incomingReceiptCount<0||
+    !Number.isSafeInteger(candidate.currentReceiptCount)||candidate.currentReceiptCount<0||
+    candidate.backupRequired!==(candidate.currentReceiptCount>0)||
+    (candidate.backupRequired&&candidate.decision!=="replacement-after-separate-backup")||
+    (!candidate.backupRequired&&candidate.decision!=="replacement-eligible")||
+    (candidate.incomingHeadFingerprint!==null&&typeof candidate.incomingHeadFingerprint!=="string")||
+    (candidate.currentHeadFingerprint!==null&&typeof candidate.currentHeadFingerprint!=="string")||
+    !Array.isArray(candidate.issues)||candidate.issues.length!==0) {
+    throw new Error("Only a valid, non-mutating receipt-history archive preflight plan can produce a receipt.");
+  }
+  if(typeof operationId!=="string"||!operationId.trim()||operationId!==operationId.trim()||operationId.length>200) {
+    throw new Error("Receipt-history archive preflight operation ID must be nonblank trimmed text up to 200 characters.");
+  }
+  if(!Number.isFinite(reviewedAt)||reviewedAt<0) throw new Error("Receipt-history archive preflight review time must be a nonnegative finite number.");
+  const body={
+    schemaVersion:1,operationId,reviewedAt,decision:candidate.decision,
+    incomingHeadFingerprint:candidate.incomingHeadFingerprint,
+    currentHeadFingerprint:candidate.currentHeadFingerprint,
+    incomingReceiptCount:candidate.incomingReceiptCount,
+    currentReceiptCount:candidate.currentReceiptCount,
+    backupRequired:candidate.backupRequired,restoreApplied:false
+  };
+  return Object.freeze({...body,integrity:Object.freeze({
+    algorithm:"fnv1a-32-canonical-json",fingerprint:catalogueIntegrityFingerprint(body)
+  })});
+}
+
+/** Verifies receipt-history archive preflight receipt integrity; it does not authorize or execute restoration. */
+export function verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(receipt) {
+  try {
+    const candidate=readApprovalRecord(receipt,[
+      "schemaVersion","operationId","reviewedAt","decision","incomingHeadFingerprint",
+      "currentHeadFingerprint","incomingReceiptCount","currentReceiptCount","backupRequired",
+      "restoreApplied","integrity"
+    ],"Receipt-history archive restore preflight receipt");
+    const integrity=readApprovalRecord(candidate.integrity,["algorithm","fingerprint"],"Receipt-history archive preflight receipt integrity");
+    const body={
+      schemaVersion:candidate.schemaVersion,operationId:candidate.operationId,reviewedAt:candidate.reviewedAt,
+      decision:candidate.decision,incomingHeadFingerprint:candidate.incomingHeadFingerprint,
+      currentHeadFingerprint:candidate.currentHeadFingerprint,incomingReceiptCount:candidate.incomingReceiptCount,
+      currentReceiptCount:candidate.currentReceiptCount,backupRequired:candidate.backupRequired,
+      restoreApplied:candidate.restoreApplied
+    };
+    const valid=candidate.schemaVersion===1&&typeof candidate.operationId==="string"&&
+      candidate.operationId.trim().length>0&&candidate.operationId.length<=200&&candidate.operationId===candidate.operationId.trim()&&
+      Number.isFinite(candidate.reviewedAt)&&candidate.reviewedAt>=0&&
+      ["replacement-after-separate-backup","replacement-eligible"].includes(candidate.decision)&&
+      Number.isSafeInteger(candidate.incomingReceiptCount)&&candidate.incomingReceiptCount>=0&&
+      Number.isSafeInteger(candidate.currentReceiptCount)&&candidate.currentReceiptCount>=0&&
+      typeof candidate.backupRequired==="boolean"&&candidate.backupRequired===(candidate.currentReceiptCount>0)&&
+      candidate.decision===(candidate.backupRequired?"replacement-after-separate-backup":"replacement-eligible")&&
+      (candidate.incomingHeadFingerprint===null||typeof candidate.incomingHeadFingerprint==="string")&&
+      (candidate.currentHeadFingerprint===null||typeof candidate.currentHeadFingerprint==="string")&&
+      candidate.restoreApplied===false&&integrity.algorithm==="fnv1a-32-canonical-json"&&
+      typeof integrity.fingerprint==="string"&&catalogueIntegrityFingerprint(body)===integrity.fingerprint;
+    return Object.freeze({valid,reason:valid?"valid":"receipt-integrity-mismatch",restoreApplied:false});
+  } catch(error) {
+    return Object.freeze({valid:false,reason:"invalid-receipt",restoreApplied:false});
+  }
+}

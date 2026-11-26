@@ -38,7 +38,9 @@ import {
   verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory,
   exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
   importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
-  planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive
+  planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive,
+  createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt,
+  verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -1324,4 +1326,46 @@ test("receipt history archive restore preflight rejects invalid incoming or curr
   const invalidCurrent=planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized,{},[]);
   assert.equal(invalidCurrent.valid,false);
   assert.equal(invalidCurrent.decision,"reject-current-receipt-history");
+});
+
+
+test("receipt-history archive preflight decision receipt is immutable and verifiable",()=>{
+  const incomingReceipts=[makeRestorePreflightReceipt("stage120-incoming",1900)];
+  const incomingHistory=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(incomingReceipts);
+  const serialized=exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(incomingHistory,incomingReceipts);
+  const currentReceipts=[makeRestorePreflightReceipt("stage120-current",1800)];
+  const currentHistory=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(currentReceipts);
+  const plan=planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized,currentHistory,currentReceipts);
+  const receipt=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,"stage120-review",2000);
+  assert.equal(receipt.backupRequired,true);
+  assert.equal(receipt.decision,"replacement-after-separate-backup");
+  assert.equal(receipt.restoreApplied,false);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(receipt).valid,true);
+  assert.ok(Object.isFrozen(receipt));
+  assert.ok(Object.isFrozen(receipt.integrity));
+});
+
+test("receipt-history archive preflight decision receipt detects tampering and rejects invalid inputs",()=>{
+  const incomingReceipts=[makeRestorePreflightReceipt("stage120-empty-incoming",2100)];
+  const incomingHistory=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(incomingReceipts);
+  const serialized=exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(incomingHistory,incomingReceipts);
+  const emptyHistory=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory([]);
+  const plan=planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized,emptyHistory,[]);
+  const receipt=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,"stage120-empty-review",2200);
+  assert.equal(receipt.backupRequired,false);
+  assert.equal(receipt.decision,"replacement-eligible");
+  for(const changed of [
+    {...receipt,operationId:"forged"},
+    {...receipt,reviewedAt:0},
+    {...receipt,incomingReceiptCount:9},
+    {...receipt,currentReceiptCount:1},
+    {...receipt,incomingHeadFingerprint:"forged"},
+    {...receipt,backupRequired:true},
+    {...receipt,restoreApplied:true},
+    {...receipt,integrity:{...receipt.integrity,fingerprint:"00000000"}}
+  ]) assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(changed).valid,false);
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt({...plan,valid:false},"bad",2200));
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,"",2200));
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt(plan,"bad",-1));
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceipt({}).valid,false);
 });
