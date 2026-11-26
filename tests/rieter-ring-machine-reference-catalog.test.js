@@ -98,6 +98,26 @@ test("G37 is a source-versioned Rieter ring machine with distinct 1200-spindle c
   assert.ok(Object.isFrozen(g37.sourceRecords));
 });
 
+test("G38 new-generation brochure claims remain source-qualified and FE/SE separated", () => {
+  const g38 = getRieterRingMachineReference("G38");
+  const source = g38.sourceRecords.find(({ id }) => id === "g38-new-generation-brochure-v1-tr");
+  assert.ok(source);
+  assert.equal(source.revision, "V1, Turkish");
+  assert.equal(source.specifications.find(({ key }) => key === "maximumSpindleSpeed").value, 28000);
+  assert.equal(source.specifications.find(({ key }) => key === "maximumDeliverySpeed").value, 40);
+  assert.equal(source.specifications.find(({ key }) => key === "servoDiscCopTransportRate").value, 45);
+  assert.equal(source.specifications.find(({ key }) => key === "highSpeedPackageProductionIncrease").value, 12);
+  assert.equal(source.specifications.find(({ key }) => key === "shortBalloonAlternativeProductionIncrease").value, 2);
+  const fe = source.variants.find(({ id }) => id === "FE");
+  const se = source.variants.find(({ id }) => id === "SE");
+  assert.equal(fe.specifications.find(({ key }) => key === "draftingSystem").value, "FLEXIdraft");
+  assert.equal(se.specifications.find(({ key }) => key === "draftingSystem").value, "semi-electronic drafting drive");
+  assert.ok(source.equipmentNotes.some(note => note.includes("not cumulative gains")));
+  assert.ok(source.equipmentNotes.some(note => note.includes("not a default for every G 38")));
+  assert.ok(source.equipmentNotes.some(note => note.includes("serial-number-specific operating instructions")));
+  assert.ok(Object.isFrozen(source));
+});
+
 test("G38 source catalog is immutable and unknown models are not guessed", () => {
   const g38 = getRieterRingMachineReference("G38");
   assert.ok(Object.isFrozen(g38));
