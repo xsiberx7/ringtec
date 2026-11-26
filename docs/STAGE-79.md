@@ -13,3 +13,6 @@ Verify the assembled calculation inventory as a consistent public catalog.
 
 ## Boundaries
 This is a structural integrity audit, not a source approval or formula correctness certification. No formulas, units, machine assumptions or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45763566889`: 221 tests passed, 0 failed, 0 skipped.
