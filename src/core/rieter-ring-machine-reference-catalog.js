@@ -247,7 +247,9 @@ const REFERENCES = [
       }
     ]
   }
-]; = deepFreeze(REFERENCES);
+];
+
+export const RIETER_RING_MACHINE_REFERENCES = deepFreeze(REFERENCES);
 
 export function listRieterRingMachineReferences() {
   return RIETER_RING_MACHINE_REFERENCES;
