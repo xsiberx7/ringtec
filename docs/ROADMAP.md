@@ -674,3 +674,8 @@ Her ölçüm serisinde sabit üç gözlemli kayan pencere ile hareketli ortalama
 ## Stage 175 — ardışık ölçümlerde lag-1 otokorelasyon göstergesi
 
 Ölçüm sırası analizine, en az üç gözlemde ardışık değer çiftlerinin Pearson korelasyonunu veren lag-1 otokorelasyon katsayısını ekle. Önceki ve sonraki alt dizilerden merkezlenmiş kovaryans ve kareler toplamlarıyla hesapla; varyans sıfırsa veya örnek sayısı yetersizse tanımsız göster. Katsayıyı [-1,+1] aralığında sınırla ve yalnızca betimsel seri bağımlılığı göstergesi olarak sun. Zaman aralığı eşitliği, istatistiksel anlamlılık, proses kontrol sınırı veya nedensellik iddiasında bulunma. Mevcut sıra trendi, hareketli ortalama, ardışık farklar, ham ölçümler ve diğer hesaplamalar korunur.
+
+
+## Stage 176 — ölçüm serilerinde üçlü hareketli standart sapma
+
+Stage 174'teki üç gözlemli hareketli pencereye örnek standart sapmayı ekle. Her pencere için başlangıç/bitiş konumunu ve yerel örnek standart sapmayı hesapla; son pencere değerini ve gözlenen pencereler içindeki en büyük değeri raporla. Üçten az gözlemde sonuç üretme; sabit pencerede sıfır standart sapmayı koru. Bu değerler yalnızca yerel betimsel yayılım göstergesidir; proses kontrol limiti, alarm eşiği, zaman-normalleştirilmiş varyans veya makine kabul kriteri değildir. Ham ölçümler ve genel örnek standart sapması değişmeden korunur.
