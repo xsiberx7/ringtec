@@ -507,3 +507,31 @@ test("RING process screen exposes second scenario comparison and limitations",as
  assert.match(source,/aynı aktif iğ sayısı, verim, fire ve çalışma süresini/);
  assert.match(source,/comparisonSaleableReconstructionKgPerHour/);
 });
+
+test("RING process sensitivity analysis evaluates yarn tex, spindle RPM and twist independently",()=>{
+ const e=createRieterRingCalculationEngine();
+ const calc=calculateRingProcessChain(e,{...input,sensitivityStepPercent:"1"});
+ const p=calc.result.sensitivityAnalysis;
+ assert.equal(p.stepPercent,1);
+ assert.deepEqual(p.rows.map(x=>x.key),["yarnTex","spindleRpm","twistTpm"]);
+ const [tex,rpm,twist]=p.rows;
+ assert.ok(Math.abs(tex.saleableElasticity-1)<1e-9);
+ assert.ok(Math.abs(rpm.saleableElasticity-1)<1e-9);
+ assert.ok(Math.abs(twist.saleableElasticity+1)<1e-9);
+ assert.ok(tex.highSaleableKgPerHour>tex.lowSaleableKgPerHour);
+ assert.ok(rpm.highSaleableKgPerHour>rpm.lowSaleableKgPerHour);
+ assert.ok(twist.highSaleableKgPerHour<twist.lowSaleableKgPerHour);
+ assert.ok(calc.traces.length>=34);
+});
+test("RING process sensitivity analysis is optional and rejects invalid perturbation percentages",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.sensitivityAnalysis,null);
+ for(const value of ["0","-1","100","101","abc"]) assert.throws(()=>calculateRingProcessChain(e,{...input,sensitivityStepPercent:value}));
+});
+test("RING process screen exposes user-controlled RING sensitivity analysis and its limitations",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/RING parametre duyarlılık analizi/);
+ assert.match(source,/Net üretim esnekliği/);
+ assert.match(source,/merkezî sonlu fark/);
+ assert.match(source,/makine toleransı veya çalışma aralığı değildir/);
+});
