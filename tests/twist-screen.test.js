@@ -46,3 +46,11 @@ test("twist screen exposes trace details and bounded local history controls", as
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-twist-history/);
 });
+
+
+test("twist history reads and clears only twist workflow entries", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/twist-screen.js", import.meta.url), "utf8");
+  assert.match(source, /readCalculationHistory\(storage, "ring\.twist\.calculation-workflow"\)/);
+  assert.match(source, /clearCalculationHistory\(storage, "ring\.twist\.calculation-workflow"\)/);
+});
