@@ -120,7 +120,8 @@ const REFERENCES = [
         equipmentNotes: [
           "Brochure lists ring diameters, tube lengths and DUI options by machine configuration",
           "Exhaust-air power and flow depend on spindle count and suction configuration; do not infer a universal value",
-          "Optional COMPACTdrum, COMPACTapron and COMPACTeasy are listed as add-on equipment"
+          "Optional COMPACTdrum, COMPACTapron and COMPACTeasy are listed as add-on equipment",
+          "The p.30 machine-length table limits single-sided suction to 1,440 spindles; the p.31 electrical power table also lists a 1,488–1,632 spindle single-sided suction power range. The machine-length calculation follows the explicit p.30 geometry constraint and does not infer a higher length limit from the power table."
         ]
       },
       {
@@ -142,7 +143,8 @@ const REFERENCES = [
         equipmentNotes: [
           "The English V5 source explicitly prints compressed-air consumption in Nm³/h.",
           "The Turkish V5 source prints the same three consumption values with Nm³/s; both source records are retained without silently overwriting either transcription.",
-          "The consumption values are reference-only and are not used as machine defaults, calculation limits, or engineering recommendations."
+          "The consumption values are reference-only and are not used as machine defaults, calculation limits, or engineering recommendations.",
+          "The p.30 machine-length table states single-sided suction up to 1,440 spindles, while the p.31 electrical power table lists a 1,488–1,632 spindle single-sided suction power range. The geometry calculation follows the explicit p.30 machine-length constraint; the power table is not used to relax it."
         ]
       }
     ],
