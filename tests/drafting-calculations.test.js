@@ -43,7 +43,7 @@ test("three roller speeds split drafting into break, main and total draft", () =
     backRollerDiameterMm: 20, backRollerRpm: 100
   });
   assert.ok(Math.abs(result.breakDraftRatio - 3.75) < 1e-12);
-  assert.equal(result.mainDraftRatio, 4);
+  assert.ok(Math.abs(result.mainDraftRatio - 4) < 1e-12);
   assert.equal(result.totalDraftRatio, 15);
   assert.equal(result.combinedDraftRatio, 15);
   assert.throws(() => ringDraftZonesFromRollerSpeeds({
@@ -73,7 +73,7 @@ test("drafting calculations are registered in the canonical Rieter RING engine",
     backRollerDiameterMm: 20, backRollerRpm: 100
   };
   assert.ok(Math.abs(engine.run("ring.draft.break-from-roller-speeds", zoneInputs).value - 3.75) < 1e-12);
-  assert.equal(engine.run("ring.draft.main-from-roller-speeds", zoneInputs).value, 4);
+  assert.ok(Math.abs(engine.run("ring.draft.main-from-roller-speeds", zoneInputs).value - 4) < 1e-12);
   assert.equal(engine.run("ring.draft.total-from-three-roller-speeds", zoneInputs).value, 15);
   assert.throws(() => engine.run("ring.draft.from-linear-density", { inputTex: 500, outputTex: 25, extra: 1 }), /Unknown inputs/);
 });
