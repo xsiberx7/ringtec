@@ -1,7 +1,7 @@
 import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
 import { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
-import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 }).format(value);
 const planIds = ["required-teams", "remaining-net-kg", "net-kg-per-team", "planned-surplus-kg", "theoretical-kg-per-hour", "saleable-kg-per-hour", "runtime-minutes", "delivery-speed"];
@@ -87,15 +87,19 @@ export function renderTargetProductionScreen(engine, app) {
     <p id="target-production-error" class="error" role="alert" hidden></p>
   </form>
   <section id="target-production-result" class="results" aria-live="polite" hidden></section>
-  <section class="subpanel"><div class="panel-heading"><h3>Son hedef üretim hesaplamaları</h3><button class="secondary-button" id="clear-target-production-history" type="button">Geçmişi temizle</button></div><div id="target-production-history">${renderProductionHistory(storage)}</div></section>
+  <section class="subpanel"><div class="panel-heading"><h3>Son hedef üretim hesaplamaları</h3><button class="secondary-button" id="clear-target-production-history" type="button">Geçmişi temizle</button></div><div id="target-production-history">${renderProductionHistory(storage)}</div><p class="hint" id="target-production-history-status" role="status"></p></section>
   <p class="disclaimer">Ön üretim planlama tahminidir; ölçülmüş gerçek üretim veya makine ayarı önerisi değildir. Çıkış hızı RPM / TPM bağıntısından hesaplanır. Süre kesintisiz senaryo üretim hızına göre tahmindir. Takım, aktif her iğde bir tam kops ve eşit net kops gramajı varsayar. Rieter modelinin teknik sınırları ve proses uygunluğu ayrıca doğrulanmalıdır.</p>
 </section>`;
   const form = app.querySelector("#target-production-form");
   const error = app.querySelector("#target-production-error");
   const output = app.querySelector("#target-production-result");
   const history = app.querySelector("#target-production-history");
+  const historyStatus = app.querySelector("#target-production-history-status");
+  const storageStatus = getCalculationHistoryStorageStatus(storage);
+  historyStatus.textContent = storageStatus.message;
   app.querySelector("#clear-target-production-history").addEventListener("click", () => {
-    clearCalculationHistory(storage, "ring.production.target-plan.workflow");
+    const cleared = clearCalculationHistory(storage, "ring.production.target-plan.workflow");
+    historyStatus.textContent = cleared ? "" : "Geçmiş temizlenemedi. Cihaz depolama alanını kontrol edin.";
     history.innerHTML = renderProductionHistory(storage);
   });
   form.addEventListener("submit", event => {
@@ -121,7 +125,8 @@ export function renderTargetProductionScreen(engine, app) {
         </div>
         ${renderCalculationTraceList(result.traces)}`;
       output.hidden = false;
-      saveCalculationHistory(storage, { calculationId: "ring.production.target-plan.workflow", label: "Hedef üretim ve takım planı", value: result.requiredTeams, outputUnit: "takım", inputs: result.values, timestamp: new Date().toISOString() });
+      const saved = saveCalculationHistory(storage, { calculationId: "ring.production.target-plan.workflow", label: "Hedef üretim ve takım planı", value: result.requiredTeams, outputUnit: "takım", inputs: result.values, timestamp: new Date().toISOString() });
+      historyStatus.textContent = saved ? "" : "Hesaplama yapıldı ancak geçmişe kaydedilemedi. Cihaz depolama alanını kontrol edin.";
       history.innerHTML = renderProductionHistory(storage);
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
