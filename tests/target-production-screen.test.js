@@ -59,7 +59,7 @@ test("completed target still produces a valid zero-team scenario trace", () => {
 test("target production screen includes trace and local history controls", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/target-production-screen.js", import.meta.url), "utf8");
-  assert.match(source, /renderProductionTraceList\(result\.traces\)/);
+  assert.match(source, /renderCalculationTraceList\(result\.traces\)/);
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-target-production-history/);
 });
