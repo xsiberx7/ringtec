@@ -722,7 +722,7 @@ test("measurement report explains moving average and adjacent changes", async ()
   const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
   assert.match(source, /3'lü hareketli ortalama/);
   assert.match(source, /Ardışık değişim değerleri/);
-  assert.match(source, /hiçbir ölçüm çıkarılmaz/);
+  assert.match(source, /[Hh]içbir ölçüm çıkarılmaz/);
 });
 
 
