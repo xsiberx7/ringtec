@@ -55,3 +55,12 @@ test("count conversion history is isolated from other calculation categories", a
   assert.match(source, /readCalculationHistory\(storage, "ring\.count\.conversion-workflow"\)/);
   assert.match(source, /clearCalculationHistory\(storage, "ring\.count\.conversion-workflow"\)/);
 });
+
+
+test("screen reports local calculation history storage status", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/count-conversion-screen.js", import.meta.url), "utf8");
+  assert.match(source, /getCalculationHistoryStorageStatus/);
+  assert.match(source, /id="count-history-status" role="status"/);
+  assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
+});
