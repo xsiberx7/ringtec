@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "RINGTEX - Ring İplik Hesaplama",
+  "short_name": "RINGTEX",
+  "description": "Rieter RING makineleri için çevrimdışı teknik hesaplama platformu.",
+  "lang": "tr-TR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f6f8",
+  "theme_color": "#12354a",
+  "icons": [
+    { "src": "./assets/ringtex-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
