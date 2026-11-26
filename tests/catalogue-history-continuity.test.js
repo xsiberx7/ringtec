@@ -1031,7 +1031,7 @@ test("unified backup audit snapshots descriptor values once and isolates accesso
   Object.defineProperty(entry,"capturedAt",{enumerable:true,get(){reads+=1;return 950;}});
   Object.defineProperty(entry,"serialized",{enumerable:true,get(){reads+=1;return "{";}});
   const report=createCalculationCatalogueHistoryBackupAuditReport([entry],1000,100);
-  assert.equal(reads,2);
+  assert.equal(reads,0);
   assert.equal(report.summary.invalidBackupCount,1);
   const unsafe=[];
   Object.defineProperty(unsafe,"0",{enumerable:true,get(){throw new Error("must not run");}});
