@@ -39,6 +39,21 @@ Bu ayrıntılar hesaplama motoruna otomatik limit, preset veya makine profili ol
 
 **Varyant notu:** FE ve SE iplik numarası, büküm ve çekim aralıkları aynı değildir. FE/SE seçimi yapılmadan tek bir G 38 aralığı kullanılamaz. Kaynakta belirtilmeyen SE VARIOspin aralığı boş bırakılır; tahmin edilmez.
 
+### G 38 makine uzunluğu hesaplaması
+
+Rieter V5 Türkçe broşürünün 30. sayfasındaki formül, uygulamada ayrı bir hesaplama olarak tanımlandı:
+
+`L = (iğ sayısı / 2 × iğler arası mesafe) + ara tahrik (IMD) + sabit C`
+
+- IMD uzunluğu 600 mm'dir; seçilmediyse 0 mm eklenir.
+- Sabit C, tek/çift taraflı emiş ve makine sonu seçimine göre alınır: C1 (ROBOload + WILDload), C2 (ROBOload), C3 (bobin makinesi bağlantısı).
+- Tek taraflı emiş 1.440 iğe kadar; çift taraflı emiş 1.296 iğden itibaren ve IMD ile birlikte tanımlanır.
+- IMD olmadan 1.248 iğe kadar tüm ham maddeler; 70 mm iğ aralığında %100 pamuk için 1.440 iğe kadar izin verilen broşür konfigürasyonu uygulanır.
+- Hesap, 48 iğ/seksiyon ve 288 iğ minimumunu esas alır; 144 iğlik özel seçenek bu hesapta kapsanmaz.
+- Sonuç makine yerleşim uzunluğudur; bina/servis boşlukları ve müşteri özel ekipmanları dahil değildir.
+
+Broşürün örnek konfigürasyonu (1.824 iğ, 70 mm, IMD, çift taraflı emiş, bobin makinesi bağlantısı) için hesap: `63.840 + 600 + 5.636 = 70.076 mm`. Bu örnek, hesaplama testinde birebir doğrulanır.
+
 ### Uygulama referans kataloğu — kaynak sürümlü kayıt
 
 G 38 için uygulama içi salt okunur teknik kayıt, ayrı `src/core/rieter-ring-machine-reference-catalog.js` modülünde tutulur. Makine sınıfı `RING`, teknoloji alt türü `ring` olarak korunur. FE ve SE varyantlarının değerleri her kaynak kaydında ayrı tutulur. COMPACTdrum, COMPACTapron ve COMPACTeasy yalnızca isteğe bağlı kompaktlama donanımlarıdır; G 38'i K serisi kompakt iplik makinesi sınıfına dönüştürmez.
