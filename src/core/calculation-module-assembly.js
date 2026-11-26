@@ -2020,6 +2020,7 @@ export function verifyCalculationCatalogueHistoryBackupAuditReportChain(chain,re
       return Object.freeze({valid:false,recordsValid:false,reason:"report-count-mismatch"});
     }
     let previousFingerprint=null;
+    let previousReferenceTime=null;
     for(let index=0;index<links.length;index++) {
       const link=readApprovalRecord(links[index],[
         "schemaVersion","index","previousFingerprint","reportFingerprint","referenceTime","fingerprint"
