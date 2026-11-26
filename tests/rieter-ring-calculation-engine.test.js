@@ -395,7 +395,7 @@ test("catalogue release gate rejects forged classifications and accessor-backed 
  let invoked=false;
  const review={decision:"approve",reviewer:"Reviewer",rationale:"Reviewed"};
  Object.defineProperty(review,"decision",{enumerable:true,get(){invoked=true;return "approve";}});
- const risky={compatibilityRisk:"review-required",changedCalculations:[{id:"ring.release.formula",changedFields:["formula"],compatibility:"review-required"}]};
+ const risky={schemaVersion:1,compatibilityRisk:"review-required",changedCalculations:[{id:"ring.release.formula",changedFields:["formula"],compatibility:"review-required"}]};
  assert.throws(()=>evaluateCalculationCatalogueRelease(risky,review),/enumerable data properties/);
  assert.equal(invoked,false);
 });

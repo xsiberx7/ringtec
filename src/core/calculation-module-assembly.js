@@ -369,7 +369,7 @@ function readApprovalRecord(value, allowedKeys, label) {
 }
 
 export function evaluateCalculationCatalogueRelease(catalogueDiff, review) {
-  const diff = readApprovalRecord(catalogueDiff, ["schemaVersion", "compatibilityRisk", "changedCalculations"], "Catalogue diff");
+  const diff = readApprovalRecord(catalogueDiff, ["schemaVersion","addedModules","removedModules","addedCalculations","removedCalculations","movedCalculations","changedDependencies","moduleOrderChanged","changedCalculations","compatibilityRisk"], "Catalogue diff");
   if (diff.schemaVersion !== 1) throw new Error("Catalogue diff has an unsupported schema version.");
   const entries = snapshotArray(diff.changedCalculations, "Catalogue diff changed calculations");
   let derivedRisk = "no-detected-breaking-change";
