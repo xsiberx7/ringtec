@@ -851,3 +851,7 @@ Capacitor Android çalışma zamanını PWA tarayıcı çalışma zamanından ay
 ## Stage 212 — Modern ve uyarlanabilir arayüz temeli
 
 RINGTEX web/native kabuğu için modern görsel sistem güçlendirildi: daha belirgin başlık alanı, tutarlı yüzey/kart hiyerarşisi, kontrollü gölgeler ve etkileşim durumları, masaüstü/tablet/telefon kırılımları, mobil dokunma hedefleri, klavye odak göstergeleri, hareket azaltma tercihi ve sistem açık/koyu tema uyarlaması. Viewport meta etiketi `viewport-fit=cover` ile güncellendi; üst ve alt güvenli alanlar `env(safe-area-inset-*)` üzerinden hesaba katıldı. Mevcut modül kimlikleri, hesaplama mantığı ve modül menüsü değiştirilmedi. CSS/HTML kabul koşulları için otomatik test eklendi. Android 15+ edge-to-edge ve insets gereksinimleri Android Developers resmî kılavuzuna göre ele alındı; gerçek cihaz doğrulaması ayrıca gereklidir.
+
+## Stage 213 — local calculation-history storage capability verification
+
+Strengthen the local history storage health check so it verifies read, write, read-back and cleanup capability instead of treating read access alone as proof that persistence is usable. The check uses a dedicated probe key, restores any pre-existing value, and reports a clear unavailable state when writes or access fail. Add regression tests for write denial, successful probe cleanup and preservation of existing probe data. No calculation formulas, module IDs, or saved history records are changed.
