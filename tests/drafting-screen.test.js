@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries, calculateDraftingSensitivity, calculateDraftingMeasurementCrossValidation } from "../src/ui/drafting-screen.js";
+import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries, calculateDraftingSensitivity, calculateDraftingMeasurementCrossValidation, calculateDraftingMeasurementErrorPropagation } from "../src/ui/drafting-screen.js";
 
 const forward = {
   inputTex: "100", outputTex: "20",
@@ -383,4 +383,56 @@ test("measurement cross-validation preserves nominal sensitivity envelope when m
   assert.equal(input.lowerExtension, 0);
   assert.equal(input.upperExtension, 0);
   assert.ok(result.outputComparisons.theoreticalOutputTex.min > 0);
+});
+
+
+test("measurement variability propagates through drafting outputs using first-order RSS", () => {
+  const result = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward,
+    measurements_inputTex:"99;101",
+    measurements_outputTex:"19,9;20,1",
+    measurements_frontRollerRpm:"299;301",
+    measurements_backRollerDiameterMm:"27,9;28,1"
+  });
+  assert.equal(result.method, "RSS_FIRST_ORDER_INDEPENDENT");
+  assert.equal(result.measuredInputCount, 4);
+  assert.equal(result.measuredSeriesCount, 4);
+  assert.equal(result.excludedSingleReadingCount, 0);
+  for (const output of Object.values(result.outputs)) {
+    assert.ok(Number.isFinite(output.combinedStandardUncertainty));
+    assert.ok(Number.isFinite(output.relativePercent));
+    assert.equal(output.contributingInputCount, 4);
+  }
+  assert.ok(result.outputs.theoreticalOutputTex.combinedStandardUncertainty > 0);
+  assert.ok(Object.isFrozen(result) && Object.isFrozen(result.inputs) && Object.isFrozen(result.outputs));
+});
+
+test("measurement error propagation excludes single readings and reports zero when no repeatability estimate exists", () => {
+  const result = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward, measurements_inputTex:"100", measurements_frontRollerRpm:"300;300"
+  });
+  assert.equal(result.measuredInputCount, 1);
+  assert.equal(result.excludedSingleReadingCount, 1);
+  assert.equal(result.outputs.theoreticalOutputTex.contributingInputCount, 1);
+  const noRepeat = calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward, measurements_inputTex:"100"
+  });
+  assert.equal(noRepeat.measuredInputCount, 0);
+  assert.equal(noRepeat.outputs.theoreticalOutputTex.combinedStandardUncertainty, 0);
+  assert.equal(noRepeat.outputs.theoreticalOutputTex.relativePercent, 0);
+});
+
+test("measurement error propagation rejects absent or invalid measurement series", () => {
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), forward), /En az bir ölçüm serisi/);
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(createRieterRingCalculationEngine(), {
+    ...forward, measurements_inputTex:"100;0"
+  }));
+});
+
+test("measurement report renders first-order propagation and its independence caveat", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Ölçüm değişkenliğinin çıktılara hata yayılımı/);
+  assert.match(source, /RSS/);
+  assert.match(source, /Bağımsızlık varsayımı doğrulanmadıkça/);
 });
