@@ -2,25 +2,33 @@
 import { positiveNumber } from "./validators.js";
 
 const positive = (value, name) => positiveNumber(value, name);
+const positiveResult = (value, name) => {
+  if (!Number.isFinite(value) || value <= 0) throw new Error(name + " sonucu sonlu ve sıfırdan büyük olmalıdır.");
+  return value;
+};
+const finiteResult = (value, name) => {
+  if (!Number.isFinite(value)) throw new Error(name + " sonucu sonlu olmalıdır.");
+  return value;
+};
 
 export function ringDraftFromLinearDensity(inputTex, outputTex) {
   inputTex = positive(inputTex, "Giriş doğrusal yoğunluğu");
   outputTex = positive(outputTex, "Çıkış doğrusal yoğunluğu");
   if (inputTex <= outputTex) throw new Error("Çekim hesabında giriş tex değeri çıkış tex değerinden büyük olmalıdır.");
-  return { inputTex, outputTex, draftRatio: inputTex / outputTex };
+  return { inputTex, outputTex, draftRatio: positiveResult(inputTex / outputTex, "Toplam çekim") };
 }
 
 export function requiredInputTexForDraft(outputTex, targetDraft) {
   outputTex = positive(outputTex, "Çıkış tex");
   targetDraft = positive(targetDraft, "Hedef çekim");
   if (targetDraft <= 1) throw new Error("Hedef toplam çekim 1'den büyük olmalıdır.");
-  return outputTex * targetDraft;
+  return positiveResult(outputTex * targetDraft, "Gerekli giriş tex");
 }
 
 export function rollerSurfaceSpeedMPerMin(diameterMm, rpm) {
   diameterMm = positive(diameterMm, "Silindir çapı");
   rpm = positive(rpm, "Silindir devri");
-  return Math.PI * diameterMm * rpm / 1000;
+  return positiveResult(Math.PI * diameterMm * rpm / 1000, "Silindir çevresel hızı");
 }
 
 export function ringDraftFromRollerSpeeds({ frontRollerDiameterMm, frontRollerRpm, backRollerDiameterMm, backRollerRpm }) {
@@ -32,7 +40,7 @@ export function ringDraftFromRollerSpeeds({ frontRollerDiameterMm, frontRollerRp
   return {
     frontSurfaceSpeedMPerMin,
     backSurfaceSpeedMPerMin,
-    rollerDraftRatio: frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin
+    rollerDraftRatio: positiveResult(frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin, "Silindir çekimi")
   };
 }
 
@@ -62,7 +70,7 @@ export function ringDraftZonesFromRollerSpeeds({
   const breakDraftRatio = middleSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin;
   const mainDraftRatio = frontSurfaceSpeedMPerMin / middleSurfaceSpeedMPerMin;
   const totalDraftRatio = frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin;
-  return { frontSurfaceSpeedMPerMin, middleSurfaceSpeedMPerMin, backSurfaceSpeedMPerMin, breakDraftRatio, mainDraftRatio, totalDraftRatio, combinedDraftRatio: breakDraftRatio * mainDraftRatio };
+  return { frontSurfaceSpeedMPerMin, middleSurfaceSpeedMPerMin, backSurfaceSpeedMPerMin, breakDraftRatio, mainDraftRatio, totalDraftRatio, combinedDraftRatio: positiveResult(breakDraftRatio * mainDraftRatio, "Birleşik çekim") };
 }
 
 
