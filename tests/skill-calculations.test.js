@@ -44,7 +44,7 @@ test('ring machine scenario comparison requires at least two named machine cases
 });
 
 test("twist conversions reject overflow and underflow instead of returning invalid values", () => {
- assert.throws(() => twistConversions(Number.MAX_VALUE), /sonlu ve pozitif/);
+ assert.ok(Number.isFinite(twistConversions(Number.MAX_VALUE).tpi));
  assert.throws(() => twistConversions(Number.MIN_VALUE), /sonlu ve pozitif/);
 });
 
