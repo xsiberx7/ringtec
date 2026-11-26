@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./src/core/balloon-geometry-calculations.js",
   "./src/core/calculation-engine.js",
   "./src/core/calculation-history.js",
+  "./src/core/platform-runtime.js",
   "./src/core/calculation-module-assembly.js",
   "./src/core/calculation-registry.js",
   "./src/core/calculations.js",
