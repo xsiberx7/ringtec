@@ -35,7 +35,7 @@ function snapshotModule(module) {
   }
   const descriptors = Object.create(null);
   for (const key of Reflect.ownKeys(module)) {
-    if (key !== "name" && key !== "definitions") {
+    if (key !== "name" && key !== "definitions" && key !== "dependsOn") {
       throw new Error("Unsupported calculation module property: " + String(key));
     }
     const descriptor = Object.getOwnPropertyDescriptor(module, key);
@@ -62,13 +62,43 @@ function readDefinitionId(definition, moduleName) {
   return descriptor.value;
 }
 
+function validateDependencies(modules) {
+  const byName = new Map(modules.map((module) => [module.name, module]));
+  const visiting = new Set();
+  const visited = new Set();
+  const path = [];
+
+  function visit(name) {
+    if (visiting.has(name)) {
+      const start = path.indexOf(name);
+      throw new Error("Calculation module dependency cycle: " + [...path.slice(start), name].join(" -> "));
+    }
+    if (visited.has(name)) return;
+    const module = byName.get(name);
+    if (!module) throw new Error("Unknown calculation module dependency: " + name);
+    visiting.add(name);
+    path.push(name);
+    for (const dependency of module.dependsOn) visit(dependency);
+    path.pop();
+    visiting.delete(name);
+    visited.add(name);
+  }
+
+  for (const module of modules) visit(module.name);
+  const positions = new Map(modules.map((module, index) => [module.name, index]));
+  for (const module of modules) {
+    for (const dependency of module.dependsOn) {
+      if (positions.get(dependency) >= positions.get(module.name)) {
+        throw new Error('Calculation module dependency "' + dependency + '" must be declared before dependent module "' + module.name + '".');
+      }
+    }
+  }
+}
+
 export function flattenCalculationModules(modules) {
   const moduleEntries = snapshotArray(modules, "Calculation modules");
   const moduleNames = new Set();
-  const owners = new Map();
-  const definitions = [];
-
-  for (const rawModule of moduleEntries) {
+  const preparedModules = moduleEntries.map((rawModule) => {
     const module = snapshotModule(rawModule);
     const { name, definitions: rawDefinitions } = module;
     if (typeof name !== "string" || !name.trim() || name !== name.trim()) {
@@ -76,6 +106,26 @@ export function flattenCalculationModules(modules) {
     }
     if (moduleNames.has(name)) throw new Error("Duplicate calculation module name: " + name);
     moduleNames.add(name);
+    const rawDependencies = module.dependsOn === undefined ? [] : snapshotArray(module.dependsOn, "Calculation module dependencies for " + name);
+    const dependencies = [];
+    const seenDependencies = new Set();
+    for (const dependency of rawDependencies) {
+      if (typeof dependency !== "string" || !dependency.trim() || dependency !== dependency.trim()) {
+        throw new Error("Calculation module dependencies must be nonblank trimmed names: " + name);
+      }
+      if (seenDependencies.has(dependency)) throw new Error("Duplicate calculation module dependency: " + name + " -> " + dependency);
+      if (dependency === name) throw new Error("Calculation module cannot depend on itself: " + name);
+      seenDependencies.add(dependency);
+      dependencies.push(dependency);
+    }
+    return { name, rawDefinitions, dependsOn: dependencies };
+  });
+  validateDependencies(preparedModules);
+  const owners = new Map();
+  const definitions = [];
+
+  for (const module of preparedModules) {
+    const { name, rawDefinitions } = module;
     const entries = snapshotArray(rawDefinitions, "Calculation module definitions for " + name);
 
     for (const definition of entries) {

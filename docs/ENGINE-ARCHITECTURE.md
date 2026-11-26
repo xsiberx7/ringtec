@@ -41,3 +41,7 @@ export function flattenCalculationModules(modules) {
 
 ## Safe module assembly input boundary (Stage 81)
 Module assembly now snapshots arrays and reads module descriptors and calculation IDs only through own property descriptors. Accessors are rejected without execution; sparse and decorated arrays, inherited/class instances, unsupported descriptor keys and accessor-backed IDs are rejected before registry registration. This protects the internal composition boundary without changing calculation definitions or formulas.
+
+
+## Calculation module dependency integrity (Stage 82)
+Module descriptors may declare explicit `dependsOn` module names. Assembly validates that every dependency exists, is unique, is not self-referential, and does not participate in a cycle. A dependency must be declared before its dependent, so the existing registration order remains deterministic and is never silently rearranged. Dependency arrays are validated using own data descriptors and reject sparse, decorated or accessor-backed entries. Current modules without declared dependencies retain their existing order; no formula relationships are inferred.

@@ -163,3 +163,54 @@ test("module assembly rejects sparse and decorated module arrays before flatteni
  decoratedDefinitions.extra = true;
  assert.throws(() => flattenCalculationModules([{ name: "decorated", definitions: decoratedDefinitions }]), /only indexed entries/);
 });
+
+
+test("module assembly validates declared dependencies while preserving topological order", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ const base = { id: "ring.base.value" };
+ const derived = { id: "ring.derived.value" };
+ const result = flattenCalculationModules([
+  { name: "base", definitions: [base] },
+  { name: "derived", dependsOn: ["base"], definitions: [derived] }
+ ]);
+ assert.deepEqual(result, [base, derived]);
+ assert.ok(Object.isFrozen(result));
+});
+
+test("module assembly rejects missing, repeated, self and out-of-order dependencies", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ assert.throws(() => flattenCalculationModules([
+  { name: "derived", dependsOn: ["base"], definitions: [] }
+ ]), /Unknown calculation module dependency: base/);
+ assert.throws(() => flattenCalculationModules([
+  { name: "base", definitions: [] },
+  { name: "derived", dependsOn: ["base", "base"], definitions: [] }
+ ]), /Duplicate calculation module dependency/);
+ assert.throws(() => flattenCalculationModules([
+  { name: "base", definitions: [] , dependsOn: ["base"] }
+ ]), /cannot depend on itself/);
+ assert.throws(() => flattenCalculationModules([
+  { name: "derived", dependsOn: ["base"], definitions: [] },
+  { name: "base", definitions: [] }
+ ]), /must be declared before dependent module/);
+});
+
+test("module assembly detects dependency cycles with an explicit path", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ assert.throws(() => flattenCalculationModules([
+  { name: "alpha", dependsOn: ["beta"], definitions: [] },
+  { name: "beta", dependsOn: ["alpha"], definitions: [] }
+ ]), /dependency cycle: alpha -> beta -> alpha/);
+});
+
+test("module assembly rejects unsafe dependency arrays without invoking accessors", async () => {
+ const { flattenCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ let called = false;
+ const dependencies = [];
+ Object.defineProperty(dependencies, "0", { enumerable: true, configurable: true, get() { called = true; return "base"; } });
+ dependencies.length = 1;
+ assert.throws(() => flattenCalculationModules([
+  { name: "derived", dependsOn: dependencies, definitions: [] }
+ ]), /enumerable data properties/);
+ assert.equal(called, false);
+});

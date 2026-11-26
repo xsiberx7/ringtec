@@ -256,3 +256,7 @@ Give each canonical calculation module a stable name, preserve explicit registra
 
 ## Stage 81 — safe module assembly input boundary
 Validate module lists, per-module definition lists, module descriptors and calculation ID properties through own descriptors. Reject accessors without invoking getters, sparse/decorated arrays, inherited/class instances and unsupported keys before registry mutation. Preserve ordered immutable assembly and existing collision diagnostics.
+
+
+## Stage 82 — calculation module dependency integrity
+Support explicit module-level `dependsOn` declarations. Reject unknown, repeated, self and cyclic dependencies, and require dependencies to appear before dependent modules without silently reordering registration. Validate dependency arrays through own data descriptors. Do not infer formula dependencies or change existing calculation definitions.
