@@ -12,3 +12,15 @@
 .dashboard-card span{font-size:.78rem;color:var(--muted)}
 .dashboard-card .dashboard-open{margin-top:auto;color:var(--accent);font-weight:750}
 @media(max-width:560px){.dashboard-grid{grid-template-columns:1fr}.dashboard-card{min-height:88px}}
+
+.trace-list{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.trace-list h4{margin:0 0 10px;font-size:.95rem}
+.trace-step{display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;font-size:.78rem;overflow-wrap:anywhere}
+.trace-step strong{font-size:.84rem;color:var(--accent)}
+.trace-step span{color:var(--muted)}
+.calculation-history-list{list-style:none;padding:0;margin:8px 0}
+.calculation-history-list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.calculation-history-list li:last-child{border-bottom:0}
+.calculation-history-list strong,.calculation-history-list small{display:block}
+.calculation-history-list small{color:var(--muted);font-size:.76rem}
+.secondary-button{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:white;color:var(--ink);font:inherit;font-size:.78rem;cursor:pointer}
