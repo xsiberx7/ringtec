@@ -238,6 +238,55 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
   const measurements = calculateDraftingMeasurementSeries(raw);
   const base = parsePositiveInputs(raw, MEASUREMENT_FIELDS.map(([key]) => key));
   const measured = Object.fromEntries(measurements.rows.map(row => [row.key, row]));
+  const eligible = measurements.rows.filter(row => row.sampleStandardDeviation !== null);
+  let supplied = {};
+  const matrixSource = String(raw.measurementCorrelations ?? "").trim();
+  if (matrixSource) {
+    try { supplied = JSON.parse(matrixSource); }
+    catch { throw new Error("Korelasyon matrisi geçerli JSON biçiminde olmalıdır."); }
+    if (!supplied || typeof supplied !== "object" || Array.isArray(supplied)) {
+      throw new Error("Korelasyon verisi anahtar-değer nesnesi olmalıdır.");
+    }
+  }
+  const correlations = {};
+  const matrix = eligible.map((row, i) => eligible.map((other, j) => {
+    if (i === j) return 1;
+    const forwardKey = row.key + "|" + other.key;
+    const reverseKey = other.key + "|" + row.key;
+    const hasForward = Object.hasOwn(supplied, forwardKey);
+    const hasReverse = Object.hasOwn(supplied, reverseKey);
+    if (hasForward && hasReverse) throw new Error("Aynı girdi çifti için korelasyonu yalnızca bir yönde girin.");
+    const source = hasForward ? supplied[forwardKey] : hasReverse ? supplied[reverseKey] : 0;
+    if (typeof source !== "number" || !Number.isFinite(source) || source < -1 || source > 1) {
+      throw new Error("Korelasyon katsayıları -1 ile +1 arasında sayısal değer olmalıdır.");
+    }
+    correlations[forwardKey] = source;
+    return source;
+  }));
+  for (const key of Object.keys(supplied)) {
+    const parts = key.split("|");
+    if (parts.length !== 2 || parts[0] === parts[1] ||
+        !eligible.some(row => row.key === parts[0]) || !eligible.some(row => row.key === parts[1])) {
+      throw new Error("Korelasyon anahtarları en az iki tekrarlı ölçüm serisinin alan adlarıyla eşleşmelidir.");
+    }
+  }
+  // Positive-semidefinite check using a tolerant Cholesky factorization.
+  const lower = matrix.map(row => row.map(() => 0));
+  const tolerance = 1e-10;
+  for (let i = 0; i < matrix.length; i += 1) {
+    for (let j = 0; j <= i; j += 1) {
+      let value = matrix[i][j];
+      for (let k = 0; k < j; k += 1) value -= lower[i][k] * lower[j][k];
+      if (i === j) {
+        if (value < -tolerance) throw new Error("Korelasyon matrisi pozitif yarı tanımlı olmalıdır.");
+        lower[i][j] = Math.sqrt(Math.max(0, value));
+      } else if (lower[j][j] > tolerance) {
+        lower[i][j] = value / lower[j][j];
+      } else if (Math.abs(value) > tolerance) {
+        throw new Error("Korelasyon matrisi pozitif yarı tanımlı olmalıdır.");
+      }
+    }
+  }
   const evaluate = sample => {
     const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", {
       frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
@@ -251,59 +300,60 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
       diameterMm: sample.backRollerDiameterMm, rpm: sample.backRollerRpm
     }).value;
     return {
-      totalDraft,
-      linearDraft: sample.inputTex / sample.outputTex,
+      totalDraft, linearDraft: sample.inputTex / sample.outputTex,
       theoreticalOutputTex: sample.inputTex / totalDraft,
       inputMassFlowKgPerHourPerEnd: sample.inputTex * backSpeed * 60 / 1000000,
       outputMassFlowKgPerHourPerEnd: sample.outputTex * frontSpeed * 60 / 1000000
     };
   };
   const nominal = evaluate(base);
-  const contributions = Object.fromEntries(Object.keys(nominal).map(key => [key, []]));
-  const inputContributions = [];
-  for (const [key, row] of Object.entries(measured)) {
-    if (row.sampleStandardDeviation === null) continue;
-    const step = base[key] * 1e-5;
-    const low = evaluate({ ...base, [key]: base[key] - step });
-    const high = evaluate({ ...base, [key]: base[key] + step });
+  const derivatives = Object.fromEntries(Object.keys(nominal).map(key => [key, []]));
+  const inputs = eligible.map(row => {
+    const step = base[row.key] * 1e-5;
+    const low = evaluate({ ...base, [row.key]: base[row.key] - step });
+    const high = evaluate({ ...base, [row.key]: base[row.key] + step });
     const outputEffects = {};
     for (const outputKey of Object.keys(nominal)) {
       const derivative = (high[outputKey] - low[outputKey]) / (2 * step);
-      const standardContribution = Math.abs(derivative) * row.sampleStandardDeviation;
+      const standardContribution = derivative * row.sampleStandardDeviation;
       if (!Number.isFinite(derivative) || !Number.isFinite(standardContribution)) {
         throw new Error("Ölçüm hata yayılımı sonlu bir aralıkta hesaplanamadı.");
       }
-      contributions[outputKey].push(standardContribution);
+      derivatives[outputKey].push(derivative);
       outputEffects[outputKey] = Object.freeze({ derivative, standardContribution });
     }
-    inputContributions.push(Object.freeze({
-      key, label: row.label, unit: row.unit, count: row.count,
+    return Object.freeze({
+      key: row.key, label: row.label, unit: row.unit, count: row.count,
       sampleStandardDeviation: row.sampleStandardDeviation,
       outputEffects: Object.freeze(outputEffects)
-    }));
-  }
+    });
+  });
   const outputs = Object.fromEntries(Object.keys(nominal).map(key => {
-    const terms = contributions[key];
-    const combinedStandardUncertainty = Math.sqrt(terms.reduce((sum, value) => sum + value * value, 0));
-    const relativePercent = combinedStandardUncertainty / Math.abs(nominal[key]) * 100;
-    if (!Number.isFinite(combinedStandardUncertainty) || !Number.isFinite(relativePercent)) {
-      throw new Error("Birleşik ölçüm değişkenliği sonlu bir aralıkta hesaplanamadı.");
+    let variance = 0;
+    for (let i = 0; i < eligible.length; i += 1) {
+      for (let j = 0; j < eligible.length; j += 1) {
+        variance += derivatives[key][i] * derivatives[key][j] *
+          eligible[i].sampleStandardDeviation * eligible[j].sampleStandardDeviation * matrix[i][j];
+      }
     }
+    if (variance < -1e-10 || !Number.isFinite(variance)) {
+      throw new Error("Kovaryans hesabı geçerli bir varyans üretmedi.");
+    }
+    const combinedStandardUncertainty = Math.sqrt(Math.max(0, variance));
+    const relativePercent = combinedStandardUncertainty / Math.abs(nominal[key]) * 100;
     return [key, Object.freeze({
       nominal: nominal[key], combinedStandardUncertainty, relativePercent,
-      contributingInputCount: terms.length
+      contributingInputCount: eligible.length
     })];
   }));
   return Object.freeze({
-    method: "RSS_FIRST_ORDER_INDEPENDENT",
-    measuredInputCount: inputContributions.length,
-    measuredSeriesCount: measurements.measuredFieldCount,
+    method: matrixSource ? "FIRST_ORDER_COVARIANCE" : "RSS_FIRST_ORDER_INDEPENDENT",
+    correlationPairs: Object.freeze(correlations),
+    measuredInputCount: inputs.length, measuredSeriesCount: measurements.measuredFieldCount,
     excludedSingleReadingCount: measurements.rows.filter(row => row.sampleStandardDeviation === null).length,
-    inputs: Object.freeze(inputContributions),
-    outputs: Object.freeze(outputs)
+    inputs: Object.freeze(inputs), outputs: Object.freeze(outputs)
   });
 }
-
 export function calculateDraftingSensitivity(engine, raw) {
   const base = parsePositiveInputs(raw, ["inputTex", "outputTex", "frontRollerDiameterMm", "frontRollerRpm", "middleRollerDiameterMm", "middleRollerRpm", "backRollerDiameterMm", "backRollerRpm"]);
   const readUncertainty = (value, label) => {
@@ -477,7 +527,12 @@ export function renderDraftingScreen(engine, app) {
         <label>Orta silindir devri<input name="measurements_middleRollerRpm" placeholder="Ölçümleri ; ile ayırın"></label>
         <label>Arka silindir çapı (mm)<input name="measurements_backRollerDiameterMm" placeholder="Ölçümleri ; ile ayırın"></label>
         <label>Arka silindir devri<input name="measurements_backRollerRpm" placeholder="Ölçümleri ; ile ayırın"></label>
-      </div><button class="primary" type="submit">Ölçüm raporunu oluştur</button><p id="drafting-measurement-error" class="error" role="alert" hidden></p></form>
+      </div>
+      <label>İsteğe bağlı ölçüm korelasyonları (JSON)
+        <textarea name="measurementCorrelations" rows="3" placeholder='{"inputTex|outputTex":0.4,"frontRollerRpm|backRollerRpm":-0.2}'></textarea>
+      </label>
+      <p class="hint">Yalnızca tekrarlı ölçüm serileri arasında bilinen korelasyonları girin. Belirtilmeyen çiftler sıfır korelasyon varsayılır. Katsayılar -1 ile +1 arasındadır; tüm matrisin matematiksel olarak geçerli olması gerekir.</p>
+      <button class="primary" type="submit">Ölçüm raporunu oluştur</button><p id="drafting-measurement-error" class="error" role="alert" hidden></p></form>
       <section id="drafting-measurement-result" class="results" aria-live="polite" hidden></section>
       <p class="hint">Standart sapma, en az iki tekrar için örnek standart sapmasıdır (n−1). Tek ölçümde hesaplanamaz. Sapma ve değişim katsayısı yalnızca girilen ölçüm serisini ve nominal karşılaştırma değerini tanımlar; cihaz doğruluğu, proses kabulü veya makine toleransı değildir.</p>
     </fieldset>
@@ -623,7 +678,7 @@ export function renderDraftingScreen(engine, app) {
           return \`<tr><td>\${label}</td><td>\${fmt(item.nominal)} \${unit}</td><td>\${fmt(item.combinedStandardUncertainty)} \${unit}</td><td>%\${fmt(item.relativePercent)}</td><td>\${item.contributingInputCount}</td></tr>\`;
         }).join("")}
         </tbody></table></div>
-        <p class="hint">Yöntem: birinci dereceden sayısal hata yayılımı ve bağımsız girdiler varsayımıyla kareler toplamının karekökü (RSS). Yalnızca en az iki tekrarı olan ölçüm serileri hesaba katılır; tek ölçümlü ve girilmemiş seriler katkı sağlamaz. Sonuçlar gözlenen tekrarlanabilirlikten türetilmiş yaklaşık değişkenlik göstergesidir; korelasyon, sistematik hata, cihaz kalibrasyonu, toplam ölçüm belirsizliği veya güven aralığı değildir. Bağımsızlık varsayımı doğrulanmadıkça gerçek birleşik belirsizlik olarak yorumlanmamalıdır.</p>
+        <p class="hint">Yöntem: birinci dereceden sayısal hata yayılımı. Korelasyon matrisi girilirse kovaryans terimleri kullanılır; aksi durumda bağımsız girdiler varsayımıyla RSS uygulanır. Yalnızca en az iki tekrarı olan seriler hesaba katılır. Bu yaklaşık gösterge sistematik hata, kalibrasyon, toplam ölçüm belirsizliği veya güven aralığı değildir; girilen korelasyonların kaynağı kullanıcı tarafından doğrulanmalıdır.</p>
         <p class="hint">Çapraz doğrulama, ölçülen örneklerin gözlenen min–maks zarfını deterministik olarak yeniden hesaplar; ölçüm yapılmayan girdilerde kullanıcı belirsizlik aralığını korur. Gözlenen zarfın tanımlı aralığı aşması bir inceleme işaretidir, otomatik hata veya proses uygunluk kararı değildir. Örnek min–maks değerleri gerçek fiziksel sınır, güven aralığı ya da ölçüm belirsizliği bütçesi sayılmaz. Bu sonuçlar istatistiksel kapsama faktörü, kalibrasyon veya makine toleransı üretmez. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
       measurementOutput.hidden = false;
     } catch (err) {
