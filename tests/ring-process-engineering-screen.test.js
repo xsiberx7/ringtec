@@ -148,3 +148,29 @@ test("RING process screen distinguishes raw elastane dtex from final tex and sho
  assert.match(source,/Ham elastan teorik tüketimi/);
  assert.match(source,/Final tex giriş farkı/);
 });
+
+
+test("RING process chain cross-checks ring and balloon boundary peripheral reference speeds",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,ringDiameterMm:"40",balloonMaxDiameterMm:"80"}).result;
+ assert.equal(r.geometryKinematics.diameterRatio,2);
+ assert.equal(r.geometryKinematics.speedRatio,2);
+ assert.ok(Math.abs(r.geometryKinematics.balloonBoundarySpeedMPerSec/r.geometryKinematics.ringReferenceSpeedMPerSec-2)<1e-12);
+ assert.ok(Math.abs(r.closure.ringBalloonSpeedRatioDifference)<1e-12);
+ assert.ok(r.geometryKinematics.balloonBoundaryCircumferenceM>r.geometryKinematics.ringCircumferenceReferenceM);
+});
+
+test("RING ring-balloon geometry inputs are optional but must be supplied as a pair",()=>{
+ const engine=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(engine,input).result.geometryKinematics,null);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,ringDiameterMm:"40"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,balloonMaxDiameterMm:"80"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,ringDiameterMm:"0",balloonMaxDiameterMm:"80"}));
+});
+
+test("RING process screen exposes ring-balloon reference speed comparison with limitations",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Bilezik çapı \(mm · isteğe bağlı\)/);
+ assert.match(source,/Maksimum balon çapı \(mm · isteğe bağlı\)/);
+ assert.match(source,/Balon maksimum çap sınırında hız/);
+ assert.match(source,/gerçek kopça\/ iplik hızı veya balon kararlılığı değildir/);
+});
