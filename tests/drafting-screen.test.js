@@ -73,3 +73,11 @@ test("drafting screen renders trace and local history controls for both workflow
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-drafting-history/);
 });
+
+
+test("drafting history is scoped to forward and reverse drafting workflows", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /readCalculationHistory\(storage, "ring\.draft\.\*"\)/);
+  assert.match(source, /clearCalculationHistory\(storage, "ring\.draft\.\*"\)/);
+});
