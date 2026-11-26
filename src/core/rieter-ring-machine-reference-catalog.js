@@ -158,6 +158,94 @@ const REFERENCES = [
       compactingDevices: ["COMPACTdrum", "COMPACTapron", "COMPACTeasy"],
       note: "Optional compacting devices enable compact yarn production on this ring machine; they do not reclassify G 38 as a K-series compact spinning machine."
     }
+  },
+  {
+    manufacturer: "Rieter",
+    machineFamily: "RING",
+    technology: "ring",
+    model: "G 37",
+    sourceRecords: [
+      {
+        id: "g37-brochure-v7-tr",
+        sourceType: "manufacturer-official-brochure",
+        title: "Rieter G 37 Ring İplik Makinası",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-37-ring-spinning-machine-brochure-3218-v7-99472-tr.pdf",
+        revision: "V7, Turkish",
+        accessedAt: "2026-11-27",
+        specifications: [
+          { key: "cottonYarnCount", value: "90–3.7", unit: "tex; Nm 11–270; Ne 6.5–160" },
+          { key: "manMadeFiberAndBlendYarnCount", value: "60–3.7", unit: "tex; Nm 17–270; Ne 10–160" },
+          { key: "twistRange", value: "400–3000", unit: "T/m" },
+          { key: "mechanicalDraft", value: "12–95", unit: "fold" },
+          { key: "technologicalDraft", value: "12–80", unit: "fold" },
+          { key: "maximumSpindlesAt70mmGauge", value: 1824, unit: "spindles" },
+          { key: "maximumSpindlesAt75mmGauge", value: 1632, unit: "spindles" },
+          { key: "minimumSpindles", value: 288, unit: "spindles", qualification: "144 on request" },
+          { key: "spindlesPerSection", value: 48, unit: "spindles" },
+          { key: "spindleGauge", value: "70 / 75", unit: "mm" },
+          { key: "ringDiameterAt70mmGauge", value: "34 / 36 / 38 / 40 / 42 / 45", unit: "mm" },
+          { key: "ringDiameterAt75mmGauge", value: "42 / 45 / 48 / 51 / 54", unit: "mm", qualification: "54 mm shown in parentheses in brochure" },
+          { key: "tubeLengthAt70mmGauge", value: "180–230", unit: "mm" },
+          { key: "tubeLengthAt75mmGauge", value: "220–250", unit: "mm" },
+          { key: "maximumSpindleSpeedWithHPS28OrLENA28", value: 28000, unit: "rpm", qualification: "up to; spindle/package applicability must be verified" },
+          { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" },
+          { key: "mainsVoltage", value: "380–440", unit: "V" },
+          { key: "mainsFrequency", value: "50 / 60", unit: "Hz" },
+          { key: "ringRailDrive", value: 1.75, unit: "kW" },
+          { key: "requiredUnderpressure", value: "50–200", unit: "Pa" }
+        ],
+        variants: [
+          {
+            id: "SE",
+            name: "Semi-electronic",
+            specifications: [
+              { key: "yarnCountCotton", value: "Ne 6.5–160" },
+              { key: "yarnCountManMadeFiberAndBlends", value: "Ne 10–160" },
+              { key: "twistRange", value: "400–3000", unit: "T/m" },
+              { key: "mechanicalDraft", value: "12–95", unit: "fold" },
+              { key: "technologicalDraft", value: "12–80", unit: "fold" }
+            ]
+          }
+        ],
+        equipmentNotes: [
+          "G 37 is described in the Rieter ring-spinning portfolio as a semi-electronic ring spinning machine.",
+          "Optional COMPACTdrum, COMPACTeasy and other compacting devices do not change the base machine classification from ring.",
+          "The brochure lists a separate G 37 1200 economic configuration: 70 mm gauge, maximum 1,200 spindles, Ne 20–80 (Ne 10–80 optional), Novibra HPS 20 at up to 20,000 rpm, single-sided suction without inverter and 55 kW main motor.",
+          "The G 37 1200 configuration is distinct from the general G 37 brochure maxima and must not be conflated with them.",
+          "Exhaust-air flow and suction power depend on spindle count and suction configuration; published points are not universal defaults."
+        ]
+      },
+      {
+        id: "g37-brochure-v7-en",
+        sourceType: "manufacturer-official-brochure",
+        title: "Rieter Ring Spinning Machine G 37",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-37-ring-spinning-machine-brochure-3218-v7-99473-en.pdf",
+        revision: "V7, English",
+        accessedAt: "2026-11-27",
+        specifications: [
+          { key: "maximumSpindlesAt70mmGauge", value: 1824, unit: "spindles" },
+          { key: "maximumSpindlesAt75mmGauge", value: 1632, unit: "spindles" },
+          { key: "maximumSpindleSpeedWithHPS28OrLENA28", value: 28000, unit: "rpm", qualification: "up to" },
+          { key: "exhaustAirAt1200SpindlesSingleSided", value: 6910, unit: "m³/h" },
+          { key: "exhaustAirAt1632SpindlesSingleOrDoubleSided", value: 9400, unit: "m³/h" },
+          { key: "exhaustAirAt1824SpindlesDoubleSided", value: 10510, unit: "m³/h" },
+          { key: "exhaustAirAt1824SpindlesWithECOrizedSingleSided", value: 7220, unit: "m³/h" }
+        ],
+        equipmentNotes: [
+          "English V7 brochure independently confirms the main technological and machine data recorded in the Turkish V7 brochure.",
+          "The G 37 1200 economic configuration is a separate configuration and uses a 20,000 rpm spindle limit."
+        ]
+      },
+      {
+        id: "g37-ring-portfolio-v2",
+        sourceType: "manufacturer-official-portfolio-brochure",
+        title: "The Rieter Ring Spinning Portfolio",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/ring-spinning/rieter-ring-spinning-portfolio-3421-v2-95350-en.pdf",
+        revision: "V2",
+        accessedAt: "2026-11-27",
+        evidenceScope: "Rieter describes G 37 as a semi-electronic ring spinning machine and describes the separate 1,200-spindle economic configuration."
+      }
+    ]
   }
 ];
 
