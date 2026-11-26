@@ -45,6 +45,6 @@ test("all three package geometry calculations are registered in the canonical en
 
 test("package geometry rejects overflowed and underflowed derived values", () => {
   assert.throws(() => ringPackageAnnularVolumeM3({ outerDiameterMm: Number.MAX_VALUE, coreDiameterMm: 1, usableWidthMm: 1000 }));
-  assert.throws(() => ringPackageCapacityKg({ outerDiameterMm: 200, coreDiameterMm: 80, usableWidthMm: 150, apparentBulkDensityKgM3: Number.MAX_VALUE }));
+  assert.throws(() => ringPackageCapacityKg({ outerDiameterMm: 200, coreDiameterMm: 80, usableWidthMm: 1_000_000, apparentBulkDensityKgM3: Number.MAX_VALUE }));
   assert.throws(() => ringPackageFillPercent({ outerDiameterMm: 200, coreDiameterMm: 80, usableWidthMm: 150, apparentBulkDensityKgM3: 350, measuredNetYarnMassKg: Number.MAX_VALUE }));
 });
