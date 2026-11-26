@@ -118,6 +118,7 @@ test("mass-flow closure is zero when roller draft equals the tex draft", () => {
 });
 
 test("drafting screen explains the theoretical mass-flow boundary", async () => {
+  const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
   assert.match(source, /Fitil giriş kütle akışı/);
   assert.match(source, /ideal ve kayıpsız akış varsayımıyla/);
