@@ -563,3 +563,8 @@ Cross-check roving tex, total draft, feed speed and delivered sheath-component t
 ## Stage 152 — integrated fitil, elastane and core-yarn mass balance
 
 Add cross-module regression scenarios linking roving tex and draft to the final sheath tex, elastane undrafted tex and draft to final elastane tex, and both component feeds to final yarn production. Reconcile efficiency-adjusted component outputs with core-yarn consumption and keep explicit roving waste as an additional feed requirement rather than silently changing final yarn composition. Preserve all existing permanent Fitil and Elastane modules; do not infer machine-specific operating settings.
+
+
+## Stage 153 — ring yarn count and core-yarn component count conversion
+
+Connect core-yarn component calculations to the existing canonical Nm, Ne, tex and dtex conversion helpers. Add direct count-unit conversion, final-count-to-component mass-share decomposition, and mixed-unit sheath/undrafted-elastane inputs that reconstruct final core-yarn tex and output count. Keep component count values explicitly labelled as tex-equivalent count representations, preserve final-versus-undrafted elastane semantics, and reject invalid, overflowed or underflowed conversions through the shared guards. Add round-trip, mass-share and mixed-unit regression tests; do not duplicate unit formulas or infer machine settings.
