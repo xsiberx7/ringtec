@@ -184,3 +184,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Restore preflight receipt history chain (Stage 117)
 `createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(receipts)` creates an immutable, ordered chain over verified Stage 116 receipts. Each link binds its index, previous link fingerprint, exact receipt fingerprint, operation ID and review timestamp. `verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(history, receipts)` verifies chain continuity and exact receipt correspondence. Both APIs cap history at 1,000 entries, reject unsafe accessors, duplicate operation IDs and decreasing review times, and support an empty genesis chain. FNV-1a is non-cryptographic: this is an in-memory consistency signal, not reviewer authentication, durable persistence or restore execution.
+
+
+### Restore preflight receipt history archive (Stage 118)
+`exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(history, receipts)` exports a verified Stage 117 chain together with its compact Stage 116 receipts. `importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized)` enforces a 1 MiB limit, validates the versioned envelope fingerprint, verifies each receipt and the complete ordered chain, and returns deeply frozen data. This is a portable JSON archive, not durable persistence, reviewer authentication, a cryptographic signature or restore execution.

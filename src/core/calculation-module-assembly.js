@@ -2363,3 +2363,57 @@ export function verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePr
     return Object.freeze({valid:false,receiptsValid:false,reason:"invalid-history-input",message:error.message});
   }
 }
+
+
+const BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_FORMAT="ringtex-restore-preflight-receipt-history";
+const MAX_BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_CHARS=1024*1024;
+
+/** Exports a validated receipt history and its receipts as a bounded JSON archive. */
+export function exportCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(history,receipts) {
+  const verification=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(history,receipts);
+  if(!verification.valid) throw new Error("Cannot export an invalid restore preflight receipt history.");
+  const entries=snapshotArray(receipts,"Restore preflight receipt history archive receipts");
+  const body={
+    schemaVersion:1,format:BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_FORMAT,
+    history,receipts:entries
+  };
+  const archive={...body,integrity:{
+    algorithm:"fnv1a-32-canonical-json",fingerprint:catalogueIntegrityFingerprint(body)
+  }};
+  const serialized=stableCatalogueSerialize(archive);
+  if(serialized.length>MAX_BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_CHARS) {
+    throw new Error("Restore preflight receipt history archive exceeds the 1 MiB limit.");
+  }
+  return serialized;
+}
+
+/** Imports and verifies a bounded receipt-history archive without executing or persisting it. */
+export function importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchive(serialized) {
+  if(typeof serialized!=="string"||serialized.length===0||
+    serialized.length>MAX_BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_CHARS) {
+    throw new Error("Restore preflight receipt history archive has an invalid serialized size.");
+  }
+  let parsed;
+  try { parsed=JSON.parse(serialized); }
+  catch(error) { throw new Error("Restore preflight receipt history archive contains invalid JSON."); }
+  const archive=readApprovalRecord(parsed,["schemaVersion","format","history","receipts","integrity"],"Restore preflight receipt history archive");
+  if(archive.schemaVersion!==1||archive.format!==BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_FORMAT) {
+    throw new Error("Restore preflight receipt history archive format or schema is unsupported.");
+  }
+  const integrity=readApprovalRecord(archive.integrity,["algorithm","fingerprint"],"Restore preflight receipt history archive integrity");
+  const body={schemaVersion:archive.schemaVersion,format:archive.format,history:archive.history,receipts:archive.receipts};
+  if(integrity.algorithm!=="fnv1a-32-canonical-json"||
+    catalogueIntegrityFingerprint(body)!==integrity.fingerprint) {
+    throw new Error("Restore preflight receipt history archive fingerprint mismatch.");
+  }
+  const receipts=snapshotArray(archive.receipts,"Restore preflight receipt history archive receipts");
+  const verification=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(archive.history,receipts);
+  if(!verification.valid) throw new Error("Restore preflight receipt history archive chain verification failed: "+verification.reason);
+  const frozenReceipts=Object.freeze(receipts.map(receipt=>freezeParsedArchiveValue(receipt)));
+  const frozenHistory=freezeParsedArchiveValue(archive.history);
+  return Object.freeze({
+    schemaVersion:1,valid:true,format:BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY_ARCHIVE_FORMAT,
+    receiptCount:frozenReceipts.length,history:frozenHistory,receipts:frozenReceipts,
+    integrity:Object.freeze({algorithm:integrity.algorithm,fingerprint:integrity.fingerprint})
+  });
+}
