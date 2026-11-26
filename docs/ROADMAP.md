@@ -16,6 +16,12 @@ Release gates: Rieter RING-only scope, formula authority, exact units, explicit 
 
 
 ## Stage 137 — drafting calculation trace and local history
+## Stage 138 — target production calculation trace and local history
+
+Extend the theoretical pre-run target production planner with immutable trace metadata for yarn-count conversion and every canonical target-plan formula. Show calculation ID, formula, version, inputs, unit, source and assumptions. Save the explicit user-entered scenario values and required-team result in the bounded device-local history, with a clear-history control. Preserve the existing canonical formulas and keep the feature strictly theoretical; do not add machine defaults, operating recommendations or live production management.
+
+
+
 Add immutable trace output to the forward three-roller drafting workflow and reverse target-draft RPM workflow. Surface each canonical formula, version, inputs, unit, source and assumptions. Store each workflow result with its explicit user-entered values in the existing bounded device-local history, with a clear-history control. Validate positive inputs and reject an impossible break-draft target that is not below total draft. Do not add machine defaults or operating recommendations.
 
 
