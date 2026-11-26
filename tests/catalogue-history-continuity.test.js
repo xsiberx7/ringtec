@@ -914,7 +914,7 @@ test("backup series audit reports shorter prefixes and divergent histories witho
   const a=catalogue("Fixture"),b=catalogue("Fixture v2","1.0.1"),c=catalogue("Fixture v3","1.0.2"),d=catalogue("Alternate v3","1.0.3");
   const full=[record(a,b),record(b,c)];
   const shorter=[full[0]];
-  const divergent=[record(a,b),record(b,d)];
+  const divergent=[record(a,d)];
   const report=compareCalculationCatalogueHistoryBackupSeries([
     {capturedAt:100,serialized:exportCalculationCatalogueHistoryArchive(full,createCalculationCatalogueHistoryChain(full))},
     {capturedAt:200,serialized:exportCalculationCatalogueHistoryArchive(shorter,createCalculationCatalogueHistoryChain(shorter))},
