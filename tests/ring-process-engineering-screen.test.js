@@ -87,6 +87,13 @@ test("RING process chain closes fitil and yarn mass flow through canonical formu
  assert.ok(Math.abs(r.result.rovingBalance.yarnProductionKgPerHour-24)<1e-10);
  assert.ok(Math.abs(r.result.rovingBalance.massFlowDifferenceKgPerHour)<1e-10);
  assert.ok(r.result.rovingBalance.relativeDifferencePercent<1e-10);
+ const measured=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12"});
+ assert.equal(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedSpeedMMin,12);
+ assert.equal(measured.result.rovingBalance.measuredFeedAnalysis.measuredDraft,0.6);
+ assert.ok(Math.abs(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedImpliedConsumptionKgPerHour-21.6)<1e-10);
+ assert.ok(Math.abs(measured.result.rovingBalance.measuredFeedAnalysis.measuredFeedMassFlowDifferenceKgPerHour+2.4)<1e-10);
+ assert.ok(Math.abs(measured.result.closure.rovingMeasuredFeedMassFlowDifferenceKgPerHour+2.4)<1e-10);
+ assert.ok(measured.traces.some(t=>t.calculationId==="ring.roving.consumption"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.total-draft"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.feed-speed"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.consumption"));
@@ -97,6 +104,8 @@ test("RING process fitil mass-balance input remains optional and validates draft
  const engine=createRieterRingCalculationEngine();
  const baseline=calculateRingProcessChain(engine,input).result;
  assert.equal(baseline.rovingBalance,null);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingMeasuredFeedSpeedMMin:"12"}),/fitil tex değeri de girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"0"}),/pozitif sayı/);
  assert.deepEqual(Object.keys(baseline.closure),[
   "nmTexDifference","neTexDifference","twistDeliveryDifference",
   "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference",
@@ -115,6 +124,8 @@ test("RING process engineering screen exposes optional fitil and yarn mass-flow 
  const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
  assert.match(source,/Fitil numarası \(tex · isteğe bağlı\)/);
  assert.match(source,/Fitil–iplik kütle akışı farkı/);
+ assert.match(source,/Ölçülen fitil besleme hızı/);
+ assert.match(source,/Ölçülen beslemeden türetilen çekim/);
  assert.match(source,/verim %100 ve fire %0/);
 });
 
