@@ -95,7 +95,7 @@ function validateDependencies(modules) {
   }
 }
 
-export function flattenCalculationModules(modules) {
+function assembleCalculationModules(modules) {
   const moduleEntries = snapshotArray(modules, "Calculation modules");
   const moduleNames = new Set();
   const preparedModules = moduleEntries.map((rawModule) => {
@@ -123,10 +123,12 @@ export function flattenCalculationModules(modules) {
   validateDependencies(preparedModules);
   const owners = new Map();
   const definitions = [];
+  const inventory = [];
 
   for (const module of preparedModules) {
     const { name, rawDefinitions } = module;
     const entries = snapshotArray(rawDefinitions, "Calculation module definitions for " + name);
+    const calculationIds = [];
 
     for (const definition of entries) {
       const id = readDefinitionId(definition, name);
@@ -138,8 +140,33 @@ export function flattenCalculationModules(modules) {
         throw new Error('Duplicate calculation id "' + id + '" in modules "' + previousOwner + '" and "' + name + '".');
       }
       owners.set(id, name);
+      calculationIds.push(id);
       definitions.push(definition);
     }
+    inventory.push(Object.freeze({
+      name,
+      dependsOn: Object.freeze([...module.dependsOn]),
+      calculationIds: Object.freeze(calculationIds),
+      calculationCount: calculationIds.length
+    }));
   }
-  return Object.freeze(definitions);
+  return Object.freeze({
+    modules: Object.freeze(inventory),
+    definitions: Object.freeze(definitions),
+    moduleCount: inventory.length,
+    calculationCount: definitions.length
+  });
+}
+
+export function flattenCalculationModules(modules) {
+  return assembleCalculationModules(modules).definitions;
+}
+
+export function describeCalculationModules(modules) {
+  const assembly = assembleCalculationModules(modules);
+  return Object.freeze({
+    modules: assembly.modules,
+    moduleCount: assembly.moduleCount,
+    calculationCount: assembly.calculationCount
+  });
 }

@@ -260,3 +260,7 @@ Validate module lists, per-module definition lists, module descriptors and calcu
 
 ## Stage 82 — calculation module dependency integrity
 Support explicit module-level `dependsOn` declarations. Reject unknown, repeated, self and cyclic dependencies, and require dependencies to appear before dependent modules without silently reordering registration. Validate dependency arrays through own data descriptors. Do not infer formula dependencies or change existing calculation definitions.
+
+
+## Stage 83 — immutable module ownership inventory
+Expose a frozen descriptive inventory from the validated module assembly: module names, explicit dependencies, ordered calculation IDs, per-module counts and aggregate counts. Keep formula bodies, input schemas and executor functions out of the inventory. Generate it from the same validation path as registration so invalid graphs or duplicate ownership cannot be described as valid.

@@ -45,3 +45,7 @@ Module assembly now snapshots arrays and reads module descriptors and calculatio
 
 ## Calculation module dependency integrity (Stage 82)
 Module descriptors may declare explicit `dependsOn` module names. Assembly validates that every dependency exists, is unique, is not self-referential, and does not participate in a cycle. A dependency must be declared before its dependent, so the existing registration order remains deterministic and is never silently rearranged. Dependency arrays are validated using own data descriptors and reject sparse, decorated or accessor-backed entries. Current modules without declared dependencies retain their existing order; no formula relationships are inferred.
+
+
+## Immutable module ownership inventory (Stage 83)
+The assembly layer exposes a read-only module inventory derived from the same validated assembly pass used for registration. Each module entry reports its stable name, declared dependencies, ordered calculation IDs and count; the top-level snapshot reports module and calculation totals. It intentionally excludes formula bodies, input schemas and executor functions. All inventory levels and arrays are frozen, and invalid ownership/dependency graphs cannot produce an inventory.

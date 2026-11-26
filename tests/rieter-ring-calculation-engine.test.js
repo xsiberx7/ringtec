@@ -214,3 +214,37 @@ test("module assembly rejects unsafe dependency arrays without invoking accessor
  ]), /enumerable data properties/);
  assert.equal(called, false);
 });
+
+
+test("module inventory exposes immutable ownership metadata without calculation definitions", async () => {
+ const { describeCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ const inventory = describeCalculationModules([
+  { name: "base", definitions: [{ id: "ring.base.a" }, { id: "ring.base.b" }] },
+  { name: "derived", dependsOn: ["base"], definitions: [{ id: "ring.derived.a" }] }
+ ]);
+ assert.equal(inventory.moduleCount, 2);
+ assert.equal(inventory.calculationCount, 3);
+ assert.deepEqual(inventory.modules.map(({ name }) => name), ["base", "derived"]);
+ assert.deepEqual(inventory.modules[0].calculationIds, ["ring.base.a", "ring.base.b"]);
+ assert.deepEqual(inventory.modules[1].dependsOn, ["base"]);
+ assert.equal(inventory.modules[0].calculationCount, 2);
+ assert.equal(Object.hasOwn(inventory.modules[0], "definitions"), false);
+ assert.equal(Object.hasOwn(inventory.modules[0], "calculate"), false);
+ assert.ok(Object.isFrozen(inventory));
+ assert.ok(Object.isFrozen(inventory.modules));
+ assert.ok(Object.isFrozen(inventory.modules[0]));
+ assert.ok(Object.isFrozen(inventory.modules[0].dependsOn));
+ assert.ok(Object.isFrozen(inventory.modules[0].calculationIds));
+ assert.throws(() => inventory.modules[0].calculationIds.push("ring.injected"), TypeError);
+});
+
+test("module inventory rejects duplicate owners and invalid dependency graphs", async () => {
+ const { describeCalculationModules } = await import("../src/core/calculation-module-assembly.js");
+ assert.throws(() => describeCalculationModules([
+  { name: "one", definitions: [{ id: "ring.shared" }] },
+  { name: "two", definitions: [{ id: "ring.shared" }] }
+ ]), /Duplicate calculation id/);
+ assert.throws(() => describeCalculationModules([
+  { name: "one", dependsOn: ["missing"], definitions: [] }
+ ]), /Unknown calculation module dependency/);
+});
