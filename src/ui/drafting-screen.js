@@ -543,7 +543,7 @@ export function renderDraftingScreen(engine, app) {
           return `<tr><td>${label}</td><td>${fmt(item.declaredMin)} – ${fmt(item.declaredMax)} ${unit}</td><td>${fmt(item.min)} – ${fmt(item.max)} ${unit}</td><td>${item.expandsDeclaredRange ? "Evet" : "Hayır"}</td></tr>`;
         }).join("")}
         </tbody></table></div>
-        <p class="hint">Çapraz doğrulama, ölçülen örneklerin gözlenen min–maks zarfını deterministik olarak yeniden hesaplar; ölçüm yapılmayan girdilerde kullanıcı belirsizlik aralığını korur. Gözlenen zarfın tanımlı aralığı aşması bir inceleme işaretidir, otomatik hata veya proses uygunsuzluğu değildir. Örnek min–maks değerleri gerçek fiziksel sınır, güven aralığı ya da ölçüm belirsizliği bütçesi sayılmaz. Bu sonuçlar istatistiksel kapsama faktörü, kalibrasyon veya makine toleransı üretmez. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
+        <p class="hint">Çapraz doğrulama, ölçülen örneklerin gözlenen min–maks zarfını deterministik olarak yeniden hesaplar; ölçüm yapılmayan girdilerde kullanıcı belirsizlik aralığını korur. Gözlenen zarfın tanımlı aralığı aşması bir inceleme işaretidir, otomatik hata veya proses uygunluk kararı değildir. Örnek min–maks değerleri gerçek fiziksel sınır, güven aralığı ya da ölçüm belirsizliği bütçesi sayılmaz. Bu sonuçlar istatistiksel kapsama faktörü, kalibrasyon veya makine toleransı üretmez. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
       measurementOutput.hidden = false;
     } catch (err) {
       measurementError.textContent = err instanceof Error ? err.message : "Ölçüm raporu oluşturulamadı.";
