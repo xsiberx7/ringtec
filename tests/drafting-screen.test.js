@@ -724,3 +724,38 @@ test("measurement report explains moving average and adjacent changes", async ()
   assert.match(source, /ardışık değişim değerleri/);
   assert.match(source, /hiçbir ölçüm çıkarılmaz/);
 });
+
+
+test("measurement sequence trend reports lag-one autocorrelation for serial patterns", () => {
+  const increasing = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2;3;4;5"
+  }).rows[0].sequenceTrend;
+  assert.ok(Math.abs(increasing.lagOneAutocorrelation - 1) < 1e-12);
+  const alternating = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;3;1;3;1"
+  }).rows[0].sequenceTrend;
+  assert.ok(alternating.lagOneAutocorrelation < -0.9);
+  const constant = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"2;2;2;2"
+  }).rows[0].sequenceTrend;
+  assert.equal(constant.lagOneAutocorrelation, null);
+});
+
+test("lag-one autocorrelation is unavailable for short or constant adjacent sequences", () => {
+  const two = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"100;101"
+  }).rows[0].sequenceTrend;
+  assert.equal(two.lagOneAutocorrelation, null);
+  const three = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"100;100;101"
+  }).rows[0].sequenceTrend;
+  assert.ok(Number.isFinite(three.lagOneAutocorrelation));
+});
+
+test("measurement report explains lag-one autocorrelation limits", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Ardışık ilişki \(lag-1\)/);
+  assert.match(source, /lagOneAutocorrelation/);
+  assert.match(source, /istatistiksel anlamlılık, kontrol sınırı veya nedensellik kanıtı değildir/);
+});
