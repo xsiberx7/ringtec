@@ -130,3 +130,21 @@ test("core-yarn composition and consumption reject non-finite derived results", 
     deliverySpeedMMin: Number.MAX_VALUE, spindleCount: 1000
   }), /sonlu/);
 });
+
+
+test('özlü iplik toplam üretimi kılıf ve elastan tüketiminin toplamına eşittir',()=>{
+ for(const input of [
+  {sheathTex:19,finalElastaneTex:1,deliverySpeedMMin:20,spindleCount:1000,efficiencyPercent:90},
+  {sheathTex:28.5,finalElastaneTex:2,deliverySpeedMMin:24,spindleCount:800,efficiencyPercent:87},
+  {sheathTex:9.6,finalElastaneTex:0.8,deliverySpeedMMin:30,spindleCount:1200,efficiencyPercent:95}
+ ]){
+  const result=coreYarnComponentConsumption(input);
+  const production=ringYarnProductionKgPerHour({
+   yarnTex:input.sheathTex+input.finalElastaneTex,
+   deliverySpeedMMin:input.deliverySpeedMMin,spindleCount:input.spindleCount,
+   efficiencyPercent:input.efficiencyPercent
+  });
+  assert.ok(Math.abs(result.totalKgPerHour-production.scenarioKgPerHour)<1e-10);
+  assert.ok(Math.abs(result.sheathKgPerHour+result.elastaneKgPerHour-result.totalKgPerHour)<1e-12);
+ }
+});
