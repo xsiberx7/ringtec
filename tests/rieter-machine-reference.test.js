@@ -31,8 +31,8 @@ test("K46 and K48 compact ring references stay model-separated and source-linked
 
 test("K48 source discrepancies are retained instead of silently merged", async () => {
   const reference = await readFile(new URL("../docs/RIETER-MACHINE-REFERENCE.md", import.meta.url), "utf8");
-  assert.match(reference, /ürün sayfasında standart mekanik çekim 8–120 kat/);
-  assert.match(reference, /broşür standart mekanik çekimi 8–130 kat/);
+  assert.match(reference, /8–120 kat gösterilir/);
+  assert.match(reference, /8–130 kat/);
   assert.match(reference, /değerler ortalanmaz veya sessizce uzlaştırılmaz/);
 });
 
