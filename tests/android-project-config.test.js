@@ -29,7 +29,7 @@ test("Android manifest configuration is idempotent", () => {
 });
 
 test("Android manifest refuses ambiguous or invalid launcher activities", () => {
-  assert.throws(() => configureMainActivityManifest(manifest.replace('android:exported="true"', 'android:exported="false"')), /export/);
+  assert.throws(() => configureMainActivityManifest(manifest.replace('android:exported="true"', 'android:exported="false"')), /aktar/);
   assert.throws(() => configureMainActivityManifest(manifest.replace("android.intent.category.LAUNCHER", "android.intent.category.DEFAULT")), /başlatıcı/);
   assert.throws(() => configureMainActivityManifest(manifest + manifest), /Tek bir/);
 });
