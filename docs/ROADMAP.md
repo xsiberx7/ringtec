@@ -649,3 +649,8 @@ Kovaryans destekli birinci dereceden hata yayılımına, korelasyon matrisinin C
 ## Stage 170 — sayısal türev adım kararlılığı ve yakınsama göstergesi
 
 Çekim ölçüm hata yayılımındaki merkezî fark türevlerini beş bağıl adım büyüklüğünde (1e-3, 3e-4, 1e-4, 3e-5, 1e-5) yeniden hesapla. En küçük adımın türevini mevcut birinci dereceden kovaryans/RSS hesabında kullan; ardışık adımlar arasındaki en büyük bağıl türev farkını her çıktı için raporla. Bu fark sayısal adım duyarlılığına ilişkin tanısal göstergedir; evrensel tolerans, doğruluk garantisi veya otomatik kabul/red kararı değildir. Simetrik 2n kontrolü, ölçüm korelasyonları, 256 köşe analizi ve mevcut hesaplama modülleri korunur.
+
+
+## Stage 171 — kovaryans katkı bütçesi ve ölçüm değişkenliği ayrıştırması
+
+Birinci dereceden hata yayılımı raporunda her çıktı için bağımsız varyans toplamını, bunun standart sapma karşılığını ve korelasyon/kovaryans terimlerinin varyans üzerindeki net düzeltmesini ayrı göster. Kovaryans düzeltmesini bağımsız varyans toplamına göre yüzde olarak raporla; pozitif ve negatif etkinin birleşik standart sonucu hangi yönde değiştirdiğini açıkla. Korelasyon girilmediğinde düzeltme sıfır olmalı ve mevcut RSS sonucu değişmemeli. Bu ayrıştırma ölçüm belirsizliği bütçesinin yalnızca mevcut tekrarlı ölçüm girdileri ve kullanıcı tarafından sağlanan korelasyonlarla sınırlı yaklaşık bileşenidir; sistematik etkileri, kalibrasyonu veya tam belirsizlik bütçesini kapsamaz.
