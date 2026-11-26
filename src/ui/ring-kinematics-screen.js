@@ -1,6 +1,6 @@
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
-const readNumber = value => Number(String(value).trim().replace(",", "."));
+import { positiveNumber } from "../core/validators.js";
 
 export function renderRingKinematicsScreen(engine, app) {
   app.innerHTML = `
@@ -27,7 +27,7 @@ export function renderRingKinematicsScreen(engine, app) {
     output.hidden = true;
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
-      const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, readNumber(value)]));
+      const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, positiveNumber(value, key === "ringDiameterMm" ? "Bilezik çapı" : "İğ devri")]));
       const circumference = engine.run("ring.kinematics.circumference", { ringDiameterMm: values.ringDiameterMm }).value;
       const frequency = engine.run("ring.kinematics.spindle-frequency", { spindleRpm: values.spindleRpm }).value;
       const angularVelocity = engine.run("ring.kinematics.angular-velocity", { spindleRpm: values.spindleRpm }).value;
