@@ -361,3 +361,14 @@ test("engine lookup and execution reject invalid calculation IDs before coercion
  assert.equal(engine.has("ring.test.id-boundary"),true);
  assert.equal(engine.has("ring.test.missing"),false);
 });
+
+
+test("engine identifier APIs enforce canonical lowercase segmented IDs",()=>{
+ const engine=createCalculationEngine();
+ assert.throws(()=>engine.register(definition("Ring.test.uppercase")),/Calculation id must use lowercase/);
+ assert.throws(()=>engine.get("ring..invalid"),/Calculation id must use lowercase/);
+ assert.throws(()=>engine.has("ring/invalid"),/Calculation id must use lowercase/);
+ assert.throws(()=>engine.run("ring_test_invalid",{tex:1}),/Calculation id must use lowercase/);
+ engine.register(definition("ring.valid-id.v2"));
+ assert.equal(engine.has("ring.valid-id.v2"),true);
+});

@@ -87,3 +87,7 @@ The engine factory now accepts a plain options record and validates its own prop
 
 ## Calculation identifier boundary (Stage 68)
 All public registry lookup, presence-check and execution paths require a nonblank primitive string calculation ID. This prevents accidental coercion of objects or other values at error-reporting boundaries and keeps the identifier contract consistent with registration. Invalid IDs are rejected before lookup; unknown but well-formed string IDs retain the established null/false/unknown-calculation behavior. No formula, unit, machine assumption or operational workflow changes.
+
+
+## Canonical calculation ID grammar (Stage 69)
+Calculation IDs are lowercase, begin with a letter, and use dot- or hyphen-separated alphanumeric segments. Registration, lookup, presence checks and execution share this grammar. Invalid punctuation, whitespace, control characters and uppercase IDs are rejected rather than normalized, so stored identity and caller references remain exact and deterministic. Existing canonical RINGTEX IDs follow this format.

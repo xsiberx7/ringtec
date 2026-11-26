@@ -62,7 +62,9 @@ function requireNonblankText(value, field) {
 }
 
 function requireCalculationId(id) {
-  requireNonblankText(id, "Calculation id");
+  if (typeof id !== "string" || !/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(id)) {
+    throw new Error("Calculation id must use lowercase dot/hyphen-separated identifier segments.");
+  }
 }
 
 export function validateInputSchema(inputs) {
@@ -114,7 +116,7 @@ export function registerCalculation(registry, definition) {
   const state = stateFor(registry);
   const safeDefinition = snapshotRecord(definition, "Calculation definition", DEFINITION_KEYS);
   const { id, label, domain, inputs, outputUnit, formula, version, source, assumptions, calculate } = safeDefinition;
-  requireNonblankText(id, "Calculation id");
+  requireCalculationId(id);
   requireNonblankText(label, "Calculation label");
   requireNonblankText(outputUnit, "Calculation output unit");
   requireNonblankText(formula, "Calculation formula");

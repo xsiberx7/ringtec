@@ -204,3 +204,7 @@ Validate the engine factory options as a plain own-data record before reading va
 
 ## Stage 68 — calculation identifier boundary audit
 Require primitive nonblank string identifiers for registry lookup, presence checks and execution. Reject objects, symbols, numbers, null and blank strings before lookup or error formatting; prove hostile string-coercion hooks are never invoked. Preserve valid and unknown string-ID behavior. No formulas, units, machine settings or operational data are changed.
+
+
+## Stage 69 — canonical calculation identifier grammar
+Enforce one exact lowercase segmented identifier grammar at registration and all public lookup/execution boundaries. Reject uppercase, whitespace, control characters, repeated/leading/trailing separators and unsupported punctuation without silently normalizing IDs. Verify representative canonical RINGTEX IDs remain valid. No formulas, units, machine assumptions or operational data are changed.

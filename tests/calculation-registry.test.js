@@ -252,3 +252,22 @@ test("registry lookup and execution require primitive nonblank calculation IDs w
  assert.equal(hasCalculation(registry,definition.id),true);
  assert.equal(hasCalculation(registry,"ring.test.missing"),false);
 });
+
+
+test("registration accepts only canonical lowercase segmented calculation IDs", () => {
+ const registry=createCalculationRegistry();
+ for(const id of [
+  "Ring.test.uppercase",
+  "ring..double-dot",
+  "ring.-leading-separator",
+  "ring.trailing-",
+  " ring.test.space",
+  "ring/test/slash",
+  "ring_test_underscore",
+  "ring.test\ncontrol"
+ ]) assert.throws(()=>registerCalculation(registry,{...definition,id}),/Calculation id must use lowercase/);
+ for(const id of ["ring.valid","ring.roving.count-to-tex","ring.v2.metric-alpha"]) {
+  const added=registerCalculation(registry,{...definition,id});
+  assert.equal(added.id,id);
+ }
+});
