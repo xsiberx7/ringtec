@@ -679,3 +679,12 @@ Her ölçüm serisinde sabit üç gözlemli kayan pencere ile hareketli ortalama
 ## Stage 176 — ölçüm serilerinde üçlü hareketli standart sapma
 
 Stage 174'teki üç gözlemli hareketli pencereye örnek standart sapmayı ekle. Her pencere için başlangıç/bitiş konumunu ve yerel örnek standart sapmayı hesapla; son pencere değerini ve gözlenen pencereler içindeki en büyük değeri raporla. Üçten az gözlemde sonuç üretme; sabit pencerede sıfır standart sapmayı koru. Bu değerler yalnızca yerel betimsel yayılım göstergesidir; proses kontrol limiti, alarm eşiği, zaman-normalleştirilmiş varyans veya makine kabul kriteri değildir. Ham ölçümler ve genel örnek standart sapması değişmeden korunur.
+
+
+## Stage 176 — üç gözlemli hareketli standart sapma
+
+Mevcut üç gözlemli hareketli ortalama pencerelerinin her biri için örnek standart sapma hesapla; son pencerenin yerel yayılımını ve en büyük hareketli standart sapmanın konumunu raporla. Üçten az gözlemde göstergeyi tanımsız bırak, sabit pencerede sıfır üret. Bu ölçüt yalnızca yerel betimsel yayılımdır; proses kontrol sınırı veya kararlılık kararı değildir. Önceki ölçüm sırası analizleri ve ham değerler korunur.
+
+## Stage 177 — tekrarlı ölçümlerde alt grup karşılaştırması
+
+Mevcut ölçüm serisi girişini geriye dönük uyumlu biçimde genişlet: noktalı virgül aynı alt gruptaki ölçümleri, dikey çizgi ayrı alt grupları ayırır. Birden fazla alt grup girildiğinde her grupta en az iki pozitif sonlu ölçüm zorunludur. Grup ortalamalarını, ortalamalar arası aralığı ve toplam ölçümlerden ağırlıklandırılmış birleştirilmiş grup içi örnek standart sapmasını hesapla; ayrıca grup ortalamalarının örnek standart sapmasını raporla. Tek gruplu eski girişlerde mevcut istatistikler değişmeden kalır ve gruplar arası kıyaslama kullanılamaz gösterilir. Sonuçlar yalnızca betimseldir; zaman eşitliği, proses kontrol grafiği, istatistiksel anlamlılık veya proses kararlılığı kararı değildir. Hiçbir ölçüm otomatik çıkarılmaz.
