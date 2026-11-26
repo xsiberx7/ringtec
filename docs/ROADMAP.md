@@ -664,3 +664,8 @@ Her ölçüm serisi için medyan ve MAD (medyan mutlak sapma) hesapla. En az ü�
 ## Stage 173 — ölçüm serilerinde sıra trendi
 
 Ölçüm değerlerinin girildiği sırayı koruyarak basit doğrusal regresyon eğimi, kesişim, R², ilk-son gözlem farkı ve yüzde değişimi hesapla. Eğimi ölçüm başına birimle raporla; artan/azalan/sabit yönünü betimsel olarak göster. Tek gözlemde trendi kullanılamaz işaretle. Bu analiz yalnızca giriş sırasını temel alır: zaman damgası, süreç nedeni, istatistiksel anlamlılık veya proses kontrol sınırı iddiası taşımaz. Önceki ortalama, standart sapma, medyan/MAD, aykırı gözlem taraması ve hesaplama girdileri korunur.
+
+
+## Stage 174 — hareketli ortalama ve ardışık ölçüm farkları
+
+Her ölçüm serisinde sabit üç gözlemli kayan pencere ile hareketli ortalama dizisi üret. Her komşu gözlem çifti için mutlak farkı ve önceki gözleme göre yüzde farkı hesapla; en büyük mutlak değişim ve en büyük mutlak yüzde değişimin konumlarını raporla. Üçten az gözlemde hareketli ortalama sunma; ardışık fark için en az iki gözlem gerekir. Bu göstergeler betimseldir, zaman/proses nedeni veya kontrol limiti çıkarımı değildir. Ham ölçümler ve önceki istatistikler değiştirilmeden korunur.
