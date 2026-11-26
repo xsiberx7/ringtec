@@ -48,3 +48,31 @@ test("calculation history can be cleared from local storage", () => {
   assert.equal(clearCalculationHistory(storage), true);
   assert.deepEqual(readCalculationHistory(storage), []);
 });
+
+
+test("calculation history reads exact categories without exposing other workflows", () => {
+  const storage = memoryStorage();
+  saveCalculationHistory(storage, entry(10, "ring.count.conversion-workflow"));
+  saveCalculationHistory(storage, entry(20, "ring.twist.calculation-workflow"));
+  saveCalculationHistory(storage, entry(30, "ring.draft.forward-workflow"));
+  assert.deepEqual(readCalculationHistory(storage, "ring.count.conversion-workflow").map(item => item.value), [10]);
+  assert.deepEqual(readCalculationHistory(storage, "ring.twist.calculation-workflow").map(item => item.value), [20]);
+});
+
+test("calculation history clears only the selected exact category", () => {
+  const storage = memoryStorage();
+  saveCalculationHistory(storage, entry(10, "ring.count.conversion-workflow"));
+  saveCalculationHistory(storage, entry(20, "ring.twist.calculation-workflow"));
+  assert.equal(clearCalculationHistory(storage, "ring.count.conversion-workflow"), true);
+  assert.deepEqual(readCalculationHistory(storage).map(item => item.value), [20]);
+});
+
+test("calculation history clears a category prefix and preserves unrelated entries", () => {
+  const storage = memoryStorage();
+  saveCalculationHistory(storage, entry(10, "ring.draft.forward-workflow"));
+  saveCalculationHistory(storage, entry(20, "ring.draft.reverse-workflow"));
+  saveCalculationHistory(storage, entry(30, "ring.twist.calculation-workflow"));
+  assert.equal(clearCalculationHistory(storage, "ring.draft.*"), true);
+  assert.deepEqual(readCalculationHistory(storage).map(item => item.value), [30]);
+  assert.deepEqual(readCalculationHistory(storage, "ring.draft.*"), []);
+});
