@@ -63,3 +63,18 @@ test("target plan reuses the shared delivery, production and cop-count calculati
   assert.equal(result.requiredCopCount, sharedCopCount);
   assert.equal(result.requiredTeams, Math.ceil(sharedCopCount / input.activeSpindleCount));
 });
+
+test("target production cross-checks RPM, twist, delivery and theoretical yarn mass", () => {
+ const result = ringTargetProductionPlan(input);
+ assert.ok(Math.abs(result.spindleRpm / result.twistTpm - result.deliverySpeedMMin) < 1e-12);
+ const independentlyCalculated = result.yarnTex * result.deliverySpeedMMin
+  * result.activeSpindleCount * 60 / 1_000_000;
+ assert.ok(Math.abs(result.theoreticalKgPerHour - independentlyCalculated) < 1e-12);
+});
+
+test("target production rejects overflowed theoretical and scenario results", () => {
+ assert.throws(() => ringTargetProductionPlan({
+  ...input, yarnTex: Number.MAX_VALUE, spindleRpm: Number.MAX_VALUE,
+  twistTpm: 1, fullCopNetGrams: Number.MAX_VALUE
+ }), /sonlu/);
+});
