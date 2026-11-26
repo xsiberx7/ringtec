@@ -97,13 +97,33 @@ export function getCalculationHistoryStorage() {
 }
 
 export function getCalculationHistoryStorageStatus(storage) {
-  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+  if (!storage || typeof storage.getItem !== "function"
+    || typeof storage.setItem !== "function" || typeof storage.removeItem !== "function") {
     return Object.freeze({ available: false, message: "Bu cihazda yerel geçmiş depolaması kullanılamıyor." });
   }
+
+  const probeKey = "ringtex.storage-health-check.v1";
+  let previousValue = null;
+  let previousValueRead = false;
   try {
-    storage.getItem(STORAGE_KEY);
+    previousValue = storage.getItem(probeKey);
+    previousValueRead = true;
+    storage.setItem(probeKey, "ok");
+    if (storage.getItem(probeKey) !== "ok") throw new Error("Storage write verification failed");
+
+    if (previousValue === null) storage.removeItem(probeKey);
+    else storage.setItem(probeKey, previousValue);
+
     return Object.freeze({ available: true, message: "" });
   } catch {
-    return Object.freeze({ available: false, message: "Yerel geçmişe erişilemiyor. Tarayıcı depolama iznini kontrol edin." });
+    if (previousValueRead) {
+      try {
+        if (previousValue === null) storage.removeItem(probeKey);
+        else storage.setItem(probeKey, previousValue);
+      } catch {
+        // Preserve the original storage failure status if cleanup is also blocked.
+      }
+    }
+    return Object.freeze({ available: false, message: "Yerel geçmişe yazılamıyor veya erişilemiyor. Cihaz depolama alanını ve uygulama izinlerini kontrol edin." });
   }
 }
