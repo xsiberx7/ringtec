@@ -177,6 +177,7 @@ export function runRegisteredCalculation(registry, id, inputValues) {
     formula: definition.formula,
     version: definition.version,
     source: definition.source,
+    provenance: definition.provenance,
     assumptions,
     inputs
   });
