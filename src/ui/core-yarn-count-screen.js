@@ -12,9 +12,10 @@ const number = (value, label, allowZero = false) => {
 
 export function calculateCoreYarnFromFinalCount(engine, input) {
   if (!units.includes(input.countUnit) || !units.includes(input.componentUnit)) throw new Error("Numara birimi seçimi geçersiz.");
+  if (Number(String(input.elastanePercent).trim().replace(",", ".")) >= 100) throw new Error("Özlü iplikte elastan oranı 100% değerinden küçük olmalıdır.");
   const trace = engine.run("ring.core-yarn.composition-from-count", {
     totalCount: number(input.totalCount, "Nihai iplik numarası"), countUnit: input.countUnit,
-    elastanePercent: number(input.elastanePercent, "Nihai elastan yüzdesi", true), componentUnit: input.componentUnit
+    elastanePercent: number(input.elastanePercent, "Nihai elastan yüzdesi"), componentUnit: input.componentUnit
   });
   return Object.freeze({ result: trace.value, traces: Object.freeze([trace]) });
 }
@@ -90,7 +91,7 @@ export function renderCoreYarnCountScreen(engine, app) {
       } catch (err) { error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı."; error.hidden = false; }
     });
   };
-  bind("core-count-final-form","core-count-final-error","core-count-final-result",calculateCoreYarnFromFinalCount,"Nihai numaradan bileşen hesabı",i=>i.componentUnit,r=>`
+  bind("core-count-final-form","core-count-final-error","core-count-final-result",calculateCoreYarnFromFinalCount,"Nihai numaradan bileşen hesabı",()=> "Tex",r=>`
    <div class="result-heading"><div><p class="eyebrow">BİLEŞEN ANALİZİ</p><h4>Nihai iplik kütle dengesi</h4></div><span class="pill">Tex temelli</span></div>
    <div class="results-grid"><article class="metric"><span>Toplam iplik</span><strong>${fmt(r.totalYarnTex)} tex</strong><small>${fmt(r.totalCount)} ${esc(r.countUnit)}</small></article>
    <article class="metric"><span>Kılıf bileşeni</span><strong>${fmt(r.sheathTex)} tex</strong><small>${fmt(r.sheathCountEquivalent)} ${esc(r.componentUnit)} eşdeğeri · ${fmt(r.sheathPercent)}%</small></article>
