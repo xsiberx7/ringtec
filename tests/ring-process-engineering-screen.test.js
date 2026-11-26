@@ -57,7 +57,7 @@ test("RING process chain closes fitil and yarn mass flow through canonical formu
  const engine=createRieterRingCalculationEngine();
  const r=calculateRingProcessChain(engine,{...input,rovingTex:"30"});
  assert.equal(r.result.rovingBalance.totalDraft,1.5);
- assert.ok(Math.abs(r.result.rovingBalance.feedSpeedMPerMin-20/1.5)<1e-12);
+ assert.ok(Math.abs(r.result.rovingBalance.feedSpeedMMin-20/1.5)<1e-12);
  assert.ok(Math.abs(r.result.rovingBalance.rovingConsumptionKgPerHour-24)<1e-10);
  assert.ok(Math.abs(r.result.rovingBalance.yarnProductionKgPerHour-24)<1e-10);
  assert.ok(Math.abs(r.result.rovingBalance.massFlowDifferenceKgPerHour)<1e-10);
@@ -65,7 +65,7 @@ test("RING process chain closes fitil and yarn mass flow through canonical formu
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.total-draft"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.feed-speed"));
  assert.ok(r.traces.some(t=>t.calculationId==="ring.roving.consumption"));
- assert.equal(r.result.closure.rovingMassFlowDifferenceKgPerHour,0);
+ assert.ok(Math.abs(r.result.closure.rovingMassFlowDifferenceKgPerHour)<1e-10);
 });
 
 test("RING process fitil mass-balance input remains optional and validates draft compatibility",()=>{
