@@ -104,7 +104,13 @@ export function registerCalculation(registry, definition) {
   requireNonblankText(version, "Calculation version");
   if (domain !== RING_DOMAIN) throw new Error("Only ring-spinning calculations can be registered.");
   validateInputSchema(inputs);
-  if (source !== undefined && source !== null) requireNonblankText(source, "Calculation source");\n  let provenance = null;\n  if (safeDefinition.provenance !== undefined && safeDefinition.provenance !== null) {\n    const rawProvenance = snapshotRecord(safeDefinition.provenance, "Calculation provenance", PROVENANCE_KEYS);\n    for (const [key, value] of Object.entries(rawProvenance)) requireNonblankText(value, "Calculation provenance " + key);\n    provenance = Object.freeze({ ...rawProvenance });\n  }
+  if (source !== undefined && source !== null) requireNonblankText(source, "Calculation source");
+  let provenance = null;
+  if (safeDefinition.provenance !== undefined && safeDefinition.provenance !== null) {
+    const rawProvenance = snapshotRecord(safeDefinition.provenance, "Calculation provenance", PROVENANCE_KEYS);
+    for (const [key, value] of Object.entries(rawProvenance)) requireNonblankText(value, "Calculation provenance " + key);
+    provenance = Object.freeze({ ...rawProvenance });
+  }
   const assumptionList = assumptions === undefined ? [] : snapshotArray(assumptions, "Calculation assumptions");
   for (const assumption of assumptionList) requireNonblankText(assumption, "Calculation assumption");
   if (typeof calculate !== "function") throw new Error("Calculation implementation is required.");
