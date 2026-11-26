@@ -573,3 +573,8 @@ Connect core-yarn component calculations to the existing canonical Nm, Ne, tex a
 ## Stage 154 — integrated core-yarn count engineering screen
 
 Add a permanent Turkish first-class module for final yarn count decomposition and reverse reconstruction from sheath and undrafted elastane inputs. Reuse the canonical formula engine for every conversion and component calculation; show tex-based mass balance, component count equivalents, explicit elastane draft convention, formula traces, and category-isolated local history. Route the screen from the permanent module catalog, primary navigation and dashboard. Preserve all existing calculation modules and do not infer machine settings or machine-specific limits.
+
+
+## Stage 155 — integrated ring process engineering chain
+
+Add a permanent Turkish screen composing canonical engine calculations for delivery speed from spindle RPM and TPM, theoretical and efficiency/waste-adjusted output, spindle frequency/angular velocity, duration output, and reverse delivery-speed consistency. Show all scalar calculation traces and disclose the equations' assumptions. All production scenario factors are explicit user inputs; do not imply measured traveller speed, machine limits, guaranteed output or model-specific settings. Preserve existing modules.
