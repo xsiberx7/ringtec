@@ -1,17 +1,39 @@
+import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 }).format(value);
 const units = ["tex", "dtex", "Nm", "Ne"];
+const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
-export function convertYarnCount(engine, { value, fromUnit, toUnit }) {
+export function calculateYarnCountConversion(engine, { value, fromUnit, toUnit }) {
   const amount = Number(String(value ?? "").trim().replace(",", "."));
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("İplik numarası sıfırdan büyük, geçerli bir sayı olmalıdır.");
   if (!units.includes(fromUnit) || !units.includes(toUnit)) throw new Error("Desteklenmeyen iplik numarası birimi.");
-  const tex = engine.run("ring.count.to-tex", { value: amount, unit: fromUnit.toLowerCase() }).value;
-  if (toUnit === "tex") return tex;
-  const calculationId = { dtex: "ring.count.from-tex.dtex", Nm: "ring.count.from-tex.nm", Ne: "ring.count.from-tex.ne" }[toUnit];
-  return engine.run(calculationId, { tex }).value;
+  const traces = [];
+  const toTex = engine.run("ring.count.to-tex", { value: amount, unit: fromUnit.toLowerCase() });
+  traces.push(toTex);
+  let result = toTex.value;
+  if (toUnit !== "tex") {
+    const calculationId = { dtex: "ring.count.from-tex.dtex", Nm: "ring.count.from-tex.nm", Ne: "ring.count.from-tex.ne" }[toUnit];
+    const converted = engine.run(calculationId, { tex: result });
+    traces.push(converted);
+    result = converted.value;
+  }
+  return Object.freeze({ value: result, traces: Object.freeze(traces) });
+}
+
+export function convertYarnCount(engine, values) {
+  return calculateYarnCountConversion(engine, values).value;
+}
+
+function renderHistory(storage) {
+  const entries = readCalculationHistory(storage);
+  if (!entries.length) return '<p class="hint">Henüz kaydedilmiş hesaplama yok. Sonuçlar bu cihazda saklanır.</p>';
+  return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `
+    <li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.inputs.value)} ${safe(entry.inputs.fromUnit)} → ${safe(entry.inputs.toUnit)} · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
 }
 
 export function renderYarnCountConversionScreen(engine, app) {
+  const storage = getCalculationHistoryStorage();
   app.innerHTML = `
 <section class="panel">
   <div class="panel-heading"><div><p class="eyebrow">RIETER RING · İPLİK NUMARASI</p><h2>İplik numarası dönüşümü</h2></div><span class="pill">Ortak hesaplama motoru</span></div>
@@ -26,22 +48,48 @@ export function renderYarnCountConversionScreen(engine, app) {
     <p id="count-conversion-error" class="error" role="alert" hidden></p>
   </form>
   <section id="count-conversion-result" class="results" aria-live="polite" hidden></section>
-  <p class="disclaimer">Dönüşümde Ne için 590,5 sabiti kullanılır. Sonuç yalnızca doğrusal yoğunluk birim dönüşümüdür; iplik kalite, mukavemet veya makine ayarı tahmini değildir. Giriş ve hedef birimini her işlemde kontrol edin.</p>
+  <section class="subpanel"><div class="panel-heading"><h3>Son hesaplamalar</h3><button class="secondary-button" id="clear-count-history" type="button">Geçmişi temizle</button></div><div id="count-history">${renderHistory(storage)}</div></section>
+  <p class="disclaimer">Dönüşümde Ne için 590,5 sabiti kullanılır. Her ara adımın formülü, sürümü ve varsayımları sonuçta gösterilir. Geçmiş yalnızca bu cihazın yerel depolamasında tutulur.</p>
 </section>`;
   const form = app.querySelector("#count-conversion-form");
   const error = app.querySelector("#count-conversion-error");
   const output = app.querySelector("#count-conversion-result");
+  const history = app.querySelector("#count-history");
+  app.querySelector("#clear-count-history").addEventListener("click", () => {
+    clearCalculationHistory(storage);
+    history.innerHTML = renderHistory(storage);
+  });
   form.addEventListener("submit", event => {
     event.preventDefault(); error.hidden = true; output.hidden = true;
     try {
       const values = Object.fromEntries(new FormData(form).entries());
-      const result = convertYarnCount(engine, values);
+      const calculation = calculateYarnCountConversion(engine, values);
       const input = Number(String(values.value).trim().replace(",", "."));
-      output.innerHTML = `<div class="results-grid">
-        <article class="metric"><span>Giriş değeri</span><strong>${fmt(input)} ${values.fromUnit}</strong></article>
-        <article class="metric featured"><span>Dönüştürülmüş değer</span><strong>${fmt(result)} ${values.toUnit}</strong></article>
-      </div>`;
+      const traceHtml = calculation.traces.map((trace, index) => `
+        <article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong>
+          <span>Formül: ${safe(trace.formula)}</span>
+          <span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span>
+          <span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span>
+          <span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span>
+          <span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span>
+        </article>`).join("");
+      output.innerHTML = `<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>İplik numarası dönüşümü</h3></div><span class="pill">İzlenebilir hesap</span></div>
+        <div class="results-grid"><article class="metric"><span>Giriş değeri</span><strong>${fmt(input)} ${safe(values.fromUnit)}</strong></article>
+        <article class="metric featured"><span>Dönüştürülmüş değer</span><strong>${fmt(calculation.value)} ${safe(values.toUnit)}</strong></article></div>
+        <div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traceHtml}</div>`;
       output.hidden = false;
-    } catch (err) { error.textContent = err instanceof Error ? err.message : "Dönüşüm yapılamadı."; error.hidden = false; }
+      saveCalculationHistory(storage, {
+        calculationId: "ring.count.conversion-workflow",
+        label: "İplik numarası dönüşümü",
+        value: calculation.value,
+        outputUnit: values.toUnit,
+        inputs: { value: values.value, fromUnit: values.fromUnit, toUnit: values.toUnit },
+        timestamp: new Date().toISOString()
+      });
+      history.innerHTML = renderHistory(storage);
+    } catch (err) {
+      error.textContent = err instanceof Error ? err.message : "Dönüşüm yapılamadı.";
+      error.hidden = false;
+    }
   });
 }
