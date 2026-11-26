@@ -40,6 +40,10 @@ export function calculateDraftingResults(engine, raw) {
     requiredInputTexDifference: requiredInput.value - values.inputTex,
     zoneProductDifference: breakDraft * mainDraft - totalDraft,
     theoreticalOutputTex: values.inputTex / totalDraft,
+    inputMassFlowKgPerHourPerEnd: values.inputTex * backSpeed * 60 / 1000000,
+    outputMassFlowKgPerHourPerEnd: values.outputTex * frontSpeed * 60 / 1000000,
+    massFlowDifferenceKgPerHourPerEnd: (values.outputTex * frontSpeed - values.inputTex * backSpeed) * 60 / 1000000,
+    massFlowDifferencePercent: ((values.outputTex * frontSpeed - values.inputTex * backSpeed) / (values.inputTex * backSpeed)) * 100,
     traces: Object.freeze(traces)
   });
 }
@@ -170,8 +174,12 @@ export function renderDraftingScreen(engine, app) {
           <article class="metric"><span>Silindir ve tex toplam çekim farkı</span><strong>${fmt(result.difference)} %</strong></article>
           <article class="metric"><span>Hedef giriş tex ile hesaplanan fark</span><strong>${fmt(result.requiredInputTexDifference)} tex</strong></article>
           <article class="metric"><span>Koparma × ana çekim − toplam çekim</span><strong>${fmt(result.zoneProductDifference)} kat</strong></article>
+          <article class="metric"><span>Fitil giriş kütle akışı (tek uç)</span><strong>${fmt(result.inputMassFlowKgPerHourPerEnd)} kg/saat</strong></article>
+          <article class="metric"><span>İplik çıkış kütle akışı (tek uç)</span><strong>${fmt(result.outputMassFlowKgPerHourPerEnd)} kg/saat</strong></article>
+          <article class="metric"><span>Giriş/çıkış kütle akışı farkı</span><strong>${fmt(result.massFlowDifferenceKgPerHourPerEnd)} kg/saat</strong><small>Bağıl fark: ${fmt(result.massFlowDifferencePercent)}%</small></article>
         </div>
         <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(result.breakDraft * result.mainDraft)} kat. Hesaplanan toplam çekim = ${fmt(result.totalDraft)} kat.</p>
+        <p class="hint">Kütle dengesi, tex (g/1000 m) ve silindir çevresel hızlarından tek fitil/iplik ucu için teorik kg/saat olarak hesaplanır. Giriş ve çıkış akış farkı; kayma, lif kaybı, nem, ölçüm belirsizliği veya proses etkilerini teşhis etmez. Hesap ideal ve kayıpsız akış varsayımıyla karşılaştırma içindir.</p>
         ${renderCalculationTraceList(result.traces)}`;
       output.hidden = false;
       const saved = saveCalculationHistory(storage, {
