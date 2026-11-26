@@ -43,3 +43,11 @@ test("four mass/length calculations are registered in the canonical engine", () 
   assert.equal(engine.run("ring.package.compare-masses-equal-length", { yarnLengthM: 100000, yarnTexA: 20, yarnTexB: 10 }).value, 1);
   assert.equal(engine.has("ring.energy.specific"), false);
 });
+
+test("mass-length calculations reject non-finite and underflowed derived results", () => {
+  assert.throws(() => ringYarnLengthFromNetMassM({ netYarnMassKg: Number.MAX_VALUE, yarnTex: Number.MIN_VALUE }));
+  assert.throws(() => ringYarnLengthFromNetMassM({ netYarnMassKg: Number.MIN_VALUE, yarnTex: Number.MAX_VALUE }));
+  assert.throws(() => ringYarnNetMassFromLengthKg({ yarnLengthM: Number.MAX_VALUE, yarnTex: Number.MAX_VALUE }));
+  assert.throws(() => ringYarnNetMassFromLengthKg({ yarnLengthM: Number.MIN_VALUE, yarnTex: Number.MIN_VALUE }));
+  assert.throws(() => compareRingYarnLengthsAtEqualMass({ netYarnMassKg: 1, yarnTexA: Number.MIN_VALUE, yarnTexB: Number.MAX_VALUE }));
+});
