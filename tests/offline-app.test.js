@@ -21,6 +21,8 @@ test("offline app shell precaches every shipped source and asset file", async ()
   assert.ok(start > 0 && end > start, "service worker must declare a JSON app shell");
   const resources = JSON.parse(source.slice(start, end));
   assert.ok(resources.includes("./index.html"));
+  const cacheName = source.match(/const CACHE_NAME = "([^"]+)";/)?.[1];
+  assert.match(cacheName ?? "", /^ringtex-offline-v\\d+$/);
   assert.ok(resources.includes("./manifest.webmanifest"));
   assert.ok(resources.includes("./assets/ringtex-icon.svg"));
   for (const resource of resources) {
