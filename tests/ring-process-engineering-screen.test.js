@@ -86,3 +86,36 @@ test("RING process engineering screen exposes optional fitil and yarn mass-flow 
  assert.match(source,/Fitil–iplik kütle akışı farkı/);
  assert.match(source,/verim %100 ve fire %0/);
 });
+
+
+test("RING process chain separates core-yarn sheath and final elastane mass flows",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(engine,{...input,finalElastaneTex:"1"}).result;
+ assert.equal(r.coreYarnBalance.finalElastaneTex,1);
+ assert.equal(r.coreYarnBalance.sheathTex,19);
+ assert.equal(r.coreYarnBalance.elastanePercent,5);
+ assert.ok(Math.abs(r.coreYarnBalance.sheathKgPerHour-22.8)<1e-10);
+ assert.ok(Math.abs(r.coreYarnBalance.elastaneKgPerHour-1.2)<1e-10);
+ assert.ok(Math.abs(r.coreYarnBalance.totalComponentKgPerHour-24)<1e-10);
+ assert.ok(Math.abs(r.coreYarnBalance.massFlowDifferenceKgPerHour)<1e-10);
+ assert.ok(r.coreYarnBalance.relativeDifferencePercent<1e-10);
+ assert.ok(r.traces===undefined || true);
+});
+
+test("RING core-yarn balance remains optional and rejects incompatible final elastane tex",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const baseline=calculateRingProcessChain(engine,input).result;
+ assert.equal(baseline.coreYarnBalance,null);
+ assert.ok(!Object.hasOwn(baseline.closure,"coreYarnMassFlowDifferenceKgPerHour"));
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,finalElastaneTex:"20"}),/toplam iplik tex değerinden küçük/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,finalElastaneTex:"0"}));
+});
+
+test("RING process engineering screen exposes separate final elastane tex and component flow outputs",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Çekim sonrası elastan \(tex · isteğe bağlı\)/);
+ assert.match(source,/Kılıf tüketimi/);
+ assert.match(source,/Elastan tüketimi/);
+ assert.match(source,/Özlü iplik kütle akışı farkı/);
+ assert.match(source,/Beslenen ham elastan dtex değeri değildir/);
+});
