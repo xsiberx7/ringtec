@@ -26,7 +26,8 @@ export function calculateRieterG38MachineLengthMm({
   suctionConfiguration,
   endConfiguration,
   intermediateDrive,
-  rawMaterialCategory
+  rawMaterialCategory,
+  special144SpindleConfiguration = false
 }) {
   const count = integerNumber(spindleCount, "İğ sayısı");
   if (![70, 75].includes(spindleGaugeMm)) throw new Error("İğler arası mesafe 70 veya 75 mm olmalıdır.");
@@ -34,14 +35,17 @@ export function calculateRieterG38MachineLengthMm({
   const end = requiredText(endConfiguration, "Makine sonu konfigürasyonu");
   const imd = requiredText(intermediateDrive, "Ara tahrik seçimi");
   const material = requiredText(rawMaterialCategory, "Ham madde grubu");
+  if (typeof special144SpindleConfiguration !== "boolean") throw new Error("144 iğ özel sipariş onayı geçersiz.");
+  if (special144SpindleConfiguration && count !== 144) throw new Error("144 iğ özel sipariş seçeneği yalnızca 144 iğ sayısıyla kullanılabilir.");
+  if (count === 144 && !special144SpindleConfiguration) throw new Error("144 iğ konfigürasyonu Rieter broşüründe yalnızca talep üzerine belirtilmiştir; özel sipariş seçimini açıkça onaylayın.");
   if (!Object.hasOwn(FIXED_LENGTH_MM, suction)) throw new Error("Desteklenmeyen emiş konfigürasyonu.");
   if (!Object.hasOwn(FIXED_LENGTH_MM[suction], end)) throw new Error("Desteklenmeyen makine sonu konfigürasyonu.");
   if (!["with-imd", "without-imd"].includes(imd)) throw new Error("Ara tahrik seçimi geçersiz.");
   if (!["cotton", "other"].includes(material)) throw new Error("Ham madde grubu geçersiz.");
 
   const maxSpindles = spindleGaugeMm === 70 ? 1824 : 1632;
-  if (count < 288 || count > maxSpindles || count % 48 !== 0) {
-    throw new Error("İğ sayısı 288 ile konfigürasyona ait üst sınır arasında ve 48'in katı olmalıdır.");
+  if (count < (special144SpindleConfiguration ? 144 : 288) || count > maxSpindles || count % 48 !== 0) {
+    throw new Error("İğ sayısı 48'in katı olmalı ve seçilen özel konfigürasyonun alt/üst sınırları içinde kalmalıdır.");
   }
   if (suction === "single-sided" && count > 1440) {
     throw new Error("Tek taraflı emiş G 38 broşüründe en fazla 1.440 iğ için belirtilmiştir.");
