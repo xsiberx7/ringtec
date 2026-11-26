@@ -2267,3 +2267,99 @@ export function verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePr
     return Object.freeze({valid:false,reason:"invalid-receipt",restoreApplied:false});
   }
 }
+
+
+const MAX_BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY=1000;
+
+/** Builds an ordered, immutable integrity chain over Stage 116 preflight receipts. */
+export function createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(receipts) {
+  const entries=snapshotArray(receipts,"Backup audit restore preflight receipt history");
+  if(entries.length>MAX_BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY) {
+    throw new Error("Backup audit restore preflight receipt history exceeds 1,000 entries.");
+  }
+  let previousFingerprint=null;
+  let previousReviewedAt=null;
+  const operationIds=new Set();
+  const links=entries.map((receipt,index)=>{
+    const verified=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(receipt);
+    if(!verified.valid) throw new Error("Restore preflight receipt history contains an invalid receipt at index "+index+".");
+    const item=readApprovalRecord(receipt,[
+      "schemaVersion","operationId","reviewedAt","decision","incomingHeadFingerprint",
+      "currentHeadFingerprint","incomingReportCount","currentReportCount","backupRequired",
+      "restoreApplied","integrity"
+    ],"Backup audit restore preflight receipt history entry");
+    if(index>0&&item.reviewedAt<previousReviewedAt) {
+      throw new Error("Restore preflight receipt review times must be nondecreasing.");
+    }
+    if(operationIds.has(item.operationId)) {
+      throw new Error("Restore preflight receipt operation IDs must be unique within a history.");
+    }
+    operationIds.add(item.operationId);
+    const receiptFingerprint=catalogueIntegrityFingerprint(receipt);
+    const body={schemaVersion:1,index,previousFingerprint,receiptFingerprint,operationId:item.operationId,reviewedAt:item.reviewedAt};
+    const link=Object.freeze({...body,fingerprint:catalogueIntegrityFingerprint(body)});
+    previousFingerprint=link.fingerprint;
+    previousReviewedAt=item.reviewedAt;
+    return link;
+  });
+  return Object.freeze({
+    schemaVersion:1,algorithm:"fnv1a-32-canonical-json",count:links.length,
+    links:Object.freeze(links),headFingerprint:previousFingerprint
+  });
+}
+
+/** Verifies link continuity and exact correspondence to the supplied Stage 116 receipt sequence. */
+export function verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistory(history,receipts) {
+  try {
+    const candidate=readApprovalRecord(history,[
+      "schemaVersion","algorithm","count","links","headFingerprint"
+    ],"Backup audit restore preflight receipt history");
+    if(candidate.schemaVersion!==1||candidate.algorithm!=="fnv1a-32-canonical-json") {
+      return Object.freeze({valid:false,receiptsValid:false,reason:"unsupported-history-schema"});
+    }
+    const links=snapshotArray(candidate.links,"Backup audit restore preflight receipt history links");
+    const entries=snapshotArray(receipts,"Backup audit restore preflight receipts");
+    if(entries.length>MAX_BACKUP_AUDIT_PREFLIGHT_RECEIPT_HISTORY||
+      candidate.count!==links.length||entries.length!==links.length) {
+      return Object.freeze({valid:false,receiptsValid:false,reason:"receipt-count-mismatch"});
+    }
+    let previousFingerprint=null;
+    let previousReviewedAt=null;
+    const operationIds=new Set();
+    for(let index=0;index<links.length;index++) {
+      const verified=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(entries[index]);
+      if(!verified.valid) return Object.freeze({valid:false,receiptsValid:false,index,reason:"receipt-invalid"});
+      const item=readApprovalRecord(entries[index],[
+        "schemaVersion","operationId","reviewedAt","decision","incomingHeadFingerprint",
+        "currentHeadFingerprint","incomingReportCount","currentReportCount","backupRequired",
+        "restoreApplied","integrity"
+      ],"Backup audit restore preflight receipt history entry");
+      const link=readApprovalRecord(links[index],[
+        "schemaVersion","index","previousFingerprint","receiptFingerprint","operationId","reviewedAt","fingerprint"
+      ],"Backup audit restore preflight receipt history link");
+      const receiptFingerprint=catalogueIntegrityFingerprint(entries[index]);
+      const body={schemaVersion:1,index,previousFingerprint,receiptFingerprint:link.receiptFingerprint,operationId:link.operationId,reviewedAt:link.reviewedAt};
+      if(link.schemaVersion!==1||link.index!==index||link.previousFingerprint!==previousFingerprint||
+        link.receiptFingerprint!==receiptFingerprint||link.operationId!==item.operationId||
+        link.reviewedAt!==item.reviewedAt||catalogueIntegrityFingerprint(body)!==link.fingerprint) {
+        return Object.freeze({valid:false,receiptsValid:false,index,reason:"receipt-link-integrity-mismatch"});
+      }
+      if(index>0&&item.reviewedAt<previousReviewedAt) {
+        return Object.freeze({valid:false,receiptsValid:false,index,reason:"review-time-order-invalid"});
+      }
+      if(operationIds.has(item.operationId)) {
+        return Object.freeze({valid:false,receiptsValid:false,index,reason:"duplicate-operation-id"});
+      }
+      operationIds.add(item.operationId);
+      previousFingerprint=link.fingerprint;
+      previousReviewedAt=item.reviewedAt;
+    }
+    const valid=previousFingerprint===candidate.headFingerprint;
+    return Object.freeze({
+      valid,receiptsValid:valid,count:links.length,headFingerprint:previousFingerprint,
+      reason:valid?"valid":"head-mismatch"
+    });
+  } catch(error) {
+    return Object.freeze({valid:false,receiptsValid:false,reason:"invalid-history-input",message:error.message});
+  }
+}

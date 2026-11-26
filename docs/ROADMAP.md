@@ -395,3 +395,7 @@ Provide a bounded, versioned JSON archive for the Stage 114 report chain. Export
 
 ## Stage 116 — Restore preflight decision receipt
 Add immutable, caller-identified receipts for valid Stage 115 restore-preflight decisions. Bind the operation ID, review timestamp, incoming/current chain heads, report counts, backup-required decision and explicit `restoreApplied:false` state. Provide a verifier that detects field changes and rejects malformed receipts. Receipts are in-memory evidence of a reviewed preflight result only; they do not prove a backup was created, a restore was authorized or any write occurred.
+
+
+## Stage 117 — Restore preflight receipt history chain
+Add an ordered, bounded chain over Stage 116 restore-preflight receipts. Bind each link to its zero-based index, previous link fingerprint, exact receipt fingerprint, caller operation ID and review timestamp. Verify both link continuity and exact correspondence to the supplied receipt sequence; reject invalid receipts, unsafe accessors, duplicate operation IDs, decreasing review times and histories above 1,000 entries. Empty history is a valid genesis state. FNV-1a remains a non-cryptographic integrity signal; the chain is in-memory and does not authenticate reviewers, persist receipts or execute restore operations.
