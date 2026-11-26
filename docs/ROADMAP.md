@@ -543,3 +543,8 @@ Harden the existing annular package-envelope, apparent-capacity, fill-percentage
 ## Stage 148 — permanent calculation module catalog and synchronized navigation
 
 Introduce one canonical permanent-module catalog for every implemented calculation screen. Generate the primary navigation from that catalog and render the calculation dashboard from the same definitions, preventing menu/dashboard drift and duplicate entries. Keep all currently implemented modules, including fitil and elastan workflows, discoverable from both navigation surfaces. Add integrity tests for unique stable IDs, expected module membership, and matching dashboard/navigation registration. Modules without a verified implemented screen are not presented as completed features; no speculative machine parameters or unrelated process modules are added.
+
+
+## Stage 149 — elastane/Lycra numeric integrity and bobbin-yield validation
+
+Audit theoretical elastane consumption, bobbin length and net mass, bobbin runtime, target-mass bobbin count and target-yarn component mass. Reject overflowed, underflowed or non-finite derived outputs and unsafe whole-bobbin counts rather than presenting misleading values. Keep dtex mass/length units explicit, efficiency as a user-entered scenario factor, and all machine-specific feed/draft assumptions user-supplied. Add boundary regression tests without changing existing elastane, fitil or ring calculation behavior.
