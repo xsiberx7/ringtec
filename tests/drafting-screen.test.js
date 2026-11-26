@@ -587,3 +587,49 @@ test("measurement report displays independent and covariance contributions separ
   assert.match(source, /covarianceAdjustmentPercent/);
   assert.match(source, /pozitif değer artırıcı, negatif değer azaltıcı etkiyi gösterir/);
 });
+
+
+test("measurement series reports median MAD and flags extreme readings without changing raw statistics", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"100;101;99;100;1000"
+  });
+  const row = result.rows.find(item => item.key === "inputTex");
+  assert.equal(row.median, 100);
+  assert.equal(row.medianAbsoluteDeviation, 1);
+  assert.deepEqual(row.outlierPositions, [5]);
+  assert.equal(row.outlierCount, 1);
+  assert.equal(row.outlierThreshold, 3.5);
+  assert.equal(row.mean, 280);
+  assert.equal(row.max, 1000);
+  assert.equal(row.outlierScreeningStatus, "REVIEW_FLAGGED");
+});
+
+test("measurement series does not calculate modified z scores when MAD is zero", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"100;100;100;100;101"
+  });
+  const row = result.rows.find(item => item.key === "inputTex");
+  assert.equal(row.median, 100);
+  assert.equal(row.medianAbsoluteDeviation, 0);
+  assert.equal(row.outlierScreeningStatus, "ZERO_MAD_UNRESOLVED");
+  assert.deepEqual(row.outlierPositions, []);
+  assert.deepEqual(row.modifiedZScores, [null, null, null, null, null]);
+});
+
+test("measurement series marks short samples as insufficient for outlier screening", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"100;1000"
+  });
+  const row = result.rows.find(item => item.key === "inputTex");
+  assert.equal(row.outlierScreeningStatus, "INSUFFICIENT_READINGS");
+  assert.deepEqual(row.outlierPositions, []);
+});
+
+test("measurement report exposes robust statistics and non-destructive screening explanation", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Medyan/);
+  assert.match(source, /MAD/);
+  assert.match(source, /modified z/);
+  assert.match(source, /ölçümler silinmez, düzeltilmez/);
+});
