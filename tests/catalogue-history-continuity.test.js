@@ -6,19 +6,20 @@ import {
   auditCalculationCatalogueHistoryContinuity,
   createCalculationCatalogueHistoryChain,
   auditCalculationCatalogueHistory,
-  summarizeCalculationCatalogueHistory
+  summarizeCalculationCatalogueHistory,
+  analyzeCalculationCatalogueCompatibilityHistory
 } from "../src/core/calculation-module-assembly.js";
 
-function catalogue(label, version="1.0.0") {
+function catalogue(label, version="1.0.0", options={}) {
   return describeCalculationCatalogue([{
     name:"ring-core",
     definitions:[{
       id:"ring.history.fixture",
       label,
-      domain:"ring-spinning",
+      domain:options.domain??"ring-spinning",
       inputs:[{name:"tex",type:"number",required:true,min:0}],
       outputUnit:"tex",
-      formula:"tex",
+      formula:options.formula??"tex",
       version,
       source:null,
       assumptions:[],
@@ -155,4 +156,42 @@ test("empty history summary returns zeroed immutable totals",()=>{
   assert.equal(report.totals.addedCalculations,0);
   assert.equal(report.totals.potentiallyBreaking,0);
   assert.deepEqual(report.changes,[]);
+});
+
+
+test("compatibility history tracks risk escalation, approval and de-escalation",()=>{
+  const baseline=catalogue("Fixture");
+  const metadata=catalogue("Fixture renamed","1.0.1");
+  const formula=catalogue("Fixture formula","1.0.2",{formula:"tex * 2"});
+  const breaking=catalogue("Fixture breaking","1.0.3",{domain:"different-domain"});
+  const records=[
+    record(baseline,metadata),
+    record(metadata,formula),
+    createCalculationCatalogueHistoryRecord(formula,breaking,{decision:"approve",reviewer:"Reviewer",rationale:"Compatibility reviewed"})
+  ];
+  const report=analyzeCalculationCatalogueCompatibilityHistory(records);
+  assert.equal(report.recordCount,3);
+  assert.deepEqual(report.events.map(event=>event.severity),[0,1,2]);
+  assert.deepEqual(report.events.map(event=>event.escalation),[false,true,true]);
+  assert.equal(report.events[2].reviewDecision,"approve");
+  assert.equal(report.totals.escalations,2);
+  assert.equal(report.totals.approved,1);
+  assert.equal(report.peakSeverity,2);
+  assert.ok(Object.isFrozen(report.events));
+  assert.ok(Object.isFrozen(report.events[0]));
+});
+
+test("compatibility history rejects invalid record integrity",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const tampered={...record(a,b),release:{status:"ready",compatibilityRisk:"no-detected-breaking-change",requiresReview:false,changedCalculationIds:[],review:null}};
+  assert.throws(()=>analyzeCalculationCatalogueCompatibilityHistory([tampered]),/invalid record at index 0/);
+});
+
+test("compatibility history reports consecutive review-required periods and empty history",()=>{
+  const report=analyzeCalculationCatalogueCompatibilityHistory([]);
+  assert.equal(report.recordCount,0);
+  assert.equal(report.peakSeverity,0);
+  assert.equal(report.totals.escalations,0);
+  assert.deepEqual(report.events,[]);
 });

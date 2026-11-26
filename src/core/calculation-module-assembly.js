@@ -640,3 +640,58 @@ export function summarizeCalculationCatalogueHistory(records) {
     changes:Object.freeze(changes)
   });
 }
+
+
+export function analyzeCalculationCatalogueCompatibilityHistory(records) {
+  const entries=snapshotArray(records,"Catalogue compatibility history records");
+  const events=[];
+  const totals={none:0,reviewRequired:0,potentiallyBreaking:0,blocked:0,approved:0,rejected:0,escalations:0,deescalations:0};
+  let previousSeverity=0;
+  let consecutiveReviewRequired=0;
+  let peakSeverity=0;
+  for(let index=0;index<entries.length;index++){
+    const verification=verifyCalculationCatalogueHistoryRecord(entries[index]);
+    if(!verification.valid) throw new Error("Compatibility history includes an invalid record at index "+index+".");
+    const item=readApprovalRecord(entries[index],["schemaVersion","previousCatalogue","currentCatalogue","comparison","release","integrity"],"History record");
+    const before=catalogueMetadataSnapshot(item.previousCatalogue);
+    const after=catalogueMetadataSnapshot(item.currentCatalogue);
+    const diff=compareCalculationCatalogues(before,after);
+    const release=readApprovalRecord(item.release,["status","compatibilityRisk","requiresReview","changedCalculationIds","review"],"Catalogue release");
+    const severity=diff.compatibilityRisk==="potentially-breaking"?2:diff.compatibilityRisk==="review-required"?1:0;
+    const escalation=index>0&&severity>previousSeverity;
+    const deescalation=index>0&&severity<previousSeverity;
+    if(escalation) totals.escalations++;
+    if(deescalation) totals.deescalations++;
+    if(severity===2) totals.potentiallyBreaking++;
+    else if(severity===1) totals.reviewRequired++;
+    else totals.none++;
+    if(release.status==="blocked") totals.blocked++;
+    else if(release.status==="ready"&&release.requiresReview) totals.approved++;
+    else if(release.status==="ready") totals.approved+=0;
+    if(release.review?.decision==="reject") totals.rejected++;
+    consecutiveReviewRequired=severity>0?consecutiveReviewRequired+1:0;
+    peakSeverity=Math.max(peakSeverity,severity);
+    events.push(Object.freeze({
+      index,
+      compatibilityRisk:diff.compatibilityRisk,
+      severity,
+      requiresReview:severity>0,
+      releaseStatus:release.status,
+      reviewDecision:release.review?.decision??null,
+      changedCalculationCount:diff.changedCalculations.length,
+      potentiallyBreakingCount:diff.changedCalculations.filter((entry)=>entry.compatibility==="potentially-breaking").length,
+      reviewRequiredCount:diff.changedCalculations.filter((entry)=>entry.compatibility==="review-required").length,
+      escalation,
+      deescalation,
+      consecutiveReviewRequired
+    }));
+    previousSeverity=severity;
+  }
+  return Object.freeze({
+    schemaVersion:1,
+    recordCount:entries.length,
+    peakSeverity,
+    totals:Object.freeze(totals),
+    events:Object.freeze(events)
+  });
+}

@@ -304,3 +304,7 @@ Combine chain structure, supplied-record binding and catalogue transition contin
 
 ## Stage 93 — Catalogue history change summary
 Provide immutable per-record and aggregate change summaries derived by recomputing diffs from verified snapshots. Include module/calculation additions, removals, moves, changed fields and compatibility classifications; reject invalid records.
+
+
+## Stage 94 — Compatibility risk history analysis
+Analyze compatibility risk across ordered verified history records. Report risk levels, escalation/de-escalation events, consecutive review periods and review outcomes in an immutable timeline.

@@ -89,3 +89,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Catalogue history change summary (Stage 93)
 `summarizeCalculationCatalogueHistory(records)` verifies each record fingerprint, recomputes the catalogue diff from previous/current metadata snapshots, and returns immutable per-record summaries plus aggregate counts. It does not trust stored comparison fields for the summary and does not modify formulas or release decisions.
+
+
+### Compatibility risk history analysis (Stage 94)
+`analyzeCalculationCatalogueCompatibilityHistory(records)` verifies each history fingerprint, recomputes catalogue diffs from metadata snapshots, and emits an immutable risk timeline with escalation/de-escalation flags, consecutive review periods and release review outcomes. It is advisory only and does not authorize releases.
