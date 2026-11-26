@@ -48,6 +48,21 @@ test("G38 brochure V5 preserves FE/SE-specific yarn and draft ranges", () => {
   assert.equal(brochure.specifications.find(({ key }) => key === "spindlesPerSection").value, 48);
 });
 
+test("G38 Turkish and English V5 compressed-air source units remain separately traceable", () => {
+  const g38 = getRieterRingMachineReference("G38");
+  const tr = g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-tr");
+  const en = g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-en");
+  const trAir = tr.specifications.find(({ key }) => key === "compressedAirConsumption");
+  assert.equal(trAir.value, "1.5 / 1.75 / 2");
+  assert.equal(trAir.unit, "Nm³/s");
+  assert.match(trAir.qualification, /conflicts with official English V5 source unit/);
+  assert.equal(en.specifications.find(({ key }) => key === "compressedAirConsumptionUpTo1440Spindles").value, 1.5);
+  assert.equal(en.specifications.find(({ key }) => key === "compressedAirConsumptionUpTo1440Spindles").unit, "Nm³/h");
+  assert.equal(en.specifications.find(({ key }) => key === "compressedAirConsumptionUpTo1632Spindles").value, 1.75);
+  assert.equal(en.specifications.find(({ key }) => key === "compressedAirConsumptionUpTo1824Spindles").value, 2);
+  assert.ok(Object.isFrozen(en.specifications));
+});
+
 test("G38 source catalog is immutable and unknown models are not guessed", () => {
   const g38 = getRieterRingMachineReference("G38");
   assert.ok(Object.isFrozen(g38));
