@@ -81,3 +81,12 @@ test("drafting history is scoped to forward and reverse drafting workflows", asy
   assert.match(source, /readCalculationHistory\(storage, "ring\.draft\.\*"\)/);
   assert.match(source, /clearCalculationHistory\(storage, "ring\.draft\.\*"\)/);
 });
+
+
+test("screen reports local calculation history storage status", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /getCalculationHistoryStorageStatus/);
+  assert.match(source, /id="drafting-history-status" role="status"/);
+  assert.match(source, /Hesaplama yapıldı ancak geçmişe kaydedilemedi/);
+});
