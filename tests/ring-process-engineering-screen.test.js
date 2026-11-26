@@ -290,7 +290,16 @@ test("RING process chain reconciles weighed cop packages with net yarn length an
  assert.equal(r.copPackageBalance.calculatedLengthMassKg,120);
  assert.equal(r.closure.copPackageLengthMassDifferenceKg,0);
  assert.ok(Math.abs(r.copPackageBalance.massDifferenceKg-(120-r.totalNetKg))<1e-12);
- assert.ok(r.traces===undefined || true);
+ const c=r.copPackageBalance;
+ assert.equal(c.measuredCopEquivalentCount,100);
+ assert.equal(c.packageNetMassPerActiveSpindleGrams,120000/input.activeSpindleCount);
+ assert.equal(c.packageCopEquivalentPerActiveSpindle,100/input.activeSpindleCount);
+ assert.equal(c.copPackageBalanceClosures.copCountMassReconstructionGrams,0);
+ assert.equal(c.copPackageBalanceClosures.measuredCopEquivalentCountDifference,0);
+ assert.equal(c.copPackageBalanceClosures.lengthToPackageMassDifferenceKg,0);
+ assert.ok(Math.abs(c.copPackageBalanceClosures.perSpindlePackageMassReconstructionGrams)<1e-9);
+ assert.ok(Math.abs(c.copPackageBalanceClosures.perSpindleProductionMassDifferenceGrams)<1e-8);
+ assert.equal(r.closure.copCountMassReconstructionGrams,0);
 });
 test("RING cop package balance remains optional and validates all measured inputs",()=>{
  const engine=createRieterRingCalculationEngine();
@@ -306,6 +315,9 @@ test("RING process screen exposes weighed cop mass and yarn length reconciliatio
  assert.match(source,/Toplam kop net iplik kütlesi/);
  assert.match(source,/Toplam teorik iplik uzunluğu/);
  assert.match(source,/copPackageLengthMassDifferenceKg/);
+ assert.match(source,/Tartılmış paketten kop eşdeğeri/);
+ assert.match(source,/Kop adedi–kütle kapanışı/);
+ assert.match(source,/packageVsProductionPerSpindleDifferenceGrams/);
 });
 
 test("RING cop package analysis derives ideal per-spindle formation time and theoretical cop equivalents",()=>{
