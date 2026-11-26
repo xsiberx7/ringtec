@@ -90,3 +90,15 @@ test("twist, delivery and theoretical output reject overflowed results", () => {
   yarnTex: 20, deliverySpeedMMin: 20, spindleCount: 100, efficiencyPercent: 0
  }).scenarioKgPerHour, 0);
 });
+
+
+test("Lycra package and consumption calculations reject overflow, underflow and unsafe counts", () => {
+  assert.throws(() => elastaneBobbinLengthM(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
+  assert.throws(() => elastaneBobbinLengthM(Number.MIN_VALUE, Number.MAX_VALUE), /sonlu ve sıfırdan büyük/);
+  assert.throws(() => elastaneBobbinNetMassGrams(Number.MAX_VALUE, Number.MAX_VALUE), /sonlu/);
+  assert.throws(() => elastaneBobbinRuntimeMinutes(Number.MAX_VALUE, Number.MIN_VALUE, Number.MIN_VALUE), /sonlu/);
+  assert.throws(() => elastaneConsumptionKgPerHour({elastaneDtex:Number.MAX_VALUE,feedSpeedMMin:Number.MAX_VALUE,spindleCount:1000}), /sonlu/);
+  assert.throws(() => elastaneBobbinsForTargetMass(Number.MAX_VALUE, Number.MIN_VALUE), /sonlu/);
+  assert.throws(() => elastaneBobbinsForTargetMass(Number.MAX_VALUE, 1), /güvenli tam sayı/);
+  assert.throws(() => elastaneMassForTargetYarnKg(Number.MAX_VALUE, 50), /sonlu/);
+});
