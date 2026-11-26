@@ -4,3 +4,6 @@ const base={targetCount:"20",targetUnit:"ne",rovingCount:"1",rovingUnit:"ne",twi
 test("integrated planner connects count, draft, delivery and production calculations",()=>{const r=calculateYarnTargetPlan(engine,base);assert.ok(r.targetTex>0);assert.ok(r.rovingTex>r.targetTex);assert.ok(r.totalDraft>1);assert.equal(r.deliverySpeedMMin,20);assert.ok(r.scenarioKgPerHour<r.theoreticalKgPerHour);assert.equal(r.frontSurfaceSpeedMPerMin,null);});
 test("integrated planner accepts optional roller speed pair",()=>{const r=calculateYarnTargetPlan(engine,{...base,frontDiameterMm:"28",frontRpm:"1000"});assert.ok(r.frontSurfaceSpeedMPerMin>0);});
 test("integrated planner rejects invalid spindle count or efficiency",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,activeSpindleCount:"1001"}));assert.throws(()=>calculateYarnTargetPlan(engine,{...base,efficiencyPercent:"0"}));});
+
+test("planner optionally compares roller-derived draft against count-derived draft",()=>{const z={...base,frontZoneDiameterMm:"30",frontZoneRpm:"1200",middleZoneDiameterMm:"30",middleZoneRpm:"600",backZoneDiameterMm:"30",backZoneRpm:"60"};const result=calculateYarnTargetPlan(engine,z);assert.ok(result.rollerDraft>1);});
+test("planner rejects incomplete optional roller comparison",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,frontZoneDiameterMm:"30"}));});
