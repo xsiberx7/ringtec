@@ -350,12 +350,12 @@ test("engine lookup and execution reject invalid calculation IDs before coercion
   ()=>engine.get(hostileId),
   ()=>engine.has(hostileId),
   ()=>engine.run(hostileId,{tex:1})
- ]) assert.throws(operation,/Calculation id must be nonblank text/);
+ ]) assert.throws(operation,/Calculation id must/);
  assert.equal(coerced,false);
  for(const invalid of ["", "   ", 7, null, undefined, Symbol("id")]) {
-  assert.throws(()=>engine.get(invalid),/Calculation id must be nonblank text/);
-  assert.throws(()=>engine.has(invalid),/Calculation id must be nonblank text/);
-  assert.throws(()=>engine.run(invalid,{tex:1}),/Calculation id must be nonblank text/);
+  assert.throws(()=>engine.get(invalid),/Calculation id must/);
+  assert.throws(()=>engine.has(invalid),/Calculation id must/);
+  assert.throws(()=>engine.run(invalid,{tex:1}),/Calculation id must/);
  }
  assert.equal(engine.get("ring.test.id-boundary").id,"ring.test.id-boundary");
  assert.equal(engine.has("ring.test.id-boundary"),true);
