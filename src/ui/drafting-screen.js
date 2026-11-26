@@ -346,12 +346,52 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
       contributingInputCount: eligible.length
     })];
   }));
+  const nonlinearSamples = [];
+  if (eligible.length) {
+    const scale = Math.sqrt(eligible.length);
+    for (let column = 0; column < eligible.length; column += 1) {
+      for (const sign of [-1, 1]) {
+        const sample = { ...base };
+        for (let row = 0; row < eligible.length; row += 1) {
+          const key = eligible[row].key;
+          sample[key] += sign * scale * lower[row][column] * eligible[row].sampleStandardDeviation;
+          if (!Number.isFinite(sample[key]) || sample[key] <= 0) {
+            throw new Error("Korelasyonlu deterministik kontrol noktası pozitif girdi sınırını aşıyor; ölçüm değişkenliği bu yaklaşım için fazla büyük.");
+          }
+        }
+        nonlinearSamples.push(evaluate(sample));
+      }
+    }
+  }
+  const nonlinearComparison = Object.fromEntries(Object.keys(nominal).map(key => {
+    const values = nonlinearSamples.map(sample => sample[key]);
+    const mean = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : nominal[key];
+    const variance = values.length ? values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length : 0;
+    const standardDeviation = Math.sqrt(variance);
+    const firstOrder = outputs[key].combinedStandardUncertainty;
+    const differencePercent = firstOrder === 0 ? (standardDeviation === 0 ? 0 : null) :
+      Math.abs(standardDeviation - firstOrder) / firstOrder * 100;
+    if (![mean, standardDeviation].every(Number.isFinite) ||
+        (differencePercent !== null && !Number.isFinite(differencePercent))) {
+      throw new Error("Doğrusal olmayan kontrol hesabı sonlu sonuç üretmedi.");
+    }
+    return [key, Object.freeze({
+      mean, standardDeviation, firstOrderStandardDeviation: firstOrder,
+      differencePercent,
+      min: values.length ? Math.min(...values) : nominal[key],
+      max: values.length ? Math.max(...values) : nominal[key],
+      pointCount: values.length
+    })];
+  }));
   return Object.freeze({
     method: matrixSource ? "FIRST_ORDER_COVARIANCE" : "RSS_FIRST_ORDER_INDEPENDENT",
     correlationPairs: Object.freeze(correlations),
     measuredInputCount: inputs.length, measuredSeriesCount: measurements.measuredFieldCount,
     excludedSingleReadingCount: measurements.rows.filter(row => row.sampleStandardDeviation === null).length,
-    inputs: Object.freeze(inputs), outputs: Object.freeze(outputs)
+    inputs: Object.freeze(inputs), outputs: Object.freeze(outputs),
+    nonlinearComparison: Object.freeze(nonlinearComparison),
+    nonlinearPointCount: nonlinearSamples.length,
+    nonlinearMethod: "SYMMETRIC_CUBATURE_2N"
   });
 }
 export function calculateDraftingSensitivity(engine, raw) {
@@ -676,6 +716,14 @@ export function renderDraftingScreen(engine, app) {
         \${Object.entries(errorPropagation.outputs).map(([key, item]) => {
           const [label, unit] = metricLabels[key];
           return \`<tr><td>\${label}</td><td>\${fmt(item.nominal)} \${unit}</td><td>\${fmt(item.combinedStandardUncertainty)} \${unit}</td><td>%\${fmt(item.relativePercent)}</td><td>\${item.contributingInputCount}</td></tr>\`;
+        }).join("")}
+        </tbody></table></div>
+        <h4>Doğrusal olmayan kontrol – simetrik 2n noktası</h4>
+        <p class="hint">Nokta sayısı: \${errorPropagation.nonlinearPointCount}. Bu deterministik kübür yaklaşım, birinci dereceden standart sapmayla karşılaştırma sağlar; dağılımın tam simülasyonu veya mutlak üst/alt sınır değildir.</p>
+        <div class="table-wrap"><table><thead><tr><th>Çıktı</th><th>Birinci derece std.</th><th>2n kontrol std.</th><th>Fark (%)</th><th>Kontrol aralığı</th></tr></thead><tbody>
+        \${Object.entries(errorPropagation.nonlinearComparison).map(([key, item]) => {
+          const [label, unit] = metricLabels[key];
+          return \`<tr><td>\${label}</td><td>\${fmt(item.firstOrderStandardDeviation)} \${unit}</td><td>\${fmt(item.standardDeviation)} \${unit}</td><td>\${item.differencePercent === null ? "—" : fmt(item.differencePercent)}</td><td>\${fmt(item.min)} – \${fmt(item.max)} \${unit}</td></tr>\`;
         }).join("")}
         </tbody></table></div>
         <p class="hint">Yöntem: birinci dereceden sayısal hata yayılımı. Korelasyon matrisi girilirse kovaryans terimleri kullanılır; aksi durumda bağımsız girdiler varsayımıyla RSS uygulanır. Yalnızca en az iki tekrarı olan seriler hesaba katılır. Bu yaklaşık gösterge sistematik hata, kalibrasyon, toplam ölçüm belirsizliği veya güven aralığı değildir; girilen korelasyonların kaynağı kullanıcı tarafından doğrulanmalıdır.</p>
