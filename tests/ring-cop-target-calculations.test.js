@@ -42,3 +42,10 @@ test("cop target calculations are registered in canonical engine", () => {
   assert.equal(engine.run("ring.package.net-cop-weight", { grossBobbinGrams: 1280, cardboardTubeTareGrams: 80 }).value, 1200);
   assert.equal(engine.has("ring.energy.specific"), false);
 });
+
+test("cop count and planned mass reject unsafe integer and overflow boundaries", () => {
+  assert.throws(() => requiredRingCopCountForTarget({ targetNetKg: Number.MAX_VALUE, netCopGrams: Number.MIN_VALUE }));
+  assert.throws(() => plannedRingCopNetMassKg({ copCount: Number.MAX_SAFE_INTEGER + 1, netCopGrams: 1000 }));
+  assert.throws(() => plannedRingCopNetMassKg({ copCount: Number.MAX_SAFE_INTEGER, netCopGrams: Number.MAX_VALUE }));
+  assert.throws(() => ringCopTargetPlan({ targetNetKg: Number.MAX_VALUE, netCopGrams: Number.MIN_VALUE }));
+});
