@@ -34,7 +34,7 @@ test("G38 machine-length limits preserve gauge and suction configuration constra
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 1680, spindleGaugeMm: 75}));
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, suctionConfiguration: "single-sided"}));
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, intermediateDrive: "without-imd"}));
-  assert.throws(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 1296, suctionConfiguration: "double-sided", intermediateDrive: "with-imd", spindleGaugeMm: 70, rawMaterialCategory: "other"}));
+  assert.throws(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 1248, suctionConfiguration: "double-sided", intermediateDrive: "with-imd", spindleGaugeMm: 70, rawMaterialCategory: "other"}));
   assert.throws(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 1440, intermediateDrive: "without-imd", suctionConfiguration: "single-sided", spindleGaugeMm: 70, rawMaterialCategory: "other"}));
   assert.doesNotThrow(() => calculateRieterG38MachineLengthMm({...example, spindleCount: 1440, intermediateDrive: "without-imd", suctionConfiguration: "single-sided", spindleGaugeMm: 70, rawMaterialCategory: "cotton"}));
 });
