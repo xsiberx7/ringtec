@@ -27,7 +27,7 @@ export function convertYarnCount(engine, values) {
 }
 
 function renderHistory(storage) {
-  const entries = readCalculationHistory(storage);
+  const entries = readCalculationHistory(storage, "ring.count.conversion-workflow");
   if (!entries.length) return '<p class="hint">Henüz kaydedilmiş hesaplama yok. Sonuçlar bu cihazda saklanır.</p>';
   return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `
     <li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.inputs.value)} ${safe(entry.inputs.fromUnit)} → ${safe(entry.inputs.toUnit)} · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
@@ -57,7 +57,7 @@ export function renderYarnCountConversionScreen(engine, app) {
   const output = app.querySelector("#count-conversion-result");
   const history = app.querySelector("#count-history");
   app.querySelector("#clear-count-history").addEventListener("click", () => {
-    clearCalculationHistory(storage);
+    clearCalculationHistory(storage, "ring.count.conversion-workflow");
     history.innerHTML = renderHistory(storage);
   });
   form.addEventListener("submit", event => {
