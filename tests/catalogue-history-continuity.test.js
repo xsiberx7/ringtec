@@ -496,7 +496,7 @@ test("assembled history review reports downstream review failures without exposi
   const records=[record(a,b)];
   const validSegment={segmentIndex:0,totalSegments:1,records,chain:createCalculationCatalogueHistoryChain(records)};
   // A proxy is not accepted by the assembly snapshot boundary, so failure is contained as an assembly finding.
-  const invalid=reviewAssembledCalculationCatalogueHistorySegments([new Proxy(validSegment,{get(){throw new Error("unexpected read");}})]);
+  const invalid=reviewAssembledCalculationCatalogueHistorySegments([new Proxy(validSegment,{getOwnPropertyDescriptor(){throw new Error("descriptor inspection blocked");}})]);
   assert.equal(invalid.valid,false);
   assert.equal(invalid.summary,null);
   assert.equal(invalid.compatibility,null);

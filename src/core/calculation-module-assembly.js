@@ -985,10 +985,15 @@ export function assembleCalculationCatalogueHistorySegments(segments) {
 export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
   const assembly=assembleCalculationCatalogueHistorySegments(segments);
   if(!assembly.valid) {
-    const issues=Object.freeze(assembly.issues.map(issue=>Object.freeze({
+    const findings=assembly.issues.map(issue=>Object.freeze({
       category:"assembly",
       ...issue
-    })));
+    }));
+    if(findings.length===0) findings.push(Object.freeze({
+      category:"assembly",
+      reason:assembly.segmentCount===0?"empty-segment-collection":"assembly-incomplete"
+    }));
+    const issues=Object.freeze(findings);
     return Object.freeze({
       schemaVersion:1,
       valid:false,
