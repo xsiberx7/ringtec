@@ -350,7 +350,7 @@ export function compareCalculationCatalogues(beforeCatalogue, afterCatalogue) {
   }
   const compatibilityRisk = changedCalculations.some((entry)=>entry.compatibility==="potentially-breaking")
     ? "potentially-breaking" : changedCalculations.some((entry)=>entry.compatibility==="review-required") ? "review-required" : "no-detected-breaking-change";
-  return Object.freeze({schemaVersion:1,...structural,changedCalculations:Object.freeze(changedCalculations),compatibilityRisk});
+  return Object.freeze({...structural,schemaVersion:1,changedCalculations:Object.freeze(changedCalculations),compatibilityRisk});
 }
 
 
