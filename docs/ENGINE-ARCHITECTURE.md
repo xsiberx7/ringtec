@@ -111,3 +111,7 @@ Batch registration is verified to roll back every partial addition when a later 
 
 ## Engine facade batch input boundary (Stage 74)
 The facade's batch registration snapshots the definitions array using own property descriptors before registry changes. Accessor entries are rejected without invoking their getters; sparse arrays and decorated arrays are rejected. Successful batches expose ordered immutable metadata only, while invalid batches leave the engine inventory unchanged.
+
+
+## Canonical input field names (Stage 75)
+Input schema field names must be nonblank and already trimmed. Leading or trailing whitespace is rejected rather than silently normalized, preserving exact field identity between schema declarations, caller input objects and calculation traces. Existing RINGTEX field names remain unchanged.

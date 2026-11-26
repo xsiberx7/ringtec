@@ -228,3 +228,7 @@ Exercise multi-definition registration failures after an earlier successful item
 
 ## Stage 74 — engine facade batch input boundary
 Verify registerMany rejects accessor, sparse and decorated definition arrays before registry mutation. Confirm getters are not invoked, failed batches leave inventory unchanged, and successful batches return immutable ordered executor-free metadata.
+
+
+## Stage 75 — canonical input field names
+Reject input schema names containing leading or trailing whitespace. Do not silently trim or rewrite field names; preserve exact identity across schema validation, calculation inputs and result traces. Confirm all existing RINGTEX field names remain valid.

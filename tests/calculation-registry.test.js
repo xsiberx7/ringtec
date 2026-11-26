@@ -390,3 +390,26 @@ test("successful batch registration returns a frozen ordered metadata snapshot",
  }
  assert.equal(listCalculations(registry).length,2);
 });
+
+
+test("input schema names reject surrounding whitespace without normalization",()=>{
+ const registry=createCalculationRegistry();
+ for(const [id,name] of [
+  ["ring.test.input-leading-space"," speed"],
+  ["ring.test.input-trailing-space","speed "],
+  ["ring.test.input-both-space"," speed "],
+  ["ring.test.input-tab","speed\\t"]
+ ]){
+  assert.throws(
+   ()=>registerCalculation(registry,{...definition,id,inputs:[{name}]}),
+   /without surrounding whitespace/
+  );
+  assert.equal(hasCalculation(registry,id),false);
+ }
+ const exact=registerCalculation(registry,{
+  ...definition,
+  id:"ring.test.input-exact-name",
+  inputs:[{name:"speed"}]
+ });
+ assert.equal(exact.inputs[0].name,"speed");
+});

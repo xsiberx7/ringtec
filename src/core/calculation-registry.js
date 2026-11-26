@@ -72,7 +72,7 @@ export function validateInputSchema(inputs) {
   const names = new Set();
   for (const rawInput of entries) {
     const input = snapshotRecord(rawInput, "Input schema entry", INPUT_KEYS);
-    if (typeof input.name !== "string" || !input.name.trim()) throw new Error("Every input needs a name.");
+    if (typeof input.name !== "string" || !input.name.trim() || input.name !== input.name.trim()) throw new Error("Every input needs a nonblank name without surrounding whitespace.");
     if (names.has(input.name)) throw new Error("Duplicate input name: " + input.name);
     names.add(input.name);
     if (input.type !== undefined && !["number", "string", "boolean"].includes(input.type)) throw new Error("Unsupported input type: " + input.type);
