@@ -127,3 +127,7 @@ The execution result envelope has a fixed public field set. Its immutable identi
 
 ## Facade metadata snapshot isolation (Stage 78)
 The public registration, lookup and inventory projections must retain detached immutable snapshots of nested input schemas, enum arrays, assumptions and provenance. Mutating caller-owned source objects after registration must not alter any public metadata view or later result trace. This is an immutability and provenance-integrity guarantee; it does not certify the truth of a source or change any engineering formula.
+
+
+## Canonical inventory integrity audit (Stage 79)
+The assembled Rieter RING engine inventory is checked as a whole: calculation IDs are unique and canonical; each definition declares the supported domain, nonblank identity/formula/unit metadata, input schema and assumptions; public metadata and nested collections are immutable; executors are not exposed. Optional provenance remains explicitly nullable and, when present, immutable. This audit does not infer source approval or change formulas.

@@ -63,3 +63,30 @@ test("half-cop fill yield is registered in the canonical Rieter RING engine",()=
  assert.throws(()=>engine.run("ring.package.half-cop-fill-yield",{spindleCount:1824,fullCopNetGrams:50,currentCopNetGrams:50}));
  assert.throws(()=>engine.run("ring.package.half-cop-fill-yield",{spindleCount:1824.5,fullCopNetGrams:100,currentCopNetGrams:50}));
 });
+
+
+test("canonical RING inventory has unique canonical IDs and complete trace metadata", () => {
+ const engine=createRieterRingCalculationEngine();
+ const inventory=engine.list();
+ const ids=inventory.map(({id})=>id);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const definition of inventory){
+  assert.match(definition.id,/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/);
+  assert.equal(definition.domain,"ring-spinning");
+  for(const field of ["label","outputUnit","formula","version"]){
+   assert.equal(typeof definition[field],"string",definition.id+" "+field+" must be text");
+   assert.ok(definition[field].trim().length>0,definition.id+" "+field+" must be nonblank");
+  }
+  assert.ok(Array.isArray(definition.inputs),definition.id+" inputs must be an array");
+  assert.ok(Array.isArray(definition.assumptions),definition.id+" assumptions must be an array");
+  assert.ok(Object.isFrozen(definition),definition.id+" metadata must be frozen");
+  assert.ok(Object.isFrozen(definition.inputs),definition.id+" input schema must be frozen");
+  assert.ok(Object.isFrozen(definition.assumptions),definition.id+" assumptions must be frozen");
+  assert.equal(Object.hasOwn(definition,"calculate"),false);
+  if(definition.provenance!==null){
+   assert.ok(Object.isFrozen(definition.provenance),definition.id+" provenance must be frozen");
+  }
+ }
+ assert.ok(ids.includes("ring.roving.count-to-tex"));
+ assert.ok(ids.includes("ring.core-yarn.final-elastane-from-draft"));
+});

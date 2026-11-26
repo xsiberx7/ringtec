@@ -244,3 +244,7 @@ Verify the exact public result field set and the alignment of the immutable iden
 
 ## Stage 78 — facade metadata snapshot isolation
 Verify that caller mutation after registration cannot alter nested input schemas, enum arrays, assumptions or provenance in registration results, lookup results, inventory snapshots or later calculation traces. Verify each public nested collection remains immutable. No formulas, units, machine assumptions or operational workflows are changed.
+
+
+## Stage 79 — canonical inventory integrity audit
+Audit the complete assembled Rieter RING calculation inventory for unique canonical IDs, supported domain, nonblank formula/version/unit metadata, declared input schemas and assumptions, immutable nested metadata, executor privacy and immutable optional provenance. Do not imply that metadata presence proves source approval. No formulas, units or machine assumptions are changed.
