@@ -721,7 +721,7 @@ test("measurement report explains moving average and adjacent changes", async ()
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
   assert.match(source, /3'lü hareketli ortalama/);
-  assert.match(source, /ardışık değişim değerleri/);
+  assert.match(source, /Ardışık değişim değerleri/);
   assert.match(source, /hiçbir ölçüm çıkarılmaz/);
 });
 
@@ -794,4 +794,47 @@ test("measurement report exposes rolling dispersion as a descriptive indicator",
   assert.match(source, /3'lü hareketli std\. sapma \(son\)/);
   assert.match(source, /latestMovingStandardDeviation/);
   assert.match(source, /yerel yayılımı gösterir/);
+});
+
+
+test("measurement series compares explicit subgroups without changing flattened statistics", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;12;14 | 20;22;24"
+  }).rows[0];
+  assert.equal(row.count, 6);
+  assert.equal(row.mean, 17);
+  assert.equal(row.subgroupAnalysis.available, true);
+  assert.equal(row.subgroupAnalysis.subgroupCount, 2);
+  assert.deepEqual(row.subgroupAnalysis.subgroups.map(group => group.mean), [12, 22]);
+  assert.equal(row.subgroupAnalysis.subgroupMeanRange, 10);
+  assert.ok(Math.abs(row.subgroupAnalysis.pooledWithinGroupStandardDeviation - 2) < 1e-12);
+  assert.ok(Math.abs(row.subgroupAnalysis.subgroupMeanSampleStandardDeviation - Math.sqrt(50)) < 1e-12);
+  assert.ok(Object.isFrozen(row.subgroupAnalysis.subgroups));
+});
+
+test("measurement subgroup comparison remains unavailable for legacy single-group input", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;12;14"
+  }).rows[0];
+  assert.equal(row.subgroupAnalysis.available, false);
+  assert.equal(row.subgroupAnalysis.subgroupCount, 1);
+  assert.equal(row.subgroupAnalysis.pooledWithinGroupStandardDeviation, null);
+  assert.equal(row.count, 3);
+  assert.equal(row.mean, 12);
+});
+
+test("measurement subgroup parser rejects empty groups and groups with fewer than two readings", () => {
+  for (const value of ["10;11||20;21", "10;11|", "10;11|20", "10;;11|20;21"]) {
+    assert.throws(() => calculateDraftingMeasurementSeries({
+      ...forward, measurements_inputTex:value
+    }));
+  }
+});
+
+test("measurement report explains subgroup comparison and its descriptive limits", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Alt grup karşılaştırması/);
+  assert.match(source, /birleştirilmiş grup içi standart sapma/);
+  assert.match(source, /proses kararlılığı kararı değildir/);
 });
