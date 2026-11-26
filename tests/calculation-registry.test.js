@@ -398,7 +398,7 @@ test("input schema names reject surrounding whitespace without normalization",()
   ["ring.test.input-leading-space"," speed"],
   ["ring.test.input-trailing-space","speed "],
   ["ring.test.input-both-space"," speed "],
-  ["ring.test.input-tab","speed\\t"]
+  ["ring.test.input-tab","speed\t"]
  ]){
   assert.throws(
    ()=>registerCalculation(registry,{...definition,id,inputs:[{name}]}),
