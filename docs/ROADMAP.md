@@ -756,3 +756,8 @@ Stage 191 tartılmış kop net kütlesi ve iplik uzunluğu dengesini genişlet. 
 ## Stage 193 — aktif iğ başına kop ve net iplik dağılımı
 
 Stage 192 toplam makine teorik kop eşdeğeri hesabını, girilen aktif iğ sayısı üzerinden eşit teorik dağılıma ayır. Aktif iğ başına net iplik gramı, kop eşdeğeri, tam kop eşdeğeri, kalan net iplik gramı ve kısmi dolum oranını hesapla. Makine toplamı ile iğ başına değerlerin çarpımını kütle ve kop eşdeğeri kapanışlarıyla doğrula. Toplam makine kop eşdeğerini değiştirmeden aktif iğ sayısının iğ başına eşdeğere etkisini test et. Eşit dağılımın yalnızca teorik varsayım olduğunu; gerçek iğ bazlı ölçüm, farklı kop dolumları, iğ duruşları veya fiilî doffing sayımı olmadığını açıkça belirt. Mevcut kullanıcı girdileri, paket hesabı, proses zinciri ve tüm kalıcı RING modülleri korunur.
+
+
+## Stage 194 — hedef net üretim için gerekli aktif iğ sayısının ters çözümü
+
+Birleşik RING proses zincirine isteğe bağlı hedef net üretim (kg/saat) girdisi ekle. Mevcut iğ devri, büküm ve iplik tex değerlerinden hesaplanan çıkış hızını; kullanıcı verim ve fire senaryosuyla birlikte kullan. Kanonik `ring.reverse.required-spindles` formülünü birleşik net verim `verim × (1 − fire)` ile çağırarak hedefi karşılayan minimum tam aktif iğ sayısını bul. Bulunan iğ sayısını aynı kanonik üretim planı ile, verim ve fire ayrı girdileri korunarak tekrar hesapla; net kapasiteyi, hedef üzeri kg/saat farkını ve yüzde marjını göster. Hedef girdisi isteğe bağlıdır; sıfır/negatif değer reddedilir. Hesap yalnızca matematiksel kapasite senaryosudur; makinenin fiziksel iğ adedi, model limiti, hız sınırı, kurulum veya operasyon önerisi değildir. Mevcut hesaplar ve modüller korunur.
