@@ -391,3 +391,7 @@ Add an ordered, bounded chain over Stage 112 audit-report summary projections. E
 
 ## Stage 115 — Backup audit report-chain archive and restore preflight
 Provide a bounded, versioned JSON archive for the Stage 114 report chain. Export only summary projections, never serialized backup payloads. Import verifies envelope fingerprint, schema, report projections and every chain link; reject unknown versions and archives above 1 MiB. Add a non-mutating restore preflight that validates incoming and current chains and requires a separate backup before replacing non-empty current history. No storage write or restore execution is performed.
+
+
+## Stage 116 — Restore preflight decision receipt
+Add immutable, caller-identified receipts for valid Stage 115 restore-preflight decisions. Bind the operation ID, review timestamp, incoming/current chain heads, report counts, backup-required decision and explicit `restoreApplied:false` state. Provide a verifier that detects field changes and rejects malformed receipts. Receipts are in-memory evidence of a reviewed preflight result only; they do not prove a backup was created, a restore was authorized or any write occurred.

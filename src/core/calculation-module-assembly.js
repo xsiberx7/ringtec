@@ -2201,3 +2201,69 @@ export function planCalculationCatalogueHistoryBackupAuditReportChainRestore(ser
     issues:Object.freeze([])
   });
 }
+
+
+/** Creates a caller-identified, immutable receipt for a validated preflight decision. */
+export function createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(plan,operationId,reviewedAt) {
+  const candidate=readApprovalRecord(plan,[
+    "schemaVersion","valid","replaceAllowed","backupRequired","decision",
+    "incomingReportCount","currentReportCount","incomingHeadFingerprint",
+    "currentHeadFingerprint","restoreApplied","issues"
+  ],"Backup audit report chain restore preflight plan");
+  if(candidate.schemaVersion!==1||candidate.valid!==true||candidate.replaceAllowed!==true||
+    candidate.restoreApplied!==false||typeof candidate.backupRequired!=="boolean"||
+    !["replacement-after-separate-backup","replacement-eligible"].includes(candidate.decision)||
+    !Number.isSafeInteger(candidate.incomingReportCount)||candidate.incomingReportCount<0||
+    !Number.isSafeInteger(candidate.currentReportCount)||candidate.currentReportCount<0||
+    candidate.backupRequired!==(candidate.currentReportCount>0)||
+    typeof candidate.incomingHeadFingerprint!=="string"||
+    (candidate.currentHeadFingerprint!==null&&typeof candidate.currentHeadFingerprint!=="string")||
+    !Array.isArray(candidate.issues)||candidate.issues.length!==0) {
+    throw new Error("Only a valid, non-mutating restore preflight plan can produce a receipt.");
+  }
+  if(typeof operationId!=="string"||!operationId.trim()||operationId!==operationId.trim()||operationId.length>200) {
+    throw new Error("Restore preflight receipt operation ID must be nonblank trimmed text up to 200 characters.");
+  }
+  if(!Number.isFinite(reviewedAt)||reviewedAt<0) throw new Error("Restore preflight receipt review time must be a nonnegative finite number.");
+  const body={
+    schemaVersion:1,operationId,reviewedAt,decision:candidate.decision,
+    incomingHeadFingerprint:candidate.incomingHeadFingerprint,
+    currentHeadFingerprint:candidate.currentHeadFingerprint,
+    incomingReportCount:candidate.incomingReportCount,
+    currentReportCount:candidate.currentReportCount,
+    backupRequired:candidate.backupRequired,restoreApplied:false
+  };
+  return Object.freeze({...body,integrity:Object.freeze({
+    algorithm:"fnv1a-32-canonical-json",fingerprint:catalogueIntegrityFingerprint(body)
+  })});
+}
+
+/** Verifies receipt integrity and its explicit non-execution status. */
+export function verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(receipt) {
+  try {
+    const candidate=readApprovalRecord(receipt,[
+      "schemaVersion","operationId","reviewedAt","decision","incomingHeadFingerprint",
+      "currentHeadFingerprint","incomingReportCount","currentReportCount","backupRequired",
+      "restoreApplied","integrity"
+    ],"Backup audit report chain restore preflight receipt");
+    const integrity=readApprovalRecord(candidate.integrity,["algorithm","fingerprint"],"Restore preflight receipt integrity");
+    const body={
+      schemaVersion:candidate.schemaVersion,operationId:candidate.operationId,reviewedAt:candidate.reviewedAt,
+      decision:candidate.decision,incomingHeadFingerprint:candidate.incomingHeadFingerprint,
+      currentHeadFingerprint:candidate.currentHeadFingerprint,incomingReportCount:candidate.incomingReportCount,
+      currentReportCount:candidate.currentReportCount,backupRequired:candidate.backupRequired,
+      restoreApplied:candidate.restoreApplied
+    };
+    const valid=candidate.schemaVersion===1&&typeof candidate.operationId==="string"&&
+      candidate.operationId.trim().length>0&&Number.isFinite(candidate.reviewedAt)&&candidate.reviewedAt>=0&&
+      ["replacement-after-separate-backup","replacement-eligible"].includes(candidate.decision)&&
+      Number.isSafeInteger(candidate.incomingReportCount)&&candidate.incomingReportCount>=0&&
+      Number.isSafeInteger(candidate.currentReportCount)&&candidate.currentReportCount>=0&&
+      typeof candidate.backupRequired==="boolean"&&candidate.backupRequired===(candidate.currentReportCount>0)&&
+      candidate.restoreApplied===false&&integrity.algorithm==="fnv1a-32-canonical-json"&&
+      catalogueIntegrityFingerprint(body)===integrity.fingerprint;
+    return Object.freeze({valid,reason:valid?"valid":"receipt-integrity-mismatch",restoreApplied:false});
+  } catch(error) {
+    return Object.freeze({valid:false,reason:"invalid-receipt",restoreApplied:false});
+  }
+}

@@ -31,7 +31,9 @@ import {
   verifyCalculationCatalogueHistoryBackupAuditReportChain,
   exportCalculationCatalogueHistoryBackupAuditReportChainArchive,
   importCalculationCatalogueHistoryBackupAuditReportChainArchive,
-  planCalculationCatalogueHistoryBackupAuditReportChainRestore
+  planCalculationCatalogueHistoryBackupAuditReportChainRestore,
+  createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt,
+  verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -1178,4 +1180,32 @@ test("backup audit report chain restore preflight requires separate backup for n
   const empty=planCalculationCatalogueHistoryBackupAuditReportChainRestore(archive,emptyChain,[]);
   assert.equal(empty.valid,true);
   assert.equal(empty.backupRequired,false);
+});
+
+
+test("backup audit report-chain restore preflight receipt is immutable and verifiable",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const reports=[createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200)];
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain(reports);
+  const chainArchive=exportCalculationCatalogueHistoryBackupAuditReportChainArchive(chain,reports);
+  const plan=planCalculationCatalogueHistoryBackupAuditReportChainRestore(chainArchive,chain,reports);
+  const receipt=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(plan,"restore-review-001",1100);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(receipt).valid,true);
+  assert.equal(receipt.backupRequired,true);
+  assert.equal(receipt.restoreApplied,false);
+  assert.ok(Object.isFrozen(receipt.integrity));
+});
+
+test("backup audit report-chain restore preflight receipt detects edits and rejects invalid plans",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const reports=[createCalculationCatalogueHistoryBackupAuditReport([{capturedAt:800,serialized}],900,200)];
+  const chain=createCalculationCatalogueHistoryBackupAuditReportChain(reports);
+  const archive=exportCalculationCatalogueHistoryBackupAuditReportChainArchive(chain,reports);
+  const plan=planCalculationCatalogueHistoryBackupAuditReportChainRestore(archive,chain,reports);
+  const receipt=createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(plan,"restore-review-002",1200);
+  assert.equal(verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt({...receipt,backupRequired:false}).valid,false);
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt({...plan,valid:false},"bad",1200));
+  assert.throws(()=>createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceipt(plan,"",1200));
 });
