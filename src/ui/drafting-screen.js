@@ -92,6 +92,23 @@ const MEASUREMENT_FIELDS = Object.freeze([
 
 export function calculateDraftingMeasurementSeries(raw) {
   const nominal = parsePositiveInputs(raw, MEASUREMENT_FIELDS.map(([key]) => key));
+  const uncertaintyKeys = ["texUncertaintyPercent", "diameterUncertaintyPercent", "rpmUncertaintyPercent"];
+  const hasUncertainty = uncertaintyKeys.some(key => String(raw[key] ?? "").trim() !== "");
+  let uncertainty = null;
+  if (hasUncertainty) {
+    const readBound = (key, label) => {
+      const source = String(raw[key] ?? "").trim();
+      if (!source) throw new Error(label + " girilmelidir.");
+      const value = Number(source.replace(",", "."));
+      if (!Number.isFinite(value) || value < 0 || value >= 100) throw new Error(label + " 0 ile 100 arasında olmalıdır (100 hariç).");
+      return value;
+    };
+    uncertainty = Object.freeze({
+      texPercent: readBound("texUncertaintyPercent", "Tex belirsizliği"),
+      diameterPercent: readBound("diameterUncertaintyPercent", "Çap belirsizliği"),
+      rpmPercent: readBound("rpmUncertaintyPercent", "Devir belirsizliği")
+    });
+  }
   const rows = [];
   for (const [key, label, unit] of MEASUREMENT_FIELDS) {
     const source = String(raw[`measurements_${key}`] ?? "").trim();
@@ -115,11 +132,23 @@ export function calculateDraftingMeasurementSeries(raw) {
         (coefficientOfVariationPercent !== null && !Number.isFinite(coefficientOfVariationPercent))) {
       throw new Error(label + " ölçüm istatistikleri sonlu bir aralıkta hesaplanamadı.");
     }
+    const uncertaintyPercent = uncertainty === null ? null :
+      (key === "inputTex" || key === "outputTex" ? uncertainty.texPercent :
+        key.endsWith("DiameterMm") ? uncertainty.diameterPercent : uncertainty.rpmPercent);
+    const repeatabilityToBoundRatio = sampleStandardDeviation === null || uncertaintyPercent === null || uncertaintyPercent === 0
+      ? null : coefficientOfVariationPercent / uncertaintyPercent;
+    const nominalBiasToBoundRatio = uncertaintyPercent === null || uncertaintyPercent === 0
+      ? null : Math.abs(biasPercent) / uncertaintyPercent;
+    if ((repeatabilityToBoundRatio !== null && !Number.isFinite(repeatabilityToBoundRatio)) ||
+        (nominalBiasToBoundRatio !== null && !Number.isFinite(nominalBiasToBoundRatio))) {
+      throw new Error(label + " belirsizlik karşılaştırması sonlu bir aralıkta hesaplanamadı.");
+    }
     rows.push(Object.freeze({ key, label, unit, count: values.length, mean, min, max, range: max - min,
-      sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent }));
+      sampleStandardDeviation, coefficientOfVariationPercent, nominal: nominal[key], bias, biasPercent,
+      uncertaintyPercent, repeatabilityToBoundRatio, nominalBiasToBoundRatio }));
   }
   if (!rows.length) throw new Error("En az bir ölçüm serisi girin.");
-  return Object.freeze({ rows: Object.freeze(rows), measuredFieldCount: rows.length });
+  return Object.freeze({ rows: Object.freeze(rows), measuredFieldCount: rows.length, uncertainty });
 }
 
 export function calculateDraftingSensitivity(engine, raw) {
@@ -407,10 +436,10 @@ export function renderDraftingScreen(engine, app) {
       const result = calculateDraftingMeasurementSeries({ ...nominal, ...measured });
       measurementOutput.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">ÖLÇÜM SERİSİ RAPORU</p><h3>Nominal değer ve ölçüm karşılaştırması</h3></div><span class="pill">${result.measuredFieldCount} ölçüm grubu</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Nominal fark</th></tr></thead><tbody>
-        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
+        <div class="table-wrap"><table><thead><tr><th>Ölçüm</th><th>Tekrar</th><th>Ortalama</th><th>Min–maks</th><th>Aralık</th><th>Örnek std. sapma</th><th>Değişim katsayısı</th><th>Girilen belirsizlik</th><th>Std. sapma / belirsizlik</th><th>Nominal sapma / belirsizlik</th><th>Nominal fark</th></tr></thead><tbody>
+        ${result.rows.map(row => `<tr><td>${safe(row.label)}</td><td>${row.count}</td><td>${fmt(row.mean)} ${row.unit}</td><td>${fmt(row.min)} – ${fmt(row.max)}</td><td>${fmt(row.range)} ${row.unit}</td><td>${row.sampleStandardDeviation === null ? "—" : fmt(row.sampleStandardDeviation) + " " + row.unit}</td><td>${row.coefficientOfVariationPercent === null ? "—" : "%" + fmt(row.coefficientOfVariationPercent)}</td><td>${row.uncertaintyPercent === null ? "—" : "%" + fmt(row.uncertaintyPercent)}</td><td>${row.repeatabilityToBoundRatio === null ? "—" : fmt(row.repeatabilityToBoundRatio) + "×"}</td><td>${row.nominalBiasToBoundRatio === null ? "—" : fmt(row.nominalBiasToBoundRatio) + "×"}</td><td>${fmt(row.bias)} ${row.unit}<small> (${fmt(row.biasPercent)}%)</small></td></tr>`).join("")}
         </tbody></table></div>
-        <p class="hint">Nominal fark = ölçüm ortalaması − hassasiyet analizindeki nominal giriş. Bu rapor yalnızca girilen tekrarlı ölçümlerin betimsel istatistiğidir; ölçüm cihazı kalibrasyonu, belirsizlik bütçesi veya proses kabul kararı üretmez.</p>`;
+        <p class="hint">Belirsizlik karşılaştırması yalnızca kullanıcı tarafından girilen bağıl sınır ile ölçüm serisinin değişim katsayısını ve nominal sapmasını yan yana koyar. Oranlar istatistiksel kapsama faktörü, kalibrasyon sonucu veya uygunluk kararı değildir. Tek ölçümde tekrarlanabilirlik oranı; sıfır belirsizlikte oranlar tanımsızdır ve çizgi (—) gösterilir. Nominal fark = ölçüm ortalaması − nominal giriş.</p>`;
       measurementOutput.hidden = false;
     } catch (err) {
       measurementError.textContent = err instanceof Error ? err.message : "Ölçüm raporu oluşturulamadı.";
