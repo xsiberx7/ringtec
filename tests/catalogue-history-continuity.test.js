@@ -215,7 +215,7 @@ test("semantic history audit detects a re-fingerprinted but incorrect stored com
   const original=record(a,b);
   const forgedComparison={...original.comparison,compatibilityRisk:"potentially-breaking"};
   const forgedBody={schemaVersion:1,previousCatalogue:original.previousCatalogue,currentCatalogue:original.currentCatalogue,comparison:forgedComparison,release:original.release};
-  const forged={...forgedBody,integrity:{algorithm:"fnv1a-32-canonical-json",fingerprint:(()=>{let h=2166136261;const text=JSON.stringify(Object.fromEntries(Object.entries(forgedBody).sort(([x],[y])=>x.localeCompare(y))));for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,"0");})()}};
+  const forged={...forgedBody,integrity:{algorithm:"fnv1a-32-canonical-json",fingerprint:(()=>{let h=2166136261;const serialize=value=>Array.isArray(value)?"["+value.map(serialize).join(",")+"]":value&&typeof value==="object"?"{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+serialize(value[key])).join(",")+"}":JSON.stringify(value);const text=serialize(forgedBody);for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,"0");})()}};
   const report=auditCalculationCatalogueHistorySemantics([forged]);
   assert.equal(report.valid,false);
   assert.equal(report.issues[0].reason,"comparison-semantic-mismatch");
