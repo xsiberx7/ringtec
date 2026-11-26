@@ -42,3 +42,13 @@ test('ring machine scenario comparison requires at least two named machine cases
  assert.throws(()=>compareRingMachineScenarios([{machineModel:'only'}]));
  assert.throws(()=>compareRingMachineScenarios([{machineModel:'A'},{}]));
 });
+
+test("twist conversions reject overflow and underflow instead of returning invalid values", () => {
+ assert.throws(() => twistConversions(Number.MAX_VALUE), /sonlu ve pozitif/);
+ assert.throws(() => twistConversions(Number.MIN_VALUE), /sonlu ve pozitif/);
+});
+
+test("twist coefficients reject non-finite and underflowed coefficient results", () => {
+ assert.throws(() => twistCoefficient(Number.MAX_VALUE, Number.MAX_VALUE), /sonlu ve pozitif/);
+ assert.throws(() => twistCoefficient(Number.MIN_VALUE, Number.MIN_VALUE), /sonlu ve pozitif/);
+});
