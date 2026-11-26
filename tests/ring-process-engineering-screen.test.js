@@ -78,6 +78,25 @@ test("integrated engineering screen documents cross-module closure without machi
  assert.match(source,/keyfî tolerans veya makine kabul limiti değildir/);
 });
 
+test("RING measured delivery and roving feed speeds reconcile the measured draft and mass flow",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const measuredDelivery=calculateRingProcessChain(engine,{...input,measuredYarnDeliverySpeedMMin:"18"}).result;
+ assert.equal(measuredDelivery.measuredDeliveryAnalysis.measuredDeliverySpeedMMin,18);
+ assert.ok(Math.abs(measuredDelivery.measuredDeliveryAnalysis.deliverySpeedDifferenceMMin-(-2))<1e-10);
+ assert.ok(Math.abs(measuredDelivery.measuredDeliveryAnalysis.measuredDeliveryProductionKgPerHour-21.6)<1e-10);
+ const paired=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"15",measuredYarnDeliverySpeedMMin:"18"}).result;
+ assert.equal(paired.rovingBalance.measuredFeedAnalysis.comparisonDeliverySpeedMMin,18);
+ assert.equal(paired.rovingBalance.measuredFeedAnalysis.measuredDraft,1.2);
+ assert.ok(Math.abs(paired.rovingBalance.measuredFeedAnalysis.measuredFeedImpliedConsumptionKgPerHour-21.6)<1e-10);
+ assert.ok(Math.abs(paired.rovingBalance.measuredFeedAnalysis.measuredProcessMassFlowDifferenceKgPerHour)<1e-10);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,measuredYarnDeliverySpeedMMin:"0"}),/pozitif sayı/);
+});
+test("RING process screen exposes measured yarn delivery speed comparison",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Ölçülen iplik çıkış hızı/);
+ assert.match(source,/Ölçülen çıkış hızından üretim/);
+ assert.match(source,/measuredDeliveryAnalysis/);
+});
 test("RING fitil bobbin mass, length, per-spindle runtime and stock coverage reconcile",()=>{
  const engine=createRieterRingCalculationEngine();
  const result=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingBobbinNetGrams:"1000",rovingBobbinLengthM:"33333.3333333333",rovingBobbinCount:"100"}).result;
