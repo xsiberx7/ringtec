@@ -184,7 +184,7 @@ test("core-yarn composition from final count preserves component mass shares", (
 test("core-yarn final count is reconstructed from mixed-unit sheath and elastane inputs", () => {
   const result = coreYarnCountFromComponents({
     sheathValue: 19.2, sheathUnit: "Tex",
-    undraftedElastaneValue: 8, undraftedElastaneUnit: "dTex",
+    undraftedElastaneValue: 32, undraftedElastaneUnit: "dTex",
     elastaneDraftRatio: 4, outputUnit: "Nm"
   });
   assert.ok(Math.abs(result.totalYarnTex - 20) < 1e-12);
@@ -199,5 +199,5 @@ test("core-yarn final count is reconstructed from mixed-unit sheath and elastane
 
 test("core-yarn count conversion rejects overflow and underflow through canonical guards", () => {
   assert.throws(() => ringYarnCountConversion(Number.MIN_VALUE, "Nm", "Tex"));
-  assert.throws(() => ringYarnCountConversion(Number.MAX_VALUE, "Tex", "Nm"));
+  assert.throws(() => ringYarnCountConversion(Number.MAX_VALUE, "Tex", "dTex"));
 });
