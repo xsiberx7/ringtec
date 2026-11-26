@@ -57,3 +57,8 @@ CI, hesaplama testleri ve Android debug derlemesini birlikte doğrular.
 - İki farklı net kops ağırlığında aynı hedef kg için gereken kops adedini ve planlanan net miktarı A/B karşılaştırma.
 
 - Yerel hesaplama geçmişi kayıtları ISO tarih, metin uzunluğu, sayısal değer ve iç içe girdi doğrulamasından geçirilir; bozuk kayıtlar listelenmez. Girdi anlık görüntüleri derin dondurulur. Depolama erişimi veya kayıt başarısızlığı ilgili ekranda açıklanır.
+
+
+## Android edge-to-edge ve klavye yapılandırması
+
+Capacitor Android bağımlılıkları 8.6.2 sürümüne sabitlenmiştir. Android 15+ kenardan kenara ekran davranışı için `SystemBars` yapılandırması `insetsHandling: native` ve `initialViewportFitValueHint: cover` kullanır; uygulamanın CSS güvenli alanları standart `env(safe-area-inset-*)` değerlerinden alır. Android projesi oluşturulduktan sonra `npm run cap:sync` komutu, ana etkinliğe `windowSoftInputMode=adjustResize` ayarını idempotent biçimde uygular ve `applicationId` değerinin `com.ringtex.app` olduğunu doğrular. CI aynı yapılandırma adımını her Android derlemesinde çalıştırır.

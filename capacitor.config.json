@@ -1,5 +1,11 @@
 {
   "appId": "com.ringtex.app",
   "appName": "RINGTEX",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }

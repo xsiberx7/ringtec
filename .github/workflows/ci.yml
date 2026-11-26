@@ -35,6 +35,8 @@ jobs:
         run: npm run build:web
       - name: Generate native Android project
         run: npx cap add android
+      - name: Configure native keyboard and verify app identity
+        run: node scripts/configure-android.mjs
       - name: Synchronize native Android project
         run: npx cap sync android
       - name: Assemble Android debug application

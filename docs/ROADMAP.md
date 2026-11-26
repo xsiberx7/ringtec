@@ -855,3 +855,7 @@ RINGTEX web/native kabuğu için modern görsel sistem güçlendirildi: daha bel
 ## Stage 213 — local calculation-history storage capability verification
 
 Strengthen the local history storage health check so it verifies read, write, read-back and cleanup capability instead of treating read access alone as proof that persistence is usable. The check uses a dedicated probe key, restores any pre-existing value, and reports a clear unavailable state when writes or access fail. Add regression tests for write denial, successful probe cleanup and preservation of existing probe data. No calculation formulas, module IDs, or saved history records are changed.
+
+## Stage 214 — Capacitor Android runtime update and native input configuration
+
+Pin all Capacitor packages to the official 8.6.2 patch release. Configure the bundled SystemBars API for native safe-area handling with an initial viewport-fit cover hint, consistent with the existing viewport-fit=cover document and env(safe-area-inset-*) layout. Add an idempotent generated-project configuration step that sets the launcher activity to adjustResize and verifies the Android applicationId matches Capacitor appId. Integrate this step into local cap:sync and CI before native sync/build. Add unit tests for manifest validation, identity matching, idempotency and exact dependency/config pins. No calculation formulas or module IDs change.
