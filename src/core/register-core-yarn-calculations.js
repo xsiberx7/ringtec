@@ -26,7 +26,7 @@ const make = (id, label, inputs, outputUnit, formula, calculate) => ({
 export function createCoreYarnCalculationDefinitions() {
   return [
     make("ring.core-yarn.elastane-tex-from-linear-density", "Elastan denye/dtex/tex değerini tex'e dönüştür", [n("value"), {name:"unit",type:"string",enum:["denier","dtex","tex"]}], "tex", "Denye / 9; dtex / 10; tex doğrudan", ({value,unit}) => elastaneLinearDensityToTex(value,unit)),
-    make("ring.core-yarn.elastane-consumption", "Likra saatlik tüketimi", [n("elastaneDtex"), n("feedSpeedMMin"), n("spindleCount",1,{integer:true}), pct("efficiencyPercent")], "kg/h", "dtex × besleme m/dak × aktif iğ × 60 / 10.000.000 × verim", v => elastaneConsumptionKgPerHour(v).scenarioKgPerHour),
+    make("ring.core-yarn.elastane-feed-consumption", "Likra saatlik tüketimi", [n("elastaneDtex"), n("feedSpeedMMin"), n("spindleCount",1,{integer:true}), pct("efficiencyPercent")], "kg/h", "dtex × besleme m/dak × aktif iğ × 60 / 10.000.000 × verim", v => elastaneConsumptionKgPerHour(v).scenarioKgPerHour),
     make("ring.core-yarn.elastane-bobbin-length", "Likra bobin uzunluğu", [n("netMassGrams"), n("elastaneDtex")], "m", "Net gram × 10.000 / dtex", v => elastaneBobbinLengthM(v.netMassGrams,v.elastaneDtex).lengthM),
     make("ring.core-yarn.elastane-bobbin-mass", "Likra uzunluğundan net ağırlık", [n("lengthM"), n("elastaneDtex")], "g", "Uzunluk × dtex / 10.000", v => elastaneBobbinNetMassGrams(v.lengthM,v.elastaneDtex).netMassGrams),
     make("ring.core-yarn.elastane-bobbin-count", "Hedef için Likra bobin adedi", [n("targetKg"), n("netBobbinGrams")], "bobbin", "Yukarı yuvarla(hedef kg × 1.000 / net bobin gramı)", v => elastaneBobbinsForTargetMass(v.targetKg,v.netBobbinGrams).requiredWholeBobbinCount),
