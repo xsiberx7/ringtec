@@ -1,3 +1,4 @@
+import{shouldRegisterServiceWorker}from"./core/platform-runtime.js";
 import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
 import{renderPermanentModuleNavigation}from"./app/module-catalog.js";
 import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
@@ -72,6 +73,6 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
 }));
 renderCalculationDashboardScreen(app,openPanel);
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
+if (shouldRegisterServiceWorker(globalThis)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
 }
