@@ -21,7 +21,9 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 
 - Hedef üretim planında iplik numarası dönüşümü ve tüm kanonik hedef planı adımları formül iziyle gösterilir; son 30 hesaplama girilen senaryo değerleriyle cihazda saklanabilir ve temizlenebilir.
 
-- İplik numarası dönüşümünde, büküm ve ileri/ters çekim hesaplamalarında her canonical hesaplama adımının formül izi, sürümü, girdileri ve kaynak durumu gösterilir. Son 30 hesaplama cihazda çevrimdışı saklanabilir ve temizlenebilir; çekim geçmişi ileri hesapta toplam çekimi, ters hesapta gerekli ön silindir devrini ve kullanılan girdileri içerir.
+- İplik numarası dönüşümünde, büküm ve ileri/ters çekim hesaplamalarında her canonical hesaplama adımının formül izi, sürümü, girdileri ve kaynak durumu gösterilir.
+- Hesaplama geçmişi tüm ekranlarda ortak yerel depoda tutulur; her ekran yalnızca kendi hesaplama türünü listeler ve temizler. Bir ekranın geçmişini silmek diğer hesaplama türlerinin kayıtlarını korur.
+ Son 30 hesaplama cihazda çevrimdışı saklanabilir ve temizlenebilir; çekim geçmişi ileri hesapta toplam çekimi, ters hesapta gerekli ön silindir devrini ve kullanılan girdileri içerir.
 
 ## Kesin kapsam dışı
 Üretim simülasyonu, eğitim platformu, canlı fabrika/ERP yönetimi; diğer üreticiler ve makine aileleri; open-end/rotor, air-jet, ayrı compact makine ailesi, dokuma, örme, boya/terbiye; stok, sipariş, kalite, bakım veya canlı fabrika yönetimi; elektrik, güç ve enerji hesaplamaları.
