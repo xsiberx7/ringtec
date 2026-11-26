@@ -588,3 +588,8 @@ Extend the existing permanent drafting workflow with explicit numerical closure 
 ## Stage 157 — büküm, numara ve ring çıkış zinciri çift yönlü kapanış kontrolü
 
 Mevcut kalıcı büküm ekranını kanonik Formula Engine üzerinden genişlet. Tex değerinden Nm ve Ne karşılıklarını mevcut dönüşüm tanımlarını tekrar kullanarak göster; TPM→TPI, metrik/İngiliz büküm katsayısı ve iğ devri/TPM→çıkış hızı hesaplarını koru. Hesaplanan çıkış hızından mevcut ters büküm formülüyle TPM'yi, ters yönde tekrar çıkış hızını ve çıkış hızı×TPM ile iğ devri kapanışını doğrula. Sonuç farklarını sayısal değer olarak göster; keyfî tolerans, kabul eşiği veya makine ayarı üretme. Mevcut formül izleri, yerel geçmiş ve modül navigasyonu korunur.
+
+
+## Stage 158 — çapraz modül mühendislik kapanışı
+
+Kalıcı ring proses mühendisliği ekranında kanonik Formula Engine'in ayrı hesap modüllerini aynı girdilerle karşılaştır. Tex→Nm/Ne ve ters Nm/Ne→tex dönüşümlerini; TPM→TPI, RPM/TPM→çıkış hızı ve çıkış hızından ters TPM/çıkış hızı hesaplarını aynı zincirde göster. Teorik üretimi hem hedef üretim planlama formülünden hem bağımsız üretim formülünden hesaplayıp farkını raporla. Tüm adımların formül izlerini koru. Farkları sayısal olarak göster; keyfî tolerans, makine kabul eşiği veya makineye özgü varsayılan ekleme.
