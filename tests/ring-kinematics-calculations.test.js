@@ -27,3 +27,9 @@ test("ring geometry and spindle kinematics are scalar calculations in the canoni
   assert.ok(Math.abs(engine.run("ring.kinematics.reference-peripheral-speed", { ringDiameterMm: 40, spindleRpm: 18000 }).value - Math.PI * 0.04 * 300) < 1e-10);
   assert.throws(() => engine.run("ring.kinematics.reference-peripheral-speed", { ringDiameterMm: 40, spindleRpm: 18000, travellerRpm: 17900 }), /Unknown inputs/);
 });
+
+test("ring kinematics reject overflowed geometric and rotational results", () => {
+ assert.throws(() => ringCircumferenceM(Number.MAX_VALUE), /sonlu/);
+ assert.throws(() => spindleAngularVelocityRadPerSec(Number.MAX_VALUE), /sonlu/);
+ assert.throws(() => ringDiameterReferenceSpeedMPerSec(Number.MAX_VALUE, Number.MAX_VALUE), /sonlu/);
+});
