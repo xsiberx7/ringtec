@@ -962,16 +962,16 @@ test('Android emulator suite includes a real WebView DOM storage recreation test
   const gradle = await readFile(new URL('../../../android/app/build.gradle.kts', import.meta.url), 'utf8');
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
 
-  assert.match(gradle, /testInstrumentationRunner = "androidx\\.test\\.runner\\.AndroidJUnitRunner"/);
-  assert.match(gradle, /androidTestImplementation\\("androidx\\.test\\.ext:junit:1\\.2\\.1"\\)/);
-  assert.match(gradle, /androidTestImplementation\\("androidx\\.test:runner:1\\.6\\.2"\\)/);
-  assert.match(instrumentation, /@RunWith\\(AndroidJUnit4::class\\)/);
-  assert.match(instrumentation, /settings\\.domStorageEnabled = true/);
-  assert.match(instrumentation, /localStorage\\.setItem/);
-  assert.match(instrumentation, /localStorage\\.getItem/);
-  assert.match(instrumentation, /firstView\\.get\\(\\)\\?\\.destroy\\(\\)/);
-  assert.match(instrumentation, /DOM storage value must survive WebView instance recreation/);
-  assert.match(workflow, /gradle -p android connectedDebugAndroidTest/);
+  assert.ok(gradle.includes('testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"'));
+  assert.ok(gradle.includes('androidTestImplementation("androidx.test.ext:junit:1.2.1")'));
+  assert.ok(gradle.includes('androidTestImplementation("androidx.test:runner:1.6.2")'));
+  assert.ok(instrumentation.includes('@RunWith(AndroidJUnit4::class)'));
+  assert.ok(instrumentation.includes('settings.domStorageEnabled = true'));
+  assert.ok(instrumentation.includes('localStorage.setItem('));
+  assert.ok(instrumentation.includes('localStorage.getItem('));
+  assert.ok(instrumentation.includes('firstView.get()?.destroy()'));
+  assert.ok(instrumentation.includes('DOM storage value must survive WebView instance recreation'));
+  assert.ok(workflow.includes('gradle -p android connectedDebugAndroidTest'));
 });
 
 
@@ -1019,12 +1019,13 @@ test('Android CI limits stage runs to code changes and withholds release credent
 test('Android CI publishes a JUnit instrumentation result summary even after failures', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
 
-  assert.match(workflow, /cancel-in-progress: true/);
-  assert.match(workflow, /name: Android test sonucunu özetle[\\s\\S]*?if: always\\(\\)/);
-  assert.match(workflow, /xml\\.etree\\.ElementTree/);
-  assert.match(workflow, /android\\/app\\/build\\/outputs\\/androidTest-results/);
-  assert.match(workflow, /GITHUB_STEP_SUMMARY/);
-  assert.match(workflow, /testcase/);
+  assert.ok(workflow.includes('cancel-in-progress: true'));
+  assert.ok(workflow.includes('name: Android test sonucunu özetle'));
+  assert.ok(workflow.includes('if: always()'));
+  assert.ok(workflow.includes('xml.etree.ElementTree'));
+  assert.ok(workflow.includes('android/app/build/outputs/androidTest-results'));
+  assert.ok(workflow.includes('GITHUB_STEP_SUMMARY'));
+  assert.ok(workflow.includes('testcase'));
 });
 
 
@@ -1032,15 +1033,15 @@ test('Android emulator acceptance requires a real WebView testcase and preserves
   const workflow = await readFile(new URL('../../../.github/workflows/android.yml', import.meta.url), 'utf8');
   const instrumentation = await readFile(new URL('../../../android/app/src/androidTest/java/com/burteks/ai/WebViewDomStoragePersistenceTest.kt', import.meta.url), 'utf8');
 
-  assert.match(workflow, /api-level: 34/);
-  assert.match(workflow, /ram-size: 4096M/);
-  assert.match(workflow, /adb logcat -d -b crash/);
-  assert.match(workflow, /emulator-diagnostics/);
-  assert.match(workflow, /instrumentation_cases/);
-  assert.match(workflow, /localStorageSurvivesWebViewInstanceRecreationForSameOrigin/);
-  assert.match(workflow, /sys\\.exit\\(1\\)/);
-  assert.match(workflow, /if: always\\(\\) && steps\\.android-build\\.outcome == 'success'/);
-  assert.match(instrumentation, /WebStorage\\.getInstance\\(\\)\\.flush\\(\\)/);
+  assert.ok(workflow.includes('api-level: 34'));
+  assert.ok(workflow.includes('ram-size: 4096M'));
+  assert.ok(workflow.includes('adb logcat -d -b crash'));
+  assert.ok(workflow.includes('emulator-diagnostics'));
+  assert.ok(workflow.includes('instrumentation_cases'));
+  assert.ok(workflow.includes('localStorageSurvivesWebViewInstanceRecreationForSameOrigin'));
+  assert.ok(workflow.includes('sys.exit(1)'));
+  assert.ok(workflow.includes("if: always() && steps.android-build.outcome == 'success'"));
+  assert.ok(instrumentation.includes('WebStorage.getInstance().flush()'));
   assert.ok(
     instrumentation.indexOf('WebStorage.getInstance().flush()') <
       instrumentation.indexOf('firstView.get()?.destroy()'),
