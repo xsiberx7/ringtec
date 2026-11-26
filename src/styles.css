@@ -3,10 +3,12 @@
 
 @media(max-width:560px){nav{scrollbar-width:thin;scroll-snap-type:x proximity}nav button{scroll-snap-align:start;min-height:44px}input,select,.primary{min-height:44px}fieldset{padding-top:16px}.grid{gap:12px}}
 
-.question-center #technical-question{width:100%;resize:vertical;min-height:110px;margin:8px 0 12px;border:1px solid #bdcbd3;border-radius:10px;padding:13px;font:inherit;line-height:1.5}
-.question-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.question-topic-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;min-height:76px}
-.question-topic-grid button:hover{border-color:var(--accent);background:var(--soft)}
-.question-topic-grid button strong{font-size:.92rem}.question-topic-grid button span{font-size:.78rem;color:var(--muted)}
-.question-capability{margin-top:18px}
-@media(max-width:560px){.question-topic-grid{grid-template-columns:1fr 1fr}.question-topic-grid button{padding:11px;min-height:84px}}
+.calculation-dashboard .dashboard-groups{display:grid;gap:22px}
+.dashboard-group h3{margin:0 0 10px;font-size:1rem}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dashboard-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:15px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.dashboard-card:hover{border-color:var(--accent);background:var(--soft)}
+.dashboard-card strong{font-size:.95rem}
+.dashboard-card span{font-size:.78rem;color:var(--muted)}
+.dashboard-card .dashboard-open{margin-top:auto;color:var(--accent);font-weight:750}
+@media(max-width:560px){.dashboard-grid{grid-template-columns:1fr}.dashboard-card{min-height:88px}}
