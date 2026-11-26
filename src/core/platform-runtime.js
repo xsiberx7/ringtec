@@ -2,9 +2,9 @@ export function isNativeAppRuntime(runtime = globalThis) {
   const capacitor = runtime?.Capacitor;
   if (typeof capacitor?.isNativePlatform === "function") {
     try {
-      return capacitor.isNativePlatform() === true;
+      if (capacitor.isNativePlatform() === true) return true;
     } catch {
-      return false;
+      // A not-yet-ready native bridge must not prevent protocol fallback detection.
     }
   }
   const protocol = runtime?.location?.protocol;
