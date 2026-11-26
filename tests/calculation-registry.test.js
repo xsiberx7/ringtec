@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCalculationRegistry, registerCalculation, getCalculation, listCalculations, hasCalculation, runRegisteredCalculation } from "../src/core/calculation-registry.js";
+import { createCalculationRegistry, registerCalculation, registerCalculations, getCalculation, listCalculations, hasCalculation, runRegisteredCalculation } from "../src/core/calculation-registry.js";
 const definition = { id:"ring.test.linear", label:"Ring test calculation", domain:"ring-spinning", inputs:[{name:"speed"},{name:"factor"}], outputUnit:"rpm", formula:"speed × factor", version:"1.0.0", source:"Test-only fixture", assumptions:["Deterministic test inputs"], calculate:({speed,factor})=>speed*factor };
 test("registry accepts only ring-spinning definitions and preserves metadata",()=>{
  const registry=createCalculationRegistry(); const added=registerCalculation(registry,definition);
@@ -344,4 +344,49 @@ test("direct registry inventory is a frozen detached metadata snapshot", () => {
  assert.equal(first.length,1);
  assert.equal(listCalculations(registry).length,2);
  assert.equal(getCalculation(registry,"ring.test.inventory-one").id,"ring.test.inventory-one");
+});
+
+
+test("batch registration rolls back every partial addition on invalid later definition", () => {
+ const registry=createCalculationRegistry();
+ const original=registerCalculation(registry,{...definition,id:"ring.test.batch-original"});
+ const before=listCalculations(registry);
+ assert.throws(()=>registerCalculations(registry,[
+  {...definition,id:"ring.test.batch-first"},
+  {...definition,id:"Ring.test.batch-invalid"}
+ ]),/lowercase/);
+ assert.deepEqual(listCalculations(registry),before);
+ assert.equal(hasCalculation(registry,"ring.test.batch-original"),true);
+ assert.equal(hasCalculation(registry,"ring.test.batch-first"),false);
+ assert.equal(getCalculation(registry,original.id).id,original.id);
+});
+
+test("batch registration rolls back duplicate conflicts and preserves preexisting entries", () => {
+ const registry=createCalculationRegistry();
+ registerCalculation(registry,{...definition,id:"ring.test.batch-existing"});
+ const before=listCalculations(registry);
+ assert.throws(()=>registerCalculations(registry,[
+  {...definition,id:"ring.test.batch-added"},
+  {...definition,id:"ring.test.batch-existing"}
+ ]),/Duplicate calculation id/);
+ assert.deepEqual(listCalculations(registry),before);
+ assert.equal(hasCalculation(registry,"ring.test.batch-added"),false);
+ assert.equal(hasCalculation(registry,"ring.test.batch-existing"),true);
+});
+
+test("successful batch registration returns a frozen ordered metadata snapshot", () => {
+ const registry=createCalculationRegistry();
+ const added=registerCalculations(registry,[
+  {...definition,id:"ring.test.batch-one"},
+  {...definition,id:"ring.test.batch-two"}
+ ]);
+ assert.ok(Object.isFrozen(added));
+ assert.equal(added.length,2);
+ assert.deepEqual(added.map(item=>item.id),["ring.test.batch-one","ring.test.batch-two"]);
+ for(const item of added){
+  assert.ok(Object.isFrozen(item));
+  assert.equal(Object.hasOwn(item,"calculate"),false);
+  assert.throws(()=>{item.id="ring.changed";},TypeError);
+ }
+ assert.equal(listCalculations(registry).length,2);
 });

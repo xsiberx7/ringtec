@@ -220,3 +220,7 @@ Freeze the validated executor input snapshot once, pass that exact immutable sna
 
 ## Stage 72 — frozen registry inventory snapshots
 Make the direct registry inventory API return a frozen detached array of frozen executor-free metadata projections. Test caller mutation rejection and prove later registrations do not alter earlier snapshots.
+
+
+## Stage 73 — atomic batch registration verification
+Exercise multi-definition registration failures after an earlier successful item. Verify complete rollback for invalid IDs and duplicate conflicts, preservation of preexisting entries, and immutable ordered metadata on success.

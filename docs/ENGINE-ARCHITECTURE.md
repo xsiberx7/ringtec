@@ -103,3 +103,7 @@ The validated null-prototype input snapshot is frozen once and the exact same im
 
 ## Frozen registry inventory snapshots (Stage 72)
 The direct registry inventory API returns a frozen array containing frozen executor-free metadata projections. The snapshot is detached from registry state: later registrations do not alter earlier inventory results, and callers cannot mutate the returned collection or its entries.
+
+
+## Atomic batch registration verification (Stage 73)
+Batch registration is verified to roll back every partial addition when a later definition is invalid or duplicates an existing identifier. Existing registry entries remain available and unchanged. Successful batches return an ordered frozen array of frozen executor-free metadata.
