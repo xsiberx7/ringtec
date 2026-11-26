@@ -63,6 +63,14 @@ test("G38 Turkish and English V5 compressed-air source units remain separately t
   assert.ok(Object.isFrozen(en.specifications));
 });
 
+test("G38 brochure suction and compressed-air discrepancies remain documented by source page", () => {
+  const g38 = getRieterRingMachineReference("G38");
+  const tr = g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-tr");
+  const en = g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-en");
+  assert.ok(tr.equipmentNotes.some(note => note.includes("p.30 machine-length table") && note.includes("1,440")));
+  assert.ok(en.equipmentNotes.some(note => note.includes("p.31 electrical power table") && note.includes("1,488–1,632")));
+});
+
 test("G38 source catalog is immutable and unknown models are not guessed", () => {
   const g38 = getRieterRingMachineReference("G38");
   assert.ok(Object.isFrozen(g38));
