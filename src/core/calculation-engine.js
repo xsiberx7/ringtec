@@ -43,7 +43,7 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     registerMany(definitions) {
       const safeDefinitions = snapshotDefinitions(definitions);
       const before = new Map(registry);
-      try { return safeDefinitions.map((definition) => engine.register(definition)); }
+      try { return Object.freeze(safeDefinitions.map((definition) => engine.register(definition))); }
       catch (error) { registry.clear(); for (const [key, value] of before) registry.set(key, value); throw error; }
     },
     run(id, values) {
