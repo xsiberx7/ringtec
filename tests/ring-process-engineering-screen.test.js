@@ -41,7 +41,9 @@ test("integrated process chain reconciles count, twist, delivery and independent
  const r=calculateRingProcessChain(createRieterRingCalculationEngine(),input).result;
  assert.deepEqual(r.closure,{
   nmTexDifference:0,neTexDifference:0,twistDeliveryDifference:0,
-  reverseTwistDifference:0,twistRoundTripDeliveryDifference:0,theoreticalProductionDifference:0
+  reverseTwistDifference:0,twistRoundTripDeliveryDifference:0,theoreticalProductionDifference:0,
+  tpiDeliveryDifferenceMMin:0,lengthToMassTexDifferenceKgPerHour:0,
+  lengthToMassNmDifferenceKgPerHour:0,lengthToMassNeDifferenceKgPerHour:0
  });
  assert.equal(r.twistDeliverySpeedMMin,r.deliverySpeedMMin);
  assert.equal(r.independentTheoreticalKgPerHour,r.theoreticalKgPerHour);
@@ -74,7 +76,9 @@ test("RING process fitil mass-balance input remains optional and validates draft
  assert.equal(baseline.rovingBalance,null);
  assert.deepEqual(Object.keys(baseline.closure),[
   "nmTexDifference","neTexDifference","twistDeliveryDifference",
-  "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference"
+  "reverseTwistDifference","twistRoundTripDeliveryDifference","theoreticalProductionDifference",
+  "tpiDeliveryDifferenceMMin","lengthToMassTexDifferenceKgPerHour",
+  "lengthToMassNmDifferenceKgPerHour","lengthToMassNeDifferenceKgPerHour"
  ]);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"20"}),/Fitil tex değeri çıkış bileşeni tex değerinden büyük/);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,rovingTex:"0"}));
