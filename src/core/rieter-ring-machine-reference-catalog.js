@@ -130,6 +130,6 @@ export function listRieterRingMachineReferences() {
 
 export function getRieterRingMachineReference(model) {
   if (typeof model !== "string" || !model.trim()) throw new Error("A Rieter ring machine model is required.");
-  const normalized = model.trim().toUpperCase().replace(/\\s+/g, "");
-  return RIETER_RING_MACHINE_REFERENCES.find((entry) => entry.model.toUpperCase().replace(/\\s+/g, "") === normalized) ?? null;
+  const normalized = model.trim().toUpperCase().replace(/\s+/g, "");
+  return RIETER_RING_MACHINE_REFERENCES.find((entry) => entry.model.toUpperCase().replace(/\s+/g, "") === normalized) ?? null;
 }
