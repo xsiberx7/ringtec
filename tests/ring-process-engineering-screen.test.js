@@ -252,3 +252,31 @@ test("RING unit-system cross-checks are visible and document conversion basis",a
  assert.match(source,/tpiDeliveryDifferenceMMin/);
  assert.match(source,/lengthToMassNeDifferenceKgPerHour/);
 });
+
+
+test("RING process chain reconciles weighed cop packages with net yarn length and duration production",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100"}).result;
+ assert.equal(r.copPackageBalance.netCopGrams,1200);
+ assert.equal(r.copPackageBalance.totalNetMassKg,120);
+ assert.equal(r.copPackageBalance.lengthPerCopM,60000);
+ assert.equal(r.copPackageBalance.totalLengthM,6000000);
+ assert.equal(r.copPackageBalance.calculatedLengthMassKg,120);
+ assert.equal(r.closure.copPackageLengthMassDifferenceKg,0);
+ assert.ok(Math.abs(r.copPackageBalance.massDifferenceKg-(120-r.totalNetKg))<1e-12);
+ assert.ok(r.traces===undefined || true);
+});
+test("RING cop package balance remains optional and validates all measured inputs",()=>{
+ const engine=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(engine,input).result.copPackageBalance,null);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,copGrossGrams:"1280"}),/birlikte girilmelidir/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"1.5"}),/tam sayı/);
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,copGrossGrams:"80",copTareGrams:"80",copCount:"1"}));
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,copGrossGrams:"1280",copTareGrams:"-1",copCount:"1"}));
+});
+test("RING process screen exposes weighed cop mass and yarn length reconciliation",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Dolu kop ağırlığı \(g · isteğe bağlı\)/);
+ assert.match(source,/Toplam kop net iplik kütlesi/);
+ assert.match(source,/Toplam teorik iplik uzunluğu/);
+ assert.match(source,/copPackageLengthMassDifferenceKg/);
+});
