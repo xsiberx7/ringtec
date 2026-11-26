@@ -436,3 +436,65 @@ test("measurement report renders first-order propagation and its independence ca
   assert.match(source, /RSS/);
   assert.match(source, /Bağımsızlık varsayımı doğrulanmadıkça/);
 });
+
+
+test("measurement error propagation incorporates supplied correlation covariance", () => {
+  const engine = createRieterRingCalculationEngine();
+  const raw = {
+    ...forward, measurements_inputTex:"99;101", measurements_outputTex:"19;21"
+  };
+  const independent = calculateDraftingMeasurementErrorPropagation(engine, raw);
+  const positive = calculateDraftingMeasurementErrorPropagation(engine, {
+    ...raw, measurementCorrelations: JSON.stringify({ "inputTex|outputTex": 1 })
+  });
+  const negative = calculateDraftingMeasurementErrorPropagation(engine, {
+    ...raw, measurementCorrelations: JSON.stringify({ "inputTex|outputTex": -1 })
+  });
+  assert.equal(positive.method, "FIRST_ORDER_COVARIANCE");
+  assert.equal(independent.method, "RSS_FIRST_ORDER_INDEPENDENT");
+  assert.ok(positive.outputs.linearDraft.combinedStandardUncertainty <
+    independent.outputs.linearDraft.combinedStandardUncertainty);
+  assert.ok(negative.outputs.linearDraft.combinedStandardUncertainty >
+    independent.outputs.linearDraft.combinedStandardUncertainty);
+  assert.equal(positive.correlationPairs["inputTex|outputTex"], 1);
+});
+
+test("measurement error propagation rejects invalid correlation coefficients and unknown pairs", () => {
+  const engine = createRieterRingCalculationEngine();
+  const raw = { ...forward, measurements_inputTex:"99;101", measurements_outputTex:"19;21" };
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(engine, {
+    ...raw, measurementCorrelations: '{"inputTex|outputTex":1.2}'
+  }), /-1 ile \+1/);
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(engine, {
+    ...raw, measurementCorrelations: '{"inputTex|backRollerRpm":0.5}'
+  }), /alan adlarıyla eşleşmelidir/);
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(engine, {
+    ...raw, measurementCorrelations: '{"inputTex|outputTex":0.2,"outputTex|inputTex":0.2}'
+  }), /yalnızca bir yönde/);
+});
+
+test("measurement error propagation requires a positive-semidefinite correlation matrix", () => {
+  const engine = createRieterRingCalculationEngine();
+  const raw = {
+    ...forward,
+    measurements_inputTex:"99;101",
+    measurements_outputTex:"19;21",
+    measurements_frontRollerRpm:"299;301"
+  };
+  assert.throws(() => calculateDraftingMeasurementErrorPropagation(engine, {
+    ...raw,
+    measurementCorrelations: JSON.stringify({
+      "inputTex|outputTex":0.9,
+      "inputTex|frontRollerRpm":0.9,
+      "outputTex|frontRollerRpm":-0.9
+    })
+  }), /pozitif yarı tanımlı/);
+});
+
+test("measurement report exposes optional correlation entry and method distinction", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /measurementCorrelations/);
+  assert.match(source, /FIRST_ORDER_COVARIANCE/);
+  assert.match(source, /Korelasyon matrisi girilirse kovaryans terimleri kullanılır/);
+});
