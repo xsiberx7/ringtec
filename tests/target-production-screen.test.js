@@ -63,3 +63,11 @@ test("target production screen includes trace and local history controls", async
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-target-production-history/);
 });
+
+
+test("target production history is isolated from other calculation categories", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/target-production-screen.js", import.meta.url), "utf8");
+  assert.match(source, /readCalculationHistory\(storage, "ring\.production\.target-plan\.workflow"\)/);
+  assert.match(source, /clearCalculationHistory\(storage, "ring\.production\.target-plan\.workflow"\)/);
+});
