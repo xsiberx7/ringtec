@@ -67,7 +67,7 @@ export function calculateReverseDraftingResults(engine, raw) {
 }
 
 function renderHistory(storage) {
-  const entries = readCalculationHistory(storage).filter(entry => entry.calculationId.startsWith("ring.draft."));
+  const entries = readCalculationHistory(storage, "ring.draft.*");
   if (!entries.length) return '<p class="hint">Henüz kaydedilmiş çekim hesabı yok. Kayıtlar bu cihazda tutulur.</p>';
   return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `
     <li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.label)} · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
@@ -127,14 +127,7 @@ export function renderDraftingScreen(engine, app) {
   const reverseOutput = app.querySelector("#drafting-reverse-result");
   const history = app.querySelector("#drafting-history");
   app.querySelector("#clear-drafting-history").addEventListener("click", () => {
-    const entries = readCalculationHistory(storage);
-    for (const entry of entries) {
-      if (entry.calculationId.startsWith("ring.draft.")) {
-        // The shared history is cleared as one explicit user action.
-        clearCalculationHistory(storage);
-        break;
-      }
-    }
+    clearCalculationHistory(storage, "ring.draft.*");
     history.innerHTML = renderHistory(storage);
   });
 
