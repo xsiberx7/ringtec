@@ -1,4 +1,4 @@
-import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
@@ -50,15 +50,19 @@ export function renderTwistScreen(engine, app) {
     <p id="twist-error" class="error" role="alert" hidden></p>
   </form>
   <section id="twist-result" class="results" aria-live="polite" hidden></section>
-  <section class="subpanel"><div class="panel-heading"><h3>Son büküm hesaplamaları</h3><button class="secondary-button" id="clear-twist-history" type="button">Geçmişi temizle</button></div><div id="twist-history">${renderHistory(storage)}</div></section>
+  <section class="subpanel"><div class="panel-heading"><h3>Son büküm hesaplamaları</h3><button class="secondary-button" id="clear-twist-history" type="button">Geçmişi temizle</button></div><div id="twist-history">${renderHistory(storage)}</div><p class="hint" id="twist-history-status" role="status"></p></section>
   <p class="disclaimer">Metrik katsayı αm = TPM × √tex / 1000; İngiliz katsayı αe = TPI / √Ne olarak hesaplanır. Ne = 590,5 / tex ve TPI = TPM / 39,3701 dönüşüm kabulleri kullanılır. Katsayı sistemleri farklı konvansiyonlarla tanımlanabildiğinden sonuçlar kullanılan formül ve birimlerle birlikte değerlendirilmelidir. Bu değerler Rieter makine ayarı veya mukavemet garantisi değildir.</p>
 </section>`;
   const form = app.querySelector("#twist-form");
   const error = app.querySelector("#twist-error");
   const output = app.querySelector("#twist-result");
   const history = app.querySelector("#twist-history");
+  const historyStatus = app.querySelector("#twist-history-status");
+  const storageStatus = getCalculationHistoryStorageStatus(storage);
+  historyStatus.textContent = storageStatus.message;
   app.querySelector("#clear-twist-history").addEventListener("click", () => {
-    clearCalculationHistory(storage, "ring.twist.calculation-workflow");
+    const cleared = clearCalculationHistory(storage, "ring.twist.calculation-workflow");
+    historyStatus.textContent = cleared ? "" : "Geçmiş temizlenemedi. Cihaz depolama alanını kontrol edin.";
     history.innerHTML = renderHistory(storage);
   });
   form.addEventListener("submit", event => {
@@ -77,7 +81,7 @@ export function renderTwistScreen(engine, app) {
         ${renderCalculationTraceList(result.traces)}
         <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne</p>`;
       output.hidden = false;
-      saveCalculationHistory(storage, {
+      const saved = saveCalculationHistory(storage, {
         calculationId: "ring.twist.calculation-workflow",
         label: "Büküm ve büküm katsayısı",
         value: result.metricCoefficient,
@@ -85,6 +89,7 @@ export function renderTwistScreen(engine, app) {
         inputs: { yarnTex: result.values.yarnTex, twistTpm: result.values.twistTpm, spindleRpm: result.values.spindleRpm },
         timestamp: new Date().toISOString()
       });
+      historyStatus.textContent = saved ? "" : "Hesaplama yapıldı ancak geçmişe kaydedilemedi. Cihaz depolama alanını kontrol edin.";
       history.innerHTML = renderHistory(storage);
     } catch (err) {
       error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı.";
