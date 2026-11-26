@@ -38,12 +38,21 @@ RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde ür
 - Kops zarf hacmi ideal geometrik yaklaşımdır; görünür paket yoğunluğu kullanıcı girdisidir. Sarım yapısı, sarım uzunluğu veya makineye özgü paket oluşumu tahmin edilmez.
 
 ## Uygulama ve çevrimdışı kullanım
-RINGTEX, kurulumdan sonra çevrimdışı kullanılabilen bir web uygulaması (PWA) olarak hazırlanır. İlk açılışta uygulama HTTPS üzerinden yüklenmeli ve service worker önbelleğinin kurulması beklenmelidir. Sonraki açılışlarda ana ekran, hesaplama arayüzü ve önbelleğe alınan tüm hesaplama modülleri internet olmadan kullanılabilir. Tarayıcıdan ana ekrana ekleme/uygulama yükleme seçeneği desteklenir. `file://` üzerinden doğrudan açılış service worker desteği sağlamaz.
+RINGTEX web sürümünü ve yerel Android uygulamasını aynı hesaplama kaynak kodundan üretir. Capacitor 8, Android uygulama kabuğunu sağlar; `npm run build:web` web kaynaklarını `www/` içine hazırlar, `npx cap add android` Android projesini oluşturur ve `npx cap sync android` web dosyalarını yerel projeye aktarır. `www/` ve `android/` derleme çıktıları kaynak depoda tutulmaz. Android CI her committe yerel debug derlemesini doğrular.
+
+Web sürümü, kurulumdan sonra çevrimdışı kullanılabilen bir PWA olarak da çalışır. İlk açılışta uygulama HTTPS üzerinden yüklenmeli ve service worker önbelleğinin kurulması beklenmelidir. Sonraki açılışlarda ana ekran, hesaplama arayüzü ve önbelleğe alınan tüm hesaplama modülleri internet olmadan kullanılabilir. Tarayıcıdan ana ekrana ekleme/uygulama yükleme seçeneği desteklenir. `file://` üzerinden doğrudan açılış service worker desteği sağlamaz.
 
 Uygulama yalnızca Rieter RING ring iplik hesaplamalarına odaklanır. Soru-cevap ve genel amaçlı yapay zekâ modülü ürün kapsamı dışındadır. Tüm ekranlar mevcut canonical Rieter RING hesaplama motorunu kullanır.
 
-## Test
-npm test ile çekirdek ve form-adaptör testlerini çalıştırın.
+## Geliştirme ve doğrulama
+- `npm install`: JavaScript ve Capacitor bağımlılıklarını kurar.
+- `npm test`: çekirdek, ekran, bütünlük ve çevrimdışı kaynak testlerini çalıştırır.
+- `npm run build:web`: web kaynaklarını Capacitor `www/` klasörüne hazırlar.
+- `npx cap add android`: ilk yerel Android projesini oluşturur.
+- `npx cap sync android`: web kaynaklarını Android projesine aktarır.
+- `cd android && ./gradlew assembleDebug`: Android debug APK derlemesini yapar.
+
+CI, hesaplama testleri ve Android debug derlemesini birlikte doğrular.
 
 - İki farklı net kops ağırlığında aynı hedef kg için gereken kops adedini ve planlanan net miktarı A/B karşılaştırma.
 
