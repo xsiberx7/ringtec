@@ -13,7 +13,7 @@ import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
-import{renderQuestionCenterScreen}from"./ui/question-center-screen.js";
+import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function panel(){return `
@@ -47,7 +47,7 @@ form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidd
 function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);if(b)b.click();}
 document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
- if(b.dataset.panel==="question")renderQuestionCenterScreen(engine,app,{openPanel});
+ if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
  else if(b.dataset.panel==="production")renderTargetProductionScreen(engine,app);
  else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);
@@ -65,4 +65,4 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
 }));
-renderQuestionCenterScreen(engine,app,{openPanel});
+renderCalculationDashboardScreen(app,openPanel);
