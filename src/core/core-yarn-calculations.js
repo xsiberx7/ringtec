@@ -2,6 +2,7 @@
 // Draft ratio is defined explicitly as delivery speed / elastane feed speed (> 1).
 // All tex values refer to final yarn linear density unless named "undrafted".
 import { positiveNumber, finiteNumber, integerNumber, boundedNumber } from "./validators.js";
+import { ringDiameterReferenceSpeedMPerSec } from "./ring-kinematics-calculations.js";
 
 const positive = (v, name) => positiveNumber(v, name);
 const percent = (v, name) => boundedNumber(v, 0, 100, name);
@@ -130,9 +131,8 @@ export function ringDeliveryFromTwist(spindleRpm, twistTpm) {
 }
 
 export function ringTravellerSpeedMPerSec(spindleRpm, ringDiameterMm) {
-  const rpm = positive(spindleRpm, "İğ devri");
-  const diameter = positive(ringDiameterMm, "Bilezik çapı");
-  return positiveResult(Math.PI * diameter / 1000 * rpm / 60, "Referans kopça çevresel hızı");
+  // Geometric reference speed only; no traveller slip or operating setting is inferred.
+  return ringDiameterReferenceSpeedMPerSec(ringDiameterMm, spindleRpm);
 }
 
 
