@@ -13,3 +13,6 @@ Add explicit module-level dependency declarations and validate their graph befor
 
 ## Boundaries
 No formula dependency is inferred. No calculation, unit, machine assumption or existing module order is changed.
+
+## CI verification
+- GitHub Actions run `45764011325`: 230 tests passed, 0 failed, 0 skipped.
