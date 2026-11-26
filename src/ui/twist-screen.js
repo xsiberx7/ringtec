@@ -14,17 +14,34 @@ export function calculateTwistResults(engine, raw) {
   ].map(([key, label]) => [key, positiveNumber(raw[key], label)]));
   const traces = [
     engine.run("ring.twist.tpm-to-tpi", { tpm: values.twistTpm }),
+    engine.run("ring.count.from-tex.nm", { tex: values.yarnTex }),
+    engine.run("ring.count.from-tex.ne", { tex: values.yarnTex }),
     engine.run("ring.twist.coefficient.metric", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
     engine.run("ring.twist.coefficient.english", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
     engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: values.twistTpm })
   ];
+  const delivery = traces[5].value;
+  const reverseTwist = engine.run("ring.twist.from-speed", { spindleRpm: values.spindleRpm, deliverySpeedMMin: delivery });
+  const reverseDelivery = engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: reverseTwist.value });
+  const reconstructedRpm = delivery * values.twistTpm;
+  const closure = Object.freeze({
+    twistTpmDifference: reverseTwist.value - values.twistTpm,
+    deliveryMMinDifference: reverseDelivery.value - delivery,
+    spindleRpmDifference: reconstructedRpm - values.spindleRpm
+  });
   return Object.freeze({
     values: Object.freeze(values),
     tpi: traces[0].value,
-    metricCoefficient: traces[1].value,
-    englishCoefficient: traces[2].value,
-    delivery: traces[3].value,
-    traces: Object.freeze(traces)
+    nm: traces[1].value,
+    ne: traces[2].value,
+    metricCoefficient: traces[3].value,
+    englishCoefficient: traces[4].value,
+    delivery,
+    reverseTwist: reverseTwist.value,
+    reverseDelivery: reverseDelivery.value,
+    reconstructedRpm,
+    closure,
+    traces: Object.freeze([...traces, reverseTwist, reverseDelivery])
   });
 }
 
@@ -77,7 +94,11 @@ export function renderTwistScreen(engine, app) {
           <article class="metric featured"><span>Metrik büküm katsayısı (αm)</span><strong>${fmt(result.metricCoefficient)}</strong></article>
           <article class="metric"><span>İngiliz büküm katsayısı (αe)</span><strong>${fmt(result.englishCoefficient)}</strong></article>
           <article class="metric"><span>Büküm karşılığı</span><strong>${fmt(result.tpi)} TPI</strong></article>
+          <article class="metric"><span>İplik numarası karşılığı</span><strong>${fmt(result.nm)} Nm · ${fmt(result.ne)} Ne</strong></article>
           <article class="metric"><span>İğ devri ve TPM'den çıkış hızı</span><strong>${fmt(result.delivery)} m/dak</strong></article>
+          <article class="metric"><span>Çıkış hızından geri hesaplanan büküm</span><strong>${fmt(result.reverseTwist)} TPM</strong></article>
+          <article class="metric"><span>Geri hesaplanan çıkış hızı</span><strong>${fmt(result.reverseDelivery)} m/dak</strong></article>
+          <article class="metric"><span>Geri kurulan iğ devri</span><strong>${fmt(result.reconstructedRpm)} RPM</strong></article>
         </div>
         ${renderCalculationTraceList(result.traces)}
         <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne</p>`;
