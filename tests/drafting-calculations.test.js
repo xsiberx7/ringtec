@@ -120,8 +120,8 @@ test("drafting formulas reject overflowed intermediate and final results", () =>
 
 test("reverse drafting rejects overflow in derived main draft and roller rpm", () => {
  assert.throws(() => ringRollerSpeedsForTargetDraft({
-  targetTotalDraft: Number.MAX_VALUE, targetBreakDraft: Number.MIN_VALUE,
+  targetTotalDraft: 1e10, targetBreakDraft: 1.1,
   frontRollerDiameterMm: 1, middleRollerDiameterMm: 1, backRollerDiameterMm: 1,
-  backRollerRpm: 1
+  backRollerRpm: Number.MAX_VALUE
  }), /sonlu/);
 });
