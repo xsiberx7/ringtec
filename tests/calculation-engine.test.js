@@ -208,3 +208,30 @@ test("engine facade preserves a consistent immutable result identity and provena
  assert.throws(()=>{result.identity.outputUnit="kg";},TypeError);
  assert.throws(()=>{result.provenance.reference="changed";},TypeError);
 });
+
+
+test("engine rejects unsupported domains before creating a registry",()=>{
+ assert.throws(()=>createCalculationEngine({domain:"weaving"}),/Only the ring-spinning engine domain is supported/);
+ assert.throws(()=>createCalculationEngine({domain:""}),/Only the ring-spinning engine domain is supported/);
+});
+
+test("engine registration delegates descriptor validation without executing domain accessors",()=>{
+ const engine=createCalculationEngine();
+ let executed=false;
+ const item=definition("ring.test.domain-accessor");
+ Object.defineProperty(item,"domain",{enumerable:true,configurable:true,get(){executed=true;return "ring-spinning";}});
+ assert.throws(()=>engine.register(item),/enumerable data properties/);
+ assert.equal(executed,false);
+ assert.equal(engine.has("ring.test.domain-accessor"),false);
+});
+
+test("engine batch registration remains atomic when a later domain descriptor is unsafe",()=>{
+ const engine=createCalculationEngine();
+ let executed=false;
+ const unsafe=definition("ring.test.batch-domain-accessor");
+ Object.defineProperty(unsafe,"domain",{enumerable:true,get(){executed=true;return "ring-spinning";}});
+ assert.throws(()=>engine.registerMany([definition("ring.test.batch-safe-first"),unsafe]),/enumerable data properties/);
+ assert.equal(executed,false);
+ assert.equal(engine.has("ring.test.batch-safe-first"),false);
+ assert.equal(engine.has("ring.test.batch-domain-accessor"),false);
+});

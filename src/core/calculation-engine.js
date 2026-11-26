@@ -3,11 +3,13 @@
 import { createCalculationRegistry, registerCalculation, listCalculations, runRegisteredCalculation } from "./calculation-registry.js";
 
 export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
+  if (domain !== "ring-spinning") throw new Error("Only the ring-spinning engine domain is supported.");
   const registry = createCalculationRegistry();
   const engine = {
     domain,
     register(definition) {
-      if (definition.domain !== domain) throw new Error("Calculation belongs to another engine domain.");
+      // The registry validates own data descriptors before reading definition fields.
+      // Avoid a facade-level property read that could execute an untrusted getter.
       return registerCalculation(registry, definition);
     },
     registerMany(definitions) {

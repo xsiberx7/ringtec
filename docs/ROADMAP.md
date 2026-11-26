@@ -176,3 +176,7 @@ Add facade-level tests for rejected non-finite and non-numeric outputs and propa
 
 ## Stage 61 — facade result trace consistency audit
 Verify the public calculation engine facade preserves identity-to-result field consistency, null source attribution, immutable provenance snapshots and frozen nested trace collections. No calculation formula, unit, machine setting or operational data is changed.
+
+
+## Stage 62 — facade registration descriptor safety
+Restrict engine construction to the supported ring-spinning domain and remove the facade's pre-validation read of the definition domain. Delegate metadata inspection to the registry's descriptor-safe boundary; test that domain accessors are rejected without execution and that failed batch registration remains atomic. No formulas, units, machine settings or operational data are changed.

@@ -59,3 +59,7 @@ The canonical facade preserves the registry's numeric output contract: calculati
 
 ## Facade trace contract (Stage 61)
 The public engine result envelope must retain the registry identity descriptor unchanged and keep its ID, domain, version, formula and output unit aligned with the corresponding result fields. Provenance remains a snapshotted immutable record; null source attribution remains explicit. Nested trace collections remain immutable at the facade boundary.
+
+
+## Registration boundary audit (Stage 62)
+The engine facade accepts only the supported `ring-spinning` domain at construction. Registration delegates definition inspection to the shared registry, which validates own enumerable data descriptors before reading metadata. This avoids executing a caller-supplied domain getter in the facade and preserves atomic rollback for batch registration.
