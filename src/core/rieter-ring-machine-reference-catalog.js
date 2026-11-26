@@ -83,7 +83,15 @@ const REFERENCES = [
           { key: "draftingSystemDriveSEWithoutIMD", value: "6.5–13.0", unit: "kW" },
           { key: "mainsVoltage", value: "380–440", unit: "V" },
           { key: "mainsFrequency", value: "50 / 60", unit: "Hz" },
-          { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" }
+          { key: "minimumCompressedAirSupplyPressure", value: 7, unit: "bar" },
+          { key: "ringDiameterAt70mmGauge", value: "34; 36; 38; 40; 42; 45", unit: "mm" },
+          { key: "ringDiameterAt75mmGauge", value: "42; 45; 48; 51; (54)", unit: "mm", qualification: "54 mm shown in parentheses in brochure" },
+          { key: "tubeLengthAt70mmGauge", value: "180–230", unit: "mm" },
+          { key: "tubeLengthAt75mmGauge", value: "220–250", unit: "mm" },
+          { key: "tubeDui", value: "18; 20", unit: "DUI", qualification: "general options subject to spindle gauge/configuration" },
+          { key: "highSpeedPackageTubeDui", value: 16, unit: "DUI", qualification: "with 34 mm ring and LENA 28 spindle" },
+          { key: "machineLengthEquation", value: "L = (spindle count / 2 × spindle gauge) + IMD + C", unit: "mm", qualification: "C depends on suction and machine-end configuration; calculated separately by the G38 machine-length calculation" },
+          { key: "intermediateDriveLength", value: 600, unit: "mm" }
         ],
         variants: [
           {
