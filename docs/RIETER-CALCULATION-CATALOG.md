@@ -165,3 +165,7 @@ Stage 129 planlayıcıya isteğe bağlı üç silindir çap/devir alanları ekle
 
 ## Stage 131 — Planlayıcı giriş doğrulaması
 Hedef iplik planlayıcısı zorunlu sayısal girişleri geçerli/pozitif olarak kontrol eder; isteğe bağlı ön silindir çap/devir referansını eşleşen giriş çifti olarak doğrular ve üç silindir karşılaştırması için altı pozitif değer gerektirir. Doğrulama yalnızca giriş bütünlüğü içindir, makine uygunluk doğrulaması değildir.
+
+
+## Stage 132 — Çekim bölgeleri ayrıntılı çıktı
+Hedef iplik planlayıcısı, üç silindir girişleri mevcut olduğunda kanonik formüllerle koparma çekimini, ana çekimi ve toplam çekimi verir. Ayrıca `ring.draft.roller-vs-linear-density-difference` üzerinden silindir hızlarından bulunan toplam çekimin fitil/hedef tex oranına göre yüzde farkını gösterir. Bu fark yalnızca teorik sayısal karşılaştırmadır.
