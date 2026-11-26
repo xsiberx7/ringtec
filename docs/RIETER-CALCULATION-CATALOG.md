@@ -151,3 +151,8 @@ Mevcut **Çekim & silindir** ekranı genişletildi; ayrı bir çekim ekranı vey
 - Ideal right-circular-cone envelope slant length, lateral area and volume (**Implemented core; envelope approximation only**).
 - Circumference at maximum balloon diameter and corresponding spindle-based boundary peripheral reference speed (**Implemented core; not actual yarn or traveller speed**).
 - Actual balloon profile, yarn trajectory, tension, force, friction, balloon stability and machine-specific limits remain **Measurement-required / Source-gated**; these are not inferred by the cone approximation.
+
+
+## Stage 129 — Hedef iplik oluşturma planlayıcısı
+
+Yeni birleşik ekran, mevcut canonical count conversion, drafting, delivery ve production hesaplarını tekrar yazmadan bağlar. Hedef count/fitil count, toplam çekim, TPM/RPM'den teorik çıkış ve aktif iğ/verim senaryolu üretimi aynı sonuç görünümünde sunar; opsiyonel ön silindir hız referansı kullanıcı verileriyle hesaplanır. Bu ekran bir ayar reçetesi veya makine uygunluk doğrulaması değildir.
