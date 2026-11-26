@@ -593,3 +593,8 @@ Mevcut kalıcı büküm ekranını kanonik Formula Engine üzerinden genişlet. 
 ## Stage 158 — çapraz modül mühendislik kapanışı
 
 Kalıcı ring proses mühendisliği ekranında kanonik Formula Engine'in ayrı hesap modüllerini aynı girdilerle karşılaştır. Tex→Nm/Ne ve ters Nm/Ne→tex dönüşümlerini; TPM→TPI, RPM/TPM→çıkış hızı ve çıkış hızından ters TPM/çıkış hızı hesaplarını aynı zincirde göster. Teorik üretimi hem hedef üretim planlama formülünden hem bağımsız üretim formülünden hesaplayıp farkını raporla. Tüm adımların formül izlerini koru. Farkları sayısal olarak göster; keyfî tolerans, makine kabul eşiği veya makineye özgü varsayılan ekleme.
+
+
+## Stage 159 — çekim zincirinde fitil/iplik kütle akışı kapanışı
+
+Mevcut ileri çekim ekranında giriş fitili kütle akışını arka silindir çevresel hızı ve giriş tex ile; çıkış ipliği/kılıf bileşeni kütle akışını ön silindir çevresel hızı ve çıkış tex ile tek uç için teorik kg/saat olarak hesapla. İki akışın mutlak ve giriş akışına göre bağıl farkını göster. Kütle akışının tex (g/1000 m) ve m/dak birimlerinden türetildiğini açıkla. İdeal kayıpsız matematiksel karşılaştırmayı kayıp, kayma, nem, ölçüm belirsizliği veya makine arızası teşhisi olarak sunma; eşik veya ayar önerisi üretme. Mevcut çekim formülleri, geçmiş ve izler korunur.
