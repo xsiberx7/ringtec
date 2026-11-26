@@ -24,14 +24,17 @@ export function ringDiameterReferenceSpeedMPerSec(ringDiameterMm, spindleRpm) {
   return positiveResult(ringCircumferenceM(ringDiameterMm) * spindleFrequencyHz(spindleRpm), "Referans çevresel hız");
 }
 
-
-// Ideal point-mass centripetal force from user-entered traveller mass and effective radius.
-export function idealCentripetalAccelerationMPerSec2(spindleRpm) {
-  const rpm = positiveNumber(spindleRpm, "İğ devri");
-  return positiveResult((rpm * 2 * Math.PI / 60) ** 2, "Merkezcil ivme");
+// Ideal circular-motion acceleration at an explicitly entered effective radius.
+// This is a geometric model, not a measured traveller acceleration.
+export function idealCentripetalAccelerationMPerSec2(effectiveRadiusMm, spindleRpm) {
+  const radiusM = positiveNumber(effectiveRadiusMm, "Etkin dönme yarıçapı") / 1000;
+  const omega = spindleAngularVelocityRadPerSec(spindleRpm);
+  return positiveResult(radiusM * omega ** 2, "Merkezcil ivme");
 }
+
+// Ideal point-mass centripetal force; actual traveller dynamics are not inferred.
 export function idealTravellerCentripetalForceN(travellerMassMg, effectiveRadiusMm, spindleRpm) {
   const massKg = positiveNumber(travellerMassMg, "Kopça kütlesi") / 1_000_000;
-  const radiusM = positiveNumber(effectiveRadiusMm, "Etkin dönme yarıçapı") / 1000;
-  return positiveResult(massKg * radiusM * idealCentripetalAccelerationMPerSec2(spindleRpm), "İdeal merkezcil kuvvet");
+  const acceleration = idealCentripetalAccelerationMPerSec2(effectiveRadiusMm, spindleRpm);
+  return positiveResult(massKg * acceleration, "İdeal merkezcil kuvvet");
 }
