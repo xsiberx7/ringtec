@@ -359,3 +359,43 @@ test("catalogue comparison rejects inconsistent metadata and accessor-backed fie
  assert.throws(()=>compareCalculationCatalogues(valid,{...valid,calculations:[unsafe]}),/enumerable data properties/);
  assert.equal(invoked,false);
 });
+
+
+test("catalogue release gate blocks unreviewed risks and accepts explicit review", async () => {
+ const {describeCalculationCatalogue,compareCalculationCatalogues,evaluateCalculationCatalogueRelease}=await import("../src/core/calculation-module-assembly.js");
+ const make=(formula,min)=>describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.release.gate",label:"Gate",domain:"ring-spinning",inputs:[{name:"value",type:"number",min}],
+  outputUnit:"tex",formula,version:"1.0.0",calculate:()=>1
+ }]}]);
+ const diff=compareCalculationCatalogues(make("result = value",0),make("result = value * 2",1));
+ assert.equal(evaluateCalculationCatalogueRelease(diff).status,"blocked");
+ const approved=evaluateCalculationCatalogueRelease(diff,{decision:"approve",reviewer:"Engineering reviewer",rationale:"Input and formula changes checked against the approved engineering reference."});
+ assert.equal(approved.status,"ready");
+ assert.equal(approved.review.decision,"approve");
+ assert.ok(Object.isFrozen(approved.review));
+ const rejected=evaluateCalculationCatalogueRelease(diff,{decision:"reject",reviewer:"Engineering reviewer",rationale:"Compatibility evidence is incomplete."});
+ assert.equal(rejected.status,"blocked");
+});
+
+test("catalogue release gate permits metadata-only changes without review", async () => {
+ const {describeCalculationCatalogue,compareCalculationCatalogues,evaluateCalculationCatalogueRelease}=await import("../src/core/calculation-module-assembly.js");
+ const make=(label)=>describeCalculationCatalogue([{name:"base",definitions:[{
+  id:"ring.release.metadata",label,domain:"ring-spinning",inputs:[],outputUnit:"tex",formula:"result = 1",version:"1.0.0",calculate:()=>1
+ }]}]);
+ const diff=compareCalculationCatalogues(make("Old label"),make("New label"));
+ const result=evaluateCalculationCatalogueRelease(diff);
+ assert.equal(result.status,"ready");
+ assert.equal(result.requiresReview,false);
+});
+
+test("catalogue release gate rejects forged classifications and accessor-backed review", async () => {
+ const {evaluateCalculationCatalogueRelease}=await import("../src/core/calculation-module-assembly.js");
+ const forged={compatibilityRisk:"no-detected-breaking-change",changedCalculations:[{id:"ring.release.forged",changedFields:["outputUnit"],compatibility:"metadata-only"}]};
+ assert.throws(()=>evaluateCalculationCatalogueRelease(forged),/classification is inconsistent/);
+ let invoked=false;
+ const review={decision:"approve",reviewer:"Reviewer",rationale:"Reviewed"};
+ Object.defineProperty(review,"decision",{enumerable:true,get(){invoked=true;return "approve";}});
+ const risky={compatibilityRisk:"review-required",changedCalculations:[{id:"ring.release.formula",changedFields:["formula"],compatibility:"review-required"}]};
+ assert.throws(()=>evaluateCalculationCatalogueRelease(risky,review),/enumerable data properties/);
+ assert.equal(invoked,false);
+});

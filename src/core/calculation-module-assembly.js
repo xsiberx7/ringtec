@@ -352,3 +352,56 @@ export function compareCalculationCatalogues(beforeCatalogue, afterCatalogue) {
     ? "potentially-breaking" : changedCalculations.some((entry)=>entry.compatibility==="review-required") ? "review-required" : "no-detected-breaking-change";
   return Object.freeze({...structural,changedCalculations:Object.freeze(changedCalculations),compatibilityRisk});
 }
+
+
+function readApprovalRecord(value, allowedKeys, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(label + " must be a plain object.");
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) throw new Error(label + " must be a plain object.");
+  const result = Object.create(null);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string" || !allowedKeys.includes(key)) throw new Error("Unsupported " + label + " property: " + String(key));
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) throw new Error(label + " fields must be enumerable data properties: " + key);
+    result[key] = descriptor.value;
+  }
+  return result;
+}
+
+export function evaluateCalculationCatalogueRelease(catalogueDiff, review) {
+  const diff = readApprovalRecord(catalogueDiff, ["compatibilityRisk", "changedCalculations"], "Catalogue diff");
+  const entries = snapshotArray(diff.changedCalculations, "Catalogue diff changed calculations");
+  let derivedRisk = "no-detected-breaking-change";
+  const changedIds = [];
+  for (const entry of entries) {
+    const item = readApprovalRecord(entry, ["id", "changedFields", "compatibility"], "Changed calculation");
+    if (typeof item.id !== "string" || !CALCULATION_ID.test(item.id) || changedIds.includes(item.id)) throw new Error("Catalogue diff contains an invalid or duplicate changed calculation ID.");
+    changedIds.push(item.id);
+    const fields = snapshotArray(item.changedFields, "Changed calculation fields");
+    if (fields.length === 0 || fields.some((field) => typeof field !== "string" || !["label","domain","inputs","outputUnit","formula","version","source","provenance","assumptions"].includes(field))) {
+      throw new Error("Catalogue diff contains invalid changed fields: " + item.id);
+    }
+    const potentiallyBreaking = fields.some((field) => ["domain","inputs","outputUnit"].includes(field));
+    const formulaReview = fields.includes("formula");
+    const expected = potentiallyBreaking ? "potentially-breaking" : formulaReview ? "review-required" : "metadata-only";
+    if (item.compatibility !== expected) throw new Error("Catalogue diff compatibility classification is inconsistent: " + item.id);
+    if (expected === "potentially-breaking") derivedRisk = "potentially-breaking";
+    else if (expected === "review-required" && derivedRisk !== "potentially-breaking") derivedRisk = "review-required";
+  }
+  if (diff.compatibilityRisk !== derivedRisk) throw new Error("Catalogue diff aggregate compatibility risk is inconsistent.");
+  const requiresReview = derivedRisk === "potentially-breaking" || derivedRisk === "review-required";
+  if (!requiresReview) {
+    if (review !== undefined && review !== null) throw new Error("A review decision is not applicable when no review is required.");
+    return Object.freeze({status:"ready",compatibilityRisk:derivedRisk,requiresReview:false,changedCalculationIds:Object.freeze(changedIds),review:null});
+  }
+  if (review === undefined || review === null) return Object.freeze({
+    status:"blocked",compatibilityRisk:derivedRisk,requiresReview:true,changedCalculationIds:Object.freeze(changedIds),review:null
+  });
+  const decision = readApprovalRecord(review, ["decision","reviewer","rationale"], "Catalogue review");
+  if (!["approve","reject"].includes(decision.decision)) throw new Error("Catalogue review decision must be approve or reject.");
+  for (const key of ["reviewer","rationale"]) {
+    if (typeof decision[key] !== "string" || !decision[key].trim() || decision[key] !== decision[key].trim()) throw new Error("Catalogue review " + key + " must be nonblank trimmed text.");
+  }
+  const receipt = Object.freeze({decision:decision.decision,reviewer:decision.reviewer,rationale:decision.rationale});
+  return Object.freeze({status:decision.decision === "approve" ? "ready" : "blocked",compatibilityRisk:derivedRisk,requiresReview:true,changedCalculationIds:Object.freeze(changedIds),review:receipt});
+}

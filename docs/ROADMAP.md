@@ -272,3 +272,7 @@ Version the immutable module inventory and compare two snapshots. Report module 
 
 ## Stage 85 — calculation definition history and compatibility review
 Capture immutable, executor-free calculation metadata in a versioned catalogue. Compare retained calculation IDs field by field; flag input schema, domain or output unit changes as potentially breaking and formula changes for review. Validate metadata against module ownership. Do not infer mathematical equivalence or auto-approve changes.
+
+
+## Stage 86 — catalogue release review gate
+Add a release-readiness evaluator that verifies change classifications, allows metadata-only changes, and blocks formula or potentially breaking input/domain/output-unit changes until an explicit approve/reject decision with reviewer and rationale is supplied. Return immutable decision receipts. This is an in-memory policy gate, not persistent audit storage or identity authentication.

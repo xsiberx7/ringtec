@@ -57,3 +57,7 @@ Module inventories carry schema version 1. The comparison API validates both sna
 
 ## Calculation definition history and compatibility review (Stage 85)
 The versioned catalogue captures immutable calculation metadata without executor functions. Comparisons report changed metadata fields for retained IDs and classify input-schema/domain/output-unit changes as potentially breaking, formula changes as review-required, and descriptive/source/provenance/version/assumption changes as metadata-only. Catalogue IDs must match module ownership. This is a review aid, not proof of mathematical equivalence or automatic approval.
+
+
+## Catalogue release review gate (Stage 86)
+`evaluateCalculationCatalogueRelease` independently derives aggregate compatibility risk from changed-field records and rejects inconsistent or accessor-backed diff/review objects. Metadata-only changes can pass without review. Formula changes and potentially breaking input/domain/output-unit changes are blocked until an explicit approve/reject decision includes a reviewer and rationale. The returned decision is immutable and evaluated in memory; this API does not persist approvals or authenticate reviewer identity.
