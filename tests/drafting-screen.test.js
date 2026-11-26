@@ -434,7 +434,7 @@ test("measurement report renders first-order propagation and its independence ca
   const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
   assert.match(source, /Ölçüm değişkenliğinin çıktılara hata yayılımı/);
   assert.match(source, /RSS/);
-  assert.match(source, /Bağımsızlık varsayımı doğrulanmadıkça/);
+  assert.match(source, /Korelasyon matrisi girilirse kovaryans terimleri kullanılır/);
 });
 
 
