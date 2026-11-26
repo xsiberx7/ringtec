@@ -1525,3 +1525,23 @@ export function createCalculationCatalogueHistoryRestorePreflightReceipt(plan,op
     issueCodes:Object.freeze(snapshot.issues.map(issue=>issue&&typeof issue.code==="string"?issue.code:"unknown-issue"))
   });
 }
+
+
+/**
+ * Verifies that a separately exported archive is an exact snapshot of the
+ * caller-supplied current history before it is treated as a usable backup.
+ * This is a comparison, not proof of durable storage or trusted authorship.
+ */
+export function verifyCalculationCatalogueHistoryBackup(serialized,expectedRecords,expectedChain) {
+  try {
+    const records=snapshotArray(expectedRecords,"Expected backup history records");
+    const expectedAudit=auditCalculationCatalogueHistoryDefensively(records,expectedChain);
+    if(!expectedAudit.valid) return Object.freeze({schemaVersion:1,valid:false,matched:false,phase:"expected-history",recordCount:null,backupFingerprint:null,issues:Object.freeze([Object.freeze({code:"expected-history-invalid"})])});
+    const assessment=assessCalculationCatalogueHistoryArchive(serialized);
+    if(!assessment.ok) return Object.freeze({schemaVersion:1,valid:false,matched:false,phase:"backup-import",recordCount:null,backupFingerprint:null,issues:Object.freeze(assessment.issues.map(issue=>Object.freeze({code:issue.code})))});
+    const matches=stableCatalogueSerialize(assessment.archive.records)===stableCatalogueSerialize(records)&&stableCatalogueSerialize(assessment.archive.chain)===stableCatalogueSerialize(expectedChain);
+    return Object.freeze({schemaVersion:1,valid:true,matched:matches,phase:"complete",recordCount:assessment.archive.recordCount,backupFingerprint:assessment.archive.integrity.fingerprint,issues:Object.freeze(matches?[]:[Object.freeze({code:"backup-snapshot-mismatch"})])});
+  } catch(error) {
+    return Object.freeze({schemaVersion:1,valid:false,matched:false,phase:"validation",recordCount:null,backupFingerprint:null,issues:Object.freeze([Object.freeze({code:"backup-verification-failed",message:error.message})])});
+  }
+}

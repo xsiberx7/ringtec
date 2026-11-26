@@ -20,7 +20,8 @@ import {
   assessCalculationCatalogueHistoryArchive,
   planCalculationCatalogueHistoryArchiveRestore,
   analyzeCalculationCatalogueHistoryArchiveSet,
-  createCalculationCatalogueHistoryRestorePreflightReceipt
+  createCalculationCatalogueHistoryRestorePreflightReceipt,
+  verifyCalculationCatalogueHistoryBackup
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -830,4 +831,27 @@ test("restore preflight receipt preserves blocked decision without incoming fing
   assert.equal(receipt.restoreApplied,false);
   assert.equal(receipt.incomingFingerprint,null);
   assert.deepEqual(receipt.issueCodes,["incoming-archive-invalid"]);
+});
+
+
+test("backup verification confirms an exact validated snapshot",()=>{
+  const a=catalogue("Fixture"), b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)], chain=createCalculationCatalogueHistoryChain(records);
+  const serialized=exportCalculationCatalogueHistoryArchive(records,chain);
+  const result=verifyCalculationCatalogueHistoryBackup(serialized,records,chain);
+  assert.equal(result.valid,true); assert.equal(result.matched,true); assert.equal(result.recordCount,1); assert.equal(result.phase,"complete");
+  assert.ok(Object.isFrozen(result));
+});
+
+test("backup verification rejects different history, invalid backup and invalid expected history",()=>{
+  const a=catalogue("Fixture"), b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)], chain=createCalculationCatalogueHistoryChain(records);
+  const serialized=exportCalculationCatalogueHistoryArchive(records,chain);
+  const different=[record(b,catalogue("Fixture v3","1.0.2"))];
+  const mismatch=verifyCalculationCatalogueHistoryBackup(serialized,different,createCalculationCatalogueHistoryChain(different));
+  assert.equal(mismatch.valid,true); assert.equal(mismatch.matched,false); assert.equal(mismatch.issues[0].code,"backup-snapshot-mismatch");
+  const invalid=verifyCalculationCatalogueHistoryBackup("{",records,chain);
+  assert.equal(invalid.valid,false); assert.equal(invalid.phase,"backup-import");
+  const badExpected=verifyCalculationCatalogueHistoryBackup(serialized,records,{...chain,headFingerprint:"00000000"});
+  assert.equal(badExpected.valid,false); assert.equal(badExpected.phase,"expected-history");
 });

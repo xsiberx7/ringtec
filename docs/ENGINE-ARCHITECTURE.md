@@ -145,3 +145,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Archive set comparison and restore preflight traceability (Stage 107)
 `analyzeCalculationCatalogueHistoryArchiveSet(serializedArchives)` validates up to 1,000 archives independently and groups duplicate verified fingerprints; invalid archives never participate in duplicate groups. `createCalculationCatalogueHistoryRestorePreflightReceipt(plan, operationId)` produces an immutable, caller-identified event record for the preflight decision, including archive fingerprint and record counts. The receipt explicitly records `restoreApplied:false`; it is not proof that backup or restore execution occurred. The FNV-1a fingerprint remains a corruption-detection aid, not authentication. This module does not persist audit receipts.
+
+
+### Backup snapshot verification (Stage 108)
+`verifyCalculationCatalogueHistoryBackup(serialized, expectedRecords, expectedChain)` validates the expected current history and imports the candidate archive through the version-aware assessment path. It reports whether both the record sequence and chain snapshot match exactly, distinguishing invalid input from a valid but mismatched backup. The check is non-mutating and does not attest durable storage, retention, availability or trusted authorship.

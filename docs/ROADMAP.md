@@ -360,3 +360,7 @@ Add a non-mutating restore planner that validates the incoming archive and the c
 
 ## Stage 107 — Archive set comparison and restore preflight traceability
 Add a bounded archive-set inventory that validates each archive independently and groups duplicate verified fingerprints without treating them as signatures. Add an immutable, caller-identified restore-preflight receipt that records the decision, incoming fingerprint, record counts and backup requirement while explicitly stating that no backup or restore has occurred. Keep actual persistence and execution outside this audit-only layer.
+
+
+## Stage 108 — Backup snapshot verification
+Add a non-mutating backup verifier that imports and fully audits a candidate archive, independently audits the expected current history, and compares both record and chain snapshots exactly. Distinguish invalid backup data from a valid but non-matching snapshot. This confirms content equivalence only; it does not prove that a file was durably stored, retained or authored by a trusted party.
