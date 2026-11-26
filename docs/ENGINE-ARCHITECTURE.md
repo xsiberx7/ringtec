@@ -125,3 +125,7 @@ The defensive audit rejects histories above 10,000 entries before copying the co
 
 ### Segment contribution review (Stage 102)
 The assembled review now exposes `segmentReviews` in deterministic segment order. Each immutable entry reports its segment index, half-open range in the flattened record sequence, record count, local change summary and local compatibility timeline. Empty but valid segments remain visible with zero-length ranges and empty metrics. These segment-local views are derived only after complete assembly validation; they do not merge independently scoped chains into a global authenticated chain.
+
+
+### Segment/global review reconciliation (Stage 103)
+`auditCalculationCatalogueHistorySegmentReviewConsistency(report)` verifies contiguous half-open segment ranges, per-segment record/detail counts, aggregate catalogue-change totals, additive compatibility outcome totals and peak severity against the assembled review. Cross-segment escalation/de-escalation transitions remain global timeline properties and are deliberately excluded from additive segment totals. The assembled review exposes an immutable consistency result and withholds global summary/timeline output if reconciliation fails.

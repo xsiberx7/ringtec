@@ -340,3 +340,7 @@ Add a single review report over independently chained history segments. Only aft
 
 ## Stage 102 — Segment contribution review
 Extend the validated assembled-history review with immutable per-segment contribution summaries. Report each segment's ordered index, half-open record range, record count, local catalogue-change summary and local compatibility timeline. Preserve empty segments explicitly and derive these views only after the complete assembly has passed validation.
+
+
+## Stage 103 — Segment/global review reconciliation
+Add an explicit consistency audit that verifies segment record ranges, detail coverage, additive catalogue-change totals, additive compatibility outcome totals and peak risk against the assembled global review. Keep escalation/de-escalation transitions global because transitions spanning segment boundaries are not additive from segment-local timelines. Suppress global derived summaries if reconciliation fails.

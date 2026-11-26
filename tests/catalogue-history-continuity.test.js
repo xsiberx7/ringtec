@@ -13,7 +13,8 @@ import {
   auditCalculationCatalogueHistoryDefensively,
   auditCalculationCatalogueHistorySegments,
   assembleCalculationCatalogueHistorySegments,
-  reviewAssembledCalculationCatalogueHistorySegments
+  reviewAssembledCalculationCatalogueHistorySegments,
+  auditCalculationCatalogueHistorySegmentReviewConsistency
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -539,4 +540,76 @@ test("assembled history review preserves empty segment positions in contribution
   assert.deepEqual(report.segmentReviews.map(item=>item.recordCount),[1,0]);
   assert.deepEqual(report.segmentReviews[1].summary.totals,{addedModules:0,removedModules:0,addedCalculations:0,removedCalculations:0,movedCalculations:0,changedCalculations:0,potentiallyBreaking:0,reviewRequired:0,metadataOnly:0});
   assert.equal(report.segmentReviews[1].compatibility.recordCount,0);
+});
+
+
+test("assembled history review reconciles per-segment totals with global totals",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2");
+  const d=catalogue("Fixture v4","1.0.3");
+  const first=[record(a,b),record(b,c)];
+  const second=[record(c,d)];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)},
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)}
+  ]);
+  assert.equal(report.valid,true);
+  assert.equal(report.consistencyValid,true);
+  assert.equal(report.consistency.valid,true);
+  assert.equal(report.consistency.issueCount,0);
+  assert.ok(Object.isFrozen(report.consistency));
+  assert.ok(Object.isFrozen(report.consistency.issues));
+});
+
+test("segment review consistency audit detects altered aggregate totals",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:1,records,chain:createCalculationCatalogueHistoryChain(records)}
+  ]);
+  const altered=Object.freeze({
+    ...report,
+    summary:Object.freeze({
+      ...report.summary,
+      totals:Object.freeze({...report.summary.totals,changedCalculations:report.summary.totals.changedCalculations+1})
+    })
+  });
+  const audit=auditCalculationCatalogueHistorySegmentReviewConsistency(altered);
+  assert.equal(audit.valid,false);
+  assert.ok(audit.issues.some(issue=>issue.reason==="summary-total-mismatch"&&issue.field==="changedCalculations"));
+});
+
+test("segment review consistency audit detects gaps and incorrect segment counts",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const records=[record(a,b)];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:1,records,chain:createCalculationCatalogueHistoryChain(records)}
+  ]);
+  const altered=Object.freeze({
+    ...report,
+    segmentReviews:Object.freeze(report.segmentReviews.map(segment=>Object.freeze({...segment,endRecordIndex:segment.endRecordIndex+1})))
+  });
+  const audit=auditCalculationCatalogueHistorySegmentReviewConsistency(altered);
+  assert.equal(audit.valid,false);
+  assert.ok(audit.issues.some(issue=>issue.reason==="segment-range-or-count-mismatch"));
+  assert.ok(audit.issues.some(issue=>issue.reason==="segment-coverage-mismatch"));
+});
+
+test("segment review consistency audit treats cross-segment escalation as a global transition",()=>{
+  const a=catalogue("Fixture");
+  const b=catalogue("Fixture v2","1.0.1");
+  const c=catalogue("Fixture v3","1.0.2",{outputUnit:"kg"});
+  const first=[record(a,b)];
+  const second=[record(b,c)];
+  const report=reviewAssembledCalculationCatalogueHistorySegments([
+    {segmentIndex:0,totalSegments:2,records:first,chain:createCalculationCatalogueHistoryChain(first)},
+    {segmentIndex:1,totalSegments:2,records:second,chain:createCalculationCatalogueHistoryChain(second)}
+  ]);
+  assert.equal(report.valid,true);
+  assert.equal(report.compatibility.totals.escalations,1);
+  assert.equal(report.segmentReviews.reduce((sum,segment)=>sum+segment.compatibility.totals.escalations,0),0);
+  assert.equal(report.consistency.valid,true);
 });

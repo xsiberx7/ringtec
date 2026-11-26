@@ -1034,21 +1034,35 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
       offset=endRecordIndex;
     }
     const frozenSegmentReviews=Object.freeze(segmentReviews);
-    const issues=Object.freeze([]);
-    return Object.freeze({
+    const provisional=Object.freeze({
       schemaVersion:1,
       valid:true,
+      recordCount:assembly.recordCount,
+      summary,
+      compatibility,
+      segmentReviews:frozenSegmentReviews
+    });
+    const consistency=auditCalculationCatalogueHistorySegmentReviewConsistency(provisional);
+    const issues=Object.freeze(consistency.issues.map(issue=>Object.freeze({
+      category:"consistency",
+      ...issue
+    })));
+    return Object.freeze({
+      schemaVersion:1,
+      valid:consistency.valid,
       assemblyValid:true,
       summaryValid:true,
       compatibilityValid:true,
+      consistencyValid:consistency.valid,
+      consistency,
       segmentCount:assembly.segmentCount,
       expectedSegmentCount:assembly.expectedSegmentCount,
       recordCount:assembly.recordCount,
       orderedSegmentIndexes:assembly.orderedSegmentIndexes,
       segmentReviews:frozenSegmentReviews,
-      summary,
-      compatibility,
-      issueCount:0,
+      summary:consistency.valid?summary:null,
+      compatibility:consistency.valid?compatibility:null,
+      issueCount:issues.length,
       issues
     });
   } catch(error) {
@@ -1074,4 +1088,75 @@ export function reviewAssembledCalculationCatalogueHistorySegments(segments) {
       issues
     });
   }
+}
+
+
+/**
+ * Checks whether segment-local review metrics reconcile with the assembled totals.
+ * Cross-segment escalation transitions are intentionally not additive to local transitions.
+ */
+export function auditCalculationCatalogueHistorySegmentReviewConsistency(report) {
+  const issues=[];
+  try {
+    const item=readApprovalRecord(report,["schemaVersion","valid","recordCount","summary","compatibility","segmentReviews"],"Assembled catalogue review");
+    if(item.schemaVersion!==1||item.valid!==true) throw new Error("A valid assembled catalogue review is required.");
+    const summary=readApprovalRecord(item.summary,["schemaVersion","recordCount","totals","changes"],"Assembled catalogue summary");
+    const compatibility=readApprovalRecord(item.compatibility,["schemaVersion","recordCount","peakSeverity","totals","events"],"Assembled compatibility review");
+    const segments=snapshotArray(item.segmentReviews,"Assembled segment reviews");
+    if(summary.recordCount!==item.recordCount||compatibility.recordCount!==item.recordCount) {
+      issues.push(Object.freeze({reason:"global-record-count-mismatch"}));
+    }
+    if(summary.changes.length!==item.recordCount||compatibility.events.length!==item.recordCount) {
+      issues.push(Object.freeze({reason:"global-detail-count-mismatch"}));
+    }
+    let expectedStart=0;
+    let segmentRecordTotal=0;
+    const summaryKeys=["addedModules","removedModules","addedCalculations","removedCalculations","movedCalculations","changedCalculations","potentiallyBreaking","reviewRequired","metadataOnly"];
+    const compatibilityKeys=["none","reviewRequired","potentiallyBreaking","blocked","approved","rejected"];
+    const summaryTotals=Object.fromEntries(summaryKeys.map(key=>[key,0]));
+    const compatibilityTotals=Object.fromEntries(compatibilityKeys.map(key=>[key,0]));
+    let peakSeverity=0;
+    let summaryDetailCount=0;
+    let compatibilityDetailCount=0;
+    for(let index=0;index<segments.length;index++) {
+      const segment=readApprovalRecord(segments[index],["segmentIndex","startRecordIndex","endRecordIndex","recordCount","summary","compatibility"],"Segment review");
+      const localSummary=readApprovalRecord(segment.summary,["recordCount","totals","changes"],"Segment summary");
+      const localCompatibility=readApprovalRecord(segment.compatibility,["recordCount","peakSeverity","totals","events"],"Segment compatibility review");
+      if(!Number.isSafeInteger(segment.startRecordIndex)||!Number.isSafeInteger(segment.endRecordIndex)||
+         segment.startRecordIndex!==expectedStart||segment.endRecordIndex-segment.startRecordIndex!==segment.recordCount||
+         localSummary.recordCount!==segment.recordCount||localCompatibility.recordCount!==segment.recordCount) {
+        issues.push(Object.freeze({reason:"segment-range-or-count-mismatch",segmentIndex:segment.segmentIndex}));
+      }
+      if(localSummary.changes.length!==segment.recordCount||localCompatibility.events.length!==segment.recordCount) {
+        issues.push(Object.freeze({reason:"segment-detail-count-mismatch",segmentIndex:segment.segmentIndex}));
+      }
+      expectedStart=segment.endRecordIndex;
+      segmentRecordTotal+=segment.recordCount;
+      summaryDetailCount+=localSummary.changes.length;
+      compatibilityDetailCount+=localCompatibility.events.length;
+      peakSeverity=Math.max(peakSeverity,localCompatibility.peakSeverity);
+      for(const key of summaryKeys) summaryTotals[key]+=localSummary.totals[key];
+      for(const key of compatibilityKeys) compatibilityTotals[key]+=localCompatibility.totals[key];
+    }
+    if(segmentRecordTotal!==item.recordCount||expectedStart!==item.recordCount||
+       summaryDetailCount!==item.recordCount||compatibilityDetailCount!==item.recordCount) {
+      issues.push(Object.freeze({reason:"segment-coverage-mismatch"}));
+    }
+    for(const key of summaryKeys) {
+      if(summary.totals[key]!==summaryTotals[key]) issues.push(Object.freeze({reason:"summary-total-mismatch",field:key,expected:summaryTotals[key],actual:summary.totals[key]}));
+    }
+    for(const key of compatibilityKeys) {
+      if(compatibility.totals[key]!==compatibilityTotals[key]) issues.push(Object.freeze({reason:"compatibility-total-mismatch",field:key,expected:compatibilityTotals[key],actual:compatibility.totals[key]}));
+    }
+    if(compatibility.peakSeverity!==peakSeverity) issues.push(Object.freeze({reason:"compatibility-peak-severity-mismatch",expected:peakSeverity,actual:compatibility.peakSeverity}));
+  } catch(error) {
+    issues.push(Object.freeze({reason:"invalid-review-report",message:error.message}));
+  }
+  const frozenIssues=Object.freeze(issues);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:frozenIssues.length===0,
+    issueCount:frozenIssues.length,
+    issues:frozenIssues
+  });
 }
