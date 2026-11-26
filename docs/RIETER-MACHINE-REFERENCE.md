@@ -1,4 +1,4 @@
-# RINGTEX — Resmî Rieter RING makine teknik referansları
+# RINGTEX — Rieter RING makine teknik referansları
 
 **Amaç:** Kaynakla doğrulanmış, model/versiyon ayrımlı teknik referansları kayıt altına almak. Bu belge makine ayarı, çalışma reçetesi, kullanıcı varsayılanı veya genel Rieter limit tablosu değildir.
 
@@ -21,8 +21,6 @@ https://www.rieter.com/products/systems/ring-spinning-machines/ring-spinning-mac
 | Teslim hızı | Ürünün yayımlanmış üst değeri 40 m/dak | Ürünün yayımlanmış üst değeri 40 m/dak |
 | Maksimum iğ sayısı | 1,824 | 1,824 |
 | İğ aralığı | 70 / 75 mm | 70 / 75 mm |
-
-
 
 ### G 38 broşür ayrıntıları — konfigürasyon ayrımı
 
@@ -61,14 +59,74 @@ https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spin
 
 Broşürde bilezik çapları iğ aralığına göre farklı listelenmiştir. Bunlar yalnızca G 37 broşüründeki konfigürasyon seçenekleridir; gerçek makinenin bilezik, kopça, iğ ve tüp kombinasyonu ayrıca doğrulanmalıdır.
 
+## Rieter K 46 — kompakt ring eğirme, katalog referansı
+
+**Kaynak:** Rieter K 46 Compact Spinning Machine katalog taraması; Rieter kataloğu, DirectIndustry üzerinde barındırılıyor:  
+https://pdf.directindustry.com/pdf/rieter/k-46-compact-spinning-machine/172425-658308.html
+
+**Kaynak niteliği:** Katalog Rieter markalı dokümandır ancak barındırma adresi Rieter'ın kendi alan adı değildir. Bu nedenle K 46 değerleri, makinenin orijinal kitapçığı/seri numarasına özel teknik dosyası ile doğrulanması gereken ikincil erişim referansı olarak işaretlenir.
+
+| Yayımlanmış teknik özellik | K 46 katalog değeri |
+|---|---:|
+| İplik numarası | 59–3,7 tex; Nm 17–270; Ne 10–160 |
+| Büküm aralığı | 200–3.000 T/m |
+| Mekanik iğ devri | 25.000 dev/dak'a kadar |
+| Ana motor gücü | İğ sayısı ve iplik numarasına bağlı 40 / 55 / 80 kW |
+| Şebeke bağlantısı | 400–420 V; 50/60 Hz; diğer gerilimler opsiyonel |
+| Basınçlı hava asgari besleme basıncı | 7 bar |
+
+Katalogda katı emiş tamburu ve emiş insertleriyle kompaktlama, elektronik çekim sistemi, ara tahrik seçeneği, Rieter dört iğli bant tahriki, Detect hava kılavuz elemanı ve SERVOgrip takım çıkarma sistemi gibi donanım açıklamaları bulunur. ISM donanımı katalogda opsiyon olarak belirtilmiştir. Bunlar tüm K 46 makinelerinde aynı donanımın bulunduğu anlamına gelmez.
+
+Rieter'ın güncel bakım paketleri uyumluluk tablosunda K 46'yı kompakt iplik makinesi olarak listeler. Bu, modelin Rieter kompakt makine ailesine ait olduğunu ve bakım desteği kapsamındaki model listesinde yer aldığını gösterir; tek başına her yedek parçanın veya retrofit'in her K 46 varyantıyla uyumlu olduğunu kanıtlamaz:  
+https://www.rieter.com/fileadmin/user_upload/services/documents/after-sales/maintenance-packages/ring-and-compact-spinning-maintenance-packages-brochure-3877-en.pdf
+
+## Rieter K 48 — kompakt ring eğirme, güncel ürün referansı
+
+**Resmî ürün sayfası:** https://www.rieter.com/tr/ueruenler/sistemler/kompakt-iplikcilik-makinalari/kompakt-iplik-makinasi-k-48  
+**Resmî Türkçe teknik broşür:** https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-k-48-compact-spinning-machine-brochure-3237-v6-99474-tr.pdf
+
+### Ürün sayfasındaki yayımlanmış değerler
+
+| Yayımlanmış teknik özellik | K 48 ürün sayfası |
+|---|---:|
+| İplik numarası | Ne 20–160; Ne 250 opsiyonel |
+| Büküm aralığı | 200–3.000 T/m |
+| Mekanik çekim | 8–120 kat |
+| Teknolojik çekim önerisi | 8–80 kat |
+| İğ devri | 28.000 dev/dak'a kadar |
+| Teslim hızı | 40 m/dak'a kadar |
+| Maksimum iğ sayısı | 70 mm iğ aralığında 1.824; 75 mm'de 1.632 |
+| İğ aralığı | 70 / 75 mm |
+| Bireysel iğ izleme | ISM Premium |
+| Otomasyon | SERVOdisc, SERVOtrail, ROBOspin; Multilink/Multilot seçenekleri |
+
+### K 48 broşüründeki ayrıntılar ve varyant ayrımı
+
+V6 Türkçe broşürü, ürün sayfasındaki özet verilerden daha ayrıntılı malzeme ve donanım ayrımları verir:
+
+- **Standart iplik numarası:** Pamuk için 29,5–3,7 tex; Nm 34–270; Ne 20–160.
+- **Suni/sentetik elyaf ve karışımlar:** 29,5–6 tex; Nm 34–169; Ne 20–100.
+- **Opsiyonel ince pamuk:** 29,5–2,4 tex; Nm 34–423; Ne 20–250.
+- **Çekim:** Broşür standart mekanik çekimi 8–130 kat, teknolojik çekim aralığını 8–80 kat; VARIOspin mekanik çekimini 6–250 kat olarak verir. Ürün sayfasında standart mekanik çekim 8–120 kat gösterilir. Bu farklılık tek bir ortak aralığa indirgenmez; makine revizyonu, donanımı ve uygulanacak teknik doküman doğrulanmalıdır.
+- **Ana motor:** İğ sayısına bağlı olarak 55 kW ve IE4 seçenekleri 75 / 90 / 110 kW olarak yayımlanır.
+- **Çekim sistemi tahriki:** Broşür konfigürasyonuna göre standart 5–17,5 kW; IMD olmadan 4,4–8,8 kW; VARIOspin 4,4–15,6 kW.
+- **Bilezik bankı tahriki:** 1,75 kW.
+- **Kompaktlama sistemi:** Aşınmaya dayanıklı delikli tambur ve Detect hava kılavuz elemanı; ürün sayfası ek bir emiş sistemine ihtiyaç olmadığını belirtir.
+- **Yüksek hız paketi:** LENA 28 iğ, 34 mm bilezik ve DUI 16 tüp/iğ boyutu birlikte tanımlanır. Bu bileşenler makinenin gerçek opsiyon listesi doğrulanmadan otomatik uyumlu kabul edilmez.
+
+**K 48 ürün sayfası ve broşür ayrımı:** İplik numarası, çekim, motor ve emiş verileri kaynağın sürümüne ve makine konfigürasyonuna bağlıdır. Örneğin ürün sayfasındaki 8–120 mekanik çekim ile V6 broşüründeki 8–130 değeri ayrı kaynak kayıtları olarak korunur. Varyant ve sürüm belirsizken tek bir limit seçilmez.
+
 ## Uygulama entegrasyon kuralları
 
 1. Bu referans aralıkları kullanıcı girdilerinin yerine geçmez; alanlara otomatik değer olarak yazılmaz.
 2. G 38 FE ve G 38 SE ayrı varyantlardır; değerleri birleştirilmez.
 3. G 37 verileri G 38'e veya başka Rieter modeline aktarılmaz.
-4. "Üst değere kadar" biçimindeki yayımlanmış hız/teslim değerleri, her konfigürasyonda güvenli/uygun çalışma garantisi veya önerilen hedef değildir.
-5. Teknik aralıklar yalnızca model, yıl, opsiyon ve geçerli Rieter doküman revizyonu eşleştiğinde uyarı/karşılaştırma amacıyla kullanılabilir.
-6. Rieter'in model/konfigürasyona özgü işletme talimatı ve güncel makine belgeleri, genel tanıtım sayfası/broşüründen üstündür.
-7. Kaynak revizyonu, sayfa/URL, inceleme tarihi ve onay durumu saklanmadan bir değer hesaplama motoruna makine kuralı olarak alınamaz.
+4. K 46 ve K 48 kompakt ring eğirme makinesi ailesinde ayrı model kayıtlarıdır; G serisi konvansiyonel ring profilleriyle birleştirilmez.
+5. K 46 katalog değerleri ikincil barındırma kaynağından geldiği için orijinal makine dokümanı doğrulaması olmadan hesaplama motorunda limit/uyarı kuralı yapılamaz.
+6. K 48 ürün sayfası ve broşür arasındaki çekim gibi farklar kaynağı ve revizyonu korunarak saklanır; değerler ortalanmaz veya sessizce uzlaştırılmaz.
+7. "Üst değere kadar" biçimindeki yayımlanmış hız/teslim değerleri, her konfigürasyonda güvenli/uygun çalışma garantisi veya önerilen hedef değildir.
+8. Teknik aralıklar yalnızca model, yıl, opsiyon ve geçerli Rieter doküman revizyonu eşleştiğinde uyarı/karşılaştırma amacıyla kullanılabilir.
+9. Rieter'in model/konfigürasyona özgü işletme talimatı ve güncel makine belgeleri, genel tanıtım sayfası/broşüründen üstündür.
+10. Kaynak revizyonu, sayfa/URL, inceleme tarihi ve onay durumu saklanmadan bir değer hesaplama motoruna makine kuralı olarak alınamaz.
 
 **Mevcut durum:** Bu kayıt kaynaklı referans dokümanıdır. Henüz hesaplama motorunda makine varsayılanı, otomatik limit kontrolü veya preset olarak kullanılmaz.

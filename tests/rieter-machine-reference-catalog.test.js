@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getRieterCompactRingMachineReference,
+  listRieterCompactRingMachineReferences
+} from "../src/core/rieter-machine-reference-catalog.js";
+import { validateRieterRingContext } from "../src/core/rieter-ring-context.js";
+
+test("K46 and K48 are reference-only compact technology variants inside Rieter RING family", () => {
+  const models = listRieterCompactRingMachineReferences();
+  assert.deepEqual(models.map(({ model }) => model), ["K 46", "K 48"]);
+  for (const model of models) {
+    assert.equal(model.manufacturer, "Rieter");
+    assert.equal(model.machineFamily, "RING");
+    assert.equal(model.technology, "compact");
+    assert.equal(validateRieterRingContext({
+      manufacturer: model.manufacturer,
+      machineFamily: model.machineFamily,
+      model: model.model
+    }).machineFamily, "RING");
+  }
+});
+
+test("K46 catalog data retains its third-party hosting and limited authority", () => {
+  const k46 = getRieterCompactRingMachineReference("k46");
+  assert.ok(k46);
+  const catalog = k46.sourceRecords.find(({ id }) => id === "k46-catalog");
+  assert.equal(catalog.sourceType, "manufacturer-catalog-third-party-hosted");
+  assert.match(catalog.authorityNote, /machine-specific original documentation/);
+  assert.ok(catalog.specifications.some(({ key, value }) => key === "spindleSpeed" && value === 25000));
+  assert.ok(k46.sourceRecords.some(({ sourceType }) => sourceType === "manufacturer-official-case-study"));
+});
+
+test("K48 product page and V6 brochure remain separate source records", () => {
+  const k48 = getRieterCompactRingMachineReference("K 48");
+  assert.ok(k48);
+  const product = k48.sourceRecords.find(({ id }) => id === "k48-product-page");
+  const brochure = k48.sourceRecords.find(({ id }) => id === "k48-brochure-v6-tr");
+  assert.ok(product && brochure);
+  assert.equal(product.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–120");
+  assert.equal(brochure.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–130");
+  assert.equal(brochure.revision, "V6, Turkish");
+});
+
+test("catalog records and nested technical references are immutable", () => {
+  const k48 = getRieterCompactRingMachineReference("K48");
+  assert.ok(Object.isFrozen(k48));
+  assert.ok(Object.isFrozen(k48.sourceRecords));
+  assert.ok(Object.isFrozen(k48.sourceRecords[0].specifications));
+  assert.throws(() => { k48.model = "changed"; }, TypeError);
+});
+
+test("unknown models are not guessed or silently mapped", () => {
+  assert.equal(getRieterCompactRingMachineReference("K 99"), null);
+  assert.throws(() => getRieterCompactRingMachineReference("  "));
+  assert.throws(() => getRieterCompactRingMachineReference(null));
+});

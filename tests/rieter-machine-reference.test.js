@@ -18,6 +18,24 @@ test("Rieter G37 reference is separately sourced and not merged with G38", async
   assert.match(reference, /G 37 verileri G 38'e/);
 });
 
+test("K46 and K48 compact ring references stay model-separated and source-linked", async () => {
+  const reference = await readFile(new URL("../docs/RIETER-MACHINE-REFERENCE.md", import.meta.url), "utf8");
+  assert.match(reference, /K 46 — kompakt ring eğirme/);
+  assert.match(reference, /K 48 — kompakt ring eğirme/);
+  assert.match(reference, /pdf\.directindustry\.com\/pdf\/rieter\/k-46-compact-spinning-machine/);
+  assert.match(reference, /rieter-k-48-compact-spinning-machine-brochure-3237-v6-99474-tr\.pdf/);
+  assert.match(reference, /25\.000 dev\/dak/);
+  assert.match(reference, /28\.000 dev\/dak/);
+  assert.match(reference, /K 46 ve K 48 kompakt ring eğirme makinesi ailesinde ayrı model kayıtlarıdır/);
+});
+
+test("K48 source discrepancies are retained instead of silently merged", async () => {
+  const reference = await readFile(new URL("../docs/RIETER-MACHINE-REFERENCE.md", import.meta.url), "utf8");
+  assert.match(reference, /8–120 kat gösterilir/);
+  assert.match(reference, /8–130 kat/);
+  assert.match(reference, /değerler ortalanmaz veya sessizce uzlaştırılmaz/);
+});
+
 test("published machine ranges are not used as automatic defaults or presets", async () => {
   const reference = await readFile(new URL("../docs/RIETER-MACHINE-REFERENCE.md", import.meta.url), "utf8");
   assert.match(reference, /Hiçbir değer hesaplama alanına otomatik doldurulmaz/);
