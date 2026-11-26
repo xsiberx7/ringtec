@@ -1,4 +1,5 @@
 import { clearCalculationHistory, getCalculationHistoryStorage, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { renderCalculationTraceList } from "./calculation-trace.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
@@ -63,17 +64,6 @@ export function calculateReverseDraftingResults(engine, raw) {
     backSpeed: traces[3].value, middleSpeed: middleSpeed.value, frontSpeed: frontSpeed.value,
     traces: Object.freeze(traces)
   });
-}
-
-function renderTraceList(traces) {
-  return `<div class="trace-list"><h4>Formül ve hesaplama izi</h4>${traces.map((trace, index) => `
-    <article class="trace-step"><strong>${index + 1}. ${safe(trace.calculationId)}</strong>
-      <span>Formül: ${safe(trace.formula)}</span>
-      <span>Sürüm: ${safe(trace.version)} · Çıktı birimi: ${safe(trace.unit)}</span>
-      <span>Girdiler: ${safe(JSON.stringify(trace.inputs))}</span>
-      <span>Kaynak: ${trace.source ? safe(trace.source) : "Tanımlı kaynak yok"}</span>
-      <span>Varsayımlar: ${trace.assumptions.length ? safe(trace.assumptions.join("; ")) : "Ek varsayım belirtilmemiş"}</span>
-    </article>`).join("")}</div>`;
 }
 
 function renderHistory(storage) {
@@ -167,7 +157,7 @@ export function renderDraftingScreen(engine, app) {
           <article class="metric"><span>Silindir ve tex toplam çekim farkı</span><strong>${fmt(result.difference)} %</strong></article>
         </div>
         <p class="hint">Kontrol: koparma çekimi × ana çekim = ${fmt(result.breakDraft * result.mainDraft)} kat. Hesaplanan toplam çekim = ${fmt(result.totalDraft)} kat.</p>
-        ${renderTraceList(result.traces)}`;
+        ${renderCalculationTraceList(result.traces)}`;
       output.hidden = false;
       saveCalculationHistory(storage, {
         calculationId: "ring.draft.forward-workflow", label: "İleri çekim ve silindir hızları",
@@ -200,7 +190,7 @@ export function renderDraftingScreen(engine, app) {
           <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(result.frontSpeed)} m/dak</strong></article>
         </div>
         <p class="hint">Kontrol: ${fmt(inputs.targetBreakDraft)} × ${fmt(result.mainDraft)} = ${fmt(inputs.targetBreakDraft * result.mainDraft)} kat toplam çekim.</p>
-        ${renderTraceList(result.traces)}`;
+        ${renderCalculationTraceList(result.traces)}`;
       reverseOutput.hidden = false;
       saveCalculationHistory(storage, {
         calculationId: "ring.draft.reverse-workflow", label: "Ters çekim / gerekli silindir devirleri",
