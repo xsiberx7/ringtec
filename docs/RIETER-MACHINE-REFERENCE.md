@@ -22,6 +22,8 @@ https://www.rieter.com/products/systems/ring-spinning-machines/ring-spinning-mac
 | Maksimum iğ sayısı | 1,824 | 1,824 |
 | İğ aralığı | 70 / 75 mm | 70 / 75 mm |
 
+**Ürün sayfasındaki performans beyanları:** Rieter, G 38 için 90 saniyelik çevrimle %25 daha hızlı takım değiştirme ve bobin makinesine bağlı sistemlerde %12 daha hızlı SERVOdisc kops nakli bildirir. Kısa balon ayarının yeni makinelerde standart olduğunu, mevcut makineler için yükseltme olarak sipariş edilebildiğini belirtir. Ayrıca saha denemelerinde kopuşlarda %10'a kadar azalma veya kopuş seviyesi sabitken iğ devrinde %3–6 artış ve kopça ömründe %8 uzama sonuçlarını paylaşır. Bunlar üreticinin ürün sayfasındaki sistem/deneme beyanlarıdır; her makinede garanti edilen sonuç, otomatik hesaplama katsayısı veya kullanıcıya hız artırma önerisi değildir. Mevcut makinenin donanımı ve yükseltmeleri ayrıca doğrulanmalıdır.
+
 ### G 38 broşür ayrıntıları — konfigürasyon ayrımı
 
 **Kaynak:** Rieter'ın G 38 Türkçe teknik broşürü (PDF): https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-g-38-ring-spinning-machine-brochure-3236-v5-94319-tr.pdf
