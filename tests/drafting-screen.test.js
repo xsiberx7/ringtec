@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
+import { calculateDraftingResults, calculateReverseDraftingResults } from "../src/ui/drafting-screen.js";
+
+const forward = {
+  inputTex: "100", outputTex: "20",
+  frontRollerDiameterMm: "28", frontRollerRpm: "300",
+  middleRollerDiameterMm: "28", middleRollerRpm: "100",
+  backRollerDiameterMm: "28", backRollerRpm: "50"
+};
+const reverse = {
+  targetTotalDraft: "20", targetBreakDraft: "2",
+  frontRollerDiameterMm: "28", middleRollerDiameterMm: "28",
+  backRollerDiameterMm: "28", backRollerRpm: "50"
+};
+
+test("forward drafting workflow exposes every canonical calculation trace", () => {
+  const result = calculateDraftingResults(createRieterRingCalculationEngine(), forward);
+  assert.equal(result.traces.length, 8);
+  assert.deepEqual(result.traces.map(trace => trace.calculationId), [
+    "ring.draft.from-linear-density",
+    "ring.draft.break-from-roller-speeds",
+    "ring.draft.main-from-roller-speeds",
+    "ring.draft.total-from-three-roller-speeds",
+    "ring.roller.surface-speed",
+    "ring.roller.surface-speed",
+    "ring.roller.surface-speed",
+    "ring.draft.required-input-tex"
+  ]);
+  assert.ok(result.traces.every(trace => trace.formula && trace.version && Array.isArray(trace.assumptions)));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.values));
+  assert.ok(Object.isFrozen(result.traces));
+});
+
+test("forward drafting workflow accepts Turkish decimal commas", () => {
+  const result = calculateDraftingResults(createRieterRingCalculationEngine(), { ...forward, inputTex: "100,5" });
+  assert.equal(result.values.inputTex, 100.5);
+});
+
+test("forward drafting workflow rejects invalid and non-positive inputs", () => {
+  for (const raw of [{ ...forward, inputTex: "" }, { ...forward, outputTex: "0" }, { ...forward, frontRollerRpm: "Infinity" }]) {
+    assert.throws(() => calculateDraftingResults(createRieterRingCalculationEngine(), raw));
+  }
+});
+
+test("reverse drafting workflow traces target RPM and surface speed calculations", () => {
+  const result = calculateReverseDraftingResults(createRieterRingCalculationEngine(), reverse);
+  assert.equal(result.traces.length, 6);
+  assert.deepEqual(result.traces.slice(0, 3).map(trace => trace.calculationId), [
+    "ring.draft.reverse-middle-rpm",
+    "ring.draft.reverse-front-rpm",
+    "ring.draft.reverse-main-ratio"
+  ]);
+  assert.ok(result.traces.every(trace => trace.formula && trace.version));
+  assert.ok(Object.isFrozen(result.inputs));
+});
+
+test("reverse drafting workflow rejects break draft equal to or above total draft", () => {
+  assert.throws(() => calculateReverseDraftingResults(createRieterRingCalculationEngine(), {
+    ...reverse, targetBreakDraft: "20"
+  }));
+  assert.throws(() => calculateReverseDraftingResults(createRieterRingCalculationEngine(), {
+    ...reverse, targetBreakDraft: "21"
+  }));
+});
+
+test("drafting screen renders trace and local history controls for both workflows", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /renderTraceList\(result\.traces\)/);
+  assert.match(source, /saveCalculationHistory/);
+  assert.match(source, /clear-drafting-history/);
+});
