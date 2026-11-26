@@ -538,3 +538,8 @@ Ring geometry and spindle kinematics now reject non-finite or non-positive deriv
 ## Stage 147 — ring package geometry, yarn mass/length and cop target numeric audit
 
 Harden the existing annular package-envelope, apparent-capacity, fill-percentage, yarn mass/length and whole-cop target calculations. Convert package dimensions to metres before evaluating the factored annular-cylinder expression; reject non-finite or underflowed derived quantities while retaining valid fill percentages above 100% as an input/assumption warning signal. Validate mass/length comparison differences and ratios, and enforce safe-integer cop counts plus finite planned net mass. Route the generic cop circumference reference-speed helper through the shared ring-kinematics implementation to avoid a duplicate equation. Keep tex as g/1000 m, mass as net yarn mass, and all dimensions/density as explicitly entered values. No winding path, package-build model, traveller slip, machine setting or Rieter-specific limit is inferred.
+
+
+## Stage 148 — permanent calculation module catalog and synchronized navigation
+
+Introduce one canonical permanent-module catalog for every implemented calculation screen. Generate the primary navigation from that catalog and render the calculation dashboard from the same definitions, preventing menu/dashboard drift and duplicate entries. Keep all currently implemented modules, including fitil and elastan workflows, discoverable from both navigation surfaces. Add integrity tests for unique stable IDs, expected module membership, and matching dashboard/navigation registration. Modules without a verified implemented screen are not presented as completed features; no speculative machine parameters or unrelated process modules are added.
