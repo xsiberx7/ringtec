@@ -63,7 +63,8 @@ const APP_SHELL = [
   "./src/ui/roving-runtime-form.js",
   "./src/ui/target-production-screen.js",
   "./src/ui/twist-screen.js",
-  "./src/ui/yarn-target-planner-screen.js"
+  "./src/ui/yarn-target-planner-screen.js",
+  "./assets/ringtex-icon.svg"
 ];
 
 self.addEventListener("install", event => {
