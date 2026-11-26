@@ -633,3 +633,50 @@ test("measurement report exposes robust statistics and non-destructive screening
   assert.match(source, /modified z/);
   assert.match(source, /ölçümler silinmez, düzeltilmez/);
 });
+
+
+test("measurement series reports sequence trend slope and endpoint change", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;12;14;16"
+  });
+  const row = result.rows.find(item => item.key === "inputTex");
+  assert.equal(row.sequenceTrend.available, true);
+  assert.equal(row.sequenceTrend.slopePerReading, 2);
+  assert.equal(row.sequenceTrend.intercept, 8);
+  assert.equal(row.sequenceTrend.rSquared, 1);
+  assert.equal(row.sequenceTrend.firstToLastChange, 6);
+  assert.equal(row.sequenceTrend.firstToLastChangePercent, 60);
+  assert.equal(row.sequenceTrend.direction, "INCREASING");
+  assert.equal(row.mean, 13);
+});
+
+test("measurement series identifies decreasing and flat sequence trends", () => {
+  const decreasing = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"16;14;12;10"
+  }).rows.find(item => item.key === "inputTex");
+  const flat = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10;10;10"
+  }).rows.find(item => item.key === "inputTex");
+  assert.equal(decreasing.sequenceTrend.direction, "DECREASING");
+  assert.equal(decreasing.sequenceTrend.slopePerReading, -2);
+  assert.equal(flat.sequenceTrend.direction, "FLAT");
+  assert.equal(flat.sequenceTrend.rSquared, 1);
+  assert.equal(flat.sequenceTrend.firstToLastChange, 0);
+});
+
+test("measurement series leaves sequence trend unavailable for a single reading", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"10"
+  }).rows.find(item => item.key === "inputTex");
+  assert.equal(row.sequenceTrend.available, false);
+  assert.equal(row.sequenceTrend.slopePerReading, null);
+  assert.equal(row.sequenceTrend.direction, "INSUFFICIENT_READINGS");
+});
+
+test("measurement report exposes sequence trend as descriptive rather than causal", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Sıra trendi/);
+  assert.match(source, /R²/);
+  assert.match(source, /tek başına kanıt değildir/);
+});
