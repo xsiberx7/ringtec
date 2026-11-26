@@ -23,7 +23,8 @@ import {
   createCalculationCatalogueHistoryRestorePreflightReceipt,
   verifyCalculationCatalogueHistoryBackup,
   auditCalculationCatalogueHistoryBackupSchedule,
-  compareCalculationCatalogueHistoryBackupSeries
+  compareCalculationCatalogueHistoryBackupSeries,
+  assessCalculationCatalogueHistoryBackupRecovery
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -943,4 +944,49 @@ test("backup series audit rejects unsafe arrays and oversized collections",()=>{
   Object.defineProperty(sparse,"length",{value:1});
   assert.equal(compareCalculationCatalogueHistoryBackupSeries(sparse).issues[0].code,"invalid-backup-series");
   assert.equal(compareCalculationCatalogueHistoryBackupSeries(Array(1001).fill(null)).issues[0].code,"backup-series-limit-exceeded");
+});
+
+
+test("backup recovery assessment selects a unique newest fresh candidate for manual review only",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const report=assessCalculationCatalogueHistoryBackupRecovery([
+    {capturedAt:800,serialized},{capturedAt:950,serialized}
+  ],1000,100);
+  assert.equal(report.reviewable,true);
+  assert.equal(report.decision,"candidate-for-manual-review");
+  assert.equal(report.candidate.index,1);
+  assert.equal(report.candidate.recordCount,1);
+  assert.equal(report.restorePerformed,false);
+  assert.ok(Object.isFrozen(report.candidate));
+});
+
+test("backup recovery assessment blocks stale, invalid and ambiguous newest candidates",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const stale=assessCalculationCatalogueHistoryBackupRecovery([{capturedAt:100,serialized}],1000,100);
+  assert.equal(stale.reviewable,false);
+  assert.equal(stale.candidate,null);
+  assert.ok(stale.issues.some(issue=>issue.code==="no-fresh-valid-backup"));
+  const ambiguous=assessCalculationCatalogueHistoryBackupRecovery([
+    {capturedAt:950,serialized},{capturedAt:950,serialized}
+  ],1000,100);
+  assert.equal(ambiguous.reviewable,false);
+  assert.equal(ambiguous.candidate,null);
+  assert.ok(ambiguous.issues.some(issue=>issue.code==="newest-backup-timestamp-ambiguous"));
+  const invalid=assessCalculationCatalogueHistoryBackupRecovery([{capturedAt:950,serialized:"{"}],1000,100);
+  assert.equal(invalid.reviewable,false);
+  assert.ok(invalid.issues.some(issue=>issue.code==="backup-schedule-invalid"));
+});
+
+test("backup recovery assessment requires review for divergent candidate history",()=>{
+  const a=catalogue("Fixture"),b=catalogue("Fixture v2","1.0.1"),c=catalogue("Other","1.0.2");
+  const old=[record(a,b)],changed=[record(a,c)];
+  const report=assessCalculationCatalogueHistoryBackupRecovery([
+    {capturedAt:800,serialized:exportCalculationCatalogueHistoryArchive(old,createCalculationCatalogueHistoryChain(old))},
+    {capturedAt:950,serialized:exportCalculationCatalogueHistoryArchive(changed,createCalculationCatalogueHistoryChain(changed))}
+  ],1000,300);
+  assert.equal(report.reviewable,false);
+  assert.ok(report.issues.some(issue=>issue.code==="candidate-history-needs-review"));
+  assert.equal(report.restorePerformed,false);
 });

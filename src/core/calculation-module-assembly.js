@@ -1547,6 +1547,57 @@ export function verifyCalculationCatalogueHistoryBackup(serialized,expectedRecor
 }
 
 
+/**
+ * Produces a conservative, read-only recovery candidate assessment.
+ * It never restores data or treats structural history comparisons as proof of loss.
+ */
+export function assessCalculationCatalogueHistoryBackupRecovery(backups,referenceTime,maxAgeMs) {
+  const schedule=auditCalculationCatalogueHistoryBackupSchedule(backups,referenceTime,maxAgeMs);
+  const series=compareCalculationCatalogueHistoryBackupSeries(backups);
+  const issues=[];
+  if(!schedule.valid) issues.push(Object.freeze({code:"backup-schedule-invalid"}));
+  if(!series.valid) issues.push(Object.freeze({code:"backup-series-invalid"}));
+  const eligible=schedule.items.filter(item=>item.valid&&item.fresh);
+  if(eligible.length===0) issues.push(Object.freeze({code:"no-fresh-valid-backup"}));
+  const newestTime=eligible.reduce((latest,item)=>latest===null||item.capturedAt>latest?item.capturedAt:latest,null);
+  const newest= newestTime===null?[]:eligible.filter(item=>item.capturedAt===newestTime);
+  if(newest.length>1) issues.push(Object.freeze({code:"newest-backup-timestamp-ambiguous",indexes:Object.freeze(newest.map(item=>item.index))}));
+  const candidate=newest.length===1?newest[0]:null;
+  const comparisons=series.comparisons.filter(item=>candidate&&
+    (item.fromIndex===candidate.index||item.toIndex===candidate.index));
+  const concerning=comparisons.filter(item=>["shorter-prefix","prefix-divergence","same-timestamp"].includes(item.relation));
+  if(concerning.length) issues.push(Object.freeze({code:"candidate-history-needs-review",comparisonIndexes:Object.freeze(concerning.map(item=>Object.freeze({fromIndex:item.fromIndex,toIndex:item.toIndex,relation:item.relation}))) }));
+  if(candidate&&series.invalidBackupCount>0) issues.push(Object.freeze({code:"invalid-snapshots-in-series",count:series.invalidBackupCount}));
+  const reviewable=Boolean(candidate)&&newest.length===1&&schedule.valid&&series.valid&&concerning.length===0;
+  return Object.freeze({
+    schemaVersion:1,
+    reviewable,
+    decision:reviewable?"candidate-for-manual-review":"manual-review-required",
+    restorePerformed:false,
+    candidate:candidate?Object.freeze({
+      index:candidate.index,capturedAt:candidate.capturedAt,ageMs:candidate.ageMs,
+      recordCount:candidate.recordCount,fingerprint:candidate.fingerprint
+    }):null,
+    eligibleBackupCount:eligible.length,
+    ambiguousNewestCandidateCount:newest.length>1?newest.length:0,
+    scheduleSummary:Object.freeze({
+      valid:schedule.valid,freshBackupCount:schedule.freshBackupCount,
+      staleBackupCount:schedule.staleBackupCount,invalidBackupCount:schedule.invalidBackupCount
+    }),
+    seriesSummary:Object.freeze({
+      valid:series.valid,comparisonCount:series.comparisons.length,
+      invalidBackupCount:series.invalidBackupCount
+    }),
+    issues:Object.freeze(issues),
+    warnings:Object.freeze([
+      "This assessment selects a candidate for human review only; it does not restore or write data.",
+      "Freshness and archive fingerprints do not prove storage durability, authenticity or completeness.",
+      "History divergence and shorter prefixes require external context and do not prove record loss."
+    ])
+  });
+}
+
+
 const MAX_CATALOGUE_HISTORY_BACKUP_SERIES_ENTRIES=1000;
 
 /**

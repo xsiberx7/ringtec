@@ -372,3 +372,6 @@ Add a bounded, read-only audit for timestamped archive snapshots. Validate each 
 
 ## Stage 110 — Backup history continuity comparison
 Compare up to 1,000 timestamped, independently validated archive snapshots in capture-time order. Classify unchanged snapshots, append-only extensions, shorter prefixes, divergent histories and ambiguous equal timestamps. Preserve source indexes, isolate invalid entries and disclose skipped invalid snapshots. These are structural comparisons only: a shorter or divergent archive is not proof of data loss, intentional reset policy must be considered externally, and fingerprints are not authentication.
+
+## Stage 111 — Backup recovery candidate assessment
+`assessCalculationCatalogueHistoryBackupRecovery(backups, referenceTime, maxAgeMs)` combines archive validation, freshness policy and adjacent snapshot comparisons to identify a unique newest fresh candidate for manual review. It blocks automated readiness when the series is invalid, no fresh valid candidate exists, the newest timestamp is ambiguous, or candidate-adjacent history comparisons indicate a shorter prefix, divergence or equal-time ambiguity. It never performs restore or writes data; a candidate is not an instruction to restore. Freshness, fingerprints and structural continuity do not prove durability, authenticity or completeness.
