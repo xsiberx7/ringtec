@@ -18,7 +18,7 @@ test("relative range is normalized to the entered positive mean", () => {
 
 test("measurement range indicators are registered in the canonical engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 78);
+  assert.equal(engine.list().length, 87);
   assert.equal(engine.run("ring.quality.measurement-range", { minValue: 18.5, maxValue: 21.5 }).value, 3);
   assert.equal(engine.run("ring.quality.relative-range-percent", { minValue: 18, maxValue: 22, meanValue: 20 }).value, 20);
   assert.equal(engine.has("ring.energy.specific"), false);

@@ -26,7 +26,7 @@ test("end-break rate normalizes measured breaks by active spindle hours", () => 
 
 test("quality indicators are registered as scalar canonical engine calculations", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 78);
+  assert.equal(engine.list().length, 87);
   assert.ok(Math.abs(engine.run("ring.quality.count-deviation-percent", { targetTex: 20, measuredTex: 20.4 }).value - 2) < 1e-10);
   assert.ok(Math.abs(engine.run("ring.quality.twist-deviation-percent", { targetTpm: 800, measuredTpm: 816 }).value - 2) < 1e-10);
   assert.equal(engine.run("ring.quality.coefficient-of-variation", { meanValue: 100, standardDeviation: 2 }).value, 2);
