@@ -169,3 +169,7 @@ Hedef iplik planlayıcısı zorunlu sayısal girişleri geçerli/pozitif olarak 
 
 ## Stage 132 — Çekim bölgeleri ayrıntılı çıktı
 Hedef iplik planlayıcısı, üç silindir girişleri mevcut olduğunda kanonik formüllerle koparma çekimini, ana çekimi ve toplam çekimi verir. Ayrıca `ring.draft.roller-vs-linear-density-difference` üzerinden silindir hızlarından bulunan toplam çekimin fitil/hedef tex oranına göre yüzde farkını gösterir. Bu fark yalnızca teorik sayısal karşılaştırmadır.
+
+
+## Stage 133 — Soru merkezi giriş noktası
+Soru merkezi uygulama açılışına ve ana menünün ilk sırasına alındı. Konu eşleştirme yalnızca ilgili mevcut hesaplama ekranına yönlendirir; AI yanıt üretimi veya kaynak doğrulama servisi henüz mevcut değildir. Bu nedenle sistem tamamlanmamış AI yanıtını varmış gibi sunmaz.
