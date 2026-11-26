@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { calculateDraftingResults, calculateReverseDraftingResults } from "../src/ui/drafting-screen.js";
+import { calculateDraftingResults, calculateReverseDraftingResults, calculateDraftingMeasurementSeries } from "../src/ui/drafting-screen.js";
 
 const forward = {
   inputTex: "100", outputTex: "20",
@@ -283,4 +283,55 @@ test("drafting measurement report is integrated with nominal sensitivity inputs"
   assert.match(source, /calculateDraftingMeasurementSeries/);
   assert.match(source, /örnek standart sapmasıdır/);
   assert.match(source, /ölçüm ortalaması − hassasiyet analizindeki nominal giriş/);
+});
+
+
+test("measurement series compares repeatability and nominal bias with declared uncertainty bounds", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward,
+    texUncertaintyPercent:"0,2", diameterUncertaintyPercent:"0,5", rpmUncertaintyPercent:"1",
+    measurements_inputTex:"99,9;100;100,1",
+    measurements_frontRollerRpm:"299;301"
+  });
+  const tex = result.rows.find(row => row.key === "inputTex");
+  assert.equal(tex.uncertaintyPercent, 0.2);
+  assert.ok(Math.abs(tex.repeatabilityToBoundRatio - 0.5) < 1e-10);
+  assert.equal(tex.nominalBiasToBoundRatio, 0);
+  const rpm = result.rows.find(row => row.key === "frontRollerRpm");
+  assert.equal(rpm.uncertaintyPercent, 1);
+  assert.ok(Math.abs(rpm.repeatabilityToBoundRatio - (Math.sqrt(2) / 300 * 100)) < 1e-10);
+  assert.ok(Object.isFrozen(result.uncertainty));
+});
+
+test("measurement uncertainty comparison is undefined for single readings and zero declared bounds", () => {
+  const result = calculateDraftingMeasurementSeries({
+    ...forward, texUncertaintyPercent:"0", diameterUncertaintyPercent:"0", rpmUncertaintyPercent:"0",
+    measurements_inputTex:"101", measurements_backRollerRpm:"50;50"
+  });
+  const tex = result.rows.find(row => row.key === "inputTex");
+  assert.equal(tex.repeatabilityToBoundRatio, null);
+  assert.equal(tex.nominalBiasToBoundRatio, null);
+  assert.equal(tex.sampleStandardDeviation, null);
+  const rpm = result.rows.find(row => row.key === "backRollerRpm");
+  assert.equal(rpm.repeatabilityToBoundRatio, null);
+});
+
+test("measurement uncertainty comparison requires all uncertainty classes and validates bounds", () => {
+  assert.throws(() => calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"100", texUncertaintyPercent:"1"
+  }), /Çap belirsizliği girilmelidir/);
+  for (const value of ["-0,1", "100", "NaN", "1.2.3"]) {
+    assert.throws(() => calculateDraftingMeasurementSeries({
+      ...forward, measurements_inputTex:"100", texUncertaintyPercent:value,
+      diameterUncertaintyPercent:"1", rpmUncertaintyPercent:"1"
+    }));
+  }
+});
+
+test("measurement report renders uncertainty ratios without implying conformity", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Std\. sapma \/ belirsizlik/);
+  assert.match(source, /Nominal sapma \/ belirsizlik/);
+  assert.match(source, /uygunluk kararı değildir/);
 });
