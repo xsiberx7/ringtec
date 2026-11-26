@@ -135,7 +135,7 @@ test("history summary reports per-release catalogue changes and aggregate totals
   assert.equal(report.totals.changedCalculations,2);
   assert.equal(report.totals.metadataOnly,2);
   assert.equal(report.changes[0].changedCalculations,1);
-  assert.deepEqual(report.changes[0].changed[0].changedFields,["label"]);
+  assert.deepEqual(report.changes[0].changed[0].changedFields,["label","version"]);
   assert.ok(Object.isFrozen(report));
   assert.ok(Object.isFrozen(report.totals));
   assert.ok(Object.isFrozen(report.changes[0].changed[0].changedFields));
