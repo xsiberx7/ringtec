@@ -460,20 +460,29 @@ export function calculateDraftingMeasurementErrorPropagation(engine, raw) {
       }
     }
   }
+  const rollerInputs = sample => ({
+    frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
+    middleRollerDiameterMm: sample.middleRollerDiameterMm, middleRollerRpm: sample.middleRollerRpm,
+    backRollerDiameterMm: sample.backRollerDiameterMm, backRollerRpm: sample.backRollerRpm
+  });
   const evaluate = sample => {
-    const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", {
-      frontRollerDiameterMm: sample.frontRollerDiameterMm, frontRollerRpm: sample.frontRollerRpm,
-      middleRollerDiameterMm: sample.middleRollerDiameterMm, middleRollerRpm: sample.middleRollerRpm,
-      backRollerDiameterMm: sample.backRollerDiameterMm, backRollerRpm: sample.backRollerRpm
-    }).value;
+    const zoneInputs = rollerInputs(sample);
+    const breakDraft = engine.run("ring.draft.break-from-roller-speeds", zoneInputs).value;
+    const mainDraft = engine.run("ring.draft.main-from-roller-speeds", zoneInputs).value;
+    const totalDraft = engine.run("ring.draft.total-from-three-roller-speeds", zoneInputs).value;
     const frontSpeed = engine.run("ring.roller.surface-speed", {
       diameterMm: sample.frontRollerDiameterMm, rpm: sample.frontRollerRpm
+    }).value;
+    const middleSpeed = engine.run("ring.roller.surface-speed", {
+      diameterMm: sample.middleRollerDiameterMm, rpm: sample.middleRollerRpm
     }).value;
     const backSpeed = engine.run("ring.roller.surface-speed", {
       diameterMm: sample.backRollerDiameterMm, rpm: sample.backRollerRpm
     }).value;
     return {
-      totalDraft, linearDraft: sample.inputTex / sample.outputTex,
+      breakDraft, mainDraft, totalDraft, linearDraft: sample.inputTex / sample.outputTex,
+      frontRollerSurfaceSpeed: frontSpeed, middleRollerSurfaceSpeed: middleSpeed,
+      backRollerSurfaceSpeed: backSpeed,
       theoreticalOutputTex: sample.inputTex / totalDraft,
       inputMassFlowKgPerHourPerEnd: sample.inputTex * backSpeed * 60 / 1000000,
       outputMassFlowKgPerHourPerEnd: sample.outputTex * frontSpeed * 60 / 1000000
@@ -887,7 +896,11 @@ export function renderDraftingScreen(engine, app) {
       const crossValidation = calculateDraftingMeasurementCrossValidation(engine, reportInput);
       const errorPropagation = calculateDraftingMeasurementErrorPropagation(engine, reportInput);
       const metricLabels = {
+        breakDraft: ["Koparma çekimi", "kat"], mainDraft: ["Ana çekim", "kat"],
         totalDraft: ["Toplam çekim", "kat"], linearDraft: ["Doğrusal yoğunluk çekimi", "kat"],
+        frontRollerSurfaceSpeed: ["Ön silindir çevresel hızı", "m/dak"],
+        middleRollerSurfaceSpeed: ["Orta silindir çevresel hızı", "m/dak"],
+        backRollerSurfaceSpeed: ["Arka silindir çevresel hızı", "m/dak"],
         theoreticalOutputTex: ["Teorik çıkış tex", "tex"],
         inputMassFlowKgPerHourPerEnd: ["Giriş kütle akışı / uç", "kg/saat"],
         outputMassFlowKgPerHourPerEnd: ["Çıkış kütle akışı / uç", "kg/saat"]
