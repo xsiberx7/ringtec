@@ -280,3 +280,34 @@ test("RING process screen exposes weighed cop mass and yarn length reconciliatio
  assert.match(source,/Toplam teorik iplik uzunluğu/);
  assert.match(source,/copPackageLengthMassDifferenceKg/);
 });
+
+test("RING cop package analysis derives ideal per-spindle formation time and theoretical cop equivalents",()=>{
+ const r=calculateRingProcessChain(createRieterRingCalculationEngine(),{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100"}).result;
+ const c=r.copPackageBalance;
+ assert.equal(c.theoreticalCopFormationMinutes,3000);
+ assert.equal(c.theoreticalCopFormationHours,50);
+ assert.ok(Math.abs(c.theoreticalCopEquivalentCount-141.12)<1e-10);
+ assert.equal(c.completedCopEquivalentCount,141);
+ assert.ok(Math.abs(c.residualNetYarnGrams-144)<1e-9);
+ assert.ok(Math.abs(c.partialCopFillFraction-0.12)<1e-12);
+ assert.ok(Math.abs(c.theoreticalCopEquivalentPerHour-17.64)<1e-10);
+ assert.ok(Math.abs(r.closure.copEquivalentMassReconstructionGrams)<1e-9);
+ assert.ok(Math.abs(r.closure.copPartialFillReconstruction)<1e-12);
+});
+test("RING theoretical cop formation time and count remain tied to optional measured cop data",()=>{
+ const e=createRieterRingCalculationEngine();
+ assert.equal(calculateRingProcessChain(e,input).result.copPackageBalance,null);
+ const r=calculateRingProcessChain(e,{...input,copGrossGrams:"1280",copTareGrams:"80",copCount:"100",durationHours:"4"}).result.copPackageBalance;
+ assert.equal(r.theoreticalCopFormationMinutes,3000);
+ assert.ok(Math.abs(r.theoreticalCopEquivalentCount-70.56)<1e-10);
+ assert.equal(r.completedCopEquivalentCount,70);
+ assert.ok(Math.abs(r.residualNetYarnGrams-672)<1e-9);
+});
+test("RING process screen labels theoretical cop equivalents and discloses ideal model limits",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Bir kop için teorik oluşum süresi/);
+ assert.match(source,/Çalışma süresinde teorik kop eşdeğeri/);
+ assert.match(source,/Sonraki kopta kalan teorik dolum/);
+ assert.match(source,/gerçek doffing\/kop değiştirme çevrimi/);
+ assert.match(source,/teorik eşdeğerdir/);
+});
