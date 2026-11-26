@@ -33,7 +33,7 @@ test("G38 FE and SE source-page specifications are not merged", () => {
   assert.equal(se.specifications.some(({ key }) => key === "variospinDraft"), false);
   assert.equal(product.specifications.find(({ key }) => key === "spindleSpeed").value, 28000);
   assert.equal(product.specifications.find(({ key }) => key === "deliverySpeed").value, 40);
-  assert.match(product.url, /^https:\/\/www\\.rieter\\.com\//);
+  assert.equal(product.url.startsWith("https://www.rieter.com/"), true);
   assert.match(g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-tr").url, /brochure-3236-v5/);
 });
 
