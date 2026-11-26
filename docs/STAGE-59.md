@@ -1,0 +1,1 @@
+# Stage 59 — calculation identity consistency audit\n\n- Regression test verifies identity fields agree with result trace fields: calculation ID, domain, version, formula and output unit.\n- Tests confirm the identity descriptor is frozen and mutation attempts fail.\n- No formula, machine setting, operational data or workflow is added.\n

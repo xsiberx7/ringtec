@@ -29,3 +29,19 @@ test("canonical metadata is carried consistently into result traces", () => {
     assert.ok(Array.isArray(definition.assumptions));
   }
 });
+
+
+test("calculation identity is an immutable descriptor consistent with result trace fields", () => {
+  const engine = createRieterRingCalculationEngine();
+  const result = engine.run("ring.roving.count-to-tex", { value: 20, unit: "Nm" });
+  assert.deepEqual(result.identity, {
+    id: result.calculationId,
+    domain: result.domain,
+    version: result.version,
+    formula: result.formula,
+    outputUnit: result.unit,
+  });
+  assert.ok(Object.isFrozen(result.identity));
+  assert.throws(() => { result.identity.version = "changed"; }, TypeError);
+  assert.throws(() => { result.identity.id = "other"; }, TypeError);
+});
