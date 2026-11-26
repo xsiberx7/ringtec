@@ -58,7 +58,7 @@ test("centripetal kinematics are registered with explicit radius and speed input
  const e=createRieterRingCalculationEngine();
  assert.equal(e.list().length,108);
  assert.ok(Math.abs(e.run("ring.kinematics.centripetal-acceleration",{effectiveRadiusMm:20,spindleRpm:18000}).value-(0.02*(600*Math.PI)**2))<1e-8);
- assert.throws(()=>e.run("ring.kinematics.centripetal-acceleration",{spindleRpm:18000}),/Missing required input/);
+ assert.throws(()=>e.run("ring.kinematics.centripetal-acceleration",{spindleRpm:18000}),/Missing input/);
  assert.ok(e.run("ring.kinematics.ideal-traveller-centripetal-force",{travellerMassMg:10,effectiveRadiusMm:20,spindleRpm:18000}).value>0);
  assert.throws(()=>e.run("ring.kinematics.ideal-traveller-centripetal-force",{travellerMassMg:10,effectiveRadiusMm:20,spindleRpm:18000,ringDiameterMm:40}),/Unknown inputs/);
 });
