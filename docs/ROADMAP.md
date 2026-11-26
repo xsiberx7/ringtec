@@ -473,3 +473,8 @@ Planlayıcıda zorunlu sayısal alanların geçerliliğini ve pozitif değerleri
 
 ## Stage 133 — Merkezi teknik soru ekranı
 Ana navigasyonun ilk öğesi ve uygulamanın açılış ekranı `Tekstil Teknik Soru Merkezi` olarak konumlandırıldı. Konu kartları mevcut numara, çekim, büküm, üretim, fitil, KOPS ve kalite ekranlarına yönlendirir. Metin sorusu için sınırlı anahtar kelime yönlendirmesi vardır; serbest metinli yapay zekâ yanıt servisi henüz bağlı değildir ve bu durum kullanıcıya açıkça bildirilir. Sayısal hesaplama yalnızca mevcut hesaplama ekranlarında yapılır.
+
+
+## Stage 134 — Hesaplama merkezi ve çevrimdışı uygulama kabuğu
+
+Merkezi soru-cevap ekranını ana akıştan çıkar; uygulama açılışını yalnızca ring iplik hesaplama kategorilerini gösteren Hesaplama Merkezi yap. Mevcut hesaplama ekranlarını ve canonical Formula Engine'i koru. Soru merkezi kaynak/test dosyalarını ve yalnızca bu ekrana ait stilleri kaldır. PWA manifesti, uygulama simgesi ve tüm çekirdek/UI modüllerini ilk kurulumda önbelleğe alan service worker ekle; kurulumdan sonraki hesaplamalar ağ bağlantısı gerektirmesin. Hesaplama dışı özellik, canlı veri veya yapay zekâ sohbeti ekleme.
