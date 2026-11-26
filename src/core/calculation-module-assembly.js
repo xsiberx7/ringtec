@@ -2619,6 +2619,38 @@ export function verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePr
 }
 
 
+/** Read-only preflight for replacing a current Stage 121 decision-receipt history with a verified archive. */
+export function planCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistoryArchive(serialized,currentHistory,currentReceipts) {
+  let incoming;
+  try {
+    incoming=importCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistoryArchive(serialized);
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+      decision:"reject-incoming-decision-receipt-history",restoreApplied:false,
+      issues:Object.freeze([Object.freeze({code:"incoming-decision-receipt-history-invalid",message:error.message})])
+    });
+  }
+  const currentCheck=verifyCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(currentHistory,currentReceipts);
+  if(!currentCheck.valid) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,replaceAllowed:false,backupRequired:false,
+      decision:"reject-current-decision-receipt-history",restoreApplied:false,
+      issues:Object.freeze([Object.freeze({code:"current-decision-receipt-history-invalid",reason:currentCheck.reason})])
+    });
+  }
+  const backupRequired=currentCheck.count>0;
+  return Object.freeze({
+    schemaVersion:1,valid:true,replaceAllowed:true,backupRequired,
+    decision:backupRequired?"replacement-after-separate-backup":"replacement-eligible",
+    incomingReceiptCount:incoming.receiptCount,currentReceiptCount:currentCheck.count,
+    incomingHeadFingerprint:incoming.history.headFingerprint,
+    currentHeadFingerprint:currentCheck.headFingerprint,
+    restoreApplied:false,issues:Object.freeze([])
+  });
+}
+
+
 const BACKUP_AUDIT_PREFLIGHT_ARCHIVE_PLAN_RECEIPT_HISTORY_FORMAT="ringtex-restore-preflight-archive-plan-receipt-history";
 const MAX_BACKUP_AUDIT_PREFLIGHT_ARCHIVE_PLAN_RECEIPT_HISTORY_ARCHIVE_CHARS=1024*1024;
 

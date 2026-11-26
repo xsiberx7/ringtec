@@ -423,3 +423,7 @@ Create and verify an ordered integrity chain over Stage 120 archive-plan decisio
 
 ## Stage 122 — Decision receipt history archive
 Add a versioned JSON archive for the Stage 121 decision-receipt chain and its complete receipt sequence. Export requires a verified chain; import enforces a 1 MiB bound, supported format/version, envelope fingerprint, each receipt fingerprint and every chain link. Imported values are deeply frozen. This is a transport/verification format only: no persistence, authentication, backup creation or restore execution. FNV-1a remains non-cryptographic.
+
+
+## Stage 123 — Decision receipt history archive restore preflight
+Add a read-only replacement preflight for the Stage 122 archive. Independently validate the incoming archive and current Stage 121 chain, report both counts and head fingerprints, and require a separate backup when current history is non-empty. Invalid incoming/current state blocks replacement. Every result explicitly retains `restoreApplied:false`; no backup creation, authorization, persistence or restore execution occurs.
