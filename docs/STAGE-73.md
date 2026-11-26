@@ -11,3 +11,6 @@ Verify the registry batch API is all-or-nothing under failures that occur after 
 
 ## Boundaries
 No formula, unit, machine assumption, provenance rule or operational workflow is changed.
+
+## CI verification
+- GitHub Actions run `45760234627`: 214 tests passed, 0 failed, 0 skipped.
