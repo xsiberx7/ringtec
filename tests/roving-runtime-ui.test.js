@@ -38,3 +38,12 @@ test("roving runtime uncertainty supports remaining package mass and validates m
  assert.throws(()=>calculateRovingRuntimeMeasurementUncertainty(e,{...raw,measurements_remainingNetRovingGrams:"585;0"}),/sıfırdan büyük/);
  assert.throws(()=>calculateRovingRuntimeMeasurementUncertainty(e,{...raw,measurements_remainingNetRovingGrams:""}),/en az bir tekrarlı/);
 });
+
+test("fitil calculation center exposes RING runtime and repeated-measurement analysis",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const source=await readFile(new URL("../src/ui/roving-calculations-screen.js",import.meta.url),"utf8");
+ assert.match(source,/9\. RING fitil bobini çalışma ve besleme analizi/);
+ assert.match(source,/calculateRovingRuntimeMeasurementUncertainty/);
+ assert.match(source,/measurements_spindleRpm/);
+ assert.match(source,/Birleşik std\. belirsizlik/);
+});
