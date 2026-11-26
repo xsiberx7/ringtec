@@ -188,3 +188,7 @@ Freeze each detached calculation inventory array and its metadata records at the
 
 ## Stage 64 — atomic batch input snapshot boundary
 Harden registerMany by validating and snapshotting the batch array through own property descriptors before registration. Reject sparse arrays, accessors and non-index properties without executing getters; preserve atomic rollback and ensure later caller array mutation cannot alter the submitted batch.
+
+
+## Stage 65 — registration return boundary
+Ensure register and registerMany return frozen public metadata projections rather than internal registry entries. Calculation executors must remain private and reachable only through the execution API. Add regression coverage for both single and batch registration results.

@@ -1,5 +1,11 @@
 // Stable orchestration facade for every RINGTEX calculation module.
 // Modules contribute definitions; this engine owns registration, validation and execution.
+function publicMetadata(definition) {
+  if (!definition) return null;
+  const { calculate, ...metadata } = definition;
+  return Object.freeze(metadata);
+}
+
 function snapshotDefinitions(definitions) {
   if (!Array.isArray(definitions)) throw new Error("Definitions must be an array.");
   const length = Object.getOwnPropertyDescriptor(definitions, "length")?.value;
@@ -32,7 +38,7 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     register(definition) {
       // The registry validates own data descriptors before reading definition fields.
       // Avoid a facade-level property read that could execute an untrusted getter.
-      return registerCalculation(registry, definition);
+      return publicMetadata(registerCalculation(registry, definition));
     },
     registerMany(definitions) {
       const safeDefinitions = snapshotDefinitions(definitions);
@@ -54,8 +60,7 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
     get(id) {
       const definition = registry.get(id);
       if (!definition) return null;
-      const { calculate, ...metadata } = definition;
-      return Object.freeze(metadata);
+      return publicMetadata(definition);
     }
   };
   return Object.freeze(engine);

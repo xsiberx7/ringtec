@@ -285,3 +285,30 @@ test("batch registration uses a detached entry snapshot even if the caller mutat
  assert.equal(engine.has("ring.test.batch-replaced"),false);
  assert.equal(engine.has("ring.test.batch-added"),false);
 });
+
+
+test("single registration returns frozen public metadata without the executor",()=>{
+ const engine=createCalculationEngine();
+ const calculate=({tex})=>tex*2;
+ const returned=engine.register({...definition("ring.test.register-public"),calculate});
+ assert.ok(Object.isFrozen(returned));
+ assert.equal(Object.hasOwn(returned,"calculate"),false);
+ assert.equal(returned.id,"ring.test.register-public");
+ assert.equal(engine.run(returned.id,{tex:6}).value,12);
+});
+
+test("batch registration returns only public metadata and never exposes executors",()=>{
+ const engine=createCalculationEngine();
+ const results=engine.registerMany([
+  {...definition("ring.test.batch-public-a"),calculate:({tex})=>tex+1},
+  {...definition("ring.test.batch-public-b"),calculate:({tex})=>tex+2}
+ ]);
+ assert.ok(Object.isFrozen(results));
+ assert.equal(results.length,2);
+ for(const item of results){
+  assert.ok(Object.isFrozen(item));
+  assert.equal(Object.hasOwn(item,"calculate"),false);
+ }
+ assert.equal(engine.run("ring.test.batch-public-a",{tex:3}).value,4);
+ assert.equal(engine.run("ring.test.batch-public-b",{tex:3}).value,5);
+});

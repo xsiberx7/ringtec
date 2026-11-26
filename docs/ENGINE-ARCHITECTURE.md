@@ -71,3 +71,7 @@ The public engine inventory API returns a fresh frozen array on every call, with
 
 ## Batch registration input boundary (Stage 64)
 The facade snapshots batch-definition arrays using own property descriptors before any registration begins. Only dense arrays containing enumerable data entries are accepted; accessors, holes and decorated array properties are rejected without executing entry getters. Registration remains atomic, and later caller mutation of the source array cannot change the batch being processed.
+
+
+## Registration return boundary (Stage 65)
+Single and batch registration return frozen public metadata projections, never the internal registry entries. The calculation executor is omitted from every registration response. The same projection helper is used by metadata lookup, keeping the facade's public inspection contract consistent while execution remains available only through `run`.
