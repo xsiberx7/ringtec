@@ -838,3 +838,52 @@ test("measurement report explains subgroup comparison and its descriptive limits
   assert.match(source, /birleştirilmiş grup içi standart sapma/);
   assert.match(source, /proses kararlılığı kararı değildir/);
 });
+
+
+test("subgroup variance decomposition closes total sum of squares into within and between components", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2;3|4;5;6"
+  }).rows[0];
+  const v = row.subgroupAnalysis.varianceDecomposition;
+  assert.equal(v.available, true);
+  assert.equal(v.grandMean, 3.5);
+  assert.equal(v.withinGroupSumSquares, 4);
+  assert.equal(v.betweenGroupSumSquares, 13.5);
+  assert.equal(v.totalGroupSumSquares, 17.5);
+  assert.equal(v.withinDegreesOfFreedom, 4);
+  assert.equal(v.betweenDegreesOfFreedom, 1);
+  assert.equal(v.withinMeanSquare, 1);
+  assert.equal(v.betweenMeanSquare, 13.5);
+  assert.equal(v.descriptiveFisherRatio, 13.5);
+  assert.ok(Math.abs(v.sumSquaresClosureDifference) < 1e-12);
+  assert.ok(Object.isFrozen(v));
+});
+
+test("subgroup variance decomposition does not invent a ratio when within-group variance is zero", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"2;2;2|4;4;4"
+  }).rows[0];
+  const v = row.subgroupAnalysis.varianceDecomposition;
+  assert.equal(v.withinGroupSumSquares, 0);
+  assert.equal(v.betweenGroupSumSquares, 6);
+  assert.equal(v.descriptiveFisherRatio, null);
+  assert.ok(Math.abs(v.sumSquaresClosureDifference) < 1e-12);
+});
+
+test("single-group measurement data has no between-group variance comparison", () => {
+  const row = calculateDraftingMeasurementSeries({
+    ...forward, measurements_inputTex:"1;2;3"
+  }).rows[0];
+  const v = row.subgroupAnalysis.varianceDecomposition;
+  assert.equal(v.available, false);
+  assert.equal(v.betweenDegreesOfFreedom, 0);
+  assert.equal(v.descriptiveFisherRatio, null);
+});
+
+test("measurement report labels subgroup F ratio as descriptive rather than inferential", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/drafting-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Grup içi \/ gruplar arası KT/);
+  assert.match(source, /Betimsel F oranı/);
+  assert.match(source, /hipotez testi\/p-değeri/);
+});
