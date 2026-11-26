@@ -204,3 +204,7 @@ Stage 120 decision receipts can now be assembled into an immutable, bounded chai
 
 ### Receipt-history archive preflight decision receipt chain (Stage 121)
 `createCalculationCatalogueHistoryBackupAuditReportChainRestorePreflightReceiptHistoryArchivePlanReceiptHistory(receipts)` creates an ordered chain over Stage 120 decision receipts. Its verifier checks each receipt, link fingerprint, exact sequence binding, unique operation IDs and nondecreasing review times. The chain is capped at 1,000 entries and supports an empty genesis. FNV-1a is non-cryptographic; no persistence, reviewer authentication or restore execution is provided.
+
+
+## Stage 122 — Decision receipt history archive
+The Stage 121 archive-plan decision receipt chain now has a versioned JSON export/import format. Export verifies the exact receipt sequence before serialization; import checks the 1 MiB limit, envelope fingerprint, supported schema, each decision receipt and chain continuity, then returns frozen data. The archive is not persisted or applied automatically and provides no authentication or restore authorization. FNV-1a is non-cryptographic.
