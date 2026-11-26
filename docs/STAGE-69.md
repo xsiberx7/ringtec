@@ -16,3 +16,6 @@ Make calculation identifiers consistent and deterministic across registration, l
 
 ## Boundaries
 No formulas, units, machine constants, source claims or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45759618331`: 206 tests passed, 0 failed, 0 skipped.
