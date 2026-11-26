@@ -166,6 +166,7 @@ export function flattenCalculationModules(modules) {
 export function describeCalculationModules(modules) {
   const assembly = assembleCalculationModules(modules);
   return Object.freeze({
+    schemaVersion: 1,
     modules: assembly.modules,
     moduleCount: assembly.moduleCount,
     calculationCount: assembly.calculationCount
