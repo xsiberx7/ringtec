@@ -366,3 +366,33 @@ test("RING process screen exposes optional target production and whole-spindle r
  assert.match(source,/Gerekli iğ sayısıyla senaryolu kapasite/);
  assert.match(source,/verim × \(1 − fire\) birleşik net verim senaryosuyla/);
 });
+
+test("RING target spindle plan cross-checks hourly capacity, duration mass and minimum whole-spindle boundary",()=>{
+ const e=createRieterRingCalculationEngine();
+ const r=calculateRingProcessChain(e,{...input,targetKgPerHour:"30"}).result;
+ const p=r.targetSpindlePlan;
+ assert.equal(p.requiredWholeSpindles,1418);
+ assert.ok(Math.abs(p.projectedNetKgInDuration-p.projectedNetKgPerHour*8)<1e-10);
+ assert.ok(Math.abs(p.targetNetKgInDuration-240)<1e-12);
+ assert.ok(Math.abs(p.durationProductionDifferenceKg-(p.projectedNetKgInDuration-p.targetNetKgInDuration))<1e-12);
+ assert.ok(p.durationProductionDifferenceKg>=0);
+ assert.equal(p.oneFewerSpindleBelowTarget,true);
+ assert.ok(p.oneFewerSpindleCapacityKgPerHour<30);
+ assert.ok(Math.abs(r.closure.targetDurationProductionDifferenceKg-p.durationProductionDifferenceKg)<1e-12);
+ assert.equal(r.closure.targetOneFewerSpindleBoundarySatisfied,1);
+});
+test("RING target spindle duration cross-check preserves the target duration and yield scenario",()=>{
+ const e=createRieterRingCalculationEngine();
+ const short=calculateRingProcessChain(e,{...input,durationHours:"4",targetKgPerHour:"30"}).result.targetSpindlePlan;
+ const long=calculateRingProcessChain(e,{...input,durationHours:"8",targetKgPerHour:"30"}).result.targetSpindlePlan;
+ assert.equal(short.requiredWholeSpindles,long.requiredWholeSpindles);
+ assert.ok(Math.abs(long.projectedNetKgInDuration-short.projectedNetKgInDuration*2)<1e-10);
+ assert.ok(Math.abs(long.targetNetKgInDuration-short.targetNetKgInDuration*2)<1e-12);
+});
+test("RING process screen exposes target duration closure and minimum spindle boundary",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Hedef sürede net üretim/);
+ assert.match(source,/Bir iğ eksik senaryosu/);
+ assert.match(source,/targetDurationProductionDifferenceKg/);
+ assert.match(source,/oneFewerSpindleBelowTarget/);
+});
