@@ -603,3 +603,8 @@ Mevcut ileri çekim ekranında giriş fitili kütle akışını arka silindir ç
 ## Stage 160 — birleşik fitil, elastan ve ring kütle dengesi
 
 Mevcut özlü iplik numarası ekranına üçüncü, kalıcı proses hesaplama akışı ekle. Kanonik Formula Engine tanımlarını kullanarak fitil toplam çekiminden besleme hızını ve fitil giriş kütle akışını; elastan çekim oranından besleme hızını, çekim sonrası tex değerini ve elastan giriş akışını hesapla. Bunları kılıf, final elastan ve toplam nihai iplik teorik çıkış akışlarıyla ayrı ayrı karşılaştır. Toplam bileşen tüketimini bağımsız ring teorik üretim formülüyle kapat. Bütün makine ve proses girdileri kullanıcı tarafından sağlanır. Kapanış farkları ideal/kayıpsız matematiksel karşılaştırmadır; makine kabul limiti, kayıp tahmini veya arıza teşhisi değildir. Mevcut iki özlü iplik numarası iş akışı, geçmiş ve kalıcı modül korunur.
+
+
+## Stage 161 — nihai iplikten geriye doğru proses çözümü
+
+Mevcut özlü iplik ekranına ters proses hesaplama akışı ekle. Hedef nihai iplik tex ve final elastan yüzdesinden final elastan tex ile kılıf tex'i türet; çekim öncesi elastan tex değerinden gerekli elastan çekim oranını, kılıf tex ve fitil toplam çekiminden gerekli fitil tex değerini hesapla. Ring çıkış hızından fitil ve elastan besleme hızlarını kanonik formüllerle çöz. Bileşen toplam üretimini bağımsız ring teorik üretimiyle, yeniden kurulan nihai tex'i hedefle karşılaştır. Tüm girişler kullanıcı kontrollüdür; sonuç makine uygunluğu veya ayar tavsiyesi değildir. Mevcut modüller ve hesap izleri korunur.
