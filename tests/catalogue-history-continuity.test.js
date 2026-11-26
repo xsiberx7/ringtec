@@ -22,7 +22,8 @@ import {
   analyzeCalculationCatalogueHistoryArchiveSet,
   createCalculationCatalogueHistoryRestorePreflightReceipt,
   verifyCalculationCatalogueHistoryBackup,
-  auditCalculationCatalogueHistoryBackupSchedule
+  auditCalculationCatalogueHistoryBackupSchedule,
+  compareCalculationCatalogueHistoryBackupSeries
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -891,4 +892,55 @@ test("backup schedule audit isolates malformed entries and rejects future timest
   assert.equal(report.items[1].valid,false);
   assert.equal(auditCalculationCatalogueHistoryBackupSchedule([],1000,-1).issues[0].code,"invalid-backup-schedule-policy");
   assert.equal(auditCalculationCatalogueHistoryBackupSchedule(Array(1001).fill(null),1000,100).issues[0].code,"backup-schedule-limit-exceeded");
+});
+
+
+test("backup series audit classifies unchanged and append-only history snapshots chronologically",()=>{
+  const a=catalogue("Fixture"),b=catalogue("Fixture v2","1.0.1"),c=catalogue("Fixture v3","1.0.2");
+  const first=[record(a,b)];
+  const second=[...first,record(b,c)];
+  const report=compareCalculationCatalogueHistoryBackupSeries([
+    {capturedAt:200,serialized:exportCalculationCatalogueHistoryArchive(second,createCalculationCatalogueHistoryChain(second))},
+    {capturedAt:100,serialized:exportCalculationCatalogueHistoryArchive(first,createCalculationCatalogueHistoryChain(first))},
+    {capturedAt:300,serialized:exportCalculationCatalogueHistoryArchive(second,createCalculationCatalogueHistoryChain(second))}
+  ]);
+  assert.equal(report.valid,true);
+  assert.deepEqual(report.orderedIndexes,[1,0,2]);
+  assert.deepEqual(report.comparisons.map(item=>item.relation),["append-only-extension","unchanged"]);
+  assert.ok(Object.isFrozen(report.comparisons[0]));
+});
+
+test("backup series audit reports shorter prefixes and divergent histories without asserting data loss",()=>{
+  const a=catalogue("Fixture"),b=catalogue("Fixture v2","1.0.1"),c=catalogue("Fixture v3","1.0.2"),d=catalogue("Alternate v3","1.0.3");
+  const full=[record(a,b),record(b,c)];
+  const shorter=[full[0]];
+  const divergent=[record(a,b),record(b,d)];
+  const report=compareCalculationCatalogueHistoryBackupSeries([
+    {capturedAt:100,serialized:exportCalculationCatalogueHistoryArchive(full,createCalculationCatalogueHistoryChain(full))},
+    {capturedAt:200,serialized:exportCalculationCatalogueHistoryArchive(shorter,createCalculationCatalogueHistoryChain(shorter))},
+    {capturedAt:300,serialized:exportCalculationCatalogueHistoryArchive(divergent,createCalculationCatalogueHistoryChain(divergent))}
+  ]);
+  assert.deepEqual(report.comparisons.map(item=>item.relation),["shorter-prefix","prefix-divergence"]);
+});
+
+test("backup series audit isolates invalid entries and marks equal timestamps ambiguous",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const report=compareCalculationCatalogueHistoryBackupSeries([
+    {capturedAt:100,serialized},
+    {capturedAt:100,serialized},
+    {capturedAt:150,serialized:"{"}
+  ]);
+  assert.equal(report.valid,false);
+  assert.equal(report.invalidBackupCount,1);
+  assert.equal(report.comparisons[0].relation,"same-timestamp");
+  assert.equal(report.issues[0].code,"invalid-backup-snapshots-present");
+});
+
+test("backup series audit rejects unsafe arrays and oversized collections",()=>{
+  const sparse=[];
+  Object.defineProperty(sparse,"0",{enumerable:true,get(){throw new Error("must not run");}});
+  Object.defineProperty(sparse,"length",{value:1});
+  assert.equal(compareCalculationCatalogueHistoryBackupSeries(sparse).issues[0].code,"invalid-backup-series");
+  assert.equal(compareCalculationCatalogueHistoryBackupSeries(Array(1001).fill(null)).issues[0].code,"backup-series-limit-exceeded");
 });

@@ -153,3 +153,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Backup schedule and freshness audit (Stage 109)
 `auditCalculationCatalogueHistoryBackupSchedule(backups, referenceTime, maxAgeMs)` audits up to 1,000 timestamped archive entries. Each archive is independently checked through the bounded version-aware importer; the report classifies valid snapshots as fresh or stale against caller-supplied time policy, rejects future timestamps and exposes aggregate counts. This is a read-only assessment, not a scheduler, persistent backup inventory or durability guarantee.
+
+
+### Backup history continuity comparison (Stage 110)
+`compareCalculationCatalogueHistoryBackupSeries(backups)` independently validates a bounded set of timestamped archive snapshots, orders valid snapshots by capture time with stable source-index tie-breaking, and compares adjacent record sequences. It distinguishes unchanged snapshots, append-only extensions, shorter prefixes, divergent histories and equal-timestamp ambiguity. Invalid entries are isolated and surfaced; comparisons disclose invalid entries skipped between source indexes. A shorter prefix or divergence is an observation, not proof of record loss: intentional resets, branch changes or archive-selection mistakes require external context. This remains a read-only comparison and does not authenticate or persist archives.

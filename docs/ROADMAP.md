@@ -368,3 +368,7 @@ Add a non-mutating backup verifier that imports and fully audits a candidate arc
 
 ## Stage 109 — Backup schedule and freshness audit
 Add a bounded, read-only audit for timestamped archive snapshots. Validate each archive independently, calculate age against an explicit caller-supplied reference time and maximum age, and report fresh/stale/invalid counts plus the latest valid capture time. Reject future timestamps and invalid policies; do not imply that this API schedules backups, persists history or guarantees external retention.
+
+
+## Stage 110 — Backup history continuity comparison
+Compare up to 1,000 timestamped, independently validated archive snapshots in capture-time order. Classify unchanged snapshots, append-only extensions, shorter prefixes, divergent histories and ambiguous equal timestamps. Preserve source indexes, isolate invalid entries and disclose skipped invalid snapshots. These are structural comparisons only: a shorter or divergent archive is not proof of data loss, intentional reset policy must be considered externally, and fingerprints are not authentication.

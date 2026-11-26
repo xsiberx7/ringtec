@@ -1547,6 +1547,97 @@ export function verifyCalculationCatalogueHistoryBackup(serialized,expectedRecor
 }
 
 
+const MAX_CATALOGUE_HISTORY_BACKUP_SERIES_ENTRIES=1000;
+
+/**
+ * Compares verified archive snapshots in capture-time order. Prefix changes are
+ * classified as observations only; this audit cannot prove that records were lost.
+ */
+export function compareCalculationCatalogueHistoryBackupSeries(backups) {
+  let entries;
+  try {
+    entries=snapshotArray(backups,"Catalogue history backup series");
+  } catch(error) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,backupCount:0,validBackupCount:0,invalidBackupCount:0,
+      items:Object.freeze([]),comparisons:Object.freeze([]),
+      issues:Object.freeze([Object.freeze({code:"invalid-backup-series",message:error.message})])
+    });
+  }
+  if(entries.length>MAX_CATALOGUE_HISTORY_BACKUP_SERIES_ENTRIES) {
+    return Object.freeze({
+      schemaVersion:1,valid:false,backupCount:entries.length,validBackupCount:0,invalidBackupCount:entries.length,
+      items:Object.freeze([]),comparisons:Object.freeze([]),
+      issues:Object.freeze([Object.freeze({code:"backup-series-limit-exceeded",maximum:MAX_CATALOGUE_HISTORY_BACKUP_SERIES_ENTRIES})])
+    });
+  }
+  const items=[];
+  let validBackupCount=0,invalidBackupCount=0;
+  for(let index=0;index<entries.length;index+=1) {
+    try {
+      const entry=readApprovalRecord(entries[index],["capturedAt","serialized"],"Catalogue history backup series entry");
+      if(!Number.isFinite(entry.capturedAt)||entry.capturedAt<0||typeof entry.serialized!=="string") {
+        throw new Error("Backup timestamp or serialized archive is invalid.");
+      }
+      const assessment=assessCalculationCatalogueHistoryArchive(entry.serialized);
+      if(!assessment.ok) {
+        invalidBackupCount+=1;
+        items.push(Object.freeze({index,valid:false,capturedAt:entry.capturedAt,recordCount:null,fingerprint:null,issueCodes:Object.freeze(assessment.issues.map(issue=>issue.code))}));
+        continue;
+      }
+      validBackupCount+=1;
+      items.push(Object.freeze({
+        index,valid:true,capturedAt:entry.capturedAt,
+        recordCount:assessment.archive.recordCount,
+        fingerprint:assessment.archive.integrity.fingerprint,
+        records:assessment.archive.records,
+        issueCodes:Object.freeze([])
+      }));
+    } catch(error) {
+      invalidBackupCount+=1;
+      items.push(Object.freeze({index,valid:false,capturedAt:null,recordCount:null,fingerprint:null,issueCodes:Object.freeze(["invalid-backup-entry"])}));
+    }
+  }
+  const ordered=items.filter(item=>item.valid).sort((a,b)=>a.capturedAt-b.capturedAt||a.index-b.index);
+  const comparisons=[];
+  for(let index=1;index<ordered.length;index+=1) {
+    const previous=ordered[index-1],current=ordered[index];
+    let relation;
+    if(previous.capturedAt===current.capturedAt) relation="same-timestamp";
+    else {
+      const previousRecords=previous.records,currentRecords=current.records;
+      const previousSerialized=stableCatalogueSerialize(previousRecords);
+      const currentSerialized=stableCatalogueSerialize(currentRecords);
+      if(previousSerialized===currentSerialized) relation="unchanged";
+      else if(currentRecords.length>previousRecords.length&&
+        stableCatalogueSerialize(currentRecords.slice(0,previousRecords.length))===previousSerialized) relation="append-only-extension";
+      else if(currentRecords.length<previousRecords.length&&
+        stableCatalogueSerialize(previousRecords.slice(0,currentRecords.length))===currentSerialized) relation="shorter-prefix";
+      else relation="prefix-divergence";
+    }
+    const skippedInvalidBetween=items.filter(item=>!item.valid&&item.index>Math.min(previous.index,current.index)&&item.index<Math.max(previous.index,current.index)).length;
+    comparisons.push(Object.freeze({
+      fromIndex:previous.index,toIndex:current.index,
+      fromCapturedAt:previous.capturedAt,toCapturedAt:current.capturedAt,
+      fromRecordCount:previous.recordCount,toRecordCount:current.recordCount,
+      relation,skippedInvalidBetween
+    }));
+  }
+  const publicItems=items.map(({records,...item})=>item);
+  return Object.freeze({
+    schemaVersion:1,
+    valid:invalidBackupCount===0,
+    backupCount:entries.length,
+    validBackupCount,
+    invalidBackupCount,
+    orderedIndexes:Object.freeze(ordered.map(item=>item.index)),
+    items:Object.freeze(publicItems),
+    comparisons:Object.freeze(comparisons),
+    issues:Object.freeze(invalidBackupCount?[Object.freeze({code:"invalid-backup-snapshots-present",count:invalidBackupCount})]:[])
+  });
+}
+
+
 const MAX_CATALOGUE_HISTORY_BACKUP_SCHEDULE_ENTRIES=1000;
 
 /**
