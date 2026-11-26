@@ -5,6 +5,10 @@ import { positiveNumber, finiteNumber, integerNumber, boundedNumber } from "./va
 
 const positive = (v, name) => positiveNumber(v, name);
 const percent = (v, name) => boundedNumber(v, 0, 100, name);
+const positiveResult = (value, name) => {
+  if (!Number.isFinite(value) || value <= 0) throw new Error(name + " sonucu sonlu ve sıfırdan büyük olmalıdır.");
+  return value;
+};
 const count = (v, name) => {
   const n = integerNumber(v, name);
   if (n <= 0) throw new Error(name + " sıfırdan büyük tam sayı olmalıdır.");
@@ -77,10 +81,10 @@ export function ringYarnProductionKgPerHour({ yarnTex, deliverySpeedMMin, spindl
   const speed = positive(deliverySpeedMMin, "Çıkış hızı");
   const spindles = count(spindleCount, "İğ sayısı");
   const efficiency = percent(efficiencyPercent, "Verim");
-  const theoreticalKgPerHour = tex * speed * spindles * 60 / 1_000_000;
+  const theoreticalKgPerHour = positiveResult(tex * speed * spindles * 60 / 1_000_000, "Teorik üretim");
   return {
     theoreticalKgPerHour,
-    scenarioKgPerHour: theoreticalKgPerHour * efficiency / 100,
+    scenarioKgPerHour: positiveResult(theoreticalKgPerHour * efficiency / 100, "Senaryo üretimi"),
     efficiencyPercent: efficiency
   };
 }
@@ -112,19 +116,19 @@ export function coreYarnComponentConsumption({ sheathTex, finalElastaneTex, deli
 export function ringTwistFromSpeed(spindleRpm, deliverySpeedMMin) {
   const rpm = positive(spindleRpm, "İğ devri");
   const delivery = positive(deliverySpeedMMin, "Çıkış hızı");
-  return { spindleRpm: rpm, deliverySpeedMMin: delivery, twistTpm: rpm / delivery };
+  return { spindleRpm: rpm, deliverySpeedMMin: delivery, twistTpm: positiveResult(rpm / delivery, "Büküm TPM") };
 }
 
 export function ringDeliveryFromTwist(spindleRpm, twistTpm) {
   const rpm = positive(spindleRpm, "İğ devri");
   const twist = positive(twistTpm, "Büküm TPM");
-  return { spindleRpm: rpm, twistTpm: twist, deliverySpeedMMin: rpm / twist };
+  return { spindleRpm: rpm, twistTpm: twist, deliverySpeedMMin: positiveResult(rpm / twist, "Çıkış hızı") };
 }
 
 export function ringTravellerSpeedMPerSec(spindleRpm, ringDiameterMm) {
   const rpm = positive(spindleRpm, "İğ devri");
   const diameter = positive(ringDiameterMm, "Bilezik çapı");
-  return Math.PI * diameter / 1000 * rpm / 60;
+  return positiveResult(Math.PI * diameter / 1000 * rpm / 60, "Referans kopça çevresel hızı");
 }
 
 
