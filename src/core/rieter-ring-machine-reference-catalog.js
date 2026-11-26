@@ -59,7 +59,13 @@ const REFERENCES = [
           "Optional plug-in compacting devices: COMPACTdrum, COMPACTapron, COMPACTeasy",
           "Optional systems are also described for slub, core and twin yarn production",
           "High-Speed Package: LENA 28 spindle, DUI 16 tube/spindle dimension and 34 mm ring",
-          "The High-Speed Package is a configuration, not a universal default"
+          "The High-Speed Package is a configuration, not a universal default",
+          "Rieter product-page claim: 25% faster doffing with a 90-second cycle; treat as a manufacturer claim for the described system, not a guaranteed cycle on every installed machine",
+          "Rieter product-page claim: SERVOdisc cop transport is 12% faster for systems linked to the winding machine; applicability depends on the actual transport/link configuration",
+          "Rieter describes short-balloon setting as standard on new machines and available as an upgrade for installed machines; do not assume it is fitted to an older machine",
+          "Rieter reports trial outcomes of up to 10% fewer ends down, or alternatively a 3–6% spindle-speed increase at constant ends-down rate, and 8% longer traveler life; these are trial claims, not universal engineering recommendations or calculation factors",
+          "Rieter states that the G38 with the High-Speed Package produces 12% more yarn; this claim applies to the described package configuration and is not a universal production factor",
+          "Rieter states ISM Premium is standard on all its ring and compact-spinning machines; confirm the installed machine generation and actual equipment documentation"
         ]
       },
       {

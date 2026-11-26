@@ -34,6 +34,12 @@ test("G38 FE and SE source-page specifications are not merged", () => {
   assert.equal(product.specifications.find(({ key }) => key === "spindleSpeed").value, 28000);
   assert.equal(product.specifications.find(({ key }) => key === "deliverySpeed").value, 40);
   assert.equal(product.url.startsWith("https://www.rieter.com/"), true);
+  assert.ok(product.equipmentNotes.some(note => note.includes("25% faster doffing") && note.includes("90-second cycle")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("12% faster") && note.includes("winding machine")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("short-balloon setting") && note.includes("installed machines")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("3–6% spindle-speed increase") && note.includes("not universal engineering recommendations")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("High-Speed Package") && note.includes("12% more yarn") && note.includes("not a universal production factor")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("ISM Premium is standard") && note.includes("actual equipment documentation")));
   assert.match(g38.sourceRecords.find(({ id }) => id === "g38-brochure-v5-tr").url, /brochure-3236-v5/);
 });
 
