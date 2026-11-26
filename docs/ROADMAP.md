@@ -529,3 +529,7 @@ Use shared strict numeric validation for yarn tex, TPM and spindle RPM in the tw
 ## Stage 145 — drafting numeric and unit-boundary audit
 
 Forward and reverse drafting workflows now use the shared strict decimal parser, including Turkish decimal-comma support and rejection of coercible or ambiguous values. Draft ratios, roller surface speeds, reverse-derived RPM, required input tex and comparison percentages are checked for finite, positive or finite-signed results as appropriate. Existing generic equations and entered-diameter/RPM assumptions are preserved; no machine-specific limits or settings are introduced. Regression tests cover malformed inputs and floating-point overflow boundaries.
+
+## Stage 146 — spindle, twist, delivery and theoretical production consistency
+
+Ring geometry and spindle kinematics now reject non-finite or non-positive derived results, and the ring kinematics screen uses the shared strict localized-number validator. Twist/delivery reciprocal conversions and theoretical ring-yarn output guard numeric overflow while preserving the valid zero-efficiency scenario. Target-production planning rejects overflowed scenario outputs. Regression tests independently cross-check RPM ÷ TPM against delivery speed and tex × delivery × active spindles against theoretical kg/h. These remain generic theoretical relationships, not machine-specific operating limits or measured output.
