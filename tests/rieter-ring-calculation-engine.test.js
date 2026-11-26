@@ -390,7 +390,7 @@ test("catalogue release gate permits metadata-only changes without review", asyn
 
 test("catalogue release gate rejects forged classifications and accessor-backed review", async () => {
  const {evaluateCalculationCatalogueRelease}=await import("../src/core/calculation-module-assembly.js");
- const forged={compatibilityRisk:"no-detected-breaking-change",changedCalculations:[{id:"ring.release.forged",changedFields:["outputUnit"],compatibility:"metadata-only"}]};
+ const forged={schemaVersion:1,compatibilityRisk:"no-detected-breaking-change",changedCalculations:[{id:"ring.release.forged",changedFields:["outputUnit"],compatibility:"metadata-only"}]};
  assert.throws(()=>evaluateCalculationCatalogueRelease(forged),/classification is inconsistent/);
  let invoked=false;
  const review={decision:"approve",reviewer:"Reviewer",rationale:"Reviewed"};
