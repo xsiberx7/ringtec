@@ -28,7 +28,7 @@ export function calculateTwistResults(engine, raw) {
 }
 
 function renderHistory(storage) {
-  const entries = readCalculationHistory(storage);
+  const entries = readCalculationHistory(storage, "ring.twist.calculation-workflow");
   if (!entries.length) return '<p class="hint">Henüz kaydedilmiş büküm hesabı yok. Kayıtlar bu cihazda tutulur.</p>';
   return `<ul class="calculation-history-list">${entries.slice(0, 8).map(entry => `
     <li><span><strong>${fmt(entry.value)} ${safe(entry.outputUnit)}</strong><small>${safe(entry.inputs.yarnTex)} tex · ${safe(entry.inputs.twistTpm)} TPM · ${safe(new Date(entry.timestamp).toLocaleString("tr-TR"))}</small></span></li>`).join("")}</ul>`;
@@ -58,7 +58,7 @@ export function renderTwistScreen(engine, app) {
   const output = app.querySelector("#twist-result");
   const history = app.querySelector("#twist-history");
   app.querySelector("#clear-twist-history").addEventListener("click", () => {
-    clearCalculationHistory(storage);
+    clearCalculationHistory(storage, "ring.twist.calculation-workflow");
     history.innerHTML = renderHistory(storage);
   });
   form.addEventListener("submit", event => {
