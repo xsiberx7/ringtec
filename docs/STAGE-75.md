@@ -16,3 +16,6 @@ Prevent invisible surrounding whitespace from creating distinct or confusing cal
 
 ## Boundaries
 No formulas, units, machine assumptions, provenance claims or operational workflows are changed.
+
+## CI verification
+- GitHub Actions run `45760635194`: 218 tests passed, 0 failed, 0 skipped.
