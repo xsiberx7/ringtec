@@ -548,3 +548,8 @@ Introduce one canonical permanent-module catalog for every implemented calculati
 ## Stage 149 — elastane/Lycra numeric integrity and bobbin-yield validation
 
 Audit theoretical elastane consumption, bobbin length and net mass, bobbin runtime, target-mass bobbin count and target-yarn component mass. Reject overflowed, underflowed or non-finite derived outputs and unsafe whole-bobbin counts rather than presenting misleading values. Keep dtex mass/length units explicit, efficiency as a user-entered scenario factor, and all machine-specific feed/draft assumptions user-supplied. Add boundary regression tests without changing existing elastane, fitil or ring calculation behavior.
+
+
+## Stage 150 — core-yarn component mass-balance reconciliation
+
+Strengthen the shared core-yarn calculation path so reconstructed final tex, elastane/sheath shares, and component hourly consumption remain mathematically consistent. Add finite-result guards at derived-value boundaries and regression scenarios that cross-check composition against component inputs and consumption percentages. Preserve explicit final-vs-undrafted elastane definitions and user-entered machine/feed assumptions; do not infer operating settings.
