@@ -75,3 +75,39 @@ test("combined core process balance is integrated into the existing permanent sc
   assert.match(source, /core-process-balance-form/);
   assert.match(source, /renderCalculationTraceList\(calculation\.traces\)/);
 });
+
+import { calculateCoreYarnReverseDesign } from "../src/ui/core-yarn-count-screen.js";
+
+test("reverse core-yarn design reconstructs target tex and closes production", () => {
+  const calculation = calculateCoreYarnReverseDesign(createRieterRingCalculationEngine(), {
+    targetTotalTex: "20", finalElastanePercent: "5", undraftedElastaneTex: "4",
+    rovingTotalDraft: "5", deliverySpeedMMin: "20", spindleCount: "1000"
+  });
+  const r = calculation.result;
+  assert.equal(r.sheathTex, 19);
+  assert.equal(r.finalElastaneTex, 1);
+  assert.equal(r.requiredRovingTex, 95);
+  assert.equal(r.elastaneDraftRatio, 4);
+  assert.equal(r.rovingFeedSpeedMMin, 4);
+  assert.equal(r.elastaneFeedSpeedMMin, 5);
+  assert.ok(Math.abs(r.reconstructedTotalTex - 20) < 1e-12);
+  assert.ok(Math.abs(r.totalTexDifference) < 1e-12);
+  assert.ok(Math.abs(r.componentProductionKgPerHour - r.independentProductionKgPerHour) < 1e-12);
+  assert.ok(Math.abs(r.productionDifferenceKgPerHour) < 1e-12);
+  assert.equal(calculation.traces.length, 7);
+});
+
+test("reverse core-yarn design rejects invalid composition and ratios", () => {
+  const engine = createRieterRingCalculationEngine();
+  const input = {targetTotalTex:"20",finalElastanePercent:"5",undraftedElastaneTex:"4",rovingTotalDraft:"5",deliverySpeedMMin:"20",spindleCount:"1000"};
+  for (const patch of [{finalElastanePercent:"100"},{undraftedElastaneTex:"0"},{rovingTotalDraft:"1"},{spindleCount:"2.5"},{deliverySpeedMMin:"0"},{finalElastanePercent:"30"}]) {
+    assert.throws(() => calculateCoreYarnReverseDesign(engine, {...input,...patch}));
+  }
+});
+
+test("reverse design is integrated into the existing core-yarn screen", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/core-yarn-count-screen.js", import.meta.url), "utf8");
+  assert.match(source, /core-reverse-design-form/);
+  assert.match(source, /calculateCoreYarnReverseDesign/);
+});
