@@ -184,3 +184,7 @@ Restrict engine construction to the supported ring-spinning domain and remove th
 
 ## Stage 63 — immutable facade inventory snapshots
 Freeze each detached calculation inventory array and its metadata records at the public engine boundary. Verify nested schema/provenance immutability, executor omission, caller mutation rejection and fresh snapshot identity across calls. No formulas, units, machine settings or operational data are changed.
+
+
+## Stage 64 — atomic batch input snapshot boundary
+Harden registerMany by validating and snapshotting the batch array through own property descriptors before registration. Reject sparse arrays, accessors and non-index properties without executing getters; preserve atomic rollback and ensure later caller array mutation cannot alter the submitted batch.

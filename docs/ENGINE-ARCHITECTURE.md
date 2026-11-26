@@ -67,3 +67,7 @@ The engine facade accepts only the supported `ring-spinning` domain at construct
 
 ## Immutable inventory snapshots (Stage 63)
 The public engine inventory API returns a fresh frozen array on every call, with each metadata record frozen and detached from registry state. Nested schema and provenance structures retain their registration-time immutable snapshots. Inventory results omit calculation executors and cannot be edited by consumers; callers must request a new snapshot after registration changes.
+
+
+## Batch registration input boundary (Stage 64)
+The facade snapshots batch-definition arrays using own property descriptors before any registration begins. Only dense arrays containing enumerable data entries are accepted; accessors, holes and decorated array properties are rejected without executing entry getters. Registration remains atomic, and later caller mutation of the source array cannot change the batch being processed.

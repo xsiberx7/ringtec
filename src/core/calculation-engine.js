@@ -1,5 +1,27 @@
 // Stable orchestration facade for every RINGTEX calculation module.
 // Modules contribute definitions; this engine owns registration, validation and execution.
+function snapshotDefinitions(definitions) {
+  if (!Array.isArray(definitions)) throw new Error("Definitions must be an array.");
+  const length = Object.getOwnPropertyDescriptor(definitions, "length")?.value;
+  if (!Number.isSafeInteger(length) || length < 0) throw new Error("Definitions array has an invalid length.");
+  for (const key of Reflect.ownKeys(definitions)) {
+    if (key === "length") continue;
+    if (typeof key !== "string" || !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length) {
+      throw new Error("Definitions array may contain only indexed entries.");
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(definitions, key);
+    if (!descriptor?.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new Error("Definition entries must be enumerable data properties.");
+    }
+  }
+  const snapshot = [];
+  for (let index = 0; index < length; index++) {
+    const descriptor = Object.getOwnPropertyDescriptor(definitions, String(index));
+    if (!descriptor) throw new Error("Definitions array must not contain empty slots.");
+    snapshot.push(descriptor.value);
+  }
+  return snapshot;
+}
 import { createCalculationRegistry, registerCalculation, listCalculations, runRegisteredCalculation } from "./calculation-registry.js";
 
 export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
@@ -13,9 +35,9 @@ export function createCalculationEngine({ domain = "ring-spinning" } = {}) {
       return registerCalculation(registry, definition);
     },
     registerMany(definitions) {
-      if (!Array.isArray(definitions)) throw new Error("Definitions must be an array.");
+      const safeDefinitions = snapshotDefinitions(definitions);
       const before = new Map(registry);
-      try { return definitions.map((definition) => engine.register(definition)); }
+      try { return safeDefinitions.map((definition) => engine.register(definition)); }
       catch (error) { registry.clear(); for (const [key, value] of before) registry.set(key, value); throw error; }
     },
     run(id, values) {

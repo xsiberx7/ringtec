@@ -255,3 +255,33 @@ test("engine inventory snapshots and every metadata record are immutable and det
  assert.equal(second.length,1);
  assert.equal(second[0].id,"ring.test.immutable-inventory");
 });
+
+
+test("batch registration snapshots dense data entries and rejects accessors before execution",()=>{
+ const engine=createCalculationEngine(); let executed=false;
+ const accessor=[definition("ring.test.batch-accessor")];
+ Object.defineProperty(accessor,"0",{enumerable:true,get(){executed=true;return definition("ring.test.injected");}});
+ assert.throws(()=>engine.registerMany(accessor),/data properties/);
+ assert.equal(executed,false);
+ assert.equal(engine.list().length,0);
+});
+
+test("batch registration rejects sparse and decorated arrays without partial registration",()=>{
+ const engine=createCalculationEngine();
+ const sparse=[]; sparse.length=1;
+ assert.throws(()=>engine.registerMany(sparse),/empty slots/);
+ const decorated=[definition("ring.test.batch-decorated")]; decorated.label="not allowed";
+ assert.throws(()=>engine.registerMany(decorated),/only indexed entries/);
+ assert.equal(engine.list().length,0);
+});
+
+test("batch registration uses a detached entry snapshot even if the caller mutates the source array",()=>{
+ const engine=createCalculationEngine();
+ const entries=[definition("ring.test.batch-snapshot")];
+ const result=engine.registerMany(entries);
+ entries[0]=definition("ring.test.batch-replaced"); entries.push(definition("ring.test.batch-added"));
+ assert.equal(result.length,1);
+ assert.equal(engine.has("ring.test.batch-snapshot"),true);
+ assert.equal(engine.has("ring.test.batch-replaced"),false);
+ assert.equal(engine.has("ring.test.batch-added"),false);
+});
