@@ -41,6 +41,12 @@ test("K48 product page and V6 brochure remain separate source records", () => {
   assert.equal(brochure.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–130");
   assert.equal(brochure.revision, "V6, Turkish");
   assert.equal(product.specifications.find(({ key }) => key === "maximumSpindles").value, 1824);
+  assert.equal(product.specifications.find(({ key }) => key === "rawMaterialRange").value, "Cotton >27 mm; man-made fibers and blends up to 51 mm");
+  assert.equal(product.specifications.find(({ key }) => key === "spindleSpeed").value, 28000);
+  assert.equal(product.specifications.find(({ key }) => key === "deliverySpeed").value, 40);
+  assert.ok(product.equipmentNotes.some(note => note.includes("Detect air-guide element")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("90-second cycle")));
+  assert.ok(product.equipmentNotes.some(note => note.includes("12% faster cop transport")));
   assert.equal(product.specifications.some(({ key }) => key === "maximumSpindlesAt75mmGauge"), false);
   assert.equal(brochure.specifications.find(({ key }) => key === "maximumSpindlesAt70mmGauge").value, 1824);
   assert.equal(brochure.specifications.find(({ key }) => key === "maximumSpindlesAt75mmGauge").value, 1632);

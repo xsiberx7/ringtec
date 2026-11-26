@@ -77,6 +77,7 @@ const REFERENCES = [
         accessedAt: "2026-11-26",
         specifications: [
           { key: "yarnCount", value: "Ne 20–160; Ne 250 optional", qualification: "product-page summary" },
+          { key: "rawMaterialRange", value: "Cotton >27 mm; man-made fibers and blends up to 51 mm", qualification: "product-page summary; exact fiber/material suitability remains configuration-dependent" },
           { key: "twistRange", value: "200–3000", unit: "T/m" },
           { key: "mechanicalDraft", value: "8–120", unit: "fold", qualification: "product-page value" },
           { key: "technologicalDraftRecommendation", value: "8–80", unit: "fold", qualification: "recommendation stated by Rieter" },
@@ -86,8 +87,13 @@ const REFERENCES = [
           { key: "spindleGauge", value: "70 / 75", unit: "mm" }
         ],
         equipmentNotes: [
+          "Highly wear-resistant compacting unit; the product page states that no additional suction system is required for this compacting design",
+          "Detect air-guide element monitors the compacting process at each spinning position",
+          "Optimized one-duct suction system for compacting",
           "ISM Premium",
-          "SERVOdisc cop transport",
+          "SERVOdisc cop transport; Rieter states 12% faster cop transport for systems linked to the winding machine",
+          "25% faster doffing with a 90-second cycle, as stated on the product page",
+          "Short-balloon setting; applicability to an installed machine and any retrofit must be confirmed",
           "SERVOtrail roving-bobbin transport",
           "ROBOspin automated piecing",
           "Multilink / Multilot winding-machine connection",
