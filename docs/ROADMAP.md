@@ -320,3 +320,7 @@ Combine chain binding, transition continuity and semantic comparison/release che
 
 ## Stage 97 — Defensive catalogue history audit
 Add a defensive audit entry point that converts malformed collections and chain inputs into immutable findings, avoids invoking accessor-backed array entries, and preserves independent chain, continuity and semantic status where inputs permit.
+
+
+## Stage 98 — Bounded catalogue history audit workload
+Bound the defensive audit to 10,000 history records and reject oversized inputs before snapshot allocation or downstream chain, continuity and semantic checks. Return an immutable limit finding with declared and maximum counts.

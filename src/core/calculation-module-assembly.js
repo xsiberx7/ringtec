@@ -763,12 +763,23 @@ export function auditCalculationCatalogueHistoryIntegrity(records,chain) {
 }
 
 
+const MAX_CATALOGUE_HISTORY_AUDIT_RECORDS=10000;
+
 export function auditCalculationCatalogueHistoryDefensively(records,chain) {
   let entries=[];
   const issues=[];
   let recordsReadable=true;
   try {
-    entries=snapshotArray(records,"Catalogue history defensive audit records");
+    if(!Array.isArray(records)) throw new Error("Catalogue history defensive audit records must be an array.");
+    const lengthDescriptor=Object.getOwnPropertyDescriptor(records,"length");
+    const declaredLength=lengthDescriptor?.value;
+    if(!Number.isSafeInteger(declaredLength)||declaredLength<0) throw new Error("Catalogue history record count is invalid.");
+    if(declaredLength>MAX_CATALOGUE_HISTORY_AUDIT_RECORDS) {
+      recordsReadable=false;
+      issues.push(Object.freeze({category:"input",reason:"history-limit-exceeded",maximumRecords:MAX_CATALOGUE_HISTORY_AUDIT_RECORDS,receivedRecords:declaredLength}));
+    } else {
+      entries=snapshotArray(records,"Catalogue history defensive audit records");
+    }
   } catch(error) {
     recordsReadable=false;
     issues.push(Object.freeze({category:"input",reason:"invalid-record-collection",message:error.message}));

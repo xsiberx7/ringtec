@@ -105,3 +105,7 @@ A chain can be checked against the supplied history records, not only its link s
 
 ### Defensive catalogue history audit (Stage 97)
 `auditCalculationCatalogueHistoryDefensively(records, chain)` is the untrusted-input boundary for the integrated audit. It catches malformed collection/chain input, reports categorized immutable findings and does not invoke accessor-backed array entries. Strict lower-level audit APIs remain available.
+
+
+### Bounded catalogue history audit workload (Stage 98)
+The defensive audit rejects histories above 10,000 entries before copying the collection or invoking downstream checks. This bounds per-call audit work and avoids allocating a snapshot for oversized input; callers should audit long-lived archives in explicitly managed segments.

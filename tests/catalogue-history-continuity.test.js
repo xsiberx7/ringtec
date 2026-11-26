@@ -318,3 +318,17 @@ test("defensive catalogue audit rejects sparse and accessor-backed record arrays
   assert.equal(invoked,false);
   assert.equal(accessorReport.issues[0].reason,"invalid-record-collection");
 });
+
+
+test("defensive catalogue audit enforces its record limit before copying or auditing history",()=>{
+  const oversized=new Array(10001);
+  const report=auditCalculationCatalogueHistoryDefensively(oversized,{});
+  assert.equal(report.valid,false);
+  assert.equal(report.inputValid,false);
+  assert.equal(report.recordCount,null);
+  assert.equal(report.issues[0].reason,"history-limit-exceeded");
+  assert.equal(report.issues[0].maximumRecords,10000);
+  assert.equal(report.issues[0].receivedRecords,10001);
+  assert.equal(report.checkedSemanticRecords,0);
+  assert.ok(Object.isFrozen(report.issues[0]));
+});
