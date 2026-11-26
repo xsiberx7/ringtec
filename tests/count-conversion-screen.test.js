@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { convertYarnCount } from "../src/ui/count-conversion-screen.js";
+import { calculateYarnCountConversion, convertYarnCount } from "../src/ui/count-conversion-screen.js";
 
 test("yarn count conversion uses the canonical engine for tex and derived units", () => {
   const engine = createRieterRingCalculationEngine();
@@ -28,4 +28,22 @@ test("count and target production navigation entries are connected to their Turk
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   assert.match(source, /dataset.panel===\"count\"\)renderYarnCountConversionScreen/);
   assert.match(source, /dataset.panel===\"target-production\"\)renderTargetProductionScreen/);
+});
+test("count conversion exposes canonical formula traces for each calculation step", () => {
+  const engine = createRieterRingCalculationEngine();
+  const result = calculateYarnCountConversion(engine, { value: "20", fromUnit: "Nm", toUnit: "Ne" });
+  assert.equal(result.traces.length, 2);
+  assert.equal(result.traces[0].calculationId, "ring.count.to-tex");
+  assert.equal(result.traces[1].calculationId, "ring.count.from-tex.ne");
+  assert.ok(result.traces.every(trace => typeof trace.formula === "string" && trace.version));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.traces));
+});
+
+test("conversion to tex returns one canonical trace and preserves legacy numeric API", () => {
+  const engine = createRieterRingCalculationEngine();
+  const result = calculateYarnCountConversion(engine, { value: "500", fromUnit: "dtex", toUnit: "tex" });
+  assert.equal(result.value, 50);
+  assert.equal(result.traces.length, 1);
+  assert.equal(convertYarnCount(engine, { value: "500", fromUnit: "dtex", toUnit: "tex" }), 50);
 });
