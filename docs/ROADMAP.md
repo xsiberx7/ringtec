@@ -644,3 +644,8 @@ Mevcut ölçüm serisi raporuna, en az iki tekrarı bulunan giriş/çıkış tex
 ## Stage 169 — doğrusal olmayan deterministik hata yayılımı çapraz kontrolü
 
 Kovaryans destekli birinci dereceden hata yayılımına, korelasyon matrisinin Cholesky faktöründen türetilen simetrik 2n kontrol noktaları eklendi. Her tekrarlı ölçüm girdisi için pozitif/negatif yönlerde deterministik noktalar oluşturulur; tüm girişlerin pozitif tanım alanında kalması zorunludur. Bu noktalardaki teorik çekim çıktılarının ortalaması, popülasyon standart sapması ve min–maks aralığı hesaplanır; birinci dereceden sonuçla farkı raporlanır. Bu yöntem deterministik bir kübür yaklaşımıdır; tam olasılık dağılımı, Monte Carlo simülasyonu, mutlak sınır veya güven aralığı değildir. Önceki kovaryans/RSS hesabı, 256 köşe analizi ve ölçüm serileri korunur.
+
+
+## Stage 170 — sayısal türev adım kararlılığı ve yakınsama göstergesi
+
+Çekim ölçüm hata yayılımındaki merkezî fark türevlerini beş bağıl adım büyüklüğünde (1e-3, 3e-4, 1e-4, 3e-5, 1e-5) yeniden hesapla. En küçük adımın türevini mevcut birinci dereceden kovaryans/RSS hesabında kullan; ardışık adımlar arasındaki en büyük bağıl türev farkını her çıktı için raporla. Bu fark sayısal adım duyarlılığına ilişkin tanısal göstergedir; evrensel tolerans, doğruluk garantisi veya otomatik kabul/red kararı değildir. Simetrik 2n kontrolü, ölçüm korelasyonları, 256 köşe analizi ve mevcut hesaplama modülleri korunur.
