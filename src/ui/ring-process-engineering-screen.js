@@ -275,7 +275,7 @@ export function calculateRingProcessChain(engine, input) {
   let measuredFeedAnalysis=null;
   if(rovingMeasuredFeedSpeedInput){
    const measuredFeedSpeedMMin=read(rovingMeasuredFeedSpeedInput,"Ölçülen fitil besleme hızı");
-   const measuredDraft=measuredFeedSpeedMMin/delivery.value;
+   const measuredDraft=delivery.value/measuredFeedSpeedMMin;
    const measuredConsumption=engine.run("ring.roving.consumption",{
     rovingTex,deliverySpeedMMin:delivery.value,totalDraft:measuredDraft,
     spindleCount:activeSpindleCount,efficiencyPercent:100,wastePercent:0
