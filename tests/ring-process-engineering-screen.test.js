@@ -84,9 +84,9 @@ test("RING measured delivery and roving feed speeds reconcile the measured draft
  assert.equal(measuredDelivery.measuredDeliveryAnalysis.measuredDeliverySpeedMMin,18);
  assert.ok(Math.abs(measuredDelivery.measuredDeliveryAnalysis.deliverySpeedDifferenceMMin-(-2))<1e-10);
  assert.ok(Math.abs(measuredDelivery.measuredDeliveryAnalysis.measuredDeliveryProductionKgPerHour-21.6)<1e-10);
- const paired=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"15",measuredYarnDeliverySpeedMMin:"18"}).result;
+ const paired=calculateRingProcessChain(engine,{...input,rovingTex:"30",rovingMeasuredFeedSpeedMMin:"12",measuredYarnDeliverySpeedMMin:"18"}).result;
  assert.equal(paired.rovingBalance.measuredFeedAnalysis.comparisonDeliverySpeedMMin,18);
- assert.equal(paired.rovingBalance.measuredFeedAnalysis.measuredDraft,1.2);
+ assert.equal(paired.rovingBalance.measuredFeedAnalysis.measuredDraft,1.5);
  assert.ok(Math.abs(paired.rovingBalance.measuredFeedAnalysis.measuredFeedImpliedConsumptionKgPerHour-21.6)<1e-10);
  assert.ok(Math.abs(paired.rovingBalance.measuredFeedAnalysis.measuredProcessMassFlowDifferenceKgPerHour)<1e-10);
  assert.throws(()=>calculateRingProcessChain(engine,{...input,measuredYarnDeliverySpeedMMin:"0"}),/pozitif sayı/);
