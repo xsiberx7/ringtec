@@ -149,3 +149,7 @@ The assembled review now exposes `segmentReviews` in deterministic segment order
 
 ### Backup snapshot verification (Stage 108)
 `verifyCalculationCatalogueHistoryBackup(serialized, expectedRecords, expectedChain)` validates the expected current history and imports the candidate archive through the version-aware assessment path. It reports whether both the record sequence and chain snapshot match exactly, distinguishing invalid input from a valid but mismatched backup. The check is non-mutating and does not attest durable storage, retention, availability or trusted authorship.
+
+
+### Backup schedule and freshness audit (Stage 109)
+`auditCalculationCatalogueHistoryBackupSchedule(backups, referenceTime, maxAgeMs)` audits up to 1,000 timestamped archive entries. Each archive is independently checked through the bounded version-aware importer; the report classifies valid snapshots as fresh or stale against caller-supplied time policy, rejects future timestamps and exposes aggregate counts. This is a read-only assessment, not a scheduler, persistent backup inventory or durability guarantee.

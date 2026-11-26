@@ -364,3 +364,7 @@ Add a bounded archive-set inventory that validates each archive independently an
 
 ## Stage 108 — Backup snapshot verification
 Add a non-mutating backup verifier that imports and fully audits a candidate archive, independently audits the expected current history, and compares both record and chain snapshots exactly. Distinguish invalid backup data from a valid but non-matching snapshot. This confirms content equivalence only; it does not prove that a file was durably stored, retained or authored by a trusted party.
+
+
+## Stage 109 — Backup schedule and freshness audit
+Add a bounded, read-only audit for timestamped archive snapshots. Validate each archive independently, calculate age against an explicit caller-supplied reference time and maximum age, and report fresh/stale/invalid counts plus the latest valid capture time. Reject future timestamps and invalid policies; do not imply that this API schedules backups, persists history or guarantees external retention.

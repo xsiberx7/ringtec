@@ -1545,3 +1545,62 @@ export function verifyCalculationCatalogueHistoryBackup(serialized,expectedRecor
     return Object.freeze({schemaVersion:1,valid:false,matched:false,phase:"validation",recordCount:null,backupFingerprint:null,issues:Object.freeze([Object.freeze({code:"backup-verification-failed",message:error.message})])});
   }
 }
+
+
+const MAX_CATALOGUE_HISTORY_BACKUP_SCHEDULE_ENTRIES=1000;
+
+/**
+ * Audits timestamped backup snapshots against a caller-supplied reference time
+ * and maximum age. This is a report only; it does not schedule or persist work.
+ */
+export function auditCalculationCatalogueHistoryBackupSchedule(backups,referenceTime,maxAgeMs) {
+  let entries;
+  try {
+    entries=snapshotArray(backups,"Catalogue history backup schedule");
+  } catch(error) {
+    return Object.freeze({schemaVersion:1,valid:false,referenceTime,maxAgeMs,backupCount:0,validBackupCount:0,invalidBackupCount:0,freshBackupCount:0,staleBackupCount:0,latestBackupTime:null,items:Object.freeze([]),issues:Object.freeze([Object.freeze({code:"invalid-backup-schedule",message:error.message})])});
+  }
+  if(entries.length>MAX_CATALOGUE_HISTORY_BACKUP_SCHEDULE_ENTRIES) {
+    return Object.freeze({schemaVersion:1,valid:false,referenceTime,maxAgeMs,backupCount:entries.length,validBackupCount:0,invalidBackupCount:entries.length,freshBackupCount:0,staleBackupCount:0,latestBackupTime:null,items:Object.freeze([]),issues:Object.freeze([Object.freeze({code:"backup-schedule-limit-exceeded",maximum:MAX_CATALOGUE_HISTORY_BACKUP_SCHEDULE_ENTRIES})])});
+  }
+  if(!Number.isFinite(referenceTime)||referenceTime<0||!Number.isFinite(maxAgeMs)||maxAgeMs<0) {
+    return Object.freeze({schemaVersion:1,valid:false,referenceTime,maxAgeMs,backupCount:entries.length,validBackupCount:0,invalidBackupCount:entries.length,freshBackupCount:0,staleBackupCount:0,latestBackupTime:null,items:Object.freeze([]),issues:Object.freeze([Object.freeze({code:"invalid-backup-schedule-policy"})])});
+  }
+  const items=[];
+  let validBackupCount=0,invalidBackupCount=0,freshBackupCount=0,staleBackupCount=0,latestBackupTime=null;
+  for(let index=0;index<entries.length;index+=1) {
+    try {
+      const entry=readApprovalRecord(entries[index],["capturedAt","serialized"],"Catalogue history backup schedule entry");
+      if(!Number.isFinite(entry.capturedAt)||entry.capturedAt<0||typeof entry.serialized!=="string") throw new Error("Backup timestamp or serialized archive is invalid.");
+      const assessment=assessCalculationCatalogueHistoryArchive(entry.serialized);
+      if(!assessment.ok) {
+        invalidBackupCount+=1;
+        items.push(Object.freeze({index,valid:false,capturedAt:entry.capturedAt,ageMs:null,fresh:false,recordCount:null,fingerprint:null,issueCodes:Object.freeze(assessment.issues.map(issue=>issue.code))}));
+        continue;
+      }
+      if(entry.capturedAt>referenceTime) throw new Error("Backup timestamp is later than the reference time.");
+      validBackupCount+=1;
+      const ageMs=referenceTime-entry.capturedAt, fresh=ageMs<=maxAgeMs;
+      if(fresh) freshBackupCount+=1; else staleBackupCount+=1;
+      if(latestBackupTime===null||entry.capturedAt>latestBackupTime) latestBackupTime=entry.capturedAt;
+      items.push(Object.freeze({index,valid:true,capturedAt:entry.capturedAt,ageMs,fresh,recordCount:assessment.archive.recordCount,fingerprint:assessment.archive.integrity.fingerprint,issueCodes:Object.freeze([])}));
+    } catch(error) {
+      invalidBackupCount+=1;
+      items.push(Object.freeze({index,valid:false,capturedAt:null,ageMs:null,fresh:false,recordCount:null,fingerprint:null,issueCodes:Object.freeze([error.message.includes("later than")?"backup-timestamp-in-future":"invalid-backup-entry"])}));
+    }
+  }
+  return Object.freeze({
+    schemaVersion:1,
+    valid:invalidBackupCount===0,
+    referenceTime,
+    maxAgeMs,
+    backupCount:entries.length,
+    validBackupCount,
+    invalidBackupCount,
+    freshBackupCount,
+    staleBackupCount,
+    latestBackupTime,
+    items:Object.freeze(items),
+    issues:Object.freeze([])
+  });
+}

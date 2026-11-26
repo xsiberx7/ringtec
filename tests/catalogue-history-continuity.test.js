@@ -21,7 +21,8 @@ import {
   planCalculationCatalogueHistoryArchiveRestore,
   analyzeCalculationCatalogueHistoryArchiveSet,
   createCalculationCatalogueHistoryRestorePreflightReceipt,
-  verifyCalculationCatalogueHistoryBackup
+  verifyCalculationCatalogueHistoryBackup,
+  auditCalculationCatalogueHistoryBackupSchedule
 } from "../src/core/calculation-module-assembly.js";
 
 function catalogue(label, version="1.0.0", options={}) {
@@ -854,4 +855,40 @@ test("backup verification rejects different history, invalid backup and invalid 
   assert.equal(invalid.valid,false); assert.equal(invalid.phase,"backup-import");
   const badExpected=verifyCalculationCatalogueHistoryBackup(serialized,records,{...chain,headFingerprint:"00000000"});
   assert.equal(badExpected.valid,false); assert.equal(badExpected.phase,"expected-history");
+});
+
+
+test("backup schedule audit reports valid fresh and stale archive snapshots",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const report=auditCalculationCatalogueHistoryBackupSchedule([
+    {capturedAt:900,serialized},
+    {capturedAt:100,serialized}
+  ],1000,300);
+  assert.equal(report.valid,true);
+  assert.equal(report.backupCount,2);
+  assert.equal(report.validBackupCount,2);
+  assert.equal(report.freshBackupCount,1);
+  assert.equal(report.staleBackupCount,1);
+  assert.equal(report.latestBackupTime,900);
+  assert.equal(report.items[0].fresh,true);
+  assert.equal(report.items[1].fresh,false);
+  assert.ok(Object.isFrozen(report.items[0]));
+});
+
+test("backup schedule audit isolates malformed entries and rejects future timestamps and invalid policy",()=>{
+  const records=[record(catalogue("Fixture"),catalogue("Fixture v2","1.0.1"))];
+  const serialized=exportCalculationCatalogueHistoryArchive(records,createCalculationCatalogueHistoryChain(records));
+  const report=auditCalculationCatalogueHistoryBackupSchedule([
+    {capturedAt:1100,serialized},
+    {capturedAt:500,serialized:"{"},
+    {capturedAt:400,serialized}
+  ],1000,500);
+  assert.equal(report.valid,false);
+  assert.equal(report.invalidBackupCount,2);
+  assert.equal(report.freshBackupCount,1);
+  assert.equal(report.items[0].issueCodes[0],"backup-timestamp-in-future");
+  assert.equal(report.items[1].valid,false);
+  assert.equal(auditCalculationCatalogueHistoryBackupSchedule([],1000,-1).issues[0].code,"invalid-backup-schedule-policy");
+  assert.equal(auditCalculationCatalogueHistoryBackupSchedule(Array(1001).fill(null),1000,100).issues[0].code,"backup-schedule-limit-exceeded");
 });
