@@ -57,7 +57,7 @@ test("K48 product page and V6 brochure remain separate source records", () => {
   assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthDofferRetracted").value, 1062);
   assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthDofferExtended").value, 1380);
   assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthWithROBOSpin").value, 1586);
-  assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthWithROBOSpin").qualification.includes("optional ROBOspin"), true);
+  assert.match(brochure.specifications.find(({ key }) => key === "machineWidthWithROBOSpin").qualification, /optional ROBOspin/);
 });
 
 test("catalog records and nested technical references are immutable", () => {
@@ -88,4 +88,29 @@ test("K46 official case-study evidence is separated from unverified machine limi
   assert.equal(story.specifications.find(({ key }) => key === "documentedProductionIncrease").value, 2.5);
   assert.ok(k46.engineeringLimitations.some(note => note.includes("Do not enable K 46")));
   assert.equal(story.specifications.some(({ key }) => key === "maximumSpindles"), false);
+});
+
+
+test("K46 official HPS 25 component evidence is not promoted to a machine operating limit", () => {
+  const k46 = getRieterCompactRingMachineReference("K46");
+  const hps = k46.sourceRecords.find(({ id }) => id === "k46-rieter-hps25-spindle-brochure");
+  assert.ok(hps);
+  assert.equal(hps.sourceType, "manufacturer-official-component-brochure");
+  assert.ok(hps.evidenceScope.includes("not proof"));
+  assert.equal(hps.specifications.find(({ key }) => key === "spindleMaximumSpeed").value, 25000);
+  assert.match(hps.specifications.find(({ key }) => key === "spindleMaximumSpeed").qualification, /not a K 46 machine limit/);
+  assert.ok(hps.equipmentNotes.some(note => note.includes("compatibility table includes K 46")));
+  assert.ok(k46.engineeringLimitations.some(note => note.includes("does not prove installed spindle identity")));
+});
+
+
+test("K48 current Turkish product-page record retains its distinct draft range", () => {
+  const k48 = getRieterCompactRingMachineReference("K 48");
+  const product = k48.sourceRecords.find(({ id }) => id === "k48-product-page");
+  const brochure = k48.sourceRecords.find(({ id }) => id === "k48-brochure-v6-tr");
+  assert.equal(product.title, "Kompakt İplik Makinası K 48");
+  assert.equal(product.accessedAt, "2026-11-27");
+  assert.match(product.url, /rieter.com\/tr\//);
+  assert.equal(product.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–120");
+  assert.equal(brochure.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–130");
 });
