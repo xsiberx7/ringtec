@@ -141,3 +141,19 @@ test("cop and team planning needs no yarn, spindle-speed or efficiency placehold
   assert.equal(plan.requiredTeams, 6);
   assert.equal(plan.plannedSurplusKg, 179);
 });
+
+
+test("net cop mass is never mislabeled as gross team mass without tube tare", () => {
+  const team = ringTargetTeamPlan({
+    machineSpindleCount: input.machineSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  });
+  assert.equal(team.saleableKgPerTeam, 180);
+  assert.equal(Object.hasOwn(team, "grossKgPerTeam"), false);
+  const combined = ringTargetProductionPlan(input);
+  assert.equal(combined.saleableKgPerTeam, 180);
+  assert.equal(Object.hasOwn(combined, "grossKgPerTeam"), false);
+});
