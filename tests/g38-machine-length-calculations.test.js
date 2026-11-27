@@ -92,3 +92,65 @@ test("G38 machine-length formula is registered in the canonical Rieter engine", 
   const result = engine.run("rieter.g38.machine-length", example);
   assert.equal(result.value, 70076);
 });
+
+
+test("G38 machine-length equation is consistent across every supported suction and machine-end combination", () => {
+  const fixedLengths = {
+    "single-sided": {
+      "roboload-wildload": 5828,
+      "roboload": 5185,
+      "winder-link": 4180
+    },
+    "double-sided": {
+      "roboload-wildload": 7284,
+      "roboload": 6641,
+      "winder-link": 5636
+    }
+  };
+
+  for (const [suctionConfiguration, ends] of Object.entries(fixedLengths)) {
+    for (const [endConfiguration, expectedFixedLengthMm] of Object.entries(ends)) {
+      for (const intermediateDrive of ["with-imd", "without-imd"]) {
+        if (suctionConfiguration === "double-sided" && intermediateDrive === "without-imd") continue;
+        const spindleCount = suctionConfiguration === "double-sided" ? 1296 : 1248;
+        const result = calculateRieterG38MachineLengthMm({
+          spindleCount,
+          spindleGaugeMm: 70,
+          suctionConfiguration,
+          endConfiguration,
+          intermediateDrive,
+          rawMaterialCategory: "other"
+        });
+        const expectedIntermediateDriveMm = intermediateDrive === "with-imd" ? 600 : 0;
+        assert.equal(result.fixedLengthMm, expectedFixedLengthMm);
+        assert.equal(result.intermediateDriveMm, expectedIntermediateDriveMm);
+        assert.equal(
+          result.totalLengthMm,
+          spindleCount / 2 * 70 + expectedIntermediateDriveMm + expectedFixedLengthMm,
+          `${suctionConfiguration} / ${endConfiguration} / ${intermediateDrive}`
+        );
+      }
+    }
+  }
+});
+
+test("G38 spindle-count capacity follows the selected 70 mm or 75 mm gauge", () => {
+  const base = {
+    suctionConfiguration: "double-sided",
+    endConfiguration: "winder-link",
+    intermediateDrive: "with-imd",
+    rawMaterialCategory: "cotton"
+  };
+  assert.doesNotThrow(() => calculateRieterG38MachineLengthMm({
+    ...base, spindleCount: 1824, spindleGaugeMm: 70
+  }));
+  assert.doesNotThrow(() => calculateRieterG38MachineLengthMm({
+    ...base, spindleCount: 1632, spindleGaugeMm: 75
+  }));
+  assert.throws(() => calculateRieterG38MachineLengthMm({
+    ...base, spindleCount: 1872, spindleGaugeMm: 70
+  }), /İğ sayısı/);
+  assert.throws(() => calculateRieterG38MachineLengthMm({
+    ...base, spindleCount: 1680, spindleGaugeMm: 75
+  }), /İğ sayısı/);
+});
