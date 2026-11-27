@@ -44,6 +44,7 @@ test("G37 V7 screen exposes source-qualified ring, tube, DUI and width reference
  }
 });
 test("G37 reference table uses responsive phone-safe table styling", async () => {
+ const source=await readFile(new URL("../src/ui/g37-machine-length-screen.js",import.meta.url),"utf8");
  const styles=await readFile(new URL("../src/styles.css",import.meta.url),"utf8");
  assert.match(source, /class="table-wrap"/);
  assert.match(styles, /\.table-wrap\{max-width:100%;overflow-x:auto/);
