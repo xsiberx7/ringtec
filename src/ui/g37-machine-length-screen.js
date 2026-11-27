@@ -61,9 +61,9 @@ export function renderG37MachineLengthScreen(engine,app){
  </section>
  <p class="disclaimer">Makine uzunluğu kaynağı: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 26. G 37 1200 ekonomik varyantı genel G 37 maksimumlarıyla karıştırılmaz. 144 iğ yalnızca talep üzerine belirtilmiştir. Uzunluk sonucu bina yerleşim boşluklarını ve müşteri özel ekipmanlarını kapsamaz.</p></section>`;
  const form=app.querySelector("#g37-length-form"),error=app.querySelector("#g37-length-error"),output=app.querySelector("#g37-length-result");
- const variantField=form.elements.machineVariant,countField=form.elements.spindleCount,gaugeField=form.elements.spindleGaugeMm;
- variantField.addEventListener("change",()=>{if(variantField.value==="g37-1200"&&["1824","1632"].includes(countField.value))countField.value="1200";else if(variantField.value==="standard"&&countField.value==="1200")countField.value="1824";});
- gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
+ const variantField=form.elements?.machineVariant,countField=form.elements?.spindleCount,gaugeField=form.elements?.spindleGaugeMm;
+ if(variantField&&countField)variantField.addEventListener("change",()=>{if(variantField.value==="g37-1200"&&["1824","1632"].includes(countField.value))countField.value="1200";else if(variantField.value==="standard"&&countField.value==="1200")countField.value="1824";});
+ if(gaugeField&&countField)gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
  const raw=Object.fromEntries(new FormData(form).entries());
  const input={machineVariant:raw.machineVariant,spindleCount:Number(raw.spindleCount),spindleGaugeMm:Number(raw.spindleGaugeMm),suctionConfiguration:raw.suctionConfiguration,endConfiguration:raw.endConfiguration,intermediateDrive:raw.intermediateDrive,rawMaterialCategory:raw.rawMaterialCategory,special144SpindleConfiguration:raw.special144SpindleConfiguration==="on"};
