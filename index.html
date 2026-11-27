@@ -62,7 +62,8 @@
   }).catch(error => {
     const status = document.getElementById("boot-status");
     status.hidden = false;
-    const detail = error?.stack || error?.message || "Bilinmeyen modül yükleme hatası";\n    status.textContent = "RINGTEX modülleri yüklenemedi. Teknik hata: " + String(detail).slice(0, 1800);
+    const detail = error?.stack || error?.message || "Bilinmeyen modül yükleme hatası";
+    status.textContent = "RINGTEX modülleri yüklenemedi. Teknik hata: " + String(detail).slice(0, 1800);
     document.getElementById("app").innerHTML = '<section class="panel"><h2>Uygulama başlatılamadı</h2><p>Hesaplama motoru yüklenemediği için hesaplamalar güvenli şekilde devre dışı bırakıldı.</p></section>';
   });
 </script>
