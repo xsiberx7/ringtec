@@ -34,3 +34,20 @@ test("G38 screen exposes brochure-backed machine width references without treati
   assert.match(source, /Bunlar farklı referans ölçüleridir; birbirine eklenmez/);
   assert.match(source, /genişlik ölçüleri sayfa 31/);
 });
+
+test("G38 screen publishes source-qualified ring, tube and DUI reference options", async () => {
+  const source = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
+  const catalog = await readFile(new URL("../src/core/rieter-ring-machine-reference-catalog.js", import.meta.url), "utf8");
+  assert.match(source, /Bilezik, masura ve DUI referans tablosu/);
+  assert.match(source, /34 · 36 · 38 · 40 · 42 · 45 mm/);
+  assert.match(source, /42 · 45 · 48 · 51 mm; \(54 mm\)/);
+  assert.match(source, /180–230 mm/);
+  assert.match(source, /220–250 mm/);
+  assert.match(source, /DUI 16/);
+  assert.match(source, /LENA 28 \+ 34 mm bilezik/);
+  assert.match(source, /parantez içinde gösterilir/);
+  assert.match(catalog, /ringDiameterAt70mmGauge/);
+  assert.match(catalog, /ringDiameterAt75mmGauge/);
+  assert.match(catalog, /highSpeedPackageTubeDui/);
+  assert.match(catalog, /LENA 28 spindle with 34 mm ring/);
+});
