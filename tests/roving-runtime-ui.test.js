@@ -66,4 +66,9 @@ test("roving capacity efficiency field is optional when the UI promises a 100 pe
  assert.match(app.innerHTML,/Verim senaryosu/);
 });
 
-test("roving calculation center summary matches its nine visible cards",async()=>{\n const {readFile}=await import("node:fs/promises");\n const source=await readFile(new URL("../src/ui/roving-calculations-screen.js",import.meta.url),"utf8");\n assert.match(source,/Dokuz hesaplama grubu/);\n assert.equal((source.match(/\\$\\{card\\(/g)||[]).length,9);\n});\n
+test("roving calculation center summary matches its nine visible cards", async () => {
+ const { readFile } = await import("node:fs/promises");
+ const source = await readFile(new URL("../src/ui/roving-calculations-screen.js", import.meta.url), "utf8");
+ assert.match(source, /Dokuz hesaplama grubu/);
+ assert.equal((source.match(/\$\{card\(/g) || []).length, 9);
+});
