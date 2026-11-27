@@ -6,6 +6,7 @@ import path from "node:path";
 
 const ROOT = new URL("../", import.meta.url);
 const SOURCE_DIRS = ["src", "scripts"];
+const ROOT_SOURCE_FILES = ["service-worker.js"];
 
 async function collectJavaScriptFiles(directory) {
   const files = [];
@@ -29,7 +30,7 @@ async function collectJavaScriptFiles(directory) {
 }
 
 test("all shipped JavaScript modules parse before the app is packaged", async () => {
-  const files = (await Promise.all(SOURCE_DIRS.map(collectJavaScriptFiles))).flat().sort();
+  const files = [...ROOT_SOURCE_FILES, ...(await Promise.all(SOURCE_DIRS.map(collectJavaScriptFiles))).flat()].sort();
   assert.ok(files.length > 0, "No JavaScript source files were found to validate.");
 
   const failures = [];
