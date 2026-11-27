@@ -816,8 +816,8 @@ export function renderDraftingScreen(engine, app) {
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Çekim ve silindir hızları</h3></div><span class="pill">Teorik sonuç</span></div>
         <div class="results-grid">
           <article class="metric featured"><span>Toplam çekim (silindir hızları)</span><strong>${fmt(result.totalDraft)} kat</strong></article>
-          <article class="metric"><span>Koparma / break draft</span><strong>${fmt(result.breakDraft)} kat</strong></article>
-          <article class="metric"><span>Ana / main draft</span><strong>${fmt(result.mainDraft)} kat</strong></article>
+          <article class="metric"><span>Koparma çekimi</span><strong>${fmt(result.breakDraft)} kat</strong></article>
+          <article class="metric"><span>Ana çekim</span><strong>${fmt(result.mainDraft)} kat</strong></article>
           <article class="metric"><span>Doğrusal yoğunluktan toplam çekim</span><strong>${fmt(result.linear)} kat</strong></article>
           <article class="metric"><span>Ön silindir çevresel hızı</span><strong>${fmt(result.frontSpeed)} m/dak</strong></article>
           <article class="metric"><span>Ters hesap yeniden toplam çekim</span><strong>${fmt(result.roundTripTotalDraft)} kat</strong></article>

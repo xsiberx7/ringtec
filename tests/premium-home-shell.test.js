@@ -53,6 +53,6 @@ test("mobile app shell reports module boot failures instead of leaving a blank s
 
 test("offline cache is versioned and includes the new local hero illustration", async () => {
   const sw = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  assert.match(sw, /ringtex-offline-v15/);
+  assert.match(sw, /ringtex-offline-v17/);
   assert.match(sw, /\.\/assets\/ringtex-hero\.svg/);
 });

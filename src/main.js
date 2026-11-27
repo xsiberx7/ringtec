@@ -22,6 +22,7 @@ import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
+import{renderAboutScreen}from"./ui/about-screen.js";
 import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -57,7 +58,8 @@ form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidd
 function activatePanel(b){
  if(!b)return false;
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
- if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
+ if(b.dataset.panel==="about")renderAboutScreen(app);
+ else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
  else if(b.dataset.panel==="core-yarn-count")renderCoreYarnCountScreen(engine,app);
  else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);

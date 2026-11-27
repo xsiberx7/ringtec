@@ -301,7 +301,7 @@ test("RING process screen distinguishes raw elastane dtex from final tex and sho
  assert.match(source,/Beslenen ham elastan \(dtex · isteğe bağlı\)/);
  assert.match(source,/Elastan çekim oranı/);
  assert.match(source,/Ham elastan teorik tüketimi/);
- assert.match(source,/Final tex giriş farkı/);
+ assert.match(source,/Nihai tex giriş farkı/);
 });
 
 
@@ -472,7 +472,7 @@ test("RING process screen labels theoretical cop equivalents and discloses ideal
  assert.match(source,/Bir kop için teorik oluşum süresi/);
  assert.match(source,/Çalışma süresinde teorik kop eşdeğeri/);
  assert.match(source,/Sonraki kopta kalan teorik dolum/);
- assert.match(source,/doffing\/kop değiştirme çevrimi/);
+ assert.match(source,/kop değiştirme çevrimi/);
  assert.match(source,/teorik eşdeğerdir/);
 });
 
@@ -722,7 +722,7 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/Faktöriyel model kapanış farkı/);
  assert.match(source,/factorialEffectAnalysis/);
  assert.match(source,/threeWay/);
- assert.match(source,/Stage 202 proses zinciri kapanışı/);
+ assert.match(source,/202\. aşama proses zinciri kapanışı/);
  assert.match(source,/Süre bazlı net kütle kapanışı/);
 });
 
@@ -731,4 +731,42 @@ test("ring process screen requires an explicit active-spindle count",async()=>{
  const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
  assert.match(source,/name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ sayısı" required/);
  assert.doesNotMatch(source,/name="activeSpindleCount"[^>]*value="\d+"/);
+});
+
+
+test("ring process accepts Ne input and converts it to canonical tex before all calculations",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const fromNe=calculateRingProcessChain(engine,{...input,yarnCount:"30",yarnCountUnit:"Ne"}).result;
+ const expectedTex=590.5/30;
+ assert.ok(Math.abs(fromNe.yarnTex-expectedTex)<1e-12);
+ assert.ok(Math.abs(fromNe.theoreticalKgPerHour-expectedTex*20*1000*60/1_000_000)<1e-10);
+ const fromTex=calculateRingProcessChain(engine,{...input,yarnCount:String(expectedTex),yarnCountUnit:"tex"}).result;
+ assert.ok(Math.abs(fromNe.theoreticalKgPerHour-fromTex.theoreticalKgPerHour)<1e-10);
+});
+
+test("ring process accepts Nm, tex and dtex count units through the canonical conversion engine",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const cases=[["Nm","50",20],["tex","20",20],["dtex","200",20]];
+ for(const [unit,value,expectedTex] of cases){
+  const result=calculateRingProcessChain(engine,{...input,yarnCount:value,yarnCountUnit:unit}).result;
+  assert.ok(Math.abs(result.yarnTex-expectedTex)<1e-12,unit);
+  assert.ok(Math.abs(result.theoreticalKgPerHour-24)<1e-10,unit);
+ }
+ assert.throws(()=>calculateRingProcessChain(engine,{...input,yarnCount:"30",yarnCountUnit:"unknown"}));
+});
+
+test("ring process comparison converts the second yarn count independently",()=>{
+ const engine=createRieterRingCalculationEngine();
+ const result=calculateRingProcessChain(engine,{...input,yarnTex:"20",comparisonYarnCount:"29.525",comparisonYarnCountUnit:"Ne",comparisonSpindleRpm:"16000",comparisonTwistTpm:"800"}).result;
+ assert.ok(Math.abs(result.comparisonScenario.yarnTex-20)<1e-12);
+ assert.ok(Math.abs(result.comparisonScenario.theoreticalKgPerHour-result.theoreticalKgPerHour)<1e-10);
+});
+
+test("ring process screen offers Ne Nm tex and dtex count selectors",async()=>{
+ const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
+ assert.match(source,/name="yarnCountUnit"/);
+ assert.match(source,/name="comparisonYarnCountUnit"/);
+ assert.match(source,/value="Ne" selected>Ne/);
+ assert.match(source,/value="Nm">Nm/);
+ assert.match(source,/value="dtex">dtex/);
 });

@@ -121,12 +121,12 @@ export function calculateCoreYarnProcessBalance(engine, input) {
 
 export function calculateCoreYarnReverseDesign(engine, input) {
   const targetTotalTex = number(input.targetTotalTex, "Hedef nihai iplik tex");
-  const finalElastanePercent = number(input.finalElastanePercent, "Final elastan yüzdesi");
+  const finalElastanePercent = number(input.finalElastanePercent, "Nihai elastan yüzdesi");
   const undraftedElastaneTex = number(input.undraftedElastaneTex, "Beslenen elastan tex");
   const rovingTotalDraft = number(input.rovingTotalDraft, "Fitil toplam çekim");
   const deliverySpeedMMin = number(input.deliverySpeedMMin, "Ring çıkış hızı");
   const spindleCount = number(input.spindleCount, "Aktif iğ sayısı");
-  if (finalElastanePercent >= 100) throw new Error("Final elastan yüzdesi 100'den küçük olmalıdır.");
+  if (finalElastanePercent >= 100) throw new Error("Nihai elastan yüzdesi 100'den küçük olmalıdır.");
   if (spindleCount % 1 !== 0) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
   const finalElastaneTex = targetTotalTex * finalElastanePercent / 100;
   const sheathTex = targetTotalTex - finalElastaneTex;
@@ -183,10 +183,10 @@ export function renderCoreYarnCountScreen(engine, app) {
  <button class="primary" type="submit">Nihai iplik numarasını hesapla</button><p class="error" id="core-count-components-error" role="alert" hidden></p></form>
  <section id="core-count-components-result" class="results" aria-live="polite" hidden></section></section>
  <section class="subpanel"><h3>4. Nihai iplikten geriye doğru proses hesabı</h3>
- <p class="hint">Hedef nihai tex ve final elastan yüzdesinden kılıf tex, gerekli fitil tex, elastan çekim oranı ve iki besleme hızı hesaplanır. Bu matematiksel ters çözüm makine uygunluğu veya ayar tavsiyesi değildir.</p>
+ <p class="hint">Hedef nihai tex ve nihai elastan yüzdesinden kılıf tex, gerekli fitil tex, elastan çekim oranı ve iki besleme hızı hesaplanır. Bu matematiksel ters çözüm makine uygunluğu veya ayar tavsiyesi değildir.</p>
  <form id="core-reverse-design-form" novalidate><div class="grid">
  <label>Hedef nihai iplik (tex)<input name="targetTotalTex" inputmode="decimal" required></label>
- <label>Final elastan oranı (%)<input name="finalElastanePercent" inputmode="decimal" required></label>
+ <label>Nihai elastan oranı (%)<input name="finalElastanePercent" inputmode="decimal" required></label>
  <label>Beslenen elastan (çekim öncesi tex)<input name="undraftedElastaneTex" inputmode="decimal" required></label>
  <label>Fitil toplam çekim (kat)<input name="rovingTotalDraft" inputmode="decimal" required></label>
  <label>Ring çıkış hızı (m/dak)<input name="deliverySpeedMMin" inputmode="decimal" required></label>
@@ -238,15 +238,15 @@ export function renderCoreYarnCountScreen(engine, app) {
    <div class="result-heading"><div><p class="eyebrow">BİLEŞEN ANALİZİ</p><h4>Nihai iplik kütle dengesi</h4></div><span class="pill">Tex temelli</span></div>
    <div class="results-grid"><article class="metric"><span>Toplam iplik</span><strong>${fmt(r.totalYarnTex)} tex</strong><small>${fmt(r.totalCount)} ${esc(r.countUnit)}</small></article>
    <article class="metric"><span>Kılıf bileşeni</span><strong>${fmt(r.sheathTex)} tex</strong><small>${fmt(r.sheathCountEquivalent)} ${esc(r.componentUnit)} eşdeğeri · ${fmt(r.sheathPercent)}%</small></article>
-   <article class="metric"><span>Final elastan</span><strong>${fmt(r.elastaneTex)} tex</strong><small>${fmt(r.elastaneCountEquivalent)} ${esc(r.componentUnit)} eşdeğeri · ${fmt(r.elastanePercent)}%</small></article></div>
-   <p class="hint">Kontrol: kılıf + final elastan = ${fmt(r.sheathTex+r.elastaneTex)} tex.</p>`);
+   <article class="metric"><span>Nihai elastan</span><strong>${fmt(r.elastaneTex)} tex</strong><small>${fmt(r.elastaneCountEquivalent)} ${esc(r.componentUnit)} eşdeğeri · ${fmt(r.elastanePercent)}%</small></article></div>
+   <p class="hint">Kontrol: kılıf + nihai elastan = ${fmt(r.sheathTex+r.elastaneTex)} tex.</p>`);
   bind("core-count-components-form","core-count-components-error","core-count-components-result",calculateCoreYarnFromComponents,"Bileşenlerden nihai numara",i=>i.outputUnit,r=>`
    <div class="result-heading"><div><p class="eyebrow">NİHAİ İPLİK SONUCU</p><h4>Çekim sonrası bileşen dengesi</h4></div><span class="pill">Tex temelli</span></div>
    <div class="results-grid"><article class="metric featured"><span>Nihai iplik numarası</span><strong>${fmt(r.totalYarnCount)} ${esc(r.outputUnit)}</strong><small>${fmt(r.totalYarnTex)} tex toplam</small></article>
    <article class="metric"><span>Kılıf</span><strong>${fmt(r.sheathTex)} tex</strong><small>${fmt(r.sheathPercent)}%</small></article>
-   <article class="metric"><span>Final elastan</span><strong>${fmt(r.finalElastaneTex)} tex</strong><small>${fmt(r.elastanePercent)}%</small></article>
+   <article class="metric"><span>Nihai elastan</span><strong>${fmt(r.finalElastaneTex)} tex</strong><small>${fmt(r.elastanePercent)}%</small></article>
    <article class="metric"><span>Beslenen elastan</span><strong>${fmt(r.undraftedElastaneTex)} tex</strong><small>Çekim oranı: ${fmt(r.elastaneDraftRatio)} kat</small></article></div>
-   <p class="hint">Kontrol: kılıf + final elastan = ${fmt(r.sheathTex+r.finalElastaneTex)} tex.</p>`);
+   <p class="hint">Kontrol: kılıf + nihai elastan = ${fmt(r.sheathTex+r.finalElastaneTex)} tex.</p>`);
   const balanceForm = app.querySelector("#core-process-balance-form");
   const balanceError = app.querySelector("#core-process-balance-error");
   const balanceOutput = app.querySelector("#core-process-balance-result");
@@ -262,9 +262,9 @@ export function renderCoreYarnCountScreen(engine, app) {
         <article class="metric"><span>Kılıf çıkış akışı</span><strong>${fmt(r.sheathOutputKgPerHour)} kg/saat</strong></article>
         <article class="metric"><span>Fitil/kılıf akış farkı</span><strong>${fmt(r.rovingMassDifferenceKgPerHour)} kg/saat</strong></article>
         <article class="metric"><span>Elastan besleme hızı</span><strong>${fmt(r.elastaneFeedSpeedMMin)} m/dak</strong></article>
-        <article class="metric"><span>Final elastan inceliği</span><strong>${fmt(r.finalElastaneTex)} tex</strong></article>
+        <article class="metric"><span>Nihai elastan inceliği</span><strong>${fmt(r.finalElastaneTex)} tex</strong></article>
         <article class="metric"><span>Elastan giriş akışı</span><strong>${fmt(r.elastaneInputKgPerHour)} kg/saat</strong></article>
-        <article class="metric"><span>Final elastan çıkış akışı</span><strong>${fmt(r.elastaneOutputKgPerHour)} kg/saat</strong></article>
+        <article class="metric"><span>Nihai elastan çıkış akışı</span><strong>${fmt(r.elastaneOutputKgPerHour)} kg/saat</strong></article>
         <article class="metric"><span>Elastan akış farkı</span><strong>${fmt(r.elastaneMassDifferenceKgPerHour)} kg/saat</strong></article>
         <article class="metric"><span>Nihai iplik</span><strong>${fmt(r.totalYarnTex)} tex</strong></article>
         <article class="metric"><span>Bileşen toplamı</span><strong>${fmt(r.totalComponentOutputKgPerHour)} kg/saat</strong></article>

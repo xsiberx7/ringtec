@@ -9,7 +9,7 @@ test("K46 technical reference is navigable, cached offline, and does not invent 
  assert.match(modules,/k46-machine-reference/);
  assert.match(main,/renderK46MachineReferenceScreen/);
  assert.match(main,/k46-machine-reference.*renderK46MachineReferenceScreen/s);
- assert.match(shell,/ringtex-offline-v15/);
+ assert.match(shell,/ringtex-offline-v17/);
  assert.match(shell,/k46-machine-reference-screen\.js/);
  const app={innerHTML:""}; renderK46MachineReferenceScreen(app);
  assert.match(app.innerHTML,/K 46 teknik referansı/);

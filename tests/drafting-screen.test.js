@@ -76,6 +76,9 @@ test("drafting screen renders trace and local history controls for both workflow
   assert.match(source, /renderCalculationTraceList\(result\.traces\)/);
   assert.match(source, /saveCalculationHistory/);
   assert.match(source, /clear-drafting-history/);
+  assert.match(source, /<span>Koparma çekimi<\/span>/);
+  assert.match(source, /<span>Ana çekim<\/span>/);
+  assert.doesNotMatch(source, /break draft|main draft/i);
 });
 
 

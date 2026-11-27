@@ -378,3 +378,85 @@ nav button:nth-child(n+4) { display:none; }
     font-size:.75rem;
   }
 }
+
+
+/* RINGTEX vivid compact calculation center */
+.panel.calculation-dashboard {
+  padding: clamp(14px, 3vw, 24px);
+  overflow: hidden;
+  color: #f4f8ff;
+  border: 1px solid #164b78;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 92% 0%, #124b83 0, transparent 34%),
+    radial-gradient(ellipse at 0% 65%, #092e58 0, transparent 45%),
+    linear-gradient(155deg, #061a36 0%, #082747 54%, #04162d 100%);
+  box-shadow: 0 18px 44px #04172c35;
+}
+.calculation-dashboard .dashboard-title-row { display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px; }
+.calculation-dashboard .eyebrow { color:#49c8ff; }
+.calculation-dashboard h2 { color:#fff;font-size:clamp(1.45rem,4vw,2rem);letter-spacing:-.025em; }
+.calculation-dashboard .dashboard-subtitle { margin:5px 0 0;color:#c2d9f1;font-size:.88rem; }
+.calculation-dashboard .pill { flex:0 0 auto;background:#123f6b;color:#bceaff;border:1px solid #2b79b5; }
+.calculation-dashboard .dashboard-search { display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;margin:0 0 18px;padding:10px 13px;border:1px solid #426b9a;border-radius:15px;background:linear-gradient(110deg,#19395f,#102c50);box-shadow:inset 0 1px 0 #ffffff12; }
+.calculation-dashboard .dashboard-search label { grid-column:1/-1;color:#dcecff;font-size:.8rem; }
+.calculation-dashboard .dashboard-search label span { margin-right:5px;color:#58d8ff;font-size:1.1rem; }
+.calculation-dashboard .dashboard-search input { min-height:42px;margin:0;border:0;border-radius:9px;background:#f4f8ff;color:#102d4c;font-size:.9rem; }
+.calculation-dashboard .dashboard-search input::placeholder { color:#71869c; }
+.calculation-dashboard [data-dashboard-count] { color:#b9d9f4;font-size:.72rem;white-space:nowrap; }
+.calculation-dashboard .calculation-mode { margin-top:20px; }
+.calculation-dashboard .calculation-mode-heading { margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #ffffff20; }
+.calculation-dashboard .calculation-mode-heading h3 { margin:2px 0 0;color:#fff;font-size:1.05rem; }
+.calculation-dashboard .calculation-mode-heading .eyebrow { font-size:.62rem; }
+.calculation-dashboard .dashboard-groups { display:grid;gap:15px; }
+.calculation-dashboard .dashboard-group h4 { margin:0 0 8px;color:#c9e8ff;font-size:.82rem;font-weight:750; }
+.calculation-dashboard .dashboard-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px; }
+.calculation-dashboard .dashboard-card {
+  display:grid;grid-template-columns:38px minmax(0,1fr) 14px;align-items:center;gap:8px;
+  min-width:0;min-height:78px;padding:9px 8px;border:1px solid #ffffff35;border-radius:15px;
+  color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 5px 13px #00000026,inset 0 1px 0 #ffffff35;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.calculation-dashboard .dashboard-card:hover { transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 8px 18px #00000038,inset 0 1px 0 #ffffff40; }
+.calculation-dashboard .dashboard-card:active { transform:translateY(0) scale(.985); }
+.calculation-dashboard .dashboard-icon { display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#071b3b35;border:1px solid #ffffff35;color:#fff;font-size:1.2rem;font-weight:850;line-height:1; }
+.calculation-dashboard .dashboard-card-copy { display:grid;gap:3px;min-width:0; }
+.calculation-dashboard .dashboard-card-copy strong { color:#fff;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere; }
+.calculation-dashboard .dashboard-card-copy small { color:#ffffffd9;font-size:.64rem;line-height:1.25;overflow-wrap:anywhere; }
+.calculation-dashboard .dashboard-arrow { color:#fff;font-size:1.55rem;font-weight:300;line-height:1;text-align:center; }
+.calculation-dashboard .tone-blue { background:linear-gradient(125deg,#159df5,#0648d9); }
+.calculation-dashboard .tone-green { background:linear-gradient(125deg,#9be91a,#159b26); }
+.calculation-dashboard .tone-orange { background:linear-gradient(125deg,#ffad20,#e84b08); }
+.calculation-dashboard .tone-violet { background:linear-gradient(125deg,#c33df5,#6810bd); }
+.calculation-dashboard .tone-cyan { background:linear-gradient(125deg,#22d8e9,#007da9); }
+.calculation-dashboard .tone-red { background:linear-gradient(125deg,#ff5656,#c90024); }
+.calculation-dashboard .tone-pink { background:linear-gradient(125deg,#fa5ab8,#a90079); }
+.calculation-dashboard .tone-indigo { background:linear-gradient(125deg,#697bff,#3031a9); }
+.calculation-dashboard .tone-teal { background:linear-gradient(125deg,#20d6b5,#007c79); }
+.calculation-dashboard .tone-yellow { background:linear-gradient(125deg,#ffcf38,#c77a00); }
+.calculation-dashboard .dashboard-empty { padding:12px;border:1px dashed #80b9d8;border-radius:10px;color:#d8ecff; }
+.calculation-dashboard .dashboard-disclaimer { margin:18px 0 0;padding-top:12px;border-top:1px solid #ffffff24;color:#afc9e2;font-size:.7rem; }
+@media(max-width:370px) {
+  .calculation-dashboard .dashboard-grid { gap:7px; }
+  .calculation-dashboard .dashboard-card { grid-template-columns:31px minmax(0,1fr) 10px;gap:6px;min-height:74px;padding:7px 6px; }
+  .calculation-dashboard .dashboard-icon { width:30px;height:30px;font-size:1rem; }
+  .calculation-dashboard .dashboard-card-copy strong { font-size:.7rem; }
+  .calculation-dashboard .dashboard-card-copy small { font-size:.59rem; }
+}
+@media(prefers-reduced-motion:reduce) { .calculation-dashboard .dashboard-card { transition:none; } }
+
+
+/* RINGTEX developer identity screen */
+.about-screen { overflow:hidden; padding:0; border:1px solid #214c68; border-radius:24px; background:radial-gradient(ellipse at 88% 0%,#146b82 0,transparent 36%),linear-gradient(155deg,#061a36,#092d49 58%,#061a30); color:#eef8ff; box-shadow:0 18px 42px #04172c30; }
+.about-hero { padding:28px 22px 22px; text-align:center; }
+.about-emblem { display:grid;place-items:center;width:92px;height:92px;margin:0 auto 17px;border:1px solid #49d6e2;border-radius:27px;background:linear-gradient(145deg,#0b536c,#0b2c50);box-shadow:0 0 0 8px #24c6d21a,0 12px 30px #0004; }
+.about-emblem svg { width:58px;height:58px; }
+.about-brand { margin:0;color:#fff;font-size:2rem;letter-spacing:.12em;font-weight:850; }
+.about-tagline { margin:7px 0 0;color:#b9d9e8;font-size:.84rem; }
+.about-developer { margin:0 16px 18px;padding:20px;border:1px solid #36c7d5;border-radius:19px;background:linear-gradient(135deg,#103e5b,#0c2a48);box-shadow:inset 0 1px 0 #ffffff18,0 12px 25px #0003; }
+.about-label { margin:0 0 8px;color:#55dbe5;font-size:.68rem;font-weight:800;letter-spacing:.16em; }
+.about-name { margin:0;color:#fff;font-size:clamp(1.35rem,5vw,1.8rem);font-weight:850;letter-spacing:-.025em; }
+.about-copyright { margin:10px 0 0;color:#b9d6e7;font-size:.83rem; }
+.about-note { margin:0;padding:0 22px 24px;color:#9fc3d8;font-size:.76rem;text-align:center; }
+.about-back { margin:0 16px 20px;width:calc(100% - 32px);border:1px solid #3b819b;border-radius:12px;padding:12px;background:#0d526a;color:#fff;font:inherit;font-weight:750; }
+.about-back:focus-visible { outline:3px solid #70e6ed;outline-offset:3px; }
