@@ -906,3 +906,8 @@ Add the K 48 machine-length calculation from the official Turkish V6 brochure 32
 ## Stage 223 — K 48 complete technical reference panel
 
 Extend the K 48 phone screen with a source-bound technical reference table from the official Turkish V6 brochure, page 31: material/fiber length, cotton and man-made/blend yarn-count ranges, optional cotton count, twist, standard and VARIOspin draft, spindle speed, delivery speed, gauge-specific spindle capacity, ring diameters, tube lengths and DUI/LENA 28 compatibility. Preserve the V6 brochure's 8–130 mechanical draft value and explicitly note that the current product page states 8–120; do not silently reconcile source/revision differences. Keep all values informational and do not turn them into machine presets or operating recommendations. Correct the dashboard group heading CSS selector to match the rendered h4 element and add regression assertions for the K48 technical panel.
+
+
+## Stage 224 — K 46 official HPS 25 spindle component reference
+
+Add the official Rieter HPS 25 spindle brochure as a separate, source-qualified K 46 component reference. Record only the brochure's HPS 25 component data (Ne 20 and finer application, up to 25,000 rpm component speed, 18.5 mm wharve, DUI 18/20, tube length up to 230 mm) and its explicit K 46 compatibility listing. Clearly distinguish component maximum speed from complete-machine rated speed and distinguish model-family compatibility from proof of the spindle installed on a specific serial-numbered machine. Keep K 46 status PARTIAL_SOURCE_DATA; do not enable machine-specific calculations, create presets, or infer a K 46 speed limit. Add regression tests and preserve all K 46/K 48 source records.
