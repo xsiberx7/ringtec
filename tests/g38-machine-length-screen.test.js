@@ -49,5 +49,5 @@ test("G38 screen publishes source-qualified ring, tube and DUI reference options
   assert.match(catalog, /ringDiameterAt70mmGauge/);
   assert.match(catalog, /ringDiameterAt75mmGauge/);
   assert.match(catalog, /highSpeedPackageTubeDui/);
-  assert.match(catalog, /LENA 28 spindle with 34 mm ring/);
+  assert.match(catalog, /High-Speed Package: LENA 28 spindle, DUI 16 tube\/spindle dimension and 34 mm ring/);
 });
