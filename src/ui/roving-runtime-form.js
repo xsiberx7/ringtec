@@ -40,7 +40,8 @@ export function calculateRovingRuntimeMeasurementUncertainty(engine, raw) {
  ];
  const massKey=raw.remainingMode==="remaining"?"remainingNetRovingGrams":"grossBobbinGrams";
  keys.push([massKey,massKey==="grossBobbinGrams"?"Brüt bobin ağırlığı":"Kalan net fitil ağırlığı"]);
- const units={rovingCount:raw.rovingUnit,yarnCount:raw.yarnUnit,spindleRpm:"RPM",twistTpm:"TPM",grossBobbinGrams:"g",remainingNetRovingGrams:"g"};
+ if(raw.remainingMode!=="remaining")keys.push(["cardboardTubeTareGrams","Boş masura darası"]);
+ const units={rovingCount:raw.rovingUnit,yarnCount:raw.yarnUnit,spindleRpm:"RPM",twistTpm:"TPM",grossBobbinGrams:"g",cardboardTubeTareGrams:"g",remainingNetRovingGrams:"g"};
  const inputs=[];
  for(const [key,label] of keys){
   const source=String(raw["measurements_"+key]??"").trim();
@@ -68,9 +69,11 @@ export function calculateRovingRuntimeMeasurementUncertainty(engine, raw) {
    const steps=relativeStepFactors.map(factor=>{
     const base=parseLocalizedNumber(raw[input.key],input.label);
     const step=Math.max(Math.abs(base)*factor,1e-8);
-    const low=calculateRovingRuntime(engine,{...raw,[input.key]:String(base-step)})[outputKey];
+    const lowInput=base-step;
+    const useCentralDifference=lowInput>0;
+    const low=useCentralDifference?calculateRovingRuntime(engine,{...raw,[input.key]:String(lowInput)})[outputKey]:nominal[outputKey];
     const high=calculateRovingRuntime(engine,{...raw,[input.key]:String(base+step)})[outputKey];
-    const derivative=(high-low)/(2*step);
+    const derivative=(high-low)/(useCentralDifference?2*step:step);
     if(!Number.isFinite(derivative))throw new Error("Fitil belirsizlik analizi sonlu türev üretemedi.");
     return Object.freeze({relativeStepFactor:factor,derivative});
    });
