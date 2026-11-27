@@ -51,7 +51,6 @@ test("rejects impossible machine counts and invalid process assumptions", () => 
   assert.throws(() => ringTargetProductionPlan({ ...input, currentNetKg: -1 }));
 });
 
-
 test("target plan reuses the shared delivery, production and cop-count calculation paths", () => {
   const engine = createRieterRingCalculationEngine();
   const result = ringTargetProductionPlan(input);
@@ -65,16 +64,28 @@ test("target plan reuses the shared delivery, production and cop-count calculati
 });
 
 test("target production cross-checks RPM, twist, delivery and theoretical yarn mass", () => {
- const result = ringTargetProductionPlan(input);
- assert.ok(Math.abs(result.spindleRpm / result.twistTpm - result.deliverySpeedMMin) < 1e-12);
- const independentlyCalculated = result.yarnTex * result.deliverySpeedMMin
-  * result.activeSpindleCount * 60 / 1_000_000;
- assert.ok(Math.abs(result.theoreticalKgPerHour - independentlyCalculated) < 1e-12);
+  const result = ringTargetProductionPlan(input);
+  assert.ok(Math.abs(result.spindleRpm / result.twistTpm - result.deliverySpeedMMin) < 1e-12);
+  const independentlyCalculated = result.yarnTex * result.deliverySpeedMMin
+    * result.activeSpindleCount * 60 / 1_000_000;
+  assert.ok(Math.abs(result.theoreticalKgPerHour - independentlyCalculated) < 1e-12);
 });
 
 test("target production rejects overflowed theoretical and scenario results", () => {
- assert.throws(() => ringTargetProductionPlan({
-  ...input, yarnTex: Number.MAX_VALUE, spindleRpm: Number.MAX_VALUE,
-  twistTpm: 1, fullCopNetGrams: Number.MAX_VALUE
- }), /sonlu/);
+  assert.throws(() => ringTargetProductionPlan({
+    ...input, yarnTex: Number.MAX_VALUE, spindleRpm: Number.MAX_VALUE,
+    twistTpm: 1, fullCopNetGrams: Number.MAX_VALUE
+  }), /sonlu/);
+  assert.throws(() => ringTargetProductionPlan({
+    ...input, efficiencyPercent: Number.MIN_VALUE
+  }), /sonlu|sıfırdan büyük/);
+});
+
+test("target production rejects unsafe whole-team counts and overflowed team mass", () => {
+  assert.throws(() => ringTargetProductionPlan({
+    ...input, targetNetKg: Number.MAX_VALUE, currentNetKg: 0
+  }), /güvenli|sonlu/);
+  assert.throws(() => ringTargetProductionPlan({
+    ...input, fullCopNetGrams: Number.MAX_VALUE
+  }), /sonlu/);
 });
