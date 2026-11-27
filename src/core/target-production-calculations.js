@@ -55,8 +55,9 @@ export function ringTargetTeamPlan(input) {
   if (!Number.isSafeInteger(requiredTeams)) throw new Error("Gerekli takım sayısı güvenli tam sayı aralığında olmalıdır.");
   const plannedTeamNetKg = finiteResult(requiredTeams * saleableKgPerTeam, "Planlanan takım net kütlesi");
   const plannedSurplusKg = finiteResult(Math.max(0, plannedTeamNetKg - remainingNetKg), "Planlanan net fazlalık");
+  // Gross cop mass cannot be derived from net cop mass without an independently entered tube tare.
   return Object.freeze({ machineSpindleCount, activeSpindleCount, fullCopNetGrams, targetNetKg, currentNetKg,
-    remainingNetKg, saleableKgPerTeam, requiredCopCount, requiredTeams, plannedSurplusKg, grossKgPerTeam: saleableKgPerTeam });
+    remainingNetKg, saleableKgPerTeam, requiredCopCount, requiredTeams, plannedSurplusKg });
 }
 // Combined helper retained for the target-production workflow and its cross-checks.
 export function ringTargetProductionPlan(input) {
