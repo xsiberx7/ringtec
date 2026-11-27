@@ -14,7 +14,7 @@ test("permanent module catalog has unique stable IDs and preserves fitil and ela
 
 test("general calculations do not require a machine and machine-specific calculations are explicitly classified", () => {
   const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
-  assert.deepEqual(machineModules.map(module => module.id), ["g37-machine-length", "g38-machine-length", "k48-machine-length"]);
+  assert.deepEqual(machineModules.map(module => module.id), ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"]);
   assert.ok(PERMANENT_CALCULATION_MODULES.filter(module => !["g37-machine-length", "g38-machine-length", "k48-machine-length"].includes(module.id)).every(module => module.mode === "general"));
 });
 
