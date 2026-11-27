@@ -126,3 +126,38 @@ test("G38 source catalog is immutable and unknown models are not guessed", () =>
   assert.equal(getRieterRingMachineReference("K 48"), null);
   assert.throws(() => getRieterRingMachineReference(" "));
 });
+
+
+test("K48 compact machine has separate current product-page and V6 brochure records", () => {
+  const k48 = getRieterRingMachineReference("K48");
+  assert.ok(k48);
+  assert.equal(k48.machineFamily, "COMPACT");
+  assert.equal(k48.technology, "compact");
+  const product = k48.sourceRecords.find(({ id }) => id === "k48-product-page");
+  const brochure = k48.sourceRecords.find(({ id }) => id === "k48-brochure-v6-en");
+  assert.ok(product && brochure);
+  assert.equal(product.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–120");
+  assert.equal(brochure.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–130");
+  assert.equal(brochure.specifications.find(({ key }) => key === "maximumSpindlesAt70mmGauge").value, 1824);
+  assert.equal(brochure.specifications.find(({ key }) => key === "maximumSpindlesAt75mmGauge").value, 1632);
+  assert.equal(brochure.specifications.find(({ key }) => key === "spindlesPerSection").value, 48);
+  assert.ok(product.equipmentNotes.some(note => note.includes("not calculation multipliers")));
+  assert.ok(Object.isFrozen(k48.sourceRecords));
+});
+
+test("K46 case-study evidence is retained without inventing rated machine limits", () => {
+  const k46 = getRieterRingMachineReference("K46");
+  assert.ok(k46);
+  assert.equal(k46.machineFamily, "COMPACT");
+  assert.equal(k46.technology, "compact");
+  assert.equal(k46.referenceStatus, "PARTIAL_SOURCE_DATA");
+  const story = k46.sourceRecords.find(({ id }) => id === "k46-rieter-success-story-2025");
+  assert.ok(story);
+  assert.equal(story.specifications.find(({ key }) => key === "documentedShortBalloonUpgradeSpindleSpeedBefore").value, 21800);
+  assert.equal(story.specifications.find(({ key }) => key === "documentedShortBalloonUpgradeSpindleSpeedAfter").value, 22300);
+  assert.equal(story.specifications.find(({ key }) => key === "documentedProductionIncrease").value, 2.5);
+  assert.ok(k46.engineeringLimitations.some(note => note.includes("must remain unavailable")));
+  assert.equal(k46.sourceRecords.some(({ specifications = [] }) =>
+    specifications.some(({ key }) => key === "maximumSpindles")
+  ), false);
+});
