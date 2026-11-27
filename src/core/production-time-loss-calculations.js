@@ -1,7 +1,7 @@
 // One-off machine-independent production time-loss scenario; no live records are stored.
 const positive=(value,label)=>{const n=Number(String(value??"").trim().replace(",","."));if(!Number.isFinite(n)||n<=0)throw new Error(label+" sıfırdan büyük, sonlu bir sayı olmalıdır.");return n;};
 const nonNegative=(value,label)=>{const n=Number(String(value??"").trim().replace(",","."));if(!Number.isFinite(n)||n<0)throw new Error(label+" sıfır veya pozitif, sonlu bir sayı olmalıdır.");return n;};
-const LOSS_CATEGORIES=Object.freeze([["endBreakMinutes","İplik kopuşu ve ekleme"],["piecingMinutes","Ekleme / yeniden başlatma"],["doffingMinutes","Takım çıkarma"],["cleaningMinutes","Temizlik ve bakım arası"],["otherStoppageMinutes","Diğer duruşlar"]]);
+const LOSS_CATEGORIES=Object.freeze([["endBreakMinutes","İplik kopuşu bekleme süresi (ekleme hariç)"],["piecingMinutes","Ekleme / yeniden başlatma"],["doffingMinutes","Takım çıkarma"],["cleaningMinutes","Temizlik ve bakım arası"],["otherStoppageMinutes","Diğer duruşlar"]]);
 export function calculateProductionTimeLossScenario(input){
  const plannedHours=positive(input.plannedHours,"Planlanan süre"),theoreticalKgPerHour=positive(input.theoreticalKgPerHour,"Teorik üretim hızı");
  const plannedMinutes=plannedHours*60;if(!Number.isFinite(plannedMinutes))throw new Error("Planlanan süre hesaplanabilir aralığın dışında.");
