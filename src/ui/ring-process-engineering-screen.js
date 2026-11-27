@@ -12,7 +12,10 @@ const esc = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 export function calculateRingProcessChain(engine, input) {
  const spindleRpm=read(input.spindleRpm,"İğ devri");
  const twistTpm=read(input.twistTpm,"Büküm");
- const yarnTex=read(input.yarnTex,"İplik numarası");
+ const yarnCountInput=read(input.yarnCount??input.yarnTex,"İplik numarası");
+ const yarnCountUnit=String(input.yarnCountUnit??"tex");
+ const yarnCountConversion=engine.run("ring.count.to-tex",{value:yarnCountInput,unit:yarnCountUnit.toLowerCase()});
+ const yarnTex=yarnCountConversion.value;
  const activeSpindleCount=read(input.activeSpindleCount,"Aktif iğ sayısı");
  const efficiencyPercent=read(input.efficiencyPercent,"Verim yüzdesi");
  const wastePercent=read(input.wastePercent,"Fire yüzdesi",true);
@@ -148,12 +151,15 @@ export function calculateRingProcessChain(engine, input) {
    interpretation:"Tek değişkenli merkezî fark ve üç değişkenin sekiz birleşik ± köşe senaryosu; her durumda verim, fire ve aktif iğ sayısı sabittir."
   });
  }
- const comparisonInputs=[input.comparisonYarnTex,input.comparisonSpindleRpm,input.comparisonTwistTpm].map(value=>String(value??"").trim());
+ const comparisonInputs=[input.comparisonYarnCount??input.comparisonYarnTex,input.comparisonSpindleRpm,input.comparisonTwistTpm].map(value=>String(value??"").trim());
  let comparisonScenario=null;
  const comparisonTraces=[];
  if(comparisonInputs.some(Boolean)){
   if(!comparisonInputs.every(Boolean)) throw new Error("İkinci senaryo için iplik tex, iğ devri ve büküm birlikte girilmelidir.");
-  const comparisonYarnTex=read(comparisonInputs[0],"İkinci senaryo iplik tex");
+  const comparisonYarnCountInput=read(comparisonInputs[0],"İkinci senaryo iplik numarası");
+  const comparisonYarnCountUnit=String(input.comparisonYarnCountUnit??"tex");
+  const comparisonYarnCountConversion=engine.run("ring.count.to-tex",{value:comparisonYarnCountInput,unit:comparisonYarnCountUnit.toLowerCase()});
+  const comparisonYarnTex=comparisonYarnCountConversion.value;
   const comparisonSpindleRpm=read(comparisonInputs[1],"İkinci senaryo iğ devri");
   const comparisonTwistTpm=read(comparisonInputs[2],"İkinci senaryo büküm");
   const comparisonInput={...common,yarnTex:comparisonYarnTex,spindleRpm:comparisonSpindleRpm,twistTpm:comparisonTwistTpm};
@@ -178,7 +184,7 @@ export function calculateRingProcessChain(engine, input) {
    theoreticalReconstructionDifferenceKgPerHour:comparisonTheoretical.value-comparisonGross-comparisonEfficiencyLoss,
    saleableReconstructionDifferenceKgPerHour:comparisonGross-comparisonWasteLoss-comparisonSaleable.value
   });
-  comparisonTraces.push(comparisonDelivery,comparisonTheoretical,comparisonSaleable,comparisonDuration);
+  comparisonTraces.push(comparisonYarnCountConversion,comparisonDelivery,comparisonTheoretical,comparisonSaleable,comparisonDuration);
  }
  const targetNetKgInput=String(input.targetNetKg??"").trim();
  let targetMassPlan=null;
@@ -479,7 +485,7 @@ export function calculateRingProcessChain(engine, input) {
   travellerForce=Object.freeze({travellerMassMg,effectiveRadiusMm,centripetalAccelerationMPerSec2:acceleration.value,idealCentripetalForceN:force.value,idealCentripetalForceMilliN:force.value*1000});
   coreYarnTraces.push(acceleration,force);
  }
- const traces=[delivery,theoretical,saleable,frequency,angular,reverse,duration,...sensitivityTraces,...comparisonTraces,...targetSpindlePlanTraces,...targetMassTraces,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction,...rovingTraces,...coreYarnTraces];
+ const traces=[yarnCountConversion,delivery,theoretical,saleable,frequency,angular,reverse,duration,...sensitivityTraces,...comparisonTraces,...targetSpindlePlanTraces,...targetMassTraces,countNm,countNe,nmRoundTrip,neRoundTrip,twistTpi,twistDelivery,reverseTwist,reverseTwistDelivery,independentProduction,...rovingTraces,...coreYarnTraces];
  const difference=delivery.value-reverse.value;
  const relativeDifferencePercent=reverse.value===0?0:Math.abs(difference)/reverse.value*100;
  const processChainClosure=Object.freeze({
@@ -555,10 +561,11 @@ export function renderRingProcessEngineeringScreen(engine, app) {
  app.innerHTML=`
  <section class="panel">
   <div class="panel-heading"><div><p class="eyebrow">RIETER RING · PROSES MÜHENDİSLİĞİ</p><h2>Ring proses zinciri ve hesap tutarlılığı</h2></div><span class="pill">Birleşik hesap</span></div>
-  <p class="intro">İğ devri, büküm, iplik numarası ve aktif iğ sayısından çıkış hızını ve teorik üretimi birlikte hesaplayın. Aynı üretim değerinden ters yönde bulunan çıkış hızıyla matematiksel tutarlılığı kontrol edin.</p>
+  <p class="intro">İğ devri, büküm, iplik numarası ve aktif iğ sayısından çıkış hızını ve teorik üretimi birlikte hesaplayın. İplik numarasını Ne, Nm, tex veya dtex girebilirsiniz; hesaplamalar önce ortak tex birimine dönüştürülür.</p>
   <form id="ring-process-form" novalidate>
    <fieldset><legend>1. İplik ve ring çalışma girdileri</legend><div class="grid">
-    <label>İplik numarası (tex)<input name="yarnTex" inputmode="decimal" placeholder="Doğrulanmış tex değeri" required></label>
+    <label>İplik numarası<input name="yarnCount" inputmode="decimal" placeholder="Örn. Ne 30" required></label>
+     <label>İplik numarası birimi<select name="yarnCountUnit"><option value="Ne" selected>Ne</option><option value="Nm">Nm</option><option value="tex">tex</option><option value="dtex">dtex</option></select></label>
     <label>Fitil numarası (tex · isteğe bağlı)<input name="rovingTex" inputmode="decimal" placeholder="Doğrulanmış fitil tex değeri"></label>
     <label>Ölçülen iplik çıkış hızı (m/dak · isteğe bağlı)<input name="measuredYarnDeliverySpeedMMin" inputmode="decimal" placeholder="Ölçülmüş çıkış hızı"></label>
     <label>Ölçülen ara çekim hızı (m/dak · isteğe bağlı)<input name="measuredIntermediateRovingSpeedMMin" inputmode="decimal" placeholder="Ölçülmüş ara hız"></label>
@@ -592,10 +599,11 @@ export function renderRingProcessEngineeringScreen(engine, app) {
     <label>Tek değişkenli değişim adımı (%)<input name="sensitivityStepPercent" inputmode="decimal" placeholder="Kullanıcı belirler · ör. 1"></label>
    </div><p class="hint">Girilen yüzde kadar iplik tex, iğ devri ve büküm ayrı ayrı hem azaltılır hem artırılır. Her değişken tek başına değiştirilir; diğer girdiler sabit kalır. Merkezî sonlu farkla çıkış hızı, teorik/net üretim duyarlılığı hesaplanır. Bu yüzde yalnızca matematiksel analiz adımıdır, makine toleransı veya çalışma aralığı değildir.</p></fieldset>
    <fieldset><legend>3. İkinci RING senaryosu karşılaştırması (isteğe bağlı)</legend><div class="grid">
-    <label>İkinci senaryo iplik numarası (tex)<input name="comparisonYarnTex" inputmode="decimal" placeholder="Doğrulanmış ikinci tex değeri"></label>
+    <label>İkinci senaryo iplik numarası<input name="comparisonYarnCount" inputmode="decimal" placeholder="Örn. Ne 30"></label>
+     <label>İkinci senaryo numara birimi<select name="comparisonYarnCountUnit"><option value="Ne" selected>Ne</option><option value="Nm">Nm</option><option value="tex">tex</option><option value="dtex">dtex</option></select></label>
     <label>İkinci senaryo iğ devri (dev/dak)<input name="comparisonSpindleRpm" inputmode="decimal" placeholder="Karşılaştırma RPM değeri"></label>
     <label>İkinci senaryo büküm (TPM)<input name="comparisonTwistTpm" inputmode="decimal" placeholder="Karşılaştırma TPM değeri"></label>
-   </div><p class="hint">Üç alan birlikte girilmelidir. Aktif iğ sayısı, verim, fire ve çalışma süresi ilk senaryoyla aynı tutulur; ikinci senaryonun çıkış hızı, teorik/net üretimi ve kilogram farkları hesaplanır. Bu yalnızca matematiksel senaryo karşılaştırmasıdır; makine ayarı veya çalışma önerisi değildir.</p></fieldset>
+   </div><p class="hint">İplik numarası ve birimi ile iğ devri ve büküm birlikte girilmelidir. Aktif iğ sayısı, verim, fire ve çalışma süresi ilk senaryoyla aynı tutulur; ikinci senaryonun çıkış hızı, teorik/net üretimi ve kilogram farkları hesaplanır. Bu yalnızca matematiksel senaryo karşılaştırmasıdır; makine ayarı veya çalışma önerisi değildir.</p></fieldset>
    <button class="primary" type="submit">Proses zincirini hesapla ve doğrula</button>
    <p id="ring-process-error" class="error" role="alert" hidden></p>
   </form>
