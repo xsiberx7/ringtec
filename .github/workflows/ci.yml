@@ -39,8 +39,22 @@ jobs:
         run: node scripts/configure-android.mjs
       - name: Synchronize native Android project
         run: npx cap sync android
-      - name: Assemble Android debug application
-        run: cd android && ./gradlew --no-daemon assembleDebug
+      - name: Assemble Android debug application (retry transient repository failures)
+        shell: bash
+        run: |
+          cd android
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Android dependency/build attempt $attempt failed; retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+          echo "Android build failed after 3 attempts."
+          exit 1
       - name: Enable Android emulator hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
