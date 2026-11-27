@@ -72,3 +72,16 @@ test("G38 current Rieter FE and SE references remain distinct and source-qualifi
   assert.match(source, /FE ve SE çekim aralıkları birbirinin yerine kullanılamaz/);
   assert.match(source, /makine seçimi veya çalışma hedefi değildir/);
 });
+
+
+test("G38 screen visibly warns about Turkish and English compressed-air unit conflict", async () => {
+  const source = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
+  const catalog = await readFile(new URL("../src/core/rieter-ring-machine-reference-catalog.js", import.meta.url), "utf8");
+  assert.match(source, /Kaynak kontrol uyarısı · Basınçlı hava tüketimi/);
+  assert.match(source, /Türkçe V5 broşüründe 1,5 \/ 1,75 \/ 2 değerleri <b>Nm³\/s<\/b>/);
+  assert.match(source, /İngilizce V5 broşüründe aynı değerler <b>Nm³\/h<\/b>/);
+  assert.match(source, /3\.600 kat fark/);
+  assert.match(source, /hesap girdisi veya tasarım kabulü olarak kullanılmaz/);
+  assert.match(catalog, /conflicts with official English V5 source unit Nm³\/h/);
+  assert.match(catalog, /The English V5 source explicitly prints compressed-air consumption in Nm³\/h/);
+});
