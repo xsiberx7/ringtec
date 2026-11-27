@@ -23,7 +23,7 @@ test("roving runtime uncertainty propagates repeated count, RPM, twist and packa
   assert.ok(Number.isFinite(output.nominal));
   assert.ok(Number.isFinite(output.combinedStandardUncertainty));
   assert.ok(output.combinedStandardUncertainty>0);
-  assert.equal(output.contributingInputCount,5);
+  assert.equal(output.contributingInputCount,6);
  }
  assert.equal(result.derivativeStability.runtimeMinutes.relativeStepFactors.length,5);
  assert.ok(Object.isFrozen(result)&&Object.isFrozen(result.outputs));
