@@ -13,6 +13,7 @@ const finiteResult = (value, name) => {
 };
 const whole = (value, name) => {
   const result = integerNumber(value, name);
+  if (!Number.isSafeInteger(result)) throw new Error(name + " güvenli tam sayı aralığında olmalıdır.");
   if (result <= 0) throw new Error(name + " sıfırdan büyük tam sayı olmalıdır.");
   return result;
 };

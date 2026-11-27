@@ -162,3 +162,30 @@ test("net cop mass is never mislabeled as gross team mass without tube tare", ()
   assert.equal(combined.saleableKgPerTeam, 180);
   assert.equal(Object.hasOwn(combined, "grossKgPerTeam"), false);
 });
+
+
+test("target production rejects spindle counts outside the safe integer range", () => {
+  const unsafeCount = Number.MAX_SAFE_INTEGER + 1;
+  assert.throws(() => ringTargetTeamPlan({
+    machineSpindleCount: unsafeCount,
+    activeSpindleCount: 1800,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  }), /güvenli tam sayı/);
+  assert.throws(() => ringTargetTeamPlan({
+    machineSpindleCount: unsafeCount,
+    activeSpindleCount: unsafeCount,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  }), /güvenli tam sayı/);
+  assert.throws(() => ringProductionRate({
+    activeSpindleCount: unsafeCount,
+    yarnTex: input.yarnTex,
+    spindleRpm: input.spindleRpm,
+    twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent,
+    wastePercent: input.wastePercent
+  }), /güvenli tam sayı/);
+});
