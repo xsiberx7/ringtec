@@ -38,24 +38,52 @@ export function ringTargetProductionPlan(input) {
   const wastePercent = percent(input.wastePercent, "Fire/kayıp senaryosu");
   if (wastePercent >= 100) throw new Error("Fire/kayıp yüzde 100'den küçük olmalıdır.");
 
-  const deliverySpeedMMin = ringDeliveryFromTwist(spindleRpm, twistTpm).deliverySpeedMMin;
-  const theoreticalKgPerHour = ringYarnProductionKgPerHour({ yarnTex, deliverySpeedMMin, spindleCount: activeSpindleCount, efficiencyPercent: 100 }).theoreticalKgPerHour;
-  const scenarioGrossKgPerHour = theoreticalKgPerHour * efficiencyPercent / 100;
-  const saleableKgPerHour = scenarioGrossKgPerHour * (1 - wastePercent / 100);
+  const deliverySpeedMMin = positiveResult(
+    ringDeliveryFromTwist(spindleRpm, twistTpm).deliverySpeedMMin,
+    "Çıkış hızı"
+  );
+  const theoreticalKgPerHour = positiveResult(
+    ringYarnProductionKgPerHour({
+      yarnTex, deliverySpeedMMin, spindleCount: activeSpindleCount, efficiencyPercent: 100
+    }).theoreticalKgPerHour,
+    "Teorik üretim"
+  );
+  const scenarioGrossKgPerHour = positiveResult(
+    theoreticalKgPerHour * efficiencyPercent / 100,
+    "Senaryo brüt üretimi"
+  );
+  const saleableKgPerHour = positiveResult(
+    scenarioGrossKgPerHour * (1 - wastePercent / 100),
+    "Satılabilir üretim"
+  );
   const remainingNetKg = Math.max(0, targetNetKg - currentNetKg);
   // A full cop net weight is already the saleable package mass; do not deduct process waste twice.
-  const saleableKgPerTeam = positiveResult(activeSpindleCount * fullCopNetGrams / 1000, "Takım net kütlesi");
-  const requiredCopCount = remainingNetKg === 0 ? 0 : requiredRingCopCountForTarget({ targetNetKg: remainingNetKg, netCopGrams: fullCopNetGrams });
+  const saleableKgPerTeam = positiveResult(
+    activeSpindleCount * fullCopNetGrams / 1000,
+    "Takım net kütlesi"
+  );
+  const requiredCopCount = remainingNetKg === 0 ? 0 : requiredRingCopCountForTarget({
+    targetNetKg: remainingNetKg, netCopGrams: fullCopNetGrams
+  });
   const requiredTeams = remainingNetKg === 0 ? 0 : Math.ceil(requiredCopCount / activeSpindleCount);
-  const plannedTeamNetKg = requiredTeams * saleableKgPerTeam;
-  const plannedSurplusKg = Math.max(0, plannedTeamNetKg - remainingNetKg);
-  const runtimeMinutes = remainingNetKg === 0 ? 0 : remainingNetKg / saleableKgPerHour * 60;
+  if (!Number.isSafeInteger(requiredTeams)) {
+    throw new Error("Gerekli takım sayısı güvenli tam sayı aralığında olmalıdır.");
+  }
+  const plannedTeamNetKg = finiteResult(requiredTeams * saleableKgPerTeam, "Planlanan takım net kütlesi");
+  const plannedSurplusKg = finiteResult(Math.max(0, plannedTeamNetKg - remainingNetKg), "Planlanan net fazlalık");
+  const runtimeMinutes = remainingNetKg === 0
+    ? 0
+    : positiveResult(remainingNetKg / saleableKgPerHour * 60, "Tahmini çalışma süresi");
+  const grossKgPerTeam = positiveResult(
+    activeSpindleCount * fullCopNetGrams / 1000,
+    "Takım brüt kütlesi"
+  );
 
   return Object.freeze({
     machineSpindleCount, activeSpindleCount, yarnTex, spindleRpm, twistTpm,
     deliverySpeedMMin, fullCopNetGrams, targetNetKg, currentNetKg,
     remainingNetKg, efficiencyPercent, wastePercent, theoreticalKgPerHour,
-    scenarioGrossKgPerHour, saleableKgPerHour, grossKgPerTeam: activeSpindleCount * fullCopNetGrams / 1000,
+    scenarioGrossKgPerHour, saleableKgPerHour, grossKgPerTeam,
     saleableKgPerTeam, requiredCopCount, requiredTeams, plannedSurplusKg, runtimeMinutes
   });
 }
