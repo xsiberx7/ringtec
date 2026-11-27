@@ -6,7 +6,7 @@ import { PERMANENT_CALCULATION_MODULES } from "../src/app/module-catalog.js";
 test("every permanent calculation module has a directly wired application route", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   const routeIds = new Set(
-    [...source.matchAll(/b\\.dataset\\.panel\\s*===\\s*"([^"]+)"/g)].map(match => match[1])
+    [...source.matchAll(/b\.dataset\.panel\s*===\s*"([^"]+)"/g)].map(match => match[1])
   );
   const moduleIds = PERMANENT_CALCULATION_MODULES.map(module => module.id);
 
@@ -14,13 +14,13 @@ test("every permanent calculation module has a directly wired application route"
   for (const id of moduleIds) {
     assert.ok(routeIds.has(id), `Permanent module "${id}" has no application route.`);
   }
-  assert.match(source, /function openPanel\\(name\\).*activatePanel\\(b\\)/s);
+  assert.match(source, /function openPanel\(name\).*activatePanel\(b\)/s);
 });
 
 test("navigation route IDs do not point to modules missing from the permanent catalog", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   const routeIds = new Set(
-    [...source.matchAll(/b\\.dataset\\.panel\\s*===\\s*"([^"]+)"/g)].map(match => match[1])
+    [...source.matchAll(/b\.dataset\.panel\s*===\s*"([^"]+)"/g)].map(match => match[1])
   );
   const moduleIds = new Set(PERMANENT_CALCULATION_MODULES.map(module => module.id));
 
