@@ -188,3 +188,8 @@ Filtre (Filter), Fitil/Roving'den ayrı ve korunması gereken mevcut modül olar
 ## Stage 219 — G 38 machine-width reference
 
 Added a read-only G 38 machine-width reference to the existing machine-geometry screen using the official Turkish V5 brochure (3236-v5 tr 2410), page 31: 660 mm at spindle center, 1,062 mm with doffer inside, 1,380 mm with doffer outside, and 1,586 mm with optional ROBOSpin. These are distinct published reference dimensions, not additive components or a substitute for the machine-specific order/layout drawing. The same source-qualified values are recorded in the immutable G 38 reference catalog. No calculation formula, default, or machine configuration assumption was introduced.
+
+
+## Stage 220 — G 38 ring, tube and DUI reference matrix
+
+Expose the existing source-recorded G 38 V5 page 31 options in the machine-geometry screen: ring diameters by 70/75 mm spindle gauge, tube-length ranges by gauge, general DUI 18/20 spindle-range notation, and the DUI 16 condition with LENA 28 plus a 34 mm ring. Preserve the brochure's parenthesized 54 mm ring notation for the 75 mm gauge. This is a read-only reference table, not a compatibility validator, default selection, or parts recommendation; exact installed configuration must be checked against machine order data and Rieter documentation.
