@@ -43,4 +43,9 @@ export function renderPermanentModuleNavigation(nav) {
     button.textContent = module.title;
     nav.append(button);
   }
+  const about = document.createElement("button");
+  about.type = "button";
+  about.dataset.panel = "about";
+  about.textContent = "Hakkında";
+  nav.append(about);
 }
