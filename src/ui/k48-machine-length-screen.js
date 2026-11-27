@@ -18,7 +18,24 @@ export function renderK48MachineLengthScreen(engine,app){
  <section id="k48-length-result" class="results" aria-live="polite" hidden></section>
  <section class="subpanel"><h3>K 48 makine genişliği referansları</h3><p class="hint">Kaynak: Rieter K 48 Türkçe V6 teknik broşürü, sayfa 31. Ayrı referans ölçüleridir; birbirine eklenmez ve yerleşim/servis boşluğu değildir.</p>
  <div class="table-wrap"><table><thead><tr><th>Referans</th><th>Ölçü</th></tr></thead><tbody><tr><td>İğ merkezi üzerinde</td><td>660 mm</td></tr><tr><td>Doffer içeride</td><td>1.062 mm</td></tr><tr><td>Doffer dışarıda</td><td>1.380 mm</td></tr><tr><td>ROBOspin ile</td><td>1.586 mm</td></tr></tbody></table></div>
- <p class="disclaimer">Makine uzunluğu, sipariş çizimi ve seri numarasına özel kurulu donanım doğrulanmadan bina yerleşimi için kullanılmamalıdır.</p></section></section>`;
+ <p class="disclaimer">Makine uzunluğu, sipariş çizimi ve seri numarasına özel kurulu donanım doğrulanmadan bina yerleşimi için kullanılmamalıdır.</p></section>
+ <section class="subpanel"><h3>K 48 teknik veri referansları</h3><p class="hint">Kaynak: Rieter K 48 Türkçe V6 broşürü, sayfa 31. Bu tablo referans bilgisidir; makine ayarı veya çalışma önerisi değildir.</p>
+ <div class="table-wrap"><table><thead><tr><th>Teknik başlık</th><th>Rieter V6 referansı</th></tr></thead><tbody>
+ <tr><td>İşlenebilir ham madde</td><td>Pamuk ≥ 27 mm; suni/sentetik elyaf ve karışımlar 51 mm'ye kadar</td></tr>
+ <tr><td>Standart iplik numarası · pamuk</td><td>29,5–3,7 tex · Nm 34–270 · Ne 20–160</td></tr>
+ <tr><td>Standart iplik numarası · suni/sentetik ve karışım</td><td>29,5–6 tex · Nm 34–169 · Ne 20–100</td></tr>
+ <tr><td>Opsiyonel pamuk iplik numarası</td><td>29,5–2,4 tex · Nm 34–423 · Ne 20–250</td></tr>
+ <tr><td>Büküm aralığı</td><td>200–3.000 T/m</td></tr>
+ <tr><td>Çekim · standart</td><td>8–130 mekanik · 8–80 teknolojik</td></tr>
+ <tr><td>Çekim · VARIOspin</td><td>6–250 mekanik</td></tr>
+ <tr><td>İğ devri / teslimat hızı</td><td>28.000 dev/dak'ya kadar / 40 m/dak'ya kadar</td></tr>
+ <tr><td>İğ sayısı</td><td>70 mm aralık: en fazla 1.824 · 75 mm aralık: en fazla 1.632</td></tr>
+ <tr><td>Bilezik çapı · 70 mm aralık</td><td>34 · 36 · 38 · 40 · 42 · 45 mm</td></tr>
+ <tr><td>Bilezik çapı · 75 mm aralık</td><td>42 · 45 · 48 · 51 · (54) mm</td></tr>
+ <tr><td>Masura boyu · 70 / 75 mm aralık</td><td>180–230 mm / 220–250 mm</td></tr>
+ <tr><td>DUI</td><td>DUI 18 / DUI 20; DUI 16 yalnız LENA 28 iğ ve 34 mm bilezik koşuluyla</td></tr>
+ </tbody></table></div>
+ <p class="disclaimer">Kaynak notu: V6 broşüründe standart mekanik çekim 8–130 kat olarak verilir; Rieter ürün sayfasında 8–120 kat değeri de yer alır. Kaynak/revizyon farkı korunmuştur; değerler tek bir aralıkta birleştirilmemiştir.</p></section></section>`;
  const form=app.querySelector("#k48-length-form"),error=app.querySelector("#k48-length-error"),output=app.querySelector("#k48-length-result");
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
  const raw=Object.fromEntries(new FormData(form).entries());
