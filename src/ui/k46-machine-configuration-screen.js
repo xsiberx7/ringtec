@@ -23,7 +23,7 @@ export function renderK46MachineConfigurationScreen(app) {
   <section class="subpanel"><h3>Kaynak ve hesaplama sınırı</h3>
     <p>Rieter LINK 69/2016, güncellenmiş K 46 modelinin 1.824 iğe kadar sunulduğunu belirtir. Bu değer azami iğ kapasitesi referansıdır; gerçek kurulu iğ sayısı değiştirilebilir.</p>
     <p class="disclaimer">K 46 makine uzunluğu hesabı bu ekranda yapılmaz. K 46'ya özgü makine nesli, iğ aralığı, ara tahrik ve uç ölçüleri doğrulanmadan K 48 sabit ölçüleri kullanılmaz. Yerleşim hesabında seri numarasına özel Rieter çizimi esas alınmalıdır.</p>
-    <p class="hint">Kaynak: <a href="https://www.suessen.com/fileadmin/user_upload/services/documents/customer-magazines/link/69/rieter-customer-magazine-link-no-69-79697-en.pdf" target="_blank" rel="noopener">Rieter LINK 69/2016 · K 46 ürün haberi</a>.</p>
+    <p class="hint">Kaynak: <a href="https://www.rieter.com/fileadmin/user_upload/services/documents/customer-magazines/link/69/rieter-customer-magazine-link-no-69-79697-en.pdf" target="_blank" rel="noopener">Rieter LINK 69/2016 · K 46 ürün haberi</a>.</p>
   </section>
 </section>`;
   const form = app.querySelector("#k46-configuration-form");
