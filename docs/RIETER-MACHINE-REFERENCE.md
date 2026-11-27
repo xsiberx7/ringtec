@@ -191,4 +191,4 @@ Bu yeni nesil kaynak kaydı, eski G 38 V5 kaynaklarını silmez veya onların ye
 
 **K 48 makine uzunluğu hesabı:** Resmî Türkçe V6 broşürünün 30. sayfasındaki uzunluk formülü uygulamada ayrı `rieter.k48.machine-length` hesabına bağlanmıştır. K 48 IMD uzunluğu 70 mm iğ aralığında 630 mm, 75 mm iğ aralığında 600 mm olarak tutulur. Sabit C1/C2/C3 değerleri emiş yönüne göre ayrı uygulanır. Tek taraflı emiş 1.440 iğ ile, çift taraflı emiş 1.296 iğden itibaren ve IMD ile sınırlandırılır. Broşür örneği 1.824 iğ, 70 mm, çift taraflı emiş, IMD ve C3 için 70.106 mm sonucunu verir. Bu sonuç geometri hesabıdır; yerleşim/servis boşluğu içermez.
 
-**Mevcut durum:** Bu kayıt kaynaklı referans dokümanıdır. K 48 uzunluk hesabı dışında bu referanslar makine varsayılanı, otomatik çalışma limiti veya preset olarak kullanılmaz.
+**Mevcut durum:** K 48 uzunluk hesabı yalnızca açık kullanıcı girdileriyle çalışır; makine varsayılanı veya preset kullanmaz. Henüz hesaplama motorunda makine varsayılanı, otomatik limit kontrolü veya preset olarak kullanılmaz. Diğer kaynak referansları otomatik çalışma limitine dönüştürülmez.
