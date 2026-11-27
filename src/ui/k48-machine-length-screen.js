@@ -38,8 +38,8 @@ export function renderK48MachineLengthScreen(engine,app){
  </tbody></table></div>
  <p class="disclaimer">Kaynak notu: V6 broşüründe standart mekanik çekim 8–130 kat olarak verilir; Rieter ürün sayfasında 8–120 kat değeri de yer alır. Kaynak/revizyon farkı korunmuştur; değerler tek bir aralıkta birleştirilmemiştir.</p></section></section>`;
  const form=app.querySelector("#k48-length-form"),error=app.querySelector("#k48-length-error"),output=app.querySelector("#k48-length-result");
- const countField=form.elements.spindleCount,gaugeField=form.elements.spindleGaugeMm;
- gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
+ const countField=form.elements?.spindleCount,gaugeField=form.elements?.spindleGaugeMm;
+ if(gaugeField&&countField)gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
  const raw=Object.fromEntries(new FormData(form).entries());
  const input={spindleCount:Number(raw.spindleCount),spindleGaugeMm:Number(raw.spindleGaugeMm),suctionConfiguration:raw.suctionConfiguration,endConfiguration:raw.endConfiguration,intermediateDrive:raw.intermediateDrive,rawMaterialCategory:raw.rawMaterialCategory,special144SpindleConfiguration:raw.special144SpindleConfiguration==="on"};
