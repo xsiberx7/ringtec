@@ -16,26 +16,27 @@ import { createRingYarnMassLengthCalculationDefinitions } from "./register-ring-
 import { createRingCopTargetCalculationDefinitions } from "./register-ring-cop-target-calculations.js";
 import { createG38MachineLengthCalculationDefinitions } from "./register-g38-machine-length-calculations.js";
 import { createG37MachineLengthCalculationDefinitions } from "./register-g37-machine-length-calculations.js";
-
+import { createK48MachineLengthCalculationDefinitions } from "./register-k48-machine-length-calculations.js";
 export function createRieterRingCalculationEngine() {
-  const engine = createCalculationEngine({ domain: "ring-spinning" });
-  const modules = [
-    { name: "roving", definitions: createRovingCalculationDefinitions() },
-    { name: "core-yarn", definitions: createCoreYarnCalculationDefinitions() },
-    { name: "reverse", definitions: createReverseCalculationDefinitions() },
-    { name: "skill", definitions: createSkillCalculationDefinitions() },
-    { name: "target-production", definitions: createTargetProductionCalculationDefinitions() },
-    { name: "drafting", definitions: createDraftingCalculationDefinitions() },
-    { name: "quality-indicator", definitions: createQualityIndicatorCalculationDefinitions() },
-    { name: "measurement-range", definitions: createMeasurementRangeCalculationDefinitions() },
-    { name: "ring-kinematics", definitions: createRingKinematicsCalculationDefinitions() },
-    { name: "balloon-geometry", definitions: createBalloonGeometryCalculationDefinitions() },
-    { name: "ring-package-geometry", definitions: createRingPackageGeometryCalculationDefinitions() },
-    { name: "ring-yarn-mass-length", definitions: createRingYarnMassLengthCalculationDefinitions() },
-    { name: "ring-cop-target", definitions: createRingCopTargetCalculationDefinitions() },
-    { name: "g37-machine-length", definitions: createG37MachineLengthCalculationDefinitions() },
-    { name: "g38-machine-length", definitions: createG38MachineLengthCalculationDefinitions() }
-  ];
-  engine.registerMany(flattenCalculationModules(modules));
-  return engine;
+ const engine=createCalculationEngine({domain:"ring-spinning"});
+ const modules=[
+  {name:"roving",definitions:createRovingCalculationDefinitions()},
+  {name:"core-yarn",definitions:createCoreYarnCalculationDefinitions()},
+  {name:"reverse",definitions:createReverseCalculationDefinitions()},
+  {name:"skill",definitions:createSkillCalculationDefinitions()},
+  {name:"target-production",definitions:createTargetProductionCalculationDefinitions()},
+  {name:"drafting",definitions:createDraftingCalculationDefinitions()},
+  {name:"quality-indicator",definitions:createQualityIndicatorCalculationDefinitions()},
+  {name:"measurement-range",definitions:createMeasurementRangeCalculationDefinitions()},
+  {name:"ring-kinematics",definitions:createRingKinematicsCalculationDefinitions()},
+  {name:"balloon-geometry",definitions:createBalloonGeometryCalculationDefinitions()},
+  {name:"ring-package-geometry",definitions:createRingPackageGeometryCalculationDefinitions()},
+  {name:"ring-yarn-mass-length",definitions:createRingYarnMassLengthCalculationDefinitions()},
+  {name:"ring-cop-target",definitions:createRingCopTargetCalculationDefinitions()},
+  {name:"g37-machine-length",definitions:createG37MachineLengthCalculationDefinitions()},
+  {name:"g38-machine-length",definitions:createG38MachineLengthCalculationDefinitions()},
+  {name:"k48-machine-length",definitions:createK48MachineLengthCalculationDefinitions()}
+ ];
+ engine.registerMany(flattenCalculationModules(modules));
+ return engine;
 }
