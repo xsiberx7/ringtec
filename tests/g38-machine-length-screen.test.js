@@ -59,3 +59,16 @@ test("G38 reference table remains horizontally readable on phone layouts", async
   assert.match(styles, /\.table-wrap\{max-width:100%;overflow-x:auto/);
   assert.match(styles, /\.table-wrap table\{width:100%;min-width:420px/);
 });
+
+
+test("G38 current Rieter FE and SE references remain distinct and source-qualified", async () => {
+  const source = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
+  assert.match(source, /G 38 teknik veri referansı · güncel Rieter kaynak/);
+  assert.match(source, /<td>İplik numarası<\/td><td>Ne 4,5–160<\/td><td>Ne 6,5–160<\/td>/);
+  assert.match(source, /<td>Büküm<\/td><td>200–3\.000 T\/m<\/td><td>400–3\.000 T\/m<\/td>/);
+  assert.match(source, /<td>Mekanik çekim<\/td><td>8–130<\/td><td>12–95<\/td>/);
+  assert.match(source, /<td>Teknolojik çekim<\/td><td>10–80<\/td><td>12–80<\/td>/);
+  assert.match(source, /<td>VARIOspin<\/td><td>6–250 \(opsiyon\)<\/td><td>—<\/td>/);
+  assert.match(source, /FE ve SE çekim aralıkları birbirinin yerine kullanılamaz/);
+  assert.match(source, /makine seçimi veya çalışma hedefi değildir/);
+});
