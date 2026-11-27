@@ -12,10 +12,12 @@ test("roving runtime uncertainty propagates repeated count, RPM, twist and packa
  const {calculateRovingRuntimeMeasurementUncertainty}=await import("../src/ui/roving-runtime-form.js");
  const e=createRieterRingCalculationEngine();
  const raw={rovingCount:"500",rovingUnit:"tex",yarnCount:"25",yarnUnit:"tex",grossBobbinGrams:"1250",cardboardTubeTareGrams:"80",spindleRpm:"18000",twistTpm:"800",machineSpindleCount:"1824",activeSpindleCount:"1800",remainingMode:"full",
- measurements_rovingCount:"499;500;501",measurements_yarnCount:"24,9;25;25,1",measurements_spindleRpm:"17990;18000;18010",measurements_twistTpm:"798;800;802",measurements_grossBobbinGrams:"1248;1250;1252"};
+ measurements_rovingCount:"499;500;501",measurements_yarnCount:"24,9;25;25,1",measurements_spindleRpm:"17990;18000;18010",measurements_twistTpm:"798;800;802",measurements_grossBobbinGrams:"1248;1250;1252",measurements_cardboardTubeTareGrams:"79;80;81"};
  const result=calculateRovingRuntimeMeasurementUncertainty(e,raw);
  assert.equal(result.method,"FIRST_ORDER_RSS_INDEPENDENT");
- assert.equal(result.inputs.length,5);
+ assert.equal(result.inputs.length,6);
+ assert.ok(result.inputs.some(input=>input.key==="cardboardTubeTareGrams"));
+ assert.ok(result.inputEffects.some(input=>input.key==="cardboardTubeTareGrams"));
  assert.deepEqual(Object.keys(result.outputs),["totalDraft","feedSpeedMPerMin","runtimeMinutes","machineConsumptionKgPerHour","packageLengthM"]);
  for(const output of Object.values(result.outputs)){
   assert.ok(Number.isFinite(output.nominal));
@@ -37,6 +39,9 @@ test("roving runtime uncertainty supports remaining package mass and validates m
  assert.throws(()=>calculateRovingRuntimeMeasurementUncertainty(e,{...raw,measurements_remainingNetRovingGrams:"585"}),/en az iki/);
  assert.throws(()=>calculateRovingRuntimeMeasurementUncertainty(e,{...raw,measurements_remainingNetRovingGrams:"585;0"}),/sıfırdan büyük/);
  assert.throws(()=>calculateRovingRuntimeMeasurementUncertainty(e,{...raw,measurements_remainingNetRovingGrams:""}),/en az bir tekrarlı/);
+ const zeroTare={...raw,remainingMode:"full",grossBobbinGrams:"1250",cardboardTubeTareGrams:"0",remainingNetRovingGrams:"",measurements_remainingNetRovingGrams:"",measurements_cardboardTubeTareGrams:"0,1;0,2;0,1"};
+ const zeroTareResult=calculateRovingRuntimeMeasurementUncertainty(e,zeroTare);
+ assert.ok(Number.isFinite(zeroTareResult.outputs.runtimeMinutes.combinedStandardUncertainty));
 });
 
 test("fitil calculation center exposes RING runtime and repeated-measurement analysis",async()=>{
