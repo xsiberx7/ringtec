@@ -36,7 +36,7 @@ test("K48 source discrepancies are retained instead of silently merged", async (
   assert.match(reference, /değerler ortalanmaz veya sessizce uzlaştırılmaz/);
 });
 
-test("published machine ranges are not used as automatic defaults or presets", async () => {
+test("editable 1,824 installed spindle defaults are separated from manufacturer-wide presets", async () => {
   const reference = await readFile(new URL("../docs/RIETER-MACHINE-REFERENCE.md", import.meta.url), "utf8");
   assert.match(reference, /Hiçbir değer hesaplama alanına otomatik doldurulmaz/);
   assert.match(reference, /Henüz hesaplama motorunda makine varsayılanı/);
