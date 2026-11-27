@@ -911,3 +911,15 @@ Extend the K 48 phone screen with a source-bound technical reference table from 
 ## Stage 224 — K 46 official HPS 25 spindle component reference
 
 Add the official Rieter HPS 25 spindle brochure as a separate, source-qualified K 46 component reference. Record only the brochure's HPS 25 component data (Ne 20 and finer application, up to 25,000 rpm component speed, 18.5 mm wharve, DUI 18/20, tube length up to 230 mm) and its explicit K 46 compatibility listing. Clearly distinguish component maximum speed from complete-machine rated speed and distinguish model-family compatibility from proof of the spindle installed on a specific serial-numbered machine. Keep K 46 status PARTIAL_SOURCE_DATA; do not enable machine-specific calculations, create presets, or infer a K 46 speed limit. Add regression tests and preserve all K 46/K 48 source records.
+
+## Stage 225 — Android APK çevrimdışı web varlıklarının eksiksiz doğrulanması
+
+Android APK doğrulamasını uygulamanın çevrimdışı açılışı için gerekli tüm paketlenmiş web girdilerini kapsayacak şekilde genişlet. HTML giriş dosyası, web manifesti, service worker, ana JavaScript modülü, stil dosyası ve Capacitor yapılandırması APK içinde ayrı ayrı zorunlu olsun. Herhangi bir girdinin eksik olduğu durumlar için regresyon testleri ekle; paket kimliği ve boş APK kontrollerini koru. Android API 36 emülatöründe ağ kapalıyken uygulama başlatma duman testini de CI'da çalıştır. Bu aşama APK paket içeriği ve emülatörde süreç/etkinlik/pencere başlangıcını doğrular; fiziksel cihaz uyumluluğu veya imzalı dağıtım kabulü değildir.
+
+## Stage 226 — Android emülatör ekran görüntüsünde gerçek piksel içeriği doğrulaması
+
+Çevrimdışı emülatör duman testinde yalnızca ekran görüntüsü dosya boyutuna güvenme. PNG imzasını, gerekli başlık/veri/bitiş parçalarını, 8-bit RGB/RGBA biçimini, boyutları ve sıkıştırılmış piksel verisinin açılmasını doğrula. PNG satır filtrelerini çözerek uygulama görünümünün merkez bölgesinden örneklenmiş piksellerde yeterli renk çeşitliliği bulunduğunu kontrol et; tek renkli/boş ekranı başarısız say. Doğrulayıcı için geçerli içerik, tek renkli görüntü, yetersiz boyut ve bozuk PNG regresyon testleri ekle. Kontrol ekranın boş olmadığını gösteren görsel bir duman kontrolüdür; DOM, metin doğruluğu, hesaplama etkileşimi veya fiziksel cihaz davranışını kanıtlamaz.
+
+## Stage 227 — Android emülatöründe görünür çevrimdışı arayüz doğrulaması
+
+Android emülatörünü test öncesi açık/uyanık duruma getir, kilit ekranını kaldır, ekran parlaklığını etkinleştir ve uygulamanın ilk WebView çizimini bekle. Ekran görüntüsünü tekrar deneyerek yalnızca boyutunu değil gerçek piksel çeşitliliğini de doğrula. Görünür içerik oluşmazsa Android/WebView logcat tanılarını CI çıktısına ekle. Bu test tek başına DOM veya hesaplama etkileşimlerinin doğrulaması değildir; uygulamanın boş/siyah ekranla başarılı sayılmasını engelleyen bir emülatör duman kontrolüdür.
