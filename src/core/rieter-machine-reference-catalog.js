@@ -114,9 +114,9 @@ const REFERENCES = [
       {
         id: "k48-product-page",
         sourceType: "manufacturer-official-product-page",
-        title: "Compact-Spinning Machine K 48",
+        title: "Kompakt İplik Makinası K 48",
         url: "https://www.rieter.com/tr/ueruenler/sistemler/kompakt-iplikcilik-makinalari/kompakt-iplik-makinasi-k-48",
-        accessedAt: "2026-11-26",
+        accessedAt: "2026-11-27",
         specifications: [
           { key: "yarnCount", value: "Ne 20–160; Ne 250 optional", qualification: "product-page summary" },
           { key: "rawMaterialRange", value: "Cotton >27 mm; man-made fibers and blends up to 51 mm", qualification: "product-page summary; exact fiber/material suitability remains configuration-dependent" },

@@ -126,3 +126,18 @@ test("G38 source catalog is immutable and unknown models are not guessed", () =>
   assert.equal(getRieterRingMachineReference("K 48"), null);
   assert.throws(() => getRieterRingMachineReference(" "));
 });
+
+
+test("G38 current English and Turkish official product pages are cross-linked without merging FE and SE variants", () => {
+  const product = getRieterRingMachineReference("G38").sourceRecords
+    .find(({ id }) => id === "g38-product-page");
+  assert.equal(product.accessedAt, "2026-11-27");
+  assert.equal(product.localizedUrl, "https://www.rieter.com/tr/ueruenler/sistemler/ring-iplikcilik-makinasi/ring-iplik-makinasi-g-38-1");
+  assert.equal(product.url, "https://www.rieter.com/products/systems/ring-spinning-machines/ring-spinning-machine-g-38");
+  const fe = product.variants.find(({ id }) => id === "FE");
+  const se = product.variants.find(({ id }) => id === "SE");
+  assert.equal(fe.specifications.find(({ key }) => key === "yarnCount").value, "4.5–160");
+  assert.equal(se.specifications.find(({ key }) => key === "yarnCount").value, "6.5–160");
+  assert.equal(fe.specifications.find(({ key }) => key === "variospinDraft").value, "6–250");
+  assert.equal(se.specifications.some(({ key }) => key === "variospinDraft"), false);
+});

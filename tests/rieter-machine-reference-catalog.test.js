@@ -97,3 +97,15 @@ test("K46 official HPS 25 component evidence is not promoted to a machine operat
   assert.ok(hps.equipmentNotes.some(note => note.includes("compatibility table includes K 46")));
   assert.ok(k46.engineeringLimitations.some(note => note.includes("does not prove installed spindle identity")));
 });
+
+
+test("K48 current Turkish product-page record retains its distinct draft range", () => {
+  const k48 = getRieterCompactRingMachineReference("K 48");
+  const product = k48.sourceRecords.find(({ id }) => id === "k48-product-page");
+  const brochure = k48.sourceRecords.find(({ id }) => id === "k48-brochure-v6-tr");
+  assert.equal(product.title, "Kompakt İplik Makinası K 48");
+  assert.equal(product.accessedAt, "2026-11-27");
+  assert.match(product.url, /rieter.com\/tr\//);
+  assert.equal(product.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–120");
+  assert.equal(brochure.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–130");
+});
