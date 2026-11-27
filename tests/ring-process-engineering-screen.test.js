@@ -730,5 +730,5 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
 test("ring process screen requires an explicit active-spindle count",async()=>{
  const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
  assert.match(source,/name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ sayısı" required/);
- assert.doesNotMatch(source,/name="activeSpindleCount"[^>]*value="\\d+"/);
+ assert.doesNotMatch(source,/name="activeSpindleCount"[^>]*value="\d+"/);
 });
