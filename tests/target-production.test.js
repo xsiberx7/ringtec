@@ -30,7 +30,7 @@ test("pre-run plan calculates delivery, production, complete teams and runtime",
 
 test("target plan is available through the canonical Rieter RING engine", () => {
   const engine = createRieterRingCalculationEngine();
-  const result = engine.run("ring.production.target-plan.required-teams", input);
+  const result = engine.run("ring.production.target-plan.required-teams", { machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount, fullCopNetGrams: input.fullCopNetGrams, targetNetKg: input.targetNetKg, currentNetKg: input.currentNetKg });
   assert.equal(result.value, 6);
   assert.equal(result.inputs.activeSpindleCount, 1800);
   assert.match(result.formula, /ceil/);
@@ -88,4 +88,25 @@ test("target production rejects unsafe whole-team counts and overflowed team mas
   assert.throws(() => ringTargetProductionPlan({
     ...input, fullCopNetGrams: Number.MAX_VALUE
   }), /sonlu/);
+});
+
+
+test("canonical target production calculations accept only their required inputs", () => {
+  const engine = createRieterRingCalculationEngine();
+  const delivery = engine.run("ring.production.target-plan.delivery-speed", { spindleRpm: input.spindleRpm, twistTpm: input.twistTpm });
+  const theoretical = engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
+    machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent
+  });
+  assert.equal(delivery.value, 20);
+  assert.equal(theoretical.value, 43.2);
+  assert.throws(() => engine.run("ring.production.target-plan.delivery-speed", {
+    spindleRpm: input.spindleRpm, twistTpm: input.twistTpm, fullCopNetGrams: 1
+  }), /Unknown inputs/);
+  assert.throws(() => engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
+    machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent, targetNetKg: 1
+  }), /Unknown inputs/);
 });
