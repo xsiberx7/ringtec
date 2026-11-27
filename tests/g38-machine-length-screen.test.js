@@ -22,3 +22,15 @@ test("G38 machine-length screen is routed and precached for offline use", async 
   assert.match(serviceWorker, /\.\/src\/core\/g38-machine-length-calculations\.js/);
   assert.match(serviceWorker, /\.\/src\/core\/register-g38-machine-length-calculations\.js/);
 });
+
+
+test("G38 screen exposes brochure-backed machine width references without treating them as additive", async () => {
+  const source = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
+  assert.match(source, /Broşürde yayımlanan makine genişlikleri/);
+  assert.match(source, /İğ merkezi üzerinden<\/span><strong>660 mm/);
+  assert.match(source, /Dofer içeride<\/span><strong>1\.062 mm/);
+  assert.match(source, /Dofer dışarıda<\/span><strong>1\.380 mm/);
+  assert.match(source, /ROBOspin ile makine genişliği<\/span><strong>1\.586 mm/);
+  assert.match(source, /Bunlar farklı referans ölçüleridir; birbirine eklenmez/);
+  assert.match(source, /genişlik ölçüleri sayfa 31/);
+});
