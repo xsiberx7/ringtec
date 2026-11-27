@@ -11,3 +11,17 @@ test("G37 1200 economic variant is isolated from standard machine capacities",()
 test("G37 144-spindle minimum requires explicit special-order selection",()=>{const input={...base,spindleCount:144,suctionConfiguration:"single-sided",endConfiguration:"winder-link",intermediateDrive:"without-imd",special144SpindleConfiguration:true};assert.throws(()=>calculateRieterG37MachineLengthMm({...input,special144SpindleConfiguration:false}));assert.equal(calculateRieterG37MachineLengthMm(input).totalLengthMm,9220);});
 test("G37 calculator rejects unsupported capacities, enums and fractional counts",()=>{for(const patch of [{spindleCount:300},{spindleGaugeMm:72},{suctionConfiguration:"invalid"},{endConfiguration:"invalid"},{intermediateDrive:"invalid"},{spindleCount:1872}])assert.throws(()=>calculateRieterG37MachineLengthMm({...base,...patch}));});
 test("G37 machine-length equation is registered in canonical engine",()=>{const e=createRieterRingCalculationEngine();assert.equal(e.has("rieter.g37.machine-length"),true);assert.equal(e.run("rieter.g37.machine-length",base).value,70076);assert.equal(e.run("rieter.g37.machine-length",{machineVariant:"g37-1200",spindleCount:1200,spindleGaugeMm:70,suctionConfiguration:"single-sided",endConfiguration:"roboload",intermediateDrive:"without-imd"}).value,47185);});
+
+import { readFile } from "node:fs/promises";
+import { renderG37MachineLengthScreen } from "../src/ui/g37-machine-length-screen.js";
+test("G37 screen is routed and its source-qualified variants are visible",async()=>{
+ const source=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
+ const serviceWorker=await readFile(new URL("../service-worker.js",import.meta.url),"utf8");
+ assert.match(source,/dataset\.panel===\"g37-machine-length\"\)renderG37MachineLengthScreen/);
+ assert.match(serviceWorker,/\.\/src\/ui\/g37-machine-length-screen\.js/);
+ const app={innerHTML:"",querySelector:()=>({addEventListener(){}})};
+ renderG37MachineLengthScreen(createRieterRingCalculationEngine(),app);
+ assert.match(app.innerHTML,/G 37 1200 ekonomik varyant/);
+ assert.match(app.innerHTML,/Makine varyantı/);
+ assert.match(app.innerHTML,/V7 teknik broşürü/);
+});
