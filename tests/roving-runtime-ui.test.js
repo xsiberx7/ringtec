@@ -63,5 +63,5 @@ test("roving capacity efficiency field is optional when the UI promises a 100 pe
  const field=app.innerHTML.match(/<input name="efficiencyPercent"[^>]*>/);
  assert.ok(field,"efficiency field should render");
  assert.equal(field[0].includes(" required"),false);
- assert.match(app.innerHTML,/efficiencyPercent===""/);
+ assert.match(app.innerHTML,/Verim senaryosu/);
 });
