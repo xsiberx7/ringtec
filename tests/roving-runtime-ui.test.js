@@ -62,6 +62,6 @@ test("roving capacity efficiency field is optional when the UI promises a 100 pe
  renderRovingCalculationsScreen(createRieterRingCalculationEngine(),app);
  const field=app.innerHTML.match(/<input name="efficiencyPercent"[^>]*>/);
  assert.ok(field,"efficiency field should render");
- assert.doesNotMatch(field[0],/\\brequired\\b/);
+ assert.equal(field[0].includes(" required"),false);
  assert.match(app.innerHTML,/efficiencyPercent===""/);
 });
