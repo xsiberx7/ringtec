@@ -34,7 +34,7 @@ test("balloon geometry rejects non-positive inputs", () => {
 
 test("balloon calculations are registered in the canonical engine", () => {
   const e = createRieterRingCalculationEngine(), g = { maxDiameterMm: 100, heightMm: 200 };
-  assert.equal(e.list().length, 110);
+  assert.equal(e.list().length, 111);
   assert.equal(e.run("ring.balloon.diameter-height-ratio", g).value, 0.5);
   assert.ok(Math.abs(e.run("ring.balloon.conical-envelope-slant-length", g).value - Math.hypot(0.2, 0.05)) < 1e-12);
   assert.ok(Math.abs(e.run("ring.balloon.conical-envelope-lateral-area", g).value - Math.PI * 0.05 * Math.hypot(0.2, 0.05)) < 1e-12);
