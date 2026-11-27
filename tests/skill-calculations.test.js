@@ -21,9 +21,12 @@ test('ring yarn twist conversion is consistent',()=>{
 });
 test('ring yarn twist coefficient exposes conventions and caveat',()=>{
  const x=twistCoefficient(20,800);
- assert.ok(Number.isFinite(x.alphaMetric));
- assert.ok(Number.isFinite(x.alphaEnglish));
- assert.ok(x.conventionNote.length>0);
+ const expectedMetric = 800 / Math.sqrt(1000 / 20);
+ const expectedEnglish = (800 / 39.3701) / Math.sqrt(590.5 / 20);
+ assert.ok(Math.abs(x.alphaMetric - expectedMetric) < 1e-12);
+ assert.ok(Math.abs(x.alphaEnglish - expectedEnglish) < 1e-12);
+ assert.ok(Math.abs(x.alphaMetric / x.alphaEnglish - 39.3701 * Math.sqrt(590.5 / 1000)) < 1e-12);
+ assert.match(x.conventionNote, /alpha_m = TPM \/ sqrt\(Nm\)/);
 });
 test('ring machine draft multiplication rejects empty and invalid inputs',()=>{
  assert.equal(multiplyDrafts([2,3,4]),24);
