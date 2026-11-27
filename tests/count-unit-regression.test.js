@@ -22,8 +22,15 @@ test("Tex conversion reference anchors remain stable", () => {
   assert.equal(fromTex(59.05, "Ne"), 10);
 });
 
+test("count conversion accepts numeric text and Turkish decimal commas", () => {
+  assert.equal(toTex("10", "Ne"), 59.05);
+  assert.equal(toTex("10,0", "Nm"), 100);
+  assert.equal(fromTex("59,05", "Ne"), 10);
+  assert.equal(toTex(" 100 ", "Tex"), 100);
+});
+
 test("count conversion rejects invalid values and units", () => {
-  for (const value of [0, -1, NaN, Infinity, -Infinity, null]) {
+  for (const value of [0, -1, NaN, Infinity, -Infinity, null, undefined, "", "  ", "abc", "1,2,3", true, {}]) {
     assert.throws(() => toTex(value, "Tex"));
     assert.throws(() => fromTex(value, "Tex"));
   }
