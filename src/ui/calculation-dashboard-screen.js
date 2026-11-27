@@ -85,7 +85,7 @@ export function renderCalculationDashboardScreen(app, openPanel) {
       </section>
       <p class="disclaimer">Genel hesaplamalar herhangi bir makine modeli seçmeden çalışır. Makineye özel sonuçlar yalnızca ilgili model, seçenekler ve teknik kaynak doğrulandığında kullanılmalıdır. Girilmeyen makine değerleri otomatik varsayılmaz.</p>
     </section>`;
-  const searchInput = app.querySelector("#dashboard-search-input");
+  const searchInput = app.querySelector?.("#dashboard-search-input");
   if (searchInput) {
     searchInput.addEventListener("input", () => filterDashboardModules(app, searchInput.value));
   }
