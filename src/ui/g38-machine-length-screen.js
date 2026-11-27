@@ -60,8 +60,8 @@ export function renderG38MachineLengthScreen(engine, app) {
   </section>
   <form id="g38-length-form" novalidate>
     <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
-      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="İğ sayısı" required></label>
-      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70">70 mm</option><option value="75">75 mm</option></select></label>
+      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" max="1824" step="48" inputmode="numeric" value="1824" required></label>
+      <p class="hint">Başlangıç iğ sayısı: 1.824 (70 mm). Alan düzenlenebilir; 75 mm aralıkta üst sınır 1.632 iğdir.</p>\n      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70" selected>70 mm</option><option value="75">75 mm</option></select></label>
     </div><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (Rieter broşüründe yalnızca talep üzerine)</label></fieldset>
     <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
       <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
@@ -80,6 +80,8 @@ export function renderG38MachineLengthScreen(engine, app) {
   const form = app.querySelector("#g38-length-form");
   const error = app.querySelector("#g38-length-error");
   const output = app.querySelector("#g38-length-result");
+  const countField=form.elements.spindleCount,gaugeField=form.elements.spindleGaugeMm;
+  gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
   form.addEventListener("submit", event => {
     event.preventDefault();
     error.hidden = true;
