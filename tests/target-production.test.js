@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { ringTargetProductionPlan } from "../src/core/target-production-calculations.js";
+import { ringTargetProductionPlan, ringProductionRate, ringTargetTeamPlan } from "../src/core/target-production-calculations.js";
 
 const input = {
   machineSpindleCount: 1824,
@@ -31,7 +31,7 @@ test("pre-run plan calculates delivery, production, complete teams and runtime",
 
 test("target plan is available through the canonical Rieter RING engine", () => {
   const engine = createRieterRingCalculationEngine();
-  const result = engine.run("ring.production.target-plan.required-teams", input);
+  const result = engine.run("ring.production.target-plan.required-teams", { machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount, fullCopNetGrams: input.fullCopNetGrams, targetNetKg: input.targetNetKg, currentNetKg: input.currentNetKg });
   assert.equal(result.value, 6);
   assert.equal(result.inputs.activeSpindleCount, 1800);
   assert.match(result.formula, /ceil/);
@@ -89,4 +89,112 @@ test("target production rejects unsafe whole-team counts and overflowed team mas
   assert.throws(() => ringTargetProductionPlan({
     ...input, fullCopNetGrams: Number.MAX_VALUE
   }), /sonlu/);
+});
+
+
+test("canonical target production calculations accept only their required inputs", () => {
+  const engine = createRieterRingCalculationEngine();
+  const delivery = engine.run("ring.production.target-plan.delivery-speed", { spindleRpm: input.spindleRpm, twistTpm: input.twistTpm });
+  const theoretical = engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
+    activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent
+  });
+  assert.equal(delivery.value, 20);
+  assert.equal(theoretical.value, 43.2);
+  assert.throws(() => engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
+    machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent
+  }), /Unknown inputs/);
+  assert.throws(() => engine.run("ring.production.target-plan.delivery-speed", {
+    spindleRpm: input.spindleRpm, twistTpm: input.twistTpm, fullCopNetGrams: 1
+  }), /Unknown inputs/);
+  assert.throws(() => engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
+    activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent, targetNetKg: 1
+  }), /Unknown inputs/);
+});
+
+test("production-rate calculation needs no cop or target-plan placeholders", () => {
+  const rate = ringProductionRate({
+    activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex,
+    spindleRpm: input.spindleRpm,
+    twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent,
+    wastePercent: input.wastePercent
+  });
+  assert.equal(rate.deliverySpeedMMin, 20);
+  assert.equal(rate.theoreticalKgPerHour, 43.2);
+  assert.ok(Math.abs(rate.scenarioGrossKgPerHour - 36.72) < 1e-10);
+  assert.ok(Math.abs(rate.saleableKgPerHour - 36.3528) < 1e-10);
+});
+
+test("cop and team planning needs no yarn, spindle-speed or efficiency placeholders", () => {
+  const plan = ringTargetTeamPlan({
+    machineSpindleCount: input.machineSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  });
+  assert.equal(plan.remainingNetKg, 901);
+  assert.equal(plan.saleableKgPerTeam, 180);
+  assert.equal(plan.requiredCopCount, 9010);
+  assert.equal(plan.requiredTeams, 6);
+  assert.equal(plan.plannedSurplusKg, 179);
+});
+
+
+test("net cop mass is never mislabeled as gross team mass without tube tare", () => {
+  const team = ringTargetTeamPlan({
+    machineSpindleCount: input.machineSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  });
+  assert.equal(team.saleableKgPerTeam, 180);
+  assert.equal(Object.hasOwn(team, "grossKgPerTeam"), false);
+  const combined = ringTargetProductionPlan(input);
+  assert.equal(combined.saleableKgPerTeam, 180);
+  assert.equal(Object.hasOwn(combined, "grossKgPerTeam"), false);
+});
+
+
+test("target production rejects spindle counts outside the safe integer range", () => {
+  const unsafeCount = Number.MAX_SAFE_INTEGER + 1;
+  assert.throws(() => ringTargetTeamPlan({
+    machineSpindleCount: unsafeCount,
+    activeSpindleCount: 1800,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  }), /güvenli tam sayı/);
+  assert.throws(() => ringTargetTeamPlan({
+    machineSpindleCount: unsafeCount,
+    activeSpindleCount: unsafeCount,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  }), /güvenli tam sayı/);
+  assert.throws(() => ringProductionRate({
+    activeSpindleCount: unsafeCount,
+    yarnTex: input.yarnTex,
+    spindleRpm: input.spindleRpm,
+    twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent,
+    wastePercent: input.wastePercent
+  }), /güvenli tam sayı/);
+});
+
+
+test("canonical team-mass calculation rejects spindle counts outside the safe integer range", () => {
+  const engine = createRieterRingCalculationEngine();
+  assert.throws(() => engine.run("ring.production.target-plan.net-kg-per-team", {
+    activeSpindleCount: Number.MAX_SAFE_INTEGER + 1,
+    fullCopNetGrams: input.fullCopNetGrams
+  }), /exceeds its maximum/);
 });
