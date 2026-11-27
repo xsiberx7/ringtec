@@ -148,7 +148,7 @@ test("G38 spindle-count capacity follows the selected 70 mm or 75 mm gauge", () 
     ...base, spindleCount: 1632, spindleGaugeMm: 75
   }));
   assert.throws(() => calculateRieterG38MachineLengthMm({
-    ...base, spindleCount: 1632, spindleGaugeMm: 70
+    ...base, spindleCount: 1872, spindleGaugeMm: 70
   }), /İğ sayısı/);
   assert.throws(() => calculateRieterG38MachineLengthMm({
     ...base, spindleCount: 1680, spindleGaugeMm: 75
