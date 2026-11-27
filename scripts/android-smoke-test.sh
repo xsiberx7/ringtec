@@ -12,6 +12,11 @@ fi
 
 adb wait-for-device
 adb install -r "$APK"
+
+# Verify that the app starts from its packaged Capacitor assets without network access.
+# The emulator is disposable in CI, so connectivity does not need to be restored.
+adb shell svc wifi disable
+adb shell svc data disable
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
 
@@ -25,7 +30,7 @@ for attempt in $(seq 1 30); do
 done
 
 if [[ -z "$PID" ]]; then
-  echo "RINGTEX uygulama süreci başlatılamadı." >&2
+  echo "RINGTEX uygulama süreci çevrimdışı başlatılamadı." >&2
   adb logcat -d -t 1200
   exit 1
 fi
@@ -46,14 +51,14 @@ fi
 adb exec-out screencap -p > "$SCREENSHOT"
 SCREEN_BYTES="$(wc -c < "$SCREENSHOT")"
 if [[ "$SCREEN_BYTES" -lt 10000 ]]; then
-  echo "RINGTEX ekran görüntüsü beklenenden küçük: ${SCREEN_BYTES} bayt" >&2
+  echo "RINGTEX çevrimdışı ekran görüntüsü beklenenden küçük: ${SCREEN_BYTES} bayt" >&2
   exit 1
 fi
 
 APP_LOG="$(adb logcat --pid="$PID" -d -t 2000)"
 if grep -E "FATAL EXCEPTION|Fatal signal|Process .* has died" <<< "$APP_LOG"; then
-  echo "RINGTEX başlatma sırasında uygulama hatası algılandı." >&2
+  echo "RINGTEX çevrimdışı başlatma sırasında uygulama hatası algılandı." >&2
   exit 1
 fi
 
-echo "RINGTEX Android emulator smoke test başarılı: APK kuruldu, ana etkinlik/pencere öne geldi, ekran görüntüsü üretildi (${SCREEN_BYTES} bayt) ve uygulama süreci çökmedi."
+echo "RINGTEX Android emulator offline smoke test başarılı: ağ kapalıyken APK kuruldu, uygulama etkinliği/penceresi açıldı, ekran görüntüsü üretildi (${SCREEN_BYTES} bayt) ve süreç çökmedi."
