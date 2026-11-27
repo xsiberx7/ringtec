@@ -900,3 +900,9 @@ Rieter G 37 Türkçe V7 broşürü sayfa 27'de yayımlanan 70/75 mm iğ aralığ
 ## Stage 222 — K 48 source-bound machine-length calculator
 
 Add the K 48 machine-length calculation from the official Turkish V6 brochure 3237-v6, page 30. Preserve K 48-specific IMD dimensions: 630 mm at 70 mm gauge and 600 mm at 75 mm gauge. Keep C1/C2/C3 fixed lengths and single-/double-sided suction values from the brochure. Enforce 70/75 mm gauge capacities, single-sided suction up to 1,440 spindles, double-sided suction from 1,296 spindles with IMD, and no-IMD limits by gauge/material. Register in the canonical engine, add a phone-usable screen and offline cache resources, record geometry/width data in the source-versioned K48 catalog, and verify the brochure example (1,824 spindles, 70 mm, double-sided, IMD, winder link = 70,106 mm). Do not reuse G37/G38 IMD assumptions.
+
+
+
+## Stage 223 — K 48 complete technical reference panel
+
+Extend the K 48 phone screen with a source-bound technical reference table from the official Turkish V6 brochure, page 31: material/fiber length, cotton and man-made/blend yarn-count ranges, optional cotton count, twist, standard and VARIOspin draft, spindle speed, delivery speed, gauge-specific spindle capacity, ring diameters, tube lengths and DUI/LENA 28 compatibility. Preserve the V6 brochure's 8–130 mechanical draft value and explicitly note that the current product page states 8–120; do not silently reconcile source/revision differences. Keep all values informational and do not turn them into machine presets or operating recommendations. Correct the dashboard group heading CSS selector to match the rendered h4 element and add regression assertions for the K48 technical panel.
