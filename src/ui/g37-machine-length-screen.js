@@ -40,6 +40,24 @@ export function renderG37MachineLengthScreen(engine,app){
  </tbody></table></div>
  <p class="disclaimer">Genişlik değerleri birbirine eklenmez; farklı makine/ekipman durumlarının ayrı referanslarıdır. Bilezik, masura ve iğ seçimi gerçek makine sipariş çizimi, seri numarası ve kurulu opsiyonlarla ayrıca doğrulanmalıdır. Bu tablo bina yerleşim boşluklarını veya servis açıklıklarını içermez.</p>
  </section>
+ <section class="subpanel" aria-labelledby="g37-technical-reference-heading">
+ <h3 id="g37-technical-reference-heading">G 37 teknik veri referansları</h3>
+ <p class="hint">Kaynak: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 27. Değerler kaynakta yayımlanan teknik referanslardır; makine ayarı, çalışma hedefi veya otomatik limit değildir.</p>
+ <div class="table-wrap"><table><thead><tr><th>Teknik başlık</th><th>G 37 V7 referansı</th></tr></thead><tbody>
+ <tr><td>Ham madde uzunluğu</td><td>63 mm'ye kadar pamuk, suni/sentetik elyaf ve karışımlar</td></tr>
+ <tr><td>İplik numarası · pamuk</td><td>90–3,7 tex · Nm 11–270 · Ne 6,5–160</td></tr>
+ <tr><td>İplik numarası · karışım ve suni/sentetik</td><td>60–3,7 tex · Nm 17–270 · Ne 10–160</td></tr>
+ <tr><td>Büküm aralığı</td><td>400–3.000 T/m</td></tr>
+ <tr><td>Çekim</td><td>12–95 mekanik · 12–80 teknolojik</td></tr>
+ <tr><td>İğ sayısı</td><td>70 mm: en fazla 1.824 · 75 mm: en fazla 1.632 · seksiyon başına 48</td></tr>
+ <tr><td>İğ devri</td><td>HPS 28 / LENA 28 ile 28.000 dev/dak'ya kadar; iğ ve paket uygunluğu doğrulanmalıdır</td></tr>
+ <tr><td>Şebeke</td><td>380–440 V · 50/60 Hz</td></tr>
+ <tr><td>Basınçlı hava</td><td>Minimum besleme basıncı 7 bar</td></tr>
+ <tr><td>Gerekli vakum</td><td>50–200 Pa</td></tr>
+ </tbody></table></div>
+ <div class="notice"><strong>G 37 1200 ekonomik varyantı ayrı konfigürasyondur:</strong> 70 mm iğ aralığı, en fazla 1.200 iğ, Ne 20–80 (Ne 10–80 opsiyon), Novibra HPS 20 ile en fazla 20.000 dev/dak, invertörsüz tek taraflı emiş ve 55 kW ana motor. Bu değerler standart G 37 ile birleştirilmez.</div>
+ <p class="disclaimer">28.000 dev/dak değeri yalnızca HPS 28/LENA 28 donanımı için broşürde belirtilen üst değerdir. G 37 1200 için ayrı 20.000 dev/dak verisi geçerlidir. Gerçek makinenin seri numarası, kurulu iğ tipi ve sipariş donanımı ayrıca doğrulanmalıdır.</p>
+ </section>
  <p class="disclaimer">Makine uzunluğu kaynağı: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 26. G 37 1200 ekonomik varyantı genel G 37 maksimumlarıyla karıştırılmaz. 144 iğ yalnızca talep üzerine belirtilmiştir. Uzunluk sonucu bina yerleşim boşluklarını ve müşteri özel ekipmanlarını kapsamaz.</p></section>`;
  const form=app.querySelector("#g37-length-form"),error=app.querySelector("#g37-length-error"),output=app.querySelector("#g37-length-result");
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
