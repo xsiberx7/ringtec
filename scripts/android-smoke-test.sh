@@ -16,7 +16,9 @@ adb install -r "$APK"
 # Verify that the app starts from its packaged Capacitor assets without network access.
 # The emulator is disposable in CI, so connectivity does not need to be restored.
 adb shell svc wifi disable
-adb shell svc data disable
+if ! adb shell svc data disable; then
+  echo "Emülatörde mobil veri servisi bulunmuyor; Wi-Fi kapalı olduğundan ağsız test devam ediyor."
+fi
 adb shell svc power stayon true
 adb shell settings put system screen_brightness_mode 0
 adb shell settings put system screen_brightness 255
