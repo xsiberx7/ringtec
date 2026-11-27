@@ -113,7 +113,7 @@ The canonical Rieter RING engine currently registers 105 calculation definitions
 Priority gaps for subsequent implementation/review:
 - Package build and winding geometry: diameter growth, package density profile, winding length/angle and traverse relationships; source-gated until package and winding-system documentation is available.
 - Drafting-zone distribution: break/main/total draft and roller/apron setting calculations; source-gated to the exact drafting arrangement and Rieter manual.
-- Production-loss decomposition: end-break, piecing, doffing, restart and stoppage scenarios, separately parameterized and based on entered measurements.
+- Time-loss decomposition (**Implemented core, Stage 217**): one-off end-break/piecing, doffing, cleaning/maintenance and other stoppage-minute scenarios; available time and theoretical lost output are calculated from user-entered kg/h. This does not classify measured quality/material losses or persist operational records. Detailed cause-specific production/yarn loss models remain measurement- and method-gated.
 - Roving and component material balance: shift/day/target-batch input demand, waste split and bobbin-change interval; generic balance can be implemented, while machine-specific values remain explicit inputs.
 - Balloon/traveller mechanics: actual traveller speed, balloon diameter/shape, yarn tension and friction require measured traveller speed or validated physical/empirical models. Spindle RPM multiplied by ring circumference is only a reference peripheral speed, not actual traveller speed.
 - Energy, power and specific energy are not in the current RING calculation engine and must not be inferred without measured machine power/energy data.
