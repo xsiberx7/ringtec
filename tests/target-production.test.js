@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { ringTargetProductionPlan } from "../src/core/target-production-calculations.js";
+import { ringTargetProductionPlan, ringProductionRate, ringTargetTeamPlan } from "../src/core/target-production-calculations.js";
 
 const input = {
   machineSpindleCount: 1824,
@@ -109,4 +109,35 @@ test("canonical target production calculations accept only their required inputs
     yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
     efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent, targetNetKg: 1
   }), /Unknown inputs/);
+});
+
+test("production-rate calculation needs no cop or target-plan placeholders", () => {
+  const rate = ringProductionRate({
+    machineSpindleCount: input.machineSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex,
+    spindleRpm: input.spindleRpm,
+    twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent,
+    wastePercent: input.wastePercent
+  });
+  assert.equal(rate.deliverySpeedMMin, 20);
+  assert.equal(rate.theoreticalKgPerHour, 43.2);
+  assert.ok(Math.abs(rate.scenarioGrossKgPerHour - 36.72) < 1e-10);
+  assert.ok(Math.abs(rate.saleableKgPerHour - 36.3528) < 1e-10);
+});
+
+test("cop and team planning needs no yarn, spindle-speed or efficiency placeholders", () => {
+  const plan = ringTargetTeamPlan({
+    machineSpindleCount: input.machineSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
+    fullCopNetGrams: input.fullCopNetGrams,
+    targetNetKg: input.targetNetKg,
+    currentNetKg: input.currentNetKg
+  });
+  assert.equal(plan.remainingNetKg, 901);
+  assert.equal(plan.saleableKgPerTeam, 180);
+  assert.equal(plan.requiredCopCount, 9010);
+  assert.equal(plan.requiredTeams, 6);
+  assert.equal(plan.plannedSurplusKg, 179);
 });
