@@ -25,9 +25,9 @@ test("G37 screen is routed and its source-qualified variants are visible",async(
  assert.match(app.innerHTML,/Makine varyantı/);
  assert.match(app.innerHTML,/name="spindleCount" type="number" min="144" max="1824" step="48" value="1824"/);
  assert.match(app.innerHTML,/name="spindleGaugeMm" required><option value="70" selected>70 mm/);
- assert.match(app.innerHTML,/Başlangıç iğ sayısı: 1\\.824/);
- assert.match(app.innerHTML,/variantField\\.addEventListener\\("change"/);
- assert.match(app.innerHTML,/gaugeField\\.addEventListener\\("change"/);
+ assert.ok(app.innerHTML.includes("Başlangıç iğ sayısı: 1.824 (70 mm)"));
+ assert.ok(app.innerHTML.includes('variantField.addEventListener("change"'));
+ assert.ok(app.innerHTML.includes('gaugeField.addEventListener("change"'));
  assert.match(app.innerHTML,/V7 teknik broşürü/);
  assert.match(app.innerHTML,/İnvertör bilgisi ara tahrik \(IMD\) ile aynı şey değildir/);
 });
