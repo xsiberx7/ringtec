@@ -6,7 +6,7 @@ const machineInputs = () => [n("machineSpindleCount", 1, { integer: true }), n("
 const teamInputs = () => [...machineInputs(), n("fullCopNetGrams"), n("targetNetKg"), n("currentNetKg", 0)];
 const remainingInputs = () => [n("targetNetKg"), n("currentNetKg", 0)];
 const perTeamInputs = () => [n("activeSpindleCount", 1, { integer: true }), n("fullCopNetGrams")];
-const rateInputs = () => [...machineInputs(), n("yarnTex"), n("spindleRpm"), n("twistTpm"), pct("efficiencyPercent"), pct("wastePercent")];
+const rateInputs = () => [n("activeSpindleCount", 1, { integer: true }), n("yarnTex"), n("spindleRpm"), n("twistTpm"), pct("efficiencyPercent"), pct("wastePercent")];
 const runtimeInputs = () => [...rateInputs(), ...remainingInputs()];
 const deliveryInputs = () => [n("spindleRpm"), n("twistTpm")];
 const source = "RINGTEX engineering equations; verify RPM, twist, count and package assumptions against the exact Rieter RING model and yarn specification.";

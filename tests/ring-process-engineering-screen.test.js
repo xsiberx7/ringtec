@@ -736,7 +736,7 @@ test("ring process screen requires an explicit active-spindle count",async()=>{
 
 test("RING process production formulas no longer receive artificial cop and target placeholders", async () => {
  const source=await readFile(new URL("../src/ui/ring-process-engineering-screen.js",import.meta.url),"utf8");
- assert.match(source,/const rateInputs=\{machineSpindleCount:activeSpindleCount,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent\}/);
+ assert.match(source,/const rateInputs=\{activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent\}/);
  assert.match(source,/ring\.production\.target-plan\.delivery-speed",\{spindleRpm,twistTpm\}/);
  assert.doesNotMatch(source,/fullCopNetGrams:1,targetNetKg:1,currentNetKg:0/);
  assert.doesNotMatch(source,/\.\.\.common/);

@@ -38,7 +38,7 @@ export function calculateTargetProductionPlan(engine, raw) {
   const remainingInputs = { targetNetKg: values.targetNetKg, currentNetKg: values.currentNetKg };
   const perTeamInputs = { activeSpindleCount: values.activeSpindleCount, fullCopNetGrams: values.fullCopNetGrams };
   const rateInputs = {
-    machineSpindleCount: values.machineSpindleCount, activeSpindleCount: values.activeSpindleCount,
+    activeSpindleCount: values.activeSpindleCount,
     yarnTex: values.yarnTex, spindleRpm: values.spindleRpm, twistTpm: values.twistTpm,
     efficiencyPercent: values.efficiencyPercent, wastePercent: values.wastePercent
   };

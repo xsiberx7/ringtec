@@ -24,7 +24,7 @@ function machineSpindleContext(input) {
 }
 // Production-rate calculations deliberately do not require cop or target-mass inputs.
 export function ringProductionRate(input) {
-  const { machineSpindleCount, activeSpindleCount } = machineSpindleContext(input);
+  const activeSpindleCount = whole(input.activeSpindleCount, "Aktif iğ sayısı");
   const yarnTex = positive(input.yarnTex, "İplik tex");
   const spindleRpm = positive(input.spindleRpm, "İğ devri");
   const twistTpm = positive(input.twistTpm, "Büküm TPM");
@@ -38,7 +38,7 @@ export function ringProductionRate(input) {
   }).theoreticalKgPerHour, "Teorik üretim");
   const scenarioGrossKgPerHour = positiveResult(theoreticalKgPerHour * efficiencyPercent / 100, "Senaryo brüt üretimi");
   const saleableKgPerHour = positiveResult(scenarioGrossKgPerHour * (1 - wastePercent / 100), "Satılabilir üretim");
-  return Object.freeze({ machineSpindleCount, activeSpindleCount, yarnTex, spindleRpm, twistTpm, deliverySpeedMMin,
+  return Object.freeze({ activeSpindleCount, yarnTex, spindleRpm, twistTpm, deliverySpeedMMin,
     efficiencyPercent, wastePercent, theoreticalKgPerHour, scenarioGrossKgPerHour, saleableKgPerHour });
 }
 // Cop/team planning deliberately does not require spindle speed, yarn count or efficiency.

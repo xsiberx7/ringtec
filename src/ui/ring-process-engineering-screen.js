@@ -18,7 +18,7 @@ export function calculateRingProcessChain(engine, input) {
  const wastePercent=read(input.wastePercent,"Fire yüzdesi",true);
  if(!Number.isInteger(activeSpindleCount)) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
  if(efficiencyPercent>100||wastePercent>=100) throw new Error("Verim 0–100, fire 0–100 aralığında ve fire 100'den küçük olmalıdır.");
- const rateInputs={machineSpindleCount:activeSpindleCount,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent};
+ const rateInputs={activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent};
  const delivery=engine.run("ring.production.target-plan.delivery-speed",{spindleRpm,twistTpm});
  const theoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",rateInputs);
  const saleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",rateInputs);

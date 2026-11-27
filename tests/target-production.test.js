@@ -96,17 +96,22 @@ test("canonical target production calculations accept only their required inputs
   const engine = createRieterRingCalculationEngine();
   const delivery = engine.run("ring.production.target-plan.delivery-speed", { spindleRpm: input.spindleRpm, twistTpm: input.twistTpm });
   const theoretical = engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
-    machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
     yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
     efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent
   });
   assert.equal(delivery.value, 20);
   assert.equal(theoretical.value, 43.2);
+  assert.throws(() => engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
+    machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount,
+    yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
+    efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent
+  }), /Unknown inputs/);
   assert.throws(() => engine.run("ring.production.target-plan.delivery-speed", {
     spindleRpm: input.spindleRpm, twistTpm: input.twistTpm, fullCopNetGrams: 1
   }), /Unknown inputs/);
   assert.throws(() => engine.run("ring.production.target-plan.theoretical-kg-per-hour", {
-    machineSpindleCount: input.machineSpindleCount, activeSpindleCount: input.activeSpindleCount,
+    activeSpindleCount: input.activeSpindleCount,
     yarnTex: input.yarnTex, spindleRpm: input.spindleRpm, twistTpm: input.twistTpm,
     efficiencyPercent: input.efficiencyPercent, wastePercent: input.wastePercent, targetNetKg: 1
   }), /Unknown inputs/);
@@ -114,7 +119,6 @@ test("canonical target production calculations accept only their required inputs
 
 test("production-rate calculation needs no cop or target-plan placeholders", () => {
   const rate = ringProductionRate({
-    machineSpindleCount: input.machineSpindleCount,
     activeSpindleCount: input.activeSpindleCount,
     yarnTex: input.yarnTex,
     spindleRpm: input.spindleRpm,
