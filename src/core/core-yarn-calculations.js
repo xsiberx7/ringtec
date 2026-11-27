@@ -269,3 +269,46 @@ export function elastaneMassForTargetYarnKg(targetYarnKg,finalElastanePercent){
  const sheathKg=elastanePositiveResult(yarn*(1-share/100),"Gerekli kılıf miktarı");
  return {requiredElastaneKg,sheathKg};
 }
+
+
+// Maximum theoretical core-yarn output constrained by both available elastane and sheath fibre.
+// Elastane loss is applied to the gross elastane withdrawn; only the remainder is incorporated.
+export function elastaneInventoryYieldBalance({ elastaneStockKg, sheathStockKg, finalElastanePercent, elastaneLossPercent = 0 }) {
+  const elastaneStock = positive(elastaneStockKg, "Mevcut elastan kg");
+  const sheathStock = positive(sheathStockKg, "Mevcut kılıf lifi kg");
+  const share = percent(finalElastanePercent, "Nihai elastan yüzdesi");
+  const loss = percent(elastaneLossPercent, "Elastan kayıp yüzdesi");
+  if (share <= 0 || share >= 100) throw new Error("Nihai elastan yüzdesi yüzde 0 ile 100 arasında olmalıdır.");
+  if (loss >= 100) throw new Error("Elastan kayıp yüzdesi yüzde 100’den küçük olmalıdır.");
+
+  const usableElastane = elastaneStock * (1 - loss / 100);
+  const elastaneLimitedYarnKg = positiveResult(usableElastane / (share / 100), "Elastanla sınırlı nihai iplik");
+  const sheathLimitedYarnKg = positiveResult(sheathStock / (1 - share / 100), "Kılıf lifiyle sınırlı nihai iplik");
+  const maxYarnKg = Math.min(elastaneLimitedYarnKg, sheathLimitedYarnKg);
+  const elastaneInYarnKg = maxYarnKg * share / 100;
+  const elastaneGrossConsumedKg = elastaneInYarnKg / (1 - loss / 100);
+  const elastaneLossKg = elastaneGrossConsumedKg - elastaneInYarnKg;
+  const sheathConsumedKg = maxYarnKg - elastaneInYarnKg;
+  const epsilon = Math.max(1, elastaneStock, sheathStock) * 1e-12;
+  const elastaneRemainingKg = Math.max(0, elastaneStock - elastaneGrossConsumedKg);
+  const sheathRemainingKg = Math.max(0, sheathStock - sheathConsumedKg);
+  const elastaneIsLimit = Math.abs(elastaneLimitedYarnKg - maxYarnKg) <= epsilon;
+  const sheathIsLimit = Math.abs(sheathLimitedYarnKg - maxYarnKg) <= epsilon;
+
+  return {
+    elastaneStockKg: elastaneStock,
+    sheathStockKg: sheathStock,
+    finalElastanePercent: share,
+    elastaneLossPercent: loss,
+    maxYarnKg,
+    elastaneLimitedYarnKg,
+    sheathLimitedYarnKg,
+    limitingComponent: elastaneIsLimit && sheathIsLimit ? "both" : elastaneIsLimit ? "elastane" : "sheath",
+    elastaneGrossConsumedKg,
+    elastaneInYarnKg,
+    elastaneLossKg,
+    elastaneRemainingKg,
+    sheathConsumedKg,
+    sheathRemainingKg
+  };
+}
