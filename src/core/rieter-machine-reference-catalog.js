@@ -153,7 +153,18 @@ const REFERENCES = [
           { key: "mainsVoltage", value: "380–440", unit: "V" },
           { key: "mainsFrequency", value: "50 / 60", unit: "Hz" },
           { key: "compressedAirConsumption", value: "approx. 1.5 / 1.75 / 2", unit: "Nm³/h", qualification: "up to 1440 / 1632 / 1824 spindles respectively" },
-          { key: "requiredUnderpressureAtTransitionPoint", value: "50–200", unit: "Pa" }
+          { key: "requiredUnderpressureAtTransitionPoint", value: "50–200", unit: "Pa" },
+          { key: "intermediateDriveAt70mmGauge", value: 630, unit: "mm", qualification: "K 48 V6 machine-length diagram, page 30" },
+          { key: "intermediateDriveAt75mmGauge", value: 600, unit: "mm", qualification: "K 48 V6 machine-length diagram, page 30" },
+          { key: "machineWidthAtSpindleCenter", value: 660, unit: "mm" },
+          { key: "machineWidthDofferInside", value: 1062, unit: "mm" },
+          { key: "machineWidthDofferOutside", value: 1380, unit: "mm" },
+          { key: "machineWidthWithROBOSpin", value: 1586, unit: "mm", qualification: "optional ROBOspin" },
+          { key: "maximumSpindlesSingleSidedSuction", value: 1440, unit: "spindles" },
+          { key: "minimumSpindlesDoubleSidedSuction", value: 1296, unit: "spindles", qualification: "with IMD" },
+          { key: "fixedLengthC1", value: "5828 / 7284", unit: "mm", qualification: "single-sided / double-sided suction" },
+          { key: "fixedLengthC2", value: "5185 / 6641", unit: "mm", qualification: "single-sided / double-sided suction" },
+          { key: "fixedLengthC3", value: "4180 / 5636", unit: "mm", qualification: "single-sided / double-sided suction" }
         ],
         equipmentNotes: [
           "Wear-resistant sieve drum and Detect air-guide element",
