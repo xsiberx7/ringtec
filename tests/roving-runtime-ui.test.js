@@ -60,3 +60,14 @@ test("roving runtime screen requires explicit total and active spindle counts",a
  assert.match(source,/name="activeSpindleCount"[^>]*placeholder="Örn\. doğrulanmış iğ sayısı" required/);
  assert.doesNotMatch(source,/name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\d+"/);
 });
+
+test("RING fitil tüketimi uses editable spindle counts rather than a fixed machine count",()=>{
+ const e=createRieterRingCalculationEngine();
+ const base={rovingCount:"500",rovingUnit:"tex",yarnCount:"25",yarnUnit:"tex",grossBobbinGrams:"1250",cardboardTubeTareGrams:"80",spindleRpm:"18000",twistTpm:"800",remainingMode:"full"};
+ const a=calculateRovingRuntime(e,{...base,machineSpindleCount:"1824",activeSpindleCount:"900"});
+ const b=calculateRovingRuntime(e,{...base,machineSpindleCount:"1200",activeSpindleCount:"900"});
+ const c=calculateRovingRuntime(e,{...base,machineSpindleCount:"1200",activeSpindleCount:"450"});
+ assert.equal(a.machineConsumptionKgPerHour,b.machineConsumptionKgPerHour);
+ assert.ok(Math.abs(c.machineConsumptionKgPerHour*2-b.machineConsumptionKgPerHour)<1e-10);
+ assert.throws(()=>calculateRovingRuntime(e,{...base,machineSpindleCount:"900",activeSpindleCount:"901"}));
+});
