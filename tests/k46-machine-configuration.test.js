@@ -23,8 +23,19 @@ test("K46 spindle count rejects values outside the published maximum and non-int
 
 test("K46 configuration screen exposes editable 1,824 default and avoids unverified K48 geometry", async () => {
   const source = await readFile(new URL("../src/ui/k46-machine-configuration-screen.js", import.meta.url), "utf8");
-  assert.match(source, /name="spindleCount" type="number" min="1" max="1824" step="1" value="\\$\\{RIETER_K46_DEFAULT_SPINDLE_COUNT\\}"/);
+  assert.ok(source.includes('name="spindleCount" type="number" min="1" max="1824" step="1" value="${RIETER_K46_DEFAULT_SPINDLE_COUNT}"'));
   assert.match(source, /K 46 makine uzunluğu hesabı bu ekranda yapılmaz/);
   assert.match(source, /K 48 sabit ölçüleri kullanılmaz/);
   assert.match(source, /validateRieterK46SpindleCount/);
+});
+
+test("K46 configuration is available from navigation and works offline", async () => {
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  const navigation = await readFile(new URL("../src/app/module-catalog.js", import.meta.url), "utf8");
+  const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
+  assert.match(main, /renderK46MachineConfigurationScreen/);
+  assert.match(main, /dataset\.panel==="k46-machine-configuration"/);
+  assert.match(navigation, /id: "k46-machine-configuration"/);
+  assert.match(serviceWorker, /\.\/src\/ui\/k46-machine-configuration-screen\.js/);
+  assert.match(serviceWorker, /\.\/src\/core\/k46-machine-configuration\.js/);
 });
