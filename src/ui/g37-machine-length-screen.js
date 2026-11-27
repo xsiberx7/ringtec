@@ -15,6 +15,7 @@ export function renderG37MachineLengthScreen(engine,app){
  <label>Ara tahrik (IMD)<select name="intermediateDrive" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="with-imd">Var · 600 mm</option><option value="without-imd">Yok</option></select></label>
  <label>Ham madde grubu (standart G 37 için)<select name="rawMaterialCategory"><option value="" selected>Seçin</option><option value="cotton">%100 pamuk</option><option value="other">Diğer ham maddeler / karışımlar</option></select></label>
  </div></fieldset>
+ <p class="hint">G 37 1200 broşüründe emiş “invertörsüz tek taraflı” olarak belirtilir. İnvertör bilgisi ara tahrik (IMD) ile aynı şey değildir; makine sonu ve IMD seçeneklerini kendi makinenizin konfigürasyonuna göre seçin.</p>
  <button class="primary" type="submit">Makine uzunluğunu hesapla</button><p id="g37-length-error" class="error" role="alert" hidden></p></form>
  <section id="g37-length-result" class="results" aria-live="polite" hidden></section>
  <section class="subpanel" aria-labelledby="g37-geometry-reference-heading">
