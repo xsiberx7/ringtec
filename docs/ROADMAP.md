@@ -874,3 +874,8 @@ Güncel uygulama girişini, kalıcı modül kataloğunu, dokümantasyonu ve eri�
 ## Stage 217 — machine-independent production time-loss scenario
 
 Add a one-off scenario calculator that separates user-entered time losses for end breaks/piecing, doffing, cleaning/maintenance intervals and other stoppages. Calculate planned minutes, total downtime, available operating minutes, availability percentage and theoretical output difference using an explicitly entered kg/hour rate. Enforce that categorized downtime cannot exceed planned time; verify the time-to-mass closure and Turkish decimal-comma input. This is not a live production log, shift record, efficiency model, waste model or machine-specific limit calculator. Do not persist entered values.
+
+
+## Stage 218 — Rieter G 37 machine-length calculator
+
+Add the source-bound G 37 machine-length equation from official Turkish V7 brochure 3218-v7, p.26. Keep G 37's 1,632-spindle single-sided suction allowance separate from G 38's configuration constraints. Enforce double-sided suction from 1,296 spindles with IMD, no-IMD capacity by gauge/material, the on-request 144-spindle minimum, and the distinct G 37 1200 economic variant (1,200 spindles, 70 mm, single-sided, ROBOload, no IMD). Register the calculation in the canonical engine, expose a machine-specific screen, precache all new assets, and verify the equation against the brochure's 1,200-spindle example (47,185 mm) and the 1,824-spindle example (70,076 mm).
