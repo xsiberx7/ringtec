@@ -183,3 +183,8 @@ Filtre (Filter), Fitil/Roving'den ayrı ve korunması gereken mevcut modül olar
 ## Stage 218 — Rieter G 37 machine-length calculation
 
 **Implemented core, source-bound:** Rieter G 37 Turkish V7 brochure, document 3218-v7, page 26. The standard G 37 length equation is (L=(N/2\times g)+IMD+C), with IMD 600 mm when installed and C selected from the published suction/end configuration table. The standard G 37 capacity limits remain distinct from G 38: single-sided suction is documented up to 1,632 spindles; double-sided suction begins at 1,296 and requires IMD; without-IMD limits are 1,248 for all material groups and 1,440 only for 70 mm / 100% cotton. The brochure's 144-spindle minimum is on request and requires explicit selection. The separate G 37 1200 economic variant is constrained to the documented 1,200 spindle, 70 mm, single-sided, ROBOload, no-IMD configuration. These values must not be transferred to G 38 or other G 37 configurations. Service clearances and building layout remain outside the formula.
+
+
+## Stage 219 — G 38 machine-width reference
+
+Added a read-only G 38 machine-width reference to the existing machine-geometry screen using the official Turkish V5 brochure (3236-v5 tr 2410), page 31: 660 mm at spindle center, 1,062 mm with doffer inside, 1,380 mm with doffer outside, and 1,586 mm with optional ROBOSpin. These are distinct published reference dimensions, not additive components or a substitute for the machine-specific order/layout drawing. The same source-qualified values are recorded in the immutable G 38 reference catalog. No calculation formula, default, or machine configuration assumption was introduced.
