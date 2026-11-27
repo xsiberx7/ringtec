@@ -301,7 +301,7 @@ test("RING process screen distinguishes raw elastane dtex from final tex and sho
  assert.match(source,/Beslenen ham elastan \(dtex · isteğe bağlı\)/);
  assert.match(source,/Elastan çekim oranı/);
  assert.match(source,/Ham elastan teorik tüketimi/);
- assert.match(source,/Final tex giriş farkı/);
+ assert.match(source,/Nihai tex giriş farkı/);
 });
 
 
@@ -722,7 +722,7 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/Faktöriyel model kapanış farkı/);
  assert.match(source,/factorialEffectAnalysis/);
  assert.match(source,/threeWay/);
- assert.match(source,/Stage 202 proses zinciri kapanışı/);
+ assert.match(source,/202\\. aşama proses zinciri kapanışı/);
  assert.match(source,/Süre bazlı net kütle kapanışı/);
 });
 
