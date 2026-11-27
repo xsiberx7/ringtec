@@ -8,7 +8,7 @@ export function renderProductionTimeLossScreen(app){
  <label>Planlanan süre (saat)<input name="plannedHours" inputmode="decimal" placeholder="Örn. 8" required></label>
  <label>Teorik üretim hızı (kg/saat)<input name="theoreticalKgPerHour" inputmode="decimal" placeholder="Teorik kg/saat" required></label></div></fieldset>
  <fieldset><legend>2. Duruş süresi dağılımı</legend><p class="hint">Süreleri dakika olarak girin. Uygulanmayan kalemleri 0 bırakın.</p><div class="grid">
- <label>İplik kopuşu ve ekleme (dak)<input name="endBreakMinutes" inputmode="decimal" value="0"></label>
+ <label>İplik kopuşu bekleme (ekleme hariç, dak)<input name="endBreakMinutes" inputmode="decimal" value="0"></label>
  <label>Ekleme / yeniden başlatma (dak)<input name="piecingMinutes" inputmode="decimal" value="0"></label>
  <label>Takım çıkarma (dak)<input name="doffingMinutes" inputmode="decimal" value="0"></label>
  <label>Temizlik ve bakım arası (dak)<input name="cleaningMinutes" inputmode="decimal" value="0"></label>
