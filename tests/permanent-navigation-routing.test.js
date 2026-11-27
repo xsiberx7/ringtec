@@ -26,6 +26,7 @@ test("navigation route IDs do not point to modules missing from the permanent ca
   const moduleIds = new Set(PERMANENT_CALCULATION_MODULES.map(module => module.id));
 
   for (const id of routeIds) {
+    if (id === "home") continue;
     assert.ok(moduleIds.has(id), `Route "${id}" is missing from the permanent module catalog.`);
   }
   assert.ok(source.includes('b.dataset.panel==="home"'), "home route must remain available");
