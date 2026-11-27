@@ -81,8 +81,8 @@ export function renderG38MachineLengthScreen(engine, app) {
   const form = app.querySelector("#g38-length-form");
   const error = app.querySelector("#g38-length-error");
   const output = app.querySelector("#g38-length-result");
-  const countField=form.elements.spindleCount,gaugeField=form.elements.spindleGaugeMm;
-  gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
+  const countField=form.elements?.spindleCount,gaugeField=form.elements?.spindleGaugeMm;
+  if(gaugeField&&countField)gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
   form.addEventListener("submit", event => {
     event.preventDefault();
     error.hidden = true;
