@@ -17,6 +17,7 @@ import { renderG37MachineLengthScreen } from "../src/ui/g37-machine-length-scree
 test("G37 screen is routed and its source-qualified variants are visible",async()=>{
  const source=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
  const serviceWorker=await readFile(new URL("../service-worker.js",import.meta.url),"utf8");
+ const screenSource=await readFile(new URL("../src/ui/g37-machine-length-screen.js",import.meta.url),"utf8");
  assert.match(source,/dataset\.panel===\"g37-machine-length\"\)renderG37MachineLengthScreen/);
  assert.match(serviceWorker,/\.\/src\/ui\/g37-machine-length-screen\.js/);
  const app={innerHTML:"",querySelector:()=>({addEventListener(){}})};
@@ -26,8 +27,8 @@ test("G37 screen is routed and its source-qualified variants are visible",async(
  assert.match(app.innerHTML,/name="spindleCount" type="number" min="144" max="1824" step="48" value="1824"/);
  assert.match(app.innerHTML,/name="spindleGaugeMm" required><option value="70" selected>70 mm/);
  assert.ok(app.innerHTML.includes("Başlangıç iğ sayısı: 1.824 (70 mm)"));
- assert.ok(app.innerHTML.includes('variantField.addEventListener("change"'));
- assert.ok(app.innerHTML.includes('gaugeField.addEventListener("change"'));
+ assert.ok(screenSource.includes('variantField.addEventListener("change"'));
+ assert.ok(screenSource.includes('gaugeField.addEventListener("change"'));
  assert.match(app.innerHTML,/V7 teknik broşürü/);
  assert.match(app.innerHTML,/İnvertör bilgisi ara tahrik \(IMD\) ile aynı şey değildir/);
 });
