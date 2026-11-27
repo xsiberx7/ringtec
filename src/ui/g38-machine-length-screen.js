@@ -55,7 +55,7 @@ export function renderG38MachineLengthScreen(engine, app) {
     <p class="disclaimer">FE ve SE çekim aralıkları birbirinin yerine kullanılamaz. 28.000 dev/dak ve 40 m/dak broşür üst değerleridir; makine konfigürasyonunu, malzemeyi, ipliği veya çalışma hedefini doğrulamaz.</p>
     <aside class="notice" role="note" aria-label="Basınçlı hava kaynağı birim tutarsızlığı">
       <strong>Kaynak kontrol uyarısı · Basınçlı hava tüketimi</strong>
-      <p>Rieter G 38 Türkçe V5 broşüründe 1,5 / 1,75 / 2 değerleri <b>Nm³/s</b> olarak basılmıştır. Aynı üreticinin İngilizce V5 broşüründe aynı değerler <b>Nm³/h</b> olarak yer alır. Birimler arasında 3.600 kat fark bulunduğundan bu değerler bu uygulamada hesap girdisi veya tasarım kabulü olarak kullanılmaz. Makinenizin basınçlı hava ihtiyacı için seri numarasına uygun Rieter teknik dokümanını esas alın.
+      <p>Rieter G 38 Türkçe V5 broşüründe 1,5 / 1,75 / 2 değerleri <b>Nm³/s</b> olarak basılmıştır. Aynı üreticinin İngilizce ve Portekizce V5 broşürlerinde aynı değerler <b>Nm³/h</b> olarak yer alır. Birimler arasında 3.600 kat fark bulunduğundan bu değerler bu uygulamada hesap girdisi veya tasarım kabulü olarak kullanılmaz. Makinenizin basınçlı hava ihtiyacı için seri numarasına uygun Rieter teknik dokümanını esas alın.
     </aside>
   </section>
   <form id="g38-length-form" novalidate>
