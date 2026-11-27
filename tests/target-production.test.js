@@ -189,3 +189,12 @@ test("target production rejects spindle counts outside the safe integer range", 
     wastePercent: input.wastePercent
   }), /güvenli tam sayı/);
 });
+
+
+test("canonical team-mass calculation rejects spindle counts outside the safe integer range", () => {
+  const engine = createRieterRingCalculationEngine();
+  assert.throws(() => engine.run("ring.production.target-plan.net-kg-per-team", {
+    activeSpindleCount: Number.MAX_SAFE_INTEGER + 1,
+    fullCopNetGrams: input.fullCopNetGrams
+  }), /exceeds its maximum/);
+});

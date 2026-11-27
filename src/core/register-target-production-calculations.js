@@ -2,11 +2,12 @@ import { ringProductionRate, ringTargetTeamPlan } from "./target-production-calc
 import { ringDeliveryFromTwist } from "./core-yarn-calculations.js";
 const n = (name, min = Number.MIN_VALUE, extra = {}) => ({ name, type: "number", min, ...extra });
 const pct = name => n(name, 0, { max: 100 });
-const machineInputs = () => [n("machineSpindleCount", 1, { integer: true }), n("activeSpindleCount", 1, { integer: true })];
+const spindleCount = name => n(name, 1, { integer: true, max: Number.MAX_SAFE_INTEGER });
+const machineInputs = () => [spindleCount("machineSpindleCount"), spindleCount("activeSpindleCount")];
 const teamInputs = () => [...machineInputs(), n("fullCopNetGrams"), n("targetNetKg"), n("currentNetKg", 0)];
 const remainingInputs = () => [n("targetNetKg"), n("currentNetKg", 0)];
-const perTeamInputs = () => [n("activeSpindleCount", 1, { integer: true }), n("fullCopNetGrams")];
-const rateInputs = () => [n("activeSpindleCount", 1, { integer: true }), n("yarnTex"), n("spindleRpm"), n("twistTpm"), pct("efficiencyPercent"), pct("wastePercent")];
+const perTeamInputs = () => [spindleCount("activeSpindleCount"), n("fullCopNetGrams")];
+const rateInputs = () => [spindleCount("activeSpindleCount"), n("yarnTex"), n("spindleRpm"), n("twistTpm"), pct("efficiencyPercent"), pct("wastePercent")];
 const runtimeInputs = () => [...rateInputs(), ...remainingInputs()];
 const deliveryInputs = () => [n("spindleRpm"), n("twistTpm")];
 const source = "RINGTEX engineering equations; verify RPM, twist, count and package assumptions against the exact Rieter RING model and yarn specification.";
