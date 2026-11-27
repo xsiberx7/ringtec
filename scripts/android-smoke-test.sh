@@ -50,10 +50,11 @@ fi
 
 adb exec-out screencap -p > "$SCREENSHOT"
 SCREEN_BYTES="$(wc -c < "$SCREENSHOT")"
-if [[ "$SCREEN_BYTES" -lt 10000 ]]; then
-  echo "RINGTEX çevrimdışı ekran görüntüsü beklenenden küçük: ${SCREEN_BYTES} bayt" >&2
+if [[ "$SCREEN_BYTES" -lt 1000 ]]; then
+  echo "RINGTEX çevrimdışı ekran görüntüsü beklenenden küçük: $SCREEN_BYTES bayt" >&2
   exit 1
 fi
+node scripts/verify-emulator-screenshot.mjs "$SCREENSHOT"
 
 APP_LOG="$(adb logcat --pid="$PID" -d -t 2000)"
 if grep -E "FATAL EXCEPTION|Fatal signal|Process .* has died" <<< "$APP_LOG"; then
@@ -61,4 +62,4 @@ if grep -E "FATAL EXCEPTION|Fatal signal|Process .* has died" <<< "$APP_LOG"; th
   exit 1
 fi
 
-echo "RINGTEX Android emulator offline smoke test başarılı: ağ kapalıyken APK kuruldu, uygulama etkinliği/penceresi açıldı, ekran görüntüsü üretildi (${SCREEN_BYTES} bayt) ve süreç çökmedi."
+echo "RINGTEX Android emulator offline smoke test başarılı: ağ kapalıyken APK kuruldu, uygulama etkinliği/penceresi açıldı, ekran görüntüsü içerik bakımından doğrulandı ($SCREEN_BYTES bayt) ve süreç çökmedi."
