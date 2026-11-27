@@ -48,10 +48,10 @@ test("fitil calculation center exposes RING runtime and repeated-measurement ana
  assert.match(source,/Birleşik std\. belirsizlik/);
 });
 
-test("roving runtime screen starts total and active spindle inputs at editable 1824",async()=>{
+test("roving runtime screen requires explicit total and active spindle counts",async()=>{
  const {readFile}=await import("node:fs/promises");
  const source=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
- assert.match(source,/name="machineSpindleCount" type="number" min="1" step="1" value="1824" required/);
- assert.match(source,/name="activeSpindleCount" type="number" min="1" step="1" value="1824" required/);
- assert.doesNotMatch(source,/name="(?:machineSpindleCount|activeSpindleCount)"[^>]*(?:readonly|disabled)/i);
+ assert.match(source,/name="machineSpindleCount"[^>]*placeholder="Örn\. doğrulanmış iğ sayısı" required/);
+ assert.match(source,/name="activeSpindleCount"[^>]*placeholder="Örn\. doğrulanmış iğ sayısı" required/);
+ assert.doesNotMatch(source,/name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\\d+"/);
 });
