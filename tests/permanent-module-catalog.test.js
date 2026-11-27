@@ -7,7 +7,7 @@ import { renderCalculationDashboardScreen } from "../src/ui/calculation-dashboar
 test("permanent module catalog has unique stable IDs and preserves fitil and elastan modules", () => {
   const ids = PERMANENT_CALCULATION_MODULES.map(module => module.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ["roving-runtime", "roving-calculations", "elastane", "elastane-advanced", "draft", "twist", "count", "quality", "ring-kinematics", "balloon", "kops-center", "half-cop-yield", "target-production", "yarn-target"]) {
+  for (const id of ["roving-runtime", "roving-calculations", "elastane", "elastane-advanced", "draft", "twist", "count", "quality", "ring-kinematics", "balloon", "kops-center", "half-cop-yield", "target-production", "yarn-target", "time-loss"]) {
     assert.ok(ids.includes(id), `missing permanent module: ${id}`);
   }
 });
