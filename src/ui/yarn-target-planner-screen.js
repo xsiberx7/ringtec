@@ -9,7 +9,7 @@ export function calculateYarnTargetPlan(engine,raw){
  const rovingTex=engine.run("ring.count.to-tex",{value:read(raw.rovingCount),unit:raw.rovingUnit}).value;
  const totalDraft=engine.run("ring.draft.from-linear-density",{inputTex:rovingTex,outputTex:targetTex}).value;
  const delivery=engine.run("ring.delivery.from-twist",{spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm)}).value;
- const production=engine.run("ring.production.target-plan.theoretical-kg-per-hour",{machineSpindleCount:read(raw.machineSpindleCount),activeSpindleCount:read(raw.activeSpindleCount),yarnTex:targetTex,spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm),fullCopNetGrams:1,targetNetKg:1,currentNetKg:0,efficiencyPercent:100,wastePercent:0}).value;
+ const production=engine.run("ring.production.target-plan.theoretical-kg-per-hour",{machineSpindleCount:read(raw.machineSpindleCount),activeSpindleCount:read(raw.activeSpindleCount),yarnTex:targetTex,spindleRpm:read(raw.spindleRpm),twistTpm:read(raw.twistTpm),efficiencyPercent:100,wastePercent:0}).value;
  const speed=(raw.frontDiameterMm&&raw.frontRpm)?engine.run("ring.roller.surface-speed",{diameterMm:read(raw.frontDiameterMm),rpm:read(raw.frontRpm)}).value:null;
  if(read(raw.activeSpindleCount)>read(raw.machineSpindleCount))throw new Error("Aktif iğ sayısı toplam iğ sayısını aşamaz.");
  if(read(raw.efficiencyPercent)<=0||read(raw.efficiencyPercent)>100)throw new Error("Verim %0 ile %100 arasında, sıfırdan büyük olmalıdır.");
