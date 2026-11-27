@@ -50,8 +50,8 @@ export function compareLinearDensityAndRollerDraft({ inputTex, outputTex, frontR
   return {
     ...linear,
     ...roller,
-    requiredInputTexAtRollerDraft: outputTex * roller.rollerDraftRatio,
-    differencePercent: (roller.rollerDraftRatio - linear.draftRatio) / linear.draftRatio * 100
+    requiredInputTexAtRollerDraft: positiveResult(outputTex * roller.rollerDraftRatio, "Silindir çekimine göre gerekli giriş tex"),
+    differencePercent: finiteResult((roller.rollerDraftRatio - linear.draftRatio) / linear.draftRatio * 100, "Çekim farkı yüzdesi")
   };
 }
 
@@ -67,12 +67,11 @@ export function ringDraftZonesFromRollerSpeeds({
   const backSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(backRollerDiameterMm, backRollerRpm);
   if (middleSurfaceSpeedMPerMin <= backSurfaceSpeedMPerMin) throw new Error("Orta silindir çevresel hızı arka silindir hızından büyük olmalıdır.");
   if (frontSurfaceSpeedMPerMin <= middleSurfaceSpeedMPerMin) throw new Error("Ön silindir çevresel hızı orta silindir hızından büyük olmalıdır.");
-  const breakDraftRatio = middleSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin;
-  const mainDraftRatio = frontSurfaceSpeedMPerMin / middleSurfaceSpeedMPerMin;
-  const totalDraftRatio = frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin;
+  const breakDraftRatio = positiveResult(middleSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin, "Koparma çekimi");
+  const mainDraftRatio = positiveResult(frontSurfaceSpeedMPerMin / middleSurfaceSpeedMPerMin, "Ana çekim");
+  const totalDraftRatio = positiveResult(frontSurfaceSpeedMPerMin / backSurfaceSpeedMPerMin, "Toplam çekim");
   return { frontSurfaceSpeedMPerMin, middleSurfaceSpeedMPerMin, backSurfaceSpeedMPerMin, breakDraftRatio, mainDraftRatio, totalDraftRatio, combinedDraftRatio: positiveResult(breakDraftRatio * mainDraftRatio, "Birleşik çekim") };
 }
-
 
 // Reverse theoretical calculation from a target total draft and a chosen break draft.
 // Back-roller rpm is the reference; required middle/front rpm follow from roller diameters.
@@ -87,9 +86,10 @@ export function ringRollerSpeedsForTargetDraft({
   if (targetTotalDraft <= targetBreakDraft) throw new Error("Hedef toplam çekim, hedef koparma çekiminden büyük olmalıdır.");
   const backSurfaceSpeedMPerMin = rollerSurfaceSpeedMPerMin(backRollerDiameterMm, backRollerRpm);
   const mainDraftRatio = positiveResult(targetTotalDraft / targetBreakDraft, "Ana çekim");
-  const middleSurfaceSpeedMPerMin = backSurfaceSpeedMPerMin * targetBreakDraft;
-  const frontSurfaceSpeedMPerMin = middleSurfaceSpeedMPerMin * mainDraftRatio;
-  const rpmFromSurfaceSpeed = (speed, diameter) => speed * 1000 / (Math.PI * positive(diameter, "Silindir çapı"));
+  const middleSurfaceSpeedMPerMin = positiveResult(backSurfaceSpeedMPerMin * targetBreakDraft, "Orta silindir çevresel hızı");
+  const frontSurfaceSpeedMPerMin = positiveResult(middleSurfaceSpeedMPerMin * mainDraftRatio, "Ön silindir çevresel hızı");
+  const rpmFromSurfaceSpeed = (speed, diameter) =>
+    positiveResult(speed * 1000 / (Math.PI * positive(diameter, "Silindir çapı")), "Ters hesaplanan silindir devri");
   return {
     targetTotalDraft,
     targetBreakDraft,
