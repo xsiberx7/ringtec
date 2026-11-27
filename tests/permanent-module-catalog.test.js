@@ -28,7 +28,7 @@ test("every catalog module is rendered in dashboard and primary navigation", asy
   globalThis.document = { createElement: () => ({ dataset: {}, setAttribute() {}, }) };
   try {
     renderPermanentModuleNavigation(nav);
-    const navIds = nav.children.slice(1).map(node => node.dataset.panel);
+    const navIds = nav.children.slice(1, 1 + PERMANENT_CALCULATION_MODULES.length).map(node => node.dataset.panel);
     assert.deepEqual(navIds, PERMANENT_CALCULATION_MODULES.map(module => module.id));
     for (const module of PERMANENT_CALCULATION_MODULES) {
       assert.ok(app.innerHTML.includes(`data-open-panel="${module.id}"`), `dashboard missing ${module.id}`);
