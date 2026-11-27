@@ -23,7 +23,7 @@ export function renderCalculationDashboardScreen(app, openPanel) {
   const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
   app.innerHTML = `
     <section class="panel calculation-dashboard">
-      <div class="panel-heading"><div><p class="eyebrow">RINGTEX · TEKNİK HESAPLAMALAR</p><h2>Hesaplama merkezi</h2></div><span class="pill">Çevrimdışı kullanım</span></div>
+      <div class="panel-heading"><div><p class="eyebrow">RINGTEX · RIETER RING · TEKNİK HESAPLAMALAR</p><h2>Hesaplama merkezi</h2></div><span class="pill">Çevrimdışı kullanım</span></div>
       <p class="intro">Makine seçmeden genel iplik ve proses hesaplamalarını kullanabilir; makineye özgü hesaplamalarda ise ilgili modeli ve doğrulanmış konfigürasyonu seçebilirsiniz.</p>
       <section class="calculation-mode" aria-labelledby="general-calculations-title">
         <div class="calculation-mode-heading"><div><p class="eyebrow">MAKİNE SEÇİMİ GEREKMEZ</p><h3 id="general-calculations-title">Genel hesaplamalar</h3></div><span class="mode-description">Girdileri kendiniz belirleyin</span></div>
