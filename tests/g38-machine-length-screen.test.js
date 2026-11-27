@@ -6,7 +6,9 @@ test("G38 machine-length screen requires explicit spindle count and gauge and ex
   const source = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
   assert.match(source, /name="spindleCount" type="number" min="144" max="1824" step="48" inputmode="numeric" value="1824" required/);
   assert.match(source, /name="spindleGaugeMm" required><option value="70" selected>70 mm/);
-  assert.doesNotMatch(source, /name="(?:spindleCount|spindleGaugeMm)"[^>]*selected|name="spindleCount"[^>]*value="\d+"/);
+  assert.ok(source.includes("Başlangıç iğ sayısı: 1.824 (70 mm)"));
+  assert.ok(source.includes("75 mm aralıkta üst sınır 1.632 iğdir"));
+  assert.ok(source.includes('gaugeField.addEventListener("change"'));
   assert.doesNotMatch(source, /name="spindleCount"[^>]*(?:readonly|disabled)/i);
   assert.match(source, /name="special144SpindleConfiguration" type="checkbox"/);
   assert.match(source, /yalnızca talep üzerine/);
