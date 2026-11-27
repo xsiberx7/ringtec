@@ -49,7 +49,7 @@ export function renderG38MachineLengthScreen(engine, app) {
     <tr><td>VARIOspin</td><td>6–250 (opsiyon)</td><td>—</td></tr>
     <tr><td>İğ devri</td><td colspan="2">28.000 dev/dak'ya kadar (donanım koşullu)</td></tr>
     <tr><td>İplik teslimat hızı</td><td colspan="2">40 m/dak'ya kadar (kaynak üst değeri)</td></tr>
-    <tr><td>İğ sayısı / aralık</td><td colspan="2">1.824'e kadar · 70/75 mm</td></tr>
+    <tr><td>Azami iğ sayısı</td><td colspan="2">70 mm aralık: 1.824 iğ · 75 mm aralık: 1.632 iğ</td></tr>
     <tr><td>Yüksek hız paketi</td><td colspan="2">LENA 28 · DUI 16 · 34 mm bilezik</td></tr>
     </tbody></table></div>
     <p class="disclaimer">FE ve SE çekim aralıkları birbirinin yerine kullanılamaz. 28.000 dev/dak ve 40 m/dak broşür üst değerleridir; makine konfigürasyonunu, malzemeyi, ipliği veya çalışma hedefini doğrulamaz.</p>
