@@ -1,7 +1,7 @@
 import { calculateRieterK48MachineLengthMm } from "../core/k48-machine-length-calculations.js";
 const fmt=value=>new Intl.NumberFormat("tr-TR",{maximumFractionDigits:0}).format(value);
 export function renderK48MachineLengthScreen(engine,app){
- app.innerHTML=`<section class="panel"><div class="panel-heading"><div><p class="eyebrow">RIETER K 48 · KOMPAKT MAKİNE GEOMETRİSİ</p><h2>Makine uzunluğu hesabı</h2></div><span class="pill">V6 · sayfa 30</span></div>
+ app.innerHTML=`<section class="panel"><div class="panel-heading"><div><p class="eyebrow">RIETER K 48 · KOMPAKT MAKİNE GEOMETRİSİ</p><h2>K 48 makine uzunluğu hesabı</h2></div><span class="pill">V6 · sayfa 30</span></div>
  <p class="intro">K 48 Türkçe V6 broşüründeki geometri formülü. K 48'in ara tahrik ölçüsü iğ aralığına göre değişir; G 37/G 38 değerleri kullanılmaz.</p>
  <form id="k48-length-form" novalidate>
  <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
