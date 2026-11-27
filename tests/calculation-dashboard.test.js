@@ -95,3 +95,44 @@ test("dashboard search clears filters when the query is empty", () => {
   assert.equal(empty.hidden, true);
   assert.equal(count.textContent, "1 hesaplama");
 });
+
+
+test("featured dashboard actions open their intended screens and catalog", () => {
+  const opened = [];
+  const scrolled = [];
+  const listeners = new Map();
+  const makeButton = dataset => ({
+    dataset,
+    addEventListener(type, callback) { listeners.set(dataset.dashboardFeature || dataset.openPanel, callback); }
+  });
+  const cards = [makeButton({ openPanel: "count" }), makeButton({ openPanel: "twist" })];
+  const features = [
+    makeButton({ dashboardFeature: "catalog" }),
+    makeButton({ dashboardFeature: "count" }),
+    makeButton({ dashboardFeature: "twist" })
+  ];
+  const searchInput = { addEventListener() {}, value: "" };
+  const catalog = { scrollIntoView(options) { scrolled.push(options); } };
+  const app = {
+    innerHTML: "",
+    querySelector(selector) {
+      if (selector === "#dashboard-search-input") return searchInput;
+      if (selector === "#all-calculations") return catalog;
+      return null;
+    },
+    querySelectorAll(selector) {
+      if (selector === "[data-open-panel]") return cards;
+      if (selector === "[data-dashboard-feature]") return features;
+      return [];
+    }
+  };
+
+  renderCalculationDashboardScreen(app, panel => opened.push(panel));
+  listeners.get("count")();
+  listeners.get("twist")();
+  listeners.get("catalog")();
+  assert.deepEqual(opened, ["count", "twist"]);
+  assert.deepEqual(scrolled, [{ behavior: "smooth", block: "start" }]);
+  assert.match(app.innerHTML, /data-dashboard-feature="count"/);
+  assert.match(app.innerHTML, /data-dashboard-feature="twist"/);
+});
