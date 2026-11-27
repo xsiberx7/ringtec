@@ -11,7 +11,9 @@ test("twist coefficient uses explicit metric and English conventions", () => {
   const english = engine.run("ring.twist.coefficient.english", input);
   assert.equal(metric.value, expected.alphaMetric);
   assert.equal(english.value, expected.alphaEnglish);
-  assert.match(metric.formula, /sqrt/);
+  assert.match(metric.formula, /TPM \/ sqrt\(Nm\)/);
+  assert.ok(Math.abs(metric.value - 800 / Math.sqrt(50)) < 1e-12);
+  assert.ok(Math.abs(english.value - (800 / 39.3701) / Math.sqrt(590.5 / 20)) < 1e-12);
   assert.match(metric.assumptions.join(" "), /convention/i);
 });
 
