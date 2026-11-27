@@ -153,7 +153,12 @@ const REFERENCES = [
           { key: "mainsVoltage", value: "380–440", unit: "V" },
           { key: "mainsFrequency", value: "50 / 60", unit: "Hz" },
           { key: "compressedAirConsumption", value: "approx. 1.5 / 1.75 / 2", unit: "Nm³/h", qualification: "up to 1440 / 1632 / 1824 spindles respectively" },
-          { key: "requiredUnderpressureAtTransitionPoint", value: "50–200", unit: "Pa" }
+          { key: "requiredUnderpressureAtTransitionPoint", value: "50–200", unit: "Pa" },
+          { key: "machineWidthAtSpindleCenter", value: 660, unit: "mm", qualification: "V6 brochure p.31; over center of spindle" },
+          { key: "machineWidthDofferRetracted", value: 1062, unit: "mm", qualification: "V6 brochure p.31; doffer retracted" },
+          { key: "machineWidthDofferExtended", value: 1380, unit: "mm", qualification: "V6 brochure p.31; doffer extended" },
+          { key: "machineWidthWithROBOSpin", value: 1586, unit: "mm", qualification: "V6 brochure p.31; with optional ROBOspin" }
+
         ],
         equipmentNotes: [
           "Wear-resistant sieve drum and Detect air-guide element",

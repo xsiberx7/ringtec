@@ -53,6 +53,11 @@ test("K48 product page and V6 brochure remain separate source records", () => {
   assert.equal(brochure.specifications.find(({ key }) => key === "spindlesPerSection").value, 48);
   assert.equal(brochure.specifications.find(({ key }) => key === "ringDiametersAt70mmGauge").value, "34 / 36 / 38 / 40 / 42 / 45");
   assert.equal(brochure.specifications.find(({ key }) => key === "tubeLengthAt75mmGauge").value, "220–250");
+  assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthAtSpindleCenter").value, 660);
+  assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthDofferRetracted").value, 1062);
+  assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthDofferExtended").value, 1380);
+  assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthWithROBOSpin").value, 1586);
+  assert.equal(brochure.specifications.find(({ key }) => key === "machineWidthWithROBOSpin").qualification.includes("optional ROBOspin"), true);
 });
 
 test("catalog records and nested technical references are immutable", () => {
