@@ -81,7 +81,7 @@ test("target draft and reference back rpm calculate required middle and front rp
 
 test("drafting calculations are registered in the canonical Rieter RING engine", () => {
   const engine = createRieterRingCalculationEngine();
-  assert.equal(engine.list().length, 109);
+  assert.equal(engine.list().length, 110);
   assert.equal(engine.run("ring.draft.from-linear-density", { inputTex: 500, outputTex: 25 }).value, 20);
   assert.equal(engine.run("ring.draft.required-input-tex", { outputTex: 25, targetDraft: 20 }).value, 500);
   assert.ok(Math.abs(engine.run("ring.roller.surface-speed", { diameterMm: 30, rpm: 1000 }).value - Math.PI * 30) < 1e-12);
