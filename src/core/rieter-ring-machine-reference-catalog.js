@@ -98,7 +98,11 @@ const REFERENCES = [
           { key: "tubeDui", value: "18; 20", unit: "DUI", qualification: "general options subject to spindle gauge/configuration" },
           { key: "highSpeedPackageTubeDui", value: 16, unit: "DUI", qualification: "with 34 mm ring and LENA 28 spindle" },
           { key: "machineLengthEquation", value: "L = (spindle count / 2 × spindle gauge) + IMD + C", unit: "mm", qualification: "C depends on suction and machine-end configuration; calculated separately by the G38 machine-length calculation" },
-          { key: "intermediateDriveLength", value: 600, unit: "mm" }
+          { key: "intermediateDriveLength", value: 600, unit: "mm" },
+          { key: "machineWidthAtSpindleCenter", value: 660, unit: "mm", qualification: "brochure p.31; reference dimension at spindle center" },
+          { key: "machineWidthDofferInside", value: 1062, unit: "mm", qualification: "brochure p.31; doffer inside" },
+          { key: "machineWidthDofferOutside", value: 1380, unit: "mm", qualification: "brochure p.31; doffer outside" },
+          { key: "machineWidthWithROBOSpin", value: 1586, unit: "mm", qualification: "brochure p.31; width with optional ROBOSpin" }
         ],
         variants: [
           {
