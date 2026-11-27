@@ -24,10 +24,14 @@ export function calculateRieterG37MachineLengthMm({
  if(!["with-imd","without-imd"].includes(imd))throw new Error("Ara tahrik seçimi geçersiz.");
  let material=null;
  if(variant==="g37-1200"){
-  if(special144SpindleConfiguration||count!==1200||spindleGaugeMm!==70||suction!=="single-sided"||end!=="roboload"||imd!=="without-imd")
-   throw new Error("G 37 1200 ekonomik varyantı yalnızca 1.200 iğ, 70 mm, tek taraflı emiş, ROBOload ve ara tahriksiz broşür konfigürasyonuyla hesaplanabilir.");
-  const spindleSectionLengthMm=count/2*spindleGaugeMm,fixedLengthMm=5185;
-  return Object.freeze({totalLengthMm:positiveResult(spindleSectionLengthMm+fixedLengthMm),spindleSectionLengthMm,intermediateDriveMm:0,fixedLengthMm,spindleCount:count,spindleGaugeMm,suctionConfiguration:suction,endConfiguration:end,intermediateDrive:imd,rawMaterialCategory:null,machineVariant:variant});
+  if(special144SpindleConfiguration||count!==1200||spindleGaugeMm!==70||suction!=="single-sided")
+   throw new Error("G 37 1200 ekonomik varyantı için 1.200 iğ, 70 mm iğ aralığı ve tek taraflı emiş koşulları geçerlidir.");
+  // "Without inverter" in the brochure describes suction, not the intermediate drive.
+  // Keep machine-end and IMD as explicit inputs instead of assuming them.
+  const intermediateDriveMm=imd==="with-imd"?600:0;
+  const fixedLengthMm=FIXED_LENGTH_MM[suction][end];
+  const spindleSectionLengthMm=count/2*spindleGaugeMm;
+  return Object.freeze({totalLengthMm:positiveResult(spindleSectionLengthMm+intermediateDriveMm+fixedLengthMm),spindleSectionLengthMm,intermediateDriveMm,fixedLengthMm,spindleCount:count,spindleGaugeMm,suctionConfiguration:suction,endConfiguration:end,intermediateDrive:imd,rawMaterialCategory:null,machineVariant:variant});
  }
  material=requiredText(rawMaterialCategory,"Ham madde grubu");
  if(!["cotton","other"].includes(material))throw new Error("Ham madde grubu geçersiz.");
