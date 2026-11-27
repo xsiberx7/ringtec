@@ -51,8 +51,9 @@ Uygulama yalnızca Rieter RING ring iplik hesaplamalarına odaklanır. Soru-ceva
 - `npx cap add android`: ilk yerel Android projesini oluşturur.
 - `npx cap sync android`: web kaynaklarını Android projesine aktarır.
 - `cd android && ./gradlew assembleDebug`: Android debug APK derlemesini yapar.
+- `cd android && ./gradlew bundleRelease`: imzalama anahtarı olmadan Android release AAB paketleme yapılandırmasını doğrular; bu çıktı imzalı dağıtım paketi değildir.
 
-CI, hesaplama testleri ve Android debug derlemesini birlikte doğrular.
+CI, hesaplama testlerini, Android debug APK derlemesini, imzasız release AAB paketlemesini ve emülatör duman testini birlikte doğrular. Dağıtıma hazır imzalı sürüm için ayrı ve güvenli Android imzalama yapılandırması gerekir.
 
 - İki farklı net kops ağırlığında aynı hedef kg için gereken kops adedini ve planlanan net miktarı A/B karşılaştırma.
 
