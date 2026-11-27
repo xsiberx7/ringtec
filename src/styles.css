@@ -201,3 +201,26 @@ button, input, select { min-height: 48px; }
 /* Explicit, optional special-order configuration control. */
 .special-config { display:flex; align-items:center; gap:10px; margin:12px 0 4px; line-height:1.4; }
 .special-config .special-checkbox { width:20px; min-width:20px; min-height:20px; height:20px; margin:0; flex:0 0 20px; accent-color:var(--accent); }
+
+/* Calculation modes: machine-independent tools remain usable without a model. */
+.calculation-mode {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.calculation-mode-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.calculation-mode-heading h3 { margin: 3px 0 0; font-size: 1.18rem; }
+.calculation-mode-heading .mode-description { color: var(--muted); font-size: .78rem; }
+.calculation-mode .dashboard-group h4 { margin: 0 0 10px; font-size: .92rem; }
+.machine-calculation-mode { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-raised); }
+@media (max-width: 560px) {
+  .calculation-mode-heading { display: block; }
+  .calculation-mode-heading .mode-description { display: block; margin-top: 5px; }
+  .machine-calculation-mode { padding: 14px; }
+}
