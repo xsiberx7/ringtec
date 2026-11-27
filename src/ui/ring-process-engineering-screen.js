@@ -58,8 +58,8 @@ export function calculateRingProcessChain(engine, input) {
    const lowValue=item.base*(1-stepFraction),highValue=item.base*(1+stepFraction);
    const lowInput={...rateInputs,[item.key]:lowValue};
    const highInput={...rateInputs,[item.key]:highValue};
-   const lowDelivery=engine.run("ring.production.target-plan.delivery-speed",lowInput);
-   const highDelivery=engine.run("ring.production.target-plan.delivery-speed",highInput);
+   const lowDelivery=engine.run("ring.production.target-plan.delivery-speed",{spindleRpm:lowInput.spindleRpm,twistTpm:lowInput.twistTpm});
+   const highDelivery=engine.run("ring.production.target-plan.delivery-speed",{spindleRpm:highInput.spindleRpm,twistTpm:highInput.twistTpm});
    const lowTheoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",lowInput);
    const highTheoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",highInput);
    const lowSaleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",lowInput);
@@ -84,7 +84,7 @@ export function calculateRingProcessChain(engine, input) {
     spindleRpm:spindleRpm*(1+rpmSign*stepFraction),
     twistTpm:twistTpm*(1+twistSign*stepFraction)
    };
-   const caseDelivery=engine.run("ring.production.target-plan.delivery-speed",scenarioInput);
+   const caseDelivery=engine.run("ring.production.target-plan.delivery-speed",{spindleRpm:scenarioInput.spindleRpm,twistTpm:scenarioInput.twistTpm});
    const caseTheoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",scenarioInput);
    const caseSaleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",scenarioInput);
    sensitivityTraces.push(caseDelivery,caseTheoretical,caseSaleable);
@@ -157,7 +157,7 @@ export function calculateRingProcessChain(engine, input) {
   const comparisonSpindleRpm=read(comparisonInputs[1],"İkinci senaryo iğ devri");
   const comparisonTwistTpm=read(comparisonInputs[2],"İkinci senaryo büküm");
   const comparisonInput={...rateInputs,yarnTex:comparisonYarnTex,spindleRpm:comparisonSpindleRpm,twistTpm:comparisonTwistTpm};
-  const comparisonDelivery=engine.run("ring.production.target-plan.delivery-speed",comparisonInput);
+  const comparisonDelivery=engine.run("ring.production.target-plan.delivery-speed",{spindleRpm:comparisonInput.spindleRpm,twistTpm:comparisonInput.twistTpm});
   const comparisonTheoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",comparisonInput);
   const comparisonSaleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",comparisonInput);
   const comparisonDuration=engine.run("ring.reverse.production-for-duration",{kgPerHour:comparisonSaleable.value,durationHours});
