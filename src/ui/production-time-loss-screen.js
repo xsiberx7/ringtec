@@ -27,5 +27,5 @@ export function renderProductionTimeLossScreen(app){
  <article class="metric"><span>Kullanılabilir sürede teorik üretim</span><strong>${fmt(r.theoreticalOperatingKg)} kg</strong></article>
  <article class="metric"><span>Zaman-kütle kapanış farkı</span><strong>${fmt(r.closureDifferenceKg)} kg</strong></article></div>
  <div class="trace-list"><h4>Duruş nedenleri</h4>${r.categories.map(x=>`<div class="trace-step"><strong>${esc(x.label)}</strong><span>${fmt(x.minutes)} dakika</span></div>`).join("")}</div>`;
- output.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}}});
+ output.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});
 }
