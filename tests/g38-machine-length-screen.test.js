@@ -79,7 +79,7 @@ test("G38 screen visibly warns about Turkish and English compressed-air unit con
   const catalog = await readFile(new URL("../src/core/rieter-ring-machine-reference-catalog.js", import.meta.url), "utf8");
   assert.match(source, /Kaynak kontrol uyarısı · Basınçlı hava tüketimi/);
   assert.match(source, /Türkçe V5 broşüründe 1,5 \/ 1,75 \/ 2 değerleri <b>Nm³\/s<\/b>/);
-  assert.match(source, /İngilizce V5 broşüründe aynı değerler <b>Nm³\/h<\/b>/);
+  assert.match(source, /İngilizce ve Portekizce V5 broşürlerinde aynı değerler <b>Nm³\/h<\/b>/);
   assert.match(source, /3\.600 kat fark/);
   assert.match(source, /hesap girdisi veya tasarım kabulü olarak kullanılmaz/);
   assert.match(catalog, /conflicts with official English V5 source unit Nm³\/h/);
