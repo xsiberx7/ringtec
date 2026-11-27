@@ -54,8 +54,8 @@ function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-dig
 function render(){app.innerHTML=panel();const form=document.querySelector("#roving-form"),mode=document.querySelector("#mode"),full=document.querySelector("#full"),remaining=document.querySelector("#remaining"),error=document.querySelector("#error"),out=document.querySelector("#results");
 const change=()=>{const rem=mode.value==="remaining";full.hidden=rem;remaining.hidden=!rem;full.querySelectorAll("input").forEach(x=>x.required=!rem);remaining.querySelectorAll("input").forEach(x=>x.required=rem);error.hidden=true;out.hidden=true;};mode.addEventListener("change",change);change();
 form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidden=true;try{const r=calculateRovingRuntime(engine,Object.fromEntries(new FormData(form).entries()));out.innerHTML=result(r);out.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});}
-function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);if(b)b.click();}
-document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>{
+function activatePanel(b){
+ if(!b)return false;
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
@@ -80,7 +80,10 @@ document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("cli
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
-}));
+ return true;
+}
+function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);return b?activatePanel(b):false;}
+document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
 renderCalculationDashboardScreen(app,openPanel);
 
 if (shouldRegisterServiceWorker(globalThis)) {
