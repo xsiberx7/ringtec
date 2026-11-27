@@ -11,7 +11,7 @@ export function renderK48MachineLengthScreen(engine,app){
  <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
  <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
  <label>Makine sonu<select name="endConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="roboload-wildload">ROBOload + WILDload (C1)</option><option value="roboload">ROBOload (C2)</option><option value="winder-link">Bobin makinesi bağlantısı (C3)</option></select></label>
- <label>Ara tahrik (IMD)<select name="intermediateDrive" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="with-imd">Var</option><option value="without-imd">Yok</option></select></label>
+ <label>Ara tahrik (IMD)<select name="intermediateDrive" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="with-imd">Var · 630 mm (70 mm) / 600 mm (75 mm)</option><option value="without-imd">Yok</option></select></label>
  <label>Ham madde grubu<select name="rawMaterialCategory" required><option value="" selected disabled>Seçin</option><option value="cotton">%100 pamuk</option><option value="other">Diğer ham maddeler / karışımlar</option></select></label>
  </div></fieldset>
  <button class="primary" type="submit">Makine uzunluğunu hesapla</button><p id="k48-length-error" class="error" role="alert" hidden></p></form>
