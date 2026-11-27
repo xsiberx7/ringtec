@@ -11,16 +11,20 @@ test("application document declares Turkish as its interface language", async ()
   assert.match(html, /<html lang="tr">/);
 });
 
-test("Rieter ring machine inputs start at editable 1824 while unrelated screens remain explicit", async () => {
-  for (const path of ["../src/main.js", "../src/ui/ring-process-engineering-screen.js", "../src/ui/g38-machine-length-screen.js", "../src/ui/target-production-screen.js"]) {
+test("Rieter machine-specific spindle and gauge inputs have no assumed values", async () => {
+  const checks = [
+    ["../src/main.js", /name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\d+"/],
+    ["../src/ui/ring-process-engineering-screen.js", /name="activeSpindleCount"[^>]*value="\d+"/],
+    ["../src/ui/g38-machine-length-screen.js", /name="(?:spindleCount|spindleGaugeMm)"[^>]*(?:value="\d+"|selected)/],
+    ["../src/ui/target-production-screen.js", /name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\d+"/]
+  ];
+  for (const [path, assumedValuePattern] of checks) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
-    assert.match(source, /value=["\']1824["\']/);
-    assert.doesNotMatch(source, /(?:machineSpindleCount|activeSpindleCount|spindleCount)[^>]*(?:readonly|disabled)/i);
+    assert.doesNotMatch(source, assumedValuePattern, path);
+    assert.doesNotMatch(source, /(?:machineSpindleCount|activeSpindleCount|spindleCount)[^>]*(?:readonly|disabled)/i, path);
   }
-  for (const path of ["../src/ui/half-cop-yield-screen.js"]) {
-    const source = await readFile(new URL(path, import.meta.url), "utf8");
-    assert.doesNotMatch(source, /value=["\']1824["\']/);
-  }
+  const unrelated = await readFile(new URL("../src/ui/half-cop-yield-screen.js", import.meta.url), "utf8");
+  assert.doesNotMatch(unrelated, /value=["']1824["']/);
 });
 
 test("roving runtime requires entered machine and active spindle counts", () => {
