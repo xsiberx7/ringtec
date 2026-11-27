@@ -224,3 +224,10 @@ button, input, select { min-height: 48px; }
   .calculation-mode-heading .mode-description { display: block; margin-top: 5px; }
   .machine-calculation-mode { padding: 14px; }
 }
+
+
+/* G38 reference matrix: keep the source table readable on narrow phone screens. */
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap table{width:100%;min-width:420px;border-collapse:collapse}
+.table-wrap th,.table-wrap td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.84rem}
+.table-wrap th{color:var(--ink);background:var(--soft);font-weight:750}
