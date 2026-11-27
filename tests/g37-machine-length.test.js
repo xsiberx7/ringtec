@@ -24,6 +24,7 @@ test("G37 screen is routed and its source-qualified variants are visible",async(
  assert.match(app.innerHTML,/G 37 1200 ekonomik varyant/);
  assert.match(app.innerHTML,/Makine varyantı/);
  assert.match(app.innerHTML,/V7 teknik broşürü/);
+ assert.match(app.innerHTML,/İnvertör bilgisi ara tahrik \(IMD\) ile aynı şey değildir/);
 });
 
 import { getRieterRingMachineReference } from "../src/core/rieter-ring-machine-reference-catalog.js";
