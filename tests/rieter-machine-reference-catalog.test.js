@@ -84,3 +84,16 @@ test("K46 official case-study evidence is separated from unverified machine limi
   assert.ok(k46.engineeringLimitations.some(note => note.includes("Do not enable K 46")));
   assert.equal(story.specifications.some(({ key }) => key === "maximumSpindles"), false);
 });
+
+
+test("K46 official HPS 25 component evidence is not promoted to a machine operating limit", () => {
+  const k46 = getRieterCompactRingMachineReference("K46");
+  const hps = k46.sourceRecords.find(({ id }) => id === "k46-rieter-hps25-spindle-brochure");
+  assert.ok(hps);
+  assert.equal(hps.sourceType, "manufacturer-official-component-brochure");
+  assert.ok(hps.evidenceScope.includes("not proof"));
+  assert.equal(hps.specifications.find(({ key }) => key === "spindleMaximumSpeed").value, 25000);
+  assert.match(hps.specifications.find(({ key }) => key === "spindleMaximumSpeed").qualification, /not a K 46 machine limit/);
+  assert.ok(hps.equipmentNotes.some(note => note.includes("compatibility table includes K 46")));
+  assert.ok(k46.engineeringLimitations.some(note => note.includes("does not prove installed spindle identity")));
+});

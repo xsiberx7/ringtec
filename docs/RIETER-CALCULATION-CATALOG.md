@@ -198,3 +198,8 @@ Expose the existing source-recorded G 38 V5 page 31 options in the machine-geome
 ## Stage 221 — G 37 bilezik, masura, DUI ve makine genişliği referansları
 
 G 37 Türkçe V7 broşürü (3218-v7), sayfa 27'deki halka/bilezik çaplarını 70/75 mm iğ aralığına göre; masura boyu aralıklarını; DUI 18/20 genel Rieter iğ aralığı notunu ve DUI 16'nın LENA 28 + 34 mm bilezik koşulunu salt okunur olarak göster. 75 mm satırındaki 54 mm bilezik değerini kaynakta olduğu gibi parantez içinde koru. Makine genişliği referanslarını 660 mm (iğ merkezi), 1.062 mm (doffer bankı içeride), 1.380 mm (doffer bankı dışarıda) ve opsiyonel ROBOspin ile 1.586 mm olarak ayrı koşullar halinde göster. Genişlikler toplanmaz; servis boşluğu veya bina yerleşim hesabı değildir. G37 kaynak kataloğuna ayrı makine kaydı olarak ekle ve mobil yatay tablo kaydırması ile kaynak metinleri için regresyon testleri yaz.
+
+
+## K 46 — official component evidence update (Stage 224)
+
+Rieter's official HPS 25 spindle brochure lists K 46 among compatible machine models. It gives HPS 25 component data: application for Ne 20 and finer counts, up to 25,000 rpm spindle-component speed, 18.5 mm wharve diameter, DUI 18/20, and tube length up to 230 mm. These values describe the HPS 25 spindle component, not the complete K 46 machine. The compatibility table does not prove that HPS 25 is installed on any particular K 46 serial number. Therefore this evidence does not establish a K 46 rated spindle speed, operating recommendation, or machine configuration. K 46 remains PARTIAL_SOURCE_DATA pending original machine-specific documentation and installed-equipment verification.
