@@ -20,7 +20,7 @@ test("dashboard renders every calculation module as a compact colored card", () 
   const app = { innerHTML: "", querySelector: () => null, querySelectorAll: () => [] };
   renderCalculationDashboardScreen(app, () => {});
   assert.match(app.innerHTML, /Temel iplik hesapları/);
-  assert.match(app.innerHTML, /Ring proses mühendisliği/);
+  assert.match(app.innerHTML, /Ring iplik eğirme süreç mühendisliği/);
   assert.match(app.innerHTML, /KOPS hesaplama merkezi/);
   assert.match(app.innerHTML, /Çevrimdışı/);
   assert.match(app.innerHTML, /dashboard-search-input/);
