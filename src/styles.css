@@ -460,3 +460,7 @@ nav button:nth-child(n+4) { display:none; }
 .about-note { margin:0;padding:0 22px 24px;color:#9fc3d8;font-size:.76rem;text-align:center; }
 .about-back { margin:0 16px 20px;width:calc(100% - 32px);border:1px solid #3b819b;border-radius:12px;padding:12px;background:#0d526a;color:#fff;font:inherit;font-weight:750; }
 .about-back:focus-visible { outline:3px solid #70e6ed;outline-offset:3px; }
+
+
+/* Keep the Hakkında entry reachable even when secondary navigation items are collapsed. */
+nav button[data-panel="about"] { display:block; }
