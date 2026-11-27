@@ -178,3 +178,8 @@ Bu tarihsel kayıt Stage 134 ile yürürlükten kaldırılmıştır. Güncel RIN
 ## Filtre modülü koruma denetimi — 26 Kasım 2026
 
 Filtre (Filter), Fitil/Roving'den ayrı ve korunması gereken mevcut modül olarak kullanıcı gereksiniminde tanımlanmıştır. Ancak incelenen güncel main kaynak ağacında Filtre modül kimliği, ekranı, formülü veya işlev kodu bulunamamıştır; erişilebilir eski RINGTEX aşama dallarında da Filtre'ye ait kaynak dosyası saptanmamıştır. Önceki konuşma kayıtlarında modülün adı ve ayrı tutulması gereği mevcut olsa da ekran/işlev/formül ayrıntısı yer almamaktadır. Bu nedenle Filtre işlevleri uydurulmayacak; modül geri kazanım işi açık kalacak ve kaynak/işlev tanımı bulunmadan tamamlandı olarak işaretlenmeyecektir. Fitil ve Elastan/Lycra ayrı modüller olarak korunur.
+
+
+## Stage 218 — Rieter G 37 machine-length calculation
+
+**Implemented core, source-bound:** Rieter G 37 Turkish V7 brochure, document 3218-v7, page 26. The standard G 37 length equation is (L=(N/2\times g)+IMD+C), with IMD 600 mm when installed and C selected from the published suction/end configuration table. The standard G 37 capacity limits remain distinct from G 38: single-sided suction is documented up to 1,632 spindles; double-sided suction begins at 1,296 and requires IMD; without-IMD limits are 1,248 for all material groups and 1,440 only for 70 mm / 100% cotton. The brochure's 144-spindle minimum is on request and requires explicit selection. The separate G 37 1200 economic variant is constrained to the documented 1,200 spindle, 70 mm, single-sided, ROBOload, no-IMD configuration. These values must not be transferred to G 38 or other G 37 configurations. Service clearances and building layout remain outside the formula.
