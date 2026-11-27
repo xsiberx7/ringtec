@@ -22,6 +22,7 @@ test("pre-run plan calculates delivery, production, complete teams and runtime",
   assert.equal(result.theoreticalKgPerHour, 43.2);
   assert.ok(Math.abs(result.scenarioGrossKgPerHour - 36.72) < 1e-10);
   assert.equal(result.saleableKgPerTeam, 180);
+  assert.equal(Object.hasOwn(result, "grossKgPerTeam"), false);
   assert.equal(result.remainingNetKg, 901);
   assert.equal(result.requiredTeams, 6);
   assert.equal(result.plannedSurplusKg, 179);

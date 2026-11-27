@@ -74,16 +74,11 @@ export function ringTargetProductionPlan(input) {
   const runtimeMinutes = remainingNetKg === 0
     ? 0
     : positiveResult(remainingNetKg / saleableKgPerHour * 60, "Tahmini çalışma süresi");
-  const grossKgPerTeam = positiveResult(
-    activeSpindleCount * fullCopNetGrams / 1000,
-    "Takım brüt kütlesi"
-  );
-
   return Object.freeze({
     machineSpindleCount, activeSpindleCount, yarnTex, spindleRpm, twistTpm,
     deliverySpeedMMin, fullCopNetGrams, targetNetKg, currentNetKg,
     remainingNetKg, efficiencyPercent, wastePercent, theoreticalKgPerHour,
-    scenarioGrossKgPerHour, saleableKgPerHour, grossKgPerTeam,
+    scenarioGrossKgPerHour, saleableKgPerHour,
     saleableKgPerTeam, requiredCopCount, requiredTeams, plannedSurplusKg, runtimeMinutes
   });
 }
