@@ -25,3 +25,27 @@ test("G37 screen is routed and its source-qualified variants are visible",async(
  assert.match(app.innerHTML,/Makine varyantı/);
  assert.match(app.innerHTML,/V7 teknik broşürü/);
 });
+
+import { getRieterRingMachineReference } from "../src/core/rieter-ring-machine-reference-catalog.js";
+test("G37 V7 screen exposes source-qualified ring, tube, DUI and width references", async () => {
+ const source=await readFile(new URL("../src/ui/g37-machine-length-screen.js",import.meta.url),"utf8");
+ const catalog=getRieterRingMachineReference("G 37");
+ assert.match(source,/Bilezik, masura, DUI ve makine genişliği referansları/);
+ assert.match(source,/34 · 36 · 38 · 40 · 42 · 45 mm/);
+ assert.match(source,/42 · 45 · 48 · 51 · \(54\) mm/);
+ assert.match(source,/180–230 mm/);
+ assert.match(source,/220–250 mm/);
+ assert.match(source,/DUI 18 \/ DUI 20/);
+ assert.match(source,/LENA 28 \+ 34 mm bilezik/);
+ assert.match(source,/1\.586 mm/);
+ assert.match(catalog.sourceRecords[0].specifications.find(x=>x.key==="ringDiameterAt75mmGauge").value,/\(54\)/);
+ for (const key of ["tubeDui","highSpeedPackageTubeDui","machineWidthAtSpindleCenter","machineWidthDofferInside","machineWidthDofferOutside","machineWidthWithROBOSpin"]) {
+  assert.ok(catalog.sourceRecords[0].specifications.some(x=>x.key===key),`missing G37 reference: ${key}`);
+ }
+});
+test("G37 reference table uses responsive phone-safe table styling", async () => {
+ const source=await readFile(new URL("../src/ui/g37-machine-length-screen.js",import.meta.url),"utf8");
+ const styles=await readFile(new URL("../src/styles.css",import.meta.url),"utf8");
+ assert.match(source, /class="table-wrap"/);
+ assert.match(styles, /\.table-wrap\{max-width:100%;overflow-x:auto/);
+});

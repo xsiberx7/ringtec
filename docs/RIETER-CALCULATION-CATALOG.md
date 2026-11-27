@@ -193,3 +193,8 @@ Added a read-only G 38 machine-width reference to the existing machine-geometry 
 ## Stage 220 — G 38 ring, tube and DUI reference matrix
 
 Expose the existing source-recorded G 38 V5 page 31 options in the machine-geometry screen: ring diameters by 70/75 mm spindle gauge, tube-length ranges by gauge, general DUI 18/20 spindle-range notation, and the DUI 16 condition with LENA 28 plus a 34 mm ring. Preserve the brochure's parenthesized 54 mm ring notation for the 75 mm gauge. This is a read-only reference table, not a compatibility validator, default selection, or parts recommendation; exact installed configuration must be checked against machine order data and Rieter documentation.
+
+
+## Stage 221 — G 37 bilezik, masura, DUI ve makine genişliği referansları
+
+G 37 Türkçe V7 broşürü (3218-v7), sayfa 27'deki halka/bilezik çaplarını 70/75 mm iğ aralığına göre; masura boyu aralıklarını; DUI 18/20 genel Rieter iğ aralığı notunu ve DUI 16'nın LENA 28 + 34 mm bilezik koşulunu salt okunur olarak göster. 75 mm satırındaki 54 mm bilezik değerini kaynakta olduğu gibi parantez içinde koru. Makine genişliği referanslarını 660 mm (iğ merkezi), 1.062 mm (doffer bankı içeride), 1.380 mm (doffer bankı dışarıda) ve opsiyonel ROBOspin ile 1.586 mm olarak ayrı koşullar halinde göster. Genişlikler toplanmaz; servis boşluğu veya bina yerleşim hesabı değildir. G37 kaynak kataloğuna ayrı makine kaydı olarak ekle ve mobil yatay tablo kaydırması ile kaynak metinleri için regresyon testleri yaz.

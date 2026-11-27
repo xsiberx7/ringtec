@@ -889,3 +889,8 @@ Added a read-only G 38 machine-width reference to the existing machine-geometry 
 ## Stage 220 — G 38 bilezik, masura ve DUI referans matrisi
 
 G 38 Türkçe V5 broşürü sayfa 31'deki bilezik çaplarını 70/75 mm iğ aralığına göre, masura boyu aralıklarını ve DUI seçenek notlarını mevcut makine geometrisi ekranında salt okunur tablo olarak göster. 75 mm satırındaki parantezli 54 mm değerini kaynakta göründüğü şekilde koru. DUI 16 bilgisini yalnızca LENA 28 ve 34 mm bilezik koşuluyla sun; DUI 18/20 için broşürün genel Rieter iğ aralığı ifadesinin ötesinde eşleştirme uydurma. Tablo bir parça uyumluluk doğrulayıcısı veya varsayılan seçim değildir. Yeni ekran içeriğini çevrimdışı uygulama kabuğuna al ve kaynak/uyarı metinleri için regresyon testleri ekle.
+
+
+## Stage 221 — G 37 bilezik, masura, DUI ve makine genişliği referansları
+
+Rieter G 37 Türkçe V7 broşürü sayfa 27'de yayımlanan 70/75 mm iğ aralığına göre bilezik çapı ve masura boyu seçeneklerini, DUI 18/20 genel iğ aralığı notunu, LENA 28 + 34 mm bilezik koşulundaki DUI 16 bilgisini ve dört ayrı makine genişliği referansını G37 ekranına ekle. 54 mm bilezik değerinin parantezli kaynak gösterimini koru. Verileri G37'nin kendi kaynak kataloğunda sakla; G38 verisinden türetme. Makine genişliği ölçülerini birbirine ekleme ve yerleşim/servis açıklığı garantisi verme. Telefon ekranında tablolar yatay kaydırılabilir olmalı. Testler ve Android emülatör CI başarılı olmadan birleştirme.
