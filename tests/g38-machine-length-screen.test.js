@@ -51,3 +51,11 @@ test("G38 screen publishes source-qualified ring, tube and DUI reference options
   assert.match(catalog, /highSpeedPackageTubeDui/);
   assert.match(catalog, /High-Speed Package: LENA 28 spindle, DUI 16 tube\/spindle dimension and 34 mm ring/);
 });
+
+test("G38 reference table remains horizontally readable on phone layouts", async () => {
+  const screen = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(screen, /class="table-wrap"/);
+  assert.match(styles, /\.table-wrap\{max-width:100%;overflow-x:auto/);
+  assert.match(styles, /\.table-wrap table\{width:100%;min-width:420px/);
+});
