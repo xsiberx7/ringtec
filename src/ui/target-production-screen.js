@@ -177,8 +177,8 @@ export function renderTargetProductionScreen(engine, app) {
   <form id="target-production-form" novalidate>
     <fieldset><legend>1. Makine değerleri</legend><div class="grid">
       <label>Makine modeli / konfigürasyon (isteğe bağlı)<input name="machineModel" placeholder="Rieter RING modelini yazın"></label>
-      <label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" value="1824" required></label>
-      <label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" value="1824" required></label>
+      <label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" placeholder="Toplam iğ sayısı" required></label>
+      <label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" placeholder="Aktif iğ sayısı" required></label>
       <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
       <label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Tur/metre" required></label>
     </div><p class="hint">Makinenizin teknik dokümanında belirtilen toplam iğ sayısını ve hesaplamada kullanılacak aktif iğ sayısını girin. Aktif iğ sayısı toplam iğ sayısını aşamaz.</p></fieldset>
