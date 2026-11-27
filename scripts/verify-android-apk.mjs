@@ -2,12 +2,21 @@ import { access, stat } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
+const REQUIRED_WEB_ASSETS = Object.freeze([
+  "assets/public/index.html",
+  "assets/public/manifest.webmanifest",
+  "assets/public/service-worker.js",
+  "assets/public/src/main.js",
+  "assets/public/src/styles.css",
+  "assets/capacitor.config.json"
+]);
+
 export function validateApkInspection({ sizeBytes, packageId, files, expectedPackageId = "com.ringtex.app" }) {
   const errors = [];
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) errors.push("APK is missing or empty.");
   if (packageId !== expectedPackageId) errors.push(`Unexpected Android application ID: ${packageId || "missing"}.`);
   const entries = new Set(Array.isArray(files) ? files : []);
-  for (const required of ["assets/public/index.html", "assets/capacitor.config.json"]) {
+  for (const required of REQUIRED_WEB_ASSETS) {
     if (!entries.has(required)) errors.push(`Required APK entry is missing: ${required}.`);
   }
   return Object.freeze({ valid: errors.length === 0, errors: Object.freeze(errors) });
@@ -36,7 +45,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log(`APK content verification passed: ${metadata.size} bytes, package ${packageId}, Capacitor web entry and configuration present.`);
+  console.log(`APK content verification passed: ${metadata.size} bytes, package ${packageId}, all required offline web assets present.`);
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
