@@ -1,10 +1,11 @@
-const CACHE_NAME = "ringtex-offline-v14";
+const CACHE_NAME = "ringtex-offline-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./service-worker.js",
   "./assets/ringtex-icon.svg",
+  "./assets/ringtex-hero.svg",
   "./src/app/module-catalog.js",
   "./src/core/balloon-geometry-calculations.js",
   "./src/core/calculation-engine.js",

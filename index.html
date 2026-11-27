@@ -1,2 +1,70 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Rieter RING ring iplik makineleri için çevrimdışı mühendislik ve teknik hesaplama aracı."><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#12354a"><title>RINGTEX | Ring İplik Hesaplama</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/ringtex-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="src/styles.css"></head><body><header><h1>RINGTEX</h1><p>Çevrimdışı ring iplik teknik hesaplama platformu</p></header><main><nav aria-label="Ana menü"><button data-panel="home" class="active" aria-current="page">Hesaplama merkezi</button><button data-panel="count">Numara dönüşümü</button><button data-panel="twist">Büküm katsayısı</button><button data-panel="draft" >Çekim & silindir</button><button data-panel="roving-runtime">Fitil bobini bitişi</button><button data-panel="roving-calculations">Fitil hesapları</button><button data-panel="elastane">Elastan / Lycra</button><button data-panel="elastane-advanced">Likra tüketim & bobin</button><button data-panel="half-cop-yield">Yarım kops kg</button><button data-panel="target-production">Hedef üretim planlama</button><button data-panel="quality">Kalite ölçüm hesapları</button><button data-panel="ring-kinematics">Bilezik ve iğ kinematiği</button><button data-panel="balloon">Balon geometrisi</button><button data-panel="kops-center">KOPS hesaplama merkezi</button><button data-panel="yarn-target">Hedef iplik oluşturma</button></nav><section id="app" aria-live="polite"></section></main><script type="module" src="src/main.js"></script></body></html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Rieter RING ring iplik makineleri için çevrimdışı mühendislik ve teknik hesaplama aracı.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#092f43">
+<title>RINGTEX | Ring İplik Hesaplama</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/ringtex-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header class="app-hero">
+  <div class="hero-inner">
+    <div class="brand-row">
+      <img class="brand-mark" src="assets/ringtex-icon.svg" alt="" width="62" height="62">
+      <div class="brand-copy"><h1>RINGTEX</h1><p>Çevrimdışı ring iplik teknik hesaplama platformu</p></div>
+    </div>
+    <p class="hero-caption">RIETER RING · TEKNİK HESAPLAMA VE MÜHENDİSLİK ARAÇLARI</p>
+  </div>
+</header>
+<main>
+  <nav aria-label="Ana menü">
+    <button data-panel="home" class="active" aria-current="page" type="button">Hesaplama merkezi</button>
+    <button data-panel="count" type="button">Numara dönüşümü</button>
+    <button data-panel="twist" type="button">Büküm hesapları</button>
+    <button data-panel="draft" type="button">Çekim &amp; silindir</button>
+    <button data-panel="roving-runtime" type="button">Fitil bobini bitişi</button>
+    <button data-panel="roving-calculations" type="button">Fitil hesapları</button>
+    <button data-panel="elastane" type="button">Elastan / Lycra</button>
+    <button data-panel="elastane-advanced" type="button">Likra tüketim &amp; bobin</button>
+    <button data-panel="half-cop-yield" type="button">Yarım kops kg</button>
+    <button data-panel="target-production" type="button">Hedef üretim planlama</button>
+    <button data-panel="quality" type="button">Kalite ölçüm hesapları</button>
+    <button data-panel="ring-kinematics" type="button">Bilezik ve iğ kinematiği</button>
+    <button data-panel="balloon" type="button">Balon geometrisi</button>
+    <button data-panel="kops-center" type="button">KOPS hesaplama merkezi</button>
+    <button data-panel="yarn-target" type="button">Hedef iplik oluşturma</button>
+    <button data-panel="core-yarn-count" type="button">Özlü iplik numarası</button>
+    <button data-panel="ring-process-engineering" type="button">Ring proses mühendisliği</button>
+    <button data-panel="g37-machine-length" type="button">Rieter G 37</button>
+    <button data-panel="g38-machine-length" type="button">Rieter G 38</button>
+    <button data-panel="k48-machine-length" type="button">Rieter K 48</button>
+    <button data-panel="k46-machine-reference" type="button">Rieter K 46</button>
+    <button data-panel="time-loss" type="button">Duruş süresi senaryosu</button>
+  </nav>
+  <div id="boot-status" class="boot-status" role="alert" hidden></div>
+  <section id="app" aria-live="polite">
+    <section class="panel boot-placeholder"><p class="eyebrow">RINGTEX · RIETER RING</p><h2>Hesaplama modülleri hazırlanıyor</h2><p>Çevrimdışı teknik hesaplama araçları yükleniyor…</p></section>
+  </section>
+</main>
+<footer class="app-footer">
+  <div><span class="footer-check">✓</span><span>Çevrimdışı<br>çalışma</span></div>
+  <div><span class="footer-bolt">ϟ</span><span>Hızlı<br>hesaplama</span></div>
+  <div><span class="footer-shield">◇</span><span>İzlenebilir<br>sonuçlar</span></div>
+</footer>
+<script type="module">
+  import("./src/main.js").then(() => {
+    document.documentElement.classList.add("app-ready");
+  }).catch(error => {
+    const status = document.getElementById("boot-status");
+    status.hidden = false;
+    status.textContent = "RINGTEX modülleri yüklenemedi. İnternet bağlantısını kontrol edin ve uygulamayı yeniden açın. Teknik hata: " + (error?.message || "Bilinmeyen modül yükleme hatası");
+    document.getElementById("app").innerHTML = '<section class="panel"><h2>Uygulama başlatılamadı</h2><p>Hesaplama motoru yüklenemediği için hesaplamalar güvenli şekilde devre dışı bırakıldı.</p></section>';
+  });
+</script>
+</body>
+</html>
