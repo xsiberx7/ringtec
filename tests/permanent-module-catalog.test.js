@@ -12,9 +12,18 @@ test("permanent module catalog has unique stable IDs and preserves fitil and ela
   }
 });
 
+test("general calculations do not require a machine and machine-specific calculations are explicitly classified", () => {
+  const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
+  assert.deepEqual(machineModules.map(module => module.id), ["g38-machine-length"]);
+  assert.ok(PERMANENT_CALCULATION_MODULES.filter(module => module.id !== "g38-machine-length").every(module => module.mode === "general"));
+});
+
 test("every catalog module is rendered in dashboard and primary navigation", async () => {
   const app = { innerHTML: "", querySelectorAll: () => [] };
   renderCalculationDashboardScreen(app, () => {});
+  assert.ok(app.innerHTML.includes("Genel hesaplamalar"));
+  assert.ok(app.innerHTML.includes("Makineye özel hesaplamalar"));
+  assert.ok(app.innerHTML.includes("MAKİNE SEÇİMİ GEREKMEZ"));
   const nav = { children: [], replaceChildren() { this.children = []; }, append(node) { this.children.push(node); } };
   globalThis.document = { createElement: () => ({ dataset: {}, setAttribute() {}, }) };
   try {
@@ -23,6 +32,8 @@ test("every catalog module is rendered in dashboard and primary navigation", asy
     assert.deepEqual(navIds, PERMANENT_CALCULATION_MODULES.map(module => module.id));
     for (const module of PERMANENT_CALCULATION_MODULES) {
       assert.ok(app.innerHTML.includes(`data-open-panel="${module.id}"`), `dashboard missing ${module.id}`);
+      const button = nav.children.find(node => node.dataset.panel === module.id);
+      assert.equal(button.dataset.calculationMode, module.mode);
     }
   } finally {
     delete globalThis.document;
