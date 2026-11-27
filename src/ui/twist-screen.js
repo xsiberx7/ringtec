@@ -4,6 +4,8 @@ import { positiveNumber } from "../core/validators.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
+export const TWIST_COEFFICIENT_DISCLAIMER = "Metrik katsayı αm = TPM / √Nm; Nm = 1000 / tex olarak hesaplanır. İngiliz katsayı αe = TPI / √Ne; Ne = 590,5 / tex ve TPI = TPM / 39,3701 dönüşüm kabulleri kullanılır. Katsayı sistemleri farklı konvansiyonlarla tanımlanabildiğinden sonuçlar kullanılan formül ve birimlerle birlikte değerlendirilmelidir. Bu değerler Rieter makine ayarı veya mukavemet garantisi değildir.";
+export const TWIST_COEFFICIENT_FORMULA_NOTE = "Kullanılan katsayı formülleri: αm = TPM / √Nm · Nm = 1000 / tex · αe = TPI / √Ne · Ne = 590,5 / tex · TPI = TPM / 39,3701.";
 const safe = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 
 export function calculateTwistResults(engine, raw) {
@@ -162,7 +164,7 @@ export function renderTwistScreen(engine, app) {
   </form>
   <section id="twist-result" class="results" aria-live="polite" hidden></section>
   <section class="subpanel"><div class="panel-heading"><h3>Son büküm hesaplamaları</h3><button class="secondary-button" id="clear-twist-history" type="button">Geçmişi temizle</button></div><div id="twist-history">${renderHistory(storage)}</div><p class="hint" id="twist-history-status" role="status"></p></section>
-  <p class="disclaimer">Metrik katsayı αm = TPM × √tex / 1000; İngiliz katsayı αe = TPI / √Ne olarak hesaplanır. Ne = 590,5 / tex ve TPI = TPM / 39,3701 dönüşüm kabulleri kullanılır. Katsayı sistemleri farklı konvansiyonlarla tanımlanabildiğinden sonuçlar kullanılan formül ve birimlerle birlikte değerlendirilmelidir. Bu değerler Rieter makine ayarı veya mukavemet garantisi değildir.</p>
+  <p class="disclaimer">${TWIST_COEFFICIENT_DISCLAIMER}</p>
 </section>`;
   const form = app.querySelector("#twist-form");
   const error = app.querySelector("#twist-error");
@@ -215,7 +217,7 @@ export function renderTwistScreen(engine, app) {
             <p class="hint">Yöntem: birinci derece RSS, ölçüm serilerinin örnek standart sapmaları ve sayısal türevler. Korelasyonlar, sistematik hata, kalibrasyon belirsizliği, güven aralığı veya makine toleransı içermez; ölçüm serilerinin bağımsız olduğu varsayılır.</p>`;
         })()}
         <p class="hint">Kapanış farkları: büküm ${fmt(result.closure.twistTpmDifference)} TPM · çıkış hızı ${fmt(result.closure.deliveryMMinDifference)} m/dak · iğ devri ${fmt(result.closure.spindleRpmDifference)} RPM. Sıfıra yakın farklar sayısal yuvarlama etkisi taşıyabilir; tolerans veya makine kabul limiti tanımlanmaz.</p>
-        <p class="hint">Kullanılan katsayı formülleri: αm = TPM × √tex / 1000 · αe = TPI / √Ne. Nm ve Ne karşılıkları mevcut kanonik tex dönüşümlerinden alınır.</p>`;
+        <p class="hint">${TWIST_COEFFICIENT_FORMULA_NOTE}</p>`;
       output.hidden = false;
       const saved = saveCalculationHistory(storage, {
         calculationId: "ring.twist.calculation-workflow",
