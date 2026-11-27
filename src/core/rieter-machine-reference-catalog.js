@@ -58,9 +58,28 @@ const REFERENCES = [
         title: "Short-Balloon Setting Upgrade Maximizes Productivity",
         url: "https://www.rieter.com/sustainability/sustainability-stories/details/short-balloon-setting-upgrade-maximizes-productivity",
         publishedAt: "2025-06-18",
-        accessedAt: "2026-11-26",
-        evidenceScope: "Rieter describes eight K 46 machines installed in 2017 at the featured mill and a specific short-balloon upgrade. Reported upgrade results are case-specific, not general K 46 operating specifications."
+        accessedAt: "2026-11-27",
+        evidenceScope: "Rieter confirms eight K 46 compact-spinning machines at Masood Fabrics Limited, installed in 2017, and reports one Ne 40 combed-cotton customer retrofit. This is case-study evidence, not a machine specification.",
+        specifications: [
+          { key: "documentedMachineInstallationYear", value: 2017, unit: "year", qualification: "Masood Fabrics Limited example only; not the model launch year" },
+          { key: "documentedShortBalloonUpgradeSpindleSpeedBefore", value: 21800, unit: "rpm", qualification: "Ne 40 combed-cotton customer example before retrofit only" },
+          { key: "documentedShortBalloonUpgradeSpindleSpeedAfter", value: 22300, unit: "rpm", qualification: "Same customer example after retrofit; not a K 46 rated maximum" },
+          { key: "documentedEndsDownBefore", value: 60, unit: "ends / 1000 spindle-hours", qualification: "Customer example only" },
+          { key: "documentedEndsDownAfter", value: 50, unit: "ends / 1000 spindle-hours", qualification: "Customer example only" },
+          { key: "documentedProductionIncrease", value: 2.5, unit: "%", qualification: "Reported outcome for the described customer retrofit; not a universal production factor" }
+        ],
+        equipmentNotes: [
+          "Rieter reports eight K 46 machines at Masood Fabrics Limited in the documented customer example.",
+          "The 21,800 to 22,300 rpm change is a single Ne 40 combed-cotton case after short-balloon retrofit; never use these values as factory defaults, rated limits or recommendations.",
+          "The official source does not provide a complete K 46 machine specification table. Do not infer spindle count, gauge, ring diameter, draft range, twist range, motor power or machine length from this case study."
+        ]
       }
+    ],
+    referenceStatus: "PARTIAL_SOURCE_DATA",
+    engineeringLimitations: [
+      "The third-party-hosted K 46 catalog extract is not verified against the original machine-specific Rieter documentation.",
+      "Do not enable K 46 machine-specific engineering limits or use catalog/case-study figures as defaults until the serial-number-specific manual, brochure and installed-equipment list are verified.",
+      "Customer retrofit measurements are case-specific and must not become rated limits or production factors."
     ]
   },
   {
