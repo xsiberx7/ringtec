@@ -4,10 +4,14 @@ import { validateApkInspection } from "../scripts/verify-android-apk.mjs";
 
 const requiredFiles = [
   "assets/public/index.html",
+  "assets/public/manifest.webmanifest",
+  "assets/public/service-worker.js",
+  "assets/public/src/main.js",
+  "assets/public/src/styles.css",
   "assets/capacitor.config.json"
 ];
 
-test("APK inspection accepts a non-empty RINGTEX package with required offline web assets", () => {
+test("APK inspection accepts a non-empty RINGTEX package with all required offline web assets", () => {
   const result = validateApkInspection({
     sizeBytes: 1_500_000,
     packageId: "com.ringtex.app",
@@ -29,14 +33,16 @@ test("APK inspection rejects missing package identity and empty APK", () => {
   assert.match(result.errors.join(" "), /application ID/);
 });
 
-test("APK inspection rejects missing Capacitor web entry or configuration", () => {
-  const result = validateApkInspection({
-    sizeBytes: 100,
-    packageId: "com.ringtex.app",
-    files: ["assets/public/index.html"]
-  });
-  assert.equal(result.valid, false);
-  assert.deepEqual(result.errors, ["Required APK entry is missing: assets/capacitor.config.json."]);
+test("APK inspection rejects each missing offline application entry point", () => {
+  for (const missing of requiredFiles) {
+    const result = validateApkInspection({
+      sizeBytes: 100,
+      packageId: "com.ringtex.app",
+      files: requiredFiles.filter(file => file !== missing)
+    });
+    assert.equal(result.valid, false, `Expected missing asset to be rejected: ${missing}`);
+    assert.deepEqual(result.errors, [`Required APK entry is missing: ${missing}.`]);
+  }
 });
 
 test("APK inspection rejects an unexpected application ID", () => {
@@ -47,4 +53,14 @@ test("APK inspection rejects an unexpected application ID", () => {
   });
   assert.equal(result.valid, false);
   assert.match(result.errors[0], /Unexpected Android application ID/);
+});
+
+test("APK inspection rejects an invalid files inventory without throwing", () => {
+  const result = validateApkInspection({
+    sizeBytes: 100,
+    packageId: "com.ringtex.app",
+    files: null
+  });
+  assert.equal(result.valid, false);
+  assert.equal(result.errors.length, requiredFiles.length);
 });
