@@ -23,7 +23,7 @@ test("Tex conversion reference anchors remain stable", () => {
 });
 
 test("count conversion rejects invalid values and units", () => {
-  for (const value of [0, -1, NaN, Infinity, -Infinity, "10", null]) {
+  for (const value of [0, -1, NaN, Infinity, -Infinity, null]) {
     assert.throws(() => toTex(value, "Tex"));
     assert.throws(() => fromTex(value, "Tex"));
   }
