@@ -74,3 +74,15 @@ export function calculateElastaneStockYield(engine, raw) {
     ...yieldResult(engine, stockKg, c.elastanePercent, loss)
   });
 }
+
+
+export function calculateElastaneInventoryYield(engine, raw) {
+  const c = common(engine, raw);
+  const result = engine.run("ring.core-yarn.elastane-inventory-yield-balance", {
+    elastaneStockKg: parseLocalizedNumber(raw.inventoryElastaneKg, "Mevcut elastan miktarı"),
+    sheathStockKg: parseLocalizedNumber(raw.sheathStockKg, "Mevcut kılıf lifi miktarı"),
+    finalElastanePercent: c.elastanePercent,
+    elastaneLossPercent: parseLocalizedNumber(raw.elastaneLossPercent, "Elastan kayıp yüzdesi")
+  }).value;
+  return Object.freeze({ ...c, ...result });
+}
