@@ -16,6 +16,7 @@ import { createRingYarnMassLengthCalculationDefinitions } from "./register-ring-
 import { createRingCopTargetCalculationDefinitions } from "./register-ring-cop-target-calculations.js";
 import { createG38MachineLengthCalculationDefinitions } from "./register-g38-machine-length-calculations.js";
 import { createG37MachineLengthCalculationDefinitions } from "./register-g37-machine-length-calculations.js";
+import { createK48MachineLengthCalculationDefinitions } from "./register-k48-machine-length-calculations.js";
 
 export function createRieterRingCalculationEngine() {
   const engine = createCalculationEngine({ domain: "ring-spinning" });
@@ -34,7 +35,8 @@ export function createRieterRingCalculationEngine() {
     { name: "ring-yarn-mass-length", definitions: createRingYarnMassLengthCalculationDefinitions() },
     { name: "ring-cop-target", definitions: createRingCopTargetCalculationDefinitions() },
     { name: "g37-machine-length", definitions: createG37MachineLengthCalculationDefinitions() },
-    { name: "g38-machine-length", definitions: createG38MachineLengthCalculationDefinitions() }
+    { name: "g38-machine-length", definitions: createG38MachineLengthCalculationDefinitions() },
+    { name: "k48-machine-length", definitions: createK48MachineLengthCalculationDefinitions() }
   ];
   engine.registerMany(flattenCalculationModules(modules));
   return engine;

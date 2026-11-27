@@ -894,3 +894,9 @@ G 38 Türkçe V5 broşürü sayfa 31'deki bilezik çaplarını 70/75 mm iğ aral
 ## Stage 221 — G 37 bilezik, masura, DUI ve makine genişliği referansları
 
 Rieter G 37 Türkçe V7 broşürü sayfa 27'de yayımlanan 70/75 mm iğ aralığına göre bilezik çapı ve masura boyu seçeneklerini, DUI 18/20 genel iğ aralığı notunu, LENA 28 + 34 mm bilezik koşulundaki DUI 16 bilgisini ve dört ayrı makine genişliği referansını G37 ekranına ekle. 54 mm bilezik değerinin parantezli kaynak gösterimini koru. Verileri G37'nin kendi kaynak kataloğunda sakla; G38 verisinden türetme. Makine genişliği ölçülerini birbirine ekleme ve yerleşim/servis açıklığı garantisi verme. Telefon ekranında tablolar yatay kaydırılabilir olmalı. Testler ve Android emülatör CI başarılı olmadan birleştirme.
+
+
+
+## Stage 222 — K 48 source-bound machine-length calculator
+
+Add the K 48 machine-length calculation from the official Turkish V6 brochure 3237-v6, page 30. Preserve K 48-specific IMD dimensions: 630 mm at 70 mm gauge and 600 mm at 75 mm gauge. Keep C1/C2/C3 fixed lengths and single-/double-sided suction values from the brochure. Enforce 70/75 mm gauge capacities, single-sided suction up to 1,440 spindles, double-sided suction from 1,296 spindles with IMD, and no-IMD limits by gauge/material. Register in the canonical engine, add a phone-usable screen and offline cache resources, record geometry/width data in the source-versioned K48 catalog, and verify the brochure example (1,824 spindles, 70 mm, double-sided, IMD, winder link = 70,106 mm). Do not reuse G37/G38 IMD assumptions.
