@@ -21,7 +21,7 @@ async function collectJavaScriptFiles(directory) {
     const relativePath = path.posix.join(directory, entry.name);
     if (entry.isDirectory()) {
       files.push(...await collectJavaScriptFiles(relativePath));
-    } else if (entry.isFile() && /\\.(?:js|mjs|cjs)$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.(?:js|mjs|cjs)$/.test(entry.name)) {
       files.push(relativePath);
     }
   }
@@ -45,9 +45,9 @@ test("all shipped JavaScript modules parse before the app is packaged", async ()
         result.error?.message,
         result.stderr?.trim(),
         result.stdout?.trim()
-      ].filter(Boolean).join("\\n"));
+      ].filter(Boolean).join("\n"));
     }
   }
 
-  assert.deepEqual(failures, [], "JavaScript syntax errors detected:\\n" + failures.join("\\n\\n"));
+  assert.deepEqual(failures, [], "JavaScript syntax errors detected:\n" + failures.join("\n\n"));
 });
