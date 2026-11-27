@@ -71,3 +71,15 @@ test("RING fitil tüketimi uses editable spindle counts rather than a fixed mach
  assert.ok(Math.abs(c.machineConsumptionKgPerHour*2-b.machineConsumptionKgPerHour)<1e-10);
  assert.throws(()=>calculateRovingRuntime(e,{...base,machineSpindleCount:"900",activeSpindleCount:"901"}));
 });
+
+test("RING fitil consumption requires editable installed and active spindle counts",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {validateSpindleCounts}=await import("../src/ui/input-validation.js");
+ const source=await readFile(new URL("../src/ui/roving-calculations-screen.js",import.meta.url),"utf8");
+ assert.match(source,/Makinenin toplam iğ sayısı/);
+ assert.match(source,/Aktif iğ sayısı/);
+ assert.match(source,/validateSpindleCounts\(machineSpindleCount,spindleCount\)/);
+ assert.equal(validateSpindleCounts(1200,900),true);
+ assert.throws(()=>validateSpindleCounts(900,901),/toplam iğ sayısını aşamaz/);
+ assert.throws(()=>validateSpindleCounts(1200,900.5),/pozitif bir tam sayı/);
+});
