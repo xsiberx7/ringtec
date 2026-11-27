@@ -101,7 +101,7 @@ const REFERENCES = [
     engineeringLimitations: [
       "The third-party-hosted K 46 catalog extract is not verified against the original machine-specific Rieter documentation.",
       "Do not enable K 46 machine-specific engineering limits or use catalog/case-study figures as defaults until the serial-number-specific manual, brochure and installed-equipment list are verified.",
-      "Customer retrofit measurements are case-specific and must not become rated limits or production factors."
+      "Customer retrofit measurements are case-specific and must not become rated limits or production factors.",
       "The HPS 25 brochure confirms component-family compatibility with K 46 only; it does not prove installed spindle identity or establish a complete-machine speed limit."
     ]
   },
