@@ -1,4 +1,4 @@
-import { calculateElastaneBobbinYield, calculateElastaneStockYield } from "./elastane-yield-form.js";
+import { calculateElastaneBobbinYield, calculateElastaneStockYield, calculateElastaneInventoryYield } from "./elastane-yield-form.js";
 
 const f = (value, digits = 2) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: digits }).format(value);
 const commonFields = () => `
@@ -24,7 +24,23 @@ function metrics(r) {
 <article class="metric"><span>Uygulanan elastan çekim oranı</span><strong>${f(r.draftRatio,4)} kat</strong></article>
 </div>`;
 }
-function bindForm(form, engine, calculate, resultNode, errorNode) {
+function inventoryMetrics(r) {
+  const limit = r.limitingComponent === "both" ? "Elastan ve kılıf lifi birlikte" : r.limitingComponent === "elastane" ? "Elastan" : "Kılıf lifi";
+  return `<div class="results-grid">
+<article class="metric featured"><span>Üretilebilecek azami nihai iplik</span><strong>${f(r.maxYarnKg)} kg</strong><small>Sınırlayıcı malzeme: ${limit}</small></article>
+<article class="metric"><span>Elastan stoku</span><strong>${f(r.elastaneStockKg,3)} kg</strong></article>
+<article class="metric"><span>Brüt tüketilen elastan</span><strong>${f(r.elastaneGrossConsumedKg,3)} kg</strong></article>
+<article class="metric"><span>Nihai ipliğe giren elastan</span><strong>${f(r.elastaneInYarnKg,3)} kg</strong></article>
+<article class="metric"><span>Elastan proses kaybı</span><strong>${f(r.elastaneLossKg,3)} kg</strong></article>
+<article class="metric"><span>Kalan elastan</span><strong>${f(r.elastaneRemainingKg,3)} kg</strong></article>
+<article class="metric"><span>Kılıf lifi stoku</span><strong>${f(r.sheathStockKg,3)} kg</strong></article>
+<article class="metric"><span>Tüketilen kılıf lifi</span><strong>${f(r.sheathConsumedKg,3)} kg</strong></article>
+<article class="metric"><span>Kalan kılıf lifi</span><strong>${f(r.sheathRemainingKg,3)} kg</strong></article>
+<article class="metric"><span>Elastan stok sınırına göre iplik</span><strong>${f(r.elastaneLimitedYarnKg)} kg</strong></article>
+<article class="metric"><span>Kılıf stoku sınırına göre iplik</span><strong>${f(r.sheathLimitedYarnKg)} kg</strong></article>
+</div>`;
+}
+function bindForm(form, engine, calculate, resultNode, errorNode, render = metrics) {
   const method = form.querySelector(".draft-method");
   const ratioField = form.querySelector(".draft-ratio-field");
   const speedFields = form.querySelector(".draft-speed-fields");
@@ -44,7 +60,7 @@ function bindForm(form, engine, calculate, resultNode, errorNode) {
     try {
       const data = Object.fromEntries(new FormData(form).entries());
       const r = calculate(engine, data);
-      resultNode.innerHTML = metrics(r); resultNode.hidden = false;
+      resultNode.innerHTML = render(r); resultNode.hidden = false;
     } catch (error) {
       errorNode.textContent = error instanceof Error ? error.message : "Hesaplama yapılamadı.";
       errorNode.hidden = false;
@@ -73,8 +89,18 @@ ${commonFields()}
 <label class="stock-field">Depodaki net elastan miktarı (kg)<input name="stockElastaneKg" inputmode="decimal" placeholder="Mevcut kg" required></label>
 <button class="primary" type="submit">Depo elastanından ipliği hesapla</button><p class="error" id="stock-error" role="alert" hidden></p>
 </form><section id="stock-result" class="results" aria-live="polite" hidden></section></section>
+<section class="subpanel"><h3>3. Mevcut iki hammaddeden nihai ürün ve kalan miktar</h3><p class="hint">Elastan ve kılıf lifi stoklarını birlikte değerlendirir; hangi malzemenin önce biteceğini ve diğerinden ne kadar kalacağını gösterir.</p>
+<form id="elastane-inventory-form" novalidate>
+${commonFields()}
+<div class="grid">
+<label>Mevcut net elastan (kg)<input name="inventoryElastaneKg" inputmode="decimal" placeholder="Örn. 100" required></label>
+<label>Mevcut kılıf lifi / elyaf (kg)<input name="sheathStockKg" inputmode="decimal" placeholder="Örn. 1.000" required></label>
+</div>
+<button class="primary" type="submit">Nihai ürün ve kalan hammaddeleri hesapla</button><p class="error" id="inventory-error" role="alert" hidden></p>
+</form><section id="inventory-result" class="results" aria-live="polite" hidden></section></section>
 <p class="disclaimer">Sonuç teorik kütle dengesidir. Girilen kayıp yüzdesi elastan kütlesinden düşülür. Makine duruşu, kopuş, atık ve diğer proses kayıpları ölçülmeden tahmin edilmez. Depo ekranı canlı stok kaydı tutmaz. Enerji/elektrik hesabı içermez.</p>
 </section>`;
   bindForm(app.querySelector("#elastane-bobbin-form"), engine, calculateElastaneBobbinYield, app.querySelector("#bobbin-result"), app.querySelector("#bobbin-error"));
   bindForm(app.querySelector("#elastane-stock-form"), engine, calculateElastaneStockYield, app.querySelector("#stock-result"), app.querySelector("#stock-error"));
+  bindForm(app.querySelector("#elastane-inventory-form"), engine, calculateElastaneInventoryYield, app.querySelector("#inventory-result"), app.querySelector("#inventory-error"), inventoryMetrics);
 }

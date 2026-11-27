@@ -1,4 +1,5 @@
 import { parseLocalizedNumber } from "./roving-runtime-form.js";
+import { elastaneInventoryYieldBalance } from "../core/core-yarn-calculations.js";
 
 function common(engine, raw) {
   const filamentTex = engine.run("ring.core-yarn.elastane-tex-from-linear-density", {
@@ -73,4 +74,16 @@ export function calculateElastaneStockYield(engine, raw) {
     ...c,
     ...yieldResult(engine, stockKg, c.elastanePercent, loss)
   });
+}
+
+
+export function calculateElastaneInventoryYield(engine, raw) {
+  const c = common(engine, raw);
+  const result = elastaneInventoryYieldBalance({
+    elastaneStockKg: parseLocalizedNumber(raw.inventoryElastaneKg, "Mevcut elastan miktarı"),
+    sheathStockKg: parseLocalizedNumber(raw.sheathStockKg, "Mevcut kılıf lifi miktarı"),
+    finalElastanePercent: c.elastanePercent,
+    elastaneLossPercent: parseLocalizedNumber(raw.elastaneLossPercent, "Elastan kayıp yüzdesi")
+  });
+  return Object.freeze({ ...c, ...result });
 }

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
-import { elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex } from "../src/core/core-yarn-calculations.js";
-import { calculateElastaneBobbinYield, calculateElastaneStockYield } from "../src/ui/elastane-yield-form.js";
+import { elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex, elastaneInventoryYieldBalance } from "../src/core/core-yarn-calculations.js";
+import { calculateElastaneBobbinYield, calculateElastaneStockYield, calculateElastaneInventoryYield } from "../src/ui/elastane-yield-form.js";
 
 const engine = () => createRieterRingCalculationEngine();
 const base = {
@@ -65,4 +65,42 @@ test("draft can be derived from editable delivery and elastane feed speeds", () 
   assert.equal(result.draftRatio, 4);
   assert.ok(result.finalElastaneTex > 0);
   assert.ok(result.elastanePercent > 0 && result.elastanePercent < 100);
+});
+
+
+test("inventory yield is limited by the first exhausted material and reports both leftovers", () => {
+  const result = elastaneInventoryYieldBalance({
+    elastaneStockKg: 10, sheathStockKg: 250, finalElastanePercent: 5, elastaneLossPercent: 2
+  });
+  assert.equal(result.limitingComponent, "elastane");
+  assert.ok(Math.abs(result.maxYarnKg - 196) < 1e-10);
+  assert.ok(Math.abs(result.elastaneGrossConsumedKg - 10) < 1e-10);
+  assert.ok(Math.abs(result.elastaneInYarnKg - 9.8) < 1e-10);
+  assert.ok(Math.abs(result.elastaneLossKg - 0.2) < 1e-10);
+  assert.ok(Math.abs(result.elastaneRemainingKg) < 1e-10);
+  assert.ok(Math.abs(result.sheathConsumedKg - 186.2) < 1e-10);
+  assert.ok(Math.abs(result.sheathRemainingKg - (250 - 186.2)) < 1e-10);
+});
+
+test("inventory yield switches to sheath as the limiting component and validates inputs", () => {
+  const result = elastaneInventoryYieldBalance({
+    elastaneStockKg: 20, sheathStockKg: 20, finalElastanePercent: 5, elastaneLossPercent: 0
+  });
+  assert.equal(result.limitingComponent, "sheath");
+  assert.equal(result.maxYarnKg, 20 / 0.95);
+  assert.ok(result.elastaneRemainingKg > 0);
+  assert.equal(result.sheathRemainingKg, 0);
+  assert.throws(() => elastaneInventoryYieldBalance({elastaneStockKg:0,sheathStockKg:1,finalElastanePercent:5}));
+  assert.throws(() => elastaneInventoryYieldBalance({elastaneStockKg:1,sheathStockKg:1,finalElastanePercent:100}));
+  assert.throws(() => elastaneInventoryYieldBalance({elastaneStockKg:1,sheathStockKg:1,finalElastanePercent:5,elastaneLossPercent:100}));
+});
+
+test("inventory yield form derives elastane share from entered count and draft", () => {
+  const result = calculateElastaneInventoryYield(engine(), {
+    ...base, inventoryElastaneKg: "10", sheathStockKg: "250", elastaneLossPercent: "2"
+  });
+  assert.ok(result.maxYarnKg > 0);
+  assert.equal(result.finalElastanePercent, result.elastanePercent);
+  assert.ok(result.elastaneRemainingKg >= 0);
+  assert.ok(result.sheathRemainingKg >= 0);
 });
