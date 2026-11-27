@@ -1,23 +1,24 @@
 // Permanent, first-class RINGTEX calculation modules.
-// A module is listed only when its calculation screen is implemented and routed.
+// "general" modules use explicit user inputs and do not require a selected machine.
+// "machine" modules require a supported model and its verified configuration.
 export const PERMANENT_CALCULATION_MODULES = Object.freeze([
-  { id: "count", title: "Numara dönüşümü", description: "Ne · Nm · tex · dtex", group: "Temel iplik hesapları" },
-  { id: "twist", title: "Büküm hesapları", description: "TPM · TPI · büküm katsayısı", group: "Temel iplik hesapları" },
-  { id: "yarn-target", title: "Hedef iplik oluşturma", description: "Numara · çekim · teorik üretim", group: "Temel iplik hesapları" },
-  { id: "draft", title: "Çekim ve silindirler", description: "Bölgesel çekim · çevresel hız · devir", group: "Ring makinesi ve çekim" },
-  { id: "ring-process-engineering", title: "Ring proses mühendisliği", description: "İğ devri · büküm · çıkış hızı · üretim · tutarlılık", group: "Ring makinesi ve çekim" },
-  { id: "ring-kinematics", title: "Bilezik ve iğ kinematiği", description: "Çevre · frekans · açısal hız", group: "Ring makinesi ve çekim" },
-  { id: "g38-machine-length", title: "Rieter G 38 makine uzunluğu", description: "İğ sayısı · iğ aralığı · IMD · emiş konfigürasyonu", group: "Ring makinesi ve çekim" },
-  { id: "balloon", title: "Balon geometrisi", description: "Geometrik ölçüler · referans hız", group: "Ring makinesi ve çekim" },
-  { id: "roving-runtime", title: "Fitil bobini bitişi", description: "Bobin uzunluğu · tüketim · süre", group: "Fitil, üretim ve kops" },
-  { id: "roving-calculations", title: "Fitil hesapları", description: "Numara · çekim · fitil üretimi", group: "Fitil, üretim ve kops" },
-  { id: "target-production", title: "Hedef üretim planlama", description: "Teorik kapasite · senaryolar", group: "Fitil, üretim ve kops" },
-  { id: "kops-center", title: "KOPS hesaplama merkezi", description: "Ağırlık · uzunluk · paket geometrisi", group: "Fitil, üretim ve kops" },
-  { id: "half-cop-yield", title: "Yarım kops tamamlama", description: "Hedef net kops ağırlığı", group: "Fitil, üretim ve kops" },
-  { id: "core-yarn-count", title: "Özlü iplik numarası ve bileşen analizi", description: "Nihai numara · kılıf · elastan çekimi · kütle dengesi", group: "Özel ring iplik ve ölçüm hesapları" },
-  { id: "elastane", title: "Elastan / Lycra", description: "Özlü iplik bileşen hesabı", group: "Özel ring iplik ve ölçüm hesapları" },
-  { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel ring iplik ve ölçüm hesapları" },
-  { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Özel ring iplik ve ölçüm hesapları" }
+  { id: "count", title: "Numara dönüşümü", description: "Ne · Nm · tex · dtex", group: "Temel iplik hesapları", mode: "general" },
+  { id: "twist", title: "Büküm hesapları", description: "TPM · TPI · büküm katsayısı", group: "Temel iplik hesapları", mode: "general" },
+  { id: "yarn-target", title: "Hedef iplik oluşturma", description: "Numara · çekim · teorik üretim", group: "Temel iplik hesapları", mode: "general" },
+  { id: "draft", title: "Çekim ve silindirler", description: "Bölgesel çekim · çevresel hız · devir", group: "Çekim ve proses hesapları", mode: "general" },
+  { id: "ring-process-engineering", title: "Ring proses mühendisliği", description: "İğ devri · büküm · çıkış hızı · üretim · tutarlılık", group: "Çekim ve proses hesapları", mode: "general" },
+  { id: "ring-kinematics", title: "Bilezik ve iğ kinematiği", description: "Çevre · frekans · açısal hız", group: "Çekim ve proses hesapları", mode: "general" },
+  { id: "g38-machine-length", title: "Rieter G 38 makine uzunluğu", description: "İğ sayısı · iğ aralığı · IMD · emiş konfigürasyonu", group: "Makineye özel hesaplamalar", mode: "machine" },
+  { id: "balloon", title: "Balon geometrisi", description: "Geometrik ölçüler · referans hız", group: "Çekim ve proses hesapları", mode: "general" },
+  { id: "roving-runtime", title: "Fitil bobini bitişi", description: "Bobin uzunluğu · tüketim · süre", group: "Fitil, üretim ve kops", mode: "general" },
+  { id: "roving-calculations", title: "Fitil hesapları", description: "Numara · çekim · fitil üretimi", group: "Fitil, üretim ve kops", mode: "general" },
+  { id: "target-production", title: "Hedef üretim planlama", description: "Teorik kapasite · senaryolar", group: "Fitil, üretim ve kops", mode: "general" },
+  { id: "kops-center", title: "KOPS hesaplama merkezi", description: "Ağırlık · uzunluk · paket geometrisi", group: "Fitil, üretim ve kops", mode: "general" },
+  { id: "half-cop-yield", title: "Yarım kops tamamlama", description: "Hedef net kops ağırlığı", group: "Fitil, üretim ve kops", mode: "general" },
+  { id: "core-yarn-count", title: "Özlü iplik numarası ve bileşen analizi", description: "Nihai numara · kılıf · elastan çekimi · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
+  { id: "elastane", title: "Elastan / Lycra", description: "Özlü iplik bileşen hesabı", group: "Özel iplik hesapları", mode: "general" },
+  { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
+  { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" }
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
@@ -34,6 +35,7 @@ export function renderPermanentModuleNavigation(nav) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.panel = module.id;
+    button.dataset.calculationMode = module.mode;
     button.textContent = module.title;
     nav.append(button);
   }
