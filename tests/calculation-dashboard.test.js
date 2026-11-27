@@ -107,3 +107,15 @@ test("every calculation card opens its matching calculation panel", () => {
   listeners[1]();
   assert.deepEqual(opened, ["count", "twist"]);
 });
+
+
+test("technical explanations use Turkish wording instead of English final and doffing terms", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const coreYarn = await readFile(new URL("../src/ui/core-yarn-count-screen.js", import.meta.url), "utf8");
+  const ringProcess = await readFile(new URL("../src/ui/ring-process-engineering-screen.js", import.meta.url), "utf8");
+  const catalog = await readFile(new URL("../src/app/module-catalog.js", import.meta.url), "utf8");
+  assert.doesNotMatch(coreYarn, /(?:Final|final) elastan(?: yüzdesi| oranı| inceliği| çıkış| tex)/);
+  assert.doesNotMatch(ringProcess, /(?:Final|final) (?:tex|elastan)|doffing|Stage 202/);
+  assert.match(catalog, /Ring iplik eğirme süreç mühendisliği/);
+  assert.match(catalog, /Elastan \/ Likra/);
+});
