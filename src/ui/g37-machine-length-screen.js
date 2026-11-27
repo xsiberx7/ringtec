@@ -17,7 +17,30 @@ export function renderG37MachineLengthScreen(engine,app){
  </div></fieldset>
  <button class="primary" type="submit">Makine uzunluğunu hesapla</button><p id="g37-length-error" class="error" role="alert" hidden></p></form>
  <section id="g37-length-result" class="results" aria-live="polite" hidden></section>
- <p class="disclaimer">Kaynak: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 26. G 37 1200 ekonomik varyantı genel G 37 maksimumlarıyla karıştırılmaz. 144 iğ yalnızca talep üzerine belirtilmiştir. Sonuç yalnızca broşür geometrisini verir; bina yerleşim boşlukları ve müşteri özel ekipmanları dahil değildir.</p></section>`;
+ <section class="subpanel" aria-labelledby="g37-geometry-reference-heading">
+ <h3 id="g37-geometry-reference-heading">Bilezik, masura, DUI ve makine genişliği referansları</h3>
+ <p class="hint">Kaynak: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 27. Bunlar yayımlanmış seçenek ve referans ölçüleridir; siparişe özel uyumluluk onayı veya varsayılan seçim değildir.</p>
+ <div class="table-wrap"><table>
+ <thead><tr><th>İğler arası mesafe</th><th>Bilezik çapı</th><th>Masura boyu</th></tr></thead>
+ <tbody>
+ <tr><td>70 mm</td><td>34 · 36 · 38 · 40 · 42 · 45 mm</td><td>180–230 mm</td></tr>
+ <tr><td>75 mm</td><td>42 · 45 · 48 · 51 · (54) mm</td><td>220–250 mm</td></tr>
+ </tbody></table></div>
+ <div class="results-grid">
+ <article class="metric"><span>DUI 18 / DUI 20</span><strong>Rieter iğ aralığı</strong><small>Genel broşür seçeneği; kesin makine eşleşmesi sipariş konfigürasyonundan doğrulanmalıdır.</small></article>
+ <article class="metric"><span>DUI 16</span><strong>LENA 28 + 34 mm bilezik</strong><small>Broşürde belirtilen yüksek hız paketi eşleşmesi.</small></article>
+ </div>
+ <div class="table-wrap"><table>
+ <thead><tr><th>Genişlik referansı</th><th>Ölçü</th><th>Koşul</th></tr></thead>
+ <tbody>
+ <tr><td>İğ merkezi üzerinde</td><td>660 mm</td><td>Makine referans genişliği</td></tr>
+ <tr><td>Takım değiştirme bankı içeride</td><td>1.062 mm</td><td>Doffer iç konumda</td></tr>
+ <tr><td>Takım değiştirme bankı dışarıda</td><td>1.380 mm</td><td>Doffer dış konumda</td></tr>
+ <tr><td>ROBOspin ile</td><td>1.586 mm</td><td>Opsiyonel ROBOspin</td></tr>
+ </tbody></table></div>
+ <p class="disclaimer">Genişlik değerleri birbirine eklenmez; farklı makine/ekipman durumlarının ayrı referanslarıdır. Bilezik, masura ve iğ seçimi gerçek makine sipariş çizimi, seri numarası ve kurulu opsiyonlarla ayrıca doğrulanmalıdır. Bu tablo bina yerleşim boşluklarını veya servis açıklıklarını içermez.</p>
+ </section>
+ <p class="disclaimer">Makine uzunluğu kaynağı: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 26. G 37 1200 ekonomik varyantı genel G 37 maksimumlarıyla karıştırılmaz. 144 iğ yalnızca talep üzerine belirtilmiştir. Uzunluk sonucu bina yerleşim boşluklarını ve müşteri özel ekipmanlarını kapsamaz.</p></section>`;
  const form=app.querySelector("#g37-length-form"),error=app.querySelector("#g37-length-error"),output=app.querySelector("#g37-length-result");
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
  const raw=Object.fromEntries(new FormData(form).entries());
