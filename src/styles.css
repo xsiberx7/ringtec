@@ -4,7 +4,7 @@
 @media(max-width:560px){nav{scrollbar-width:thin;scroll-snap-type:x proximity}nav button{scroll-snap-align:start;min-height:44px}input,select,.primary{min-height:44px}fieldset{padding-top:16px}.grid{gap:12px}}
 
 .calculation-dashboard .dashboard-groups{display:grid;gap:22px}
-.dashboard-group h3{margin:0 0 10px;font-size:1rem}
+.dashboard-group h3,.dashboard-group h4{margin:0 0 10px;font-size:1rem}
 .dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dashboard-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:15px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .dashboard-card:hover{border-color:var(--accent);background:var(--soft)}
