@@ -1,4 +1,4 @@
-// Source-versioned technical reference for the Rieter G 38 ring spinning machine.
+// Source-versioned technical references for Rieter ring and compact spinning machines.
 // FE and SE are separate machine configurations. Optional compacting devices
 // do not change the machine's base technology classification from "ring".
 // Reference data only: never use these values as defaults, presets, or limits.
@@ -299,6 +299,120 @@ const REFERENCES = [
       }
     ]
   }
+
+  {
+    manufacturer: "Rieter",
+    machineFamily: "COMPACT",
+    technology: "compact",
+    model: "K 48",
+    sourceRecords: [
+      {
+        id: "k48-product-page",
+        sourceType: "manufacturer-official-product-page",
+        title: "Compact-Spinning Machine K 48 – High Flexibility",
+        url: "https://www.rieter.com/products/systems/compact-spinning-machines/compact-spinning-machine-k-48",
+        accessedAt: "2026-11-27",
+        specifications: [
+          { key: "yarnCount", value: "20–160 (250 optional)", unit: "Ne" },
+          { key: "rawMaterials", value: "Cotton (>27 mm); man-made fibers and blends up to 51 mm" },
+          { key: "twistRange", value: "200–3000", unit: "T/m" },
+          { key: "mechanicalDraft", value: "8–120", unit: "fold", qualification: "Current product-page value" },
+          { key: "technologicalDraftRecommendation", value: "8–80", unit: "fold" },
+          { key: "spindleSpeed", value: 28000, unit: "rpm", qualification: "up to; High-Speed Package applicability and installed spindle must be verified" },
+          { key: "deliverySpeed", value: 40, unit: "m/min", qualification: "up to; depends on yarn specification and spinning parameters" },
+          { key: "maximumSpindles", value: 1824, unit: "spindles", qualification: "product-page maximum; verify gauge-specific machine configuration" },
+          { key: "spindleGauge", value: "70 / 75", unit: "mm" }
+        ],
+        equipmentNotes: [
+          "K 48 is a fully electronic compact-spinning machine with FLEXIdraft.",
+          "The High-Speed Package is the matched combination LENA 28 spindle, 34 mm ring and DUI 16 tube; do not treat 28,000 rpm as a universal operating target.",
+          "The machine uses an integrated compacting unit and optimized one-duct suction arrangement; confirm installed equipment and revision.",
+          "ROBOspin, ISM premium, SERVOdisc, SERVOtrail and winding-machine link options must be checked against the installed machine configuration.",
+          "Rieter product-page statements about energy savings and doffing are manufacturer claims, not calculation multipliers."
+        ]
+      },
+      {
+        id: "k48-brochure-v6-en",
+        sourceType: "manufacturer-official-brochure",
+        title: "Rieter Compact-Spinning Machine K 48",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spinning/rieter-k-48-compact-spinning-machine-brochure-3237-v6-95005-en.pdf",
+        revision: "V6, English",
+        accessedAt: "2026-11-27",
+        specifications: [
+          { key: "cottonYarnCountStandard", value: "29.5–3.7 tex; Nm 34–270; Ne 20–160" },
+          { key: "manMadeFiberAndBlendYarnCountStandard", value: "29.5–6 tex; Nm 34–169; Ne 20–100" },
+          { key: "cottonYarnCountOptional", value: "29.5–2.4 tex; Nm 34–423; Ne 20–250", qualification: "Optional range; verify machine and drafting configuration" },
+          { key: "twistRange", value: "200–3000", unit: "T/m" },
+          { key: "mechanicalDraft", value: "8–130", unit: "fold", qualification: "V6 brochure value; kept separate from current product-page value" },
+          { key: "technologicalDraft", value: "8–80", unit: "fold" },
+          { key: "variospinMechanicalDraft", value: "6–250", unit: "fold", qualification: "VARIOspin option" },
+          { key: "maximumSpindlesAt70mmGauge", value: 1824, unit: "spindles" },
+          { key: "maximumSpindlesAt75mmGauge", value: 1632, unit: "spindles" },
+          { key: "minimumSpindles", value: 288, unit: "spindles", qualification: "144 on request" },
+          { key: "spindlesPerSection", value: 48, unit: "spindles" },
+          { key: "spindleSpeed", value: 28000, unit: "rpm", qualification: "High-Speed Package / suitable spindle configuration" },
+          { key: "deliverySpeed", value: 40, unit: "m/min", qualification: "up to; yarn and process dependent" },
+          { key: "ringDiameterAt70mmGauge", value: "34; 36; 38; 40; 42; 45", unit: "mm" },
+          { key: "ringDiameterAt75mmGauge", value: "42; 45; 48; 51; (54)", unit: "mm", qualification: "54 mm shown in parentheses in brochure" },
+          { key: "highSpeedPackage", value: "LENA 28 spindle; DUI 16 tube; 34 mm ring" }
+        ],
+        equipmentNotes: [
+          "The V6 brochure is a distinct source revision; its 8–130 mechanical draft value is not silently substituted for the current product-page 8–120 value.",
+          "The brochure's Ne 60 and +3000 rpm production comparison is a manufacturer example, not a general production factor.",
+          "The brochure describes the compacting system, suction, spindle, ring and tube as coordinated components; calculate only from the verified installed configuration."
+        ]
+      }
+    ]
+  },
+  {
+    manufacturer: "Rieter",
+    machineFamily: "COMPACT",
+    technology: "compact",
+    model: "K 46",
+    sourceRecords: [
+      {
+        id: "k46-rieter-success-story-2025",
+        sourceType: "manufacturer-official-success-story",
+        title: "Short-Balloon Setting Upgrade Maximizes Productivity",
+        url: "https://www.rieter.com/sustainability/sustainability-stories/details/short-balloon-setting-upgrade-maximizes-productivity",
+        accessedAt: "2026-11-27",
+        evidenceScope: "Confirms K 46 as an installed Rieter compact-spinning machine and documents one customer retrofit example; not a general technical specification.",
+        specifications: [
+          { key: "documentedMachineInstallationYear", value: 2017, unit: "year", qualification: "Masood Fabrics Limited example only; not the model launch year" },
+          { key: "documentedShortBalloonUpgradeSpindleSpeedBefore", value: 21800, unit: "rpm", qualification: "Ne 40 combed cotton compact-yarn customer example only" },
+          { key: "documentedShortBalloonUpgradeSpindleSpeedAfter", value: 22300, unit: "rpm", qualification: "Same customer example after retrofit; not a K 46 rated maximum" },
+          { key: "documentedEndsDownBefore", value: 60, unit: "ends / 1000 spindle-hours", qualification: "Customer example only" },
+          { key: "documentedEndsDownAfter", value: 50, unit: "ends / 1000 spindle-hours", qualification: "Customer example only" },
+          { key: "documentedProductionIncrease", value: 2.5, unit: "%", qualification: "Reported outcome for the described customer retrofit; not a universal production factor" }
+        ],
+        equipmentNotes: [
+          "Rieter reports eight K 46 machines at Masood Fabrics Limited in the documented customer example.",
+          "The 21,800 to 22,300 rpm change is a single Ne 40 combed-cotton case after short-balloon retrofit; never use these values as factory defaults, rated limits or recommendations.",
+          "The official source does not provide a complete K 46 machine specification table. Do not infer spindle count, gauge, ring diameter, draft range, twist range, motor power or machine length from this case study.",
+          "A serial-number-specific brochure, operating manual and installed-equipment list are still required before enabling K 46 machine-specific engineering limits."
+        ]
+      },
+      {
+        id: "k46-rieter-maintenance-compatibility-2025",
+        sourceType: "manufacturer-official-after-sales-brochure",
+        title: "Ring and Compact-Spinning Maintenance Packages",
+        url: "https://www.rieter.com/fileadmin/user_upload/services/documents/after-sales/maintenance-packages/ring-and-compact-spinning-maintenance-packages-brochure-3877-en.pdf",
+        accessedAt: "2026-11-27",
+        evidenceScope: "Rieter lists K 46 in the compact-spinning machine maintenance compatibility table; this confirms model identity and service classification only.",
+        equipmentNotes: [
+          "The compatibility table lists K 46 as a compact-spinning machine.",
+          "Maintenance-kit compatibility is not a source for process limits, mechanical dimensions or calculation constants."
+        ]
+      }
+    ],
+    referenceStatus: "PARTIAL_SOURCE_DATA",
+    engineeringLimitations: [
+      "No verified K 46 technical brochure specification table is currently encoded.",
+      "Machine-specific calculators must remain unavailable for unverified K 46 limits until an official K 46 brochure/manual or serial-number-specific source is obtained.",
+      "Customer retrofit measurements must remain labeled as case-study evidence and must not become presets or rated limits."
+    ]
+  }
+
 ];
 
 export const RIETER_RING_MACHINE_REFERENCES = deepFreeze(REFERENCES);
