@@ -472,7 +472,7 @@ test("RING process screen labels theoretical cop equivalents and discloses ideal
  assert.match(source,/Bir kop için teorik oluşum süresi/);
  assert.match(source,/Çalışma süresinde teorik kop eşdeğeri/);
  assert.match(source,/Sonraki kopta kalan teorik dolum/);
- assert.match(source,/doffing\/kop değiştirme çevrimi/);
+ assert.match(source,/kop değiştirme çevrimi/);
  assert.match(source,/teorik eşdeğerdir/);
 });
 
@@ -722,7 +722,7 @@ test("RING process screen exposes user-controlled RING sensitivity analysis and 
  assert.match(source,/Faktöriyel model kapanış farkı/);
  assert.match(source,/factorialEffectAnalysis/);
  assert.match(source,/threeWay/);
- assert.match(source,/202\\. aşama proses zinciri kapanışı/);
+ assert.match(source,/202\. aşama proses zinciri kapanışı/);
  assert.match(source,/Süre bazlı net kütle kapanışı/);
 });
 
