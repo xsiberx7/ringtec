@@ -879,3 +879,13 @@ Add a one-off scenario calculator that separates user-entered time losses for en
 ## Stage 218 — Rieter G 37 machine-length calculator
 
 Add the source-bound G 37 machine-length equation from official Turkish V7 brochure 3218-v7, p.26. Keep G 37's 1,632-spindle single-sided suction allowance separate from G 38's configuration constraints. Enforce double-sided suction from 1,296 spindles with IMD, no-IMD capacity by gauge/material, the on-request 144-spindle minimum, and the distinct G 37 1200 economic variant (1,200 spindles, 70 mm, single-sided, ROBOload, no IMD). Register the calculation in the canonical engine, expose a machine-specific screen, precache all new assets, and verify the equation against the brochure's 1,200-spindle example (47,185 mm) and the 1,824-spindle example (70,076 mm).
+
+
+## Stage 219 — G 38 machine-width reference
+
+Added a read-only G 38 machine-width reference to the existing machine-geometry screen using the official Turkish V5 brochure (3236-v5 tr 2410), page 31: 660 mm at spindle center, 1,062 mm with doffer inside, 1,380 mm with doffer outside, and 1,586 mm with optional ROBOSpin. These are distinct published reference dimensions, not additive components or a substitute for the machine-specific order/layout drawing. The same source-qualified values are recorded in the immutable G 38 reference catalog. No calculation formula, default, or machine configuration assumption was introduced.
+
+
+## Stage 220 — G 38 bilezik, masura ve DUI referans matrisi
+
+G 38 Türkçe V5 broşürü sayfa 31'deki bilezik çaplarını 70/75 mm iğ aralığına göre, masura boyu aralıklarını ve DUI seçenek notlarını mevcut makine geometrisi ekranında salt okunur tablo olarak göster. 75 mm satırındaki parantezli 54 mm değerini kaynakta göründüğü şekilde koru. DUI 16 bilgisini yalnızca LENA 28 ve 34 mm bilezik koşuluyla sun; DUI 18/20 için broşürün genel Rieter iğ aralığı ifadesinin ötesinde eşleştirme uydurma. Tablo bir parça uyumluluk doğrulayıcısı veya varsayılan seçim değildir. Yeni ekran içeriğini çevrimdışı uygulama kabuğuna al ve kaynak/uyarı metinleri için regresyon testleri ekle.

@@ -8,6 +8,35 @@ export function renderG38MachineLengthScreen(engine, app) {
 <section class="panel">
   <div class="panel-heading"><div><p class="eyebrow">RIETER G 38 · MAKİNE GEOMETRİSİ</p><h2>Makine uzunluğu hesabı</h2></div><span class="pill">Broşür formülü</span></div>
   <p class="intro">Rieter G 38 Türkçe V5 broşüründeki makine uzunluğu formülünü, seçtiğiniz iğ sayısı ve gerçek makine konfigürasyonuyla hesaplayın.</p>
+  <section class="subpanel" aria-labelledby="g38-width-heading">
+    <h3 id="g38-width-heading">Broşürde yayımlanan makine genişlikleri</h3>
+    <p class="hint">Rieter G 38 V5 teknik broşürü, sayfa 31. Bunlar farklı referans ölçüleridir; birbirine eklenmez.</p>
+    <div class="results-grid">
+      <article class="metric"><span>İğ merkezi üzerinden</span><strong>660 mm</strong></article>
+      <article class="metric"><span>Dofer içeride</span><strong>1.062 mm</strong></article>
+      <article class="metric"><span>Dofer dışarıda</span><strong>1.380 mm</strong></article>
+      <article class="metric"><span>ROBOspin ile makine genişliği</span><strong>1.586 mm</strong></article>
+    </div>
+    <p class="disclaimer">Genişlik değerleri, broşürdeki makine görünüşü ve ROBOspin opsiyon açıklamasına aittir. Gerçek yerleşim için makinenin sipariş çizimi, takılı opsiyonları ve servis erişim mesafeleri esas alınmalıdır.</p>
+  </section>
+  <section class="subpanel" aria-labelledby="g38-ring-tube-heading">
+    <h3 id="g38-ring-tube-heading">Bilezik, masura ve DUI referans tablosu</h3>
+    <p class="hint">Rieter G 38 Türkçe V5 teknik broşürü, sayfa 31. Değerler makine konfigürasyonuna göre yayımlanmış seçenek aralıklarıdır; otomatik uyumluluk onayı veya varsayılan seçim değildir.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>İğler arası mesafe</th><th>Bilezik çapı</th><th>Masura boyu</th></tr></thead>
+        <tbody>
+          <tr><td>70 mm</td><td>34 · 36 · 38 · 40 · 42 · 45 mm</td><td>180–230 mm</td></tr>
+          <tr><td>75 mm</td><td>42 · 45 · 48 · 51 mm; (54 mm)</td><td>220–250 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="results-grid">
+      <article class="metric"><span>DUI 18 / DUI 20</span><strong>Rieter iğ aralığı</strong><small>Broşürde genel seçenek olarak listelenir; kesin eşleşme makine sipariş verisiyle doğrulanmalıdır.</small></article>
+      <article class="metric"><span>DUI 16</span><strong>LENA 28 + 34 mm bilezik</strong><small>Yüksek Hız Paketi koşuluyla belirtilen eşleşme.</small></article>
+    </div>
+    <p class="disclaimer">75 mm satırındaki 54 mm bilezik broşürde parantez içinde gösterilir. Bilezik, masura ve iğ/DUI seçimi; makinenin gerçek iğ tipi, bilezik bankı, sipariş opsiyonları ve Rieter teknik belgeleriyle ayrıca doğrulanmalıdır. Bu tablo tek başına makineye parça uygunluğu garantisi vermez.</p>
+  </section>
   <form id="g38-length-form" novalidate>
     <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
       <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="İğ sayısı" required></label>
@@ -25,7 +54,7 @@ export function renderG38MachineLengthScreen(engine, app) {
     <p id="g38-length-error" class="error" role="alert" hidden></p>
   </form>
   <section id="g38-length-result" class="results" aria-live="polite" hidden></section>
-  <p class="disclaimer">Kaynak: Rieter G 38 Türkçe teknik broşürü, 3236-v5 tr 2410, sayfa 30. Standart minimum 288 iğdir; 144 iğ seçeneği yalnızca talep üzerine belirtilmiştir ve gerçek makine sipariş konfigürasyonuyla doğrulanmalıdır. Hesap yalnızca broşürde tanımlanan geometrik makine uzunluğunu verir; bina yerleşim boşlukları, servis erişimi ve müşteri özel ekipmanları dahil değildir. Makinenizin gerçek opsiyonları ve üretim konfigürasyonu doğrulanmalıdır.</p>
+  <p class="disclaimer">Kaynak: Rieter G 38 Türkçe teknik broşürü, 3236-v5 tr 2410; makine uzunluğu sayfa 30, genişlik ölçüleri sayfa 31. Standart minimum 288 iğdir; 144 iğ seçeneği yalnızca talep üzerine belirtilmiştir ve gerçek makine sipariş konfigürasyonuyla doğrulanmalıdır. Hesap yalnızca broşürde tanımlanan geometrik makine uzunluğunu verir; bina yerleşim boşlukları, servis erişimi ve müşteri özel ekipmanları dahil değildir. Makinenizin gerçek opsiyonları ve üretim konfigürasyonu doğrulanmalıdır.</p>
 </section>`;
   const form = app.querySelector("#g38-length-form");
   const error = app.querySelector("#g38-length-error");
