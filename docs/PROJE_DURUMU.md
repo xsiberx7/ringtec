@@ -2167,3 +2167,13 @@ Stage 560 — Android OCR yaşam döngüsü güvenliği
 - Minimal düzeltmeler bu dalda yapıldı: Android wrapper testindeki yeni kontroller sağlam string assertion'larına ve geçerli regex'lere dönüştürüldü (commit `2e3e8867576d5bf3c4e1a03f6744dfaf4b7aeaec`); APP_FILES manifesti başlangıç/bitiş işaretleriyle çıkarıldı, varlık yolları kontrol edildi (commit `a251727e1624b8d96b7c0a6d8bb49e350054b84a`); depolama okuma hatası testi kararlı Türkçe kullanıcı mesajını doğrulayacak şekilde düzeltildi (commit `237bc99ab0b461f3304ccf2d87c44afa1fa42942`). Uygulama çalışma zamanı veya Android WebView testi değiştirilmedi.
 - Son dal ucu: `237bc99ab0b461f3304ccf2d87c44afa1fa42942`. Yeni CI run `45768565328` bu commit için oluşturuldu ancak son gözlemde `pending`, job/artifact henüz yok. Ara commit run `45768556638` iptal/başlangıç geçişinde; run `45768561695` concurrency nedeniyle iptal edildi.
 - Yerel Node/Gradle/emülatör testi çalıştırılmadı. Yeni CI tamamlanana kadar sonuç **BEKLEMEDE**; WebView testcase için gerçek başarılı instrumentation JUnit kaydı olmadan Android kabulü verilmez.
+
+
+## 2026-11-27 — Stage 578 yeni CI teşhisi ve yeniden çalıştırma
+
+- Run 45214666804 artifact 14838784825 indirildi: JVM unit testleri 38/38 başarılı; instrumentation XML sıfır testcase ve Process crashed. UTP logunda /sdcard/Android/media/.../additional_test_output için permission denied; WebView localStorage testi çalışmadı. Debug/release derlemeleri başarılı, APK doğrulama skipped.
+- Run 45768565328 backend Node sözleşme testlerinde 219 testten 215 PASS / 4 FAIL ile durdu. Dört hata Android backup export testlerinin güncel staged-export uygulamasıyla uyuşmayan eski regex/assertion kontrolleriydi.
+- Commit 72b97a2: backup export sözleşme testleri güncel byte-limit, staged dosya kopyalama ve cleanup akışına uyarlandı; yinelenen eski assertion testi kaldırıldı.
+- Commit e778e98: AndroidJUnitRunner additionalTestOutputDir yolu /sdcard/Download/burteks-ai-android-test-output olarak değiştirildi; UTP shell permission hatasını gidermesi bekleniyor, henüz emülatörde kanıtlanmadı.
+- Yeni run 45950964070 commit e778e98025b362a3cf6bace0ba4252b870784001 üzerinde in_progress. Node sözleşme adımı ve Java 17 başarılı; Android SDK kurulumu sürüyor. Gradle unit test, debug/release build, connectedDebugAndroidTest, JUnit artifact/summary ve APK doğrulaması beklemede. Android kabulü verilmedi.
+- Ayrıntı: docs/stage-578-android-emulator-evidence.md.
