@@ -4,8 +4,11 @@ import { readFile } from "node:fs/promises";
 
 test("K48 screen keeps machine inputs explicit and uses the canonical calculation", async () => {
   const source = await readFile(new URL("../src/ui/k48-machine-length-screen.js", import.meta.url), "utf8");
-  assert.match(source, /name="spindleCount" type="number" min="144" step="48"/);
-  assert.match(source, /name="spindleGaugeMm" required><option value="" selected disabled/);
+  assert.match(source, /name="spindleCount" type="number" min="144" max="1824" step="48" value="1824"/);
+  assert.match(source, /name="spindleGaugeMm" required><option value="70" selected>70 mm/);
+  assert.ok(source.includes("Başlangıç iğ sayısı: 1.824 (70 mm)"));
+  assert.ok(source.includes("75 mm aralıkta üst sınır 1.632 iğdir"));
+  assert.ok(source.includes('gaugeField.addEventListener("change"'));
   assert.match(source, /name="special144SpindleConfiguration" type="checkbox"/);
   assert.match(source, /name="intermediateDrive" required/);
   assert.match(source, /engine\.run\("rieter\.k48\.machine-length",input\)/);

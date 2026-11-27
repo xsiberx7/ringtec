@@ -4,6 +4,24 @@ import { readFile } from "node:fs/promises";
 import { PERMANENT_CALCULATION_MODULES, renderPermanentModuleNavigation } from "../src/app/module-catalog.js";
 import { renderCalculationDashboardScreen } from "../src/ui/calculation-dashboard-screen.js";
 
+function createDashboardApp() {
+  const node = () => ({ innerHTML: "", textContent: "", hidden: false, value: "", addEventListener() {} });
+  const nodes = new Map([
+    ["#calculation-search", node()],
+    ["#general-calculation-groups", node()],
+    ["#machine-calculation-groups", node()],
+    ["#calculation-search-status", node()],
+    ["#calculation-search-empty", node()],
+    [".machine-calculation-mode", node()],
+    ['[aria-labelledby="general-calculations-title"]', node()]
+  ]);
+  return {
+    innerHTML: "",
+    querySelector(selector) { return nodes.get(selector); },
+    querySelectorAll() { return []; }
+  };
+}
+
 test("permanent module catalog has unique stable IDs and preserves fitil and elastan modules", () => {
   const ids = PERMANENT_CALCULATION_MODULES.map(module => module.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -14,12 +32,12 @@ test("permanent module catalog has unique stable IDs and preserves fitil and ela
 
 test("general calculations do not require a machine and machine-specific calculations are explicitly classified", () => {
   const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
-  assert.deepEqual(machineModules.map(module => module.id), ["g37-machine-length", "g38-machine-length", "k48-machine-length"]);
-  assert.ok(PERMANENT_CALCULATION_MODULES.filter(module => !["g37-machine-length", "g38-machine-length", "k48-machine-length"].includes(module.id)).every(module => module.mode === "general"));
+  assert.deepEqual(machineModules.map(module => module.id), ["g37-machine-length", "g38-machine-length", "k46-machine-configuration", "k48-machine-length"]);
+  assert.ok(PERMANENT_CALCULATION_MODULES.filter(module => !["g37-machine-length", "g38-machine-length", "k46-machine-configuration", "k48-machine-length"].includes(module.id)).every(module => module.mode === "general"));
 });
 
 test("every catalog module is rendered in dashboard and primary navigation", async () => {
-  const app = { innerHTML: "", querySelectorAll: () => [] };
+  const app = createDashboardApp();
   renderCalculationDashboardScreen(app, () => {});
   assert.ok(app.innerHTML.includes("Genel hesaplamalar"));
   assert.ok(app.innerHTML.includes("Makineye özel hesaplamalar"));

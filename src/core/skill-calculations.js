@@ -17,14 +17,16 @@ export function twistConversions(tpm) {
 }
 export function twistCoefficient(tex,tpm){
  tex=positive(tex,"Tex");tpm=positive(tpm,"TPM");
- const alphaMetric = tpm * Math.sqrt(tex) / 1000;
+ const nm = 1000 / tex;
+ // Metric alpha uses TPM / sqrt(Nm). TPM × sqrt(tex) is a distinct tex-based twist multiple.
+ const alphaMetric = tpm / Math.sqrt(nm);
  const ne = 590.5 / tex;
  const tpi = twistConversions(tpm).tpi;
  const alphaEnglish = tpi / Math.sqrt(ne);
  if (![alphaMetric, alphaEnglish].every(value => Number.isFinite(value) && value > 0)) {
   throw Error("Büküm katsayısı sonucu sonlu ve pozitif olmalıdır.");
  }
- return {alphaMetric,alphaEnglish,conventionNote:"Values use stated conventions; verify the coefficient convention against the cited ring-yarn technical source."};
+ return {alphaMetric,alphaEnglish,conventionNote:"alpha_m = TPM / sqrt(Nm); alpha_e = TPI / sqrt(Ne). The tex-based twist multiple TPM × sqrt(tex) is a separate convention."};
 }
 export function multiplyDrafts(drafts){if(!Array.isArray(drafts)||drafts.length===0)throw Error("Draft list required.");return drafts.reduce((p,v)=>p*positive(v,"Draft"),1);}
 // Gross bobbin weight includes yarn plus its cardboard tube; tare is the empty cardboard tube only.

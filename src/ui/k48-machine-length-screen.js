@@ -5,8 +5,9 @@ export function renderK48MachineLengthScreen(engine,app){
  <p class="intro">K 48 Türkçe V6 broşüründeki geometri formülü. K 48'in ara tahrik ölçüsü iğ aralığına göre değişir; G 37/G 38 değerleri kullanılmaz.</p>
  <form id="k48-length-form" novalidate>
  <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
- <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" placeholder="İğ sayısı" required></label>
- <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="" selected disabled>Mesafeyi seçin</option><option value="70">70 mm</option><option value="75">75 mm</option></select></label>
+ <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" max="1824" step="48" value="1824" inputmode="numeric" required></label>
+ <p class="hint">Başlangıç iğ sayısı: 1.824 (70 mm). Alan düzenlenebilir; 75 mm aralıkta üst sınır 1.632 iğdir.</p>
+ <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70" selected>70 mm</option><option value="75">75 mm</option></select></label>
  </div><label class="notice"><input name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (yalnızca talep üzerine)</label></fieldset>
  <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
  <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
@@ -37,6 +38,8 @@ export function renderK48MachineLengthScreen(engine,app){
  </tbody></table></div>
  <p class="disclaimer">Kaynak notu: V6 broşüründe standart mekanik çekim 8–130 kat olarak verilir; Rieter ürün sayfasında 8–120 kat değeri de yer alır. Kaynak/revizyon farkı korunmuştur; değerler tek bir aralıkta birleştirilmemiştir.</p></section></section>`;
  const form=app.querySelector("#k48-length-form"),error=app.querySelector("#k48-length-error"),output=app.querySelector("#k48-length-result");
+ const countField=form.elements?.spindleCount,gaugeField=form.elements?.spindleGaugeMm;
+ if(gaugeField&&countField)gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
  const raw=Object.fromEntries(new FormData(form).entries());
  const input={spindleCount:Number(raw.spindleCount),spindleGaugeMm:Number(raw.spindleGaugeMm),suctionConfiguration:raw.suctionConfiguration,endConfiguration:raw.endConfiguration,intermediateDrive:raw.intermediateDrive,rawMaterialCategory:raw.rawMaterialCategory,special144SpindleConfiguration:raw.special144SpindleConfiguration==="on"};

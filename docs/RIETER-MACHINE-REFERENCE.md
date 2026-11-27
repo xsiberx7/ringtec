@@ -3,7 +3,7 @@
 **Amaç:** Kaynakla doğrulanmış, model/versiyon ayrımlı teknik referansları kayıt altına almak. Bu belge makine ayarı, çalışma reçetesi, kullanıcı varsayılanı veya genel Rieter limit tablosu değildir.
 
 **Kaynak inceleme tarihi:** 26 Kasım 2026  
-**Kullanım kuralı:** Aşağıdaki veriler yalnızca belirtilen model ve varyantın yayımlanmış ürün tanıtım verileridir. Gerçek makineye uygulanmadan önce makinenin tam modeli, üretim yılı, FE/SE tipi, donanım/opsiyon konfigürasyonu ve geçerli makine dokümanı eşleştirilmelidir. Hiçbir değer hesaplama alanına otomatik doldurulmaz veya başka modele taşınmaz.
+**Kullanım kuralı:** Aşağıdaki veriler yalnızca belirtilen model ve varyantın yayımlanmış ürün tanıtım verileridir. Gerçek makineye uygulanmadan önce makinenin tam modeli, üretim yılı, FE/SE tipi, donanım/opsiyon konfigürasyonu ve geçerli makine dokümanı eşleştirilmelidir. Üretici katalog değerleri kendiliğinden kullanıcı varsayılanı yapılmaz veya başka modele taşınmaz. Kullanıcının açık kurulu-konfigürasyon talimatıyla G 37, G 38, K 46 ve K 48 makine ekranlarında 1.824 iğ başlangıç girdisi kullanılır; bu alan düzenlenebilir ve üretici tarafından her makineye uygulanacak genel bir varsayılan değildir.
 
 ## Rieter G 38 — FE ve SE
 
@@ -64,7 +64,7 @@ Broşürün örnek konfigürasyonu (1.824 iğ, 70 mm, IMD, çift taraflı emiş,
 
 G 38 için uygulama içi salt okunur teknik kayıt, ayrı `src/core/rieter-ring-machine-reference-catalog.js` modülünde tutulur. Makine sınıfı `RING`, teknoloji alt türü `ring` olarak korunur. FE ve SE varyantlarının değerleri her kaynak kaydında ayrı tutulur. COMPACTdrum, COMPACTapron ve COMPACTeasy yalnızca isteğe bağlı kompaktlama donanımlarıdır; G 38'i K serisi kompakt iplik makinesi sınıfına dönüştürmez.
 
-Ürün sayfasındaki ortak üst değerler ile V5 Türkçe broşüründeki iğ aralığına bağlı kapasite ve FE/SE ayrıntıları farklı kaynak kayıtlarında saklanır. Ürün sayfası maksimum iğ sayısını 1.824 olarak özetler; broşür 70 mm iğ aralığında 1.824, 75 mm'de 1.632 değerini verir. Bu nedenle 1.824 değeri 75 mm konfigürasyonuna taşınmaz. Kaynaklarda bulunmayan değerler boş bırakılır; hesaplama varsayılanı veya otomatik limit oluşturulmaz.
+Ürün sayfasındaki ortak üst değerler ile V5 Türkçe broşüründeki iğ aralığına bağlı kapasite ve FE/SE ayrıntıları farklı kaynak kayıtlarında saklanır. Ürün sayfası maksimum iğ sayısını 1.824 olarak özetler; broşür 70 mm iğ aralığında 1.824, 75 mm'de 1.632 değerini verir. Bu nedenle 1.824 değeri 75 mm konfigürasyonuna taşınmaz. RINGTEX makine ekranında 1.824 başlangıç değeri 70 mm konfigürasyonuyla gösterilir; kullanıcı 75 mm seçerse doğrulanmış G 37/G 38/K 48 kapasite sınırına göre iğ sayısı 1.632'ye uyarlanır. İğ sayısı alanı her durumda düzenlenebilir. Kaynaklarda bulunmayan değerler boş bırakılır; hesaplama varsayımı veya otomatik limit oluşturulmaz.
 
 ## Rieter G 37 — yayımlanmış broşür verileri
 
@@ -85,6 +85,12 @@ https://www.rieter.com/fileadmin/user_upload/products/documents/systems/end-spin
 | İğ devri | HPS 28 / LENA 28 ile 28,000 dev/dak'a kadar |
 
 Broşürde bilezik çapları iğ aralığına göre farklı listelenmiştir. Bunlar yalnızca G 37 broşüründeki konfigürasyon seçenekleridir; gerçek makinenin bilezik, kopça, iğ ve tüp kombinasyonu ayrıca doğrulanmalıdır.
+
+## RINGTEX kurulu makine başlangıç girdisi
+
+Kullanıcının proje için verdiği kurulu konfigürasyon talimatı doğrultusunda G 37, G 38, K 46 ve K 48 makine ekranlarında iğ sayısı başlangıç girdisi **1.824** olarak gösterilir ve kullanıcı tarafından değiştirilebilir. G 37, G 38 ve K 48 için 1.824 iğ kapasitesi 70 mm iğ aralığıyla uyumludur; 75 mm seçildiğinde ilgili üretici broşüründeki 1.632 iğ sınırı kullanılır. K 46 için Rieter LINK 69/2016, ilgili model neslini 1.824 iğe kadar doğrular; ancak K 46 iğ aralığı ve makine uzunluğu sabitleri bu kaynaktan çıkarılamaz. Bu nedenle K 46 ekranında iğ aralığı veya uzunluk varsayımı yapılmaz.
+
+Bu başlangıç girdisi üreticinin bütün makineler için önerdiği bir ayar değildir; kullanıcının mevcut kurulu makine konfigürasyonu için verdiği proje talimatıdır. Her makineye ait gerçek kurulum, seri numarasına özel Rieter dokümanı ve saha ölçüsüyle doğrulanmalıdır.
 
 ## Rieter K 46 — kompakt ring eğirme, katalog referansı
 
@@ -191,4 +197,4 @@ Bu yeni nesil kaynak kaydı, eski G 38 V5 kaynaklarını silmez veya onların ye
 
 **K 48 makine uzunluğu hesabı:** Resmî Türkçe V6 broşürünün 30. sayfasındaki uzunluk formülü uygulamada ayrı `rieter.k48.machine-length` hesabına bağlanmıştır. K 48 IMD uzunluğu 70 mm iğ aralığında 630 mm, 75 mm iğ aralığında 600 mm olarak tutulur. Sabit C1/C2/C3 değerleri emiş yönüne göre ayrı uygulanır. Tek taraflı emiş 1.440 iğ ile, çift taraflı emiş 1.296 iğden itibaren ve IMD ile sınırlandırılır. Broşür örneği 1.824 iğ, 70 mm, çift taraflı emiş, IMD ve C3 için 70.106 mm sonucunu verir. Bu sonuç geometri hesabıdır; yerleşim/servis boşluğu içermez.
 
-**Mevcut durum:** K 48 uzunluk hesabı yalnızca açık kullanıcı girdileriyle çalışır; makine varsayılanı veya preset kullanmaz. Henüz hesaplama motorunda makine varsayılanı, otomatik limit kontrolü veya preset olarak kullanılmaz. Diğer kaynak referansları otomatik çalışma limitine dönüştürülmez.
+**Mevcut durum:** K 48 uzunluk hesabı, kullanıcının belirlediği kurulu konfigürasyona uygun 1.824 iğ / 70 mm başlangıç girdisiyle açılır; her iki alan da değiştirilebilir ve 75 mm seçildiğinde 1.632 iğ sınırı uygulanır. Bu, üretici kataloğundan türetilmiş evrensel bir makine preset'i değildir. Diğer kaynak referansları otomatik çalışma limitine dönüştürülmez.

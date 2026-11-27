@@ -44,6 +44,26 @@ const REFERENCES = [
         ]
       },
       {
+        id: "k46-rieter-link69-2016",
+        sourceType: "manufacturer-official-customer-magazine",
+        title: "Rieter LINK 69/2016 — K 46 product news",
+        url: "https://www.rieter.com/fileadmin/user_upload/services/documents/customer-magazines/link/69/rieter-customer-magazine-link-no-69-79697-en.pdf",
+        revision: "LINK 69/2016",
+        publishedAt: "2016",
+        accessedAt: "2026-11-27",
+        evidenceScope: "Rieter states that the then-current K 46 model was available with up to 1,824 spindles and equipped with the ECOrized suction system. This confirms a published maximum for that model generation; it does not establish an individual machine's gauge, installed spindle count, end geometry, IMD length or total machine length.",
+        specifications: [
+          { key: "maximumSpindles", value: 1824, unit: "spindles", qualification: "up to; K 46 model-generation statement in LINK 69/2016" },
+          { key: "suctionSystem", value: "ECOrized", qualification: "described as equipped on the then-current K 46 models" },
+          { key: "draftingPackage", value: "Q-Package", qualification: "announced as a new package; installed fitment is machine-specific" }
+        ],
+        equipmentNotes: [
+          "This is an official Rieter source for the 1,824-spindle maximum.",
+          "It does not publish the K 46 machine-length constants or gauge-specific machine-length formula.",
+          "Do not infer the installed suction, IMD, ring diameter, tube length or exact machine geometry from this product-news item."
+        ]
+      },
+      {
         id: "k46-rieter-maintenance-list",
         sourceType: "manufacturer-official",
         title: "Ring and Compact Spinning Maintenance Packages",

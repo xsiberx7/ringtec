@@ -8,7 +8,7 @@
 ## Explicit conventions
 - TPI = TPM / 39.3701.
 - Ne = 590.5 / tex.
-- αm = TPM × sqrt(tex) / 1000.
+- αm = TPM / sqrt(Nm), where Nm = 1000 / tex.
 - αe = TPI / sqrt(Ne).
 
 ## Boundaries

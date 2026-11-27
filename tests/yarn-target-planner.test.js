@@ -12,3 +12,11 @@ test("planner rejects incomplete optional front roller reference",()=>{assert.th
 test("planner rejects nonpositive optional roller values",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,frontZoneDiameterMm:"30",frontZoneRpm:"1200",middleZoneDiameterMm:"30",middleZoneRpm:"600",backZoneDiameterMm:"30",backZoneRpm:"0"}));});
 test("planner rejects invalid required numeric inputs",()=>{assert.throws(()=>calculateYarnTargetPlan(engine,{...base,spindleRpm:"NaN"}));});
 test("planner exposes break draft, main draft and canonical roller comparison",()=>{const z={...base,frontZoneDiameterMm:"30",frontZoneRpm:"1200",middleZoneDiameterMm:"30",middleZoneRpm:"600",backZoneDiameterMm:"30",backZoneRpm:"60"};const result=calculateYarnTargetPlan(engine,z);assert.ok(result.breakDraft>0);assert.ok(result.mainDraft>0);assert.equal(result.rollerDraft,result.breakDraft*result.mainDraft);assert.ok(Number.isFinite(result.rollerDraftDifferencePercent));});
+
+
+test("integrated yarn target planner does not send cop or target placeholders to production formula", async () => {
+ const { readFile } = await import("node:fs/promises");
+ const source = await readFile(new URL("../src/ui/yarn-target-planner-screen.js", import.meta.url), "utf8");
+ assert.match(source, /ring\.production\.target-plan\.theoretical-kg-per-hour",\{machineSpindleCount:read\(raw\.machineSpindleCount\),activeSpindleCount:read\(raw\.activeSpindleCount\),yarnTex:targetTex,spindleRpm:read\(raw\.spindleRpm\),twistTpm:read\(raw\.twistTpm\),efficiencyPercent:100,wastePercent:0\}/);
+ assert.doesNotMatch(source, /fullCopNetGrams:1|targetNetKg:1|currentNetKg:0/);
+});

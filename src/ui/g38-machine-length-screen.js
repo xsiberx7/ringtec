@@ -49,15 +49,20 @@ export function renderG38MachineLengthScreen(engine, app) {
     <tr><td>VARIOspin</td><td>6–250 (opsiyon)</td><td>—</td></tr>
     <tr><td>İğ devri</td><td colspan="2">28.000 dev/dak'ya kadar (donanım koşullu)</td></tr>
     <tr><td>İplik teslimat hızı</td><td colspan="2">40 m/dak'ya kadar (kaynak üst değeri)</td></tr>
-    <tr><td>İğ sayısı / aralık</td><td colspan="2">1.824'e kadar · 70/75 mm</td></tr>
+    <tr><td>Azami iğ sayısı</td><td colspan="2">70 mm aralık: 1.824 iğ · 75 mm aralık: 1.632 iğ</td></tr>
     <tr><td>Yüksek hız paketi</td><td colspan="2">LENA 28 · DUI 16 · 34 mm bilezik</td></tr>
     </tbody></table></div>
     <p class="disclaimer">FE ve SE çekim aralıkları birbirinin yerine kullanılamaz. 28.000 dev/dak ve 40 m/dak broşür üst değerleridir; makine konfigürasyonunu, malzemeyi, ipliği veya çalışma hedefini doğrulamaz.</p>
+    <aside class="notice" role="note" aria-label="Basınçlı hava kaynağı birim tutarsızlığı">
+      <strong>Kaynak kontrol uyarısı · Basınçlı hava tüketimi</strong>
+      <p>Rieter G 38 Türkçe V5 broşüründe 1,5 / 1,75 / 2 değerleri <b>Nm³/s</b> olarak basılmıştır. Aynı üreticinin İngilizce ve Portekizce V5 broşürlerinde aynı değerler <b>Nm³/h</b> olarak yer alır. Birimler arasında 3.600 kat fark bulunduğundan bu değerler bu uygulamada hesap girdisi veya tasarım kabulü olarak kullanılmaz. Makinenizin basınçlı hava ihtiyacı için seri numarasına uygun Rieter teknik dokümanını esas alın.
+    </aside>
   </section>
   <form id="g38-length-form" novalidate>
     <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
-      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="İğ sayısı" required></label>
-      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70">70 mm</option><option value="75">75 mm</option></select></label>
+      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" max="1824" step="48" inputmode="numeric" value="1824" required></label>
+      <p class="hint">Başlangıç iğ sayısı: 1.824 (70 mm). Alan düzenlenebilir; 75 mm aralıkta üst sınır 1.632 iğdir.</p>
+      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70" selected>70 mm</option><option value="75">75 mm</option></select></label>
     </div><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (Rieter broşüründe yalnızca talep üzerine)</label></fieldset>
     <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
       <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
@@ -76,6 +81,8 @@ export function renderG38MachineLengthScreen(engine, app) {
   const form = app.querySelector("#g38-length-form");
   const error = app.querySelector("#g38-length-error");
   const output = app.querySelector("#g38-length-result");
+  const countField=form.elements?.spindleCount,gaugeField=form.elements?.spindleGaugeMm;
+  if(gaugeField&&countField)gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
   form.addEventListener("submit", event => {
     event.preventDefault();
     error.hidden = true;

@@ -5,16 +5,17 @@ export function renderG37MachineLengthScreen(engine,app){
  <p class="intro">G 37 standart ve G 37 1200 ekonomik varyantı için Rieter V7 broşüründeki uzunluk formülünü kullanın. Makinenizin gerçek iğ ve emiş konfigürasyonunu seçin.</p>
  <form id="g37-length-form" novalidate>
  <fieldset><legend>1. Makine varyantı ve iğ konfigürasyonu</legend><div class="grid">
- <label>Makine varyantı<select name="machineVariant" required><option value="" selected disabled>Varyantı seçin</option><option value="standard">G 37 standart</option><option value="g37-1200">G 37 1200 ekonomik varyant</option></select></label>
- <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" placeholder="İğ sayısı" required></label>
- <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="" selected disabled>Mesafeyi seçin</option><option value="70">70 mm</option><option value="75">75 mm</option></select></label>
- </div><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (yalnızca talep üzerine)</label></fieldset>
+ <label>Makine varyantı<select name="machineVariant" required><option value="standard" selected>G 37 standart</option><option value="g37-1200">G 37 1200 ekonomik varyant</option></select></label>
+ <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" max="1824" step="48" value="1824" inputmode="numeric" required></label>
+ <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70" selected>70 mm</option><option value="75">75 mm</option></select></label>
+ </div><p class="hint">Başlangıç iğ sayısı: 1.824 (70 mm). Bu alan düzenlenebilir. 75 mm aralıkta üst sınır 1.632 iğdir; G 37 1200 ekonomik varyantında 1.200 iğ girin.</p><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (yalnızca talep üzerine)</label></fieldset>
  <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
  <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
  <label>Makine sonu<select name="endConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="roboload-wildload">ROBOload + WILDload (C1)</option><option value="roboload">ROBOload (C2)</option><option value="winder-link">Bobin makinesi bağlantısı (C3)</option></select></label>
  <label>Ara tahrik (IMD)<select name="intermediateDrive" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="with-imd">Var · 600 mm</option><option value="without-imd">Yok</option></select></label>
  <label>Ham madde grubu (standart G 37 için)<select name="rawMaterialCategory"><option value="" selected>Seçin</option><option value="cotton">%100 pamuk</option><option value="other">Diğer ham maddeler / karışımlar</option></select></label>
  </div></fieldset>
+ <p class="hint">G 37 1200 broşüründe emiş “invertörsüz tek taraflı” olarak belirtilir. İnvertör bilgisi ara tahrik (IMD) ile aynı şey değildir; makine sonu ve IMD seçeneklerini kendi makinenizin konfigürasyonuna göre seçin.</p>
  <button class="primary" type="submit">Makine uzunluğunu hesapla</button><p id="g37-length-error" class="error" role="alert" hidden></p></form>
  <section id="g37-length-result" class="results" aria-live="polite" hidden></section>
  <section class="subpanel" aria-labelledby="g37-geometry-reference-heading">
@@ -60,6 +61,9 @@ export function renderG37MachineLengthScreen(engine,app){
  </section>
  <p class="disclaimer">Makine uzunluğu kaynağı: Rieter G 37 Türkçe V7 teknik broşürü, 3218-v7, sayfa 26. G 37 1200 ekonomik varyantı genel G 37 maksimumlarıyla karıştırılmaz. 144 iğ yalnızca talep üzerine belirtilmiştir. Uzunluk sonucu bina yerleşim boşluklarını ve müşteri özel ekipmanlarını kapsamaz.</p></section>`;
  const form=app.querySelector("#g37-length-form"),error=app.querySelector("#g37-length-error"),output=app.querySelector("#g37-length-result");
+ const variantField=form.elements?.machineVariant,countField=form.elements?.spindleCount,gaugeField=form.elements?.spindleGaugeMm;
+ if(variantField&&countField)variantField.addEventListener("change",()=>{if(variantField.value==="g37-1200"&&["1824","1632"].includes(countField.value))countField.value="1200";else if(variantField.value==="standard"&&countField.value==="1200")countField.value="1824";});
+ if(gaugeField&&countField)gaugeField.addEventListener("change",()=>{if(gaugeField.value==="75"&&countField.value==="1824")countField.value="1632";else if(gaugeField.value==="70"&&countField.value==="1632")countField.value="1824";});
  form.addEventListener("submit",event=>{event.preventDefault();error.hidden=true;output.hidden=true;try{
  const raw=Object.fromEntries(new FormData(form).entries());
  const input={machineVariant:raw.machineVariant,spindleCount:Number(raw.spindleCount),spindleGaugeMm:Number(raw.spindleGaugeMm),suctionConfiguration:raw.suctionConfiguration,endConfiguration:raw.endConfiguration,intermediateDrive:raw.intermediateDrive,rawMaterialCategory:raw.rawMaterialCategory,special144SpindleConfiguration:raw.special144SpindleConfiguration==="on"};

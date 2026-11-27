@@ -31,8 +31,27 @@ export function calculateTargetProductionPlan(engine, raw) {
   if (values.currentNetKg < 0) throw new Error("Mevcut net üretim negatif olamaz.");
   const traces = [countTrace];
   const result = {};
+  const teamInputs = {
+    machineSpindleCount: values.machineSpindleCount, activeSpindleCount: values.activeSpindleCount,
+    fullCopNetGrams: values.fullCopNetGrams, targetNetKg: values.targetNetKg, currentNetKg: values.currentNetKg
+  };
+  const remainingInputs = { targetNetKg: values.targetNetKg, currentNetKg: values.currentNetKg };
+  const perTeamInputs = { activeSpindleCount: values.activeSpindleCount, fullCopNetGrams: values.fullCopNetGrams };
+  const rateInputs = {
+    machineSpindleCount: values.machineSpindleCount, activeSpindleCount: values.activeSpindleCount,
+    yarnTex: values.yarnTex, spindleRpm: values.spindleRpm, twistTpm: values.twistTpm,
+    efficiencyPercent: values.efficiencyPercent, wastePercent: values.wastePercent
+  };
+  const runtimeInputs = { ...rateInputs, targetNetKg: values.targetNetKg, currentNetKg: values.currentNetKg };
+  const inputsById = {
+    "required-teams": teamInputs, "remaining-net-kg": remainingInputs,
+    "net-kg-per-team": perTeamInputs, "planned-surplus-kg": teamInputs,
+    "theoretical-kg-per-hour": rateInputs, "saleable-kg-per-hour": rateInputs,
+    "runtime-minutes": runtimeInputs,
+    "delivery-speed": { spindleRpm: values.spindleRpm, twistTpm: values.twistTpm }
+  };
   for (const id of planIds) {
-    const trace = engine.run("ring.production.target-plan." + id, values);
+    const trace = engine.run("ring.production.target-plan." + id, inputsById[id]);
     traces.push(trace);
     result[id] = trace.value;
   }

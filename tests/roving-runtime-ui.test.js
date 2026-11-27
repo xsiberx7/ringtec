@@ -55,3 +55,13 @@ test("roving runtime screen requires explicit total and active spindle counts",a
  assert.match(source,/name="activeSpindleCount"[^>]*placeholder="Örn\. doğrulanmış iğ sayısı" required/);
  assert.doesNotMatch(source,/name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\d+"/);
 });
+
+test("roving capacity efficiency field is optional when the UI promises a 100 percent default",async()=>{
+ const {renderRovingCalculationsScreen}=await import("../src/ui/roving-calculations-screen.js");
+ const app={innerHTML:"",querySelectorAll:()=>[]};
+ renderRovingCalculationsScreen(createRieterRingCalculationEngine(),app);
+ const field=app.innerHTML.match(/<input name="efficiencyPercent"[^>]*>/);
+ assert.ok(field,"efficiency field should render");
+ assert.equal(field[0].includes(" required"),false);
+ assert.match(app.innerHTML,/Verim senaryosu/);
+});

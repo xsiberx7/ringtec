@@ -109,3 +109,15 @@ test("K48 current Turkish product-page record retains its distinct draft range",
   assert.equal(product.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–120");
   assert.equal(brochure.specifications.find(({ key }) => key === "mechanicalDraft").value, "8–130");
 });
+
+test("K46 1,824-spindle maximum is backed by a separate official Rieter LINK 69 source", () => {
+  const k46 = getRieterCompactRingMachineReference("K46");
+  const source = k46.sourceRecords.find(({ id }) => id === "k46-rieter-link69-2016");
+  assert.ok(source);
+  assert.equal(source.sourceType, "manufacturer-official-customer-magazine");
+  assert.match(source.url, /rieter\.com\/fileadmin/);
+  assert.equal(source.specifications.find(({ key }) => key === "maximumSpindles").value, 1824);
+  assert.ok(source.evidenceScope.includes("does not establish an individual machine's gauge"));
+  assert.ok(source.equipmentNotes.some(note => note.includes("does not publish the K 46 machine-length constants")));
+  assert.equal(k46.engineeringLimitations.some(note => note.includes("Do not enable K 46")), true);
+});

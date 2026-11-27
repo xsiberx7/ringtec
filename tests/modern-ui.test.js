@@ -36,3 +36,16 @@ test("RINGTEX identity and existing permanent navigation remain intact", () => {
   assert.match(html, /data-panel="elastane"/);
   assert.match(html, /data-panel="count"/);
 });
+
+
+test("calculation dashboard provides accessible live search across all permanent modules", async () => {
+  const dashboard = await readFile(new URL("../src/ui/calculation-dashboard-screen.js", import.meta.url), "utf8");
+  assert.match(dashboard, /type="search"/);
+  assert.match(dashboard, /aria-describedby="calculation-search-status"/);
+  assert.match(dashboard, /aria-live="polite"/);
+  assert.match(dashboard, /addEventListener\("input", updateSearch\)/);
+  assert.match(dashboard, /toLocaleLowerCase\("tr-TR"\)/);
+  assert.match(dashboard, /Aramanızla eşleşen hesaplama bulunamadı/);
+  assert.match(css, /\.dashboard-search/);
+  assert.match(css, /\.dashboard-empty/);
+});

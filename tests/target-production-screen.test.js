@@ -136,3 +136,14 @@ test("target production uncertainty validates repeated series and documents excl
   assert.match(source, /[Tt]am takım adedi ve takım üstü miktar ayrık\/tamsayılı sonuç/);
   assert.match(source, /aktif iğ adedi sabit kabul edilir/);
 });
+
+
+test("target production workflow routes each canonical formula only its required input contract", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/ui/target-production-screen.js", import.meta.url), "utf8");
+  assert.match(source, /const teamInputs = \{/);
+  assert.match(source, /const rateInputs = \{/);
+  assert.match(source, /const runtimeInputs = \{ \.\.\.rateInputs, targetNetKg/);
+  assert.match(source, /"delivery-speed": \{ spindleRpm: values\.spindleRpm, twistTpm: values\.twistTpm \}/);
+  assert.doesNotMatch(source, /engine\.run\("ring\.production\.target-plan\." \+ id, values\)/);
+});

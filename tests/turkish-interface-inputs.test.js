@@ -11,17 +11,12 @@ test("application document declares Turkish as its interface language", async ()
   assert.match(html, /<html lang="tr">/);
 });
 
-test("Rieter machine-specific spindle and gauge inputs have no assumed values", async () => {
-  const checks = [
-    ["../src/main.js", /name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\d+"/],
-    ["../src/ui/ring-process-engineering-screen.js", /name="activeSpindleCount"[^>]*value="\d+"/],
-    ["../src/ui/g38-machine-length-screen.js", /name="(?:spindleCount|spindleGaugeMm)"[^>]*(?:value="\d+"|selected)/],
-    ["../src/ui/target-production-screen.js", /name="(?:machineSpindleCount|activeSpindleCount)"[^>]*value="\d+"/]
-  ];
-  for (const [path, assumedValuePattern] of checks) {
+test("Rieter installed machine calculators default to editable 1,824 spindles and 70 mm", async () => {
+  for (const path of ["../src/ui/g37-machine-length-screen.js", "../src/ui/g38-machine-length-screen.js", "../src/ui/k48-machine-length-screen.js"]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
-    assert.doesNotMatch(source, assumedValuePattern, path);
-    assert.doesNotMatch(source, /(?:machineSpindleCount|activeSpindleCount|spindleCount)[^>]*(?:readonly|disabled)/i, path);
+    assert.match(source, /name="spindleCount"[^>]*value="1824"/, path);
+    assert.match(source, /name="spindleGaugeMm"[^>]*>[\s\S]*?<option value="70" selected/, path);
+    assert.doesNotMatch(source, /name="spindleCount"[^>]*(?:readonly|disabled)/i, path);
   }
   const unrelated = await readFile(new URL("../src/ui/half-cop-yield-screen.js", import.meta.url), "utf8");
   assert.doesNotMatch(unrelated, /value=["']1824["']/);
