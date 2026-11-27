@@ -23,7 +23,8 @@ const REFERENCES = [
         sourceType: "manufacturer-official-product-page",
         title: "Ring Spinning Machine G 38 – High Speed and Flexibility",
         url: "https://www.rieter.com/products/systems/ring-spinning-machines/ring-spinning-machine-g-38",
-        accessedAt: "2026-11-26",
+        accessedAt: "2026-11-27",
+        localizedUrl: "https://www.rieter.com/tr/ueruenler/sistemler/ring-iplikcilik-makinasi/ring-iplik-makinasi-g-38-1",
         specifications: [
           { key: "spindleSpeed", value: 28000, unit: "rpm", qualification: "up to; machine configuration and High-Speed Package applicability must be checked" },
           { key: "deliverySpeed", value: 40, unit: "m/min", qualification: "up to" },
