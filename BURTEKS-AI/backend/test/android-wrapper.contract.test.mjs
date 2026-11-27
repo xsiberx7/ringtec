@@ -62,6 +62,7 @@ test('Android build configuration targets supported SDK and Java 17', async () =
   const packageCode = gradle.match(/versionCode = (\d+)/)?.[1];
   assert.ok(packageVersion && packageCode, 'Android package version metadata must be declared');
   assert.match(gradle, /compileSdk = 35/);
+  assert.match(gradle, /testInstrumentationRunnerArguments\["additionalTestOutputDir"\] = "\/sdcard\/Download\/burteks-ai-android-test-output"/);
   assert.match(workflow, /cancel-in-progress: true/);
   assert.match(workflow, /BURTEKS_RELEASE_KEYSTORE_BASE64/);
   assert.match(workflow, /BURTEKS_RELEASE_STORE_PASSWORD/);
@@ -278,13 +279,13 @@ test('Android backup bridge restricts export size, filename, origin and user-sel
 
   assert.match(activity, /private const val MAX_EXPORT_BYTES = 2_000_000/);
   assert.match(activity, /@JavascriptInterface\s*fun saveTextFile\(filename: String, content: String\)/);
-  assert.match(activity, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}[\s\S]*?runOnUiThread/);
+  assert.match(activity, /if \(contentBytes\.isEmpty\(\) \|\| contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}[\s\S]*?runOnUiThread/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\) return@runOnUiThread/);
   assert.match(activity, /filename\.matches\(Regex\("\[A-Za-z0-9\._-\]\{1,80\}"\)\)/);
   assert.match(activity, /Intent\(Intent\.ACTION_CREATE_DOCUMENT\)/);
   assert.match(activity, /addCategory\(Intent\.CATEGORY_OPENABLE\)/);
   assert.match(activity, /type = "application\/json"/);
-  assert.match(activity, /contentResolver\.openOutputStream\(destination\)[\s\S]*?stream\.write\(content\)/);
+  assert.match(activity, /contentResolver\.openOutputStream\(destination\)[\s\S]*?contentFile\.inputStream\(\)\.use \{ input -> input\.copyTo\(stream\) \}/);
   assert.match(activity, /pendingExportFile = null/);
   assert.match(activity, /if \(!isTrustedAppOrigin\(\)\)[\s\S]*?callback\.onReceiveValue\(null\)/);
   assert.match(main, /AndroidFileBridge\.saveTextFile\('burteks-ai-technical-drafts\.json', payload\)/);
@@ -357,27 +358,10 @@ test('Android backup export reports success cancellation and write failures with
 });
 
 
-
-test('Android backup export reports success cancellation and write failures without injecting dynamic script', async () => {
-  const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
-  const main = await readFile(new URL('../../../src/app/main.js', import.meta.url), 'utf8');
-  assert.match(activity, /val exportResult = when \{[\s\S]*?content == null -> "error"[\s\S]*?destination == null -> "cancelled"[\s\S]*?"success"[\s\S]*?"error"/);
-  assert.match(activity, /openOutputStream\(destination\)[\s\S]*?throw IllegalStateException/);
-  assert.match(activity, /notifyExportResult\(exportResult\)/);
-  assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)[\s\S]*?safeResult = when \(result\)/);
-  assert.match(activity, /CustomEvent\('burteks-ai-export-result'/);
-  assert.match(main, /window\.addEventListener\('burteks-ai-export-result'/);
-  assert.match(main, /success: 'Teknik bilgi yedeği seçtiğiniz dosyaya kaydedildi\.'/);
-  assert.match(main, /cancelled: 'Yedek dışa aktarma iptal edildi\.'/);
-  assert.match(main, /error: 'Yedek dosyası kaydedilemedi; tekrar deneyebilirsiniz\.'/);
-  assert.match(main, /output\.textContent = messages\[event\.detail\?\.status\] \|\| messages\.error/);
-});
-
-
 test('Android oversized backup export reports a safe error and never opens the document picker', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
-  assert.match(bridge, /if \(contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}/);
+  assert.match(bridge, /if \(contentBytes\.isEmpty\(\) \|\| contentBytes\.size > MAX_EXPORT_BYTES\) \{\s*runOnUiThread \{ notifyExportResult\("error"\) \}\s*return\s*\}/);
   assert.ok(bridge.indexOf('notifyExportResult("error")') < bridge.indexOf('startActivityForResult(intent, EXPORT_FILE_REQUEST_CODE)'));
   assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?else -> "error"/);
 });
@@ -420,7 +404,7 @@ test('Android launcher and PWA identity match the configured app name and Turkis
 test('Android backup export reports document picker launch failures and clears pending content', async () => {
   const activity = await readFile(new URL('../../../android/app/src/main/java/com/burteks/ai/MainActivity.kt', import.meta.url), 'utf8');
   const bridge = activity.slice(activity.indexOf('private inner class AndroidFileBridge'));
-  assert.match(bridge, /startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)[\s\S]*?catch \(_:\s*Exception\) \{\s*pendingExportFile = null\s*notifyExportResult\("error"\)\s*\}/);
+  assert.match(bridge, /startActivityForResult\(intent, EXPORT_FILE_REQUEST_CODE\)[\s\S]*?catch \(_:\s*Exception\) \{\s*pendingExportFile = null\s*exportFile\.delete\(\)\s*notifyExportResult\("error"\)\s*\}/);
   assert.match(activity, /private fun notifyExportResult\(result: String\)[\s\S]*?isTrustedAppOrigin\(\)/);
 });
 
