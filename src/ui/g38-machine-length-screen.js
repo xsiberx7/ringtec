@@ -37,6 +37,23 @@ export function renderG38MachineLengthScreen(engine, app) {
     </div>
     <p class="disclaimer">75 mm satırındaki 54 mm bilezik broşürde parantez içinde gösterilir. Bilezik, masura ve iğ/DUI seçimi; makinenin gerçek iğ tipi, bilezik bankı, sipariş opsiyonları ve Rieter teknik belgeleriyle ayrıca doğrulanmalıdır. Bu tablo tek başına makineye parça uygunluğu garantisi vermez.</p>
   </section>
+  <section class="subpanel" aria-labelledby="g38-technical-reference-heading">
+    <h3 id="g38-technical-reference-heading">G 38 teknik veri referansı · güncel Rieter kaynak</h3>
+    <p class="hint">Kaynak: Rieter resmi G 38 ürün sayfası (FE/SE). Yayımlanan aralıklar makine seçimi veya çalışma hedefi değildir; gerçek konfigürasyon teyit edilmelidir.</p>
+    <div class="table-wrap"><table><thead><tr><th>Parametre</th><th>G 38 FE</th><th>G 38 SE</th></tr></thead><tbody>
+    <tr><td>Ham madde uzunluğu</td><td colspan="2">63 mm'ye kadar pamuk, suni/sentetik elyaf ve karışımlar</td></tr>
+    <tr><td>İplik numarası</td><td>Ne 4,5–160</td><td>Ne 6,5–160</td></tr>
+    <tr><td>Büküm</td><td>200–3.000 T/m</td><td>400–3.000 T/m</td></tr>
+    <tr><td>Mekanik çekim</td><td>8–130</td><td>12–95</td></tr>
+    <tr><td>Teknolojik çekim</td><td>10–80</td><td>12–80</td></tr>
+    <tr><td>VARIOspin</td><td>6–250 (opsiyon)</td><td>—</td></tr>
+    <tr><td>İğ devri</td><td colspan="2">28.000 dev/dak'ya kadar (donanım koşullu)</td></tr>
+    <tr><td>İplik teslimat hızı</td><td colspan="2">40 m/dak'ya kadar (kaynak üst değeri)</td></tr>
+    <tr><td>İğ sayısı / aralık</td><td colspan="2">1.824'e kadar · 70/75 mm</td></tr>
+    <tr><td>Yüksek hız paketi</td><td colspan="2">LENA 28 · DUI 16 · 34 mm bilezik</td></tr>
+    </tbody></table></div>
+    <p class="disclaimer">FE ve SE çekim aralıkları birbirinin yerine kullanılamaz. 28.000 dev/dak ve 40 m/dak broşür üst değerleridir; makine konfigürasyonunu, malzemeyi, ipliği veya çalışma hedefini doğrulamaz.</p>
+  </section>
   <form id="g38-length-form" novalidate>
     <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
       <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="İğ sayısı" required></label>
