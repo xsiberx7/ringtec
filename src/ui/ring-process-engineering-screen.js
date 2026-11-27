@@ -18,10 +18,10 @@ export function calculateRingProcessChain(engine, input) {
  const wastePercent=read(input.wastePercent,"Fire yüzdesi",true);
  if(!Number.isInteger(activeSpindleCount)) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
  if(efficiencyPercent>100||wastePercent>=100) throw new Error("Verim 0–100, fire 0–100 aralığında ve fire 100'den küçük olmalıdır.");
- const common={machineSpindleCount:activeSpindleCount,activeSpindleCount,yarnTex,spindleRpm,twistTpm,fullCopNetGrams:1,targetNetKg:1,currentNetKg:0,efficiencyPercent,wastePercent};
- const delivery=engine.run("ring.production.target-plan.delivery-speed",common);
- const theoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",common);
- const saleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",common);
+ const rateInputs={machineSpindleCount:activeSpindleCount,activeSpindleCount,yarnTex,spindleRpm,twistTpm,efficiencyPercent,wastePercent};
+ const delivery=engine.run("ring.production.target-plan.delivery-speed",{spindleRpm,twistTpm});
+ const theoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",rateInputs);
+ const saleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",rateInputs);
  // Separate theoretical output, runtime-efficiency loss and saleable-mass waste.
  const scenarioGrossKgPerHour=theoretical.value*efficiencyPercent/100;
  const efficiencyLossKgPerHour=theoretical.value-scenarioGrossKgPerHour;
@@ -56,8 +56,8 @@ export function calculateRingProcessChain(engine, input) {
   ];
   const rows=sensitivityCases.map(item=>{
    const lowValue=item.base*(1-stepFraction),highValue=item.base*(1+stepFraction);
-   const lowInput={...common,[item.key]:lowValue};
-   const highInput={...common,[item.key]:highValue};
+   const lowInput={...rateInputs,[item.key]:lowValue};
+   const highInput={...rateInputs,[item.key]:highValue};
    const lowDelivery=engine.run("ring.production.target-plan.delivery-speed",lowInput);
    const highDelivery=engine.run("ring.production.target-plan.delivery-speed",highInput);
    const lowTheoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",lowInput);
@@ -79,7 +79,7 @@ export function calculateRingProcessChain(engine, input) {
   const combinedCases=[];
   for(const texSign of [-1,1]) for(const rpmSign of [-1,1]) for(const twistSign of [-1,1]){
    const scenarioInput={
-    ...common,
+    ...rateInputs,
     yarnTex:yarnTex*(1+texSign*stepFraction),
     spindleRpm:spindleRpm*(1+rpmSign*stepFraction),
     twistTpm:twistTpm*(1+twistSign*stepFraction)
@@ -156,7 +156,7 @@ export function calculateRingProcessChain(engine, input) {
   const comparisonYarnTex=read(comparisonInputs[0],"İkinci senaryo iplik tex");
   const comparisonSpindleRpm=read(comparisonInputs[1],"İkinci senaryo iğ devri");
   const comparisonTwistTpm=read(comparisonInputs[2],"İkinci senaryo büküm");
-  const comparisonInput={...common,yarnTex:comparisonYarnTex,spindleRpm:comparisonSpindleRpm,twistTpm:comparisonTwistTpm};
+  const comparisonInput={...rateInputs,yarnTex:comparisonYarnTex,spindleRpm:comparisonSpindleRpm,twistTpm:comparisonTwistTpm};
   const comparisonDelivery=engine.run("ring.production.target-plan.delivery-speed",comparisonInput);
   const comparisonTheoretical=engine.run("ring.production.target-plan.theoretical-kg-per-hour",comparisonInput);
   const comparisonSaleable=engine.run("ring.production.target-plan.saleable-kg-per-hour",comparisonInput);
@@ -197,12 +197,12 @@ export function calculateRingProcessChain(engine, input) {
   const effectiveYieldPercent=efficiencyPercent*(1-wastePercent/100);
   const requiredSpindles=engine.run("ring.reverse.required-spindles",{targetKgPerHour,yarnTex,deliverySpeedMMin:delivery.value,efficiencyPercent:effectiveYieldPercent});
   const targetSpindleCount=requiredSpindles.value;
-  const targetSpindleInput={...common,machineSpindleCount:targetSpindleCount,activeSpindleCount:targetSpindleCount};
+  const targetSpindleInput={...rateInputs,machineSpindleCount:targetSpindleCount,activeSpindleCount:targetSpindleCount};
   const targetCapacity=engine.run("ring.production.target-plan.saleable-kg-per-hour",targetSpindleInput);
   const targetDuration=engine.run("ring.reverse.production-for-duration",{kgPerHour:targetCapacity.value,durationHours});
   const targetNetKgInDuration=targetKgPerHour*durationHours;
   const oneFewerSpindleCapacity=targetSpindleCount>1
-   ?engine.run("ring.production.target-plan.saleable-kg-per-hour",{...common,machineSpindleCount:targetSpindleCount-1,activeSpindleCount:targetSpindleCount-1})
+   ?engine.run("ring.production.target-plan.saleable-kg-per-hour",{...rateInputs,machineSpindleCount:targetSpindleCount-1,activeSpindleCount:targetSpindleCount-1})
    :null;
   targetSpindlePlan=Object.freeze({
    targetKgPerHour,effectiveYieldPercent,requiredWholeSpindles:targetSpindleCount,
