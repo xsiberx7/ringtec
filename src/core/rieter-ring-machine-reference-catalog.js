@@ -298,8 +298,7 @@ const REFERENCES = [
         evidenceScope: "Rieter describes G 37 as a semi-electronic ring spinning machine and describes the separate 1,200-spindle economic configuration."
       }
     ]
-  }
-
+  },
   {
     manufacturer: "Rieter",
     machineFamily: "COMPACT",
