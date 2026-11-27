@@ -17,6 +17,6 @@ test("planner exposes break draft, main draft and canonical roller comparison",(
 test("integrated yarn target planner does not send cop or target placeholders to production formula", async () => {
  const { readFile } = await import("node:fs/promises");
  const source = await readFile(new URL("../src/ui/yarn-target-planner-screen.js", import.meta.url), "utf8");
- assert.match(source, /ring\.production\.target-plan\.theoretical-kg-per-hour",\{machineSpindleCount:read\(raw\.machineSpindleCount\),activeSpindleCount:read\(raw\.activeSpindleCount\),yarnTex:targetTex,spindleRpm:read\(raw\.spindleRpm\),twistTpm:read\(raw\.twistTpm\),efficiencyPercent:100,wastePercent:0\}/);
+ assert.match(source, /ring\.production\.target-plan\.theoretical-kg-per-hour",\{activeSpindleCount:read\(raw\.activeSpindleCount\),yarnTex:targetTex,spindleRpm:read\(raw\.spindleRpm\),twistTpm:read\(raw\.twistTpm\),efficiencyPercent:100,wastePercent:0\}/);
  assert.doesNotMatch(source, /fullCopNetGrams:1|targetNetKg:1|currentNetKg:0/);
 });

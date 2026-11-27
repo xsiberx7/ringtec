@@ -740,4 +740,5 @@ test("RING process production formulas no longer receive artificial cop and targ
  assert.match(source,/ring\.production\.target-plan\.delivery-speed",\{spindleRpm,twistTpm\}/);
  assert.doesNotMatch(source,/fullCopNetGrams:1,targetNetKg:1,currentNetKg:0/);
  assert.doesNotMatch(source,/\.\.\.common/);
+ assert.doesNotMatch(source,/ring\.production\.target-plan\.saleable-kg-per-hour",\{\.\.\.rateInputs,machineSpindleCount:/);
 });

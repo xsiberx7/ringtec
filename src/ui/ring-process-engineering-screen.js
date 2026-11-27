@@ -197,12 +197,12 @@ export function calculateRingProcessChain(engine, input) {
   const effectiveYieldPercent=efficiencyPercent*(1-wastePercent/100);
   const requiredSpindles=engine.run("ring.reverse.required-spindles",{targetKgPerHour,yarnTex,deliverySpeedMMin:delivery.value,efficiencyPercent:effectiveYieldPercent});
   const targetSpindleCount=requiredSpindles.value;
-  const targetSpindleInput={...rateInputs,machineSpindleCount:targetSpindleCount,activeSpindleCount:targetSpindleCount};
+  const targetSpindleInput={...rateInputs,activeSpindleCount:targetSpindleCount};
   const targetCapacity=engine.run("ring.production.target-plan.saleable-kg-per-hour",targetSpindleInput);
   const targetDuration=engine.run("ring.reverse.production-for-duration",{kgPerHour:targetCapacity.value,durationHours});
   const targetNetKgInDuration=targetKgPerHour*durationHours;
   const oneFewerSpindleCapacity=targetSpindleCount>1
-   ?engine.run("ring.production.target-plan.saleable-kg-per-hour",{...rateInputs,machineSpindleCount:targetSpindleCount-1,activeSpindleCount:targetSpindleCount-1})
+   ?engine.run("ring.production.target-plan.saleable-kg-per-hour",{...rateInputs,activeSpindleCount:targetSpindleCount-1})
    :null;
   targetSpindlePlan=Object.freeze({
    targetKgPerHour,effectiveYieldPercent,requiredWholeSpindles:targetSpindleCount,
