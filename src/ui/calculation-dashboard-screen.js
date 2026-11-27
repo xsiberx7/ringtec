@@ -19,7 +19,7 @@ function renderModuleGroups(modules) {
 }
 
 function normalizeSearch(value) {
-  return String(value ?? "").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim();
+  return String(value ?? "").toLocaleLowerCase("tr-TR").normalize("NFD").replaceAll(String.fromCharCode(775), "").replaceAll(String.fromCharCode(807), "").trim();
 }
 
 export function renderCalculationDashboardScreen(app, openPanel) {
