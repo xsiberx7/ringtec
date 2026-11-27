@@ -125,3 +125,11 @@ test("reverse drafting rejects overflow in derived main draft and roller rpm", (
   backRollerRpm: Number.MAX_VALUE
  }), /sonlu/);
 });
+
+test("reverse drafting rejects a finite surface speed whose calculated roller rpm overflows", () => {
+ assert.throws(() => ringRollerSpeedsForTargetDraft({
+  targetTotalDraft: 1e308, targetBreakDraft: 2,
+  frontRollerDiameterMm: 1, middleRollerDiameterMm: 1, backRollerDiameterMm: 1,
+  backRollerRpm: 100
+ }), /sonlu/);
+});
