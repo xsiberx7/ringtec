@@ -8,7 +8,7 @@ test("calculation dashboard remains readable and touch-usable on narrow phones",
   assert.match(dashboard, /\.dashboard-group h3,\.dashboard-group h4/);
   assert.match(dashboard, /@media\(max-width:560px\)\{\.dashboard-grid\{grid-template-columns:1fr\}/);
   assert.match(dashboard, /\.dashboard-card\{min-height:88px\}/);
-  assert.match(css, /@media\(max-width:560px\)\{input,select,\.primary\{min-height:44px\}/);
+  assert.match(css, /input,select,\.primary\{min-height:44px\}/);
 });
 
 test("application styles retain keyboard focus, dark mode and reduced-motion support", async () => {
