@@ -16,3 +16,9 @@ test("K48 rejects unsupported counts, enum values and fractional spindle counts"
 test("K48 length equation is registered in canonical calculation engine",()=>{const engine=createRieterRingCalculationEngine();assert.equal(engine.has("rieter.k48.machine-length"),true);assert.equal(engine.run("rieter.k48.machine-length",base).value,70106);});
 test("K48 source catalog records gauge-specific IMD and width references",()=>{const model=getRieterCompactRingMachineReference("K48"),source=model.sourceRecords.find(x=>x.id==="k48-brochure-v6-tr");assert.equal(source.specifications.find(x=>x.key==="intermediateDriveAt70mmGauge").value,630);assert.equal(source.specifications.find(x=>x.key==="intermediateDriveAt75mmGauge").value,600);assert.equal(source.specifications.find(x=>x.key==="machineWidthWithROBOSpin").value,1586);});
 test("K48 screen is routed and pre-cached for offline Android use",async()=>{const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8"),sw=await readFile(new URL("../service-worker.js",import.meta.url),"utf8");assert.match(main,/dataset\.panel===\"k48-machine-length\"\)renderK48MachineLengthScreen/);assert.match(sw,/\.\/src\/ui\/k48-machine-length-screen\.js/);const app={innerHTML:"",querySelector:()=>({addEventListener(){}})};renderK48MachineLengthScreen(createRieterRingCalculationEngine(),app);assert.match(app.innerHTML,/K 48 makine uzunluğu/);assert.match(app.innerHTML,/630 mm/);assert.match(app.innerHTML,/1\.586 mm/);});
+
+test("K48 screen exposes source-qualified V6 yarn, draft, speed and component references",()=>{
+ const app={innerHTML:"",querySelector:()=>({addEventListener(){}})};
+ renderK48MachineLengthScreen(createRieterRingCalculationEngine(),app);
+ for(const text of ["K 48 teknik veri referansları","8–130 mekanik","8–80 teknolojik","DUI 16 yalnız LENA 28","1.824","1.632","29,5–2,4 tex","Rieter ürün sayfasında 8–120 kat"]) assert.ok(app.innerHTML.includes(text),`missing K48 reference: ${text}`);
+});
