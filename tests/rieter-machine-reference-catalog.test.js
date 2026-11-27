@@ -68,3 +68,19 @@ test("unknown models are not guessed or silently mapped", () => {
   assert.throws(() => getRieterCompactRingMachineReference("  "));
   assert.throws(() => getRieterCompactRingMachineReference(null));
 });
+
+
+test("K46 official case-study evidence is separated from unverified machine limits", () => {
+  const k46 = getRieterCompactRingMachineReference("K46");
+  assert.ok(k46);
+  assert.equal(k46.machineFamily, "RING");
+  assert.equal(k46.technology, "compact");
+  assert.equal(k46.referenceStatus, "PARTIAL_SOURCE_DATA");
+  const story = k46.sourceRecords.find(({ id }) => id === "k46-rieter-case-study-2025");
+  assert.ok(story);
+  assert.equal(story.specifications.find(({ key }) => key === "documentedShortBalloonUpgradeSpindleSpeedBefore").value, 21800);
+  assert.equal(story.specifications.find(({ key }) => key === "documentedShortBalloonUpgradeSpindleSpeedAfter").value, 22300);
+  assert.equal(story.specifications.find(({ key }) => key === "documentedProductionIncrease").value, 2.5);
+  assert.ok(k46.engineeringLimitations.some(note => note.includes("Do not enable K 46")));
+  assert.equal(story.specifications.some(({ key }) => key === "maximumSpindles"), false);
+});
