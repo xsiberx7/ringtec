@@ -73,6 +73,28 @@ const REFERENCES = [
           "The 21,800 to 22,300 rpm change is a single Ne 40 combed-cotton case after short-balloon retrofit; never use these values as factory defaults, rated limits or recommendations.",
           "The official source does not provide a complete K 46 machine specification table. Do not infer spindle count, gauge, ring diameter, draft range, twist range, motor power or machine length from this case study."
         ]
+      },
+      {
+        id: "k46-rieter-hps25-spindle-brochure",
+        sourceType: "manufacturer-official-component-brochure",
+        title: "Rieter Spindles — HPS 25",
+        url: "https://www.rieter.com/fileadmin/user_upload/products/documents/after-sales/parts/rieter-spindles-brochure-en.pdf",
+        revision: "revision not stated in accessible brochure extract",
+        accessedAt: "2026-11-27",
+        evidenceScope: "Rieter lists K 46 among HPS 25 spindle-compatible machine models. These are HPS 25 component specifications, not proof that HPS 25 is installed on a particular K 46 or that the complete machine is rated for the spindle's maximum speed.",
+        specifications: [
+          { key: "spindleType", value: "HPS 25", qualification: "Rieter spindle component" },
+          { key: "spindleApplication", value: "Ne 20 and finer", qualification: "Rieter component brochure application statement" },
+          { key: "spindleMaximumSpeed", value: 25000, unit: "rpm", qualification: "HPS 25 spindle component maximum only; not a K 46 machine limit" },
+          { key: "spindleWharveDiameter", value: 18.5, unit: "mm" },
+          { key: "spindleDUIOptions", value: "18 / 20", unit: "mm" },
+          { key: "spindleTubeLength", value: 230, unit: "mm", qualification: "up to; HPS 25 component specification" }
+        ],
+        equipmentNotes: [
+          "The official compatibility table includes K 46 among HPS 25 compatible machine models.",
+          "Compatibility listing does not establish the spindle type fitted to an individual machine; verify the machine serial number and installed spindle documentation.",
+          "Do not transfer the HPS 25 component maximum speed into a K 46 machine rated-speed field or operating recommendation."
+        ]
       }
     ],
     referenceStatus: "PARTIAL_SOURCE_DATA",
@@ -80,6 +102,7 @@ const REFERENCES = [
       "The third-party-hosted K 46 catalog extract is not verified against the original machine-specific Rieter documentation.",
       "Do not enable K 46 machine-specific engineering limits or use catalog/case-study figures as defaults until the serial-number-specific manual, brochure and installed-equipment list are verified.",
       "Customer retrofit measurements are case-specific and must not become rated limits or production factors."
+      "The HPS 25 brochure confirms component-family compatibility with K 46 only; it does not prove installed spindle identity or establish a complete-machine speed limit."
     ]
   },
   {
