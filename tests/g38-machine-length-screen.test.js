@@ -69,7 +69,7 @@ test("G38 current Rieter FE and SE references remain distinct and source-qualifi
   assert.match(source, /<td>Mekanik çekim<\/td><td>8–130<\/td><td>12–95<\/td>/);
   assert.match(source, /<td>Teknolojik çekim<\/td><td>10–80<\/td><td>12–80<\/td>/);
   assert.match(source, /<td>VARIOspin<\/td><td>6–250 \(opsiyon\)<\/td><td>—<\/td>/);
-  assert.match(source, /70 mm aralık: 1\\.824 iğ · 75 mm aralık: 1\\.632 iğ/);
+  assert.ok(source.includes("70 mm aralık: 1.824 iğ · 75 mm aralık: 1.632 iğ"));
   assert.match(source, /FE ve SE çekim aralıkları birbirinin yerine kullanılamaz/);
   assert.match(source, /makine seçimi veya çalışma hedefi değildir/);
 });
