@@ -70,7 +70,7 @@ test("draft can be derived from editable delivery and elastane feed speeds", () 
 
 test("inventory yield is limited by the first exhausted material and reports both leftovers", () => {
   const result = elastaneInventoryYieldBalance({
-    elastaneStockKg: 10, sheathStockKg: 100, finalElastanePercent: 5, elastaneLossPercent: 2
+    elastaneStockKg: 10, sheathStockKg: 250, finalElastanePercent: 5, elastaneLossPercent: 2
   });
   assert.equal(result.limitingComponent, "elastane");
   assert.ok(Math.abs(result.maxYarnKg - 196) < 1e-10);
@@ -79,7 +79,7 @@ test("inventory yield is limited by the first exhausted material and reports bot
   assert.ok(Math.abs(result.elastaneLossKg - 0.2) < 1e-10);
   assert.ok(Math.abs(result.elastaneRemainingKg) < 1e-10);
   assert.ok(Math.abs(result.sheathConsumedKg - 186.2) < 1e-10);
-  assert.ok(Math.abs(result.sheathRemainingKg - (100 - 186.2)) < 1e-10);
+  assert.ok(Math.abs(result.sheathRemainingKg - (250 - 186.2)) < 1e-10);
 });
 
 test("inventory yield switches to sheath as the limiting component and validates inputs", () => {
