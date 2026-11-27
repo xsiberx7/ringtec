@@ -73,8 +73,13 @@ export function renderCalculationDashboardScreen(app, openPanel) {
         <span id="dashboard-search-count" data-dashboard-count aria-live="polite">${PERMANENT_CALCULATION_MODULES.length} hesaplama</span>
       </div>
       <p class="dashboard-empty" data-dashboard-empty hidden>Bu aramayla eşleşen hesaplama bulunamadı.</p>
-      <section class="calculation-mode" data-calculation-mode aria-labelledby="general-calculations-title">
-        <div class="calculation-mode-heading"><div><p class="eyebrow">HIZLI ERİŞİM</p><h3 id="general-calculations-title">Genel hesaplamalar</h3></div></div>
+      <div class="primary-feature-grid" aria-label="Öne çıkan hesaplamalar">
+        <button class="primary-feature feature-calculation" type="button" data-dashboard-feature="catalog"><span class="feature-symbol" aria-hidden="true">▦</span><span class="feature-copy"><strong>Teknik Bilgi</strong><span>Teknik hesaplama kataloğu</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+        <button class="primary-feature feature-count" type="button" data-dashboard-feature="count"><span class="feature-symbol" aria-hidden="true">№</span><span class="feature-copy"><strong>Numara Dönüşümü</strong><span>İplik numaraları arasında dönüşüm</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+        <button class="primary-feature feature-twist" type="button" data-dashboard-feature="twist"><span class="feature-symbol" aria-hidden="true">≋</span><span class="feature-copy"><strong>Büküm Hesabı</strong><span>Büküm parametrelerini hesapla</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+      </div>
+      <section class="calculation-mode" id="all-calculations" data-calculation-mode aria-labelledby="general-calculations-title">
+        <div class="calculation-mode-heading"><div><p class="eyebrow">HIZLI ERİŞİM · MAKİNE SEÇİMİ GEREKMEZ</p><h3 id="general-calculations-title">Genel hesaplamalar</h3></div></div>
         <div class="dashboard-groups">${renderModuleGroups(generalModules)}</div>
       </section>
       <section class="calculation-mode machine-calculation-mode" data-calculation-mode aria-labelledby="machine-calculations-title">
@@ -86,6 +91,11 @@ export function renderCalculationDashboardScreen(app, openPanel) {
   const searchInput = app.querySelector?.("#dashboard-search-input");
   if (searchInput) searchInput.addEventListener("input", () => filterDashboardModules(app, searchInput.value));
   app.querySelectorAll("[data-open-panel]").forEach(button => button.addEventListener("click", () => openPanel(button.dataset.openPanel)));
+  app.querySelectorAll("[data-dashboard-feature]").forEach(button => button.addEventListener("click", () => {
+    const feature = button.dataset.dashboardFeature;
+    if (feature === "catalog") app.querySelector("#all-calculations")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    else if (feature === "count" || feature === "twist") openPanel(feature);
+  }));
 }
 
 export function filterDashboardModules(root, query) {
