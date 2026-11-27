@@ -4,7 +4,7 @@ import {
   elastaneFeedSpeed, coreYarnFromComponents, ringYarnProductionKgPerHour,
   coreYarnComponentConsumption, ringTwistFromSpeed, ringDeliveryFromTwist, ringHalfCopFillYieldKg,
   elastaneConsumptionKgPerHour, elastaneBobbinLengthM, elastaneBobbinNetMassGrams, elastaneBobbinsForTargetMass, elastaneBobbinRuntimeMinutes, elastaneMassForTargetYarnKg,
-  ringTravellerSpeedMPerSec, elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex, elastaneInventoryYieldBalance,
+  ringTravellerSpeedMPerSec, elastaneLinearDensityToTex, elastaneYarnYieldFromMass, elastanePercentFromTex,
   ringYarnCountConversion, coreYarnCompositionFromCount, coreYarnCountFromComponents
 } from "./core-yarn-calculations.js";
 
@@ -35,7 +35,6 @@ export function createCoreYarnCalculationDefinitions() {
     make("ring.core-yarn.elastane-for-target-yarn", "Hedef iplik için Likra ihtiyacı", [n("targetYarnKg"), pct("finalElastanePercent")], "kg", "Hedef iplik kg × Likra oranı / 100", v => elastaneMassForTargetYarnKg(v.targetYarnKg,v.finalElastanePercent).requiredElastaneKg),
     make("ring.core-yarn.elastane-percent-from-tex", "Nihai iplikte elastan oranı", [n("totalYarnTex"), n("finalElastaneTex")], "%", "Elastan yüzdesi = final elastan tex / toplam nihai iplik tex × 100", ({totalYarnTex,finalElastaneTex}) => elastanePercentFromTex(totalYarnTex,finalElastaneTex)),
     make("ring.core-yarn.elastane-yield-from-mass", "Mevcut elastan kütlesinden nihai iplik miktarı", [n("elastaneMassKg"), n("finalElastanePercent", 0, {max:100}), pct("elastaneLossPercent")], "kg", "Kullanılabilir elastan kg = mevcut kg × (1 − kayıp / 100); nihai iplik kg = kullanılabilir elastan kg / (nihai elastan yüzdesi / 100)", ({elastaneMassKg,finalElastanePercent,elastaneLossPercent}) => elastaneYarnYieldFromMass(elastaneMassKg,finalElastanePercent,elastaneLossPercent).theoreticalYarnKg),
-    make("ring.core-yarn.elastane-inventory-yield-balance", "Elastan ve kılıf lifi stoklarından azami nihai iplik ve kalan miktarlar", [n("elastaneStockKg"), n("sheathStockKg"), n("finalElastanePercent", 0, {max:100}), pct("elastaneLossPercent")], "kg", "Elastan kapasitesi = elastan stoku × (1 − kayıp) / elastan oranı; kılıf kapasitesi = kılıf stoku / (1 − elastan oranı); azami iplik iki kapasitenin küçüğüdür. Elastan kaybı brüt çekilen elastandan düşülür.", input => elastaneInventoryYieldBalance(input)),
     make("ring.count.convert", "İplik numarası birim dönüşümü (Nm/Ne/tex/dtex)", [n("value"), {name:"fromUnit",type:"string",enum:["Nm","Ne","Tex","dTex"]}, {name:"toUnit",type:"string",enum:["Nm","Ne","Tex","dTex"]}], "count", "Önce kanonik tex dönüşümü, ardından hedef birime dönüşüm", ({value,fromUnit,toUnit}) => ringYarnCountConversion(value,fromUnit,toUnit).convertedValue),
     make("ring.core-yarn.sheath-tex", "Özlü iplik kılıf tex hesabı", [n("totalYarnTex"), pct("elastanePercent")], "tex", "Kılıf tex = toplam iplik tex × (1 − elastan oranı)", ({totalYarnTex,elastanePercent}) => coreYarnComposition(totalYarnTex,elastanePercent).sheathTex),
     make("ring.core-yarn.elastane-tex", "Özlü iplik final elastan tex hesabı", [n("totalYarnTex"), pct("elastanePercent")], "tex", "Final elastan tex = toplam iplik tex × elastan oranı", ({totalYarnTex,elastanePercent}) => coreYarnComposition(totalYarnTex,elastanePercent).elastaneTex),
