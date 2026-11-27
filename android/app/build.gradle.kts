@@ -54,6 +54,7 @@ android {
         applicationId = "com.burteks.ai"
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["additionalTestOutputDir"] = "/sdcard/Download/burteks-ai-android-test-output"
         targetSdk = 35
         versionCode = 72
         versionName = "0.3.78-dev"
