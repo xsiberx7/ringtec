@@ -17,6 +17,9 @@ adb install -r "$APK"
 # The emulator is disposable in CI, so connectivity does not need to be restored.
 adb shell svc wifi disable
 adb shell svc data disable
+adb shell svc power stayon true
+adb shell settings put system screen_brightness_mode 0
+adb shell settings put system screen_brightness 255
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
 
