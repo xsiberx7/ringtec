@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("G38 machine-length screen exposes explicit configuration inputs and on-request 144-spindle option", async () => {
+test("G38 machine-length screen requires explicit spindle count and gauge and exposes on-request 144-spindle option", async () => {
   const source = await readFile(new URL("../src/ui/g38-machine-length-screen.js", import.meta.url), "utf8");
-  assert.match(source, /name="spindleCount" type="number" min="144" step="48" inputmode="numeric" value="1824"/);
-  assert.match(source, /name="spindleGaugeMm" required><option value="70" selected>70 mm/);
+  assert.match(source, /name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="İğ sayısı" required/);
+  assert.match(source, /name="spindleGaugeMm" required><option value="70">70 mm/);
+  assert.doesNotMatch(source, /name="(?:spindleCount|spindleGaugeMm)"[^>]*selected|name="spindleCount"[^>]*value="\d+"/);
   assert.doesNotMatch(source, /name="spindleCount"[^>]*(?:readonly|disabled)/i);
   assert.match(source, /name="special144SpindleConfiguration" type="checkbox"/);
   assert.match(source, /yalnızca talep üzerine/);
