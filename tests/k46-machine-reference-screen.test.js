@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { renderK46MachineReferenceScreen } from "../src/ui/k46-machine-reference-screen.js";
+test("K46 technical reference is navigable, cached offline, and does not invent machine limits", async () => {
+ const main=await readFile(new URL("../src/main.js",import.meta.url),"utf8");
+ const shell=await readFile(new URL("../service-worker.js",import.meta.url),"utf8");
+ const modules=await readFile(new URL("../src/app/module-catalog.js",import.meta.url),"utf8");
+ assert.match(modules,/k46-machine-reference/);
+ assert.match(main,/renderK46MachineReferenceScreen/);
+ assert.match(main,/k46-machine-reference.*renderK46MachineReferenceScreen/s);
+ assert.match(shell,/ringtex-offline-v14/);
+ assert.match(shell,/k46-machine-reference-screen\.js/);
+ const app={innerHTML:""}; renderK46MachineReferenceScreen(app);
+ assert.match(app.innerHTML,/K 46 teknik referansı/);
+ assert.match(app.innerHTML,/üçüncü taraf/);
+ assert.match(app.innerHTML,/anma devri değildir/);
+ assert.match(app.innerHTML,/ayrı makine uzunluğu\/kapasite hesaplayıcısı açılmadı/);
+ assert.match(app.innerHTML,/rieter\.com/);
+});

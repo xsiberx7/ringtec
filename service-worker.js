@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v13";
+const CACHE_NAME = "ringtex-offline-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -47,6 +47,7 @@ const APP_SHELL = [
   "./src/core/register-g38-machine-length-calculations.js",
   "./src/ui/g37-machine-length-screen.js",
   "./src/ui/k48-machine-length-screen.js",
+  "./src/ui/k46-machine-reference-screen.js",
   "./src/ui/g38-machine-length-screen.js",
   "./src/core/ring-cop-target-calculations.js",
   "./src/core/ring-kinematics-calculations.js",
