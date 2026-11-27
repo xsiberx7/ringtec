@@ -10,8 +10,8 @@ export function renderG38MachineLengthScreen(engine, app) {
   <p class="intro">Rieter G 38 Türkçe V5 broşüründeki makine uzunluğu formülünü, seçtiğiniz iğ sayısı ve gerçek makine konfigürasyonuyla hesaplayın.</p>
   <form id="g38-length-form" novalidate>
     <fieldset><legend>1. İğ konfigürasyonu</legend><div class="grid">
-      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" value="1824" required></label>
-      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70" selected>70 mm</option><option value="75">75 mm</option></select></label>
+      <label>Toplam iğ sayısı<input name="spindleCount" type="number" min="144" step="48" inputmode="numeric" placeholder="İğ sayısı" required></label>
+      <label>İğler arası mesafe<select name="spindleGaugeMm" required><option value="70">70 mm</option><option value="75">75 mm</option></select></label>
     </div><label class="notice special-config"><input class="special-checkbox" name="special144SpindleConfiguration" type="checkbox"> 144 iğ özel sipariş konfigürasyonu (Rieter broşüründe yalnızca talep üzerine)</label></fieldset>
     <fieldset><legend>2. Emiş ve makine sonu</legend><div class="grid">
       <label>Emiş konfigürasyonu<select name="suctionConfiguration" required><option value="" selected disabled>Konfigürasyonu seçin</option><option value="single-sided">Tek taraflı emiş</option><option value="double-sided">Çift taraflı emiş</option></select></label>
