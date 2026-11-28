@@ -189,6 +189,7 @@ test("CSV round-trip preserves empty optional geometry cells and trailing empty 
  assert.equal(rows[1].length,33);
  assert.deepEqual(rows[1].slice(10,19),Array(9).fill(""));
  assert.equal(rows[1][32],"Evet");
+ assert.deepEqual(parseCsvRecords("ilk;ikinci;"),[["ilk","ikinci",""]]);
 });
 test("duplicate scenario names follow Turkish case-insensitive comparison",()=>{
  const snapshot=createIntegratedScenarioSnapshot({name:"Işık",input,result});
