@@ -523,3 +523,14 @@ nav button[data-panel="about"] { display:block; }
  .scenario-details summary { max-width:100%;white-space:normal;text-align:left; }
  .scenario-detail-item dd { min-width:0; }
 }
+
+
+/* Stage 192 — manual spindle curve editor */
+.spindle-curve-chart { margin:18px 0 4px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--surface-raised); }
+.spindle-curve-chart svg { display:block; max-width:100%; height:auto; }
+.spindle-curve-points { display:grid; gap:10px; margin:16px 0; }
+.spindle-curve-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:10px; align-items:end; padding:12px; border:1px solid var(--line); border-radius:11px; background:var(--surface-raised); }
+.spindle-curve-row label { min-width:0; }
+.spindle-curve-row input { width:100%; }
+.spindle-curve-actions { display:flex; flex-wrap:wrap; gap:9px; }
+@media(max-width:560px) { .spindle-curve-row { grid-template-columns:1fr 1fr; } .spindle-curve-row button { grid-column:1/-1; } .spindle-curve-actions .secondary-button { flex:1 1 100%; } }
