@@ -920,3 +920,8 @@ Add a deterministic helper for directly entered same-unit laboratory measurement
 ## Stage 169 — raw measurement series in quality screen
 
 Connect the Stage 168 same-unit measurement-series statistics to the existing RING quality measurement screen. Accept one positive finite value per line, support Turkish decimal commas, and show sample count, mean, sample standard deviation (n−1), min/max, range and CV% as a separate optional summary. Keep the existing manually entered mean/standard-deviation workflow and scalar engine calculations unchanged. An empty series leaves existing results unchanged; a supplied series must contain at least two valid values. This is a transient calculation only: no quality classification, acceptance threshold, persisted quality record, machine inference or factory integration.
+
+
+## Stage 170 — independent raw measurement-series summary
+
+Give the optional raw measurement-series field its own action and result region so users can calculate series statistics without completing the unrelated yarn-count, twist, CV, or end-break input fields. Keep the main scalar calculation flow unchanged and keep the series summary transient. Show a dedicated validation message for invalid series input, preserve the entered text after errors, and correct the helper JSDoc placement. No quality classification, acceptance decision, persistence, machine inference or factory integration.
