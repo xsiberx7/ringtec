@@ -131,7 +131,7 @@ test("report summary distinguishes measured and manual scenarios",()=>{
 test("CSV report rejects non-object result and negative elastane mass",()=>{
  const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:null}}]),/sonuç nesnesi geçersiz/);
- assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,elastaneMassKg:-1}}]),/elastan kütlesi negatif olamaz/);
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,elastaneMassKg:-1}}}]),/elastan kütlesi negatif olamaz/);
 });
 
 test("report validation checks theoretical mass balance and target consistency",()=>{
