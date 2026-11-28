@@ -59,7 +59,8 @@ test("target production module plans with the cycle-equivalent average spindle R
     efficiencyPercent: "85", wastePercent: "1", ...profileInput
   });
   assert.ok(result.spindleProfile);
-  assert.equal(result.values.spindleRpm, 1230000 / 85);
+  assert.equal(result.values.spindleRpm, 18000);
+  assert.equal(result.values.effectiveSpindleRpm, 1230000 / 85);
   assert.ok(result.theoreticalKgPerHour > 0);
 });
 
