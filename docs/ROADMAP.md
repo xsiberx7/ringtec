@@ -930,3 +930,8 @@ Give the optional raw measurement-series field its own action and result region 
 ## Stage 171 — Android geri tuşuyla ana sayfaya dönüş
 
 Android WebView geri tuşunun mevcut gezinme geçmişini kullanarak açık herhangi bir RINGTEX modülünden Hesaplama Merkezi'ne dönmesini sağla. Ana sayfadan bir modül açılırken tek bir geçmiş girdisi oluştur; modüller arasında geçişte ek geçmiş girdileri biriktirme. Geri tuşu veya uygulama içindeki ana sayfa seçimi bu girdiyi tüketerek ana sayfayı açmalı. Ana sayfadayken geri tuşunun uygulamadan çıkma davranışını koru. Tarayıcı popstate ve modül geçişleri için regresyon testleri ekle; çevrimdışı kabuk önbelleğini yenile. Formül motoru ve hesaplama sonuçları değişmez.
+
+
+## Stage 173 — dynamic spindle speed profile
+
+Add one shared, user-defined spindle-speed cycle to twist calculations, target production planning and ring kinematics. The profile models a linear ramp from entered start RPM to the entered normal operating RPM, a steady-running interval, a linear deceleration to an entered doffing RPM, and an optional doffing interval. Integrate RPM over each interval to calculate spindle revolutions per cycle and the cycle-equivalent average RPM. Use that equivalent RPM in delivery, ring kinematics and target production estimates when a complete profile is supplied; preserve fixed-RPM calculations when all profile fields are blank. Require all profile fields together, validate durations and RPM values, and make the repeating-cycle assumption explicit. No machine-specific RPM or timing defaults, automatic machine inference, live machine control or production records.
