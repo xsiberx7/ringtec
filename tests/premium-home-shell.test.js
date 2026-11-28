@@ -45,7 +45,7 @@ test("featured cards route to the catalogue, count and twist screens", () => {
 
 test("mobile app shell reports module boot failures instead of leaving a blank screen", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /import\("\.\/src\/main\.js"\)/);
+  assert.match(html, /import\\("\.\/src\/main\.js"\\)/);
   assert.match(html, /\.catch\(error\s*=>/);
   assert.match(html, /Hesaplama modülleri hazırlanıyor/);
   assert.match(html, /Teknik hata:/);
@@ -53,6 +53,6 @@ test("mobile app shell reports module boot failures instead of leaving a blank s
 
 test("offline cache is versioned and includes the new local hero illustration", async () => {
   const sw = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  assert.match(sw, /ringtex-offline-v17/);
+  assert.match(sw, /ringtex-offline-v18/);
   assert.match(sw, /\.\/assets\/ringtex-hero\.svg/);
 });
