@@ -28,3 +28,39 @@ export function endBreakRatePerThousandSpindleHours(totalBreaks, activeSpindleCo
   if (!Number.isInteger(activeSpindleCount) || activeSpindleCount < 1) throw new Error("Aktif iğ sayısı pozitif tam sayı olmalıdır.");
   return totalBreaks / (activeSpindleCount * runningHours) * 1000;
 }
+
+/**
+ * Parse one positive measurement per line. A single comma is accepted as the
+ * Turkish decimal separator; line breaks avoid ambiguity with list separators.
+ */
+export function parseMeasurementSeriesText(text) {
+  if (typeof text !== "string") throw new Error("Ölçüm serisi metin olarak girilmelidir.");
+  const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (lines.length < 2) throw new Error("Ölçüm serisi en az iki satır içermelidir.");
+  return lines.map((line, index) => positiveNumber(line, `Ölçüm ${index + 1}`));
+}
+
+/**
+ * Summarize a same-unit measurement series. Uses sample standard deviation (n-1).
+ * Values must be positive measurements; this is arithmetic, not quality classification.
+ */
+export function summarizeMeasurementSeries(values) {
+  if (!Array.isArray(values) || values.length < 2) {
+    throw new Error("Ölçüm serisi en az iki değer içermelidir.");
+  }
+  const sample = values.map((value, index) => positiveNumber(value, `Ölçüm ${index + 1}`));
+  const mean = sample.reduce((sum, value) => sum + value, 0) / sample.length;
+  const squaredDeviationSum = sample.reduce((sum, value) => sum + (value - mean) ** 2, 0);
+  const standardDeviation = Math.sqrt(squaredDeviationSum / (sample.length - 1));
+  const minValue = Math.min(...sample);
+  const maxValue = Math.max(...sample);
+  return Object.freeze({
+    sampleCount: sample.length,
+    mean,
+    sampleStandardDeviation: standardDeviation,
+    minValue,
+    maxValue,
+    range: maxValue - minValue,
+    coefficientOfVariationPercent: standardDeviation / mean * 100
+  });
+}

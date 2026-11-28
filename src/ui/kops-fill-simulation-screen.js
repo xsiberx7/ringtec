@@ -1,0 +1,104 @@
+import { calculateKopsFillSimulation, calibrateEffectivePackageDensity } from "../core/kops-fill-simulation.js";
+
+const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+const fmt = value => nf.format(value);
+
+export function renderKopsFillSimulationScreen(app) {
+  app.innerHTML = `
+    <section class="subpanel">
+      <h3>Efektif paket yoğunluğu kalibrasyonu</h3>
+      <p class="hint">Tamamlanmış ve ölçülmüş bir kopsun net iplik kütlesi ile alt/üst çap ve sarım yüksekliğinden ortalama efektif yoğunluğu hesaplayın.</p>
+      <form id="kops-density-calibration-form" novalidate>
+        <div class="grid">
+          <label>Boş masura dış çapı (mm)<input name="tubeDiameterMm" inputmode="decimal" required></label>
+          <label>Sarım yüksekliği (mm)<input name="windingHeightMm" inputmode="decimal" required></label>
+          <label>Ölçülen alt paket çapı (mm)<input name="bottomDiameterMm" inputmode="decimal" required></label>
+          <label>Ölçülen üst paket çapı (mm)<input name="topDiameterMm" inputmode="decimal" required></label>
+          <label>Net iplik kütlesi (g)<input name="netYarnMassG" inputmode="decimal" required></label>
+        </div>
+        <button class="secondary" type="submit">Yoğunluğu ölçümden hesapla</button>
+        <p id="kops-density-calibration-error" class="error" role="alert" hidden></p>
+      </form>
+      <section id="kops-density-calibration-result" class="results" aria-live="polite" hidden></section>
+      <hr>
+      <h3>Kops dolum simülasyonu</h3>
+      <p class="hint">Konik paket geometrisi, iplik numarası, büküm, kullanıcı tanımlı devir çevrimi ve efektif paket yoğunluğuyla teorik dolum çapını hesaplar.</p>
+      <form id="kops-fill-form" novalidate>
+        <fieldset><legend>1. İplik ve ring girdileri</legend><div class="grid">
+          <label>İplik numarası<input name="yarnCount" inputmode="decimal" placeholder="Örn. 20" required></label>
+          <label>Numara birimi<select name="yarnUnit"><option value="ne">Ne</option><option value="nm">Nm</option><option value="tex">tex</option><option value="dtex">dtex</option></select></label>
+          <label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Kullanıcı değeri" required></label>
+          <label>Normal çalışma iğ devri (RPM)<input name="spindleRpm" inputmode="decimal" placeholder="Kullanıcı değeri" required></label>
+          <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Tam sayı" required></label>
+          <label>Tekrarlanan çevrim sayısı<input name="cycles" inputmode="numeric" value="1" required></label>
+        </div></fieldset>
+        <fieldset><legend>2. Masura ve konik paket geometrisi</legend><div class="grid">
+          <label>Boş masura dış çapı (mm)<input name="tubeDiameterMm" inputmode="decimal" placeholder="Ölçülen değer" required></label>
+          <label>Sarım yüksekliği (mm)<input name="windingHeightMm" inputmode="decimal" placeholder="Ölçülen değer" required></label>
+          <label>Üst-alt kops çap farkı (mm)<input name="taperDifferenceMm" inputmode="decimal" value="0" required></label>
+          <label>Hedef ortalama kops çapı (mm)<input name="targetMeanDiameterMm" inputmode="decimal" placeholder="Hedef çap" required></label>
+          <label>Efektif paket yoğunluğu (g/cm³)<input name="effectiveDensity" inputmode="decimal" placeholder="Ölçümden kalibre edilen değer" required></label>
+        </div>
+        <p class="hint">Efektif paket yoğunluğu iplik lifinin malzeme yoğunluğu değildir. Net iplik kütlesi ve gerçek paket hacminden kalibre edilmelidir.</p></fieldset>
+        <fieldset><legend>3. Kullanıcı tanımlı devir çevrimi</legend><div class="grid">
+          <label>Başlangıç iğ devri (RPM)<input name="startSpindleRpm" inputmode="decimal" placeholder="Girdi" required></label>
+          <label>Hızlanma süresi (dakika)<input name="accelerationMinutes" inputmode="decimal" placeholder="Girdi" required></label>
+          <label>Normal çalışma süresi (dakika)<input name="normalRunMinutes" inputmode="decimal" placeholder="Girdi" required></label>
+          <label>Yavaşlama süresi (dakika)<input name="decelerationMinutes" inputmode="decimal" placeholder="Girdi" required></label>
+          <label>Takım alma iğ devri (RPM)<input name="doffingSpindleRpm" inputmode="decimal" placeholder="Girdi" required></label>
+          <label>Takım alma süresi (dakika)<input name="doffingMinutes" inputmode="decimal" placeholder="Girdi" required></label>
+        </div>
+        <p class="hint">Hızlanma ve yavaşlama doğrusal kabul edilir. Takım alma süresi toplam çevrim süresine eklenir; bu aşamada iplik sarımı varsayılmaz.</p></fieldset>
+        <button class="primary" type="submit">Kops dolumunu simüle et</button>
+        <p id="kops-fill-error" class="error" role="alert" hidden></p>
+      </form>
+      <section id="kops-fill-results" class="results" aria-live="polite" hidden></section>
+      <p class="disclaimer">Teorik model: sabit büküm, çevrim boyunca doğrusal hızlanma/yavaşlama, homojen efektif paket yoğunluğu ve doğrusal konik zarf varsayar. Gerçek sarım dağılımı, iplik sıkışması, traverse profili ve bobin yüzeyindeki yerel yoğunluk farklılıkları ayrıca ölçümle kalibre edilmelidir. Makine kontrolü veya ayar önerisi değildir.</p>
+    </section>`;
+  const calibrationForm = app.querySelector("#kops-density-calibration-form");
+  const calibrationError = app.querySelector("#kops-density-calibration-error");
+  const calibrationResult = app.querySelector("#kops-density-calibration-result");
+  const form = app.querySelector("#kops-fill-form");
+  const error = app.querySelector("#kops-fill-error");
+  const output = app.querySelector("#kops-fill-results");
+  calibrationForm.addEventListener("submit", event => {
+    event.preventDefault();
+    calibrationError.hidden = true;
+    calibrationResult.hidden = true;
+    try {
+      const result = calibrateEffectivePackageDensity(Object.fromEntries(new FormData(calibrationForm).entries()));
+      form.elements.effectiveDensity.value = String(result.effectiveDensity);
+      calibrationResult.innerHTML = '<article class="metric featured"><span>Ölçümden kalibre edilen efektif yoğunluk</span><strong>' + fmt(result.effectiveDensity) + ' g/cm³</strong><small>Hesaplanan iplik hacmi: ' + fmt(result.yarnVolumeCm3) + ' cm³ · Net iplik kütlesi: ' + fmt(result.netYarnMassG) + ' g</small></article><p class="hint">Yoğunluk değeri simülasyon formuna aktarıldı. ' + result.note + '</p>';
+      calibrationResult.hidden = false;
+    } catch (cause) {
+      calibrationError.textContent = cause instanceof Error ? cause.message : "Kalibrasyon yapılamadı.";
+      calibrationError.hidden = false;
+    }
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    error.hidden = true;
+    output.hidden = true;
+    try {
+      const result = calculateKopsFillSimulation(Object.fromEntries(new FormData(form).entries()));
+      output.innerHTML = `
+        <div class="result-heading"><div><p class="eyebrow">SİMÜLASYON SONUCU</p><h3>Teorik kops dolumu</h3></div><span class="pill">Kullanıcı girdili</span></div>
+        <div class="results-grid">
+          <article class="metric featured"><span>Hesaplanan ortalama kops çapı</span><strong>${fmt(result.currentMeanDiameterMm)} mm</strong><small>Alt çap ${fmt(result.currentBottomDiameterMm)} mm · Üst çap ${fmt(result.currentTopDiameterMm)} mm</small></article>
+          <article class="metric"><span>Hedef çap doluluğu</span><strong>${fmt(result.fillPercent)}%</strong></article>
+          <article class="metric"><span>Bir kops net iplik kütlesi</span><strong>${fmt(result.yarnMassPerCopG)} g</strong></article>
+          <article class="metric"><span>Bir kops sarım uzunluğu</span><strong>${fmt(result.yarnLengthPerCopM)} m</strong></article>
+          <article class="metric"><span>Bir kops iplik hacmi</span><strong>${fmt(result.yarnVolumePerCopCm3)} cm³</strong></article>
+          <article class="metric"><span>Hesaplanan radyal dolum</span><strong>${fmt(result.radialBuildMm)} mm</strong></article>
+          <article class="metric"><span>Ortalama teorik sevk hızı</span><strong>${fmt(result.averageDeliveryMPerMin)} m/dak</strong></article>
+          <article class="metric"><span>Toplam çevrim süresi</span><strong>${fmt(result.totalCycleMinutes)} dakika</strong><small>Sarım ${fmt(result.windingMinutes)} dakika + takım alma süreleri</small></article>
+          <article class="metric"><span>Aktif iğlerin toplam net ipliği</span><strong>${fmt(result.totalMachineYarnKg)} kg</strong><small>${fmt(result.totalMachineYarnLengthM)} m toplam uzunluk</small></article>
+        </div>
+        <p class="hint">İplik numarası: ${fmt(result.yarnTex)} tex · İğ başına aktif devir: ${fmt(result.activeRevolutionsPerSpindle)} · Efektif yoğunluk: ${fmt(result.effectiveDensity)} g/cm³</p>`;
+      output.hidden = false;
+    } catch (cause) {
+      error.textContent = cause instanceof Error ? cause.message : "Simülasyon yapılamadı.";
+      error.hidden = false;
+    }
+  });
+}

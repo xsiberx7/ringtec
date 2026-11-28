@@ -2,6 +2,8 @@ import { parseLocalizedNumber, formatDuration } from "./roving-runtime-form.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
 import { validateSpindleCounts, validatePercentRange } from "./input-validation.js";
 import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
+import { calculateSpindleSpeedProfile } from "../core/spindle-speed-profile.js";
+import { spindleSpeedProfileFields, renderSpindleSpeedProfileSummary } from "./spindle-speed-profile.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 }).format(value);
 const planIds = ["required-teams", "remaining-net-kg", "net-kg-per-team", "planned-surplus-kg", "theoretical-kg-per-hour", "saleable-kg-per-hour", "runtime-minutes", "delivery-speed"];
@@ -24,6 +26,9 @@ export function calculateTargetProductionPlan(engine, raw) {
     efficiencyPercent: parseLocalizedNumber(raw.efficiencyPercent, "Verim senaryosu"),
     wastePercent: parseLocalizedNumber(raw.wastePercent, "Fire/kayıp senaryosu")
   };
+  const enteredSpindleRpm = values.spindleRpm;
+  const spindleProfile = calculateSpindleSpeedProfile(raw, enteredSpindleRpm);
+  if (spindleProfile) values.spindleRpm = spindleProfile.averageSpindleRpm;
   validateSpindleCounts(values.machineSpindleCount, values.activeSpindleCount);
   validatePercentRange(values.efficiencyPercent, "Verim senaryosu");
   validatePercentRange(values.wastePercent, "Fire/kayıp senaryosu");
@@ -45,8 +50,9 @@ export function calculateTargetProductionPlan(engine, raw) {
     saleableKgPerHour: result["saleable-kg-per-hour"],
     runtimeMinutes: result["runtime-minutes"],
     deliverySpeedMMin: result["delivery-speed"],
+    spindleProfile,
     activeSpindleCount: values.activeSpindleCount,
-    values: Object.freeze({ ...values, yarnCount: parseLocalizedNumber(raw.yarnCount, "İplik numarası"), yarnUnit: raw.yarnUnit }),
+    values: Object.freeze({ ...values, spindleRpm: enteredSpindleRpm, effectiveSpindleRpm: values.spindleRpm, spindleProfile, yarnCount: parseLocalizedNumber(raw.yarnCount, "İplik numarası"), yarnUnit: raw.yarnUnit }),
     traces: Object.freeze(traces)
   });
 }
@@ -182,6 +188,7 @@ export function renderTargetProductionScreen(engine, app) {
       <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
       <label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Tur/metre" required></label>
     </div><p class="hint">Makinenizin teknik dokümanında belirtilen toplam iğ sayısını ve hesaplamada kullanılacak aktif iğ sayısını girin. Aktif iğ sayısı toplam iğ sayısını aşamaz.</p></fieldset>
+    ${spindleSpeedProfileFields()}
     <fieldset><legend>2. İplik ve kops değerleri</legend><div class="grid">
       <label>İplik numarası<div class="pair"><input name="yarnCount" inputmode="decimal" placeholder="İplik numarası" required><select name="yarnUnit"><option value="ne">Ne</option><option value="nm">Nm</option><option value="tex">tex</option><option value="dtex">dtex</option></select></div></label>
       <label>Bir tam kops net iplik ağırlığı (g)<input name="fullCopNetGrams" inputmode="decimal" placeholder="Masura hariç gram" required></label>
@@ -229,6 +236,7 @@ export function renderTargetProductionScreen(engine, app) {
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Hedef üretim planı</h3></div><span class="pill">Ön üretim tahmini</span></div>
         ${model ? `<p class="hint">Makine: ${model.replace(/[&<>"']/g, "")}</p>` : ""}
+        ${renderSpindleSpeedProfileSummary(result.spindleProfile, fmt)}
         <div class="results-grid">
           <article class="metric featured"><span>Hedefe ulaşmak için gereken takım</span><strong>${fmt(result.requiredTeams)} takım</strong><small>Bir takım = aktif iğlerin tamamında bir dolu kops</small></article>
           <article class="metric"><span>Hedefe kalan net üretim</span><strong>${fmt(result.remainingNetKg)} kg</strong></article>
