@@ -17,7 +17,7 @@ export function calculateSpindleSpeedProfile(raw, operatingSpindleRpm) {
   if (supplied.length !== PROFILE_FIELDS.length) {
     throw new Error("Dinamik devir profili için başlangıç devri, hızlanma süresi, normal çalışma süresi, yavaşlama süresi, takım alma devri ve takım alma süresinin tamamını girin.");
   }
-  const startSpindleRpm = number(raw.startSpindleRpm, "Başlangıç devri", { allowZero: false });
+  const startSpindleRpm = number(raw.startSpindleRpm, "Başlangıç devri");
   const targetSpindleRpm = number(operatingSpindleRpm, "Hedef çalışma devri", { allowZero: false });
   const accelerationMinutes = number(raw.accelerationMinutes, "Hızlanma süresi");
   const normalRunMinutes = number(raw.normalRunMinutes, "Normal çalışma süresi", { allowZero: false });
