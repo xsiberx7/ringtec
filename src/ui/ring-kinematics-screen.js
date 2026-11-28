@@ -1,6 +1,8 @@
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
 import { positiveNumber } from "../core/validators.js";
+import { calculateSpindleSpeedProfile } from "../core/spindle-speed-profile.js";
+import { spindleSpeedProfileFields, renderSpindleSpeedProfileSummary } from "./spindle-speed-profile.js";
 
 export function renderRingKinematicsScreen(engine, app) {
   app.innerHTML = `
@@ -12,6 +14,7 @@ export function renderRingKinematicsScreen(engine, app) {
       <label>Bilezik nominal çapı (mm)<input name="ringDiameterMm" inputmode="decimal" placeholder="Ölçülen / dokümandaki çap" required></label>
       <label>İğ devri (dev/dak · RPM)<input name="spindleRpm" inputmode="decimal" placeholder="Girilen iğ devri" required></label>
     </div></fieldset>
+    ${spindleSpeedProfileFields()}
     <button class="primary" type="submit">Bilezik ve iğ değerlerini hesapla</button>
     <p id="ring-kinematics-error" class="error" role="alert" hidden></p>
   </form>
@@ -27,7 +30,10 @@ export function renderRingKinematicsScreen(engine, app) {
     output.hidden = true;
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
-      const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, positiveNumber(value, key === "ringDiameterMm" ? "Bilezik çapı" : "İğ devri")]));
+      const values = { ringDiameterMm: positiveNumber(raw.ringDiameterMm, "Bilezik çapı"), spindleRpm: positiveNumber(raw.spindleRpm, "İğ devri") };
+      const enteredSpindleRpm = values.spindleRpm;
+      const spindleProfile = calculateSpindleSpeedProfile(raw, enteredSpindleRpm);
+      if (spindleProfile) values.spindleRpm = spindleProfile.averageSpindleRpm;
       const circumference = engine.run("ring.kinematics.circumference", { ringDiameterMm: values.ringDiameterMm }).value;
       const frequency = engine.run("ring.kinematics.spindle-frequency", { spindleRpm: values.spindleRpm }).value;
       const angularVelocity = engine.run("ring.kinematics.angular-velocity", { spindleRpm: values.spindleRpm }).value;
@@ -40,8 +46,9 @@ export function renderRingKinematicsScreen(engine, app) {
           <article class="metric"><span>İğ dönme frekansı</span><strong>${fmt(frequency)} Hz</strong></article>
           <article class="metric"><span>İğ açısal hızı</span><strong>${fmt(angularVelocity)} rad/s</strong></article>
           <article class="metric"><span>Girilen bilezik çapı</span><strong>${fmt(values.ringDiameterMm)} mm</strong></article>
-          <article class="metric"><span>Girilen iğ devri</span><strong>${fmt(values.spindleRpm)} dev/dak</strong></article>
+          <article class="metric"><span>${spindleProfile ? "Çevrim eşdeğeri ortalama iğ devri" : "Girilen iğ devri"}</span><strong>${fmt(values.spindleRpm)} dev/dak</strong></article>
         </div>
+        ${renderSpindleSpeedProfileSummary(spindleProfile, fmt)}
         <p class="hint">Formüller: C = πD · f = RPM/60 · ω = 2πf · vref = C × f</p>`;
       output.hidden = false;
     } catch (err) {
