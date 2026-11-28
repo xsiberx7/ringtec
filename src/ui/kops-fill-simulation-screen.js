@@ -1,4 +1,4 @@
-import { calculateKopsFillSimulation } from "../core/kops-fill-simulation.js";
+import { calculateKopsFillSimulation, calibrateEffectivePackageDensity } from "../core/kops-fill-simulation.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const fmt = value => nf.format(value);
@@ -6,6 +6,21 @@ const fmt = value => nf.format(value);
 export function renderKopsFillSimulationScreen(app) {
   app.innerHTML = `
     <section class="subpanel">
+      <h3>Efektif paket yoğunluğu kalibrasyonu</h3>
+      <p class="hint">Tamamlanmış ve ölçülmüş bir kopsun net iplik kütlesi ile alt/üst çap ve sarım yüksekliğinden ortalama efektif yoğunluğu hesaplayın.</p>
+      <form id="kops-density-calibration-form" novalidate>
+        <div class="grid">
+          <label>Boş masura dış çapı (mm)<input name="tubeDiameterMm" inputmode="decimal" required></label>
+          <label>Sarım yüksekliği (mm)<input name="windingHeightMm" inputmode="decimal" required></label>
+          <label>Ölçülen alt paket çapı (mm)<input name="bottomDiameterMm" inputmode="decimal" required></label>
+          <label>Ölçülen üst paket çapı (mm)<input name="topDiameterMm" inputmode="decimal" required></label>
+          <label>Net iplik kütlesi (g)<input name="netYarnMassG" inputmode="decimal" required></label>
+        </div>
+        <button class="secondary" type="submit">Yoğunluğu ölçümden hesapla</button>
+        <p id="kops-density-calibration-error" class="error" role="alert" hidden></p>
+      </form>
+      <section id="kops-density-calibration-result" class="results" aria-live="polite" hidden></section>
+      <hr>
       <h3>Kops dolum simülasyonu</h3>
       <p class="hint">Konik paket geometrisi, iplik numarası, büküm, kullanıcı tanımlı devir çevrimi ve efektif paket yoğunluğuyla teorik dolum çapını hesaplar.</p>
       <form id="kops-fill-form" novalidate>
@@ -40,9 +55,26 @@ export function renderKopsFillSimulationScreen(app) {
       <section id="kops-fill-results" class="results" aria-live="polite" hidden></section>
       <p class="disclaimer">Teorik model: sabit büküm, çevrim boyunca doğrusal hızlanma/yavaşlama, homojen efektif paket yoğunluğu ve doğrusal konik zarf varsayar. Gerçek sarım dağılımı, iplik sıkışması, traverse profili ve bobin yüzeyindeki yerel yoğunluk farklılıkları ayrıca ölçümle kalibre edilmelidir. Makine kontrolü veya ayar önerisi değildir.</p>
     </section>`;
+  const calibrationForm = app.querySelector("#kops-density-calibration-form");
+  const calibrationError = app.querySelector("#kops-density-calibration-error");
+  const calibrationResult = app.querySelector("#kops-density-calibration-result");
   const form = app.querySelector("#kops-fill-form");
   const error = app.querySelector("#kops-fill-error");
   const output = app.querySelector("#kops-fill-results");
+  calibrationForm.addEventListener("submit", event => {
+    event.preventDefault();
+    calibrationError.hidden = true;
+    calibrationResult.hidden = true;
+    try {
+      const result = calibrateEffectivePackageDensity(Object.fromEntries(new FormData(calibrationForm).entries()));
+      form.elements.effectiveDensity.value = String(result.effectiveDensity);
+      calibrationResult.innerHTML = '<article class="metric featured"><span>Ölçümden kalibre edilen efektif yoğunluk</span><strong>' + fmt(result.effectiveDensity) + ' g/cm³</strong><small>Hesaplanan iplik hacmi: ' + fmt(result.yarnVolumeCm3) + ' cm³ · Net iplik kütlesi: ' + fmt(result.netYarnMassG) + ' g</small></article><p class="hint">Yoğunluk değeri simülasyon formuna aktarıldı. ' + result.note + '</p>';
+      calibrationResult.hidden = false;
+    } catch (cause) {
+      calibrationError.textContent = cause instanceof Error ? cause.message : "Kalibrasyon yapılamadı.";
+      calibrationError.hidden = false;
+    }
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     error.hidden = true;
