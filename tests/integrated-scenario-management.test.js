@@ -90,16 +90,23 @@ test("CSV report handles quotes, delimiters and newlines without changing column
 
 const parseCsvRecords=csv=>{
  const source=csv.replace(/^\uFEFF/,"");
- const records=[];let row=[],field="",quoted=false;
+ const records=[];let row=[],field="",quoted=false,afterQuote=false;
  for(let i=0;i<source.length;i++){
   const ch=source[i];
   if(quoted){
    if(ch==='"'&&source[i+1]==='"'){field+='"';i++;}
-   else if(ch==='"')quoted=false;
+   else if(ch==='"'){quoted=false;afterQuote=true;}
    else field+=ch;
-  }else if(ch==='"')quoted=true;
-  else if(ch===";"){row.push(field);field="";}
+  }else if(afterQuote){
+   if(ch===";"){row.push(field);field="";afterQuote=false;}
+   else if(ch==="\r"&&source[i+1]==="\n"){row.push(field);records.push(row);row=[];field="";afterQuote=false;i++;}
+   else throw new Error("CSV kapanmış alanından sonra geçersiz karakter.");
+  }else if(ch==='"'){
+   if(field!=="")throw new Error("CSV tırnağı alan başında açılmalıdır.");
+   quoted=true;
+  }else if(ch===";"){row.push(field);field="";}
   else if(ch==="\r"&&source[i+1]==="\n"){row.push(field);records.push(row);row=[];field="";i++;}
+  else if(ch==="\r"||ch==="\n")throw new Error("CSV satır sonu CRLF olmalıdır.");
   else field+=ch;
  }
  if(quoted)throw new Error("CSV tırnak kapanışı eksik.");
@@ -165,4 +172,29 @@ test("CSV report rejects duplicate scenario names without changing case",()=>{
  const duplicate={...snapshot,name:"deneme"};
  assert.throws(()=>validateIntegratedScenarioReport([snapshot,duplicate]),/adları benzersiz/);
  assert.throws(()=>createIntegratedScenarioCsv([snapshot,duplicate]),/adları benzersiz/);
+});
+
+
+test("CSV parser rejects malformed quote placement and unterminated quoted fields",()=>{
+ assert.throws(()=>parseCsvRecords('"başlık"x;alan'),/kapanmış alanından sonra/);
+ assert.throws(()=>parseCsvRecords('baş"lık;alan'),/alan başında/);
+ assert.throws(()=>parseCsvRecords('"kapanmayan;alan'),/kapanışı eksik/);
+ assert.throws(()=>parseCsvRecords('"alan"\nsonraki'),/CRLF/);
+});
+test("CSV round-trip preserves empty optional geometry cells and trailing empty fields",()=>{
+ const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
+ const snapshot=createIntegratedScenarioSnapshot({name:"Manuel boş geometri",input:manualInput,result:manualResult});
+ const rows=parseCsvRecords(createIntegratedScenarioCsv([snapshot]));
+ assert.equal(rows.length,2);
+ assert.equal(rows[1].length,33);
+ assert.deepEqual(rows[1].slice(10,19),Array(9).fill(""));
+ assert.equal(rows[1][32],"Evet");
+});
+test("duplicate scenario names follow Turkish case-insensitive comparison",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"Işık",input,result});
+ const dotless={...snapshot,name:"ışık"};
+ assert.throws(()=>validateIntegratedScenarioReport([snapshot,dotless]),/adları benzersiz/);
+ const dotted=createIntegratedScenarioSnapshot({name:"İpek",input,result});
+ const lowerDotted={...dotted,name:"ipek"};
+ assert.throws(()=>createIntegratedScenarioCsv([dotted,lowerDotted]),/adları benzersiz/);
 });
