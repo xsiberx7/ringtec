@@ -11,6 +11,7 @@ const MAX_POSITION_MM = 175;
 const MIN_SPEED_PERCENT = 60;
 const MAX_SPEED_PERCENT = 100;
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+const CONNECTION_MODULES = Object.freeze([{id:"roving-runtime",label:"Fitil bobini bitiş süresi"},{id:"target-production",label:"Hedef üretim ve takım planlama"},{id:"twist",label:"İplik büküm ve çıkış hızı"},{id:"ring-kinematics",label:"Bilezik ve iğ kinematiği"},{id:"ring-process-engineering",label:"Ring süreç mühendisliği"}]);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -121,11 +122,26 @@ function renderRows(points) {
     </div>`).join("");
 }
 
+export function renderSpindleCurveReferencePanel(container, options = {}) {
+  const curve = options.curve, rpmInput = options.rpmInput, moduleLabel = options.moduleLabel || "Hesaplama modülü";
+  if (!container || !rpmInput || !Array.isArray(curve) || curve.length < 2) return false;
+  const host = container.querySelector(".panel") || container;
+  if (host.querySelector("[data-spindle-curve-reference-panel]")) return false;
+  const section = document.createElement("section"); section.className = "notice spindle-curve-reference"; section.dataset.spindleCurveReferencePanel = "true";
+  section.innerHTML = '<strong>Kops sarım devir eğrisi · ' + escapeHtml(moduleLabel) + '</strong><p class="hint">Sarım yüksekliğini girerek eğriden referans iğ devrini bulun. Değer, düğmeyle modülün iğ devri alanına aktarılır.</p><div class="grid"><label>Sarım yüksekliği (mm)<input type="number" min="0" max="175" step="0.1" data-reference-height placeholder="Örn. 70"></label><label>Mevcut iğ devri (RPM)<input type="text" data-reference-current-rpm readonly></label></div><p class="hint" data-reference-result>Önce sarım yüksekliğini girin.</p><button type="button" class="secondary-button" data-apply-reference disabled>Referans devri iğ devrine aktar</button>';
+  host.append(section);
+  const heightInput=section.querySelector("[data-reference-height]"), currentRpm=section.querySelector("[data-reference-current-rpm]"), result=section.querySelector("[data-reference-result]"), apply=section.querySelector("[data-apply-reference]");
+  let referenceRpm=null;
+  const refresh=()=>{ currentRpm.value=rpmInput.value||"Henüz girilmedi"; apply.disabled=true; referenceRpm=null; if(!heightInput.value.trim()){result.textContent="Önce sarım yüksekliğini girin.";return;} try { const reference=interpolateSpindleCurve(curve,heightInput.value,rpmInput.value); referenceRpm=reference.referenceSpindleRpm; result.textContent=numberFormat.format(reference.positionMm)+" mm konumunda eğri: %"+numberFormat.format(reference.speedPercent)+(referenceRpm===undefined?"":" · Referans iğ devri: "+numberFormat.format(referenceRpm)+" RPM"); apply.disabled=referenceRpm===undefined; } catch(error) { result.textContent=error instanceof Error?error.message:"Eğri referansı hesaplanamadı."; } };
+  heightInput.addEventListener("input",refresh); rpmInput.addEventListener("input",refresh); rpmInput.addEventListener("change",refresh);
+  apply.addEventListener("click",()=>{ if(!Number.isFinite(referenceRpm)||referenceRpm<=0)return; rpmInput.value=String(Math.round(referenceRpm*100)/100); rpmInput.dispatchEvent(new Event("input",{bubbles:true})); rpmInput.dispatchEvent(new Event("change",{bubbles:true})); refresh(); result.textContent+=" · İğ devri alanına aktarıldı."; });
+  refresh(); return true;
+}
 export function renderSpindleCurveEditorScreen(app, options = {}) {
   if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
   const onCurveChange = typeof options.onCurveChange === "function" ? options.onCurveChange : () => {};
   const onConnectionsChange = typeof options.onConnectionsChange === "function" ? options.onConnectionsChange : () => {};
-  const startingConnections = { kopsFillSimulation: options.initialConnections?.kopsFillSimulation !== false };
+  const startingConnections = { kopsFillSimulation: options.initialConnections?.kopsFillSimulation !== false, ...Object.fromEntries(CONNECTION_MODULES.map(({id})=>[id,options.initialConnections?.[id]===true])) };
   const startingPoints = options.initialPoints ?? DEFAULT_POINTS;
   let points = validateSpindleCurvePoints(startingPoints).map(point => ({ ...point }));
   app.innerHTML = `
@@ -133,7 +149,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
       <p class="intro">Grafikteki mavi noktaları parmağınızla tutup sürükleyerek eğriyi doğrudan değiştirin. İsterseniz alttaki alanlardan hassas değer de girebilirsiniz.</p>
       <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
-      <section class="notice spindle-curve-connections"><strong>Eğri bağlantı ayarları</strong><p class="hint">Eğrinin hangi hesaplama modülünde referans olarak kullanılacağını seçin.</p><label class="mode"><input type="checkbox" data-connection-kops-fill ${startingConnections.kopsFillSimulation ? "checked" : ""}> Kops dolum simülasyonunda kullan</label><p class="hint">Bağlantı yalnızca referans devir yüzdesini ve girilen normal iğ devrinden türetilen referans RPM değerini gösterir. Simülasyon çevrimi otomatik değiştirilmez.</p></section>
+      <section class="notice spindle-curve-connections"><strong>Eğri bağlantı ayarları</strong><p class="hint">İğ devri (RPM) girdisi bulunan modülleri tek tek seçin. Seçilen modülde sarım yüksekliğine göre referans RPM hesaplanır; isterseniz tek dokunuşla iğ devri alanına aktarılır.</p><div class="spindle-curve-connection-list"><label class="mode"><input type="checkbox" data-curve-connection="kopsFillSimulation" ${startingConnections.kopsFillSimulation ? "checked" : ""}> Kops dolum simülasyonu</label>${CONNECTION_MODULES.map(({id,label})=>`<label class="mode"><input type="checkbox" data-curve-connection="${id}" ${startingConnections[id] ? "checked" : ""}> ${label}</label>`).join("")}</div><p class="hint">Eğri aktarımı yalnızca kullanıcı onayıyla yapılır; mevcut hesaplamalar kendiliğinden değiştirilmez. Sarım yüksekliği-zaman ilişkisi doğrulanmadan otomatik devir çevrimi kurulmaz.</p></section>
       <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
       <p class="hint">Mavi noktaya dokunup sürükleyin · Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
       <div class="spindle-curve-points" data-curve-points>${renderRows(points)}</div>
@@ -147,12 +163,11 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     </section>`;
 
   const rows = app.querySelector("[data-curve-points]");
-  const connectionToggle = app.querySelector("[data-connection-kops-fill]");
   const connections = { ...startingConnections };
-  connectionToggle.addEventListener("change", () => {
-    connections.kopsFillSimulation = connectionToggle.checked;
+  app.querySelectorAll("[data-curve-connection]").forEach(toggle => toggle.addEventListener("change", () => {
+    connections[toggle.dataset.curveConnection] = toggle.checked;
     onConnectionsChange(Object.freeze({ ...connections }));
-  });
+  }));
   let draggingIndex = null;
   const chartArea = app.querySelector("[data-curve-chart]");
   chartArea.style.touchAction = "none";
