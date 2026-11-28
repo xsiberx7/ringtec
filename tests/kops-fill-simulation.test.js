@@ -68,6 +68,6 @@ test("density calibration rejects invalid measured geometry and mass", () => {
     bottomDiameterMm: "70", topDiameterMm: "78", netYarnMassG: "100"
   };
   assert.throws(() => calibrateEffectivePackageDensity({ ...valid, bottomDiameterMm: "35" }), /masura dış çapından büyük/);
-  assert.throws(() => calibrateEffectivePackageDensity({ ...valid, netYarnMassG: "0" }), /Net iplik kütlesi/);
+  assert.throws(() => calibrateEffectivePackageDensity({ ...valid, netYarnMassG: "0" }), /net iplik kütlesi/);
   assert.throws(() => calibrateEffectivePackageDensity({ ...valid, windingHeightMm: "0" }), /Paket sarım yüksekliği/);
 });
