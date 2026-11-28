@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v17";
+const CACHE_NAME = "ringtex-offline-v22";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -57,6 +57,9 @@ const APP_SHELL = [
   "./src/core/ring-yarn-mass-length-calculations.js",
   "./src/core/roving-calculations.js",
   "./src/core/skill-calculations.js",
+  "./src/core/spindle-speed-profile.js",
+  "./src/core/kops-fill-simulation.js",
+  "./src/core/kops-measurement-analysis.js",
   "./src/core/target-production-calculations.js",
   "./src/core/units.js",
   "./src/core/validators.js",
@@ -77,6 +80,7 @@ const APP_SHELL = [
   "./src/ui/half-cop-yield-screen.js",
   "./src/ui/input-validation.js",
   "./src/ui/kops-center-screen.js",
+  "./src/ui/kops-fill-simulation-screen.js",
   "./src/ui/quality-indicators-screen.js",
   "./src/ui/production-time-loss-screen.js",
   "./src/ui/quality-validation.js",
@@ -87,6 +91,7 @@ const APP_SHELL = [
   "./src/ui/ring-yarn-mass-length-screen.js",
   "./src/ui/roving-calculations-screen.js",
   "./src/ui/roving-runtime-form.js",
+  "./src/ui/spindle-speed-profile.js",
   "./src/ui/target-production-screen.js",
   "./src/ui/twist-screen.js",
   "./src/ui/yarn-target-planner-screen.js"
