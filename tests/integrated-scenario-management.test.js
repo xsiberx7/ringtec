@@ -212,3 +212,14 @@ test("duplicate scenario names ignore surrounding whitespace after Unicode norma
  const padded={...snapshot,name:"  O\u0308rnek  "};
  assert.throws(()=>validateIntegratedScenarioReport([snapshot,padded]),/adları benzersiz/);
 });
+
+
+test("snapshot rejects package diameters that do not exceed the tube diameter",()=>{
+ assert.throws(()=>createIntegratedScenarioSnapshot({name:"Hatalı geometri",input:{...input,referencebottomDiameterMm:35},result}),/masura dış çapından büyük olmalıdır/);
+ assert.throws(()=>createIntegratedScenarioSnapshot({name:"Hatalı hedef",input:{...input,targettopDiameterMm:34},result}),/masura dış çapından büyük olmalıdır/);
+});
+test("CSV report rejects forged package geometry inside the tube boundary",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"Ölçümlü",input,result});
+ const invalid={...snapshot,packageModel:{...snapshot.packageModel,referenceGeometry:{...snapshot.packageModel.referenceGeometry,bottomDiameterMm:35}}};
+ assert.throws(()=>validateIntegratedScenarioReport([invalid]),/masura dış çapından büyük olmalıdır/);
+});
