@@ -25,7 +25,10 @@ export function renderQualityIndicatorsScreen(engine, app) {
     </div><p class="hint">Ortalama, standart sapma, minimum ve maksimum aynı ölçüm serisine ve aynı birime ait olmalıdır. Aralık ve bağıl aralık CV% yerine geçmez.</p></fieldset>
     <fieldset><legend>3. Ham ölçüm serisi (isteğe bağlı)</legend>
       <label>Aynı birimde ölçüm değerleri — her satıra bir değer<textarea name="measurementSeries" rows="5" placeholder="Örn.\n19,8\n20,1\n20,0"></textarea></label>
-      <p class="hint">En az iki pozitif ölçüm girin. Türkçe ondalık virgül desteklenir. Her satır tek ölçüm olmalıdır. Bu seri mevcut ortalama/CV alanlarının yerine geçmez; bağımsız olarak özetlenir.</p>
+      <p class="hint">En az iki pozitif ölçüm girin. Türkçe ondalık virgül desteklenir. Her satır tek ölçüm olmalıdır. Bu özet, aşağıdaki diğer hesaplama alanlarından bağımsız çalışır.</p>
+      <button class="secondary-button" id="summarize-series" type="button">Ham ölçüm serisini özetle</button>
+      <p id="series-error" class="error" role="alert" hidden></p>
+      <section id="series-result" class="subpanel" aria-live="polite" hidden></section>
     </fieldset>
     <fieldset><legend>4. Kopuş ölçüm girdileri</legend><div class="grid">
       <label>Toplam ölçülen kopuş sayısı<input name="totalBreaks" inputmode="numeric" placeholder="Tam sayı" required></label>
@@ -41,6 +44,33 @@ export function renderQualityIndicatorsScreen(engine, app) {
   const form = app.querySelector("#quality-form");
   const error = app.querySelector("#quality-error");
   const output = app.querySelector("#quality-result");
+  const seriesButton = app.querySelector("#summarize-series");
+  const seriesError = app.querySelector("#series-error");
+  const seriesOutput = app.querySelector("#series-result");
+  const seriesInput = form.elements.measurementSeries;
+  seriesButton.addEventListener("click", () => {
+    seriesError.hidden = true;
+    seriesOutput.hidden = true;
+    try {
+      const values = parseMeasurementSeriesText(seriesInput.value);
+      const series = summarizeMeasurementSeries(values);
+      seriesOutput.innerHTML = `
+        <h3>Ham ölçüm serisi özeti</h3>
+        <div class="results-grid">
+          <article class="metric"><span>Örnek sayısı</span><strong>${fmt(series.sampleCount)}</strong></article>
+          <article class="metric"><span>Aritmetik ortalama</span><strong>${fmt(series.mean)}</strong></article>
+          <article class="metric"><span>Örnek standart sapması (n−1)</span><strong>${fmt(series.sampleStandardDeviation)}</strong></article>
+          <article class="metric"><span>CV%</span><strong>${fmt(series.coefficientOfVariationPercent)} %</strong></article>
+          <article class="metric"><span>Minimum / maksimum</span><strong>${fmt(series.minValue)} / ${fmt(series.maxValue)}</strong></article>
+          <article class="metric"><span>Ölçüm aralığı</span><strong>${fmt(series.range)}</strong></article>
+        </div>
+        <p class="hint">Bu özet yalnızca girilen satırları kullanır; kalite sınıflandırması veya kabul kararı üretmez.</p>`;
+      seriesOutput.hidden = false;
+    } catch (err) {
+      seriesError.textContent = err instanceof Error ? err.message : "Ölçüm serisi özetlenemedi.";
+      seriesError.hidden = false;
+    }
+  });
   form.addEventListener("submit", event => {
     event.preventDefault(); error.hidden = true; output.hidden = true;
     if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -55,8 +85,6 @@ export function renderQualityIndicatorsScreen(engine, app) {
       const range = run("ring.quality.measurement-range", { minValue: values.minValue, maxValue: values.maxValue });
       const relativeRange = run("ring.quality.relative-range-percent", { minValue: values.minValue, maxValue: values.maxValue, meanValue: values.meanValue });
       const breakRate = run("ring.quality.end-break-rate", { totalBreaks: values.totalBreaks, activeSpindleCount: values.activeSpindleCount, runningHours: values.runningHours });
-      const seriesText = String(raw.measurementSeries || "").trim();
-      const series = seriesText ? summarizeMeasurementSeries(parseMeasurementSeriesText(seriesText)) : null;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Ölçüm göstergeleri</h3></div><span class="pill">Ölçüm bazlı</span></div>
         <div class="results-grid">
@@ -67,19 +95,6 @@ export function renderQualityIndicatorsScreen(engine, app) {
           <article class="metric"><span>Ortalama değere göre bağıl aralık</span><strong>${fmt(relativeRange)} %</strong></article>
           <article class="metric"><span>Bin iğ-saat başına kopuş</span><strong>${fmt(breakRate)}</strong></article>
         </div>
-        ${series ? `
-          <div class="subpanel">
-            <h3>Ham ölçüm serisi özeti</h3>
-            <div class="results-grid">
-              <article class="metric"><span>Örnek sayısı</span><strong>${fmt(series.sampleCount)}</strong></article>
-              <article class="metric"><span>Aritmetik ortalama</span><strong>${fmt(series.mean)}</strong></article>
-              <article class="metric"><span>Örnek standart sapması (n−1)</span><strong>${fmt(series.sampleStandardDeviation)}</strong></article>
-              <article class="metric"><span>CV%</span><strong>${fmt(series.coefficientOfVariationPercent)} %</strong></article>
-              <article class="metric"><span>Minimum / maksimum</span><strong>${fmt(series.minValue)} / ${fmt(series.maxValue)}</strong></article>
-              <article class="metric"><span>Ölçüm aralığı</span><strong>${fmt(series.range)}</strong></article>
-            </div>
-            <p class="hint">Bu özet yalnızca girilen satırları kullanır; kalite sınıflandırması veya kabul kararı üretmez.</p>
-          </div>` : ""}
         </div>`;
       output.hidden = false;
     } catch (err) { error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı."; error.hidden = false; }
