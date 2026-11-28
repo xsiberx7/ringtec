@@ -8,11 +8,14 @@ export function formatDuration(minutes){
  if(d)p.push(d+" gün");if(h||d)p.push(h+" saat");p.push(m+" dakika");return p.join(" ");
 }
 import { validateSpindleCounts } from "./input-validation.js";
+import { calculateSpindleSpeedProfile } from "../core/spindle-speed-profile.js";
 
 export function calculateRovingRuntime(engine,raw){
  const rovingTex=engine.run("ring.roving.count-to-tex",{value:parseLocalizedNumber(raw.rovingCount,"Fitil numarası"),unit:raw.rovingUnit}).value;
  const outputYarnTex=engine.run("ring.count.to-tex",{value:parseLocalizedNumber(raw.yarnCount,"Çıkış iplik numarası"),unit:raw.yarnUnit}).value;
  const process={rovingTex,outputYarnTex,spindleRpm:parseLocalizedNumber(raw.spindleRpm,"İğ devri"),twistTpm:parseLocalizedNumber(raw.twistTpm,"Büküm TPM")};
+ const spindleProfile=calculateSpindleSpeedProfile(raw,process.spindleRpm);
+ if(spindleProfile)process.spindleRpm=spindleProfile.averageSpindleRpm;
  const machineSpindleCount=parseLocalizedNumber(raw.machineSpindleCount,"Makine iğ sayısı"),activeSpindleCount=parseLocalizedNumber(raw.activeSpindleCount,"Aktif iğ sayısı");
  validateSpindleCounts(machineSpindleCount,activeSpindleCount);
  let netRovingGrams,packageLengthM,runtimeMinutes;
@@ -28,7 +31,7 @@ export function calculateRovingRuntime(engine,raw){
  }
  const feedSpeedMPerMin=engine.run("ring.roving.feed-speed-from-spindle",process).value;
  const machineConsumptionKgPerHour=engine.run("ring.roving.machine-consumption",{...process,machineSpindleCount,activeSpindleCount}).value;
- return Object.freeze({rovingTex,outputYarnTex,totalDraft:rovingTex/outputYarnTex,netRovingGrams,packageLengthM,feedSpeedMPerMin,runtimeMinutes,machineConsumptionKgPerHour,estimatedEndAt:new Date(Date.now()+runtimeMinutes*60000)});
+ return Object.freeze({rovingTex,outputYarnTex,totalDraft:rovingTex/outputYarnTex,netRovingGrams,packageLengthM,feedSpeedMPerMin,runtimeMinutes,machineConsumptionKgPerHour,spindleProfile,estimatedEndAt:new Date(Date.now()+runtimeMinutes*60000)});
 }
 
 export function calculateRovingRuntimeMeasurementUncertainty(engine, raw) {
