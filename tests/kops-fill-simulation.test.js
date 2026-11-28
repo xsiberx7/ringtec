@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateKopsFillSimulation, yarnCountToTex } from "../src/core/kops-fill-simulation.js";
+import { calculateKopsFillSimulation, calibrateEffectivePackageDensity, yarnCountToTex } from "../src/core/kops-fill-simulation.js";
 
 const input = {
   yarnCount: "20", yarnUnit: "ne", twistTpm: "800", spindleRpm: "18000",
@@ -44,4 +44,30 @@ test("rejects incomplete profile, invalid geometry and target capacity overflow"
   assert.throws(() => calculateKopsFillSimulation({ ...input, targetMeanDiameterMm: "35" }), /masura dış çapından büyük/);
   assert.throws(() => calculateKopsFillSimulation({ ...input, cycles: "1000" }), /hedef kops kapasitesini aşıyor/);
   assert.throws(() => calculateKopsFillSimulation({ ...input, effectiveDensity: "0" }), /Efektif paket yoğunluğu/);
+});
+
+
+test("measured tapered cop calibrates effective package density and freezes its result", () => {
+  const result = calibrateEffectivePackageDensity({
+    tubeDiameterMm: "35", windingHeightMm: "150",
+    bottomDiameterMm: "70", topDiameterMm: "78", netYarnMassG: "100"
+  });
+  const expectedVolume = (
+    Math.PI * 150 / 12 * (70 ** 2 + 70 * 78 + 78 ** 2) -
+    Math.PI * 150 / 4 * 35 ** 2
+  ) / 1000;
+  assert.ok(Math.abs(result.yarnVolumeCm3 - expectedVolume) < 1e-10);
+  assert.ok(Math.abs(result.effectiveDensity - 100 / expectedVolume) < 1e-12);
+  assert.equal(result.geometry, "MEASURED_TAPERED_FRUSTUM");
+  assert.ok(Object.isFrozen(result));
+});
+
+test("density calibration rejects invalid measured geometry and mass", () => {
+  const valid = {
+    tubeDiameterMm: "35", windingHeightMm: "150",
+    bottomDiameterMm: "70", topDiameterMm: "78", netYarnMassG: "100"
+  };
+  assert.throws(() => calibrateEffectivePackageDensity({ ...valid, bottomDiameterMm: "35" }), /masura dış çapından büyük/);
+  assert.throws(() => calibrateEffectivePackageDensity({ ...valid, netYarnMassG: "0" }), /Net iplik kütlesi/);
+  assert.throws(() => calibrateEffectivePackageDensity({ ...valid, windingHeightMm: "0" }), /Paket sarım yüksekliği/);
 });
