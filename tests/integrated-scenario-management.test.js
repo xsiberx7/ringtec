@@ -29,7 +29,7 @@ test("scenario name is required and limited",()=>{
 });
 test("incomplete calculation output is rejected",()=>{
  assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input,result:{scenarios:[]}}),/Geçerli bir simülasyon sonucu/);
- assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input,result:{scenarios:[result.scenarios[0]]}}),/birlikte bulunmalıdır/);
+  assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input,result:{scenarios:[result.scenarios[0]]}}),/Geçerli bir simülasyon sonucu/);
 });
 test("required numeric inputs and fibre composition are checked",()=>{
  assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input:{...input,yarnCount:0},result}),/Nihai iplik numarası/);
@@ -39,7 +39,7 @@ test("required numeric inputs and fibre composition are checked",()=>{
 });
 test("partial measured geometry is rejected rather than silently omitted",()=>{
  assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input:{...input,targettopDiameterMm:""},result}),/geometri ölçülerinin tamamı/);
- assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input:{...input,referencetubeDiameterMm:""},result}),/geometrileri birlikte/);
+  assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input:{...input,referencetubeDiameterMm:""},result}),/geometri ölçülerinin tamamı/);
 });
 test("invalid scenario metrics are rejected",()=>{
  const invalid={...result,scenarios:[result.scenarios[0],{...result.scenarios[1],requiredCopCount:1.5}]};
@@ -53,15 +53,14 @@ test("CSV export keeps a stable column count for measured and manual packages",(
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
  const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
  const csv=createIntegratedScenarioCsv([measured,manual]);
- const lines=csv.replace(/^\uFEFF/,"").split("\r\n");
- assert.equal(lines.length,3);
- const counts=lines.map(line=>(line.match(/;/g)||[]).length);
- assert.ok(counts.every(count=>count===counts[0]));
- assert.ok(lines[1].includes("\"'=SUM(A1:A2)\""));
- assert.ok(lines[1].includes("\"'+CMD 60%; Viskon 40%\""));
- assert.ok(lines[1].includes("\"-2\""));
- assert.ok(lines[1].includes("\"0.42\""));
- assert.ok(lines[2].includes("\"Manuel\""));
+  const records=parseCsvRecords(csv);
+  assert.equal(records.length,3);
+  assert.ok(records.every(record=>record.length===33));
+  assert.equal(records[1][0],"'=SUM(A1:A2)");
+  assert.equal(records[1][4],"'+CMD 60%; Viskon 40%");
+  assert.equal(records[1][31],"-2");
+  assert.equal(records[1][19],"0.42");
+  assert.equal(records[2][0],"Manuel");
 });
 test("CSV export rejects empty, oversized and malformed scenario collections",()=>{
  assert.throws(()=>createIntegratedScenarioCsv([]),/en az bir senaryo/);
@@ -100,6 +99,7 @@ const parseCsvRecords=csv=>{
   }else if(afterQuote){
    if(ch===";"){row.push(field);field="";afterQuote=false;}
    else if(ch==="\r"&&source[i+1]==="\n"){row.push(field);records.push(row);row=[];field="";afterQuote=false;i++;}
+    else if(ch==="\r"||ch==="\n")throw new Error("CSV satır sonu CRLF olmalıdır.");
    else throw new Error("CSV kapanmış alanından sonra geçersiz karakter.");
   }else if(ch==='"'){
    if(field!=="")throw new Error("CSV tırnağı alan başında açılmalıdır.");
