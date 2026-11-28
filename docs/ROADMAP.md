@@ -977,3 +977,8 @@ Repair the scenario comparison renderer so its HTML is assembled with valid Java
 ## Stage 182 — mobile comparison and CSV integrity
 
 Render saved scenarios as readable stacked cards on narrow screens while retaining the desktop comparison table. Move CSV serialization into a pure, testable core helper; keep every row's column count stable when optional measured geometry is absent, include the full reference/target geometry and calibration values, quote and escape cells consistently, and neutralize spreadsheet formulas only in user-entered text (not numeric negative values). Reject empty, oversized and malformed report collections. Keep the download URL alive briefly after the click for mobile browser compatibility. Scenario data remains page-memory-only. Offline cache advances to v28.
+
+
+## Stage 183 — scenario detail disclosure and report schema validation
+
+Add an accessible per-scenario detail disclosure that exposes the full input assumptions, both theoretical result sets, target status, and optional measured-package calibration values without changing the page-memory-only lifecycle. Strengthen CSV/report validation across nested input, fibre-blend, result, and package-geometry fields; return a deterministic report summary with scenario count, row/column counts, and measured-geometry count, and reject malformed rows before serialization. Add semantic table captions/header scopes, explicit status text, keyboard-visible focus states, and mobile-friendly detail layouts. Cover malformed nested data and CSV delimiter/quote/newline cases. Advance the offline shell cache to v29. No machine-specific operating instructions, settings, live control, or persistent operational records are introduced.

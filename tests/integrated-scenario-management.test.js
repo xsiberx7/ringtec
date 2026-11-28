@@ -66,3 +66,23 @@ test("CSV export rejects empty, oversized and malformed scenario collections",()
  assert.throws(()=>createIntegratedScenarioCsv(Array(9).fill({})),/en fazla 8/);
  assert.throws(()=>createIntegratedScenarioCsv([{name:"Eksik"}]),/geçersiz senaryo/);
 });
+
+import {validateIntegratedScenarioReport} from "../src/core/integrated-scenario-management.js";
+test("report validation returns stable dimensions and measured-package count",()=>{
+ const measured=createIntegratedScenarioSnapshot({name:"Ölçümlü",input,result});
+ const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
+ const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
+ assert.deepEqual(validateIntegratedScenarioReport([measured,manual]),{scenarioCount:2,columnCount:33,rowCount:3,measuredGeometryCount:1});
+});
+test("report validation rejects malformed nested result, blend and package geometry",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,yarnLengthKm:NaN}}]),/sonuç alanı geçersiz/);
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,inputs:{...snapshot.inputs,fibreMix:[{name:"Pamuk",percent:60}]}}]),/elyaf karışımı geçersiz/);
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,packageModel:{...snapshot.packageModel,targetGeometry:{...snapshot.packageModel.targetGeometry,topDiameterMm:0}}]),/geometrisi geçersiz/);
+});
+test("CSV report handles quotes, delimiters and newlines without changing column count",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:'Deneme; "A"\nİkinci satır',input:{...input,fibres:[{name:'Pamuk; "A"',percent:60},{name:"Viskon",percent:40}]},result});
+ const csv=createIntegratedScenarioCsv([snapshot]);
+ assert.ok(csv.includes('"Deneme; ""A""\nİkinci satır"'));
+ assert.ok(csv.includes('"Pamuk; ""A"" 60%; Viskon 40%"'));
+});
