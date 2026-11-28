@@ -464,3 +464,12 @@ nav button:nth-child(n+4) { display:none; }
 
 /* Keep the Hakkında entry reachable even when secondary navigation items are collapsed. */
 nav button[data-panel="about"] { display:block; }
+
+
+/* Stage 181 — readable theoretical target status in scenario comparisons. */
+.success-text { color: #167344; }
+.warning-text { color: #a45a12; }
+@media (prefers-color-scheme: dark) {
+  .success-text { color: #78d9a0; }
+  .warning-text { color: #ffc078; }
+}
