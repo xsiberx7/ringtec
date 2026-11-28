@@ -24,6 +24,10 @@ public class MainActivityUiTest {
     @Test
     public void packagedHomeAndPrimaryNavigationLoad() {
         Web.onWebView()
+            .withElement(findElement(Locator.CSS_SELECTOR, "html.app-ready"))
+            .check(webMatches(getText(), containsString("RINGTEX")));
+
+        Web.onWebView()
             .withElement(findElement(Locator.CSS_SELECTOR, "button[data-panel='count']"))
             .perform(webClick());
 
@@ -34,6 +38,10 @@ public class MainActivityUiTest {
 
     @Test
     public void yarnCountConversionFormAcceptsInputAndRendersResult() {
+        Web.onWebView()
+            .withElement(findElement(Locator.CSS_SELECTOR, "html.app-ready"))
+            .check(webMatches(getText(), containsString("RINGTEX")));
+
         Web.onWebView()
             .withElement(findElement(Locator.CSS_SELECTOR, "button[data-panel='count']"))
             .perform(webClick());
