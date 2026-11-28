@@ -62,7 +62,7 @@ test("target production module plans with the cycle-equivalent average spindle R
   const engine = createRieterRingCalculationEngine();
   const result = calculateTargetProductionPlan(engine, {
     machineSpindleCount: "1000", activeSpindleCount: "1000",
-    yarnCount: "30", yarnUnit: "Ne", spindleRpm: "18000", twistTpm: "900",
+    yarnCount: "30", yarnUnit: "ne", spindleRpm: "18000", twistTpm: "900",
     fullCopNetGrams: "100", targetNetKg: "10", currentNetKg: "0",
     efficiencyPercent: "85", wastePercent: "1", ...profileInput
   });
