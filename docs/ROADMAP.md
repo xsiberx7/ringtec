@@ -967,3 +967,8 @@ Add an in-session scenario comparison panel to the ready-roving-to-cop simulator
 ## Stage 180 — expanded scenario comparison and report
 
 Expand the in-session scenario snapshots to retain the ready-roving count/unit/net mass, fibre blend, final yarn count/unit, elastane and loss assumptions, target mass, both elastane-free and elastane-included result sets, and optional measured-package calibration summary. The comparison table displays blend and both outcome columns, target status and required cop count. Add CSV export for the saved comparison set, with spreadsheet-formula escaping for user-entered text. Scenario data remains page-memory-only; no operational records or machine-control features are introduced. Offline cache advances to v26.
+
+
+## Stage 181 — scenario integrity and measured-geometry reporting
+
+Repair the scenario comparison renderer so its HTML is assembled with valid JavaScript string syntax. Extend each immutable snapshot's validation to check the ready-roving blend totals 100%, percentages remain in range, count metrics are non-negative integers, and measured reference/target geometries are either both complete or both absent. Retain the four measured diameters/heights and reference net mass in the snapshot. Add those measurements and effective density to the comparison table and CSV report. Manual net-cop-mass scenarios remain supported. No persistent storage, operational records, machine settings or control are added. Offline cache advances to v27.
