@@ -36,6 +36,17 @@ if (!/applicationId\s*(?:=\s*)?["']com\.ringtex\.app["']/.test(configured) || co
   throw new Error("Android instrumentation yalnızca doğrulanmış com.ringtex.app kimliğiyle yapılandırılabilir.");
 }
 
+const kotlinResolution = [
+  "configurations.configureEach {",
+  "    resolutionStrategy.eachDependency { details ->",
+  '        if (details.requested.group == "org.jetbrains.kotlin" && details.requested.name.startsWith("kotlin-stdlib")) {',
+  '            details.useVersion("1.8.22")',
+  "        }",
+  "    }",
+  "}",
+  ""
+].join("\\n");
+if (!configured.includes("configurations.configureEach")) configured += "\\n" + kotlinResolution;
 await writeFile(appGradlePath, configured, "utf8");
 const packagePath = config.appId.split(".").join("/");
 const testPath = join(root, "android", "app", "src", "androidTest", "java", packagePath, "MainActivityUiTest.java");
