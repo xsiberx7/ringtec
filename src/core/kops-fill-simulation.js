@@ -77,7 +77,7 @@ export function calculateKopsFillSimulation(raw) {
   const currentTopDiameterMm = currentBottomDiameterMm + taperDifferenceMm;
   const currentMeanDiameterMm = (currentBottomDiameterMm + currentTopDiameterMm) / 2;
   const targetCapacityCm3 = packageVolumeCm3(
-    windingHeightMm, tubeDiameterMm, taperDifferenceMm, (targetMeanDiameterMm - tubeDiameterMm) / 2
+    windingHeightMm, tubeDiameterMm, taperDifferenceMm, (targetBottom - tubeDiameterMm) / 2
   );
   const fillPercent = yarnVolumePerCopCm3 / targetCapacityCm3 * 100;
   const totalCycleMinutes = profile.totalMinutes * cycles;
