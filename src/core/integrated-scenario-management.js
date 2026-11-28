@@ -81,7 +81,7 @@ const csvCell=value=>{
  if(typeof value==="string"&&/^[\t\r\n ]*[=+\-@]/.test(text))text="'"+text;
  return '"'+text.replace(/"/g,'""')+'"';
 };
-const geometryFields=geometry=>geometry?[geometry.tubeDiameterMm,geometry.heightMm,geometry.bottomDiameterMm,geometry.topDiameterMm]:"";
+const geometryFields=geometry=>geometry?[geometry.tubeDiameterMm,geometry.heightMm,geometry.bottomDiameterMm,geometry.topDiameterMm]:["","","",""];
 export function createIntegratedScenarioCsv(scenarios){
  if(!Array.isArray(scenarios)||scenarios.length===0)throw new Error("CSV raporu için en az bir senaryo gereklidir.");
  if(scenarios.length>8)throw new Error("CSV raporu en fazla 8 senaryo içerebilir.");
