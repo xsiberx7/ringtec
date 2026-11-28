@@ -48,6 +48,25 @@ const kotlinResolution = [
 ].join("\n");
 if (!configured.includes("configurations.configureEach")) configured += "\n" + kotlinResolution;
 await writeFile(appGradlePath, configured, "utf8");
+
+const rootGradlePath = join(root, "android", "build.gradle");
+let rootGradle = await readFile(rootGradlePath, "utf8");
+const marker = "// RINGTEX instrumentation Kotlin dependency alignment";
+if (!rootGradle.includes(marker)) {
+  rootGradle += `
+${marker}
+allprojects {
+    configurations.configureEach {
+        resolutionStrategy.force(
+            "org.jetbrains.kotlin:kotlin-stdlib:1.8.22",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22"
+        )
+    }
+}
+`;
+  await writeFile(rootGradlePath, rootGradle, "utf8");
+}
 const packagePath = config.appId.split(".").join("/");
 const testPath = join(root, "android", "app", "src", "androidTest", "java", packagePath, "MainActivityUiTest.java");
 await mkdir(dirname(testPath), { recursive: true });
