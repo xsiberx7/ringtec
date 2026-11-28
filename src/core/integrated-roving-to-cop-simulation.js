@@ -1,101 +1,24 @@
 import { rovingCountToTex } from "./roving-calculations.js";
-
-const positive = (value, label) => {
-  const number = Number(value);
-  if (!Number.isFinite(number) || number <= 0) throw new Error(label + " sıfırdan büyük, sonlu bir sayı olmalıdır.");
-  return number;
-};
-const percent = (value, label, allowZero = true) => {
-  const number = Number(value);
-  if (!Number.isFinite(number) || number < (allowZero ? 0 : Number.EPSILON) || number > 100) {
-    throw new Error(label + " 0 ile 100 arasında olmalıdır.");
-  }
-  return number;
-};
-
-export function calculateIntegratedRovingToCopSimulation(input) {
-  const rovingCount = positive(input.rovingCount, "Fitil numarası");
-  const rovingUnit = String(input.rovingUnit || "").toLowerCase();
-  const rovingTex = rovingCountToTex(rovingCount, rovingUnit);
-  const rovingMassKg = positive(input.rovingMassKg, "Hazır fitil net miktarı");
-  const yarnCount = positive(input.yarnCount, "Nihai iplik numarası");
-  const yarnUnit = String(input.yarnUnit || "").toLowerCase();
-  const yarnTex = rovingCountToTex(yarnCount, yarnUnit);
-  const lossPercent = percent(input.lossPercent ?? 0, "Teorik fitil kayıp varsayımı");
-  const targetKg = positive(input.targetKg, "Nihai kilogram hedefi");
-  const netCopMassG = positive(input.netCopMassG, "Bir kops net iplik kütlesi");
-
-  const fibres = Array.isArray(input.fibres) ? input.fibres : [];
-  const activeFibres = fibres
-    .filter(item => String(item.name || "").trim() !== "" || String(item.percent ?? "").trim() !== "")
-    .map(item => ({
-      name: String(item.name || "").trim(),
-      percent: Number(item.percent)
-    }));
-  if (!activeFibres.length) throw new Error("Hazır fitil için en az bir elyaf türü ve yüzdesi girilmelidir.");
-  for (const [index, fibre] of activeFibres.entries()) {
-    if (!fibre.name) throw new Error((index + 1) + ". elyaf türünün adı eksik.");
-    if (!Number.isFinite(fibre.percent) || fibre.percent <= 0 || fibre.percent > 100) {
-      throw new Error(fibre.name + " yüzdesi 0'dan büyük ve 100 veya daha küçük olmalıdır.");
-    }
-  }
-  const blendTotalPercent = activeFibres.reduce((sum, item) => sum + item.percent, 0);
-  if (Math.abs(blendTotalPercent - 100) > 0.000001) {
-    throw new Error("Hazır fitil elyaf yüzdelerinin toplamı %100 olmalıdır. Mevcut toplam: " + blendTotalPercent + "%.");
-  }
-
-  const netSheathMassKg = rovingMassKg * (1 - lossPercent / 100);
-  const fibreMassBreakdown = activeFibres.map(item => Object.freeze({
-    name: item.name,
-    percent: item.percent,
-    inputMassKg: rovingMassKg * item.percent / 100,
-    retainedMassKg: netSheathMassKg * item.percent / 100
-  }));
-
-  const scenarios = [0, Number(input.elastanePercent ?? 0)].map((elastanePercent, index) => {
-    const isElastane = index === 1;
-    if (isElastane) percent(elastanePercent, "Nihai iplikte elastan kütle payı", false);
-    const finalTex = yarnTex;
-    const sheathTex = finalTex * (1 - elastanePercent / 100);
-    if (sheathTex <= 0) throw new Error("Elastan yüzdesi %100'den küçük olmalıdır.");
-    if (rovingTex <= sheathTex) {
-      throw new Error("Fitil tex değeri, hesaplanan fitil kaynaklı iplik bileşeni tex değerinden büyük olmalıdır. Girdileri kontrol edin.");
-    }
-    const totalDraftRatio = rovingTex / sheathTex;
-    const finalYarnMassKg = netSheathMassKg / (1 - elastanePercent / 100);
-    const elastaneMassKg = finalYarnMassKg - netSheathMassKg;
-    const yarnLengthKm = finalYarnMassKg * 1000 / finalTex;
-    const copCountAvailable = Math.floor(finalYarnMassKg * 1000 / netCopMassG);
-    const requiredCopCount = Math.ceil(targetKg * 1000 / netCopMassG);
-    const targetCopMassKg = requiredCopCount * netCopMassG / 1000;
-    return Object.freeze({
-      type: isElastane ? "elastanlı" : "elastansız",
-      elastanePercent,
-      elastaneMassKg,
-      sheathMassKg: netSheathMassKg,
-      finalYarnMassKg,
-      finalTex,
-      sheathTex,
-      totalDraftRatio,
-      yarnLengthKm,
-      copCountAvailable,
-      requiredCopCount,
-      targetCopMassKg,
-      targetDifferenceKg: finalYarnMassKg - targetKg,
-      targetCanBeMet: finalYarnMassKg + 1e-9 >= targetKg
-    });
-  });
-
-  return Object.freeze({
-    rovingTex,
-    yarnTex,
-    rovingMassKg,
-    lossPercent,
-    netSheathMassKg,
-    targetKg,
-    netCopMassG,
-    blendTotalPercent,
-    fibreMassBreakdown: Object.freeze(fibreMassBreakdown),
-    scenarios: Object.freeze(scenarios)
-  });
+import { calibrateEffectivePackageDensity } from "./kops-fill-simulation.js";
+const positive=(v,n)=>{const x=Number(v);if(!Number.isFinite(x)||x<=0)throw new Error(n+" sıfırdan büyük, sonlu bir sayı olmalıdır.");return x;};
+const percent=(v,n)=>{const x=Number(v);if(!Number.isFinite(x)||x<0||x>100)throw new Error(n+" 0 ile 100 arasında olmalıdır.");return x;};
+const volume=({heightMm,tubeDiameterMm,bottomDiameterMm,topDiameterMm})=>{if(bottomDiameterMm<=tubeDiameterMm||topDiameterMm<=tubeDiameterMm)throw new Error("Hedef paketin alt ve üst çapları masura dış çapından büyük olmalıdır.");const outer=Math.PI*heightMm/12*(bottomDiameterMm**2+bottomDiameterMm*topDiameterMm+topDiameterMm**2);const core=Math.PI*heightMm/4*tubeDiameterMm**2;const v=(outer-core)/1000;if(!Number.isFinite(v)||v<=0)throw new Error("Hedef kops geometrisi pozitif iplik hacmi oluşturmalıdır.");return v;};
+const geometry=(input,prefix)=>{const keys=["tubeDiameterMm","heightMm","bottomDiameterMm","topDiameterMm"];const vals=keys.map(k=>String(input[prefix+k]??"").trim());if(vals.every(v=>!v))return null;if(vals.some(v=>!v))throw new Error("Kops geometri ölçülerinin tamamı girilmelidir.");return Object.fromEntries(keys.map((k,i)=>[k,positive(vals[i],k)]));};
+export function calculateIntegratedRovingToCopSimulation(input){
+ const rovingTex=rovingCountToTex(positive(input.rovingCount,"Fitil numarası"),String(input.rovingUnit||"").toLowerCase());
+ const rovingMassKg=positive(input.rovingMassKg,"Hazır fitil net miktarı");
+ const yarnTex=rovingCountToTex(positive(input.yarnCount,"Nihai iplik numarası"),String(input.yarnUnit||"").toLowerCase());
+ const lossPercent=percent(input.lossPercent??0,"Teorik fitil kayıp varsayımı"),targetKg=positive(input.targetKg,"Nihai kilogram hedefi");
+ const fibres=(Array.isArray(input.fibres)?input.fibres:[]).filter(x=>String(x.name||"").trim()!==""||String(x.percent??"").trim()!=="").map(x=>({name:String(x.name||"").trim(),percent:Number(x.percent)}));
+ if(!fibres.length)throw new Error("Hazır fitil için en az bir elyaf türü ve yüzdesi girilmelidir.");
+ for(const [i,f] of fibres.entries()){if(!f.name)throw new Error((i+1)+". elyaf türünün adı eksik.");if(!Number.isFinite(f.percent)||f.percent<=0||f.percent>100)throw new Error(f.name+" yüzdesi 0'dan büyük ve 100 veya daha küçük olmalıdır.");}
+ const blendTotalPercent=fibres.reduce((s,x)=>s+x.percent,0);if(Math.abs(blendTotalPercent-100)>1e-6)throw new Error("Hazır fitil elyaf yüzdelerinin toplamı %100 olmalıdır. Mevcut toplam: "+blendTotalPercent+"%.");
+ const reference=geometry(input,"reference"),target=geometry(input,"target");let packageModel=null,netCopMassG;
+ if(reference||target){if(!reference||!target)throw new Error("Ölçüm tabanlı kops hesabı için hem referans paket ölçüleri hem hedef paket geometrisi girilmelidir.");const calibration=calibrateEffectivePackageDensity({tubeDiameterMm:reference.tubeDiameterMm,windingHeightMm:reference.heightMm,bottomDiameterMm:reference.bottomDiameterMm,topDiameterMm:reference.topDiameterMm,netYarnMassG:input.referenceNetYarnMassG});const targetVolumeCm3=volume(target);netCopMassG=targetVolumeCm3*calibration.effectiveDensity;packageModel=Object.freeze({calibration,targetVolumeCm3,estimatedNetCopMassG:netCopMassG,note:"Ölçülmüş tek referans paketin efektif yoğunluğu hedef geometriye aktarılmıştır. Farklı iplik ve paket koşullarına otomatik genellenemez."});}
+ else netCopMassG=positive(input.netCopMassG,"Bir kops net iplik kütlesi");
+ const netSheathMassKg=rovingMassKg*(1-lossPercent/100);
+ const fibreMassBreakdown=fibres.map(f=>Object.freeze({name:f.name,percent:f.percent,inputMassKg:rovingMassKg*f.percent/100,retainedMassKg:netSheathMassKg*f.percent/100}));
+ const elastanePercent=percent(input.elastanePercent??0,"Nihai iplikte elastan kütle payı");
+ const scenarios=[{type:"elastansız",elastanePercent:0},{type:"elastanlı",elastanePercent}].map(s=>{const sheathTex=yarnTex*(1-s.elastanePercent/100);if(sheathTex<=0)throw new Error("Elastan yüzdesi %100'den küçük olmalıdır.");if(rovingTex<=sheathTex)throw new Error("Fitil tex değeri, hesaplanan fitil kaynaklı iplik bileşeni tex değerinden büyük olmalıdır. Girdileri kontrol edin.");const finalYarnMassKg=netSheathMassKg/(1-s.elastanePercent/100),elastaneMassKg=finalYarnMassKg-netSheathMassKg,yarnLengthKm=finalYarnMassKg*1000/yarnTex,copCountAvailable=Math.floor(finalYarnMassKg*1000/netCopMassG),requiredCopCount=Math.ceil(targetKg*1000/netCopMassG),targetCopMassKg=requiredCopCount*netCopMassG/1000;return Object.freeze({type:s.type,elastanePercent:s.elastanePercent,elastaneMassKg,sheathMassKg:netSheathMassKg,finalYarnMassKg,finalTex:yarnTex,sheathTex,totalDraftRatio:rovingTex/sheathTex,yarnLengthKm,netCopMassG,copCountAvailable,requiredCopCount,targetCopMassKg,targetDifferenceKg:finalYarnMassKg-targetKg,targetCanBeMet:finalYarnMassKg+1e-9>=targetKg});});
+ return Object.freeze({rovingTex,yarnTex,rovingMassKg,lossPercent,netSheathMassKg,targetKg,netCopMassG,blendTotalPercent,fibreMassBreakdown:Object.freeze(fibreMassBreakdown),packageModel,scenarios:Object.freeze(scenarios)});
 }

@@ -951,3 +951,9 @@ Add a calibration helper and phone UI that derives effective package density fro
 ## Stage 177 — integrated ready-roving to cop theoretical simulation
 
 Add a single general RINGTEX educational simulation starting from user-supplied ready roving. The workflow captures roving count/unit/net mass and a user-editable fibre blend whose percentages must total 100%, then relates the roving linear density to a user-entered final yarn count. Compare elastane-free and elastane-containing mass-balance scenarios, with elastane modeled as a separate final-yarn mass share. Calculate theoretical yarn mass/length, mathematical linear-density ratio, net cop-count capacity and whole-cop requirement for a final kg target. Keep all fibre identities and blend percentages exclusively at the ready-roving input stage. Use the existing roving count conversion helper; no machine-specific constants, operating settings, speed/time guidance, live control, production records or machine compatibility claims are added. State explicitly that the ratio is mathematical only and that kops geometry remains in the measurement-based KOPS center.
+
+
+
+## Stage 178 — measured package geometry in integrated simulation
+
+Extend the integrated ready-roving-to-cop model with an optional measured reference package and target package geometry. Reuse the existing measured tapered-frustum calibration helper to derive a sample-specific effective package density, calculate the target package volume after subtracting the tube core, and estimate target net cop mass. The resulting mass feeds the existing whole-cop and final kilogram-target calculations. Manual net cop mass remains available when geometry inputs are omitted. Partial geometry input is rejected. This is descriptive, measurement-based geometry analysis only; no machine operating settings, winding speeds, timing profiles, or machine-control logic are included. Offline cache version advances to v24.
