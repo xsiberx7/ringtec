@@ -75,7 +75,10 @@ export function calculateTwistMeasurementErrorPropagation(engine, raw) {
     inputs.push(Object.freeze({ key, label, unit, count: values.length, mean, sampleStandardDeviation }));
   }
   if (!inputs.length) throw new Error("Belirsizlik analizi için en az bir tekrarlı ölçüm serisi girilmelidir.");
-  const evaluate = sample => ({
+  const evaluate = sample => {
+    const profile = calculateSpindleSpeedProfile(raw, sample.spindleRpm);
+    const effectiveSpindleRpm = profile?.averageSpindleRpm ?? sample.spindleRpm;
+    return {
     tpi: engine.run("ring.twist.tpm-to-tpi", { tpm: sample.twistTpm }).value,
     nm: engine.run("ring.count.from-tex.nm", { tex: sample.yarnTex }).value,
     ne: engine.run("ring.count.from-tex.ne", { tex: sample.yarnTex }).value,
@@ -86,9 +89,10 @@ export function calculateTwistMeasurementErrorPropagation(engine, raw) {
       yarnTex: sample.yarnTex, twistTpm: sample.twistTpm
     }).value,
     delivery: engine.run("ring.delivery.from-twist", {
-      spindleRpm: sample.spindleRpm, twistTpm: sample.twistTpm
+      spindleRpm: effectiveSpindleRpm, twistTpm: sample.twistTpm
     }).value
-  });
+    };
+  };
   const nominal = evaluate(base);
   const relativeStepFactors = Object.freeze([1e-3, 3e-4, 1e-4, 3e-5, 1e-5]);
   const derivatives = Object.fromEntries(Object.keys(nominal).map(key => [key, []]));
