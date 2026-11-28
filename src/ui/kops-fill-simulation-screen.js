@@ -1,10 +1,11 @@
 import { calculateKopsFillSimulation, calibrateEffectivePackageDensity } from "../core/kops-fill-simulation.js";
 import { analyzeKopsMeasurementSeries } from "../core/kops-measurement-analysis.js";
+import { interpolateSpindleCurve } from "./spindle-curve-editor-screen.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const fmt = value => nf.format(value);
 
-export function renderKopsFillSimulationScreen(app) {
+export function renderKopsFillSimulationScreen(app, getSpindleCurve = () => null) {
   app.innerHTML = `
     <section class="subpanel">
       <h3>Efektif paket yoğunluğu kalibrasyonu</h3>
@@ -41,6 +42,11 @@ export function renderKopsFillSimulationScreen(app) {
           <label>Efektif paket yoğunluğu (g/cm³)<input name="effectiveDensity" inputmode="decimal" placeholder="Ölçümden kalibre edilen değer" required></label>
         </div>
         <p class="hint">Efektif paket yoğunluğu iplik lifinin malzeme yoğunluğu değildir. Net iplik kütlesi ve gerçek paket hacminden kalibre edilmelidir.</p></fieldset>
+        <section class="notice" data-winding-curve-reference aria-live="polite">
+          <strong>Kops sarım devir eğrisi bağlantısı</strong>
+          <p class="hint" data-winding-curve-message>Eğri henüz oluşturulmadı veya bu modül için bağlantı kapalı. “Kops sarım devir eğrisi” ekranından eğriyi oluşturup Kops dolum simülasyonu bağlantısını açın.</p>
+          <p class="hint">Bu referans, girilen sarım yüksekliğindeki devir yüzdesini gösterir. Zaman/katman ilerleme modeli doğrulanmadan dolum simülasyonunun devir çevrimine otomatik uygulanmaz.</p>
+        </section>
         <fieldset><legend>3. Kullanıcı tanımlı devir çevrimi</legend><div class="grid">
           <label>Başlangıç iğ devri (RPM)<input name="startSpindleRpm" inputmode="decimal" placeholder="Girdi" required></label>
           <label>Hızlanma süresi (dakika)<input name="accelerationMinutes" inputmode="decimal" placeholder="Girdi" required></label>
@@ -68,6 +74,30 @@ export function renderKopsFillSimulationScreen(app) {
   const form = app.querySelector("#kops-fill-form");
   const error = app.querySelector("#kops-fill-error");
   const output = app.querySelector("#kops-fill-results");
+  const curveMessage = app.querySelector("[data-winding-curve-message]");
+  const refreshCurveReference = () => {
+    const curve = getSpindleCurve();
+    if (!curve || !curve.length) {
+      curveMessage.textContent = "Manuel eğri henüz oluşturulmadı. Önce “Kops sarım devir eğrisi” ekranında eğriyi düzenleyin.";
+      return;
+    }
+    const height = form.elements.windingHeightMm.value;
+    const rpm = form.elements.spindleRpm.value;
+    if (String(height).trim() === "") {
+      curveMessage.textContent = "Eğri hazır (" + curve.length + " nokta). Referans için sarım yüksekliğini girin.";
+      return;
+    }
+    try {
+      const reference = interpolateSpindleCurve(curve, height, String(rpm).trim() === "" ? undefined : rpm);
+      const rpmText = reference.referenceSpindleRpm === undefined ? "" : " · Referans iğ devri: " + fmt(reference.referenceSpindleRpm) + " dev/dak";
+      curveMessage.textContent = fmt(reference.positionMm) + " mm konumunda eğri değeri: %" + fmt(reference.speedPercent) + rpmText + ". Bu değer yalnızca referanstır; simülasyon devir çevrimi ayrıca girilir.";
+    } catch (cause) {
+      curveMessage.textContent = cause instanceof Error ? cause.message : "Eğri referansı hesaplanamadı.";
+    }
+  };
+  form.elements.windingHeightMm.addEventListener("input", refreshCurveReference);
+  form.elements.spindleRpm.addEventListener("input", refreshCurveReference);
+  refreshCurveReference();
   calibrationForm.addEventListener("submit", event => {
     event.preventDefault();
     calibrationError.hidden = true;

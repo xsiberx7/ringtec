@@ -1017,3 +1017,18 @@ Validate the optional measured package model as a non-array object with a valid 
 ### Stage 190 test remediation
 
 The first cumulative CI run executed 790 tests: 782 passed and 8 failed. The failures exposed a malformed UI handler insertion, one malformed test assertion, stale hard-coded cache-version expectations, an incorrect MAPE expectation, and a test fixture that did not reach the intended measured-mass validation. These are corrected in the validation branch; the service-worker cache advances to v37 because the shipped UI module was repaired.
+
+
+## Stage 192 — manual spindle speed curve editor
+
+Add a Turkish, offline-ready manual reference-curve editor to the existing RINGTEX calculation navigation. The initial points are approximate values transcribed from the user's machine graph and are explicitly marked as unverified. Users can edit position (mm) and speed percentage, add/remove points, reset the example, and see a responsive SVG curve and a position-weighted trapezoidal summary. Validate 2–40 points, 0–175 mm positions, 60–100% speed values and unique positions. Keep the curve in page memory only. Do not translate position into time or machine RPM, and do not feed this reference curve into production/twist calculations until the machine-axis meaning and time relationship are verified from source documentation or measurements.
+
+
+## Stage 193 — KOPS winding-height curve integration
+
+Share the manually edited winding-height/deviation curve in page memory between the curve editor and the existing KOPS calculation center. Add bounded linear interpolation at an explicitly entered winding height and optionally display the reference RPM from an explicitly entered base RPM. Place the curve editor alongside KOPS calculations and show the reference inside the KOPS fill-simulation form. Do not extrapolate outside the curve range, persist the curve, or silently apply the position-based percentage to the time-based fill simulation, production, or twist formulas; the winding-height progression over time must be independently measured/modelled before that coupling is valid. Advance offline cache to v41 and add interpolation/boundary regression tests.
+
+
+## Stage 194 — selectable spindle-curve references
+
+Extend the manual KOPS winding-height curve as an explicitly selectable reference in every existing calculation screen with a direct spindle-RPM input: roving runtime, target production, twist/delivery, ring kinematics, and ring process engineering, alongside the existing KOPS fill-simulation reference. In a selected module, the user enters winding height, reviews the interpolated percentage and derived reference RPM, then explicitly chooses whether to copy that value into the module's spindle-RPM field. Do not silently change calculation inputs or time-based speed profiles. Keep module connections off by default (preserving the existing KOPS connection default), and keep curve data in page memory only.
