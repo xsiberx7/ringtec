@@ -957,3 +957,8 @@ Add a single general RINGTEX educational simulation starting from user-supplied 
 ## Stage 178 — measured package geometry in integrated simulation
 
 Extend the integrated ready-roving-to-cop model with an optional measured reference package and target package geometry. Reuse the existing measured tapered-frustum calibration helper to derive a sample-specific effective package density, calculate the target package volume after subtracting the tube core, and estimate target net cop mass. The resulting mass feeds the existing whole-cop and final kilogram-target calculations. Manual net cop mass remains available when geometry inputs are omitted. Partial geometry input is rejected. This is descriptive, measurement-based geometry analysis only; no machine operating settings, winding speeds, timing profiles, or machine-control logic are included. Offline cache version advances to v24.
+
+
+## Stage 179 — integrated simulation scenario management
+
+Add an in-session scenario comparison panel to the ready-roving-to-cop simulator. Users can calculate multiple final-yarn count/elastane cases, name and save up to eight immutable result snapshots, compare theoretical final kg, target difference and required whole-cop count, and remove individual entries. Scenario snapshots are held in page memory only and cleared on refresh; no persistent storage or factory records are introduced. Offline cache advances to v25.
