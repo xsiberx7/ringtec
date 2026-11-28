@@ -31,7 +31,8 @@ export function renderRingKinematicsScreen(engine, app) {
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
       const values = { ringDiameterMm: positiveNumber(raw.ringDiameterMm, "Bilezik çapı"), spindleRpm: positiveNumber(raw.spindleRpm, "İğ devri") };
-      const spindleProfile = calculateSpindleSpeedProfile(raw, values.spindleRpm);
+      const enteredSpindleRpm = values.spindleRpm;
+      const spindleProfile = calculateSpindleSpeedProfile(raw, enteredSpindleRpm);
       if (spindleProfile) values.spindleRpm = spindleProfile.averageSpindleRpm;
       const circumference = engine.run("ring.kinematics.circumference", { ringDiameterMm: values.ringDiameterMm }).value;
       const frequency = engine.run("ring.kinematics.spindle-frequency", { spindleRpm: values.spindleRpm }).value;
@@ -46,8 +47,9 @@ export function renderRingKinematicsScreen(engine, app) {
           <article class="metric"><span>İğ dönme frekansı</span><strong>${fmt(frequency)} Hz</strong></article>
           <article class="metric"><span>İğ açısal hızı</span><strong>${fmt(angularVelocity)} rad/s</strong></article>
           <article class="metric"><span>Girilen bilezik çapı</span><strong>${fmt(values.ringDiameterMm)} mm</strong></article>
-          <article class="metric"><span>Girilen iğ devri</span><strong>${fmt(values.spindleRpm)} dev/dak</strong></article>
+          <article class="metric"><span>${spindleProfile ? "Çevrim eşdeğeri ortalama iğ devri" : "Girilen iğ devri"}</span><strong>${fmt(values.spindleRpm)} dev/dak</strong></article>
         </div>
+        ${renderSpindleSpeedProfileSummary(spindleProfile, fmt)}
         <p class="hint">Formüller: C = πD · f = RPM/60 · ω = 2πf · vref = C × f</p>`;
       output.hidden = false;
     } catch (err) {
