@@ -124,6 +124,8 @@ function renderRows(points) {
 export function renderSpindleCurveEditorScreen(app, options = {}) {
   if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
   const onCurveChange = typeof options.onCurveChange === "function" ? options.onCurveChange : () => {};
+  const onConnectionsChange = typeof options.onConnectionsChange === "function" ? options.onConnectionsChange : () => {};
+  const startingConnections = { kopsFillSimulation: options.initialConnections?.kopsFillSimulation !== false };
   const startingPoints = options.initialPoints ?? DEFAULT_POINTS;
   let points = validateSpindleCurvePoints(startingPoints).map(point => ({ ...point }));
   app.innerHTML = `
@@ -131,6 +133,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
       <p class="intro">Grafikteki mavi noktaları parmağınızla tutup sürükleyerek eğriyi doğrudan değiştirin. İsterseniz alttaki alanlardan hassas değer de girebilirsiniz.</p>
       <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
+      <section class="notice spindle-curve-connections"><strong>Eğri bağlantı ayarları</strong><p class="hint">Eğrinin hangi hesaplama modülünde referans olarak kullanılacağını seçin.</p><label class="mode"><input type="checkbox" data-connection-kops-fill ${startingConnections.kopsFillSimulation ? "checked" : ""}> Kops dolum simülasyonunda kullan</label><p class="hint">Bağlantı yalnızca referans devir yüzdesini ve girilen normal iğ devrinden türetilen referans RPM değerini gösterir. Simülasyon çevrimi otomatik değiştirilmez.</p></section>
       <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
       <p class="hint">Mavi noktaya dokunup sürükleyin · Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
       <div class="spindle-curve-points" data-curve-points>${renderRows(points)}</div>
@@ -144,6 +147,12 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     </section>`;
 
   const rows = app.querySelector("[data-curve-points]");
+  const connectionToggle = app.querySelector("[data-connection-kops-fill]");
+  const connections = { ...startingConnections };
+  connectionToggle.addEventListener("change", () => {
+    connections.kopsFillSimulation = connectionToggle.checked;
+    onConnectionsChange(Object.freeze({ ...connections }));
+  });
   let draggingIndex = null;
   const chartArea = app.querySelector("[data-curve-chart]");
   const draw = () => {
@@ -237,4 +246,5 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     draw();
   });
   draw();
+  onConnectionsChange(Object.freeze({ ...connections }));
 }
