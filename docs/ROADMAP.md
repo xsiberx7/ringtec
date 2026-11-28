@@ -962,3 +962,8 @@ Extend the integrated ready-roving-to-cop model with an optional measured refere
 ## Stage 179 — integrated simulation scenario management
 
 Add an in-session scenario comparison panel to the ready-roving-to-cop simulator. Users can calculate multiple final-yarn count/elastane cases, name and save up to eight immutable result snapshots, compare theoretical final kg, target difference and required whole-cop count, and remove individual entries. Scenario snapshots are held in page memory only and cleared on refresh; no persistent storage or factory records are introduced. Offline cache advances to v25.
+
+
+## Stage 180 — expanded scenario comparison and report
+
+Expand the in-session scenario snapshots to retain the ready-roving count/unit/net mass, fibre blend, final yarn count/unit, elastane and loss assumptions, target mass, both elastane-free and elastane-included result sets, and optional measured-package calibration summary. The comparison table displays blend and both outcome columns, target status and required cop count. Add CSV export for the saved comparison set, with spreadsheet-formula escaping for user-entered text. Scenario data remains page-memory-only; no operational records or machine-control features are introduced. Offline cache advances to v26.
