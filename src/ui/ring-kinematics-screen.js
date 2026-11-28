@@ -40,7 +40,6 @@ export function renderRingKinematicsScreen(engine, app) {
       const referenceSpeed = engine.run("ring.kinematics.reference-peripheral-speed", values).value;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Bilezik ve iğ kinematiği</h3></div><span class="pill">Teorik referans</span></div>
-        ${renderSpindleSpeedProfileSummary(spindleProfile, fmt)}
         <div class="results-grid">
           <article class="metric featured"><span>Bilezik çapında referans çevresel hız</span><strong>${fmt(referenceSpeed)} m/s</strong><small>Gerçek kopça hızı değildir</small></article>
           <article class="metric"><span>Bilezik çevresi</span><strong>${fmt(circumference)} m</strong></article>
