@@ -203,7 +203,7 @@ test("duplicate scenario names follow Turkish case-insensitive comparison",()=>{
 
 test("duplicate scenario names normalize canonically equivalent Unicode",()=>{
  const composed=createIntegratedScenarioSnapshot({name:"Çözüm",input,result});
- const decomposed={...composed,name:"Co\u0327zu\u0308m"};
+ const decomposed={...composed,name:"C\u0327o\u0308zu\u0308m"};
  assert.throws(()=>validateIntegratedScenarioReport([composed,decomposed]),/adları benzersiz/);
  assert.throws(()=>createIntegratedScenarioCsv([composed,decomposed]),/adları benzersiz/);
 });
