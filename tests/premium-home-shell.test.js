@@ -45,7 +45,7 @@ test("featured cards route to the catalogue, count and twist screens", () => {
 
 test("mobile app shell reports module boot failures instead of leaving a blank screen", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(html, /import\\("\.\/src\/main\.js"\\)/);
+  assert.ok(html.includes('import("./src/main.js")'));
   assert.match(html, /\.catch\(error\s*=>/);
   assert.match(html, /Hesaplama modülleri hazırlanıyor/);
   assert.match(html, /Teknik hata:/);
