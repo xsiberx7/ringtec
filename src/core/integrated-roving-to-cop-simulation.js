@@ -26,10 +26,12 @@ export function calculateIntegratedRovingToCopSimulation(input) {
   const netCopMassG = positive(input.netCopMassG, "Bir kops net iplik kütlesi");
 
   const fibres = Array.isArray(input.fibres) ? input.fibres : [];
-  const activeFibres = fibres.map((item, index) => ({
-    name: String(item.name || "").trim(),
-    percent: Number(item.percent)
-  })).filter(item => item.name || String(item.percent ?? "").trim() !== "");
+  const activeFibres = fibres
+    .filter(item => String(item.name || "").trim() !== "" || String(item.percent ?? "").trim() !== "")
+    .map(item => ({
+      name: String(item.name || "").trim(),
+      percent: Number(item.percent)
+    }));
   if (!activeFibres.length) throw new Error("Hazır fitil için en az bir elyaf türü ve yüzdesi girilmelidir.");
   for (const [index, fibre] of activeFibres.entries()) {
     if (!fibre.name) throw new Error((index + 1) + ". elyaf türünün adı eksik.");
