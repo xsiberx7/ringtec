@@ -102,3 +102,35 @@ export function calculateKopsFillSimulation(raw) {
     totalMachineYarnKg, totalMachineYarnLengthM: yarnLengthPerCopM * activeSpindleCount
   });
 }
+
+
+/**
+ * Calibrates effective yarn-package density from one measured, complete package.
+ * Diameters and height are millimetres; net yarn mass is grams; density is g/cm³.
+ */
+export function calibrateEffectivePackageDensity(raw) {
+  const tubeDiameterMm = readNumber(raw.tubeDiameterMm, "Boş masura dış çapı", { exclusive: true });
+  const windingHeightMm = readNumber(raw.windingHeightMm, "Paket sarım yüksekliği", { exclusive: true });
+  const bottomDiameterMm = readNumber(raw.bottomDiameterMm, "Ölçülen alt paket çapı", { exclusive: true });
+  const topDiameterMm = readNumber(raw.topDiameterMm, "Ölçülen üst paket çapı", { exclusive: true });
+  const netYarnMassG = readNumber(raw.netYarnMassG, "Ölçülen net iplik kütlesi", { exclusive: true });
+  if (bottomDiameterMm <= tubeDiameterMm || topDiameterMm <= tubeDiameterMm) {
+    throw new Error("Ölçülen alt ve üst paket çapları masura dış çapından büyük olmalıdır.");
+  }
+  const outerVolumeMm3 = frustumVolumeMm3(windingHeightMm, bottomDiameterMm, topDiameterMm);
+  const tubeVolumeMm3 = Math.PI * windingHeightMm / 4 * tubeDiameterMm ** 2;
+  const yarnVolumeCm3 = (outerVolumeMm3 - tubeVolumeMm3) / 1000;
+  if (!Number.isFinite(yarnVolumeCm3) || yarnVolumeCm3 <= 0) {
+    throw new Error("Ölçülen geometri pozitif bir iplik paket hacmi oluşturmalıdır.");
+  }
+  const effectiveDensity = netYarnMassG / yarnVolumeCm3;
+  if (!Number.isFinite(effectiveDensity) || effectiveDensity <= 0) {
+    throw new Error("Kalibre edilen efektif yoğunluk sonlu ve pozitif olmalıdır.");
+  }
+  return Object.freeze({
+    tubeDiameterMm, windingHeightMm, bottomDiameterMm, topDiameterMm,
+    netYarnMassG, yarnVolumeCm3, effectiveDensity,
+    geometry: "MEASURED_TAPERED_FRUSTUM",
+    note: "Tek bir ölçülmüş paketten hesaplanan ortalama efektif yoğunluk; farklı iplik, büküm, sarım ve sıkışma koşullarına otomatik genellenemez."
+  });
+}
