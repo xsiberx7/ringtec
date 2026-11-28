@@ -47,9 +47,9 @@ export function calculateKopsFillSimulation(raw) {
   const yarnTex = yarnCountToTex(raw.yarnCount, raw.yarnUnit);
   const twistTpm = readNumber(raw.twistTpm, "Büküm TPM", { exclusive: true });
   const operatingSpindleRpm = readNumber(raw.spindleRpm, "Çalışma iğ devri", { exclusive: true });
-  const activeSpindleCount = readNumber(raw.activeSpindleCount, "Aktif iğ sayısı", { min: 1, exclusive: true });
+  const activeSpindleCount = readNumber(raw.activeSpindleCount, "Aktif iğ sayısı", { min: 1 });
   if (!Number.isInteger(activeSpindleCount)) throw new Error("Aktif iğ sayısı tam sayı olmalıdır.");
-  const cycles = readNumber(raw.cycles, "Tekrarlanan çevrim sayısı", { min: 1, exclusive: true });
+  const cycles = readNumber(raw.cycles, "Tekrarlanan çevrim sayısı", { min: 1 });
   if (!Number.isInteger(cycles)) throw new Error("Çevrim sayısı tam sayı olmalıdır.");
 
   const tubeDiameterMm = readNumber(raw.tubeDiameterMm, "Boş masura dış çapı", { exclusive: true });
