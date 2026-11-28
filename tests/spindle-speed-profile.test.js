@@ -29,6 +29,11 @@ test("dynamic spindle profile integrates linear acceleration, steady run, decele
   assert.ok(Object.isFrozen(profile));
 });
 
+test("zero-RPM startup is supported for a stopped-machine start scenario", () => {
+  const profile = calculateSpindleSpeedProfile({ ...profileInput, startSpindleRpm: "0" }, 18000);
+  assert.equal(profile.accelerationRevolutions, 90000);
+});
+
 test("empty profile preserves fixed spindle RPM and partial profile is rejected", () => {
   assert.equal(calculateSpindleSpeedProfile({}, 18000), null);
   assert.throws(() => calculateSpindleSpeedProfile({ startSpindleRpm: "3000" }, 18000), /tamamını girin/);
@@ -47,6 +52,7 @@ test("twist module uses cycle-equivalent spindle RPM for delivery and reverse cl
   assert.equal(result.effectiveSpindleRpm, 1230000 / 85);
   assert.ok(Math.abs(result.delivery - result.effectiveSpindleRpm / 800) < 1e-12);
   assert.ok(Math.abs(result.closure.spindleRpmDifference) < 1e-9);
+  assert.ok(Math.abs(result.closure.deliveryMMinDifference) < 1e-12);
   assert.ok(result.spindleProfile);
 });
 
