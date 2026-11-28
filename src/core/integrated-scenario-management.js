@@ -90,14 +90,16 @@ const validateGeometry=(geometry,label)=>{
  for(const key of ["tubeDiameterMm","heightMm","bottomDiameterMm","topDiameterMm"])if(!validNumber(geometry[key])||geometry[key]<=0)throw new Error(label+" geometrisi geçersiz.");
 };
 const validateResult=(result,label)=>{
+ if(!result||typeof result!=="object")throw new Error(label+" sonuç nesnesi geçersiz.");
  const numeric=["finalYarnMassKg","sheathMassKg","elastaneMassKg","yarnLengthKm","netCopMassG","copCountAvailable","requiredCopCount","targetDifferenceKg","totalDraftRatio"];
  for(const key of numeric)if(!validNumber(result[key]))throw new Error(label+" sonuç alanı geçersiz: "+key+".");
  for(const key of ["finalYarnMassKg","sheathMassKg","yarnLengthKm","netCopMassG","totalDraftRatio"])if(result[key]<=0)throw new Error(label+" sonuç alanı pozitif olmalıdır: "+key+".");
  for(const key of ["copCountAvailable","requiredCopCount"])if(!Number.isInteger(result[key])||result[key]<0)throw new Error(label+" kops sayısı negatif olmayan tam sayı olmalıdır.");
+ if(result.elastaneMassKg<0)throw new Error(label+" elastan kütlesi negatif olamaz.");
  if(typeof result.targetCanBeMet!=="boolean")throw new Error(label+" hedef durumu geçersiz.");
 };
 const scenarioRow=s=>{
- if(!s||!validText(s.name)||!s.name.trim()||!s.inputs||!s.results)throw new Error("CSV raporunda geçersiz senaryo bulundu.");
+ if(!s||!validText(s.name)||!s.name.trim()||s.name.length>48||!s.inputs||typeof s.inputs!=="object"||!s.results||typeof s.results!=="object")throw new Error("CSV raporunda geçersiz senaryo bulundu.");
  const i=s.inputs;
  for(const key of ["rovingUnit","yarnUnit"])if(!validText(i[key]))throw new Error("CSV raporunda birim alanı geçersiz.");
  for(const key of ["rovingCount","rovingMassKg","yarnCount","elastanePercent","lossPercent","targetKg"])if(!validNumber(i[key]))throw new Error("CSV raporunda giriş alanı geçersiz: "+key+".");
@@ -106,7 +108,7 @@ const scenarioRow=s=>{
  validateResult(s.results.elastaneFree,"Elastansız"); validateResult(s.results.elastaneIncluded,"Elastanlı");
  let p=s.packageModel,ref=null,target=null;
  if(p!==null){
-  if(!p||typeof p!=="object")throw new Error("CSV raporunda paket modeli geçersiz.");
+  if(!p||typeof p!=="object"||Array.isArray(p))throw new Error("CSV raporunda paket modeli geçersiz.");
   validateGeometry(p.referenceGeometry,"Referans paket"); validateGeometry(p.targetGeometry,"Hedef paket");
   for(const key of ["effectiveDensity","referenceVolumeCm3","targetVolumeCm3","estimatedNetCopMassG","referenceNetYarnMassG"])if(!validNumber(p[key])||p[key]<=0)throw new Error("CSV raporunda paket ölçüm alanı geçersiz: "+key+".");
   ref=p.referenceGeometry;target=p.targetGeometry;
@@ -115,15 +117,19 @@ const scenarioRow=s=>{
  if(row.length!==csvHeaders.length)throw new Error("CSV raporunda sütun sayısı tutarsız.");
  return row;
 };
-export function validateIntegratedScenarioReport(scenarios){
+const validatedRows=scenarios=>{
  if(!Array.isArray(scenarios)||scenarios.length===0)throw new Error("CSV raporu için en az bir senaryo gereklidir.");
  if(scenarios.length>8)throw new Error("CSV raporu en fazla 8 senaryo içerebilir.");
  const rows=scenarios.map(scenarioRow);
  if(rows.some(row=>row.length!==csvHeaders.length))throw new Error("CSV raporunda satır ve başlık sütunları eşleşmiyor.");
- return Object.freeze({scenarioCount:rows.length,columnCount:csvHeaders.length,rowCount:rows.length+1,measuredGeometryCount:scenarios.filter(s=>s.packageModel!==null).length});
+ return rows;
+};
+export function validateIntegratedScenarioReport(scenarios){
+ const rows=validatedRows(scenarios);
+ const measuredGeometryCount=scenarios.filter(s=>s.packageModel!==null).length;
+ return Object.freeze({scenarioCount:rows.length,columnCount:csvHeaders.length,rowCount:rows.length+1,dataRowCount:rows.length,measuredGeometryCount,manualGeometryCount:rows.length-measuredGeometryCount});
 }
 export function createIntegratedScenarioCsv(scenarios){
- validateIntegratedScenarioReport(scenarios);
- const rows=scenarios.map(scenarioRow);
+ const rows=validatedRows(scenarios);
  return "\uFEFF"+[csvHeaders,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
 }

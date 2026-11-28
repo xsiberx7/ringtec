@@ -982,3 +982,8 @@ Render saved scenarios as readable stacked cards on narrow screens while retaini
 ## Stage 183 — scenario detail disclosure and report schema validation
 
 Add an accessible per-scenario detail disclosure that exposes the full input assumptions, both theoretical result sets, target status, and optional measured-package calibration values without changing the page-memory-only lifecycle. Strengthen CSV/report validation across nested input, fibre-blend, result, and package-geometry fields; return a deterministic report summary with scenario count, row/column counts, and measured-geometry count, and reject malformed rows before serialization. Add semantic table captions/header scopes, explicit status text, keyboard-visible focus states, and mobile-friendly detail layouts. Cover malformed nested data and CSV delimiter/quote/newline cases. Advance the offline shell cache to v29. No machine-specific operating instructions, settings, live control, or persistent operational records are introduced.
+
+
+## Stage 184 — CSV record integrity and report preview
+
+Refine scenario report validation to use one validated row set per serialization pass, reject malformed nested result objects and impossible negative elastane mass, and return measured/manual scenario counts alongside stable row/column dimensions. Show the report dimensions above the saved-scenario comparison so users can inspect export scope before downloading. Add a small CSV record parser in tests to verify exact 33-field rows when quoted delimiters and embedded newlines are present, plus summary and malformed-result tests. Advance offline shell cache to v30. Scenario storage remains in-session only; no operational machine settings or live control are added.
