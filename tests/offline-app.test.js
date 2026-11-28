@@ -17,7 +17,8 @@ async function filesUnder(directory) {
 test("offline app shell precaches every shipped source and asset file", async () => {
   const source = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
   const start = source.indexOf("const APP_SHELL = ") + "const APP_SHELL = ".length;
-  const end = source.indexOf(";\n\nself.addEventListener", start);
+  const marker = source.indexOf("self.addEventListener", start);
+  const end = source.lastIndexOf(";", marker);
   assert.ok(start > 0 && end > start, "service worker must declare a JSON app shell");
   const resources = JSON.parse(source.slice(start, end));
   assert.ok(resources.includes("./index.html"));
@@ -44,5 +45,5 @@ test("offline install metadata describes the RINGTEX calculation application", a
 
 test("service worker cache version advances when shipped app-shell resources change", async () => {
   const source = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  assert.match(source, /const CACHE_NAME = \"ringtex-offline-v17\"/);
+  assert.match(source, /const CACHE_NAME = "ringtex-offline-v18"/);
 });
