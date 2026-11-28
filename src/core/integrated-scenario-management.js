@@ -6,7 +6,9 @@ const readGeometry=(input,prefix,label)=>{
  const values=keys.map(key=>String(input[prefix+key]??"").trim());
  if(values.every(value=>!value))return null;
  if(values.some(value=>!value))throw new Error(label+" geometri ölçülerinin tamamı bulunmalıdır.");
- return Object.freeze(Object.fromEntries(keys.map((key,index)=>[key,positive(values[index],label+" "+key)])));
+ const geometry=Object.fromEntries(keys.map((key,index)=>[key,positive(values[index],label+" "+key)]));
+ if(geometry.bottomDiameterMm<=geometry.tubeDiameterMm||geometry.topDiameterMm<=geometry.tubeDiameterMm)throw new Error(label+" paket çapları masura dış çapından büyük olmalıdır.");
+ return Object.freeze(geometry);
 };
 const freezeScenario=scenario=>{
  const count=value=>{const number=finite(value,"Kops adedi");if(number<0||!Number.isInteger(number))throw new Error("Kops adedi negatif olmayan tam sayı olmalıdır.");return number;};
@@ -88,6 +90,7 @@ const validNumber=value=>typeof value==="number"&&Number.isFinite(value);
 const validateGeometry=(geometry,label)=>{
  if(!geometry||typeof geometry!=="object")throw new Error(label+" geometrisi eksik.");
  for(const key of ["tubeDiameterMm","heightMm","bottomDiameterMm","topDiameterMm"])if(!validNumber(geometry[key])||geometry[key]<=0)throw new Error(label+" geometrisi geçersiz.");
+ if(geometry.bottomDiameterMm<=geometry.tubeDiameterMm||geometry.topDiameterMm<=geometry.tubeDiameterMm)throw new Error(label+" paket çapları masura dış çapından büyük olmalıdır.");
 };
 const validateResult=(result,label)=>{
  if(!result||typeof result!=="object")throw new Error(label+" sonuç nesnesi geçersiz.");
