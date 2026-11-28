@@ -58,15 +58,15 @@ test("measurement-series summary rejects insufficient, non-array and non-positiv
 });
 
 test("measurement-series text parser supports Turkish decimals and ignores blank lines", () => {
-  assert.deepEqual(parseMeasurementSeriesText("19,8\\n\\n20,1\\n20,0"), [19.8, 20.1, 20]);
+  assert.deepEqual(parseMeasurementSeriesText("19,8\n\n20,1\n20,0"), [19.8, 20.1, 20]);
   assert.throws(() => parseMeasurementSeriesText("19,8"));
-  assert.throws(() => parseMeasurementSeriesText("19,8\\nabc"));
-  assert.throws(() => parseMeasurementSeriesText("19,8\\n0"));
+  assert.throws(() => parseMeasurementSeriesText("19,8\nabc"));
+  assert.throws(() => parseMeasurementSeriesText("19,8\n0"));
   assert.throws(() => parseMeasurementSeriesText(""));
 });
 
 test("parsed measurement series feeds the immutable statistical summary", () => {
-  const result = summarizeMeasurementSeries(parseMeasurementSeriesText("10,0\\n12,0\\n14,0"));
+  const result = summarizeMeasurementSeries(parseMeasurementSeriesText("10,0\n12,0\n14,0"));
   assert.equal(result.sampleCount, 3);
   assert.equal(result.mean, 12);
   assert.equal(result.sampleStandardDeviation, 2);
