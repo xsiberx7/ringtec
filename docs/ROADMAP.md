@@ -915,3 +915,8 @@ Add the official Rieter HPS 25 spindle brochure as a separate, source-qualified 
 ## Stage 168 — raw measurement-series summary
 
 Add a deterministic helper for directly entered same-unit laboratory measurement series. It reports sample count, arithmetic mean, sample standard deviation (n−1), minimum, maximum, range and CV%. Require at least two positive finite values, freeze the result, and test valid and invalid inputs. This is a standalone arithmetic summary; it does not classify quality or create records.
+
+
+## Stage 169 — raw measurement series in quality screen
+
+Connect the Stage 168 same-unit measurement-series statistics to the existing RING quality measurement screen. Accept one positive finite value per line, support Turkish decimal commas, and show sample count, mean, sample standard deviation (n−1), min/max, range and CV% as a separate optional summary. Keep the existing manually entered mean/standard-deviation workflow and scalar engine calculations unchanged. An empty series leaves existing results unchanged; a supplied series must contain at least two valid values. This is a transient calculation only: no quality classification, acceptance threshold, persisted quality record, machine inference or factory integration.
