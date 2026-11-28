@@ -60,6 +60,32 @@ export function calculateSpindleCurveSummary(points) {
   });
 }
 
+export function interpolateSpindleCurve(points, positionMm, maximumSpindleRpm) {
+  const curve = validateSpindleCurvePoints(points);
+  const position = Number(positionMm);
+  if (!Number.isFinite(position) || position < curve[0].positionMm || position > curve.at(-1).positionMm) {
+    throw new Error(`Sarım yüksekliği ${curve[0].positionMm}–${curve.at(-1).positionMm} mm eğri aralığında olmalıdır.`);
+  }
+  let left = curve[0];
+  let right = curve.at(-1);
+  for (let index = 1; index < curve.length; index += 1) {
+    if (position <= curve[index].positionMm) {
+      left = curve[index - 1];
+      right = curve[index];
+      break;
+    }
+  }
+  const ratio = (position - left.positionMm) / (right.positionMm - left.positionMm);
+  const speedPercent = left.speedPercent + (right.speedPercent - left.speedPercent) * ratio;
+  const result = { positionMm: position, speedPercent };
+  if (maximumSpindleRpm !== undefined && maximumSpindleRpm !== null && String(maximumSpindleRpm).trim() !== "") {
+    const rpm = Number(String(maximumSpindleRpm).trim().replace(",", "."));
+    if (!Number.isFinite(rpm) || rpm <= 0) throw new Error("Maksimum iğ devri sıfırdan büyük sonlu bir sayı olmalıdır.");
+    result.referenceSpindleRpm = rpm * speedPercent / 100;
+  }
+  return Object.freeze(result);
+}
+
 function chart(points) {
   const x = position => 48 + position / MAX_POSITION_MM * 340;
   const y = speed => 190 - (speed - MIN_SPEED_PERCENT) / (MAX_SPEED_PERCENT - MIN_SPEED_PERCENT) * 150;
@@ -95,8 +121,9 @@ function renderRows(points) {
     </div>`).join("");
 }
 
-export function renderSpindleCurveEditorScreen(app) {
+export function renderSpindleCurveEditorScreen(app, options = {}) {
   if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
+  const onCurveChange = typeof options.onCurveChange === "function" ? options.onCurveChange : () => {};
   let points = DEFAULT_POINTS.map(point => ({ ...point }));
   app.innerHTML = `
     <section class="panel spindle-curve-editor">
@@ -112,6 +139,7 @@ export function renderSpindleCurveEditorScreen(app) {
       </div>
       <p class="error" data-curve-error role="alert" hidden></p>
       <section class="results" data-curve-summary aria-live="polite"></section>
+      onCurveChange(validateSpindleCurvePoints(points));
       <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Yatay eksenin gerçek makine hareketiyle ilişkisi ve eğrinin zaman/devire dönüşümü doğrulanmadan sonuçlar üretim, büküm veya makine kontrol hesaplarına aktarılmaz. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
     </section>`;
 
