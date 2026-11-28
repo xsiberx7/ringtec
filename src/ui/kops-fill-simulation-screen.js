@@ -44,7 +44,7 @@ export function renderKopsFillSimulationScreen(app, getSpindleCurve = () => null
         <p class="hint">Efektif paket yoğunluğu iplik lifinin malzeme yoğunluğu değildir. Net iplik kütlesi ve gerçek paket hacminden kalibre edilmelidir.</p></fieldset>
         <section class="notice" data-winding-curve-reference aria-live="polite">
           <strong>Kops sarım devir eğrisi bağlantısı</strong>
-          <p class="hint" data-winding-curve-message>Manuel eğri henüz oluşturulmadı. Önce “Kops sarım devir eğrisi” ekranında eğriyi düzenleyin.</p>
+          <p class="hint" data-winding-curve-message>Eğri henüz oluşturulmadı veya bu modül için bağlantı kapalı. “Kops sarım devir eğrisi” ekranından eğriyi oluşturup Kops dolum simülasyonu bağlantısını açın.</p>
           <p class="hint">Bu referans, girilen sarım yüksekliğindeki devir yüzdesini gösterir. Zaman/katman ilerleme modeli doğrulanmadan dolum simülasyonunun devir çevrimine otomatik uygulanmaz.</p>
         </section>
         <fieldset><legend>3. Kullanıcı tanımlı devir çevrimi</legend><div class="grid">
