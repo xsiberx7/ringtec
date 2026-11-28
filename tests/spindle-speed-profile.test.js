@@ -5,6 +5,7 @@ import { calculateSpindleSpeedProfile } from "../src/core/spindle-speed-profile.
 import { createRieterRingCalculationEngine } from "../src/core/rieter-ring-calculation-engine.js";
 import { calculateTwistResults } from "../src/ui/twist-screen.js";
 import { calculateTargetProductionPlan } from "../src/ui/target-production-screen.js";
+import { calculateRovingRuntime } from "../src/ui/roving-runtime-form.js";
 
 const profileInput = {
   startSpindleRpm: "3000",
@@ -62,11 +63,24 @@ test("target production module plans with the cycle-equivalent average spindle R
   assert.ok(result.theoreticalKgPerHour > 0);
 });
 
-test("twist, target production and ring kinematics screens expose the shared profile controls", async () => {
+test("roving runtime uses the cycle-equivalent average RPM for bobbin depletion", () => {
+  const engine = createRieterRingCalculationEngine();
+  const result = calculateRovingRuntime(engine, {
+    rovingCount: "100", rovingUnit: "tex", yarnCount: "20", yarnUnit: "tex",
+    spindleRpm: "18000", twistTpm: "900", machineSpindleCount: "1000", activeSpindleCount: "1000",
+    remainingMode: "remaining", remainingNetRovingGrams: "500", ...profileInput
+  });
+  assert.ok(result.spindleProfile);
+  assert.equal(result.spindleProfile.averageSpindleRpm, 1230000 / 85);
+  assert.ok(result.runtimeMinutes > 0);
+});
+
+test("twist, target production, ring kinematics and roving runtime screens expose the shared profile controls", async () => {
   for (const path of [
     "../src/ui/twist-screen.js",
     "../src/ui/target-production-screen.js",
-    "../src/ui/ring-kinematics-screen.js"
+    "../src/ui/ring-kinematics-screen.js",
+    "../src/main.js"
   ]) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
     assert.match(source, /spindleSpeedProfileFields/);
