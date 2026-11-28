@@ -82,14 +82,48 @@ const csvCell=value=>{
  return '"'+text.replace(/"/g,'""')+'"';
 };
 const geometryFields=geometry=>geometry?[geometry.tubeDiameterMm,geometry.heightMm,geometry.bottomDiameterMm,geometry.topDiameterMm]:["","","",""];
-export function createIntegratedScenarioCsv(scenarios){
+const csvHeaders=["Senaryo","Fitil numarası","Fitil birimi","Fitil net kg","Elyaf karışımı","Nihai iplik numarası","İplik birimi","Elastan %","Kayıp varsayımı %","Hedef kg","Referans masura çapı mm","Referans yükseklik mm","Referans alt çap mm","Referans üst çap mm","Referans net iplik kütlesi g","Hedef masura çapı mm","Hedef yükseklik mm","Hedef alt çap mm","Hedef üst çap mm","Efektif yoğunluk g/cm3","Referans paket hacmi cm3","Hedef paket hacmi cm3","Tahmini net kops g","Elastansız iplik kg","Elastansız uzunluk km","Elastanlı iplik kg","Elastanlı uzunluk km","Elastan kütlesi kg","Net kops g","Mevcut kops adedi","Gerekli kops adedi","Hedef farkı kg","Hedef karşılanıyor"];
+const validText=value=>typeof value==="string";
+const validNumber=value=>typeof value==="number"&&Number.isFinite(value);
+const validateGeometry=(geometry,label)=>{
+ if(!geometry||typeof geometry!=="object")throw new Error(label+" geometrisi eksik.");
+ for(const key of ["tubeDiameterMm","heightMm","bottomDiameterMm","topDiameterMm"])if(!validNumber(geometry[key])||geometry[key]<=0)throw new Error(label+" geometrisi geçersiz.");
+};
+const validateResult=(result,label)=>{
+ const numeric=["finalYarnMassKg","sheathMassKg","elastaneMassKg","yarnLengthKm","netCopMassG","copCountAvailable","requiredCopCount","targetDifferenceKg","totalDraftRatio"];
+ for(const key of numeric)if(!validNumber(result[key]))throw new Error(label+" sonuç alanı geçersiz: "+key+".");
+ for(const key of ["finalYarnMassKg","sheathMassKg","yarnLengthKm","netCopMassG","totalDraftRatio"])if(result[key]<=0)throw new Error(label+" sonuç alanı pozitif olmalıdır: "+key+".");
+ for(const key of ["copCountAvailable","requiredCopCount"])if(!Number.isInteger(result[key])||result[key]<0)throw new Error(label+" kops sayısı negatif olmayan tam sayı olmalıdır.");
+ if(typeof result.targetCanBeMet!=="boolean")throw new Error(label+" hedef durumu geçersiz.");
+};
+const scenarioRow=s=>{
+ if(!s||!validText(s.name)||!s.name.trim()||!s.inputs||!s.results)throw new Error("CSV raporunda geçersiz senaryo bulundu.");
+ const i=s.inputs;
+ for(const key of ["rovingUnit","yarnUnit"])if(!validText(i[key]))throw new Error("CSV raporunda birim alanı geçersiz.");
+ for(const key of ["rovingCount","rovingMassKg","yarnCount","elastanePercent","lossPercent","targetKg"])if(!validNumber(i[key]))throw new Error("CSV raporunda giriş alanı geçersiz: "+key+".");
+ if(i.rovingCount<=0||i.rovingMassKg<=0||i.yarnCount<=0||i.targetKg<=0||i.elastanePercent<0||i.elastanePercent>100||i.lossPercent<0||i.lossPercent>100)throw new Error("CSV raporunda giriş değeri sınır dışında.");
+ if(!Array.isArray(i.fibreMix)||i.fibreMix.length<1||i.fibreMix.length>4||i.fibreMix.some(f=>!f||!validText(f.name)||!f.name.trim()||!validNumber(f.percent)||f.percent<=0)||Math.abs(i.fibreMix.reduce((sum,f)=>sum+f.percent,0)-100)>1e-6)throw new Error("CSV raporunda elyaf karışımı geçersiz.");
+ validateResult(s.results.elastaneFree,"Elastansız"); validateResult(s.results.elastaneIncluded,"Elastanlı");
+ let p=s.packageModel,ref=null,target=null;
+ if(p!==null){
+  if(!p||typeof p!=="object")throw new Error("CSV raporunda paket modeli geçersiz.");
+  validateGeometry(p.referenceGeometry,"Referans paket"); validateGeometry(p.targetGeometry,"Hedef paket");
+  for(const key of ["effectiveDensity","referenceVolumeCm3","targetVolumeCm3","estimatedNetCopMassG","referenceNetYarnMassG"])if(!validNumber(p[key])||p[key]<=0)throw new Error("CSV raporunda paket ölçüm alanı geçersiz: "+key+".");
+  ref=p.referenceGeometry;target=p.targetGeometry;
+ }
+ const row=[s.name,i.rovingCount,i.rovingUnit,i.rovingMassKg,i.fibreMix.map(f=>f.name+" "+f.percent+"%").join("; "),i.yarnCount,i.yarnUnit,i.elastanePercent,i.lossPercent,i.targetKg,...geometryFields(ref),p?.referenceNetYarnMassG??"",...geometryFields(target),p?.effectiveDensity??"",p?.referenceVolumeCm3??"",p?.targetVolumeCm3??"",p?.estimatedNetCopMassG??"",s.results.elastaneFree.finalYarnMassKg,s.results.elastaneFree.yarnLengthKm,s.results.elastaneIncluded.finalYarnMassKg,s.results.elastaneIncluded.yarnLengthKm,s.results.elastaneIncluded.elastaneMassKg,s.results.elastaneIncluded.netCopMassG,s.results.elastaneIncluded.copCountAvailable,s.results.elastaneIncluded.requiredCopCount,s.results.elastaneIncluded.targetDifferenceKg,s.results.elastaneIncluded.targetCanBeMet?"Evet":"Hayır"];
+ if(row.length!==csvHeaders.length)throw new Error("CSV raporunda sütun sayısı tutarsız.");
+ return row;
+};
+export function validateIntegratedScenarioReport(scenarios){
  if(!Array.isArray(scenarios)||scenarios.length===0)throw new Error("CSV raporu için en az bir senaryo gereklidir.");
  if(scenarios.length>8)throw new Error("CSV raporu en fazla 8 senaryo içerebilir.");
- const headers=["Senaryo","Fitil numarası","Fitil birimi","Fitil net kg","Elyaf karışımı","Nihai iplik numarası","İplik birimi","Elastan %","Kayıp varsayımı %","Hedef kg","Referans masura çapı mm","Referans yükseklik mm","Referans alt çap mm","Referans üst çap mm","Referans net iplik kütlesi g","Hedef masura çapı mm","Hedef yükseklik mm","Hedef alt çap mm","Hedef üst çap mm","Efektif yoğunluk g/cm3","Referans paket hacmi cm3","Hedef paket hacmi cm3","Tahmini net kops g","Elastansız iplik kg","Elastansız uzunluk km","Elastanlı iplik kg","Elastanlı uzunluk km","Elastan kütlesi kg","Net kops g","Mevcut kops adedi","Gerekli kops adedi","Hedef farkı kg","Hedef karşılanıyor"];
- const rows=scenarios.map(s=>{
-  if(!s||typeof s.name!=="string"||!s.inputs||!Array.isArray(s.inputs.fibreMix)||!s.results?.elastaneFree||!s.results?.elastaneIncluded||(s.packageModel&&(!s.packageModel.referenceGeometry||!s.packageModel.targetGeometry)))throw new Error("CSV raporunda geçersiz senaryo bulundu.");
-  const p=s.packageModel,ref=p?.referenceGeometry,target=p?.targetGeometry,a=s.results.elastaneFree,b=s.results.elastaneIncluded;
-  return [s.name,s.inputs.rovingCount,s.inputs.rovingUnit,s.inputs.rovingMassKg,s.inputs.fibreMix.map(f=>f.name+" "+f.percent+"%").join("; "),s.inputs.yarnCount,s.inputs.yarnUnit,s.inputs.elastanePercent,s.inputs.lossPercent,s.inputs.targetKg,...geometryFields(ref),p?.referenceNetYarnMassG??"",...geometryFields(target),p?.effectiveDensity??"",p?.referenceVolumeCm3??"",p?.targetVolumeCm3??"",p?.estimatedNetCopMassG??"",a.finalYarnMassKg,a.yarnLengthKm,b.finalYarnMassKg,b.yarnLengthKm,b.elastaneMassKg,b.netCopMassG,b.copCountAvailable,b.requiredCopCount,b.targetDifferenceKg,b.targetCanBeMet?"Evet":"Hayır"];
- });
- return "\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
+ const rows=scenarios.map(scenarioRow);
+ if(rows.some(row=>row.length!==csvHeaders.length))throw new Error("CSV raporunda satır ve başlık sütunları eşleşmiyor.");
+ return Object.freeze({scenarioCount:rows.length,columnCount:csvHeaders.length,rowCount:rows.length+1,measuredGeometryCount:scenarios.filter(s=>s.packageModel!==null).length});
+}
+export function createIntegratedScenarioCsv(scenarios){
+ validateIntegratedScenarioReport(scenarios);
+ const rows=scenarios.map(scenarioRow);
+ return "\uFEFF"+[csvHeaders,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
 }
