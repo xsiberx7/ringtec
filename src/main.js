@@ -2,6 +2,7 @@ import{shouldRegisterServiceWorker}from"./core/platform-runtime.js";
 import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
 import{renderPermanentModuleNavigation}from"./app/module-catalog.js";
 import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
+import{spindleSpeedProfileFields,renderSpindleSpeedProfileSummary}from"./ui/spindle-speed-profile.js";
 import{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
 import{renderElastaneAdvancedScreen}from"./ui/elastane-advanced-screen.js";
 import{renderHalfCopYieldScreen}from"./ui/half-cop-yield-screen.js";
@@ -44,11 +45,13 @@ function panel(){return `
 <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="İğ devri" required></label><label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Tur/metre" required></label>
 <label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" placeholder="Örn. doğrulanmış iğ sayısı" required></label><label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" placeholder="Örn. doğrulanmış iğ sayısı" required></label></div>
 <p class="hint">Makinenizin doğrulanmış toplam iğ sayısını ve hesaplamada kullanılacak aktif iğ sayısını girin. Aktif iğ sayısı toplam iğ sayısını aşamaz.</p></fieldset>
+${spindleSpeedProfileFields()}
 <button class="primary" type="submit">Bitiş süresini hesapla</button><p id="error" class="error" role="alert" hidden></p></form>
 <section id="results" class="results" aria-live="polite" hidden></section>
 <p class="disclaimer">Tahmin kesintisiz çalışma varsayımına dayanır. Duruşlar, fitil kopuşları, ekleme, bobin değişimi, atık ve bobinler arasındaki doluluk farkları hesaba katılmaz. Makineye özgü ayar veya çalışma limiti önermez.</p></section>`;}
 function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});return `
 <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Fitil bobini tahmini bitişi</h3></div><span class="pill">Kesintisiz çalışma</span></div>
+${renderSpindleSpeedProfileSummary(r.spindleProfile,fmt)}
 <div class="results-grid"><article class="metric featured"><span>Bobinin kalan çalışma süresi</span><strong>${safe(formatDuration(r.runtimeMinutes))}</strong><small>Tahmini bitiş: ${safe(end)}</small></article>
 <article class="metric"><span>Net fitil ağırlığı</span><strong>${fmt(r.netRovingGrams)} g</strong></article><article class="metric"><span>Hesaplanan fitil uzunluğu</span><strong>${fmt(r.packageLengthM)} m</strong></article>
 <article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.feedSpeedMPerMin)} m/dak</strong></article><article class="metric"><span>Toplam çekim</span><strong>${fmt(r.totalDraft)} kat</strong></article>
