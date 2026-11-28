@@ -74,3 +74,22 @@ export function createIntegratedScenarioSnapshot({name,input,result}){
   packageModel
  });
 }
+
+
+const csvCell=value=>{
+ let text=String(value??"");
+ if(typeof value==="string"&&/^[\t\r\n ]*[=+\-@]/.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+};
+const geometryFields=geometry=>geometry?[geometry.tubeDiameterMm,geometry.heightMm,geometry.bottomDiameterMm,geometry.topDiameterMm]:"";
+export function createIntegratedScenarioCsv(scenarios){
+ if(!Array.isArray(scenarios)||scenarios.length===0)throw new Error("CSV raporu için en az bir senaryo gereklidir.");
+ if(scenarios.length>8)throw new Error("CSV raporu en fazla 8 senaryo içerebilir.");
+ const headers=["Senaryo","Fitil numarası","Fitil birimi","Fitil net kg","Elyaf karışımı","Nihai iplik numarası","İplik birimi","Elastan %","Kayıp varsayımı %","Hedef kg","Referans masura çapı mm","Referans yükseklik mm","Referans alt çap mm","Referans üst çap mm","Referans net iplik kütlesi g","Hedef masura çapı mm","Hedef yükseklik mm","Hedef alt çap mm","Hedef üst çap mm","Efektif yoğunluk g/cm3","Referans paket hacmi cm3","Hedef paket hacmi cm3","Tahmini net kops g","Elastansız iplik kg","Elastansız uzunluk km","Elastanlı iplik kg","Elastanlı uzunluk km","Elastan kütlesi kg","Net kops g","Mevcut kops adedi","Gerekli kops adedi","Hedef farkı kg","Hedef karşılanıyor"];
+ const rows=scenarios.map(s=>{
+  if(!s||!s.inputs||!s.results?.elastaneFree||!s.results?.elastaneIncluded)throw new Error("CSV raporunda geçersiz senaryo bulundu.");
+  const p=s.packageModel,ref=p?.referenceGeometry,target=p?.targetGeometry,a=s.results.elastaneFree,b=s.results.elastaneIncluded;
+  return [s.name,s.inputs.rovingCount,s.inputs.rovingUnit,s.inputs.rovingMassKg,s.inputs.fibreMix.map(f=>f.name+" "+f.percent+"%").join("; "),s.inputs.yarnCount,s.inputs.yarnUnit,s.inputs.elastanePercent,s.inputs.lossPercent,s.inputs.targetKg,...geometryFields(ref),p?.referenceNetYarnMassG??"",...geometryFields(target),p?.effectiveDensity??"",p?.referenceVolumeCm3??"",p?.targetVolumeCm3??"",p?.estimatedNetCopMassG??"",a.finalYarnMassKg,a.yarnLengthKm,b.finalYarnMassKg,b.yarnLengthKm,b.elastaneMassKg,b.netCopMassG,b.copCountAvailable,b.requiredCopCount,b.targetDifferenceKg,b.targetCanBeMet?"Evet":"Hayır"];
+ });
+ return "\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
+}
