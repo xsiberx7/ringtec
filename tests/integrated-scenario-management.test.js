@@ -47,7 +47,9 @@ test("invalid scenario metrics are rejected",()=>{
 });
 
 test("CSV export keeps a stable column count for measured and manual packages",()=>{
- const measured=createIntegratedScenarioSnapshot({name:"=SUM(A1:A2)",input:{...input,fibres:[{name:"+CMD",percent:60},{name:"Viskon",percent:40}]},result:{...result,scenarios:[result.scenarios[0],{...result.scenarios[1],targetDifferenceKg:-2}]}});
+ const measuredInput={...input,targetKg:102,fibres:[{name:"+CMD",percent:60},{name:"Viskon",percent:40}]};
+ const measuredResult={...result,scenarios:result.scenarios.map((item,index)=>({...item,requiredCopCount:11,targetDifferenceKg:index===0?-4:-2,targetCanBeMet:false}))};
+ const measured=createIntegratedScenarioSnapshot({name:"=SUM(A1:A2)",input:measuredInput,result:measuredResult});
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
  const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
  const csv=createIntegratedScenarioCsv([measured,manual]);
