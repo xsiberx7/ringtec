@@ -139,7 +139,6 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       </div>
       <p class="error" data-curve-error role="alert" hidden></p>
       <section class="results" data-curve-summary aria-live="polite"></section>
-      onCurveChange(validateSpindleCurvePoints(points));
       <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Yatay eksenin gerçek makine hareketiyle ilişkisi ve eğrinin zaman/devire dönüşümü doğrulanmadan sonuçlar üretim, büküm veya makine kontrol hesaplarına aktarılmaz. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
     </section>`;
 
@@ -155,6 +154,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
         <article class="metric"><span>Bitiş konumu</span><strong>${numberFormat.format(summary.endPositionMm)} mm</strong></article>
         <article class="metric featured"><span>Konuma göre ortalama devir yüzdesi</span><strong>%${numberFormat.format(summary.meanSpeedPercentByPosition)}</strong><small>Zaman ağırlıklı ortalama değildir.</small></article>
       </div>`;
+    onCurveChange(validateSpindleCurvePoints(points));
   };
   const readRows = () => Array.from(rows.querySelectorAll("[data-curve-row]")).map(row => ({
     positionMm: row.querySelector("[data-position]").value,
