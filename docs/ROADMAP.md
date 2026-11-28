@@ -1002,3 +1002,8 @@ Expand spreadsheet-formula neutralization to Unicode whitespace and byte-order-m
 ## Stage 188 — Unicode-normalized scenario identity
 
 Normalize scenario names to Unicode NFC before Turkish-locale case folding in duplicate-name validation. Keep the original display/export name unchanged. Add regression coverage for canonically equivalent composed/decomposed Turkish characters and surrounding whitespace. Advance offline shell cache to v34. This is report-integrity validation only; scenario snapshots remain in-session and no machine operation or persistent factory data is introduced.
+
+
+## Stage 189 — measured package geometry boundary validation
+
+Validate that both measured package diameters (bottom and top) are strictly greater than the measured tube outer diameter when creating a scenario snapshot and when validating a report snapshot. Add regression tests for invalid reference/target measurements and forged report data. Advance the offline shell cache to v35. This is a measurement-geometry consistency check only; it does not infer machine settings or provide operating instructions. Scenario data remains in-session only.
