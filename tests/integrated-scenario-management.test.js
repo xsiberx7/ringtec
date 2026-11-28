@@ -223,3 +223,14 @@ test("CSV report rejects forged package geometry inside the tube boundary",()=>{
  const invalid={...snapshot,packageModel:{...snapshot.packageModel,referenceGeometry:{...snapshot.packageModel.referenceGeometry,bottomDiameterMm:35}}};
  assert.throws(()=>validateIntegratedScenarioReport([invalid]),/masura dış çapından büyük olmalıdır/);
 });
+
+
+test("snapshot rejects malformed measured package model structures with clear errors",()=>{
+ for(const packageModel of [{},[],{calibration:null},{calibration:[]},{calibration:{effectiveDensity:0.42}}]){
+  assert.throws(()=>createIntegratedScenarioSnapshot({name:"Eksik model",input,result:{...result,packageModel}}),/paket modeli nesne olmalıdır|kalibrasyon verisi geçersiz|Referans paket hacmi/);
+ }
+ assert.throws(()=>createIntegratedScenarioSnapshot({name:"Yanlış tür",input,result:{...result,packageModel:false}}),/paket modeli nesne olmalıdır/);
+});
+test("snapshot rejects malformed scenario entries before reading their type",()=>{
+ assert.throws(()=>createIntegratedScenarioSnapshot({name:"Bozuk kayıt",input,result:{...result,scenarios:[null,result.scenarios[1]]}}),/senaryo kayıtlarının yapısı geçersiz/);
+});
