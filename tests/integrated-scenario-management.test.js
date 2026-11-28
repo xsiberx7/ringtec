@@ -81,8 +81,8 @@ test("report validation rejects malformed nested result, blend and package geome
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,packageModel:{...snapshot.packageModel,targetGeometry:{...snapshot.packageModel.targetGeometry,topDiameterMm:0}}]),/geometrisi geçersiz/);
 });
 test("CSV report handles quotes, delimiters and newlines without changing column count",()=>{
- const snapshot=createIntegratedScenarioSnapshot({name:"Deneme; \\"A\\"\\nİkinci satır",input:{...input,fibres:[{name:"Pamuk; \\"A\\"",percent:60},{name:"Viskon",percent:40}]},result});
+ const snapshot=createIntegratedScenarioSnapshot({name:'Deneme; "A"\nİkinci satır',input:{...input,fibres:[{name:'Pamuk; "A"',percent:60},{name:"Viskon",percent:40}]},result});
  const csv=createIntegratedScenarioCsv([snapshot]);
- assert.ok(csv.includes("\\"Deneme; \\"\\"A\\"\\"\\nİkinci satır\\""));
- assert.ok(csv.includes("\\"Pamuk; \\"\\"A\\"\\" 60%; Viskon 40%\\""));
+ assert.ok(csv.includes('"Deneme; ""A""\nİkinci satır"'));
+ assert.ok(csv.includes('"Pamuk; ""A"" 60%; Viskon 40%"'));
 });
