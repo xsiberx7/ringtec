@@ -42,6 +42,8 @@ test("empty profile preserves fixed spindle RPM and partial profile is rejected"
 test("profile rejects invalid durations and negative doffing speed", () => {
   assert.throws(() => calculateSpindleSpeedProfile({ ...profileInput, normalRunMinutes: "0" }, 18000), /Normal çalışma süresi/);
   assert.throws(() => calculateSpindleSpeedProfile({ ...profileInput, doffingSpindleRpm: "-1" }, 18000), /Takım alma devri/);
+  assert.throws(() => calculateSpindleSpeedProfile({ ...profileInput, startSpindleRpm: "19000" }, 18000), /Başlangıç devri hedef çalışma devrini/);
+  assert.throws(() => calculateSpindleSpeedProfile({ ...profileInput, doffingSpindleRpm: "19000" }, 18000), /Takım alma devri hedef çalışma devrini/);
 });
 
 test("twist module uses cycle-equivalent spindle RPM for delivery and reverse closure", () => {
