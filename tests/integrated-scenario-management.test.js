@@ -47,7 +47,9 @@ test("invalid scenario metrics are rejected",()=>{
 });
 
 test("CSV export keeps a stable column count for measured and manual packages",()=>{
- const measured=createIntegratedScenarioSnapshot({name:"=SUM(A1:A2)",input:{...input,fibres:[{name:"+CMD",percent:60},{name:"Viskon",percent:40}]},result:{...result,scenarios:[result.scenarios[0],{...result.scenarios[1],targetDifferenceKg:-2}]}});
+ const measuredInput={...input,targetKg:102,fibres:[{name:"+CMD",percent:60},{name:"Viskon",percent:40}]};
+ const measuredResult={...result,scenarios:result.scenarios.map((item,index)=>({...item,requiredCopCount:11,targetDifferenceKg:index===0?-4:-2,targetCanBeMet:false}))};
+ const measured=createIntegratedScenarioSnapshot({name:"=SUM(A1:A2)",input:measuredInput,result:measuredResult});
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
  const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
  const csv=createIntegratedScenarioCsv([measured,manual]);
@@ -71,7 +73,7 @@ test("report validation returns stable dimensions and measured-package count",()
  const measured=createIntegratedScenarioSnapshot({name:"Ölçümlü",input,result});
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
  const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
- assert.deepEqual(validateIntegratedScenarioReport([measured,manual]),{scenarioCount:2,columnCount:33,rowCount:3,measuredGeometryCount:1});
+ assert.deepEqual(validateIntegratedScenarioReport([measured,manual]),{scenarioCount:2,columnCount:33,rowCount:3,dataRowCount:2,measuredGeometryCount:1,manualGeometryCount:1});
 });
 test("report validation rejects malformed nested result, blend and package geometry",()=>{
  const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
@@ -123,4 +125,23 @@ test("CSV report rejects non-object result and negative elastane mass",()=>{
  const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:null}}]),/sonuç nesnesi geçersiz/);
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,elastaneMassKg:-1}}]),/elastan kütlesi negatif olamaz/);
+});
+
+test("report validation checks theoretical mass balance and target consistency",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
+ const wrongMass={...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,finalYarnMassKg:snapshot.results.elastaneIncluded.finalYarnMassKg+2}}};
+ assert.throws(()=>validateIntegratedScenarioReport([wrongMass]),/kütle dengesi uyuşmuyor/);
+ const wrongTarget={...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,targetCanBeMet:!snapshot.results.elastaneIncluded.targetCanBeMet}}};
+ assert.throws(()=>validateIntegratedScenarioReport([wrongTarget]),/hedef durumu kütleyle uyuşmuyor/);
+ const wrongCount={...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,requiredCopCount:99}}};
+ assert.throws(()=>validateIntegratedScenarioReport([wrongCount]),/gerekli kops sayısı uyuşmuyor/);
+});
+test("report validation rejects inconsistent measured package mass",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"Ölçümlü",input,result});
+ const wrong={...snapshot,packageModel:{...snapshot.packageModel,estimatedNetCopMassG:snapshot.packageModel.estimatedNetCopMassG+1}};
+ assert.throws(()=>validateIntegratedScenarioReport([wrong]),/paket modeli ve net kops kütlesi uyuşmuyor/);
+});
+test("report validation rejects unsupported yarn unit labels",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,inputs:{...snapshot.inputs,yarnUnit:"custom"}}]),/birim alanı geçersiz/);
 });

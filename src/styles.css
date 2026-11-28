@@ -512,3 +512,14 @@ nav button[data-panel="about"] { display:block; }
 
 /* Stage 184 — compact, announced report preview summary. */
 .scenario-report-summary { margin:8px 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.78rem;line-height:1.5; }
+
+
+/* Stage 185 — prevent status announcements from wrapping the full comparison table. */
+.scenario-report-summary { display:block; }
+.scenario-table td:focus-within { outline:2px solid var(--accent);outline-offset:-2px; }
+@media(max-width:700px) {
+ .scenario-table td { min-width:0; }
+ .scenario-table td::before { align-self:start; }
+ .scenario-details summary { max-width:100%;white-space:normal;text-align:left; }
+ .scenario-detail-item dd { min-width:0; }
+}
