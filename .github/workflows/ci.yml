@@ -9,7 +9,7 @@ on:
 
 jobs:
   test-and-android-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Check out repository
@@ -39,6 +39,8 @@ jobs:
         run: npx cap add android
       - name: Configure native keyboard and verify app identity
         run: node scripts/configure-android.mjs
+      - name: Configure Android UI instrumentation tests
+        run: node scripts/configure-android-instrumentation.mjs
       - name: Synchronize native Android project
         run: npx cap sync android
       - name: Assemble Android debug application (retry transient repository failures)
@@ -57,6 +59,8 @@ jobs:
           done
           echo "Android build failed after 3 attempts."
           exit 1
+      - name: Compile Android UI instrumentation tests
+        run: cd android && ./gradlew --no-daemon assembleDebugAndroidTest
       - name: Verify Android debug APK package and embedded web assets
         run: node scripts/verify-android-apk.mjs android/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload validated Android debug APK
