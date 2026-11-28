@@ -78,7 +78,7 @@ export function createIntegratedScenarioSnapshot({name,input,result}){
 
 const csvCell=value=>{
  let text=String(value??"");
- if(typeof value==="string"&&/^[\t\r\n ]*[=+\-@]/.test(text))text="'"+text;
+ if(typeof value==="string"&&/^[\s\uFEFF]*[=+\-@]/u.test(text))text="'"+text;
  return '"'+text.replace(/"/g,'""')+'"';
 };
 const geometryFields=geometry=>geometry?[geometry.tubeDiameterMm,geometry.heightMm,geometry.bottomDiameterMm,geometry.topDiameterMm]:["","","",""];
