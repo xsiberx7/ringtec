@@ -945,3 +945,9 @@ Add a theoretical kops-fill simulator inside the existing KOPS calculation cente
 ## Stage 175 — measured kops package-density calibration
 
 Add a calibration helper and phone UI that derives effective package density from one fully wound, measured reference cop. Inputs are empty tube outer diameter, winding height, measured lower and upper package diameters, and measured net yarn mass. Calculate the tapered-frustum outer volume minus cylindrical tube volume, then derive average effective yarn-package density in g/cm³. Transfer the result into the Stage 174 fill-simulation density field, with explicit validation and regression tests. Keep the calibration sample-specific: do not generalize density automatically across yarn counts, twist, winding conditions or package structures. Advance offline cache and retain the theoretical-only, no-live-machine boundary.
+
+
+
+## Stage 177 — integrated ready-roving to cop theoretical simulation
+
+Add a single general RINGTEX educational simulation starting from user-supplied ready roving. The workflow captures roving count/unit/net mass and a user-editable fibre blend whose percentages must total 100%, then relates the roving linear density to a user-entered final yarn count. Compare elastane-free and elastane-containing mass-balance scenarios, with elastane modeled as a separate final-yarn mass share. Calculate theoretical yarn mass/length, mathematical linear-density ratio, net cop-count capacity and whole-cop requirement for a final kg target. Keep all fibre identities and blend percentages exclusively at the ready-roving input stage. Use the existing roving count conversion helper; no machine-specific constants, operating settings, speed/time guidance, live control, production records or machine compatibility claims are added. State explicitly that the ratio is mathematical only and that kops geometry remains in the measurement-based KOPS center.
