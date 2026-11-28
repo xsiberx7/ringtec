@@ -1027,3 +1027,8 @@ Add a Turkish, offline-ready manual reference-curve editor to the existing RINGT
 ## Stage 193 — KOPS winding-height curve integration
 
 Share the manually edited winding-height/deviation curve in page memory between the curve editor and the existing KOPS calculation center. Add bounded linear interpolation at an explicitly entered winding height and optionally display the reference RPM from an explicitly entered base RPM. Place the curve editor alongside KOPS calculations and show the reference inside the KOPS fill-simulation form. Do not extrapolate outside the curve range, persist the curve, or silently apply the position-based percentage to the time-based fill simulation, production, or twist formulas; the winding-height progression over time must be independently measured/modelled before that coupling is valid. Advance offline cache to v41 and add interpolation/boundary regression tests.
+
+
+## Stage 194 — selectable spindle-curve references
+
+Extend the manual KOPS winding-height curve as an explicitly selectable reference in every existing calculation screen with a direct spindle-RPM input: roving runtime, target production, twist/delivery, ring kinematics, and ring process engineering, alongside the existing KOPS fill-simulation reference. In a selected module, the user enters winding height, reviews the interpolated percentage and derived reference RPM, then explicitly chooses whether to copy that value into the module's spindle-RPM field. Do not silently change calculation inputs or time-based speed profiles. Keep module connections off by default (preserving the existing KOPS connection default), and keep curve data in page memory only.
