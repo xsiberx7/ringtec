@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Rieter RING ring iplik makineleri için çevrimdışı mühendislik ve teknik hesaplama aracı.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#092f43">
+<meta name="theme-color" content="#071827">
 <title>RINGTEX | Ring İplik Hesaplama</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/ringtex-icon.svg" type="image/svg+xml">
@@ -21,8 +21,10 @@
     <p class="hero-caption">RIETER RING · TEKNİK HESAPLAMA VE MÜHENDİSLİK ARAÇLARI</p>
   </div>
 </header>
-<main>
-  <nav aria-label="Ana menü">
+<main class="app-shell">
+  <aside class="app-sidebar" aria-label="RINGTEX gezinme paneli">
+    <div class="sidebar-heading"><span class="sidebar-kicker">RINGTEX</span><strong>HESAPLAMA MENÜSÜ</strong><small>Çevrimdışı teknik araçlar</small></div>
+    <nav aria-label="Ana menü">
     <button data-panel="home" class="active" aria-current="page" type="button">Hesaplama merkezi</button>
     <button data-panel="count" type="button">Numara dönüşümü</button>
     <button data-panel="twist" type="button">Büküm hesapları</button>
@@ -45,10 +47,14 @@
     <button data-panel="k48-machine-length" type="button">Rieter K 48</button>
     <button data-panel="k46-machine-reference" type="button">Rieter K 46</button>
     <button data-panel="time-loss" type="button">Duruş süresi senaryosu</button>
-  </nav>
+    </nav>
+    <div class="sidebar-status"><span class="status-dot"></span> Çevrimdışı çalışma hazır</div>
+  </aside>
+  <section class="app-content">
   <div id="boot-status" class="boot-status" role="alert" hidden></div>
   <section id="app" aria-live="polite">
     <section class="panel boot-placeholder"><p class="eyebrow">RINGTEX · RIETER RING</p><h2>Hesaplama modülleri hazırlanıyor</h2><p>Çevrimdışı teknik hesaplama araçları yükleniyor…</p></section>
+  </section>
   </section>
 </main>
 <footer class="app-footer">
