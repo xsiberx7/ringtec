@@ -2,9 +2,9 @@ name: RINGTEX CI
 
 on:
   push:
-    branches: [main, "fix/**"]
+    branches: [main, "fix/**", "stage-*"]
   pull_request:
-    branches: [main]
+    branches: [main, "stage-*"]
   workflow_dispatch:
 
 jobs:

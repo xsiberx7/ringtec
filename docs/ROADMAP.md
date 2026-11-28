@@ -1007,3 +1007,13 @@ Normalize scenario names to Unicode NFC before Turkish-locale case folding in du
 ## Stage 189 — measured package geometry boundary validation
 
 Validate that both measured package diameters (bottom and top) are strictly greater than the measured tube outer diameter when creating a scenario snapshot and when validating a report snapshot. Add regression tests for invalid reference/target measurements and forged report data. Advance the offline shell cache to v35. This is a measurement-geometry consistency check only; it does not infer machine settings or provide operating instructions. Scenario data remains in-session only.
+
+
+## Stage 190 — measured model structure validation
+
+Validate the optional measured package model as a non-array object with a valid calibration object before reading its fields. Reject malformed scenario entries before inspecting scenario types, and distinguish an absent package model from invalid falsy values. Add regression tests for missing, null, array and incomplete model structures. Advance the offline shell cache to v36. This improves input/report robustness only; it introduces no machine settings, operating recipes, live controls or persistent factory records.
+
+
+### Stage 190 test remediation
+
+The first cumulative CI run executed 790 tests: 782 passed and 8 failed. The failures exposed a malformed UI handler insertion, one malformed test assertion, stale hard-coded cache-version expectations, an incorrect MAPE expectation, and a test fixture that did not reach the intended measured-mass validation. These are corrected in the validation branch; the service-worker cache advances to v37 because the shipped UI module was repaired.

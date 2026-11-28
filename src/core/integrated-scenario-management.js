@@ -30,6 +30,7 @@ export function createIntegratedScenarioSnapshot({name,input,result}){
  if(!clean)throw new Error("Senaryo adı girilmelidir.");
  if(clean.length>48)throw new Error("Senaryo adı en fazla 48 karakter olabilir.");
  if(!input||!result||!Array.isArray(result.scenarios)||result.scenarios.length!==2)throw new Error("Geçerli bir simülasyon sonucu gereklidir.");
+ if(result.scenarios.some(item=>!item||typeof item!=="object"||Array.isArray(item)))throw new Error("Simülasyon senaryo kayıtlarının yapısı geçersiz.");
  const withoutElastane=result.scenarios.find(item=>item.type==="elastansız");
  const withElastane=result.scenarios.find(item=>item.type==="elastanlı");
  if(!withoutElastane||!withElastane)throw new Error("Elastanlı ve elastansız sonuçlar birlikte bulunmalıdır.");
@@ -58,17 +59,25 @@ export function createIntegratedScenarioSnapshot({name,input,result}){
  const hasGeometry=referenceGeometry||targetGeometry;
  if(hasGeometry&&(!referenceGeometry||!targetGeometry))throw new Error("Ölçüm özeti için referans ve hedef paket geometrileri birlikte bulunmalıdır.");
  if(hasGeometry)positive(input.referenceNetYarnMassG,"Referans net iplik kütlesi");
- if(hasGeometry&&!result.packageModel)throw new Error("Girilen paket geometrileri için ölçüm tabanlı hesaplama sonucu gereklidir.");
- if(result.packageModel&&!hasGeometry)throw new Error("Ölçüm tabanlı sonuçta referans ve hedef paket geometrileri bulunmalıdır.");
- const packageModel=result.packageModel?Object.freeze({
-  effectiveDensity:positive(result.packageModel.calibration.effectiveDensity,"Efektif paket yoğunluğu"),
-  referenceVolumeCm3:positive(result.packageModel.calibration.yarnVolumeCm3,"Referans paket hacmi"),
-  targetVolumeCm3:positive(result.packageModel.targetVolumeCm3,"Hedef paket hacmi"),
-  estimatedNetCopMassG:positive(result.packageModel.estimatedNetCopMassG,"Tahmini net kops kütlesi"),
-  referenceGeometry,
-  targetGeometry,
-  referenceNetYarnMassG:positive(input.referenceNetYarnMassG,"Referans net iplik kütlesi")
- }):null;
+ const hasPackageModel=result.packageModel!==null&&result.packageModel!==undefined;
+ if(hasGeometry&&!hasPackageModel)throw new Error("Girilen paket geometrileri için ölçüm tabanlı hesaplama sonucu gereklidir.");
+ if(hasPackageModel&&!hasGeometry)throw new Error("Ölçüm tabanlı sonuçta referans ve hedef paket geometrileri bulunmalıdır.");
+ let packageModel=null;
+ if(hasPackageModel){
+  const model=result.packageModel;
+  if(!model||typeof model!=="object"||Array.isArray(model))throw new Error("Ölçüm tabanlı paket modeli nesne olmalıdır.");
+  const calibration=model.calibration;
+  if(!calibration||typeof calibration!=="object"||Array.isArray(calibration))throw new Error("Paket kalibrasyon verisi geçersiz.");
+  packageModel=Object.freeze({
+   effectiveDensity:positive(calibration.effectiveDensity,"Efektif paket yoğunluğu"),
+   referenceVolumeCm3:positive(calibration.yarnVolumeCm3,"Referans paket hacmi"),
+   targetVolumeCm3:positive(model.targetVolumeCm3,"Hedef paket hacmi"),
+   estimatedNetCopMassG:positive(model.estimatedNetCopMassG,"Tahmini net kops kütlesi"),
+   referenceGeometry,
+   targetGeometry,
+   referenceNetYarnMassG:positive(input.referenceNetYarnMassG,"Referans net iplik kütlesi")
+  });
+ }
  return Object.freeze({
   name:clean,
   inputs,
