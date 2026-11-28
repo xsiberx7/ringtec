@@ -26,7 +26,8 @@ export function calculateTargetProductionPlan(engine, raw) {
     efficiencyPercent: parseLocalizedNumber(raw.efficiencyPercent, "Verim senaryosu"),
     wastePercent: parseLocalizedNumber(raw.wastePercent, "Fire/kayıp senaryosu")
   };
-  const spindleProfile = calculateSpindleSpeedProfile(raw, values.spindleRpm);
+  const enteredSpindleRpm = values.spindleRpm;
+  const spindleProfile = calculateSpindleSpeedProfile(raw, enteredSpindleRpm);
   if (spindleProfile) values.spindleRpm = spindleProfile.averageSpindleRpm;
   validateSpindleCounts(values.machineSpindleCount, values.activeSpindleCount);
   validatePercentRange(values.efficiencyPercent, "Verim senaryosu");
@@ -51,7 +52,7 @@ export function calculateTargetProductionPlan(engine, raw) {
     deliverySpeedMMin: result["delivery-speed"],
     spindleProfile,
     activeSpindleCount: values.activeSpindleCount,
-    values: Object.freeze({ ...values, yarnCount: parseLocalizedNumber(raw.yarnCount, "İplik numarası"), yarnUnit: raw.yarnUnit }),
+    values: Object.freeze({ ...values, spindleRpm: enteredSpindleRpm, effectiveSpindleRpm: values.spindleRpm, spindleProfile, yarnCount: parseLocalizedNumber(raw.yarnCount, "İplik numarası"), yarnUnit: raw.yarnUnit }),
     traces: Object.freeze(traces)
   });
 }
