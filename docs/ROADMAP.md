@@ -925,3 +925,8 @@ Connect the Stage 168 same-unit measurement-series statistics to the existing RI
 ## Stage 170 — independent raw measurement-series summary
 
 Give the optional raw measurement-series field its own action and result region so users can calculate series statistics without completing the unrelated yarn-count, twist, CV, or end-break input fields. Keep the main scalar calculation flow unchanged and keep the series summary transient. Show a dedicated validation message for invalid series input, preserve the entered text after errors, and correct the helper JSDoc placement. No quality classification, acceptance decision, persistence, machine inference or factory integration.
+
+
+## Stage 171 — Android geri tuşuyla ana sayfaya dönüş
+
+Android WebView geri tuşunun mevcut gezinme geçmişini kullanarak açık herhangi bir RINGTEX modülünden Hesaplama Merkezi'ne dönmesini sağla. Ana sayfadan bir modül açılırken tek bir geçmiş girdisi oluştur; modüller arasında geçişte ek geçmiş girdileri biriktirme. Geri tuşu veya uygulama içindeki ana sayfa seçimi bu girdiyi tüketerek ana sayfayı açmalı. Ana sayfadayken geri tuşunun uygulamadan çıkma davranışını koru. Tarayıcı popstate ve modül geçişleri için regresyon testleri ekle; çevrimdışı kabuk önbelleğini yenile. Formül motoru ve hesaplama sonuçları değişmez.
