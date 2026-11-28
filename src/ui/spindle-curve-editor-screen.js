@@ -11,7 +11,7 @@ const MAX_POSITION_MM = 175;
 const MIN_SPEED_PERCENT = 60;
 const MAX_SPEED_PERCENT = 100;
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-const CONNECTION_MODULES = Object.freeze([{id:"roving-runtime",label:"Fitil bobini bitiş süresi"},{id:"target-production",label:"Hedef üretim ve takım planlama"},{id:"twist",label:"İplik büküm ve çıkış hızı"},{id:"ring-kinematics",label:"Bilezik ve iğ kinematiği"},{id:"ring-process-engineering",label:"Ring süreç mühendisliği"}]);
+const CONNECTION_MODULES = Object.freeze([{id:"roving-runtime",label:"Fitil bobini bitiş süresi"},{id:"roving-calculations",label:"Fitil hesaplamaları"},{id:"target-production",label:"Hedef üretim ve takım planlama"},{id:"twist",label:"İplik büküm ve çıkış hızı"},{id:"ring-kinematics",label:"Bilezik ve iğ kinematiği"},{id:"ring-process-engineering",label:"Ring süreç mühendisliği"}]);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
