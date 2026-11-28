@@ -97,7 +97,7 @@ function chart(points) {
     <line x1="${x(value)}" y1="40" x2="${x(value)}" y2="190" stroke="currentColor" opacity=".12"/>
     <text x="${x(value)}" y="207" text-anchor="middle" font-size="9" fill="currentColor">${value}</text>`).join("");
   const markers = points.map(point => `
-    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="7" fill="#2696df" stroke="white" stroke-width="2" data-curve-handle="${points.indexOf(point)}" style="touch-action:none;cursor:grab" />`).join("");
+    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="12" fill="#2696df" stroke="white" stroke-width="3" data-curve-handle="${points.indexOf(point)}" style="touch-action:none;cursor:grab;pointer-events:all" />`).join("");
   return `<svg viewBox="0 0 410 225" role="img" aria-label="Manuel devir eğrisi grafiği" width="100%">
     ${horizontal}${vertical}
     <line x1="48" y1="40" x2="48" y2="190" stroke="currentColor"/>
@@ -155,6 +155,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
   });
   let draggingIndex = null;
   const chartArea = app.querySelector("[data-curve-chart]");
+  chartArea.style.touchAction = "none";
   const draw = () => {
     rows.innerHTML = renderRows(points);
     app.querySelector("[data-curve-chart]").innerHTML = chart(points);
@@ -173,24 +174,26 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     speedPercent: row.querySelector("[data-speed]").value
   }));
   chartArea.addEventListener("pointerdown", event => {
-    const handle = event.target.closest("[data-curve-handle]");
+    const target = event.target instanceof Element ? event.target : null;
+    const handle = target?.closest("[data-curve-handle]");
     if (!handle) return;
-    draggingIndex = Number(handle.dataset.curveHandle);
-    if (!Number.isInteger(draggingIndex) || draggingIndex < 0 || draggingIndex >= points.length) {
-      draggingIndex = null;
-      return;
-    }
-    chartArea.setPointerCapture(event.pointerId);
+    const index = Number(handle.getAttribute("data-curve-handle"));
+    if (!Number.isInteger(index) || index < 0 || index >= points.length) return;
+    draggingIndex = index;
+    try { chartArea.setPointerCapture(event.pointerId); } catch {}
     event.preventDefault();
-  });
+  }, { passive: false });
   chartArea.addEventListener("pointermove", event => {
     if (draggingIndex === null) return;
+    event.preventDefault();
     const svg = chartArea.querySelector("svg");
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const chartX = Math.max(48, Math.min(388, (event.clientX - rect.left) / rect.width * 410));
-    const chartY = Math.max(40, Math.min(190, (event.clientY - rect.top) / rect.height * 225));
+    const svgX = (event.clientX - rect.left) * 410 / rect.width;
+    const svgY = (event.clientY - rect.top) * 225 / rect.height;
+    const chartX = Math.max(48, Math.min(388, svgX));
+    const chartY = Math.max(40, Math.min(190, svgY));
     const index = draggingIndex;
     const minPosition = index === 0 ? 0 : points[index - 1].positionMm + 0.1;
     const maxPosition = index === points.length - 1 ? MAX_POSITION_MM : points[index + 1].positionMm - 0.1;
@@ -201,7 +204,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       speedPercent: Math.round(Math.max(MIN_SPEED_PERCENT, Math.min(MAX_SPEED_PERCENT, speedPercent)) * 10) / 10
     };
     draw();
-  });
+  }, { passive: false });
   const stopDragging = () => { draggingIndex = null; };
   chartArea.addEventListener("pointerup", stopDragging);
   chartArea.addEventListener("pointercancel", stopDragging);
