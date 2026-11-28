@@ -229,7 +229,7 @@ export function renderTwistScreen(engine, app) {
         label: "Büküm ve büküm katsayısı",
         value: result.metricCoefficient,
         outputUnit: "αm",
-        inputs: { yarnTex: result.values.yarnTex, twistTpm: result.values.twistTpm, spindleRpm: result.values.spindleRpm },
+        inputs: { yarnTex: result.values.yarnTex, twistTpm: result.values.twistTpm, spindleRpm: result.values.spindleRpm, spindleProfile: result.spindleProfile },
         timestamp: new Date().toISOString()
       });
       historyStatus.textContent = saved ? "" : "Hesaplama yapıldı ancak geçmişe kaydedilemedi. Cihaz depolama alanını kontrol edin.";
