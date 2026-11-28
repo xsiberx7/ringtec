@@ -62,7 +62,7 @@ export function calculateSpindleCurveSummary(points) {
 
 export function interpolateSpindleCurve(points, positionMm, maximumSpindleRpm) {
   const curve = validateSpindleCurvePoints(points);
-  const position = Number(positionMm);
+  const position = Number(String(positionMm).trim().replace(",", "."));
   if (!Number.isFinite(position) || position < curve[0].positionMm || position > curve.at(-1).positionMm) {
     throw new Error(`Sarım yüksekliği ${curve[0].positionMm}–${curve.at(-1).positionMm} mm eğri aralığında olmalıdır.`);
   }
