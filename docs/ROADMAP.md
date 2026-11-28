@@ -972,3 +972,8 @@ Expand the in-session scenario snapshots to retain the ready-roving count/unit/n
 ## Stage 181 — scenario integrity and measured-geometry reporting
 
 Repair the scenario comparison renderer so its HTML is assembled with valid JavaScript string syntax. Extend each immutable snapshot's validation to check the ready-roving blend totals 100%, percentages remain in range, count metrics are non-negative integers, and measured reference/target geometries are either both complete or both absent. Retain the four measured diameters/heights and reference net mass in the snapshot. Add those measurements and effective density to the comparison table and CSV report. Manual net-cop-mass scenarios remain supported. No persistent storage, operational records, machine settings or control are added. Offline cache advances to v27.
+
+
+## Stage 182 — mobile comparison and CSV integrity
+
+Render saved scenarios as readable stacked cards on narrow screens while retaining the desktop comparison table. Move CSV serialization into a pure, testable core helper; keep every row's column count stable when optional measured geometry is absent, include the full reference/target geometry and calibration values, quote and escape cells consistently, and neutralize spreadsheet formulas only in user-entered text (not numeric negative values). Reject empty, oversized and malformed report collections. Keep the download URL alive briefly after the click for mobile browser compatibility. Scenario data remains page-memory-only. Offline cache advances to v28.

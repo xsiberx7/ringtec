@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createIntegratedScenarioSnapshot} from "../src/core/integrated-scenario-management.js";
+import {createIntegratedScenarioSnapshot,createIntegratedScenarioCsv} from "../src/core/integrated-scenario-management.js";
 const input={rovingCount:2,rovingUnit:"nm",rovingMassKg:100,fibres:[{name:"Pamuk",percent:60},{name:"Viskon",percent:40}],yarnCount:20,yarnUnit:"ne",elastanePercent:2,lossPercent:1,targetKg:80,referencetubeDiameterMm:35,referenceheightMm:150,referencebottomDiameterMm:70,referencetopDiameterMm:78,referenceNetYarnMassG:100,targettubeDiameterMm:35,targetheightMm:150,targetbottomDiameterMm:70,targettopDiameterMm:78};
 const result={packageModel:{calibration:{effectiveDensity:0.42,yarnVolumeCm3:119.04},targetVolumeCm3:238.08,estimatedNetCopMassG:100},scenarios:[
  {type:"elastansız",finalYarnMassKg:98,sheathMassKg:98,elastaneMassKg:0,yarnLengthKm:4900,netCopMassG:100,copCountAvailable:980,requiredCopCount:800,targetDifferenceKg:18,targetCanBeMet:true,totalDraftRatio:2.5},
@@ -44,4 +44,25 @@ test("partial measured geometry is rejected rather than silently omitted",()=>{
 test("invalid scenario metrics are rejected",()=>{
  const invalid={...result,scenarios:[result.scenarios[0],{...result.scenarios[1],requiredCopCount:1.5}]};
  assert.throws(()=>createIntegratedScenarioSnapshot({name:"A",input,result:invalid}),/tam sayı/);
+});
+
+test("CSV export keeps a stable column count for measured and manual packages",()=>{
+ const measured=createIntegratedScenarioSnapshot({name:"=SUM(A1:A2)",input:{...input,fibres:[{name:"+CMD",percent:60},{name:"Viskon",percent:40}]},result:{...result,scenarios:[result.scenarios[0],{...result.scenarios[1],targetDifferenceKg:-2}]}});
+ const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
+ const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
+ const csv=createIntegratedScenarioCsv([measured,manual]);
+ const lines=csv.replace(/^\uFEFF/,"").split("\r\n");
+ assert.equal(lines.length,3);
+ const counts=lines.map(line=>(line.match(/;/g)||[]).length);
+ assert.ok(counts.every(count=>count===counts[0]));
+ assert.ok(lines[1].includes("\"'=SUM(A1:A2)\""));
+ assert.ok(lines[1].includes("\"'+CMD 60%; Viskon 40%\""));
+ assert.ok(lines[1].includes("\"-2\""));
+ assert.ok(lines[1].includes("\"0.42\""));
+ assert.ok(lines[2].includes("\"Manuel\""));
+});
+test("CSV export rejects empty, oversized and malformed scenario collections",()=>{
+ assert.throws(()=>createIntegratedScenarioCsv([]),/en az bir senaryo/);
+ assert.throws(()=>createIntegratedScenarioCsv(Array(9).fill({})),/en fazla 8/);
+ assert.throws(()=>createIntegratedScenarioCsv([{name:"Eksik"}]),/geçersiz senaryo/);
 });

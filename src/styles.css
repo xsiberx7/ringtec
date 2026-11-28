@@ -473,3 +473,24 @@ nav button[data-panel="about"] { display:block; }
   .success-text { color: #78d9a0; }
   .warning-text { color: #ffc078; }
 }
+
+
+/* Stage 182 — compact scenario cards on narrow screens. */
+.scenario-table-wrap { width:100%; }
+.scenario-table { min-width:760px; }
+.scenario-table td { overflow-wrap:anywhere; }
+@media(max-width:700px) {
+ .scenario-table-wrap { overflow:visible; }
+ .scenario-table { display:block; min-width:0; width:100%; }
+ .scenario-table thead { display:none; }
+ .scenario-table tbody { display:grid; gap:12px; }
+ .scenario-table tr { display:grid; gap:0; padding:8px 12px; border:1px solid var(--line); border-radius:14px; background:var(--surface-raised); }
+ .scenario-table td { display:grid; grid-template-columns:minmax(7.25rem,38%) minmax(0,1fr); gap:10px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:.82rem; }
+ .scenario-table td:last-child { border-bottom:0; }
+ .scenario-table td::before { content:attr(data-label); color:var(--muted); font-size:.74rem; font-weight:750; }
+ .scenario-table td button { justify-self:start; }
+}
+@media(max-width:360px) {
+ .scenario-table tr { padding-inline:9px; }
+ .scenario-table td { grid-template-columns:minmax(6.4rem,40%) minmax(0,1fr); gap:7px; font-size:.78rem; }
+}
