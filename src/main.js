@@ -21,6 +21,7 @@ import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-scr
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
+import{renderSpindleCurveEditorScreen}from"./ui/spindle-curve-editor-screen.js";
 import{renderIntegratedRovingToCopSimulationScreen}from"./ui/integrated-roving-to-cop-simulation-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
