@@ -97,7 +97,7 @@ function chart(points) {
     <line x1="${x(value)}" y1="40" x2="${x(value)}" y2="190" stroke="currentColor" opacity=".12"/>
     <text x="${x(value)}" y="207" text-anchor="middle" font-size="9" fill="currentColor">${value}</text>`).join("");
   const markers = points.map(point => `
-    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="4.5" fill="#2696df" stroke="white" stroke-width="1.5"/>`).join("");
+    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="7" fill="#2696df" stroke="white" stroke-width="2" data-curve-handle="${points.indexOf(point)}" style="touch-action:none;cursor:grab" />`).join("");
   return `<svg viewBox="0 0 410 225" role="img" aria-label="Manuel devir eğrisi grafiği" width="100%">
     ${horizontal}${vertical}
     <line x1="48" y1="40" x2="48" y2="190" stroke="currentColor"/>
@@ -129,10 +129,10 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
   app.innerHTML = `
     <section class="panel spindle-curve-editor">
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
-      <p class="intro">Makine grafiğindeki sarım yüksekliği ve devir yüzdesi noktalarını elle girin. Noktalar konuma göre sıralanır ve grafik anında güncellenir.</p>
+      <p class="intro">Grafikteki mavi noktaları parmağınızla tutup sürükleyerek eğriyi doğrudan değiştirin. İsterseniz alttaki alanlardan hassas değer de girebilirsiniz.</p>
       <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
       <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
-      <p class="hint">Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
+      <p class="hint">Mavi noktaya dokunup sürükleyin · Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
       <div class="spindle-curve-points" data-curve-points>${renderRows(points)}</div>
       <div class="spindle-curve-actions">
         <button type="button" class="secondary-button" data-add-point>+ Nokta ekle</button>
@@ -144,6 +144,8 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     </section>`;
 
   const rows = app.querySelector("[data-curve-points]");
+  let draggingIndex = null;
+  const chartArea = app.querySelector("[data-curve-chart]");
   const draw = () => {
     rows.innerHTML = renderRows(points);
     app.querySelector("[data-curve-chart]").innerHTML = chart(points);
@@ -161,6 +163,41 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     positionMm: row.querySelector("[data-position]").value,
     speedPercent: row.querySelector("[data-speed]").value
   }));
+  chartArea.addEventListener("pointerdown", event => {
+    const handle = event.target.closest("[data-curve-handle]");
+    if (!handle) return;
+    draggingIndex = Number(handle.dataset.curveHandle);
+    if (!Number.isInteger(draggingIndex) || draggingIndex < 0 || draggingIndex >= points.length) {
+      draggingIndex = null;
+      return;
+    }
+    chartArea.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  chartArea.addEventListener("pointermove", event => {
+    if (draggingIndex === null) return;
+    const svg = chartArea.querySelector("svg");
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const chartX = Math.max(48, Math.min(388, (event.clientX - rect.left) / rect.width * 410));
+    const chartY = Math.max(40, Math.min(190, (event.clientY - rect.top) / rect.height * 225));
+    const index = draggingIndex;
+    const minPosition = index === 0 ? 0 : points[index - 1].positionMm + 0.1;
+    const maxPosition = index === points.length - 1 ? MAX_POSITION_MM : points[index + 1].positionMm - 0.1;
+    const positionMm = Math.max(minPosition, Math.min(maxPosition, (chartX - 48) / 340 * MAX_POSITION_MM));
+    const speedPercent = MAX_SPEED_PERCENT - (chartY - 40) / 150 * (MAX_SPEED_PERCENT - MIN_SPEED_PERCENT);
+    points[index] = {
+      positionMm: Math.round(positionMm * 10) / 10,
+      speedPercent: Math.round(Math.max(MIN_SPEED_PERCENT, Math.min(MAX_SPEED_PERCENT, speedPercent)) * 10) / 10
+    };
+    draw();
+  });
+  const stopDragging = () => { draggingIndex = null; };
+  chartArea.addEventListener("pointerup", stopDragging);
+  chartArea.addEventListener("pointercancel", stopDragging);
+  chartArea.addEventListener("lostpointercapture", stopDragging);
+
   rows.addEventListener("change", () => {
     const error = app.querySelector("[data-curve-error]");
     try {
