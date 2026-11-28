@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v33";
+const CACHE_NAME = "ringtex-offline-v34";
 const APP_SHELL = [
   "./",
   "./index.html",
