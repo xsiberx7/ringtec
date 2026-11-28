@@ -997,3 +997,8 @@ Strengthen report validation with cross-field checks for elastane-free and elast
 ## Stage 186 — CSV text safety and report integrity
 
 Expand spreadsheet-formula neutralization to Unicode whitespace and byte-order-mark prefixes while retaining the rule that numeric values (including negative differences) are never rewritten. Reject duplicate scenario names case-insensitively in report validation so exported comparisons remain unambiguous. Add regression coverage for Unicode/control-whitespace formula prefixes, exact 33-field parsed rows, BOM/CRLF output, numeric negative preservation and duplicate names. Correct the Stage 185 negative-target fixture so its required whole-cop count agrees with its hypothetical target and package mass. Advance offline shell cache to v32. No machine settings, recipes, live controls or persistent factory records are introduced.
+
+
+## Stage 188 — Unicode-normalized scenario identity
+
+Normalize scenario names to Unicode NFC before Turkish-locale case folding in duplicate-name validation. Keep the original display/export name unchanged. Add regression coverage for canonically equivalent composed/decomposed Turkish characters and surrounding whitespace. Advance offline shell cache to v34. This is report-integrity validation only; scenario snapshots remain in-session and no machine operation or persistent factory data is introduced.

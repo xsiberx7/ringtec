@@ -135,7 +135,7 @@ const validatedRows=scenarios=>{
  if(!Array.isArray(scenarios)||scenarios.length===0)throw new Error("CSV raporu için en az bir senaryo gereklidir.");
  if(scenarios.length>8)throw new Error("CSV raporu en fazla 8 senaryo içerebilir.");
  const rows=scenarios.map(scenarioRow);
- const names=scenarios.map(s=>s.name.trim().toLocaleLowerCase("tr-TR"));
+ const names=scenarios.map(s=>s.name.trim().normalize("NFC").toLocaleLowerCase("tr-TR").normalize("NFC"));
  if(new Set(names).size!==names.length)throw new Error("CSV raporunda senaryo adları benzersiz olmalıdır.");
  if(rows.some(row=>row.length!==csvHeaders.length))throw new Error("CSV raporunda satır ve başlık sütunları eşleşmiyor.");
  return rows;

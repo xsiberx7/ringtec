@@ -199,3 +199,16 @@ test("duplicate scenario names follow Turkish case-insensitive comparison",()=>{
  const lowerDotted={...dotted,name:"ipek"};
  assert.throws(()=>createIntegratedScenarioCsv([dotted,lowerDotted]),/adları benzersiz/);
 });
+
+
+test("duplicate scenario names normalize canonically equivalent Unicode",()=>{
+ const composed=createIntegratedScenarioSnapshot({name:"Çözüm",input,result});
+ const decomposed={...composed,name:"C\u0327o\u0308zu\u0308m"};
+ assert.throws(()=>validateIntegratedScenarioReport([composed,decomposed]),/adları benzersiz/);
+ assert.throws(()=>createIntegratedScenarioCsv([composed,decomposed]),/adları benzersiz/);
+});
+test("duplicate scenario names ignore surrounding whitespace after Unicode normalization",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"Örnek",input,result});
+ const padded={...snapshot,name:"  O\u0308rnek  "};
+ assert.throws(()=>validateIntegratedScenarioReport([snapshot,padded]),/adları benzersiz/);
+});
