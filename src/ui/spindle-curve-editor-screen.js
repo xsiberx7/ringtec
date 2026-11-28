@@ -104,14 +104,14 @@ function chart(points) {
     <line x1="48" y1="190" x2="388" y2="190" stroke="currentColor"/>
     <polyline points="${polyline}" fill="none" stroke="#2696df" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
     ${markers}
-    <text x="218" y="222" font-size="10" text-anchor="middle" fill="currentColor">Konum (mm)</text>
+    <text x="218" y="222" font-size="10" text-anchor="middle" fill="currentColor">Sarım yüksekliği (mm)</text>
   </svg>`;
 }
 
 function renderRows(points) {
   return points.map((point, index) => `
     <div class="spindle-curve-row" data-curve-row data-index="${index}">
-      <label>Nokta ${index + 1} – Konum (mm)
+      <label>Nokta ${index + 1} – Sarım yüksekliği (mm)
         <input type="number" min="0" max="175" step="0.1" data-position value="${point.positionMm}" aria-label="Nokta ${index + 1} konumu milimetre">
       </label>
       <label>Devir (%)
@@ -128,7 +128,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
   app.innerHTML = `
     <section class="panel spindle-curve-editor">
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
-      <p class="intro">Makine grafiğindeki konum ve devir yüzdesi noktalarını elle girin. Noktalar konuma göre sıralanır ve grafik anında güncellenir.</p>
+      <p class="intro">Makine grafiğindeki sarım yüksekliği ve devir yüzdesi noktalarını elle girin. Noktalar konuma göre sıralanır ve grafik anında güncellenir.</p>
       <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
       <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
       <p class="hint">Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
@@ -139,7 +139,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       </div>
       <p class="error" data-curve-error role="alert" hidden></p>
       <section class="results" data-curve-summary aria-live="polite"></section>
-      <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Yatay eksenin gerçek makine hareketiyle ilişkisi ve eğrinin zaman/devire dönüşümü doğrulanmadan sonuçlar üretim, büküm veya makine kontrol hesaplarına aktarılmaz. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
+      <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Sarım yüksekliğinin çevrim/zaman içindeki ilerleme modeli ölçümle doğrulanmadan sonuçlar üretim, büküm veya makine kontrol hesaplarına aktarılmaz. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
     </section>`;
 
   const rows = app.querySelector("[data-curve-points]");
