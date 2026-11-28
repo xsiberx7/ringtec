@@ -25,6 +25,8 @@ import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.j
 import{renderAboutScreen}from"./ui/about-screen.js";
 import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
+let activePanel = "home";
+let moduleHistoryEntry = false;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 renderPermanentModuleNavigation(document.querySelector("nav"));
 function panel(){return `
@@ -55,8 +57,9 @@ function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-dig
 function render(){app.innerHTML=panel();const form=document.querySelector("#roving-form"),mode=document.querySelector("#mode"),full=document.querySelector("#full"),remaining=document.querySelector("#remaining"),error=document.querySelector("#error"),out=document.querySelector("#results");
 const change=()=>{const rem=mode.value==="remaining";full.hidden=rem;remaining.hidden=!rem;full.querySelectorAll("input").forEach(x=>x.required=!rem);remaining.querySelectorAll("input").forEach(x=>x.required=rem);error.hidden=true;out.hidden=true;};mode.addEventListener("change",change);change();
 form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidden=true;try{const r=calculateRovingRuntime(engine,Object.fromEntries(new FormData(form).entries()));out.innerHTML=result(r);out.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});}
-function activatePanel(b){
+function renderPanel(b){
  if(!b)return false;
+ activePanel = b.dataset.panel;
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="about")renderAboutScreen(app);
  else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
@@ -84,7 +87,27 @@ function activatePanel(b){
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
  return true;
 }
+function activatePanel(b){
+ if(!b)return false;
+ const nextPanel = b.dataset.panel;
+ if(nextPanel === "home" && activePanel !== "home" && moduleHistoryEntry){
+  window.history.back();
+  return true;
+ }
+ if(nextPanel !== "home" && activePanel === "home" && !moduleHistoryEntry){
+  window.history.pushState({ringtexModuleOpen:true}, "", window.location.href);
+  moduleHistoryEntry = true;
+ }
+ return renderPanel(b);
+}
 function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);return b?activatePanel(b):false;}
+window.addEventListener("popstate",()=>{
+ moduleHistoryEntry = false;
+ if(activePanel !== "home"){
+  const homeButton=document.querySelector('nav [data-panel="home"]');
+  renderPanel(homeButton);
+ }
+});
 document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
 renderCalculationDashboardScreen(app,openPanel);
 
