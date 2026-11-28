@@ -150,7 +150,7 @@ test("CSV export neutralizes Unicode-whitespace-prefixed text formulas but prese
  const safeInput={...input,targetKg:102,fibres:[{name:" \u00a0@SUM(1,1)",percent:60},{name:"Viskon",percent:40}]};
  const safeResult={...result,scenarios:result.scenarios.map((item,index)=>({...item,requiredCopCount:1020,targetDifferenceKg:index===0?-4:-2,targetCanBeMet:false}))};
  const snapshot=createIntegratedScenarioSnapshot({name:"Güvenli",input:safeInput,result:safeResult});
- const injected={...snapshot,name:" \t=1+1"};
+ const injected={...snapshot,name:" \t=1+1",inputs:{...snapshot.inputs,fibreMix:[{name:" \u00a0@SUM(1,1)",percent:60},{name:"Viskon",percent:40}]}};
  const records=parseCsvRecords(createIntegratedScenarioCsv([injected]));
  assert.equal(records.length,2);
  assert.equal(records[0].length,33);
