@@ -45,8 +45,8 @@ const kotlinResolution = [
   "    }",
   "}",
   ""
-].join("\\n");
-if (!configured.includes("configurations.configureEach")) configured += "\\n" + kotlinResolution;
+].join("\n");
+if (!configured.includes("configurations.configureEach")) configured += "\n" + kotlinResolution;
 await writeFile(appGradlePath, configured, "utf8");
 const packagePath = config.appId.split(".").join("/");
 const testPath = join(root, "android", "app", "src", "androidTest", "java", packagePath, "MainActivityUiTest.java");
