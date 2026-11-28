@@ -508,3 +508,7 @@ nav button[data-panel="about"] { display:block; }
 .scenario-remove { min-height:40px; }
 .scenario-remove:focus-visible,#integrated-scenario-save:focus-visible,#integrated-scenario-export:focus-visible,.scenario-details summary:focus-visible { outline:3px solid var(--accent);outline-offset:3px; }
 @media(max-width:360px) { .scenario-detail-item { grid-template-columns:1fr;gap:3px; } }
+
+
+/* Stage 184 — compact, announced report preview summary. */
+.scenario-report-summary { margin:8px 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.78rem;line-height:1.5; }
