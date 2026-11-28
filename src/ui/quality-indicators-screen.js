@@ -94,7 +94,6 @@ export function renderQualityIndicatorsScreen(engine, app) {
           <article class="metric"><span>Ölçüm aralığı</span><strong>${fmt(range)}</strong></article>
           <article class="metric"><span>Ortalama değere göre bağıl aralık</span><strong>${fmt(relativeRange)} %</strong></article>
           <article class="metric"><span>Bin iğ-saat başına kopuş</span><strong>${fmt(breakRate)}</strong></article>
-        </div>
         </div>`;
       output.hidden = false;
     } catch (err) { error.textContent = err instanceof Error ? err.message : "Hesaplama yapılamadı."; error.hidden = false; }
