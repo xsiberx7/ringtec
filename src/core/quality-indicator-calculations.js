@@ -39,7 +39,7 @@ export function endBreakRatePerThousandSpindleHours(totalBreaks, activeSpindleCo
  */
 export function parseMeasurementSeriesText(text) {
   if (typeof text !== "string") throw new Error("Ölçüm serisi metin olarak girilmelidir.");
-  const lines = text.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   if (lines.length < 2) throw new Error("Ölçüm serisi en az iki satır içermelidir.");
   return lines.map((line, index) => positiveNumber(line, `Ölçüm ${index + 1}`));
 }
