@@ -101,17 +101,31 @@ const validateResult=(result,label)=>{
 const scenarioRow=s=>{
  if(!s||!validText(s.name)||!s.name.trim()||s.name.length>48||!s.inputs||typeof s.inputs!=="object"||!s.results||typeof s.results!=="object")throw new Error("CSV raporunda geçersiz senaryo bulundu.");
  const i=s.inputs;
- for(const key of ["rovingUnit","yarnUnit"])if(!validText(i[key]))throw new Error("CSV raporunda birim alanı geçersiz.");
+ for(const key of ["rovingUnit","yarnUnit"])if(!["tex","dtex","nm","ne"].includes(i[key]))throw new Error("CSV raporunda birim alanı geçersiz.");
  for(const key of ["rovingCount","rovingMassKg","yarnCount","elastanePercent","lossPercent","targetKg"])if(!validNumber(i[key]))throw new Error("CSV raporunda giriş alanı geçersiz: "+key+".");
  if(i.rovingCount<=0||i.rovingMassKg<=0||i.yarnCount<=0||i.targetKg<=0||i.elastanePercent<0||i.elastanePercent>100||i.lossPercent<0||i.lossPercent>100)throw new Error("CSV raporunda giriş değeri sınır dışında.");
  if(!Array.isArray(i.fibreMix)||i.fibreMix.length<1||i.fibreMix.length>4||i.fibreMix.some(f=>!f||!validText(f.name)||!f.name.trim()||!validNumber(f.percent)||f.percent<=0)||Math.abs(i.fibreMix.reduce((sum,f)=>sum+f.percent,0)-100)>1e-6)throw new Error("CSV raporunda elyaf karışımı geçersiz.");
  validateResult(s.results.elastaneFree,"Elastansız"); validateResult(s.results.elastaneIncluded,"Elastanlı");
+ const free=s.results.elastaneFree,included=s.results.elastaneIncluded;
+ const close=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+ const check=(condition,message)=>{if(!condition)throw new Error("CSV raporunda senaryo tutarsızlığı: "+message);};
+ check(close(free.elastaneMassKg,0),"elastansız sonuçta elastan kütlesi sıfır olmalıdır.");
+ for(const [label,r] of [["Elastansız",free],["Elastanlı",included]]){
+  check(close(r.finalYarnMassKg,r.sheathMassKg+r.elastaneMassKg),label+" kütle dengesi uyuşmuyor.");
+  check(close(r.targetDifferenceKg,r.finalYarnMassKg-i.targetKg),label+" hedef farkı uyuşmuyor.");
+  check(r.targetCanBeMet===(r.finalYarnMassKg+1e-9>=i.targetKg),label+" hedef durumu kütleyle uyuşmuyor.");
+  check(r.copCountAvailable===Math.floor(r.finalYarnMassKg*1000/r.netCopMassG),label+" mevcut kops sayısı uyuşmuyor.");
+  check(r.requiredCopCount===Math.ceil(i.targetKg*1000/r.netCopMassG),label+" gerekli kops sayısı uyuşmuyor.");
+ }
+ check(close(free.sheathMassKg,included.sheathMassKg),"iki senaryonun fitil kaynaklı kütleleri farklı.");
+ check(close(free.netCopMassG,included.netCopMassG),"iki senaryonun net kops kütleleri farklı.");
  let p=s.packageModel,ref=null,target=null;
  if(p!==null){
   if(!p||typeof p!=="object"||Array.isArray(p))throw new Error("CSV raporunda paket modeli geçersiz.");
   validateGeometry(p.referenceGeometry,"Referans paket"); validateGeometry(p.targetGeometry,"Hedef paket");
   for(const key of ["effectiveDensity","referenceVolumeCm3","targetVolumeCm3","estimatedNetCopMassG","referenceNetYarnMassG"])if(!validNumber(p[key])||p[key]<=0)throw new Error("CSV raporunda paket ölçüm alanı geçersiz: "+key+".");
   ref=p.referenceGeometry;target=p.targetGeometry;
+  if(!close(p.estimatedNetCopMassG,s.results.elastaneIncluded.netCopMassG))throw new Error("CSV raporunda paket modeli ve net kops kütlesi uyuşmuyor.");
  }
  const row=[s.name,i.rovingCount,i.rovingUnit,i.rovingMassKg,i.fibreMix.map(f=>f.name+" "+f.percent+"%").join("; "),i.yarnCount,i.yarnUnit,i.elastanePercent,i.lossPercent,i.targetKg,...geometryFields(ref),p?.referenceNetYarnMassG??"",...geometryFields(target),p?.effectiveDensity??"",p?.referenceVolumeCm3??"",p?.targetVolumeCm3??"",p?.estimatedNetCopMassG??"",s.results.elastaneFree.finalYarnMassKg,s.results.elastaneFree.yarnLengthKm,s.results.elastaneIncluded.finalYarnMassKg,s.results.elastaneIncluded.yarnLengthKm,s.results.elastaneIncluded.elastaneMassKg,s.results.elastaneIncluded.netCopMassG,s.results.elastaneIncluded.copCountAvailable,s.results.elastaneIncluded.requiredCopCount,s.results.elastaneIncluded.targetDifferenceKg,s.results.elastaneIncluded.targetCanBeMet?"Evet":"Hayır"];
  if(row.length!==csvHeaders.length)throw new Error("CSV raporunda sütun sayısı tutarsız.");
