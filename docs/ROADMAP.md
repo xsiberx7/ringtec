@@ -992,3 +992,8 @@ Refine scenario report validation to use one validated row set per serialization
 ## Stage 185 — scenario consistency and mobile accessibility
 
 Strengthen report validation with cross-field checks for elastane-free and elastane-included theoretical mass balance, target difference/status, whole-cop availability and required counts, shared base mass, shared cop mass, and measured-package mass consistency. Restrict report unit labels to the supported yarn-count systems. Correct the report-summary test contract to include both measured and manual counts. Improve the live-region boundary so assistive technology announces the compact report summary without treating the entire comparison table as a status message, and refine narrow-screen focus/detail behavior. Add malformed cross-field regression tests. Advance offline shell cache to v31. No operational machine settings, recipes, live controls or persistent factory records are introduced.
+
+
+## Stage 186 — CSV text safety and report integrity
+
+Expand spreadsheet-formula neutralization to Unicode whitespace and byte-order-mark prefixes while retaining the rule that numeric values (including negative differences) are never rewritten. Reject duplicate scenario names case-insensitively in report validation so exported comparisons remain unambiguous. Add regression coverage for Unicode/control-whitespace formula prefixes, exact 33-field parsed rows, BOM/CRLF output, numeric negative preservation and duplicate names. Correct the Stage 185 negative-target fixture so its required whole-cop count agrees with its hypothetical target and package mass. Advance offline shell cache to v32. No machine settings, recipes, live controls or persistent factory records are introduced.

@@ -78,7 +78,7 @@ export function createIntegratedScenarioSnapshot({name,input,result}){
 
 const csvCell=value=>{
  let text=String(value??"");
- if(typeof value==="string"&&/^[\t\r\n ]*[=+\-@]/.test(text))text="'"+text;
+ if(typeof value==="string"&&/^[\s\uFEFF]*[=+\-@]/u.test(text))text="'"+text;
  return '"'+text.replace(/"/g,'""')+'"';
 };
 const geometryFields=geometry=>geometry?[geometry.tubeDiameterMm,geometry.heightMm,geometry.bottomDiameterMm,geometry.topDiameterMm]:["","","",""];
@@ -135,6 +135,8 @@ const validatedRows=scenarios=>{
  if(!Array.isArray(scenarios)||scenarios.length===0)throw new Error("CSV raporu için en az bir senaryo gereklidir.");
  if(scenarios.length>8)throw new Error("CSV raporu en fazla 8 senaryo içerebilir.");
  const rows=scenarios.map(scenarioRow);
+ const names=scenarios.map(s=>s.name.trim().toLocaleLowerCase("tr-TR"));
+ if(new Set(names).size!==names.length)throw new Error("CSV raporunda senaryo adları benzersiz olmalıdır.");
  if(rows.some(row=>row.length!==csvHeaders.length))throw new Error("CSV raporunda satır ve başlık sütunları eşleşmiyor.");
  return rows;
 };

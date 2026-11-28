@@ -48,7 +48,7 @@ test("invalid scenario metrics are rejected",()=>{
 
 test("CSV export keeps a stable column count for measured and manual packages",()=>{
  const measuredInput={...input,targetKg:102,fibres:[{name:"+CMD",percent:60},{name:"Viskon",percent:40}]};
- const measuredResult={...result,scenarios:result.scenarios.map((item,index)=>({...item,requiredCopCount:11,targetDifferenceKg:index===0?-4:-2,targetCanBeMet:false}))};
+ const measuredResult={...result,scenarios:result.scenarios.map((item,index)=>({...item,requiredCopCount:1020,targetDifferenceKg:index===0?-4:-2,targetCanBeMet:false}))};
  const measured=createIntegratedScenarioSnapshot({name:"=SUM(A1:A2)",input:measuredInput,result:measuredResult});
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
  const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
@@ -144,4 +144,25 @@ test("report validation rejects inconsistent measured package mass",()=>{
 test("report validation rejects unsupported yarn unit labels",()=>{
  const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,inputs:{...snapshot.inputs,yarnUnit:"custom"}}]),/birim alanı geçersiz/);
+});
+
+test("CSV export neutralizes Unicode-whitespace-prefixed text formulas but preserves numeric negatives",()=>{
+ const safeInput={...input,targetKg:102,fibres:[{name:" \u00a0@SUM(1,1)",percent:60},{name:"Viskon",percent:40}]};
+ const safeResult={...result,scenarios:result.scenarios.map((item,index)=>({...item,requiredCopCount:1020,targetDifferenceKg:index===0?-4:-2,targetCanBeMet:false}))};
+ const snapshot=createIntegratedScenarioSnapshot({name:"Güvenli",input:safeInput,result:safeResult});
+ const injected={...snapshot,name:" \t=1+1",inputs:{...snapshot.inputs,fibreMix:[{name:" \u00a0@SUM(1,1)",percent:60},{name:"Viskon",percent:40}]}};
+ const records=parseCsvRecords(createIntegratedScenarioCsv([injected]));
+ assert.equal(records.length,2);
+ assert.equal(records[0].length,33);
+ assert.equal(records[1][0],"' \t=1+1");
+ assert.equal(records[1][4],"' \u00a0@SUM(1,1) 60%; Viskon 40%");
+ assert.equal(records[1][31],"-2");
+ assert.ok(createIntegratedScenarioCsv([injected]).startsWith("\uFEFF"));
+ assert.ok(createIntegratedScenarioCsv([injected]).includes("\r\n"));
+});
+test("CSV report rejects duplicate scenario names without changing case",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"Deneme",input,result});
+ const duplicate={...snapshot,name:"deneme"};
+ assert.throws(()=>validateIntegratedScenarioReport([snapshot,duplicate]),/adları benzersiz/);
+ assert.throws(()=>createIntegratedScenarioCsv([snapshot,duplicate]),/adları benzersiz/);
 });
