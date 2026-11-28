@@ -911,3 +911,17 @@ Extend the K 48 phone screen with a source-bound technical reference table from 
 ## Stage 224 — K 46 official HPS 25 spindle component reference
 
 Add the official Rieter HPS 25 spindle brochure as a separate, source-qualified K 46 component reference. Record only the brochure's HPS 25 component data (Ne 20 and finer application, up to 25,000 rpm component speed, 18.5 mm wharve, DUI 18/20, tube length up to 230 mm) and its explicit K 46 compatibility listing. Clearly distinguish component maximum speed from complete-machine rated speed and distinguish model-family compatibility from proof of the spindle installed on a specific serial-numbered machine. Keep K 46 status PARTIAL_SOURCE_DATA; do not enable machine-specific calculations, create presets, or infer a K 46 speed limit. Add regression tests and preserve all K 46/K 48 source records.
+
+## Stage 168 — raw measurement-series summary
+
+Add a deterministic helper for directly entered same-unit laboratory measurement series. It reports sample count, arithmetic mean, sample standard deviation (n−1), minimum, maximum, range and CV%. Require at least two positive finite values, freeze the result, and test valid and invalid inputs. This is a standalone arithmetic summary; it does not classify quality or create records.
+
+
+## Stage 169 — raw measurement series in quality screen
+
+Connect the Stage 168 same-unit measurement-series statistics to the existing RING quality measurement screen. Accept one positive finite value per line, support Turkish decimal commas, and show sample count, mean, sample standard deviation (n−1), min/max, range and CV% as a separate optional summary. Keep the existing manually entered mean/standard-deviation workflow and scalar engine calculations unchanged. An empty series leaves existing results unchanged; a supplied series must contain at least two valid values. This is a transient calculation only: no quality classification, acceptance threshold, persisted quality record, machine inference or factory integration.
+
+
+## Stage 170 — independent raw measurement-series summary
+
+Give the optional raw measurement-series field its own action and result region so users can calculate series statistics without completing the unrelated yarn-count, twist, CV, or end-break input fields. Keep the main scalar calculation flow unchanged and keep the series summary transient. Show a dedicated validation message for invalid series input, preserve the entered text after errors, and correct the helper JSDoc placement. No quality classification, acceptance decision, persistence, machine inference or factory integration.
