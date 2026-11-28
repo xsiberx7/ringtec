@@ -26,7 +26,7 @@ export function calculateTwistResults(engine, raw) {
   ];
   const delivery = traces[5].value;
   const reverseTwist = engine.run("ring.twist.from-speed", { spindleRpm: effectiveSpindleRpm, deliverySpeedMMin: delivery });
-  const reverseDelivery = engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: reverseTwist.value });
+  const reverseDelivery = engine.run("ring.delivery.from-twist", { spindleRpm: effectiveSpindleRpm, twistTpm: reverseTwist.value });
   const reconstructedRpm = delivery * values.twistTpm;
   const closure = Object.freeze({
     twistTpmDifference: reverseTwist.value - values.twistTpm,
