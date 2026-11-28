@@ -1,6 +1,8 @@
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
 import { positiveNumber } from "../core/validators.js";
+import { calculateSpindleSpeedProfile } from "../core/spindle-speed-profile.js";
+import { spindleSpeedProfileFields, renderSpindleSpeedProfileSummary } from "./spindle-speed-profile.js";
 
 export function renderRingKinematicsScreen(engine, app) {
   app.innerHTML = `
@@ -12,6 +14,7 @@ export function renderRingKinematicsScreen(engine, app) {
       <label>Bilezik nominal çapı (mm)<input name="ringDiameterMm" inputmode="decimal" placeholder="Ölçülen / dokümandaki çap" required></label>
       <label>İğ devri (dev/dak · RPM)<input name="spindleRpm" inputmode="decimal" placeholder="Girilen iğ devri" required></label>
     </div></fieldset>
+    ${spindleSpeedProfileFields()}
     <button class="primary" type="submit">Bilezik ve iğ değerlerini hesapla</button>
     <p id="ring-kinematics-error" class="error" role="alert" hidden></p>
   </form>
@@ -27,13 +30,16 @@ export function renderRingKinematicsScreen(engine, app) {
     output.hidden = true;
     try {
       const raw = Object.fromEntries(new FormData(form).entries());
-      const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, positiveNumber(value, key === "ringDiameterMm" ? "Bilezik çapı" : "İğ devri")]));
+      const values = { ringDiameterMm: positiveNumber(raw.ringDiameterMm, "Bilezik çapı"), spindleRpm: positiveNumber(raw.spindleRpm, "İğ devri") };
+      const spindleProfile = calculateSpindleSpeedProfile(raw, values.spindleRpm);
+      if (spindleProfile) values.spindleRpm = spindleProfile.averageSpindleRpm;
       const circumference = engine.run("ring.kinematics.circumference", { ringDiameterMm: values.ringDiameterMm }).value;
       const frequency = engine.run("ring.kinematics.spindle-frequency", { spindleRpm: values.spindleRpm }).value;
       const angularVelocity = engine.run("ring.kinematics.angular-velocity", { spindleRpm: values.spindleRpm }).value;
       const referenceSpeed = engine.run("ring.kinematics.reference-peripheral-speed", values).value;
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Bilezik ve iğ kinematiği</h3></div><span class="pill">Teorik referans</span></div>
+        ${renderSpindleSpeedProfileSummary(spindleProfile, fmt)}
         <div class="results-grid">
           <article class="metric featured"><span>Bilezik çapında referans çevresel hız</span><strong>${fmt(referenceSpeed)} m/s</strong><small>Gerçek kopça hızı değildir</small></article>
           <article class="metric"><span>Bilezik çevresi</span><strong>${fmt(circumference)} m</strong></article>
