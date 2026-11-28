@@ -45,5 +45,5 @@ test("offline install metadata describes the RINGTEX calculation application", a
 
 test("service worker cache version advances when shipped app-shell resources change", async () => {
   const source = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  assert.match(source, /const CACHE_NAME = "ringtex-offline-v18"/);
+  assert.match(source, /const CACHE_NAME = "ringtex-offline-v19"/);
 });
