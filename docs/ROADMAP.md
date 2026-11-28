@@ -987,3 +987,8 @@ Add an accessible per-scenario detail disclosure that exposes the full input ass
 ## Stage 184 — CSV record integrity and report preview
 
 Refine scenario report validation to use one validated row set per serialization pass, reject malformed nested result objects and impossible negative elastane mass, and return measured/manual scenario counts alongside stable row/column dimensions. Show the report dimensions above the saved-scenario comparison so users can inspect export scope before downloading. Add a small CSV record parser in tests to verify exact 33-field rows when quoted delimiters and embedded newlines are present, plus summary and malformed-result tests. Advance offline shell cache to v30. Scenario storage remains in-session only; no operational machine settings or live control are added.
+
+
+## Stage 185 — scenario consistency and mobile accessibility
+
+Strengthen report validation with cross-field checks for elastane-free and elastane-included theoretical mass balance, target difference/status, whole-cop availability and required counts, shared base mass, shared cop mass, and measured-package mass consistency. Restrict report unit labels to the supported yarn-count systems. Correct the report-summary test contract to include both measured and manual counts. Improve the live-region boundary so assistive technology announces the compact report summary without treating the entire comparison table as a status message, and refine narrow-screen focus/detail behavior. Add malformed cross-field regression tests. Advance offline shell cache to v31. No operational machine settings, recipes, live controls or persistent factory records are introduced.
