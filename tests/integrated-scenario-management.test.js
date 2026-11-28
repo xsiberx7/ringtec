@@ -77,7 +77,7 @@ test("report validation returns stable dimensions and measured-package count",()
 });
 test("report validation rejects malformed nested result, blend and package geometry",()=>{
  const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
- assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,yarnLengthKm:NaN}}]),/sonuç alanı geçersiz/);
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,yarnLengthKm:NaN}}}]),/sonuç alanı geçersiz/);
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,inputs:{...snapshot.inputs,fibreMix:[{name:"Pamuk",percent:60}]}}]),/elyaf karışımı geçersiz/);
  assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,packageModel:{...snapshot.packageModel,targetGeometry:{...snapshot.packageModel.targetGeometry,topDiameterMm:0}}]),/geometrisi geçersiz/);
 });
