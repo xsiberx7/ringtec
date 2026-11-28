@@ -1,0 +1,174 @@
+const DEFAULT_POINTS = Object.freeze([
+  Object.freeze({ positionMm: 14, speedPercent: 90 }),
+  Object.freeze({ positionMm: 25, speedPercent: 94 }),
+  Object.freeze({ positionMm: 45, speedPercent: 97 }),
+  Object.freeze({ positionMm: 70, speedPercent: 100 }),
+  Object.freeze({ positionMm: 165, speedPercent: 98 }),
+  Object.freeze({ positionMm: 175, speedPercent: 85 })
+]);
+
+const MAX_POSITION_MM = 175;
+const MIN_SPEED_PERCENT = 60;
+const MAX_SPEED_PERCENT = 100;
+const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+}
+
+export function validateSpindleCurvePoints(points) {
+  if (!Array.isArray(points) || points.length < 2 || points.length > 40) {
+    throw new Error("Eğri en az 2, en fazla 40 noktadan oluşmalıdır.");
+  }
+  const normalized = points.map((point, index) => {
+    const positionMm = Number(point?.positionMm);
+    const speedPercent = Number(point?.speedPercent);
+    if (!Number.isFinite(positionMm) || positionMm < 0 || positionMm > MAX_POSITION_MM) {
+      throw new Error(`${index + 1}. noktanın konumu 0–175 mm arasında olmalıdır.`);
+    }
+    if (!Number.isFinite(speedPercent) || speedPercent < MIN_SPEED_PERCENT || speedPercent > MAX_SPEED_PERCENT) {
+      throw new Error(`${index + 1}. noktanın devir yüzdesi %60–%100 arasında olmalıdır.`);
+    }
+    return Object.freeze({ positionMm, speedPercent });
+  }).sort((a, b) => a.positionMm - b.positionMm);
+  for (let index = 1; index < normalized.length; index += 1) {
+    if (normalized[index].positionMm <= normalized[index - 1].positionMm) {
+      throw new Error("Her eğri noktasının konumu farklı olmalıdır.");
+    }
+  }
+  return Object.freeze(normalized);
+}
+
+export function calculateSpindleCurveSummary(points) {
+  const curve = validateSpindleCurvePoints(points);
+  let areaPercentMm = 0;
+  for (let index = 1; index < curve.length; index += 1) {
+    const previous = curve[index - 1];
+    const current = curve[index];
+    areaPercentMm += (current.positionMm - previous.positionMm)
+      * (previous.speedPercent + current.speedPercent) / 2;
+  }
+  const spanMm = curve.at(-1).positionMm - curve[0].positionMm;
+  return Object.freeze({
+    pointCount: curve.length,
+    startPositionMm: curve[0].positionMm,
+    endPositionMm: curve.at(-1).positionMm,
+    meanSpeedPercentByPosition: areaPercentMm / spanMm,
+    scope: "MANUAL_REFERENCE_CURVE"
+  });
+}
+
+function chart(points) {
+  const x = position => 48 + position / MAX_POSITION_MM * 340;
+  const y = speed => 190 - (speed - MIN_SPEED_PERCENT) / (MAX_SPEED_PERCENT - MIN_SPEED_PERCENT) * 150;
+  const polyline = points.map(point => `${x(point.positionMm)},${y(point.speedPercent)}`).join(" ");
+  const horizontal = [60, 70, 80, 90, 100].map(value => `
+    <line x1="48" y1="${y(value)}" x2="388" y2="${y(value)}" stroke="currentColor" opacity=".2" stroke-dasharray="3 3"/>
+    <text x="40" y="${y(value) + 4}" text-anchor="end" font-size="10" fill="currentColor">${value}%</text>`).join("");
+  const vertical = [0, 25, 50, 75, 100, 125, 150, 175].map(value => `
+    <line x1="${x(value)}" y1="40" x2="${x(value)}" y2="190" stroke="currentColor" opacity=".12"/>
+    <text x="${x(value)}" y="207" text-anchor="middle" font-size="9" fill="currentColor">${value}</text>`).join("");
+  const markers = points.map(point => `
+    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="4.5" fill="#2696df" stroke="white" stroke-width="1.5"/>`).join("");
+  return `<svg viewBox="0 0 410 225" role="img" aria-label="Manuel devir eğrisi grafiği" width="100%">
+    ${horizontal}${vertical}
+    <line x1="48" y1="40" x2="48" y2="190" stroke="currentColor"/>
+    <line x1="48" y1="190" x2="388" y2="190" stroke="currentColor"/>
+    <polyline points="${polyline}" fill="none" stroke="#2696df" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${markers}
+    <text x="218" y="222" font-size="10" text-anchor="middle" fill="currentColor">Konum (mm)</text>
+  </svg>`;
+}
+
+function renderRows(points) {
+  return points.map((point, index) => `
+    <div class="spindle-curve-row" data-curve-row data-index="${index}">
+      <label>Nokta ${index + 1} – Konum (mm)
+        <input type="number" min="0" max="175" step="0.1" data-position value="${point.positionMm}" aria-label="Nokta ${index + 1} konumu milimetre">
+      </label>
+      <label>Devir (%)
+        <input type="number" min="60" max="100" step="0.1" data-speed value="${point.speedPercent}" aria-label="Nokta ${index + 1} devir yüzdesi">
+      </label>
+      <button type="button" class="secondary-button" data-remove-point aria-label="Nokta ${index + 1} sil" ${points.length <= 2 ? "disabled" : ""}>Sil</button>
+    </div>`).join("");
+}
+
+export function renderSpindleCurveEditorScreen(app) {
+  if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
+  let points = DEFAULT_POINTS.map(point => ({ ...point }));
+  app.innerHTML = `
+    <section class="panel spindle-curve-editor">
+      <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
+      <p class="intro">Makine grafiğindeki konum ve devir yüzdesi noktalarını elle girin. Noktalar konuma göre sıralanır ve grafik anında güncellenir.</p>
+      <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
+      <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
+      <p class="hint">Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
+      <div class="spindle-curve-points" data-curve-points>${renderRows(points)}</div>
+      <div class="spindle-curve-actions">
+        <button type="button" class="secondary-button" data-add-point>+ Nokta ekle</button>
+        <button type="button" class="secondary-button" data-reset-curve>İlk değerlere dön</button>
+      </div>
+      <p class="error" data-curve-error role="alert" hidden></p>
+      <section class="results" data-curve-summary aria-live="polite"></section>
+      <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Yatay eksenin gerçek makine hareketiyle ilişkisi ve eğrinin zaman/devire dönüşümü doğrulanmadan sonuçlar üretim, büküm veya makine kontrol hesaplarına aktarılmaz. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
+    </section>`;
+
+  const rows = app.querySelector("[data-curve-points]");
+  const draw = () => {
+    rows.innerHTML = renderRows(points);
+    app.querySelector("[data-curve-chart]").innerHTML = chart(points);
+    const summary = calculateSpindleCurveSummary(points);
+    app.querySelector("[data-curve-summary]").innerHTML = `
+      <div class="result-heading"><div><p class="eyebrow">EĞRİ ÖZETİ</p><h3>Geçerli referans eğrisi</h3></div><span class="pill">${summary.pointCount} nokta</span></div>
+      <div class="results-grid">
+        <article class="metric"><span>Başlangıç konumu</span><strong>${numberFormat.format(summary.startPositionMm)} mm</strong></article>
+        <article class="metric"><span>Bitiş konumu</span><strong>${numberFormat.format(summary.endPositionMm)} mm</strong></article>
+        <article class="metric featured"><span>Konuma göre ortalama devir yüzdesi</span><strong>%${numberFormat.format(summary.meanSpeedPercentByPosition)}</strong><small>Zaman ağırlıklı ortalama değildir.</small></article>
+      </div>`;
+  };
+  const readRows = () => Array.from(rows.querySelectorAll("[data-curve-row]")).map(row => ({
+    positionMm: row.querySelector("[data-position]").value,
+    speedPercent: row.querySelector("[data-speed]").value
+  }));
+  rows.addEventListener("change", () => {
+    const error = app.querySelector("[data-curve-error]");
+    try {
+      points = validateSpindleCurvePoints(readRows()).map(point => ({ ...point }));
+      error.hidden = true;
+      draw();
+    } catch (issue) {
+      error.textContent = issue.message;
+      error.hidden = false;
+    }
+  });
+  rows.addEventListener("click", event => {
+    const button = event.target.closest("[data-remove-point]");
+    if (!button || points.length <= 2) return;
+    const index = Number(button.closest("[data-curve-row]").dataset.index);
+    points.splice(index, 1);
+    draw();
+  });
+  app.querySelector("[data-add-point]").addEventListener("click", () => {
+    if (points.length >= 40) {
+      const error = app.querySelector("[data-curve-error]");
+      error.textContent = "En fazla 40 nokta eklenebilir.";
+      error.hidden = false;
+      return;
+    }
+    const used = new Set(points.map(point => point.positionMm));
+    let positionMm = 0;
+    while (used.has(positionMm) && positionMm <= MAX_POSITION_MM) positionMm += 0.5;
+    if (positionMm > MAX_POSITION_MM) return;
+    points.push({ positionMm, speedPercent: 95 });
+    points = validateSpindleCurvePoints(points).map(point => ({ ...point }));
+    draw();
+  });
+  app.querySelector("[data-reset-curve]").addEventListener("click", () => {
+    points = DEFAULT_POINTS.map(point => ({ ...point }));
+    app.querySelector("[data-curve-error]").hidden = true;
+    draw();
+  });
+  draw();
+}
