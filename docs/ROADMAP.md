@@ -911,3 +911,7 @@ Extend the K 48 phone screen with a source-bound technical reference table from 
 ## Stage 224 — K 46 official HPS 25 spindle component reference
 
 Add the official Rieter HPS 25 spindle brochure as a separate, source-qualified K 46 component reference. Record only the brochure's HPS 25 component data (Ne 20 and finer application, up to 25,000 rpm component speed, 18.5 mm wharve, DUI 18/20, tube length up to 230 mm) and its explicit K 46 compatibility listing. Clearly distinguish component maximum speed from complete-machine rated speed and distinguish model-family compatibility from proof of the spindle installed on a specific serial-numbered machine. Keep K 46 status PARTIAL_SOURCE_DATA; do not enable machine-specific calculations, create presets, or infer a K 46 speed limit. Add regression tests and preserve all K 46/K 48 source records.
+
+## Stage 168 — raw measurement-series summary
+
+Add a deterministic helper for directly entered same-unit laboratory measurement series. It reports sample count, arithmetic mean, sample standard deviation (n−1), minimum, maximum, range and CV%. Require at least two positive finite values, freeze the result, and test valid and invalid inputs. This is a standalone arithmetic summary; it does not classify quality or create records.

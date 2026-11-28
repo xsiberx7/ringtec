@@ -33,3 +33,26 @@ test("quality indicators are registered as scalar canonical engine calculations"
   assert.equal(engine.run("ring.quality.end-break-rate", { totalBreaks: 180, activeSpindleCount: 1800, runningHours: 10 }).value, 10);
   assert.throws(() => engine.run("ring.quality.end-break-rate", { totalBreaks: 180, activeSpindleCount: 1800, runningHours: 10, extra: 1 }), /Unknown inputs/);
 });
+
+test("measurement-series summary calculates sample statistics for entered values", async () => {
+  const { summarizeMeasurementSeries } = await import("../src/core/quality-indicator-calculations.js");
+  const result = summarizeMeasurementSeries([10, 12, 14]);
+  assert.equal(result.sampleCount, 3);
+  assert.equal(result.mean, 12);
+  assert.equal(result.sampleStandardDeviation, 2);
+  assert.equal(result.minValue, 10);
+  assert.equal(result.maxValue, 14);
+  assert.equal(result.range, 4);
+  assert.ok(Math.abs(result.coefficientOfVariationPercent - (2 / 12 * 100)) < 1e-12);
+  assert.ok(Object.isFrozen(result));
+});
+
+test("measurement-series summary rejects insufficient, non-array and non-positive values", async () => {
+  const { summarizeMeasurementSeries } = await import("../src/core/quality-indicator-calculations.js");
+  assert.throws(() => summarizeMeasurementSeries([]));
+  assert.throws(() => summarizeMeasurementSeries([5]));
+  assert.throws(() => summarizeMeasurementSeries("5,6"));
+  assert.throws(() => summarizeMeasurementSeries([5, 0]));
+  assert.throws(() => summarizeMeasurementSeries([5, -1]));
+  assert.throws(() => summarizeMeasurementSeries([5, NaN]));
+});
