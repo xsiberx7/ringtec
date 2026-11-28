@@ -1,4 +1,5 @@
 import { calculateKopsFillSimulation, calibrateEffectivePackageDensity } from "../core/kops-fill-simulation.js";
+import { analyzeKopsMeasurementSeries } from "../core/kops-measurement-analysis.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const fmt = value => nf.format(value);
@@ -53,6 +54,12 @@ export function renderKopsFillSimulationScreen(app) {
         <p id="kops-fill-error" class="error" role="alert" hidden></p>
       </form>
       <section id="kops-fill-results" class="results" aria-live="polite" hidden></section>
+      <hr><h3>Ölçüm serisi karşılaştırması</h3><p class="hint">En az iki örnek için teorik tahmin ve ölçüm değerlerini karşılaştırın. Aynı ölçü birimini kullanın.</p><form id="kops-series-form" novalidate><div class="grid">
+        <label>Örnek 1 tahmin<input name="p1" inputmode="decimal"></label><label>Örnek 1 ölçüm<input name="m1" inputmode="decimal"></label>
+        <label>Örnek 2 tahmin<input name="p2" inputmode="decimal"></label><label>Örnek 2 ölçüm<input name="m2" inputmode="decimal"></label>
+        <label>Örnek 3 tahmin (isteğe bağlı)<input name="p3" inputmode="decimal"></label><label>Örnek 3 ölçüm<input name="m3" inputmode="decimal"></label>
+        <label>Örnek 4 tahmin (isteğe bağlı)<input name="p4" inputmode="decimal"></label><label>Örnek 4 ölçüm<input name="m4" inputmode="decimal"></label>
+      </div><button class="secondary" type="submit">Ölçüm farklarını analiz et</button><p id="kops-series-error" class="error" role="alert" hidden></p></form><section id="kops-series-results" class="results" aria-live="polite" hidden></section>
       <p class="disclaimer">Teorik model: sabit büküm, çevrim boyunca doğrusal hızlanma/yavaşlama, homojen efektif paket yoğunluğu ve doğrusal konik zarf varsayar. Gerçek sarım dağılımı, iplik sıkışması, traverse profili ve bobin yüzeyindeki yerel yoğunluk farklılıkları ayrıca ölçümle kalibre edilmelidir. Makine kontrolü veya ayar önerisi değildir.</p>
     </section>`;
   const calibrationForm = app.querySelector("#kops-density-calibration-form");
@@ -75,7 +82,7 @@ export function renderKopsFillSimulationScreen(app) {
       calibrationError.hidden = false;
     }
   });
-  form.addEventListener("submit", event => {
+  const seriesForm = app.querySelector("#kops-series-form");\n  const seriesError = app.querySelector("#kops-series-error");\n  const seriesOutput = app.querySelector("#kops-series-results");\n  seriesForm.addEventListener("submit", event => { event.preventDefault(); seriesError.hidden=true; seriesOutput.hidden=true; try { const entries=new FormData(seriesForm); const samples=[]; for(let i=1;i<=4;i++){const predicted=String(entries.get("p"+i)||"").trim(), measured=String(entries.get("m"+i)||"").trim(); if(predicted||measured){if(!predicted||!measured) throw new Error("Her örnekte tahmin ve ölçüm birlikte girilmelidir."); samples.push({predicted,measured});}} const r=analyzeKopsMeasurementSeries(samples); seriesOutput.innerHTML="<div class=\"results-grid\"><article class=\"metric featured\"><span>Ortalama mutlak hata (MAE)</span><strong>"+fmt(r.mae)+"</strong></article><article class=\"metric\"><span>İşaretli ortalama fark (bias)</span><strong>"+fmt(r.bias)+"</strong></article><article class=\"metric\"><span>RMSE</span><strong>"+fmt(r.rmse)+"</strong></article><article class=\"metric\"><span>MAPE</span><strong>"+fmt(r.mape)+"%</strong></article><article class=\"metric\"><span>En büyük mutlak hata</span><strong>"+fmt(r.maxAbsoluteError)+"</strong></article></div><p class=\"hint\">"+r.sampleCount+" örnek analiz edildi. "+r.note+"</p>"; seriesOutput.hidden=false;}catch(cause){seriesError.textContent=cause instanceof Error?cause.message:"Analiz yapılamadı.";seriesError.hidden=false;} });\n  form.addEventListener("submit", event => {
     event.preventDefault();
     error.hidden = true;
     output.hidden = true;
