@@ -10,7 +10,7 @@ test("KOPS center exposes the conical fill simulation as a dedicated tab", async
 
 test("offline shell includes the simulation core and screen with a new cache version", async () => {
   const source = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  assert.match(source, /ringtex-offline-v20/);
+  assert.match(source, /ringtex-offline-v21/);
   assert.match(source, /\.\/src\/core\/kops-fill-simulation\.js/);
   assert.match(source, /\.\/src\/ui\/kops-fill-simulation-screen\.js/);
 });
