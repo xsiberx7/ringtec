@@ -124,7 +124,8 @@ function renderRows(points) {
 export function renderSpindleCurveEditorScreen(app, options = {}) {
   if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
   const onCurveChange = typeof options.onCurveChange === "function" ? options.onCurveChange : () => {};
-  let points = DEFAULT_POINTS.map(point => ({ ...point }));
+  const startingPoints = options.initialPoints ?? DEFAULT_POINTS;
+  let points = validateSpindleCurvePoints(startingPoints).map(point => ({ ...point }));
   app.innerHTML = `
     <section class="panel spindle-curve-editor">
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
