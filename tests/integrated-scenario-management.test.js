@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createIntegratedScenarioSnapshot,createIntegratedScenarioCsv} from "../src/core/integrated-scenario-management.js";
+import {createIntegratedScenarioSnapshot,createIntegratedScenarioCsv,validateIntegratedScenarioReport} from "../src/core/integrated-scenario-management.js";
 const input={rovingCount:2,rovingUnit:"nm",rovingMassKg:100,fibres:[{name:"Pamuk",percent:60},{name:"Viskon",percent:40}],yarnCount:20,yarnUnit:"ne",elastanePercent:2,lossPercent:1,targetKg:80,referencetubeDiameterMm:35,referenceheightMm:150,referencebottomDiameterMm:70,referencetopDiameterMm:78,referenceNetYarnMassG:100,targettubeDiameterMm:35,targetheightMm:150,targetbottomDiameterMm:70,targettopDiameterMm:78};
 const result={packageModel:{calibration:{effectiveDensity:0.42,yarnVolumeCm3:119.04},targetVolumeCm3:238.08,estimatedNetCopMassG:100},scenarios:[
  {type:"elastansız",finalYarnMassKg:98,sheathMassKg:98,elastaneMassKg:0,yarnLengthKm:4900,netCopMassG:100,copCountAvailable:980,requiredCopCount:800,targetDifferenceKg:18,targetCanBeMet:true,totalDraftRatio:2.5},
@@ -67,7 +67,6 @@ test("CSV export rejects empty, oversized and malformed scenario collections",()
  assert.throws(()=>createIntegratedScenarioCsv([{name:"Eksik"}]),/geçersiz senaryo/);
 });
 
-import {validateIntegratedScenarioReport} from "../src/core/integrated-scenario-management.js";
 test("report validation returns stable dimensions and measured-package count",()=>{
  const measured=createIntegratedScenarioSnapshot({name:"Ölçümlü",input,result});
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
@@ -85,4 +84,43 @@ test("CSV report handles quotes, delimiters and newlines without changing column
  const csv=createIntegratedScenarioCsv([snapshot]);
  assert.ok(csv.includes('"Deneme; ""A""\nİkinci satır"'));
  assert.ok(csv.includes('"Pamuk; ""A"" 60%; Viskon 40%"'));
+});
+
+const parseCsvRecords=csv=>{
+ const source=csv.replace(/^\uFEFF/,"");
+ const records=[];let row=[],field="",quoted=false;
+ for(let i=0;i<source.length;i++){
+  const ch=source[i];
+  if(quoted){
+   if(ch==='"'&&source[i+1]==='"'){field+='"';i++;}
+   else if(ch==='"')quoted=false;
+   else field+=ch;
+  }else if(ch==='"')quoted=true;
+  else if(ch===";"){row.push(field);field="";}
+  else if(ch==="\r"&&source[i+1]==="\n"){row.push(field);records.push(row);row=[];field="";i++;}
+  else field+=ch;
+ }
+ if(quoted)throw new Error("CSV tırnak kapanışı eksik.");
+ row.push(field);records.push(row);
+ return records;
+};
+test("CSV records parse to exactly 33 fields with quoted separators and multiline cells",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:'Deneme; "A"\nİkinci satır',input:{...input,fibres:[{name:'Pamuk; "A"',percent:60},{name:"Viskon",percent:40}]},result});
+ const records=parseCsvRecords(createIntegratedScenarioCsv([snapshot]));
+ assert.equal(records.length,2);
+ assert.equal(records[0].length,33);
+ assert.ok(records.every(row=>row.length===33));
+ assert.equal(records[1][0],'Deneme; "A"\nİkinci satır');
+ assert.equal(records[1][4],'Pamuk; "A" 60%; Viskon 40%');
+});
+test("report summary distinguishes measured and manual scenarios",()=>{
+ const measured=createIntegratedScenarioSnapshot({name:"Ölçümlü",input,result});
+ const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
+ const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
+ assert.deepEqual(validateIntegratedScenarioReport([measured,manual]),{scenarioCount:2,columnCount:33,rowCount:3,dataRowCount:2,measuredGeometryCount:1,manualGeometryCount:1});
+});
+test("CSV report rejects non-object result and negative elastane mass",()=>{
+ const snapshot=createIntegratedScenarioSnapshot({name:"A",input,result});
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:null}}]),/sonuç nesnesi geçersiz/);
+ assert.throws(()=>validateIntegratedScenarioReport([{...snapshot,results:{...snapshot.results,elastaneIncluded:{...snapshot.results.elastaneIncluded,elastaneMassKg:-1}}]),/elastan kütlesi negatif olamaz/);
 });
