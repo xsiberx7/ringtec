@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v22";
+const CACHE_NAME = "ringtex-offline-v23";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -60,6 +60,7 @@ const APP_SHELL = [
   "./src/core/spindle-speed-profile.js",
   "./src/core/kops-fill-simulation.js",
   "./src/core/kops-measurement-analysis.js",
+  "./src/core/integrated-roving-to-cop-simulation.js",
   "./src/core/target-production-calculations.js",
   "./src/core/units.js",
   "./src/core/validators.js",
@@ -81,6 +82,7 @@ const APP_SHELL = [
   "./src/ui/input-validation.js",
   "./src/ui/kops-center-screen.js",
   "./src/ui/kops-fill-simulation-screen.js",
+  "./src/ui/integrated-roving-to-cop-simulation-screen.js",
   "./src/ui/quality-indicators-screen.js",
   "./src/ui/production-time-loss-screen.js",
   "./src/ui/quality-validation.js",
