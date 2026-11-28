@@ -51,7 +51,7 @@ test("CSV export keeps a stable column count for measured and manual packages",(
  const manualInput={...input,referencetubeDiameterMm:"",referenceheightMm:"",referencebottomDiameterMm:"",referencetopDiameterMm:"",referenceNetYarnMassG:"",targettubeDiameterMm:"",targetheightMm:"",targetbottomDiameterMm:"",targettopDiameterMm:""};
  const manual=createIntegratedScenarioSnapshot({name:"Manuel",input:manualInput,result:manualResult});
  const csv=createIntegratedScenarioCsv([measured,manual]);
- const lines=csv.replace(/^\\uFEFF/,"").split("\\r\\n");
+ const lines=csv.replace(/^\uFEFF/,"").split("\r\n");
  assert.equal(lines.length,3);
  const counts=lines.map(line=>(line.match(/;/g)||[]).length);
  assert.ok(counts.every(count=>count===counts[0]));
