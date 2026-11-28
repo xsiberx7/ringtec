@@ -2,6 +2,7 @@ import{shouldRegisterServiceWorker}from"./core/platform-runtime.js";
 import{createRieterRingCalculationEngine}from"./core/rieter-ring-calculation-engine.js";
 import{renderPermanentModuleNavigation}from"./app/module-catalog.js";
 import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
+import{spindleSpeedProfileFields,renderSpindleSpeedProfileSummary}from"./ui/spindle-speed-profile.js";
 import{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
 import{renderElastaneAdvancedScreen}from"./ui/elastane-advanced-screen.js";
 import{renderHalfCopYieldScreen}from"./ui/half-cop-yield-screen.js";
@@ -25,6 +26,8 @@ import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.j
 import{renderAboutScreen}from"./ui/about-screen.js";
 import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
+let activePanel = "home";
+let moduleHistoryEntry = false;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 renderPermanentModuleNavigation(document.querySelector("nav"));
 function panel(){return `
@@ -42,11 +45,13 @@ function panel(){return `
 <label>İğ devri (dev/dak)<input name="spindleRpm" inputmode="decimal" placeholder="İğ devri" required></label><label>Büküm (TPM)<input name="twistTpm" inputmode="decimal" placeholder="Tur/metre" required></label>
 <label>Makinenin toplam iğ sayısı<input name="machineSpindleCount" type="number" min="1" step="1" placeholder="Örn. doğrulanmış iğ sayısı" required></label><label>Aktif iğ sayısı<input name="activeSpindleCount" type="number" min="1" step="1" placeholder="Örn. doğrulanmış iğ sayısı" required></label></div>
 <p class="hint">Makinenizin doğrulanmış toplam iğ sayısını ve hesaplamada kullanılacak aktif iğ sayısını girin. Aktif iğ sayısı toplam iğ sayısını aşamaz.</p></fieldset>
+${spindleSpeedProfileFields()}
 <button class="primary" type="submit">Bitiş süresini hesapla</button><p id="error" class="error" role="alert" hidden></p></form>
 <section id="results" class="results" aria-live="polite" hidden></section>
 <p class="disclaimer">Tahmin kesintisiz çalışma varsayımına dayanır. Duruşlar, fitil kopuşları, ekleme, bobin değişimi, atık ve bobinler arasındaki doluluk farkları hesaba katılmaz. Makineye özgü ayar veya çalışma limiti önermez.</p></section>`;}
 function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});return `
 <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Fitil bobini tahmini bitişi</h3></div><span class="pill">Kesintisiz çalışma</span></div>
+${renderSpindleSpeedProfileSummary(r.spindleProfile,fmt)}
 <div class="results-grid"><article class="metric featured"><span>Bobinin kalan çalışma süresi</span><strong>${safe(formatDuration(r.runtimeMinutes))}</strong><small>Tahmini bitiş: ${safe(end)}</small></article>
 <article class="metric"><span>Net fitil ağırlığı</span><strong>${fmt(r.netRovingGrams)} g</strong></article><article class="metric"><span>Hesaplanan fitil uzunluğu</span><strong>${fmt(r.packageLengthM)} m</strong></article>
 <article class="metric"><span>Fitil besleme hızı</span><strong>${fmt(r.feedSpeedMPerMin)} m/dak</strong></article><article class="metric"><span>Toplam çekim</span><strong>${fmt(r.totalDraft)} kat</strong></article>
@@ -55,8 +60,9 @@ function result(r){const end=r.estimatedEndAt.toLocaleString("tr-TR",{day:"2-dig
 function render(){app.innerHTML=panel();const form=document.querySelector("#roving-form"),mode=document.querySelector("#mode"),full=document.querySelector("#full"),remaining=document.querySelector("#remaining"),error=document.querySelector("#error"),out=document.querySelector("#results");
 const change=()=>{const rem=mode.value==="remaining";full.hidden=rem;remaining.hidden=!rem;full.querySelectorAll("input").forEach(x=>x.required=!rem);remaining.querySelectorAll("input").forEach(x=>x.required=rem);error.hidden=true;out.hidden=true;};mode.addEventListener("change",change);change();
 form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;out.hidden=true;try{const r=calculateRovingRuntime(engine,Object.fromEntries(new FormData(form).entries()));out.innerHTML=result(r);out.hidden=false;}catch(err){error.textContent=err instanceof Error?err.message:"Hesaplama yapılamadı.";error.hidden=false;}});}
-function activatePanel(b){
+function renderPanel(b){
  if(!b)return false;
+ activePanel = b.dataset.panel;
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="about")renderAboutScreen(app);
  else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
@@ -84,7 +90,27 @@ function activatePanel(b){
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
  return true;
 }
+function activatePanel(b){
+ if(!b)return false;
+ const nextPanel = b.dataset.panel;
+ if(nextPanel === "home" && activePanel !== "home" && moduleHistoryEntry){
+  window.history.back();
+  return true;
+ }
+ if(nextPanel !== "home" && activePanel === "home" && !moduleHistoryEntry){
+  window.history.pushState({ringtexModuleOpen:true}, "", window.location.href);
+  moduleHistoryEntry = true;
+ }
+ return renderPanel(b);
+}
 function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);return b?activatePanel(b):false;}
+window.addEventListener("popstate",()=>{
+ moduleHistoryEntry = false;
+ if(activePanel !== "home"){
+  const homeButton=document.querySelector('nav [data-panel="home"]');
+  renderPanel(homeButton);
+ }
+});
 document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
 renderCalculationDashboardScreen(app,openPanel);
 

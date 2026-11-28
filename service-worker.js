@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v17";
+const CACHE_NAME = "ringtex-offline-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -57,6 +57,7 @@ const APP_SHELL = [
   "./src/core/ring-yarn-mass-length-calculations.js",
   "./src/core/roving-calculations.js",
   "./src/core/skill-calculations.js",
+  "./src/core/spindle-speed-profile.js",
   "./src/core/target-production-calculations.js",
   "./src/core/units.js",
   "./src/core/validators.js",
@@ -87,6 +88,7 @@ const APP_SHELL = [
   "./src/ui/ring-yarn-mass-length-screen.js",
   "./src/ui/roving-calculations-screen.js",
   "./src/ui/roving-runtime-form.js",
+  "./src/ui/spindle-speed-profile.js",
   "./src/ui/target-production-screen.js",
   "./src/ui/twist-screen.js",
   "./src/ui/yarn-target-planner-screen.js"
