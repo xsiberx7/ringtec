@@ -19,10 +19,12 @@ export function calculateSpindleSpeedProfile(raw, operatingSpindleRpm) {
   }
   const startSpindleRpm = number(raw.startSpindleRpm, "Başlangıç devri");
   const targetSpindleRpm = number(operatingSpindleRpm, "Hedef çalışma devri", { allowZero: false });
+  if (startSpindleRpm > targetSpindleRpm) throw new Error("Başlangıç devri hedef çalışma devrini aşamaz.");
   const accelerationMinutes = number(raw.accelerationMinutes, "Hızlanma süresi");
   const normalRunMinutes = number(raw.normalRunMinutes, "Normal çalışma süresi", { allowZero: false });
   const decelerationMinutes = number(raw.decelerationMinutes, "Yavaşlama süresi");
   const doffingSpindleRpm = number(raw.doffingSpindleRpm, "Takım alma devri");
+  if (doffingSpindleRpm > targetSpindleRpm) throw new Error("Takım alma devri hedef çalışma devrini aşamaz.");
   const doffingMinutes = number(raw.doffingMinutes, "Takım alma süresi");
   const totalMinutes = accelerationMinutes + normalRunMinutes + decelerationMinutes + doffingMinutes;
   if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) throw new Error("Devir profili toplam süresi sıfırdan büyük olmalıdır.");
