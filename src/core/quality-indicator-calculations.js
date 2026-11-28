@@ -30,10 +30,6 @@ export function endBreakRatePerThousandSpindleHours(totalBreaks, activeSpindleCo
 }
 
 /**
- * Summarize a same-unit measurement series. Uses sample standard deviation (n-1).
- * Values must be positive measurements; this is arithmetic, not quality classification.
- */
-/**
  * Parse one positive measurement per line. A single comma is accepted as the
  * Turkish decimal separator; line breaks avoid ambiguity with list separators.
  */
@@ -44,6 +40,10 @@ export function parseMeasurementSeriesText(text) {
   return lines.map((line, index) => positiveNumber(line, `Ölçüm ${index + 1}`));
 }
 
+/**
+ * Summarize a same-unit measurement series. Uses sample standard deviation (n-1).
+ * Values must be positive measurements; this is arithmetic, not quality classification.
+ */
 export function summarizeMeasurementSeries(values) {
   if (!Array.isArray(values) || values.length < 2) {
     throw new Error("Ölçüm serisi en az iki değer içermelidir.");
