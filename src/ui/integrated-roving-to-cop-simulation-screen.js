@@ -1,74 +1,14 @@
 import { calculateIntegratedRovingToCopSimulation } from "../core/integrated-roving-to-cop-simulation.js";
-
-const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
-const fmt = value => nf.format(value);
-const safe = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-
-function scenarioCard(item) {
-  return `<article class="metric">
-    <span>${item.type} · teorik toplam iplik</span><strong>${fmt(item.finalYarnMassKg)} kg</strong>
-    <small>Fitil kaynaklı bileşen: ${fmt(item.sheathMassKg)} kg · Elastan: ${fmt(item.elastaneMassKg)} kg</small>
-    <small>Teorik çekim ilişkisi: ${fmt(item.totalDraftRatio)} · İplik uzunluğu: ${fmt(item.yarnLengthKm)} km</small>
-    <small>Mevcut fitilden tam kops adedi: ${fmt(item.copCountAvailable)} · Hedef için gereken: ${fmt(item.requiredCopCount)}</small>
-    <small>Hedef farkı: ${fmt(item.targetDifferenceKg)} kg</small>
-    <strong class="${item.targetCanBeMet ? "success-text" : "warning-text"}">${item.targetCanBeMet ? "Teorik kütle hedefi karşılanıyor" : "Mevcut fitil kütlesi hedef için yetersiz"}</strong>
-  </article>`;
-}
-
-export function renderIntegratedRovingToCopSimulationScreen(app) {
-  app.innerHTML = `
-  <section class="panel">
-    <div class="panel-heading"><div><p class="eyebrow">RIETER RING · BİRLEŞİK TEORİK MODEL</p><h2>Fitilden kops'a birleşik simülasyon</h2></div><span class="pill">Genel model</span></div>
-    <p class="intro">Hazır fitil bobininden başlayan; fitil bileşimini, teorik numara dönüşümünü, elastanlı/elastansız kütle senaryolarını ve kilogram hedefi için kops ihtiyacını tek akışta ilişkilendiren eğitim simülasyonu.</p>
-    <form id="integrated-roving-cop-form" novalidate>
-      <fieldset><legend>1. Hazır fitil</legend><div class="grid">
-        <label>Fitil numarası<input name="rovingCount" inputmode="decimal" placeholder="Fitil numarası" required></label>
-        <label>Fitil numara sistemi<select name="rovingUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></label>
-        <label>Hazır fitil net miktarı (kg)<input name="rovingMassKg" inputmode="decimal" placeholder="Net fitil kg" required></label>
-      </div><p class="hint">Elyaf türleri ve karışım yüzdeleri yalnızca hazır fitil için tanımlanır. En az bir satır girilmeli ve toplam %100 olmalıdır.</p>
-      <div class="grid fibre-grid">
-        ${[1,2,3,4].map(index => `<label>Elyaf ${index}<input name="fibreName${index}" placeholder="Elyaf türü"></label><label>Karışım yüzdesi (%)<input name="fibrePercent${index}" inputmode="decimal" placeholder="%"></label>`).join("")}
-      </div></fieldset>
-      <fieldset><legend>2. Nihai ring iplik tanımı</legend><div class="grid">
-        <label>Nihai iplik numarası<input name="yarnCount" inputmode="decimal" placeholder="Hedef iplik numarası" required></label>
-        <label>İplik numara sistemi<select name="yarnUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></label>
-        <label>Elastan oranı · nihai kütleye göre (%)<input name="elastanePercent" inputmode="decimal" placeholder="Elastanlı senaryo oranı" required></label>
-        <label>Teorik fitil kayıp varsayımı (%)<input name="lossPercent" inputmode="decimal" value="0" required></label>
-      </div><p class="hint">Elastansız senaryoda elastan oranı sıfır kabul edilir. Elastanlı senaryoda elastan, fitil karışımından ayrı bir bileşendir. Oran, nihai iplik kütlesi içindeki paydır.</p></fieldset>
-      <fieldset><legend>3. Kops ve nihai hedef</legend><div class="grid">
-        <label>Bir kops net iplik kütlesi (g)<input name="netCopMassG" inputmode="decimal" placeholder="Net iplik gramı" required></label>
-        <label>Nihai üretim hedefi (kg)<input name="targetKg" inputmode="decimal" placeholder="Hedef kg" required></label>
-      </div><p class="hint">Kops sayısı, kullanıcı tarafından girilen net kops kütlesinden teorik olarak hesaplanır. Paket geometrisi ve dolum profili mevcut KOPS merkezindeki ayrı ölçüm tabanlı modelde değerlendirilir.</p></fieldset>
-      <button class="primary" type="submit">İki senaryoyu simüle et</button><p id="integrated-simulation-error" class="error" role="alert" hidden></p>
-    </form>
-    <section id="integrated-simulation-results" class="results" aria-live="polite" hidden></section>
-    <p class="disclaimer">Bu ekran yalnızca kullanıcı girdilerine dayalı matematiksel ve kütle dengesi simülasyonudur. Makine ayarı, hız, çalışma süresi, proses reçetesi, makine kontrolü veya gerçek üretim kaydı üretmez. Kayıp yüzdesi varsayımsaldır; elastan hesabı kütle payı modelidir ve makine uyumluluğu iddiası taşımaz.</p>
-  </section>`;
-  const form = app.querySelector("#integrated-roving-cop-form");
-  const error = app.querySelector("#integrated-simulation-error");
-  const output = app.querySelector("#integrated-simulation-results");
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    error.hidden = true;
-    output.hidden = true;
-    try {
-      const values = Object.fromEntries(new FormData(form).entries());
-      const fibres = [1,2,3,4].map(index => ({name: values["fibreName"+index], percent: values["fibrePercent"+index]}));
-      const result = calculateIntegratedRovingToCopSimulation({...values, fibres});
-      output.innerHTML = `
-        <div class="result-heading"><div><p class="eyebrow">SİMÜLASYON SONUCU</p><h3>Elastanlı / elastansız karşılaştırma</h3></div><span class="pill">Teorik kütle dengesi</span></div>
-        <div class="results-grid">
-          <article class="metric featured"><span>Hazır fitil inceliği</span><strong>${fmt(result.rovingTex)} tex</strong><small>Nihai iplik: ${fmt(result.yarnTex)} tex · Fitil net kütlesi: ${fmt(result.rovingMassKg)} kg</small></article>
-          <article class="metric"><span>Fitil sonrası teorik kütle</span><strong>${fmt(result.netSheathMassKg)} kg</strong><small>Kayıp varsayımı: ${fmt(result.lossPercent)}%</small></article>
-        </div>
-        <div class="results-grid">${result.scenarios.map(scenarioCard).join("")}</div>
-        <h4>Hazır fitil elyaf kütle dağılımı</h4>
-        <div class="results-grid">${result.fibreMassBreakdown.map(item => `<article class="metric"><span>${safe(item.name)} · ${fmt(item.percent)}%</span><strong>${fmt(item.inputMassKg)} kg</strong><small>Kayıp varsayımı sonrası: ${fmt(item.retainedMassKg)} kg</small></article>`).join("")}</div>
-        <p class="hint">Hesaplanan teorik çekim ilişkisi yalnızca iki doğrusal yoğunluğun matematiksel oranıdır; makine ayarı veya uygulanabilir proses değeri değildir. Kops adedi tam kops esasına göre aşağı/yukarı tam sayı hesabıdır.</p>`;
-      output.hidden = false;
-    } catch (cause) {
-      error.textContent = cause instanceof Error ? cause.message : "Simülasyon yapılamadı.";
-      error.hidden = false;
-    }
-  });
+const nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:3}),fmt=v=>nf.format(v),safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function scenarioCard(x){return `<article class="metric"><span>${x.type} · teorik toplam iplik</span><strong>${fmt(x.finalYarnMassKg)} kg</strong><small>Fitil kaynaklı: ${fmt(x.sheathMassKg)} kg · Elastan: ${fmt(x.elastaneMassKg)} kg</small><small>Matematiksel incelik oranı: ${fmt(x.totalDraftRatio)} · İplik uzunluğu: ${fmt(x.yarnLengthKm)} km</small><small>Net kops: ${fmt(x.netCopMassG)} g · Mevcut tam kops: ${fmt(x.copCountAvailable)}</small><small>Hedef için gereken: ${fmt(x.requiredCopCount)} kops · Hedef farkı: ${fmt(x.targetDifferenceKg)} kg</small><strong class="${x.targetCanBeMet?"success-text":"warning-text"}">${x.targetCanBeMet?"Teorik kütle hedefi karşılanıyor":"Mevcut fitil kütlesi hedef için yetersiz"}</strong></article>`;}
+export function renderIntegratedRovingToCopSimulationScreen(app){
+ app.innerHTML=`<section class="panel"><div class="panel-heading"><div><p class="eyebrow">RINGTEX · BİRLEŞİK TEORİK MODEL</p><h2>Fitilden kops'a birleşik simülasyon</h2></div><span class="pill">Genel model</span></div><p class="intro">Hazır fitil bileşiminden nihai iplik kütlesine, ölçülmüş kops referansından paket hacmine ve kilogram hedefine uzanan tek teorik akış.</p>
+ <form id="integrated-roving-cop-form" novalidate>
+ <fieldset><legend>1. Hazır fitil</legend><div class="grid"><label>Fitil numarası<input name="rovingCount" inputmode="decimal" required></label><label>Fitil numara sistemi<select name="rovingUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></label><label>Hazır fitil net miktarı (kg)<input name="rovingMassKg" inputmode="decimal" required></label></div><p class="hint">Elyaf türü ve karışım yüzdeleri yalnızca hazır fitil için girilir. Toplam %100 olmalıdır.</p><div class="grid fibre-grid">${[1,2,3,4].map(i=>`<label>Elyaf ${i}<input name="fibreName${i}" placeholder="Elyaf türü"></label><label>Karışım (%)<input name="fibrePercent${i}" inputmode="decimal" placeholder="%"></label>`).join("")}</div></fieldset>
+ <fieldset><legend>2. Nihai iplik ve senaryo</legend><div class="grid"><label>Nihai iplik numarası<input name="yarnCount" inputmode="decimal" required></label><label>İplik numara sistemi<select name="yarnUnit"><option value="tex">tex</option><option value="dtex">dtex</option><option value="nm">Nm</option><option value="ne">Ne</option></select></label><label>Elastan oranı · nihai kütle (%)<input name="elastanePercent" inputmode="decimal" value="0" required></label><label>Teorik fitil kayıp varsayımı (%)<input name="lossPercent" inputmode="decimal" value="0" required></label></div><p class="hint">Elastansız ve elastanlı sonuçlar birlikte gösterilir. Elastan, hazır fitil karışımından ayrı bir bileşendir.</p></fieldset>
+ <fieldset><legend>3. Ölçülmüş referans kops (isteğe bağlı)</legend><p class="hint">Tamamlanmış referans paketin ölçülerini ve net iplik kütlesini girerek ortalama efektif yoğunluğu hesaplayın.</p><div class="grid"><label>Referans masura dış çapı (mm)<input name="referencetubeDiameterMm" inputmode="decimal"></label><label>Referans sarım yüksekliği (mm)<input name="referenceheightMm" inputmode="decimal"></label><label>Referans alt paket çapı (mm)<input name="referencebottomDiameterMm" inputmode="decimal"></label><label>Referans üst paket çapı (mm)<input name="referencetopDiameterMm" inputmode="decimal"></label><label>Referans net iplik kütlesi (g)<input name="referenceNetYarnMassG" inputmode="decimal"></label></div></fieldset>
+ <fieldset><legend>4. Hedef kops geometrisi ve kg hedefi</legend><p class="hint">Referans ölçüm girildiğinde hedef paket hacmi ve tahmini net kops kütlesi hesaplanır. Geometri boşsa elle girilen net kops kütlesi kullanılır.</p><div class="grid"><label>Hedef masura dış çapı (mm)<input name="targettubeDiameterMm" inputmode="decimal"></label><label>Hedef sarım yüksekliği (mm)<input name="targetheightMm" inputmode="decimal"></label><label>Hedef alt paket çapı (mm)<input name="targetbottomDiameterMm" inputmode="decimal"></label><label>Hedef üst paket çapı (mm)<input name="targettopDiameterMm" inputmode="decimal"></label><label>Elle girilen net kops kütlesi (g)<input name="netCopMassG" inputmode="decimal" placeholder="Geometri kullanılmadığında"></label><label>Nihai üretim hedefi (kg)<input name="targetKg" inputmode="decimal" required></label></div></fieldset>
+ <button class="primary" type="submit">Birleşik simülasyonu hesapla</button><p id="integrated-simulation-error" class="error" role="alert" hidden></p></form><section id="integrated-simulation-results" class="results" aria-live="polite" hidden></section><p class="disclaimer">Bu modül teorik kütle dengesi ve ölçüm tabanlı paket geometrisi analizidir. Makine ayarı, devir, hız, çalışma süresi, proses reçetesi veya makine kontrolü üretmez. Tek referans paketten bulunan efektif yoğunluk farklı iplik ve paket koşullarına otomatik genellenemez.</p></section>`;
+ const form=app.querySelector("#integrated-roving-cop-form"),error=app.querySelector("#integrated-simulation-error"),output=app.querySelector("#integrated-simulation-results");
+ form.addEventListener("submit",e=>{e.preventDefault();error.hidden=true;output.hidden=true;try{const v=Object.fromEntries(new FormData(form).entries()),fibres=[1,2,3,4].map(i=>({name:v["fibreName"+i],percent:v["fibrePercent"+i]})),r=calculateIntegratedRovingToCopSimulation({...v,fibres});const packageHtml=r.packageModel?`<h4>Ölçüm tabanlı kops geometrisi</h4><div class="results-grid"><article class="metric featured"><span>Kalibre edilen efektif yoğunluk</span><strong>${fmt(r.packageModel.calibration.effectiveDensity)} g/cm³</strong><small>Referans hacim: ${fmt(r.packageModel.calibration.yarnVolumeCm3)} cm³</small></article><article class="metric"><span>Hedef paket hacmi</span><strong>${fmt(r.packageModel.targetVolumeCm3)} cm³</strong></article><article class="metric"><span>Geometriden tahmini net kops kütlesi</span><strong>${fmt(r.packageModel.estimatedNetCopMassG)} g</strong><small>${safe(r.packageModel.note)}</small></article></div>`:`<p class="hint">Paket geometrisi girilmedi; elle girilen net kops kütlesi kullanıldı.</p>`;output.innerHTML=`<div class="result-heading"><div><p class="eyebrow">SİMÜLASYON SONUCU</p><h3>Elastanlı / elastansız karşılaştırma</h3></div><span class="pill">Teorik kütle dengesi</span></div><div class="results-grid"><article class="metric featured"><span>Hazır fitil inceliği</span><strong>${fmt(r.rovingTex)} tex</strong><small>Nihai iplik: ${fmt(r.yarnTex)} tex · Fitil net kütlesi: ${fmt(r.rovingMassKg)} kg</small></article><article class="metric"><span>Fitil sonrası teorik kütle</span><strong>${fmt(r.netSheathMassKg)} kg</strong><small>Kayıp varsayımı: ${fmt(r.lossPercent)}%</small></article></div><div class="results-grid">${r.scenarios.map(scenarioCard).join("")}</div><h4>Hazır fitil elyaf kütle dağılımı</h4><div class="results-grid">${r.fibreMassBreakdown.map(x=>`<article class="metric"><span>${safe(x.name)} · ${fmt(x.percent)}%</span><strong>${fmt(x.inputMassKg)} kg</strong><small>Kayıp varsayımı sonrası: ${fmt(x.retainedMassKg)} kg</small></article>`).join("")}</div>${packageHtml}<p class="hint">İncelik oranı doğrusal yoğunlukların matematiksel oranıdır; makine ayarı değildir. Kops geometrisi ölçülmüş referans paketin ortalama efektif yoğunluğunu hedef geometriye aktarır.</p>`;output.hidden=false;}catch(c){error.textContent=c instanceof Error?c.message:"Simülasyon yapılamadı.";error.hidden=false;}});
 }
