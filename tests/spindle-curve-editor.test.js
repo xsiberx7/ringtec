@@ -52,3 +52,19 @@ test("manual curve is not wired as machine control or production recommendation"
   assert.match(source, /kalıcı kayıt yapılmaz/);
   assert.match(source, /üretim, büküm veya makine kontrol hesaplarına aktarılmaz/);
 });
+
+
+test("winding-height curve interpolation returns the exact point and interpolates between points", async () => {
+  const { interpolateSpindleCurve } = await import("../src/ui/spindle-curve-editor-screen.js");
+  assert.deepEqual(interpolateSpindleCurve(sample, 70), { positionMm: 70, speedPercent: 100 });
+  const between = interpolateSpindleCurve(sample, 35, 15000);
+  assert.equal(between.speedPercent, 95.5);
+  assert.equal(between.referenceSpindleRpm, 14325);
+});
+
+test("winding-height curve interpolation rejects extrapolation and invalid reference RPM", async () => {
+  const { interpolateSpindleCurve } = await import("../src/ui/spindle-curve-editor-screen.js");
+  assert.throws(() => interpolateSpindleCurve(sample, 10), /eğri aralığında/);
+  assert.throws(() => interpolateSpindleCurve(sample, 180), /eğri aralığında/);
+  assert.throws(() => interpolateSpindleCurve(sample, 70, 0), /sıfırdan büyük/);
+});
