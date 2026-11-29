@@ -9,6 +9,6 @@ export function renderCalculationDashboardScreen(app) {
         </div>
         <span class="pill">ÇEVRİMDIŞI</span>
       </div>
-      <p class="home-instruction">Hesaplama yapmak için üst menüden ilgili bölümü açın. Gereksiz kısayollar ve tekrarlanan menüler kaldırılmıştır.</p>
+      <p class="home-instruction">Hesaplama yapmak için sol taraftaki açılır menüden ilgili bölümü seçin. Her hesaplama menüde yalnızca bir kez bulunur.</p>
     </section>`;
 }
