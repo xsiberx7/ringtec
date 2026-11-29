@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderCalculationDashboardScreen, filterDashboardModules } from "../src/ui/calculation-dashboard-screen.js";
+import { renderCalculationDashboardScreen } from "../src/ui/calculation-dashboard-screen.js";
 
 test("dashboard keeps the RINGTEX ring-spinning scope and compact vivid card layout", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/calculation-dashboard-screen.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
-  assert.match(source, /Hesaplama Merkezi/);
+  assert.match(source, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
   assert.match(source, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
   assert.doesNotMatch(source, /Soru merkezi|yapay zekâ|sohbet/i);
   assert.match(source, /data-open-panel/);
@@ -29,69 +29,8 @@ test("dashboard renders every calculation module as a compact colored card", () 
   assert.match(app.innerHTML, /Henüz hesaplanmadı/);
   assert.match(app.innerHTML, /tone-blue/);
   assert.match(app.innerHTML, /tone-green/);
+  assert.doesNotMatch(app.innerHTML, /dashboard-search-input|data-dashboard-search|arama alanı/i);
   assert.match(app.innerHTML, /Makineye özel hesaplamalar/);
-});
-
-test("dashboard search ignores Turkish diacritics and filters cards and empty groups", () => {
-  const card = search => ({ dataset: { search }, hidden: false });
-  const visibleDraft = card("Çekim ve silindirler");
-  const hiddenTwist = card("Büküm hesapları");
-  const empty = { hidden: false };
-  const count = { textContent: "" };
-  const groupA = { hidden: false, querySelectorAll: () => [visibleDraft] };
-  const groupB = { hidden: false, querySelectorAll: () => [hiddenTwist] };
-  const mode = { hidden: false, querySelectorAll: () => [visibleDraft, hiddenTwist] };
-  const root = {
-    querySelectorAll(selector) {
-      if (selector === "[data-dashboard-card]") return [visibleDraft, hiddenTwist];
-      if (selector === "[data-dashboard-group]") return [groupA, groupB];
-      if (selector === "[data-calculation-mode]") return [mode];
-      return [];
-    },
-    querySelector(selector) {
-      if (selector === "[data-dashboard-empty]") return empty;
-      if (selector === "[data-dashboard-count]") return count;
-      return null;
-    }
-  };
-  assert.equal(filterDashboardModules(root, "cekim"), 1);
-  assert.equal(visibleDraft.hidden, false);
-  assert.equal(hiddenTwist.hidden, true);
-  assert.equal(groupA.hidden, false);
-  assert.equal(groupB.hidden, true);
-  assert.equal(mode.hidden, false);
-  assert.equal(empty.hidden, true);
-  assert.equal(count.textContent, "1 hesaplama bulundu");
-  assert.equal(filterDashboardModules(root, "eşleşmeyen"), 0);
-  assert.equal(empty.hidden, false);
-  assert.equal(mode.hidden, true);
-});
-
-test("dashboard search clears filters when the query is empty", () => {
-  const card = { dataset: { search: "Büküm" }, hidden: true };
-  const group = { hidden: true, querySelectorAll: () => [card] };
-  const mode = { hidden: true, querySelectorAll: () => [card] };
-  const empty = { hidden: false };
-  const count = { textContent: "" };
-  const root = {
-    querySelectorAll(selector) {
-      if (selector === "[data-dashboard-card]") return [card];
-      if (selector === "[data-dashboard-group]") return [group];
-      if (selector === "[data-calculation-mode]") return [mode];
-      return [];
-    },
-    querySelector(selector) {
-      if (selector === "[data-dashboard-empty]") return empty;
-      if (selector === "[data-dashboard-count]") return count;
-      return null;
-    }
-  };
-  assert.equal(filterDashboardModules(root, ""), 1);
-  assert.equal(card.hidden, false);
-  assert.equal(group.hidden, false);
-  assert.equal(mode.hidden, false);
-  assert.equal(empty.hidden, true);
-  assert.equal(count.textContent, "1 hesaplama");
 });
 
 test("every calculation card opens its matching calculation panel", () => {
