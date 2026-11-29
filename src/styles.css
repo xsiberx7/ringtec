@@ -1144,3 +1144,18 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   background: #f5f5f5;
   border-color: #c5c5c5;
 }
+
+
+/* RINGTEX hesaplama ekranları: açık gri zemin ve koyu, okunaklı metin. */
+.app-content .panel:not(.about-screen) { background:#f5f6f8 !important; color:#202124 !important; border-color:#d9dde3 !important; }
+.app-content .panel:not(.about-screen) :is(h1,h2,h3,h4,h5,strong,b,label,legend,th,td,p,small,span,li,dt,dd,summary,figcaption) { color:#202124; }
+.app-content .panel:not(.about-screen) :is(.intro,.hint,.disclaimer,.description,.help-text,.field-help,.muted,.eyebrow) { color:#454b54 !important; }
+.app-content .panel:not(.about-screen) :is(input,select,textarea) { background:#fff !important; color:#202124 !important; border-color:#c7cdd5 !important; caret-color:#202124; }
+.app-content .panel:not(.about-screen) :is(input,select,textarea)::placeholder { color:#6b7280 !important; opacity:1; }
+.app-content .panel:not(.about-screen) :is(input,select,textarea):focus { outline:2px solid #667085; outline-offset:1px; }
+.app-content .panel:not(.about-screen) :is(fieldset,table,.result-card,.calculation-result,.info-card,.formula-card,.input-group,.form-group) { border-color:#d4d9e0; }
+.app-content .panel:not(.about-screen) :is(.result-card,.calculation-result,.info-card,.formula-card) { background:#fff; color:#202124; }
+.app-content .panel:not(.about-screen) button { color:#fff; }
+.app-content .panel:not(.about-screen) button.secondary-button,
+.app-content .panel:not(.about-screen) button[aria-pressed="false"] { color:#202124; }
+.app-content .panel:not(.about-screen) a { color:#155eef; }

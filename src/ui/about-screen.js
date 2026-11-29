@@ -13,14 +13,14 @@ export function renderAboutScreen(root) {
           </svg>
         </div>
         <p class="about-brand" id="about-title">RINGTEX</p>
-        <p class="about-tagline">Tekstil mühendisliği ve teknik hesaplama platformu</p>
+        <p class="about-tagline">Çevrimdışı tekstil hesaplama aracı</p>
       </div>
       <section class="about-developer" aria-label="Geliştirici bilgisi">
         <p class="about-label">GELİŞTİRİCİ</p>
         <h2 class="about-name">${DEVELOPER_NAME}</h2>
         <p class="about-copyright">© 2026 ${DEVELOPER_NAME}</p>
       </section>
-      <p class="about-note">Çevrimdışı teknik hesaplama araçları</p>
+      <p class="about-note">İnternet bağlantısı gerektirmeyen teknik hesaplamalar</p>
     </section>
     <button class="about-back" type="button" data-about-home>Ana sayfaya dön</button>
   `;
