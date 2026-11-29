@@ -7,7 +7,6 @@ test("dashboard keeps the RINGTEX ring-spinning scope and compact vivid card lay
   const source = await readFile(new URL("../src/ui/calculation-dashboard-screen.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
   assert.match(source, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
-  assert.match(source, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
   assert.doesNotMatch(source, /Soru merkezi|yapay zekâ|sohbet/i);
   assert.match(source, /data-open-panel/);
   assert.match(source, /dashboard-icon/);
