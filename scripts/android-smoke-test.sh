@@ -4,6 +4,26 @@ set -euo pipefail
 PACKAGE="com.ringtex.app"
 APK="android/app/build/outputs/apk/debug/app-debug.apk"
 SCREENSHOT="/tmp/ringtex-emulator-screen.png"
+DIAGNOSTICS="/tmp/ringtex-emulator-diagnostics.txt"
+
+# Preserve useful emulator state when any command fails or the step is interrupted.
+collect_diagnostics() {
+  {
+    echo "=== RINGTEX emulator diagnostics ==="
+    echo "Exit code: $?"
+    echo "=== adb devices ==="
+    adb devices -l 2>&1 || true
+    echo "=== package process ==="
+    adb shell pidof "$PACKAGE" 2>&1 || true
+    echo "=== activity state ==="
+    adb shell dumpsys activity activities 2>&1 | tail -n 160 || true
+    echo "=== window state ==="
+    adb shell dumpsys window windows 2>&1 | tail -n 160 || true
+    echo "=== recent logcat ==="
+    adb logcat -d -t 2500 2>&1 | tail -n 700 || true
+  } > "$DIAGNOSTICS"
+}
+trap collect_diagnostics EXIT
 
 if [[ ! -s "$APK" ]]; then
   echo "Debug APK bulunamadı veya boş: $APK" >&2
