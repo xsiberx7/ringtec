@@ -39,3 +39,13 @@ test("RINGTEX identity and dynamically rendered permanent navigation remain inta
   assert.match(catalog, /id: "elastane"/);
   assert.match(catalog, /id: "count"/);
 });
+
+
+test("calculation modules use monochrome styling without changing home or about screens", async () => {
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(main, /calculation-monochrome/);
+  assert.match(main, /activePanel !== "home" && activePanel !== "about"/);
+  assert.match(css, /\.app-content\.calculation-monochrome \.panel input/);
+  assert.match(css, /background: #fff;/);
+  assert.match(css, /color: #111;/);
+});
