@@ -1022,3 +1022,100 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 820px) {
   .bottom-navigation { width: min(calc(100% - 20px), 460px); }
 }
+
+
+/* Hesaplama ekranları: açık gri yüzey, siyah açıklama ve giriş yazıları. */
+.app-content.calculation-monochrome .panel {
+  color: #111;
+  background: #e7e7e7;
+  border-color: #c4c4c4;
+  box-shadow: 0 10px 26px #0002;
+}
+.app-content.calculation-monochrome .panel h2,
+.app-content.calculation-monochrome .panel h3,
+.app-content.calculation-monochrome .panel legend,
+.app-content.calculation-monochrome .panel label,
+.app-content.calculation-monochrome .panel .result-heading,
+.app-content.calculation-monochrome .panel .result-heading h3 {
+  color: #111;
+}
+.app-content.calculation-monochrome .panel .intro,
+.app-content.calculation-monochrome .panel .hint,
+.app-content.calculation-monochrome .panel .disclaimer,
+.app-content.calculation-monochrome .panel .eyebrow {
+  color: #222;
+}
+.app-content.calculation-monochrome .panel fieldset {
+  border-color: #bdbdbd;
+}
+.app-content.calculation-monochrome .panel input,
+.app-content.calculation-monochrome .panel select,
+.app-content.calculation-monochrome .panel textarea {
+  color: #111;
+  background: #fff;
+  border-color: #aaa;
+}
+.app-content.calculation-monochrome .panel input::placeholder,
+.app-content.calculation-monochrome .panel textarea::placeholder {
+  color: #555;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel input:focus,
+.app-content.calculation-monochrome .panel select:focus,
+.app-content.calculation-monochrome .panel textarea:focus {
+  outline-color: #555;
+  border-color: #555;
+  box-shadow: 0 0 0 2px #00000012;
+}
+.app-content.calculation-monochrome .panel .results,
+.app-content.calculation-monochrome .panel .results-grid,
+.app-content.calculation-monochrome .panel .metric,
+.app-content.calculation-monochrome .panel .trace-step {
+  color: #111;
+  background: #f5f5f5;
+  border-color: #c5c5c5;
+}
+.app-content.calculation-monochrome .panel .metric span,
+.app-content.calculation-monochrome .panel .metric small,
+.app-content.calculation-monochrome .panel .trace-step span {
+  color: #333;
+}
+.app-content.calculation-monochrome .panel .metric strong,
+.app-content.calculation-monochrome .panel .trace-step strong {
+  color: #111;
+}
+.app-content.calculation-monochrome .panel .metric.featured {
+  color: #111;
+  background: #dedede;
+  border-color: #aaa;
+}
+.app-content.calculation-monochrome .panel .metric.featured span,
+.app-content.calculation-monochrome .panel .metric.featured small,
+.app-content.calculation-monochrome .panel .metric.featured strong {
+  color: #111;
+}
+.app-content.calculation-monochrome .panel .pill {
+  color: #111;
+  background: #f5f5f5;
+  border-color: #aaa;
+}
+.app-content.calculation-monochrome .panel .primary {
+  color: #fff;
+  background: #333;
+  border: 1px solid #777;
+  box-shadow: none;
+}
+.app-content.calculation-monochrome .panel .primary:hover {
+  color: #111;
+  background: #fff;
+}
+.app-content.calculation-monochrome .panel .secondary-button {
+  color: #111;
+  background: #f5f5f5;
+  border-color: #999;
+}
+.app-content.calculation-monochrome .panel .error {
+  color: #111;
+  background: #dedede;
+  border-color: #999;
+}
