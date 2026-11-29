@@ -907,3 +907,100 @@ body { padding-bottom:calc(164px + env(safe-area-inset-bottom,0px)); }
   .persistent-kops-values span { font-size:.52rem; }
   .persistent-kops-values strong { font-size:.65rem; }
 }
+
+
+/* Hesaplama modülleri için siyah-beyaz tema; ana sayfa ve Hakkında etkilenmez. */
+.app-content.calculation-monochrome .panel {
+  color: #fff;
+  background: linear-gradient(145deg,#111,#1b1b1b);
+  border-color: #666;
+  box-shadow: 0 14px 34px #0008;
+}
+.app-content.calculation-monochrome .panel h2,
+.app-content.calculation-monochrome .panel h3,
+.app-content.calculation-monochrome .panel legend,
+.app-content.calculation-monochrome .panel label,
+.app-content.calculation-monochrome .panel .result-heading,
+.app-content.calculation-monochrome .panel .result-heading h3 {
+  color: #fff;
+}
+.app-content.calculation-monochrome .panel .intro,
+.app-content.calculation-monochrome .panel .hint,
+.app-content.calculation-monochrome .panel .disclaimer,
+.app-content.calculation-monochrome .panel .eyebrow {
+  color: #e0e0e0;
+}
+.app-content.calculation-monochrome .panel fieldset {
+  border-color: #666;
+}
+.app-content.calculation-monochrome .panel input,
+.app-content.calculation-monochrome .panel select,
+.app-content.calculation-monochrome .panel textarea {
+  color: #111;
+  background: #fff;
+  border-color: #bdbdbd;
+}
+.app-content.calculation-monochrome .panel input::placeholder,
+.app-content.calculation-monochrome .panel textarea::placeholder {
+  color: #555;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel input:focus,
+.app-content.calculation-monochrome .panel select:focus,
+.app-content.calculation-monochrome .panel textarea:focus {
+  outline-color: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 0 2px #ffffff35;
+}
+.app-content.calculation-monochrome .panel .results,
+.app-content.calculation-monochrome .panel .results-grid,
+.app-content.calculation-monochrome .panel .metric,
+.app-content.calculation-monochrome .panel .trace-step {
+  color: #111;
+  background: #f2f2f2;
+  border-color: #c8c8c8;
+}
+.app-content.calculation-monochrome .panel .metric span,
+.app-content.calculation-monochrome .panel .metric small,
+.app-content.calculation-monochrome .panel .trace-step span {
+  color: #333;
+}
+.app-content.calculation-monochrome .panel .metric strong,
+.app-content.calculation-monochrome .panel .trace-step strong {
+  color: #111;
+}
+.app-content.calculation-monochrome .panel .metric.featured {
+  color: #111;
+  background: #dedede;
+  border-color: #999;
+}
+.app-content.calculation-monochrome .panel .metric.featured span,
+.app-content.calculation-monochrome .panel .metric.featured small,
+.app-content.calculation-monochrome .panel .metric.featured strong {
+  color: #111;
+}
+.app-content.calculation-monochrome .panel .pill {
+  color: #111;
+  background: #eee;
+  border-color: #aaa;
+}
+.app-content.calculation-monochrome .panel .primary {
+  color: #fff;
+  background: #333;
+  border: 1px solid #888;
+  box-shadow: none;
+}
+.app-content.calculation-monochrome .panel .primary:hover {
+  color: #111;
+  background: #fff;
+}
+.app-content.calculation-monochrome .panel .secondary-button {
+  color: #fff;
+  background: #333;
+  border-color: #888;
+}
+.app-content.calculation-monochrome .panel .error {
+  color: #fff;
+  background: #292929;
+  border-color: #aaa;
+}
