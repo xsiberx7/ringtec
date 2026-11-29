@@ -30,9 +30,12 @@ test("keyboard focus and reduced motion preferences are respected", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
-test("RINGTEX identity and existing permanent navigation remain intact", () => {
+test("RINGTEX identity and dynamically rendered permanent navigation remain intact", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const catalog = await readFile(new URL("../src/app/module-catalog.js", import.meta.url), "utf8");
   assert.match(html, /<title>RINGTEX \| Ring İplik Hesaplama<\/title>/);
-  assert.match(html, /data-panel="roving-calculations"/);
-  assert.match(html, /data-panel="elastane"/);
-  assert.match(html, /data-panel="count"/);
+  assert.match(html, /<nav aria-label="Ana menü"><\/nav>/);
+  assert.match(catalog, /id: "roving-calculations"/);
+  assert.match(catalog, /id: "elastane"/);
+  assert.match(catalog, /id: "count"/);
 });
