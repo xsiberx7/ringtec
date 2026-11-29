@@ -3,44 +3,25 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { renderCalculationDashboardScreen } from "../src/ui/calculation-dashboard-screen.js";
 
-test("premium home presents the three primary working entry points", () => {
+test("home contains no duplicate calculation shortcuts or decorative feature cards", () => {
   const app = { innerHTML: "", querySelector: () => null, querySelectorAll: () => [] };
   renderCalculationDashboardScreen(app, () => {});
-  assert.match(app.innerHTML, /data-dashboard-feature="catalog"/);
-  assert.match(app.innerHTML, /data-dashboard-feature="count"/);
-  assert.match(app.innerHTML, /data-dashboard-feature="twist"/);
-  assert.match(app.innerHTML, /Numara Dönüşümü/);
-  assert.match(app.innerHTML, /Büküm Hesabı/);
-  assert.match(app.innerHTML, /Teknik Bilgi/);
-  assert.match(app.innerHTML, /Teknik hesaplama kataloğu/);
+  assert.match(app.innerHTML, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
+  assert.match(app.innerHTML, /ORTALAMA AYARLANMIŞ KOPS ÇAPI/);
+  assert.match(app.innerHTML, /DEVİR EĞRİSİ ORTALAMASI/);
+  assert.match(app.innerHTML, /ORTALAMA İĞ DEVRİ/);
+  assert.doesNotMatch(app.innerHTML, /data-dashboard-feature|data-dashboard-card|data-open-panel/);
 });
 
-test("featured cards route to the catalogue, count and twist screens", () => {
-  const opened = [];
-  let scrolled = false;
-  const feature = action => ({
-    dataset: { dashboardFeature: action },
-    addEventListener(type, callback) { this.callback = callback; }
-  });
-  const features = [feature("catalog"), feature("count"), feature("twist")];
+test("home does not register shortcut callbacks for calculation modules", () => {
+  let querySelectorAllCalls = 0;
   const app = {
     innerHTML: "",
-    querySelector(selector) {
-      if (selector === "#dashboard-search-input") return null;
-      if (selector === "#all-calculations") return { scrollIntoView() { scrolled = true; } };
-      return null;
-    },
-    querySelectorAll(selector) {
-      if (selector === "[data-dashboard-card]") return [];
-      if (selector === "[data-dashboard-feature]") return features;
-      if (selector === "[data-open-panel]") return [];
-      return [];
-    }
+    querySelector: () => null,
+    querySelectorAll: () => { querySelectorAllCalls += 1; return []; }
   };
-  renderCalculationDashboardScreen(app, name => opened.push(name));
-  features.forEach(item => item.callback());
-  assert.equal(scrolled, true);
-  assert.deepEqual(opened, ["count", "twist"]);
+  renderCalculationDashboardScreen(app, () => {});
+  assert.equal(querySelectorAllCalls, 0);
 });
 
 test("mobile app shell reports module boot failures instead of leaving a blank screen", async () => {
