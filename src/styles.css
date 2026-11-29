@@ -1256,3 +1256,18 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   outline: 2px solid #555 !important;
   outline-offset: 2px;
 }
+
+
+/* Hesaplama bölümlerindeki koyu kalan iç kutuları da açık griye çevir. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) * {
+  background-color: #f1f1f1 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background-color: #fff !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button {
+  background-color: #e5e5e5 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) {
+  background-color: #fff !important;
+}
