@@ -63,13 +63,6 @@ jobs:
         run: cd android && ./gradlew --no-daemon assembleDebugAndroidTest
       - name: Verify Android debug APK package and embedded web assets
         run: node scripts/verify-android-apk.mjs android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload validated Android debug APK
-        uses: actions/upload-artifact@v6
-        with:
-          name: ringtex-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
       - name: Validate unsigned Android release app bundle
         shell: bash
         run: |
@@ -92,7 +85,6 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Launch Android emulator and smoke-test RINGTEX
-        continue-on-error: true
         timeout-minutes: 10
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
@@ -103,3 +95,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash scripts/android-smoke-test.sh
+
+      - name: Upload validated Android debug APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: ringtex-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
