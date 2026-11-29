@@ -71,9 +71,9 @@ export function renderCalculationDashboardScreen(app, openPanel, liveSummary = {
         <span class="pill">ÇEVRİMDIŞI</span>
       </div>
       <section class="live-summary" aria-label="Hesaplama özeti">
-        <article class="live-summary-card"><span>AYARLANMIŞ KOPS</span><strong>${summaryValue(liveSummary.adjustedKops, " kg")}</strong></article>
-        <article class="live-summary-card"><span>DEVİR EĞRİSİ</span><strong>${summaryValue(liveSummary.curveAveragePercent, " %")}</strong></article>
-        <article class="live-summary-card"><span>ORTALAMA İĞ DEVRİ</span><strong>${summaryValue(liveSummary.averageSpindleRpm)}</strong><small>dev/dak</small></article>
+        <article class="live-summary-card"><span>AYARLANMIŞ KOPS</span><strong data-live-summary="adjustedKops">${summaryValue(liveSummary.adjustedKops, " mm")}</strong></article>
+        <article class="live-summary-card"><span>DEVİR EĞRİSİ</span><strong data-live-summary="curveAveragePercent">${summaryValue(liveSummary.curveAveragePercent, " %")}</strong></article>
+        <article class="live-summary-card"><span>ORTALAMA İĞ DEVRİ</span><strong data-live-summary="averageSpindleRpm">${summaryValue(liveSummary.averageSpindleRpm)}</strong><small>dev/dak</small></article>
       </section>
       <div class="primary-feature-grid" aria-label="Öne çıkan hesaplamalar">
         <button class="primary-feature feature-calculation" type="button" data-dashboard-feature="catalog"><span class="feature-symbol" aria-hidden="true">▦</span><span class="feature-copy"><strong>Teknik Bilgi</strong><span>Teknik hesaplama kataloğu</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
