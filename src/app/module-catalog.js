@@ -29,25 +29,25 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
 
 export function renderPermanentModuleNavigation(nav) {
   if (!nav) throw new Error("RINGTEX ana menü alanı bulunamadı.");
+  const groups = [
+    { title:"DEVİR VE ÜRETİM", icon:"◷", tone:"cyan", ids:["ring-process-engineering","ring-kinematics","spindle-curve","target-production","time-loss"] },
+    { title:"İPLİK NUMARASI", icon:"№", tone:"blue", ids:["count","yarn-target"] },
+    { title:"FİTİL VE ÇEKİM", icon:"⇄", tone:"green", ids:["draft","roving-calculations","roving-runtime","balloon"] },
+    { title:"KOPS VE SARIM", icon:"▥", tone:"orange", ids:["kops-center","half-cop-yield","integrated-roving-cop-simulation"] },
+    { title:"ELASTAN", icon:"∿", tone:"violet", ids:["elastane","elastane-advanced","core-yarn-count"] },
+    { title:"BÜKÜM VE DİĞER HESAPLAR", icon:"≋", tone:"indigo", ids:["twist","quality","g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference"] }
+  ];
+  const byId = new Map(PERMANENT_CALCULATION_MODULES.map(module=>[module.id,module]));
   nav.replaceChildren();
-  const home = document.createElement("button");
-  home.type = "button";
-  home.dataset.panel = "home";
-  home.className = "active";
-  home.setAttribute("aria-current", "page");
-  home.textContent = "Hesaplama merkezi";
-  nav.append(home);
-  for (const module of PERMANENT_CALCULATION_MODULES) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.panel = module.id;
-    button.dataset.calculationMode = module.mode;
-    button.textContent = module.title;
-    nav.append(button);
+  const home=document.createElement("button");home.type="button";home.dataset.panel="home";home.className="menu-home";home.setAttribute("aria-current","page");home.textContent="ANA SAYFA";nav.append(home);
+  for(const [index,group] of groups.entries()){
+    const section=document.createElement("section");section.className="menu-category";
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="menu-category-toggle tone-"+group.tone;toggle.setAttribute("aria-expanded",String(index===0));
+    toggle.innerHTML='<span class="menu-category-icon" aria-hidden="true">'+group.icon+'</span><span class="menu-category-title">'+group.title+'</span><span class="menu-category-chevron" aria-hidden="true">⌄</span>';
+    const list=document.createElement("div");list.className="menu-submodules";list.hidden=index!==0;
+    for(const id of group.ids){const module=byId.get(id);if(!module)continue;const button=document.createElement("button");button.type="button";button.dataset.panel=module.id;button.dataset.calculationMode=module.mode;button.className="menu-submodule";button.textContent=module.title;list.append(button);}
+    toggle.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(expanded));list.hidden=!expanded;section.classList.toggle("expanded",expanded);});
+    if(index===0)section.classList.add("expanded");section.append(toggle,list);nav.append(section);
   }
-  const about = document.createElement("button");
-  about.type = "button";
-  about.dataset.panel = "about";
-  about.textContent = "Hakkında";
-  nav.append(about);
+  const about=document.createElement("button");about.type="button";about.dataset.panel="about";about.className="menu-submodule menu-about";about.textContent="Hakkında";nav.append(about);
 }
