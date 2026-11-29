@@ -2,7 +2,7 @@ name: RINGTEX CI
 
 on:
   push:
-    branches: [main, "fix/**", "stage-*"]
+    branches: [main, "fix/**", "fix-*", "stage-*"]
   pull_request:
     branches: [main, "stage-*"]
   workflow_dispatch:
@@ -95,7 +95,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash scripts/android-smoke-test.sh
-
       - name: Upload validated Android debug APK
         uses: actions/upload-artifact@v6
         with:
