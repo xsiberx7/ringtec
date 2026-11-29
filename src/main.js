@@ -21,7 +21,7 @@ import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-scr
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
-import{renderSpindleCurveEditorScreen,renderSpindleCurveReferencePanel}from"./ui/spindle-curve-editor-screen.js";
+import{renderSpindleCurveEditorScreen,renderSpindleCurveReferencePanel,calculateSpindleCurveSummary}from"./ui/spindle-curve-editor-screen.js";
 import{renderIntegratedRovingToCopSimulationScreen}from"./ui/integrated-roving-to-cop-simulation-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
@@ -99,7 +99,7 @@ function renderPanel(b){
  else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);
  else if(b.dataset.panel==="quality")renderQualityIndicatorsScreen(engine,app);
  else if(b.dataset.panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);
- else if(b.dataset.panel==="spindle-curve")renderSpindleCurveEditorScreen(app,{initialPoints:manualSpindleCurve,initialConnections:manualSpindleCurveConnections,onCurveChange:curve=>{manualSpindleCurve=curve;},onConnectionsChange:connections=>{manualSpindleCurveConnections={...connections};}});
+ else if(b.dataset.panel==="spindle-curve")renderSpindleCurveEditorScreen(app,{initialPoints:manualSpindleCurve,initialConnections:manualSpindleCurveConnections,onCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();},onConnectionsChange:connections=>{manualSpindleCurveConnections={...connections};}});
  else if(b.dataset.panel==="g37-machine-length")renderG37MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
