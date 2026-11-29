@@ -31,9 +31,20 @@ const engine=createRieterRingCalculationEngine(),app=document.querySelector("#ap
 let activePanel = "home";
 let manualSpindleCurve = null;
 const liveSummary = { adjustedKops: null, curveAveragePercent: null, averageSpindleRpm: null };
+const refreshLiveSummary = () => {
+  for (const [key, value, unit] of [["adjustedKops", liveSummary.adjustedKops, " mm"], ["curveAveragePercent", liveSummary.curveAveragePercent, " %"], ["averageSpindleRpm", liveSummary.averageSpindleRpm, ""]]) {
+    const target = document.querySelector(`[data-live-summary="${key}"]`);
+    if (target) target.textContent = value === null ? "Henüz hesaplanmadı" : fmt(value) + unit;
+  }
+};
+document.addEventListener("ringtex:kops-fill-result", event => {
+  liveSummary.adjustedKops = event.detail?.currentMeanDiameterMm ?? null;
+  refreshLiveSummary();
+});
 document.addEventListener("ringtex:spindle-curve-average", event => {
   liveSummary.curveAveragePercent = event.detail?.spindleCurveAverageSpeedPercent ?? null;
   liveSummary.averageSpindleRpm = event.detail?.spindleCurveAverageRpm ?? null;
+  refreshLiveSummary();
 });
 
 let manualSpindleCurveConnections = { kopsFillSimulation: true, "roving-runtime": false, "roving-calculations": false, "target-production": false, twist: false, "ring-kinematics": false, "ring-process-engineering": false };
@@ -95,7 +106,7 @@ function renderPanel(b){
  else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
  else if(b.dataset.panel==="ring-process-engineering")renderRingProcessEngineeringScreen(engine,app);
  else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);
- else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurveConnections.kopsFillSimulation?manualSpindleCurve:null);
+ else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurveConnections.kopsFillSimulation?manualSpindleCurve:null, result=>{ liveSummary.adjustedKops=result.currentMeanDiameterMm; refreshLiveSummary(); });
  else if(b.dataset.panel==="integrated-roving-cop-simulation")renderIntegratedRovingToCopSimulationScreen(app);
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
