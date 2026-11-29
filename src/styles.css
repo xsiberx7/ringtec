@@ -1189,3 +1189,31 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 .app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) a {
   color: #155eef;
 }
+
+
+/* RINGTEX — hesaplama ekranlarında kullanıcının istediği açık gri-beyaz tema. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) {
+  background: #f1f1f1 !important;
+  color: #202124 !important;
+  border-color: #d0d0d0 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(h1,h2,h3,h4,h5,strong,b,label,legend,th,td,p,small,span,li,dt,dd,summary,figcaption,.intro,.hint,.disclaimer,.description,.help-text,.field-help,.muted,.eyebrow) {
+  color: #202124 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background: #fff !important;
+  color: #202124 !important;
+  border-color: #b8b8b8 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea)::placeholder {
+  color: #555 !important;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) {
+  background: #fff !important;
+  color: #202124 !important;
+  border-color: #d0d0d0 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) * {
+  color: #202124 !important;
+}
