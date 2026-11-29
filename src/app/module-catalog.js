@@ -35,7 +35,8 @@ export function renderPermanentModuleNavigation(nav) {
     { title:"FİTİL VE ÇEKİM", icon:"⇄", tone:"green", ids:["draft","roving-calculations","roving-runtime","balloon"] },
     { title:"KOPS VE SARIM", icon:"▥", tone:"orange", ids:["kops-center","half-cop-yield","integrated-roving-cop-simulation"] },
     { title:"ELASTAN", icon:"∿", tone:"violet", ids:["elastane","elastane-advanced","core-yarn-count"] },
-    { title:"BÜKÜM VE DİĞER HESAPLAR", icon:"≋", tone:"indigo", ids:["twist","quality","g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference"] }
+    { title:"BÜKÜM VE ÖLÇÜM", icon:"≋", tone:"indigo", ids:["twist","quality"] },
+    { title:"MAKİNE BİLGİLERİ", icon:"⚙", tone:"blue", ids:["g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference"] }
   ];
   const byId = new Map(PERMANENT_CALCULATION_MODULES.map(module=>[module.id,module]));
   nav.replaceChildren();
