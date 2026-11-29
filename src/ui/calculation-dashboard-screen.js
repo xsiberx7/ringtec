@@ -1,9 +1,5 @@
 import { PERMANENT_CALCULATION_MODULES } from "../app/module-catalog.js";
 
-const escapeAttribute = value => String(value).replace(/[&<>"']/g, character => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[character]));
-
 const MODULE_VISUALS = Object.freeze({
   count: ["№", "blue"],
   twist: ["≋", "green"],
