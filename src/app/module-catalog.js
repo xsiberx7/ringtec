@@ -45,7 +45,15 @@ export function renderPermanentModuleNavigation(nav) {
     const toggle=document.createElement("button");toggle.type="button";toggle.className="menu-category-toggle tone-"+group.tone;toggle.setAttribute("aria-expanded",String(index===0));
     toggle.innerHTML='<span class="menu-category-icon" aria-hidden="true">'+group.icon+'</span><span class="menu-category-title">'+group.title+'</span><span class="menu-category-chevron" aria-hidden="true">⌄</span>';
     const list=document.createElement("div");list.className="menu-submodules";list.hidden=index!==0;
-    for(const id of group.ids){const module=byId.get(id);if(!module)continue;const button=document.createElement("button");button.type="button";button.dataset.panel=module.id;button.dataset.calculationMode=module.mode;button.className="menu-submodule";button.textContent=module.title;list.append(button);}
+    for(const id of group.ids){
+      const module=byId.get(id);
+      if(!module && id!=="spindle-curve")continue;
+      const button=document.createElement("button");button.type="button";button.dataset.panel=id;
+      if(module)button.dataset.calculationMode=module.mode;
+      button.className="menu-submodule";
+      button.textContent=module?module.title:"Kops sarım devir eğrisi";
+      list.append(button);
+    }
     toggle.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(expanded));list.hidden=!expanded;section.classList.toggle("expanded",expanded);});
     if(index===0)section.classList.add("expanded");section.append(toggle,list);nav.append(section);
   }
