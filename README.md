@@ -1,4 +1,6 @@
-# RINGTEX
+[![RINGTEX CI](https://github.com/xsiberx7/RINGTEX/actions/workflows/ci.yml/badge.svg)](https://github.com/xsiberx7/RINGTEX/actions/workflows/ci.yml)
+
+ # RINGTEX
 
 RINGTEX, yalnızca **Rieter RING (ring iplik) makineleri** ve bu makinelerde üretilen ring iplikler için teknik hesaplama platformudur. Kullanıcı arayüzünün dili Türkçedir; tex, Nm, TPM ve RPM gibi teknik birim/kısaltmalar uluslararası gösterimleriyle korunur.
 
