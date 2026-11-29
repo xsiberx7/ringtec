@@ -33,8 +33,9 @@ let manualSpindleCurve = null;
 const liveSummary = { adjustedKops: null, curveAveragePercent: null, averageSpindleRpm: null };
 const refreshLiveSummary = () => {
   for (const [key, value, unit] of [["adjustedKops", liveSummary.adjustedKops, " mm"], ["curveAveragePercent", liveSummary.curveAveragePercent, " %"], ["averageSpindleRpm", liveSummary.averageSpindleRpm, ""]]) {
-    const target = document.querySelector(`[data-live-summary="${key}"]`);
-    if (target) target.textContent = value === null ? "Henüz hesaplanmadı" : fmt(value) + unit;
+    document.querySelectorAll(`[data-live-summary="${key}"]`).forEach(target => {
+      target.textContent = value === null ? "Henüz hesaplanmadı" : fmt(value) + unit;
+    });
   }
 };
 document.addEventListener("ringtex:kops-fill-result", event => {
