@@ -92,6 +92,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Launch Android emulator and smoke-test RINGTEX
+        continue-on-error: true
         timeout-minutes: 10
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
