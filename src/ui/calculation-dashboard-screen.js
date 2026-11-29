@@ -58,19 +58,22 @@ function renderModuleGroups(modules) {
     </section>`).join("");
 }
 
-export function renderCalculationDashboardScreen(app, openPanel) {
+export function renderCalculationDashboardScreen(app, openPanel, liveSummary = {}) {
+  const summaryValue = (value, unit = "") => value === null || value === undefined || value === ""
+    ? "Henüz hesaplanmadı"
+    : `${new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(value)}${unit}`;
   const generalModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "general");
   const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
   app.innerHTML = `
     <section class="panel calculation-dashboard">
       <div class="dashboard-title-row">
-        <div><p class="eyebrow">RINGTEX · RIETER RING</p><h2>Hesaplama Merkezi</h2><p class="dashboard-subtitle">Çevrimdışı tekstil hesaplamaları</p></div>
+        <div><p class="eyebrow">RINGTEX</p><h2>RINGTEX TEKSTİL HESAPLAMA ARACI</h2><p class="dashboard-subtitle">Çevrimdışı tekstil hesaplamaları</p></div>
         <span class="pill">ÇEVRİMDIŞI</span>
       </div>
       <section class="live-summary" aria-label="Hesaplama özeti">
-        <article class="live-summary-card"><span>AYARLANMIŞ KOPS</span><strong>Sonuç bekleniyor</strong></article>
-        <article class="live-summary-card"><span>DEVİR EĞRİSİ</span><strong>Sonuç bekleniyor</strong></article>
-        <article class="live-summary-card"><span>ORTALAMA İĞ DEVRİ</span><strong>Sonuç bekleniyor</strong><small>dev/dak</small></article>
+        <article class="live-summary-card"><span>AYARLANMIŞ KOPS</span><strong>${summaryValue(liveSummary.adjustedKops, " kg")}</strong></article>
+        <article class="live-summary-card"><span>DEVİR EĞRİSİ</span><strong>${summaryValue(liveSummary.curveAveragePercent, " %")}</strong></article>
+        <article class="live-summary-card"><span>ORTALAMA İĞ DEVRİ</span><strong>${summaryValue(liveSummary.averageSpindleRpm)}</strong><small>dev/dak</small></article>
       </section>
       <div class="primary-feature-grid" aria-label="Öne çıkan hesaplamalar">
         <button class="primary-feature feature-calculation" type="button" data-dashboard-feature="catalog"><span class="feature-symbol" aria-hidden="true">▦</span><span class="feature-copy"><strong>Teknik Bilgi</strong><span>Teknik hesaplama kataloğu</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
