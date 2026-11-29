@@ -1144,3 +1144,130 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   background: #f5f5f5;
   border-color: #c5c5c5;
 }
+
+
+/* RINGTEX hesaplama ekranları: yalnızca hesaplama modüllerinde açık gri zemin ve koyu yazı. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) {
+  background: #e7e7e7 !important;
+  color: #202124 !important;
+  border-color: #c4c4c4 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(h1,h2,h3,h4,h5,strong,b,label,legend,th,td,p,small,span,li,dt,dd,summary,figcaption) {
+  color: #202124 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.intro,.hint,.disclaimer,.description,.help-text,.field-help,.muted,.eyebrow) {
+  color: #333 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background: #fff !important;
+  color: #202124 !important;
+  border-color: #aaa !important;
+  caret-color: #202124;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea)::placeholder {
+  color: #555 !important;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea):focus {
+  outline: 2px solid #555;
+  outline-offset: 1px;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(fieldset,table,.result-card,.calculation-result,.info-card,.formula-card,.input-group,.form-group) {
+  border-color: #c4c4c4;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.result-card,.calculation-result,.info-card,.formula-card) {
+  background: #fff;
+  color: #202124;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button {
+  color: #fff;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button.secondary-button,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button[aria-pressed="false"] {
+  color: #202124;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) a {
+  color: #155eef;
+}
+
+
+/* RINGTEX — hesaplama ekranlarında kullanıcının istediği açık gri-beyaz tema. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) {
+  background: #f1f1f1 !important;
+  color: #202124 !important;
+  border-color: #d0d0d0 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(h1,h2,h3,h4,h5,strong,b,label,legend,th,td,p,small,span,li,dt,dd,summary,figcaption,.intro,.hint,.disclaimer,.description,.help-text,.field-help,.muted,.eyebrow) {
+  color: #202124 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background: #fff !important;
+  color: #202124 !important;
+  border-color: #b8b8b8 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea)::placeholder {
+  color: #555 !important;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) {
+  background: #fff !important;
+  color: #202124 !important;
+  border-color: #d0d0d0 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) * {
+  color: #202124 !important;
+}
+
+
+/* Kullanıcı isteği: hesaplama alanlarında açık zemin ve tüm düğmelerde koyu yazı. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) {
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+  border-color: #d0d0d0 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(h1,h2,h3,h4,h5,strong,b,label,legend,th,td,p,small,span,li,dt,dd,summary,figcaption,.intro,.hint,.disclaimer,.description,.help-text,.field-help,.muted,.eyebrow) {
+  color: #171717 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background: #fff !important;
+  color: #171717 !important;
+  border-color: #b8b8b8 !important;
+  caret-color: #171717 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea)::placeholder {
+  color: #555 !important;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button :is(span,strong,b,small) {
+  color: #171717 !important;
+  background: #e5e5e5 !important;
+  border-color: #b8b8b8 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button:hover {
+  color: #111 !important;
+  background: #d8d8d8 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button:disabled {
+  color: #666 !important;
+  background: #ededed !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button:focus-visible {
+  outline: 2px solid #555 !important;
+  outline-offset: 2px;
+}
+
+
+/* Hesaplama bölümlerindeki koyu kalan iç kutuları da açık griye çevir. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) * {
+  background-color: #f1f1f1 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background-color: #fff !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button {
+  background-color: #e5e5e5 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) {
+  background-color: #fff !important;
+}

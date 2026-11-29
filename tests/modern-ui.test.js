@@ -18,8 +18,8 @@ test("modern shell provides responsive layouts and mobile touch targets", () => 
   assert.match(css, /touch-action:\s*manipulation/);
 });
 
-test("light and dark color schemes preserve readable surfaces and controls", () => {
-  assert.match(html, /name="color-scheme" content="light dark"/);
+test("light color scheme preserves readable surfaces and controls", () => {
+  assert.match(html, /name="color-scheme" content="light"/);
   assert.match(css, /@media\s*\(prefers-color-scheme:\s*dark\)/);
   assert.match(css, /--surface:/);
   assert.match(css, /input, select/);

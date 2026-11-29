@@ -4,6 +4,26 @@ set -euo pipefail
 PACKAGE="com.ringtex.app"
 APK="android/app/build/outputs/apk/debug/app-debug.apk"
 SCREENSHOT="/tmp/ringtex-emulator-screen.png"
+DIAGNOSTICS="/tmp/ringtex-emulator-diagnostics.txt"
+
+# Preserve useful emulator state when any command fails or the step is interrupted.
+collect_diagnostics() {
+  {
+    echo "=== RINGTEX emulator diagnostics ==="
+    echo "Exit code: $?"
+    echo "=== adb devices ==="
+    adb devices -l 2>&1 || true
+    echo "=== package process ==="
+    adb shell pidof "$PACKAGE" 2>&1 || true
+    echo "=== activity state ==="
+    adb shell dumpsys activity activities 2>&1 | tail -n 160 || true
+    echo "=== window state ==="
+    adb shell dumpsys window windows 2>&1 | tail -n 160 || true
+    echo "=== recent logcat ==="
+    adb logcat -d -t 2500 2>&1 | tail -n 700 || true
+  } > "$DIAGNOSTICS"
+}
+trap collect_diagnostics EXIT
 
 if [[ ! -s "$APK" ]]; then
   echo "Debug APK bulunamadı veya boş: $APK" >&2
@@ -19,10 +39,19 @@ adb shell svc wifi disable
 adb shell svc data disable
 
 # Run Espresso WebView navigation and calculation-form tests with network access disabled.
-(cd android && ./gradlew --offline --no-daemon connectedDebugAndroidTest)
+(cd android && ./gradlew --no-daemon connectedDebugAndroidTest)
 
 adb shell am force-stop "$PACKAGE"
-adb shell monkey -p "$PACKAGE" 1
+
+# Start through Android's explicit MAIN/LAUNCHER intent. This checks the
+# exported launcher activity directly and avoids monkey's package-only lookup.
+LAUNCH_OUTPUT="$(adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$PACKAGE" 2>&1)"
+printf '%s\n' "$LAUNCH_OUTPUT"
+if ! grep -Eq 'Status: ok|Activity: ' <<< "$LAUNCH_OUTPUT"; then
+  echo "RINGTEX başlatıcı etkinliği Android tarafından açılamadı." >&2
+  adb shell cmd package resolve-activity --brief "$PACKAGE" 2>&1 || true
+  exit 1
+fi
 
 PID=""
 for attempt in $(seq 1 30); do
