@@ -1119,3 +1119,28 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   background: #dedede;
   border-color: #999;
 }
+
+
+/* Tema önceliği: genel panel kurallarını hesaplama ekranlarında geçersiz kıl. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) {
+  color: #111;
+  background: #e7e7e7;
+  border-color: #c4c4c4;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) h2,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) h3,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) label,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) legend,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .intro,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .hint,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .disclaimer {
+  color: #111;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .results,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .results-grid,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .metric,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) .trace-step {
+  color: #111;
+  background: #f5f5f5;
+  border-color: #c5c5c5;
+}
