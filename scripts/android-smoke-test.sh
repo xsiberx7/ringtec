@@ -42,7 +42,16 @@ adb shell svc data disable
 (cd android && ./gradlew --no-daemon connectedDebugAndroidTest)
 
 adb shell am force-stop "$PACKAGE"
-adb shell monkey -p "$PACKAGE" 1
+
+# Start through Android's explicit MAIN/LAUNCHER intent. This checks the
+# exported launcher activity directly and avoids monkey's package-only lookup.
+LAUNCH_OUTPUT="$(adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$PACKAGE" 2>&1)"
+printf '%s\n' "$LAUNCH_OUTPUT"
+if ! grep -Eq 'Status: ok|Activity: ' <<< "$LAUNCH_OUTPUT"; then
+  echo "RINGTEX başlatıcı etkinliği Android tarafından açılamadı." >&2
+  adb shell cmd package resolve-activity --brief "$PACKAGE" 2>&1 || true
+  exit 1
+fi
 
 PID=""
 for attempt in $(seq 1 30); do
