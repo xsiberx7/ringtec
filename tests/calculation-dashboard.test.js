@@ -7,7 +7,7 @@ test("dashboard keeps the RINGTEX ring-spinning scope and compact vivid card lay
   const source = await readFile(new URL("../src/ui/calculation-dashboard-screen.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
   assert.match(source, /Hesaplama Merkezi/);
-  assert.match(source, /RINGTEX · RIETER RING/);
+  assert.match(source, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
   assert.doesNotMatch(source, /Soru merkezi|yapay zekâ|sohbet/i);
   assert.match(source, /data-open-panel/);
   assert.match(source, /dashboard-icon/);
@@ -23,8 +23,10 @@ test("dashboard renders every calculation module as a compact colored card", () 
   assert.match(app.innerHTML, /Ring iplik eğirme süreç mühendisliği/);
   assert.match(app.innerHTML, /KOPS hesaplama merkezi/);
   assert.match(app.innerHTML, /Çevrimdışı/);
-  assert.match(app.innerHTML, /dashboard-search-input/);
-  assert.match(app.innerHTML, /data-dashboard-empty/);
+  assert.match(app.innerHTML, /AYARLANMIŞ KOPS/);
+  assert.match(app.innerHTML, /data-live-summary="curveAveragePercent"/);
+  assert.match(app.innerHTML, /data-live-summary="averageSpindleRpm"/);
+  assert.match(app.innerHTML, /Henüz hesaplanmadı/);
   assert.match(app.innerHTML, /tone-blue/);
   assert.match(app.innerHTML, /tone-green/);
   assert.match(app.innerHTML, /Makineye özel hesaplamalar/);
