@@ -30,6 +30,12 @@ import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 let activePanel = "home";
 let manualSpindleCurve = null;
+const liveSummary = { adjustedKops: null, curveAveragePercent: null, averageSpindleRpm: null };
+document.addEventListener("ringtex:spindle-curve-average", event => {
+  liveSummary.curveAveragePercent = event.detail?.spindleCurveAverageSpeedPercent ?? null;
+  liveSummary.averageSpindleRpm = event.detail?.spindleCurveAverageRpm ?? null;
+});
+
 let manualSpindleCurveConnections = { kopsFillSimulation: true, "roving-runtime": false, "roving-calculations": false, "target-production": false, twist: false, "ring-kinematics": false, "ring-process-engineering": false };
 let moduleHistoryEntry = false;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -69,7 +75,7 @@ function renderPanel(b){
  activePanel = b.dataset.panel;
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="about")renderAboutScreen(app);
- else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
+ else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel,liveSummary);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
  else if(b.dataset.panel==="core-yarn-count")renderCoreYarnCountScreen(engine,app);
  else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);
@@ -125,7 +131,7 @@ window.addEventListener("popstate",()=>{
 document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
 document.querySelector("[data-bottom-home]")?.addEventListener("click",()=>openPanel("home"));
 document.querySelector("[data-bottom-back]")?.addEventListener("click",()=>{if(moduleHistoryEntry)window.history.back();else openPanel("home");});
-renderCalculationDashboardScreen(app,openPanel);
+renderCalculationDashboardScreen(app,openPanel,liveSummary);
 
 if (shouldRegisterServiceWorker(globalThis)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
