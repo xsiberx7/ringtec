@@ -111,6 +111,8 @@ function renderPanel(b){
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
+ // Siyah-beyaz tema yalnızca hesaplama modüllerinde etkin; ana sayfa ve Hakkında hariç.
+ document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
  const curveModuleLabels = {"roving-runtime":"Fitil bobini bitiş süresi","roving-calculations":"Fitil hesaplamaları","target-production":"Hedef üretim ve takım planlama",twist:"İplik büküm ve çıkış hızı","ring-kinematics":"Bilezik ve iğ kinematiği","ring-process-engineering":"Ring süreç mühendisliği"};
  if(curveModuleLabels[activePanel] && manualSpindleCurveConnections[activePanel] && manualSpindleCurve){
   const rpmInput=app.querySelector('input[name="spindleRpm"]');
