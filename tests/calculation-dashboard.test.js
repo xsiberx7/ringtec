@@ -2,52 +2,37 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { renderCalculationDashboardScreen } from "../src/ui/calculation-dashboard-screen.js";
 
-test("dashboard keeps the RINGTEX ring-spinning scope and compact vivid card layout", async () => {
+test("dashboard keeps the RINGTEX offline ring-spinning identity and readable summary", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/calculation-dashboard-screen.js", import.meta.url), "utf8");
-  const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
   assert.match(source, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
+  assert.match(source, /Çevrimdışı tekstil hesaplamaları/);
   assert.doesNotMatch(source, /Soru merkezi|yapay zekâ|sohbet/i);
-  assert.match(source, /data-open-panel/);
-  assert.match(source, /dashboard-icon/);
-  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.tone-blue/);
-  assert.match(css, /\.tone-violet/);
 });
 
-test("dashboard renders every calculation module as a compact colored card", () => {
+test("home shows only the title and three live calculation summaries", () => {
   const app = { innerHTML: "", querySelector: () => null, querySelectorAll: () => [] };
   renderCalculationDashboardScreen(app, () => {});
-  assert.match(app.innerHTML, /Temel iplik hesapları/);
-  assert.match(app.innerHTML, /Ring iplik eğirme süreç mühendisliği/);
-  assert.match(app.innerHTML, /KOPS hesaplama merkezi/);
-  assert.match(app.innerHTML, /Çevrimdışı/);
-  assert.match(app.innerHTML, /AYARLANMIŞ KOPS/);
-  assert.match(app.innerHTML, /data-live-summary="curveAveragePercent"/);
-  assert.match(app.innerHTML, /data-live-summary="averageSpindleRpm"/);
+  assert.match(app.innerHTML, /RINGTEX TEKSTİL HESAPLAMA ARACI/);
+  assert.match(app.innerHTML, /ORTALAMA AYARLANMIŞ KOPS ÇAPI/);
+  assert.match(app.innerHTML, /DEVİR EĞRİSİ ORTALAMASI/);
+  assert.match(app.innerHTML, /ORTALAMA İĞ DEVRİ/);
   assert.match(app.innerHTML, /Henüz hesaplanmadı/);
-  assert.match(app.innerHTML, /tone-blue/);
-  assert.match(app.innerHTML, /tone-green/);
-  assert.doesNotMatch(app.innerHTML, /dashboard-search-input|data-dashboard-search|arama alanı/i);
-  assert.match(app.innerHTML, /Makineye özel hesaplamalar/);
+  assert.doesNotMatch(app.innerHTML, /data-open-panel|data-dashboard-card|data-dashboard-feature|dashboard-search-input|data-dashboard-search/i);
+  assert.doesNotMatch(app.innerHTML, /Temel iplik hesapları|Makineye özel hesaplamalar/);
 });
 
-test("every calculation card opens its matching calculation panel", () => {
-  const opened = [];
-  const listeners = [];
-  const buttons = [{ dataset: { openPanel: "count" } }, { dataset: { openPanel: "twist" } }];
-  buttons.forEach(button => { button.addEventListener = (type, callback) => listeners.push(callback); });
-  const app = {
-    innerHTML: "",
-    querySelector: () => ({ addEventListener() {} }),
-    querySelectorAll: selector => selector === "[data-open-panel]" ? buttons : []
-  };
-  renderCalculationDashboardScreen(app, panel => opened.push(panel));
-  listeners[0]();
-  listeners[1]();
-  assert.deepEqual(opened, ["count", "twist"]);
+test("live summary values are formatted with Turkish number formatting", () => {
+  const app = { innerHTML: "" };
+  renderCalculationDashboardScreen(app, () => {}, {
+    adjustedKops: 42.5,
+    curveAveragePercent: 96.25,
+    averageSpindleRpm: 18400
+  });
+  assert.match(app.innerHTML, /42,5 mm/);
+  assert.match(app.innerHTML, /96,25 %/);
+  assert.match(app.innerHTML, /18\.400/);
 });
-
 
 test("technical explanations use Turkish wording instead of English final and doffing terms", async () => {
   const { readFile } = await import("node:fs/promises");
