@@ -16,48 +16,15 @@
   <div class="hero-inner">
     <div class="brand-row">
       <img class="brand-mark" src="assets/ringtex-icon.svg" alt="" width="62" height="62">
-      <div class="brand-copy"><h1>RINGTEX</h1><p>Çevrimdışı ring iplik teknik hesaplama platformu</p></div>
+      <div class="brand-copy"><h1>RINGTEX</h1><p>TEKSTİL HESAPLAMA ARACI</p></div>
     </div>
-    <p class="hero-caption">RIETER RING · TEKNİK HESAPLAMA VE MÜHENDİSLİK ARAÇLARI</p>
+    <p class="hero-caption">RİNG İPLİK MAKİNELERİ İÇİN ÇEVRİMDIŞI HESAPLAMA MERKEZİ</p>
   </div>
 </header>
 <main class="app-shell">
   <aside class="app-sidebar" aria-label="RINGTEX gezinme paneli">
     <div class="sidebar-heading"><span class="sidebar-kicker">RINGTEX</span><strong>HESAPLAMA MENÜSÜ</strong><small>Çevrimdışı teknik araçlar</small></div>
-    <div class="menu-tools" aria-label="Menü araçları">
-      <label class="menu-search-label" for="ringtex-menu-search">Modül ara</label>
-      <input id="ringtex-menu-search" type="search" placeholder="Örn. kops, fitil, devir..." autocomplete="off">
-      <div class="menu-filter-row">
-        <button type="button" class="menu-filter active" data-menu-filter="all">Tümü</button>
-        <button type="button" class="menu-filter" data-menu-filter="favorites">★ Favoriler</button>
-        <button type="button" class="menu-filter" data-menu-filter="recent">Son açılanlar</button>
-      </div>
-      <div class="menu-recent" id="ringtex-recent" hidden aria-live="polite"></div>
-    </div>
-    <nav aria-label="Ana menü">
-    <button data-panel="home" class="active" aria-current="page" type="button">Hesaplama merkezi</button>
-    <button data-panel="count" type="button">Numara dönüşümü</button>
-    <button data-panel="twist" type="button">Büküm hesapları</button>
-    <button data-panel="draft" type="button">Çekim &amp; silindir</button>
-    <button data-panel="roving-runtime" type="button">Fitil bobini bitişi</button>
-    <button data-panel="roving-calculations" type="button">Fitil hesapları</button>
-    <button data-panel="elastane" type="button">Elastan / Lycra</button>
-    <button data-panel="elastane-advanced" type="button">Likra tüketim &amp; bobin</button>
-    <button data-panel="half-cop-yield" type="button">Yarım kops kg</button>
-    <button data-panel="target-production" type="button">Hedef üretim planlama</button>
-    <button data-panel="quality" type="button">Kalite ölçüm hesapları</button>
-    <button data-panel="ring-kinematics" type="button">Bilezik ve iğ kinematiği</button>
-    <button data-panel="balloon" type="button">Balon geometrisi</button>
-    <button data-panel="kops-center" type="button">KOPS hesaplama merkezi</button>
-    <button data-panel="yarn-target" type="button">Hedef iplik oluşturma</button>
-    <button data-panel="core-yarn-count" type="button">Özlü iplik numarası</button>
-    <button data-panel="ring-process-engineering" type="button">Ring proses mühendisliği</button>
-    <button data-panel="g37-machine-length" type="button">Rieter G 37</button>
-    <button data-panel="g38-machine-length" type="button">Rieter G 38</button>
-    <button data-panel="k48-machine-length" type="button">Rieter K 48</button>
-    <button data-panel="k46-machine-reference" type="button">Rieter K 46</button>
-    <button data-panel="time-loss" type="button">Duruş süresi senaryosu</button>
-    </nav>
+    <nav aria-label="Ana menü"></nav>
     <div class="sidebar-status"><span class="status-dot"></span> Çevrimdışı çalışma hazır</div>
   </aside>
   <section class="app-content">
@@ -83,74 +50,4 @@
     document.getElementById("app").innerHTML = '<section class="panel"><h2>Uygulama başlatılamadı</h2><p>Hesaplama motoru yüklenemediği için hesaplamalar güvenli şekilde devre dışı bırakıldı.</p></section>';
   });
 </script>
-<script>
-(() => {
-  const nav = document.querySelector('.app-sidebar nav');
-  const search = document.getElementById('ringtex-menu-search');
-  if (!nav || !search) return;
-  const key = 'ringtex-menu-favorites-v1';
-  const recentKey = 'ringtex-menu-recent-v1';
-  const read = (name) => { try { return JSON.parse(localStorage.getItem(name) || '[]'); } catch { return []; } };
-  const write = (name, value) => { try { localStorage.setItem(name, JSON.stringify(value)); } catch {} };
-  let favorites = read(key);
-  let recent = read(recentKey);
-  let filter = 'all';
-  const buttons = [...nav.querySelectorAll('button[data-panel]')];
-  buttons.forEach((button) => {
-    const panel = button.dataset.panel;
-    const row = document.createElement('div');
-    row.className = 'menu-item-row';
-    button.parentNode.insertBefore(row, button);
-    row.appendChild(button);
-    const star = document.createElement('button');
-    star.type = 'button';
-    star.className = 'menu-favorite';
-    star.setAttribute('aria-label', 'Favorilere ekle');
-    star.title = 'Favorilere ekle';
-    star.textContent = favorites.includes(panel) ? '★' : '☆';
-    star.setAttribute('aria-pressed', String(favorites.includes(panel)));
-    star.addEventListener('click', () => {
-      favorites = favorites.includes(panel) ? favorites.filter(x => x !== panel) : [...favorites, panel];
-      write(key, favorites);
-      update();
-    });
-    row.appendChild(star);
-  });
-  function update() {
-    const query = search.value.trim().toLocaleLowerCase('tr-TR');
-    buttons.forEach((button) => {
-      const panel = button.dataset.panel;
-      const row = button.parentElement;
-      const star = row.querySelector('.menu-favorite');
-      const favorite = favorites.includes(panel);
-      star.textContent = favorite ? '★' : '☆';
-      star.setAttribute('aria-pressed', String(favorite));
-      star.setAttribute('aria-label', favorite ? 'Favorilerden çıkar' : 'Favorilere ekle');
-      star.title = favorite ? 'Favorilerden çıkar' : 'Favorilere ekle';
-      const matchesText = button.textContent.toLocaleLowerCase('tr-TR').includes(query);
-      const matchesFilter = filter === 'all' || (filter === 'favorites' && favorite) || (filter === 'recent' && recent.includes(panel));
-      row.hidden = !(matchesText && matchesFilter);
-    });
-    const recentBox = document.getElementById('ringtex-recent');
-    recentBox.hidden = recent.length === 0;
-    recentBox.textContent = recent.length ? 'Son açılan: ' + recent.slice(0,3).map(panel => buttons.find(b => b.dataset.panel === panel)?.textContent.trim()).filter(Boolean).join(' · ') : '';
-  }
-  document.querySelectorAll('[data-menu-filter]').forEach((control) => control.addEventListener('click', () => {
-    filter = control.dataset.menuFilter;
-    document.querySelectorAll('[data-menu-filter]').forEach(item => item.classList.toggle('active', item === control));
-    update();
-  }));
-  search.addEventListener('input', update);
-  nav.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-panel]');
-    if (!button) return;
-    const panel = button.dataset.panel;
-    recent = [panel, ...recent.filter(item => item !== panel)].slice(0, 8);
-    write(recentKey, recent);
-    update();
-  });
-  update();
-})();
-</script>
-</body>
-</html>
+</body>\n</html>\n
