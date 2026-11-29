@@ -713,3 +713,63 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .live-summary-card span { font-size: .58rem; line-height: 1.3; }
   .live-summary-card strong { font-size: .72rem; }
 }
+
+
+/* Stage 196 — calculation screens: readable typography and high contrast on phones. */
+.app-content .panel,
+.app-content .panel * { text-rendering: optimizeLegibility; }
+.app-content .panel { font-size: 1rem; line-height: 1.55; }
+.app-content .panel h2 { font-size: clamp(1.45rem, 5vw, 1.9rem); line-height: 1.25; }
+.app-content .panel h3 { font-size: clamp(1.12rem, 4vw, 1.35rem); line-height: 1.3; }
+.app-content .panel legend { color: #f7fbff; font-size: 1.02rem; font-weight: 850; }
+.app-content .panel label { color: #f0f7fc; font-size: .98rem; font-weight: 750; line-height: 1.45; }
+.app-content .panel input,
+.app-content .panel select {
+  min-height: 50px;
+  padding: 12px 14px;
+  color: #ffffff;
+  background: #071a29;
+  border: 1px solid #63869a;
+  border-radius: 11px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.app-content .panel input::placeholder { color: #a9c0ce; opacity: 1; font-size: .92rem; font-weight: 500; }
+.app-content .panel input:focus,
+.app-content .panel select:focus { border-color: #55e1e6; outline: 3px solid #35cbd544; outline-offset: 2px; }
+.app-content .panel .intro { color: #d0e1ea; font-size: .98rem; line-height: 1.6; }
+.app-content .panel .hint,
+.app-content .panel .disclaimer { color: #c4d7e1; font-size: .9rem; line-height: 1.55; }
+.app-content .panel .eyebrow { color: #70e4e7; font-size: .78rem; font-weight: 900; }
+.app-content .panel .pill { color: #f5fdff; background: #15516a; border: 1px solid #3b8498; font-size: .82rem; }
+.app-content .panel .primary { min-height: 50px; padding: 13px 18px; color: #061b27; background: linear-gradient(135deg,#63e3e4,#32c5d2); font-size: 1rem; font-weight: 900; }
+.app-content .panel .results { border-color: #416174; }
+.app-content .panel .results-grid { gap: 12px; }
+.app-content .panel .metric {
+  min-width: 0;
+  padding: 15px;
+  background: #0a2030;
+  border: 1px solid #426579;
+}
+.app-content .panel .metric span,
+.app-content .panel .metric small { color: #d2e4ed; font-size: .9rem; font-weight: 650; line-height: 1.45; }
+.app-content .panel .metric strong { color: #ffffff; font-size: clamp(1.18rem, 4.8vw, 1.5rem); font-weight: 900; line-height: 1.35; }
+.app-content .panel .metric.featured { background: linear-gradient(135deg,#10465a,#12364c); border-color: #39a5b5; }
+.app-content .panel .metric.featured span,
+.app-content .panel .metric.featured small { color: #d8f6f8; }
+.app-content .panel .metric.featured strong { color: #7df1ed; font-size: clamp(1.45rem, 5.5vw, 1.9rem); }
+.app-content .panel .error { color: #fff; background: #762d39; border: 1px solid #e58a96; font-size: .95rem; }
+.app-content .panel .trace-step { color: #eaf5fa; background: #0a2030; border-color: #426579; font-size: .9rem; line-height: 1.5; }
+.app-content .panel .trace-step strong { color: #75e2e5; font-size: .96rem; }
+.app-content .panel .trace-step span { color: #c9dce6; }
+.app-content .panel .secondary-button { color: #f4fbff; background: #17384b; border-color: #55778a; font-size: .88rem; }
+@media (max-width: 560px) {
+  .app-content .panel { padding: 17px 15px; }
+  .app-content .panel label { font-size: .96rem; }
+  .app-content .panel input,
+  .app-content .panel select { min-height: 52px; font-size: 1.08rem; }
+  .app-content .panel .metric { padding: 13px; }
+  .app-content .panel .metric span,
+  .app-content .panel .metric small { font-size: .88rem; }
+}
