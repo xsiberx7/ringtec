@@ -71,7 +71,7 @@ export function renderCalculationDashboardScreen(app, openPanel, liveSummary = {
         <span class="pill">ÇEVRİMDIŞI</span>
       </div>
       <section class="live-summary" aria-label="Hesaplama özeti">
-        <article class="live-summary-card"><span>AYARLANMIŞ KOPS</span><strong data-live-summary="adjustedKops">${summaryValue(liveSummary.adjustedKops, " mm")}</strong></article>
+        <article class="live-summary-card"><span>ORTALAMA AYARLANMIŞ KOPS ÇAPI</span><strong data-live-summary="adjustedKops">${summaryValue(liveSummary.adjustedKops, " mm")}</strong></article>
         <article class="live-summary-card"><span>DEVİR EĞRİSİ</span><strong data-live-summary="curveAveragePercent">${summaryValue(liveSummary.curveAveragePercent, " %")}</strong></article>
         <article class="live-summary-card"><span>ORTALAMA İĞ DEVRİ</span><strong data-live-summary="averageSpindleRpm">${summaryValue(liveSummary.averageSpindleRpm)}</strong><small>dev/dak</small></article>
       </section>
