@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,22 +15,13 @@ function insertOnce(source, pattern, replacement, label) {
   return source.replace(pattern, match => match.includes(replacement.trim()) ? match : match.replace(/\{$/, `{\n${replacement}\n`));
 }
 
-let configured = insertOnce(
-  gradle,
-  /defaultConfig\s*\{/g,
-  '        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"',
-  "defaultConfig"
-);
-configured = insertOnce(
-  configured,
-  /dependencies\s*\{/g,
-  [
-    '    androidTestImplementation "androidx.test:runner:1.6.2"',
-    '    androidTestImplementation "androidx.test.ext:junit:1.2.1"',
-    '    androidTestImplementation "androidx.test.espresso:espresso-web:3.6.1"'
-  ].join("\n"),
-  "dependencies"
-);
+let configured = insertOnce(gradle, /defaultConfig\s*\{/g,
+  '        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"', "defaultConfig");
+configured = insertOnce(configured, /dependencies\s*\{/g, [
+  '    androidTestImplementation "androidx.test:runner:1.6.2"',
+  '    androidTestImplementation "androidx.test.ext:junit:1.2.1"',
+  '    androidTestImplementation "androidx.test.espresso:espresso-web:3.6.1"'
+].join("\n"), "dependencies");
 
 if (!/applicationId\s*(?:=\s*)?["']com\.ringtex\.app["']/.test(configured) || config.appId !== "com.ringtex.app") {
   throw new Error("Android instrumentation yalnızca doğrulanmış com.ringtex.app kimliğiyle yapılandırılabilir.");
@@ -69,9 +60,11 @@ allprojects {
 }
 const packagePath = config.appId.split(".").join("/");
 const testPath = join(root, "android", "app", "src", "androidTest", "java", packagePath, "MainActivityUiTest.java");
+const obsoleteSampleTest = join(root, "android", "app", "src", "androidTest", "java", "com", "getcapacitor", "myapp", "ExampleInstrumentedTest.java");
+await rm(obsoleteSampleTest, { force: true });
 await mkdir(dirname(testPath), { recursive: true });
 const sourcePath = join(root, "tests", "android", "MainActivityUiTest.java");
 const testSource = await readFile(sourcePath, "utf8");
 await writeFile(testPath, testSource, "utf8");
 
-console.log("RINGTEX Android UI instrumentation yapılandırıldı: Espresso WebView testleri ve test runner hazır.");
+console.log("RINGTEX Android testleri doğru paket kimliğiyle yapılandırıldı; eski Capacitor örnek testi kaldırıldı.");
