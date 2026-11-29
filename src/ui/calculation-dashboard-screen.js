@@ -64,9 +64,14 @@ export function renderCalculationDashboardScreen(app, openPanel) {
   app.innerHTML = `
     <section class="panel calculation-dashboard">
       <div class="dashboard-title-row">
-        <div><p class="eyebrow">RINGTEX · RIETER RING</p><h2>Hesaplama Merkezi</h2><p class="dashboard-subtitle">Tekstil hesaplamalarınıza hızlı ve kolay erişin.</p></div>
-        <span class="pill">Çevrimdışı</span>
+        <div><p class="eyebrow">RINGTEX · RIETER RING</p><h2>Hesaplama Merkezi</h2><p class="dashboard-subtitle">Çevrimdışı tekstil hesaplamaları</p></div>
+        <span class="pill">ÇEVRİMDIŞI</span>
       </div>
+      <section class="live-summary" aria-label="Hesaplama özeti">
+        <article class="live-summary-card"><span>AYARLANMIŞ KOPS</span><strong>Sonuç bekleniyor</strong></article>
+        <article class="live-summary-card"><span>DEVİR EĞRİSİ</span><strong>Sonuç bekleniyor</strong></article>
+        <article class="live-summary-card"><span>ORTALAMA İĞ DEVRİ</span><strong>Sonuç bekleniyor</strong><small>dev/dak</small></article>
+      </section>
       <div class="primary-feature-grid" aria-label="Öne çıkan hesaplamalar">
         <button class="primary-feature feature-calculation" type="button" data-dashboard-feature="catalog"><span class="feature-symbol" aria-hidden="true">▦</span><span class="feature-copy"><strong>Teknik Bilgi</strong><span>Teknik hesaplama kataloğu</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
         <button class="primary-feature feature-count" type="button" data-dashboard-feature="count"><span class="feature-symbol" aria-hidden="true">№</span><span class="feature-copy"><strong>Numara Dönüşümü</strong><span>İplik numaraları arasında dönüşüm</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
@@ -82,8 +87,6 @@ export function renderCalculationDashboardScreen(app, openPanel) {
       </section>
       <p class="dashboard-disclaimer">Makineye özel sonuçlarda yalnızca doğrulanmış model ve konfigürasyon verileri kullanılır. Girilmeyen makine değerleri otomatik varsayılmaz.</p>
     </section>`;
-  const searchInput = app.querySelector?.("#dashboard-search-input");
-  if (searchInput) searchInput.addEventListener("input", () => filterDashboardModules(app, searchInput.value));
   app.querySelectorAll("[data-open-panel]").forEach(button => button.addEventListener("click", () => openPanel(button.dataset.openPanel)));
   app.querySelectorAll("[data-dashboard-feature]").forEach(button => button.addEventListener("click", () => {
     const feature = button.dataset.dashboardFeature;
