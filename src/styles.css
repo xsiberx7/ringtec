@@ -846,3 +846,64 @@ body {
 .notice { color: #eaf5fa; background: #102b3e; border-color: #355a70; }
 .error { color: #fff; background: #762d39; border-color: #e58a96; }
 :focus-visible { outline-color: #5de4ed; }
+
+
+/* RINGTEX sade menü ve sabit kops eğrisi bilgi şeridi */
+.app-sidebar nav button[hidden] { display:none !important; }
+.home-welcome { min-height:190px; }
+.home-instruction { margin:22px 0 0; color:#c8dce7; font-size:.88rem; }
+.persistent-kops-summary {
+  position:fixed;
+  z-index:19;
+  left:50%;
+  bottom:calc(66px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  width:min(calc(100% - 32px),1320px);
+  padding:9px 11px;
+  border:1px solid #315b70;
+  border-radius:13px 13px 0 0;
+  background:linear-gradient(145deg,#102c40,#091d2d);
+  box-shadow:0 -7px 22px #0005;
+}
+.persistent-kops-summary h2 {
+  margin:0 0 7px;
+  color:#8ce8e9;
+  font-size:.65rem;
+  font-weight:900;
+  letter-spacing:.09em;
+}
+.persistent-kops-values {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+}
+.persistent-kops-values article {
+  display:grid;
+  gap:3px;
+  min-width:0;
+  padding:7px 8px;
+  border:1px solid #31566b;
+  border-radius:8px;
+  background:#15364b;
+}
+.persistent-kops-values span {
+  color:#b9dce8;
+  font-size:.57rem;
+  font-weight:850;
+  line-height:1.25;
+}
+.persistent-kops-values strong {
+  color:#fff;
+  font-size:.72rem;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.persistent-kops-values small { color:#b9dce8; font-size:.58rem; }
+body { padding-bottom:calc(164px + env(safe-area-inset-bottom,0px)); }
+@media(max-width:560px) {
+  .persistent-kops-summary { width:calc(100% - 20px); padding:8px 7px; }
+  .persistent-kops-values { gap:5px; }
+  .persistent-kops-values article { padding:6px 5px; }
+  .persistent-kops-values span { font-size:.52rem; }
+  .persistent-kops-values strong { font-size:.65rem; }
+}
