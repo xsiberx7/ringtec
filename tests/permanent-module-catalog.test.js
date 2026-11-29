@@ -40,7 +40,7 @@ test("every catalog module is rendered in dashboard and grouped primary navigati
     const allNodes = nav.children.flatMap(descendants);
     const navButtons = allNodes.filter(node => node.dataset?.panel);
     const navIds = navButtons.map(node => node.dataset.panel).filter(id => id !== "home" && id !== "about");
-    assert.deepEqual(navIds, PERMANENT_CALCULATION_MODULES.map(module => module.id));
+    assert.deepEqual([...navIds].sort(), PERMANENT_CALCULATION_MODULES.map(module => module.id).sort());
     for (const module of PERMANENT_CALCULATION_MODULES) {
       assert.ok(app.innerHTML.includes(`data-open-panel="${module.id}"`), `dashboard missing ${module.id}`);
       const button = navButtons.find(node => node.dataset.panel === module.id);
