@@ -3,12 +3,12 @@ import{renderRingYarnMassLengthScreen}from"./ring-yarn-mass-length-screen.js";
 import{renderRingPackageGeometryScreen}from"./ring-package-geometry-screen.js";
 import{renderKopsFillSimulationScreen}from"./kops-fill-simulation-screen.js";
 
-export function renderKopsCenterScreen(engine,app,getSpindleCurve=()=>null){
+export function renderKopsCenterScreen(engine,app,getSpindleCurve=()=>null,onKopsResult=()=>{}){
   const tabs=[
     {id:"target",label:"Ağırlık & hedef",render:renderRingCopTargetScreen},
     {id:"mass-length",label:"Kütle & uzunluk",render:renderRingYarnMassLengthScreen},
     {id:"geometry",label:"Geometri & doluluk",render:renderRingPackageGeometryScreen},
-    {id:"fill-simulation",label:"Dolum simülasyonu",render:(_engine,content)=>renderKopsFillSimulationScreen(content,getSpindleCurve)}
+    {id:"fill-simulation",label:"Dolum simülasyonu",render:(_engine,content)=>renderKopsFillSimulationScreen(content,getSpindleCurve,onKopsResult)}
   ];
   app.innerHTML='<section class="panel"><div class="panel-heading"><div><p class="eyebrow">RIETER RING · BİRLEŞİK HESAPLAMA</p><h2>KOPS hesaplama merkezi</h2></div><span class="pill">Teorik hesaplar</span></div><p class="intro">Kops ağırlığı, masura darası, iplik kütlesi ve uzunluğu, hedef kops adedi, ölçüme dayalı paket geometrisi ve dinamik dolum simülasyonu tek merkezde toplandı. Alt hesaplama ekranları arasında geçiş yapabilirsiniz.</p><nav class="subnav" aria-label="Kops hesaplama bölümleri">'+tabs.map(t=>'<button type="button" data-kops-tab="'+t.id+'">'+t.label+'</button>').join("")+'</nav><div id="kops-center-content"></div><p class="disclaimer">Tüm hesaplamalar kullanıcı girdilerine dayalı teorik sonuçlardır. Geometri/doluluk bölümü ölçülen ölçüler ve ayrıca girilen görünür paket yoğunluğu gerektirir. Bu merkez canlı üretim, stok veya makine kontrolü yapmaz; Rieter modeline özgü ayar ya da limit üretmez.</p></section>';
   const content=app.querySelector("#kops-center-content");

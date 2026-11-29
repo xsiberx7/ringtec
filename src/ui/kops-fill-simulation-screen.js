@@ -5,7 +5,7 @@ import { interpolateSpindleCurve } from "./spindle-curve-editor-screen.js";
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const fmt = value => nf.format(value);
 
-export function renderKopsFillSimulationScreen(app, getSpindleCurve = () => null) {
+export function renderKopsFillSimulationScreen(app, getSpindleCurve = () => null, onResult = () => {}) {
   app.innerHTML = `
     <section class="subpanel">
       <h3>Efektif paket yoğunluğu kalibrasyonu</h3>
@@ -122,6 +122,8 @@ export function renderKopsFillSimulationScreen(app, getSpindleCurve = () => null
     output.hidden = true;
     try {
       const result = calculateKopsFillSimulation(Object.fromEntries(new FormData(form).entries()));
+      onResult(result);
+      app.dispatchEvent(new CustomEvent("ringtex:kops-fill-result", { bubbles: true, detail: { currentMeanDiameterMm: result.currentMeanDiameterMm, fillPercent: result.fillPercent } }));
       output.innerHTML = `
         <div class="result-heading"><div><p class="eyebrow">SİMÜLASYON SONUCU</p><h3>Teorik kops dolumu</h3></div><span class="pill">Kullanıcı girdili</span></div>
         <div class="results-grid">

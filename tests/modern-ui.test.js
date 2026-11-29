@@ -30,9 +30,22 @@ test("keyboard focus and reduced motion preferences are respected", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
-test("RINGTEX identity and existing permanent navigation remain intact", () => {
+test("RINGTEX identity and dynamically rendered permanent navigation remain intact", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const catalog = await readFile(new URL("../src/app/module-catalog.js", import.meta.url), "utf8");
   assert.match(html, /<title>RINGTEX \| Ring İplik Hesaplama<\/title>/);
-  assert.match(html, /data-panel="roving-calculations"/);
-  assert.match(html, /data-panel="elastane"/);
-  assert.match(html, /data-panel="count"/);
+  assert.match(html, /<nav aria-label="Ana menü"><\/nav>/);
+  assert.match(catalog, /id: "roving-calculations"/);
+  assert.match(catalog, /id: "elastane"/);
+  assert.match(catalog, /id: "count"/);
+});
+
+
+test("calculation modules use monochrome styling without changing home or about screens", async () => {
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(main, /calculation-monochrome/);
+  assert.match(main, /activePanel !== "home" && activePanel !== "about"/);
+  assert.match(css, /\.app-content\.calculation-monochrome \.panel input/);
+  assert.match(css, /background: #fff;/);
+  assert.match(css, /color: #111;/);
 });

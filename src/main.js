@@ -21,7 +21,7 @@ import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-scr
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
-import{renderSpindleCurveEditorScreen,renderSpindleCurveReferencePanel}from"./ui/spindle-curve-editor-screen.js";
+import{renderSpindleCurveEditorScreen,renderSpindleCurveReferencePanel,calculateSpindleCurveSummary}from"./ui/spindle-curve-editor-screen.js";
 import{renderIntegratedRovingToCopSimulationScreen}from"./ui/integrated-roving-to-cop-simulation-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
@@ -30,6 +30,23 @@ import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 let activePanel = "home";
 let manualSpindleCurve = null;
+const liveSummary = { adjustedKops: null, curveAveragePercent: null, averageSpindleRpm: null };
+const refreshLiveSummary = () => {
+  for (const [key, value, unit] of [["adjustedKops", liveSummary.adjustedKops, " mm"], ["curveAveragePercent", liveSummary.curveAveragePercent, " %"], ["averageSpindleRpm", liveSummary.averageSpindleRpm, ""]]) {
+    const target = document.querySelector(`[data-live-summary="${key}"]`);
+    if (target) target.textContent = value === null ? "Henüz hesaplanmadı" : fmt(value) + unit;
+  }
+};
+document.addEventListener("ringtex:kops-fill-result", event => {
+  liveSummary.adjustedKops = event.detail?.currentMeanDiameterMm ?? null;
+  refreshLiveSummary();
+});
+document.addEventListener("ringtex:spindle-curve-average", event => {
+  liveSummary.curveAveragePercent = event.detail?.spindleCurveAverageSpeedPercent ?? null;
+  liveSummary.averageSpindleRpm = event.detail?.spindleCurveAverageRpm ?? null;
+  refreshLiveSummary();
+});
+
 let manualSpindleCurveConnections = { kopsFillSimulation: true, "roving-runtime": false, "roving-calculations": false, "target-production": false, twist: false, "ring-kinematics": false, "ring-process-engineering": false };
 let moduleHistoryEntry = false;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -69,7 +86,7 @@ function renderPanel(b){
  activePanel = b.dataset.panel;
  document.querySelectorAll("nav [data-panel]").forEach(x=>{x.classList.toggle("active",x===b);if(x===b){x.setAttribute("aria-current","page");}else{x.removeAttribute("aria-current");}});
  if(b.dataset.panel==="about")renderAboutScreen(app);
- else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
+ else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel,liveSummary);
  else if(b.dataset.panel==="count")renderYarnCountConversionScreen(engine,app);
  else if(b.dataset.panel==="core-yarn-count")renderCoreYarnCountScreen(engine,app);
  else if(b.dataset.panel==="target-production")renderTargetProductionScreen(engine,app);
@@ -82,18 +99,20 @@ function renderPanel(b){
  else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);
  else if(b.dataset.panel==="quality")renderQualityIndicatorsScreen(engine,app);
  else if(b.dataset.panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);
- else if(b.dataset.panel==="spindle-curve")renderSpindleCurveEditorScreen(app,{initialPoints:manualSpindleCurve,initialConnections:manualSpindleCurveConnections,onCurveChange:curve=>{manualSpindleCurve=curve;},onConnectionsChange:connections=>{manualSpindleCurveConnections={...connections};}});
+ else if(b.dataset.panel==="spindle-curve")renderSpindleCurveEditorScreen(app,{initialPoints:manualSpindleCurve,initialConnections:manualSpindleCurveConnections,onCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();},onConnectionsChange:connections=>{manualSpindleCurveConnections={...connections};}});
  else if(b.dataset.panel==="g37-machine-length")renderG37MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
  else if(b.dataset.panel==="ring-process-engineering")renderRingProcessEngineeringScreen(engine,app);
  else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);
- else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurveConnections.kopsFillSimulation?manualSpindleCurve:null);
+ else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurveConnections.kopsFillSimulation?manualSpindleCurve:null, result=>{ liveSummary.adjustedKops=result.currentMeanDiameterMm; refreshLiveSummary(); });
  else if(b.dataset.panel==="integrated-roving-cop-simulation")renderIntegratedRovingToCopSimulationScreen(app);
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
+ // Siyah-beyaz tema yalnızca hesaplama modüllerinde etkin; ana sayfa ve Hakkında hariç.
+ document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
  const curveModuleLabels = {"roving-runtime":"Fitil bobini bitiş süresi","roving-calculations":"Fitil hesaplamaları","target-production":"Hedef üretim ve takım planlama",twist:"İplik büküm ve çıkış hızı","ring-kinematics":"Bilezik ve iğ kinematiği","ring-process-engineering":"Ring süreç mühendisliği"};
  if(curveModuleLabels[activePanel] && manualSpindleCurveConnections[activePanel] && manualSpindleCurve){
   const rpmInput=app.querySelector('input[name="spindleRpm"]');
@@ -123,7 +142,9 @@ window.addEventListener("popstate",()=>{
  }
 });
 document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
-renderCalculationDashboardScreen(app,openPanel);
+document.querySelector("[data-bottom-home]")?.addEventListener("click",()=>openPanel("home"));
+document.querySelector("[data-bottom-back]")?.addEventListener("click",()=>{if(moduleHistoryEntry)window.history.back();else openPanel("home");});
+renderCalculationDashboardScreen(app,openPanel,liveSummary);
 
 if (shouldRegisterServiceWorker(globalThis)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
