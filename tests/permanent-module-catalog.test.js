@@ -18,13 +18,17 @@ test("general calculations do not require a machine and machine-specific calcula
   assert.ok(PERMANENT_CALCULATION_MODULES.filter(module => !["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"].includes(module.id)).every(module => module.mode === "general"));
 });
 
-test("every catalog module is rendered in dashboard and grouped primary navigation", async () => {
+test("home screen contains only the title and live summary, not duplicate calculation menus", () => {
   const app = { innerHTML: "", querySelectorAll: () => [] };
   renderCalculationDashboardScreen(app, () => {});
-  assert.ok(app.innerHTML.includes("Genel hesaplamalar"));
-  assert.ok(app.innerHTML.includes("Makineye özel hesaplamalar"));
-  assert.ok(app.innerHTML.includes("MAKİNE SEÇİMİ GEREKMEZ"));
-  assert.ok(app.innerHTML.includes("AYARLANMIŞ KOPS"));
+  assert.ok(app.innerHTML.includes("RINGTEX TEKSTİL HESAPLAMA ARACI"));
+  assert.ok(app.innerHTML.includes("AYARLANMIŞ KOPS ÇAPI"));
+  assert.ok(app.innerHTML.includes("DEVİR EĞRİSİ ORTALAMASI"));
+  assert.ok(app.innerHTML.includes("ORTALAMA İĞ DEVRİ"));
+  assert.doesNotMatch(app.innerHTML, /data-open-panel|data-dashboard-card|primary-feature|dashboard-grid|Genel hesaplamalar|Makineye özel hesaplamalar/);
+});
+
+test("every catalog module appears exactly once in the grouped primary navigation", () => {
   const makeElement = () => ({
     children: [], dataset: {}, className: "", hidden: false, attributes: {},
     classList: { toggle() {}, add() {} },
@@ -37,16 +41,14 @@ test("every catalog module is rendered in dashboard and grouped primary navigati
   try {
     renderPermanentModuleNavigation(nav);
     const descendants = node => [node, ...(node.children ?? []).flatMap(descendants)];
-    const allNodes = nav.children.flatMap(descendants);
-    const navButtons = allNodes.filter(node => node.dataset?.panel);
-    const navIds = navButtons.map(node => node.dataset.panel).filter(id => id !== "home" && id !== "about");
-    assert.deepEqual([...navIds].sort(), PERMANENT_CALCULATION_MODULES.map(module => module.id).sort());
+    const navButtons = nav.children.flatMap(descendants).filter(node => node.dataset?.panel);
+    const moduleIds = navButtons.map(node => node.dataset.panel).filter(id => id !== "home" && id !== "about");
+    assert.equal(new Set(moduleIds).size, moduleIds.length, "duplicate calculation menu found");
+    assert.deepEqual([...moduleIds].sort(), PERMANENT_CALCULATION_MODULES.map(module => module.id).sort());
     for (const module of PERMANENT_CALCULATION_MODULES) {
-      assert.ok(app.innerHTML.includes(`data-open-panel="${module.id}"`), `dashboard missing ${module.id}`);
       const button = navButtons.find(node => node.dataset.panel === module.id);
       assert.equal(button.dataset.calculationMode, module.mode);
     }
-    assert.ok(navButtons.some(node => node.dataset.panel === "spindle-curve"));
   } finally {
     delete globalThis.document;
   }
