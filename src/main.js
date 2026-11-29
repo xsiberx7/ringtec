@@ -123,6 +123,8 @@ window.addEventListener("popstate",()=>{
  }
 });
 document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
+document.querySelector("[data-bottom-home]")?.addEventListener("click",()=>openPanel("home"));
+document.querySelector("[data-bottom-back]")?.addEventListener("click",()=>{if(moduleHistoryEntry)window.history.back();else openPanel("home");});
 renderCalculationDashboardScreen(app,openPanel);
 
 if (shouldRegisterServiceWorker(globalThis)) {
