@@ -10,6 +10,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/ringtex-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="src/styles.css">
+<style>
+/* Kops eğrisi özeti sabit katman değil, sayfa içeriğinin son bölümüdür. */
+.app-shell > .persistent-kops-summary {
+  position: static;
+  grid-column: 1 / -1;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  width: 100%;
+  margin: 0;
+  border-radius: 13px;
+  box-shadow: 0 8px 22px #0003;
+}
+</style>
 </head>
 <body>
 <header class="app-hero">
