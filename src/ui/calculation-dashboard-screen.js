@@ -67,12 +67,6 @@ export function renderCalculationDashboardScreen(app, openPanel) {
         <div><p class="eyebrow">RINGTEX · RIETER RING</p><h2>Hesaplama Merkezi</h2><p class="dashboard-subtitle">Tekstil hesaplamalarınıza hızlı ve kolay erişin.</p></div>
         <span class="pill">Çevrimdışı</span>
       </div>
-      <div class="dashboard-search">
-        <label for="dashboard-search-input"><span aria-hidden="true">⌕</span> Hesaplama ara</label>
-        <input id="dashboard-search-input" type="search" inputmode="search" autocomplete="off" placeholder="Örn. büküm, çekim, G 38..." aria-describedby="dashboard-search-count">
-        <span id="dashboard-search-count" data-dashboard-count aria-live="polite">${PERMANENT_CALCULATION_MODULES.length} hesaplama</span>
-      </div>
-      <p class="dashboard-empty" data-dashboard-empty hidden>Bu aramayla eşleşen hesaplama bulunamadı.</p>
       <div class="primary-feature-grid" aria-label="Öne çıkan hesaplamalar">
         <button class="primary-feature feature-calculation" type="button" data-dashboard-feature="catalog"><span class="feature-symbol" aria-hidden="true">▦</span><span class="feature-copy"><strong>Teknik Bilgi</strong><span>Teknik hesaplama kataloğu</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
         <button class="primary-feature feature-count" type="button" data-dashboard-feature="count"><span class="feature-symbol" aria-hidden="true">№</span><span class="feature-copy"><strong>Numara Dönüşümü</strong><span>İplik numaraları arasında dönüşüm</span></span><span class="feature-arrow" aria-hidden="true">›</span></button>
