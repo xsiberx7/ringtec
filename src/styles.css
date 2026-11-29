@@ -1217,3 +1217,42 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 .app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(.results,.results-grid,.metric,.trace-step,.result-card,.calculation-result,.info-card,.formula-card) * {
   color: #202124 !important;
 }
+
+
+/* Kullanıcı isteği: hesaplama alanlarında açık zemin ve tüm düğmelerde koyu yazı. */
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) {
+  background: #f2f2f2 !important;
+  color: #171717 !important;
+  border-color: #d0d0d0 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(h1,h2,h3,h4,h5,strong,b,label,legend,th,td,p,small,span,li,dt,dd,summary,figcaption,.intro,.hint,.disclaimer,.description,.help-text,.field-help,.muted,.eyebrow) {
+  color: #171717 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea) {
+  background: #fff !important;
+  color: #171717 !important;
+  border-color: #b8b8b8 !important;
+  caret-color: #171717 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) :is(input,select,textarea)::placeholder {
+  color: #555 !important;
+  opacity: 1;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button,
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button :is(span,strong,b,small) {
+  color: #171717 !important;
+  background: #e5e5e5 !important;
+  border-color: #b8b8b8 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button:hover {
+  color: #111 !important;
+  background: #d8d8d8 !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button:disabled {
+  color: #666 !important;
+  background: #ededed !important;
+}
+.app-content.calculation-monochrome .panel:not(.calculation-dashboard):not(.about-screen) button:focus-visible {
+  outline: 2px solid #555 !important;
+  outline-offset: 2px;
+}
