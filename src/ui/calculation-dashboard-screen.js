@@ -4,10 +4,6 @@ const escapeAttribute = value => String(value).replace(/[&<>"']/g, character => 
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[character]));
 
-function normalizeSearchText(value) {
-  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").trim();
-}
-
 const MODULE_VISUALS = Object.freeze({
   count: ["№", "blue"],
   twist: ["≋", "green"],
@@ -49,7 +45,7 @@ function renderModuleGroups(modules) {
       <div class="dashboard-grid">${group.items.map(module => {
         const [symbol, tone] = MODULE_VISUALS[module.id] ?? ["•", "blue"];
         return `
-          <button class="dashboard-card tone-${tone}" type="button" data-dashboard-card data-open-panel="${module.id}" data-search="${escapeAttribute([module.title, module.description, module.group].join(" "))}">
+          <button class="dashboard-card tone-${tone}" type="button" data-dashboard-card data-open-panel="${module.id}">
             <span class="dashboard-icon" aria-hidden="true">${symbol}</span>
             <span class="dashboard-card-copy"><strong>${module.title}</strong><small>${module.description}</small></span>
             <span class="dashboard-arrow" aria-hidden="true">›</span>
@@ -98,26 +94,3 @@ export function renderCalculationDashboardScreen(app, openPanel, liveSummary = {
   }));
 }
 
-export function filterDashboardModules(root, query) {
-  const needle = normalizeSearchText(query);
-  const cards = Array.from(root.querySelectorAll("[data-dashboard-card]"));
-  let visibleCount = 0;
-  for (const card of cards) {
-    const matches = !needle || normalizeSearchText(card.dataset.search).includes(needle);
-    card.hidden = !matches;
-    if (matches) visibleCount += 1;
-  }
-  for (const group of root.querySelectorAll("[data-dashboard-group]")) {
-    const groupCards = Array.from(group.querySelectorAll("[data-dashboard-card]"));
-    group.hidden = groupCards.length > 0 && !groupCards.some(card => !card.hidden);
-  }
-  for (const mode of root.querySelectorAll("[data-calculation-mode]")) {
-    const modeCards = Array.from(mode.querySelectorAll("[data-dashboard-card]"));
-    mode.hidden = modeCards.length > 0 && !modeCards.some(card => !card.hidden);
-  }
-  const emptyState = root.querySelector("[data-dashboard-empty]");
-  if (emptyState) emptyState.hidden = visibleCount !== 0;
-  const count = root.querySelector("[data-dashboard-count]");
-  if (count) count.textContent = needle ? `${visibleCount} hesaplama bulundu` : `${visibleCount} hesaplama`;
-  return visibleCount;
-}
