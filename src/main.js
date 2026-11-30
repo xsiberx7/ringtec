@@ -120,9 +120,16 @@ function renderPanel(b){
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
  // Siyah-beyaz tema yalnızca hesaplama modüllerinde etkin; ana sayfa ve Hakkında hariç.
  document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
- const curveModuleLabels = {"roving-runtime":"Fitil bobini bitiş süresi","roving-calculations":"Fitil hesaplamaları","target-production":"Hedef üretim ve takım planlama",twist:"İplik büküm ve çıkış hızı","ring-kinematics":"Bilezik ve iğ kinematiği","ring-process-engineering":"Ring süreç mühendisliği",balloon:"Balon geometrisi","yarn-target":"İplik hedef planlama"};
- const rpmInput=activePanel!=="kops-winding-center"?app.querySelector('input[name="spindleRpm"]'):null;
- if(rpmInput && manualSpindleCurve) renderSpindleCurveReferencePanel(app,{curve:manualSpindleCurve,rpmInput,moduleLabel:curveModuleLabels[activePanel]||"Ortak iğ ve kops eğrisi"});
+ const curveModuleLabels = {"roving-runtime":"Fitil bobini bitiş süresi","roving-calculations":"Fitil hesaplamaları","target-production":"Hedef üretim ve takım planlama",twist:"İplik büküm ve çıkış hızı","ring-kinematics":"Bilezik ve iğ kinematiği","ring-process-engineering":"Ring süreç mühendisliği","balloon":"Balon geometrisi","yarn-target":"İplik hedef planlama","roving-finish-net-yarn":"Fitil bitiş ve net iplik","likra-stock-production":"Likra stok ve üretim","likra-product-machine":"Likra ürün ve makine","elastane-advanced":"Likra tüketim ve bobin"};
+ const rpmInputs=activePanel!=="kops-winding-center"
+  ? Array.from(app.querySelectorAll('input[name="spindleRpm"], input[name="rpm"], input[name="comparisonSpindleRpm"]'))
+  : [];
+ if(manualSpindleCurve) {
+  for(const rpmInput of rpmInputs) {
+   const outputName=rpmInput.name;
+   renderSpindleCurveReferencePanel(app,{curve:manualSpindleCurve,rpmInput,outputName,moduleLabel:curveModuleLabels[activePanel]||"Ortak iğ ve kops eğrisi"});
+  }
+ }
  const calculationTarget=app.querySelector(".panel form, .panel .calculator, .panel .calculation-form, .panel fieldset")||app.querySelector(".panel")||app;
  calculationTarget.scrollIntoView({behavior:"smooth",block:"start"});
  return true;
