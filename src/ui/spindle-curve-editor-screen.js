@@ -11,7 +11,6 @@ const MAX_POSITION_MM = 175;
 const MIN_SPEED_PERCENT = 60;
 const MAX_SPEED_PERCENT = 100;
 const numberFormat = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
-const CONNECTION_MODULES = Object.freeze([{id:"roving-runtime",label:"Fitil bobini bitiş süresi"},{id:"roving-calculations",label:"Fitil hesaplamaları"},{id:"target-production",label:"Hedef üretim ve takım planlama"},{id:"twist",label:"İplik büküm ve çıkış hızı"},{id:"ring-kinematics",label:"Bilezik ve iğ kinematiği"},{id:"ring-process-engineering",label:"Ring süreç mühendisliği"}]);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -202,8 +201,6 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
 export function renderSpindleCurveEditorScreen(app, options = {}) {
   if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
   const onCurveChange = typeof options.onCurveChange === "function" ? options.onCurveChange : () => {};
-  const onConnectionsChange = typeof options.onConnectionsChange === "function" ? options.onConnectionsChange : () => {};
-  const startingConnections = { kopsFillSimulation: options.initialConnections?.kopsFillSimulation !== false, ...Object.fromEntries(CONNECTION_MODULES.map(({id})=>[id,options.initialConnections?.[id]===true])) };
   const startingPoints = options.initialPoints ?? DEFAULT_POINTS;
   let points = validateSpindleCurvePoints(startingPoints).map(point => ({ ...point }));
   app.innerHTML = `
@@ -211,7 +208,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
       <p class="intro">Grafikteki turkuaz noktaları parmağınızla tutup sürükleyerek eğriyi doğrudan değiştirin. İsterseniz alttaki alanlardan hassas değer de girebilirsiniz.</p>
       <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
-      <section class="notice spindle-curve-connections"><strong>Eğri bağlantı ayarları</strong><p class="hint">İğ devri (RPM) girdisi bulunan modülleri tek tek seçin. Seçilen modülde sarım yüksekliğine göre referans RPM hesaplanır; isterseniz tek dokunuşla iğ devri alanına aktarılır.</p><div class="spindle-curve-connection-list"><label class="mode"><input type="checkbox" data-curve-connection="kopsFillSimulation" ${startingConnections.kopsFillSimulation ? "checked" : ""}> Kops dolum simülasyonu</label>${CONNECTION_MODULES.map(({id,label})=>`<label class="mode"><input type="checkbox" data-curve-connection="${id}" ${startingConnections[id] ? "checked" : ""}> ${label}</label>`).join("")}</div><p class="hint">Eğri aktarımı yalnızca kullanıcı onayıyla yapılır; mevcut hesaplamalar kendiliğinden değiştirilmez. Sarım yüksekliği-zaman ilişkisi doğrulanmadan otomatik devir çevrimi kurulmaz.</p></section>
+      <section class="notice"><strong>Ortak iğ ve kops sarım devir eğrisi</strong><p class="hint">Bu tek eğri, iğ devri girdisi bulunan hesaplama modüllerine otomatik bağlanır. Kops dolum ekranı aynı eğriyi sarım yüksekliği üzerinden referans alır. Eğri, ölçümle doğrulanmış bir makine kontrol ayarı değildir.</p></section>
       <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
       <p class="hint">Turkuaz noktaya dokunup sürükleyin · Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
       <div class="spindle-curve-points" data-curve-points>${renderRows(points)}</div>
@@ -225,11 +222,6 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     </section>`;
 
   const rows = app.querySelector("[data-curve-points]");
-  const connections = { ...startingConnections };
-  app.querySelectorAll("[data-curve-connection]").forEach(toggle => toggle.addEventListener("change", () => {
-    connections[toggle.dataset.curveConnection] = toggle.checked;
-    onConnectionsChange(Object.freeze({ ...connections }));
-  }));
   let draggingIndex = null;
   const chartArea = app.querySelector("[data-curve-chart]");
   chartArea.style.touchAction = "none";
@@ -326,5 +318,4 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     draw();
   });
   draw();
-  onConnectionsChange(Object.freeze({ ...connections }));
 }
