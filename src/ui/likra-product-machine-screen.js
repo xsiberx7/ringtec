@@ -32,7 +32,11 @@ app.innerHTML = `<section class="panel likra-consumption-module"><div class="pan
 <div class="likra-module-tabs" role="tablist" aria-label="Likra ürün ve makine hesapları"><button type="button" class="secondary-button active" role="tab" aria-selected="true" data-tab="remaining">Kalan Likradan ürün</button><button type="button" class="secondary-button" role="tab" aria-selected="false" data-tab="machine">Makine üretim hızı</button></div>
 ${remainingPanel()}${machinePanel()}<p class="disclaimer">Bu modül, Likra ve fitil tüketim hesabından bağımsız çalışır. Girilen değerler bu modülün kendi cihaz kayıtlarında saklanır.</p></section>`;
 const tabs=[...app.querySelectorAll(".likra-module-tabs [data-tab]")],panels=[...app.querySelectorAll("[data-tab-panel]")];
-tabs.forEach(tab=>tab.addEventListener("click",()=>{tabs.forEach(t=>{const active=t===tab;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active));});panels.forEach(p=>p.hidden=p.dataset.tabPanel!==tab.dataset.tab);}));
+tabs.forEach(tab=>tab.addEventListener("click",()=>{
+  tabs.forEach(t=>{const active=t===tab;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active));});
+  panels.forEach(p=>p.hidden=p.dataset.tabPanel!==tab.dataset.tab);
+  app.querySelector('[data-tab-panel="'+tab.dataset.tab+'"]')?.scrollIntoView({behavior:"smooth",block:"start"});
+}));
 const rf=app.querySelector("#remaining-lycra-form"); restore(rf,"ringtex_likra_remaining_product_v1");
 rf.addEventListener("submit",e=>{e.preventDefault();const out=app.querySelector("#remaining-lycra-results"),err=app.querySelector("#remaining-lycra-error");try{
 const stock=read(rf,"stockKg","Kalan net Likra"),ne=read(rf,"yarnNe","İplik numarası"),denier=read(rf,"denier","Likra denyesi"),draft=read(rf,"draft","Likra çekimi"),waste=read(rf,"waste","Fire oranı");
