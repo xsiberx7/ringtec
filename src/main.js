@@ -9,7 +9,6 @@ import{renderLikraStockProductionScreen}from"./ui/likra-stock-production-screen.
 import{renderLikraRovingConsumptionScreen}from"./ui/likra-roving-consumption-screen.js";
 import{renderLikraProductMachineScreen}from"./ui/likra-product-machine-screen.js";
 import{renderRovingFinishNetYarnScreen}from"./ui/roving-finish-net-yarn-screen.js";
-import{renderHalfCopYieldScreen}from"./ui/half-cop-yield-screen.js";
 import{renderTargetProductionScreen}from"./ui/target-production-screen.js";
 import{renderDraftingScreen}from"./ui/drafting-screen.js";
 import{renderTwistScreen}from"./ui/twist-screen.js";
@@ -25,8 +24,7 @@ import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-scr
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
-import{renderSpindleCurveEditorScreen,renderSpindleCurveReferencePanel,calculateSpindleCurveSummary,DEFAULT_SPINDLE_CURVE}from"./ui/spindle-curve-editor-screen.js";
-import{renderIntegratedRovingToCopSimulationScreen}from"./ui/integrated-roving-to-cop-simulation-screen.js";
+import{renderSpindleCurveReferencePanel,calculateSpindleCurveSummary,DEFAULT_SPINDLE_CURVE}from"./ui/spindle-curve-editor-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
 import{renderAboutScreen}from"./ui/about-screen.js";
