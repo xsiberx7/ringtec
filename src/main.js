@@ -24,6 +24,7 @@ import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-scr
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
+import{renderSpindleKopsCurveModule}from"./ui/spindle-kops-curve-module.js";
 import{renderSpindleCurveReferencePanel,calculateSpindleCurveSummary,DEFAULT_SPINDLE_CURVE}from"./ui/spindle-curve-editor-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
@@ -112,6 +113,7 @@ function renderPanel(b){
  else if(b.dataset.panel==="ring-process-engineering")renderRingProcessEngineeringScreen(engine,app);
  else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);
  else if(b.dataset.panel==="kops-winding-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurve,result=>{liveSummary.adjustedKops=result.currentMeanDiameterMm;refreshLiveSummary();},{initialPoints:manualSpindleCurve,onCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();}});
+ else if(b.dataset.panel==="spindle-kops-curves")renderSpindleKopsCurveModule(app,{initialSpindleCurve:manualSpindleCurve,onSpindleCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();}});
  
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
