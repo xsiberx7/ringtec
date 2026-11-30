@@ -1144,3 +1144,39 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   background: #f5f5f5;
   border-color: #c5c5c5;
 }
+
+
+/* RINGTEX — tüm hesaplama giriş alanlarında tek ve tutarlı görünüm. */
+.app-content.calculation-monochrome .panel input:not([type="checkbox"]):not([type="radio"]),
+.app-content.calculation-monochrome .panel select,
+.app-content.calculation-monochrome .panel textarea {
+  color: #18232b !important;
+  background: #ffffff !important;
+  border: 1px solid #b8c4cc !important;
+  border-radius: 10px;
+  box-shadow: none;
+  -webkit-text-fill-color: #18232b;
+}
+.app-content.calculation-monochrome .panel input:not([type="checkbox"]):not([type="radio"])::placeholder,
+.app-content.calculation-monochrome .panel textarea::placeholder {
+  color: #687782 !important;
+  opacity: 1;
+  -webkit-text-fill-color: #687782;
+}
+.app-content.calculation-monochrome .panel input:not([type="checkbox"]):not([type="radio"]):hover,
+.app-content.calculation-monochrome .panel select:hover,
+.app-content.calculation-monochrome .panel textarea:hover {
+  border-color: #8298a5 !important;
+}
+.app-content.calculation-monochrome .panel input:not([type="checkbox"]):not([type="radio"]):focus,
+.app-content.calculation-monochrome .panel select:focus,
+.app-content.calculation-monochrome .panel textarea:focus {
+  border-color: #16849a !important;
+  outline: 3px solid #16849a2b;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px #16849a20;
+}
+.app-content.calculation-monochrome .panel input[type="checkbox"],
+.app-content.calculation-monochrome .panel input[type="radio"] {
+  accent-color: #16849a;
+}
