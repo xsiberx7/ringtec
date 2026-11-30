@@ -25,7 +25,8 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "likra-roving-consumption", title: "Likra ve fitil tüketim hesabı", description: "Bobin · Likra metrajı · fitil miktarı · çalışma süresi", group: "Özel iplik hesapları", mode: "general" },
   { id: "likra-product-machine", title: "Likra ürün ve makine üretim hesabı", description: "Kalan Likra · net ürün · makine üretimi · Likra tüketimi", group: "Likra ürün ve makine", mode: "general" },
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
-  { id: "kops-winding-center", title: "Kops ve sarım merkezi", description: "Kops hesapları · dolum · yarım kops · fitilden kops · sarım devir eğrisi", group: "Bağımsız hesaplama modülleri", mode: "general" }
+  { id: "kops-winding-center", title: "Kops ve sarım merkezi", description: "Kops hesapları · dolum · yarım kops · fitilden kops · sarım devir eğrisi", group: "Bağımsız hesaplama modülleri", mode: "general" },
+  { id: "spindle-kops-curves", title: "İğ ve kops eğrileri", description: "İğ devir grafiği · ölçülen kops çapı grafiği", group: "Bağımsız hesaplama modülleri", mode: "general" }
 ]);
 
 
@@ -35,6 +36,7 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "FİTİL VE ÇEKİM", icon: "⇄", tone: "green", ids: ["draft", "roving-calculations", "roving-runtime", "balloon"] },
   { title: "FİTİL BİTİŞ VE NET İPLİK", icon: "◷", tone: "cyan", ids: ["roving-finish-net-yarn"] },
   { title: "KOPS VE SARIM", icon: "▥", tone: "orange", ids: ["kops-winding-center"] },
+  { title: "İĞ VE KOPS EĞRİLERİ", icon: "⌁", tone: "cyan", ids: ["spindle-kops-curves"] },
   { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "LİKRA VE FİTİL TÜKETİMİ", icon: "⇢", tone: "green", ids: ["likra-roving-consumption"] },
