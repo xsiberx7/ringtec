@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v52";
+const CACHE_NAME = "ringtex-offline-v53";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -100,6 +100,7 @@ const APP_SHELL = [
   "./src/ui/roving-runtime-form.js",
   "./src/ui/spindle-speed-profile.js",
   "./src/ui/spindle-curve-editor-screen.js",
+  "./src/ui/spindle-kops-curve-module.js",
   "./src/ui/target-production-screen.js",
   "./src/ui/twist-screen.js",
   "./src/ui/yarn-target-planner-screen.js"
