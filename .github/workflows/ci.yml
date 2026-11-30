@@ -2,9 +2,9 @@ name: RINGTEX CI
 
 on:
   push:
-    branches: [main, "fix/**", "stage-*"]
+    branches: [main, "fix/**", "stage-*", "feature/**"]
   pull_request:
-    branches: [main, "stage-*"]
+    branches: [main, "stage-*", "fix/**"]
   workflow_dispatch:
 
 jobs:
@@ -99,7 +99,7 @@ jobs:
       - name: Upload validated Android debug APK
         uses: actions/upload-artifact@v6
         with:
-          name: ringtex-android-debug-apk
+          name: ringtex-debug-apk-${{ github.sha }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
