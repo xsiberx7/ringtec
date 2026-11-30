@@ -19,7 +19,8 @@ test("standalone dynamic spindle profile controls are absent from calculation sc
 test("all iğ RPM modules use the single manual iğ-kops curve reference", async () => {
   const main = await read("../src/main.js");
   const editor = await read("../src/ui/spindle-curve-editor-screen.js");
-  assert.match(main, /if\(rpmInput && manualSpindleCurve\) renderSpindleCurveReferencePanel/);
+  assert.match(main, /input\[name="spindleRpm"\], input\[name="rpm"\], input\[name="comparisonSpindleRpm"\]/);
+  assert.match(main, /renderSpindleCurveReferencePanel\(app,\{curve:manualSpindleCurve,rpmInput,outputName,moduleLabel:/);
   assert.match(main, /renderKopsCenterScreen\(engine,app,\(\)=>manualSpindleCurve/);
   assert.match(editor, /Ortak iğ ve kops sarım devir eğrisi/);
   assert.doesNotMatch(editor, /data-curve-connection|CONNECTION_MODULES/);
