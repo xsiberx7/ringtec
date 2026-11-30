@@ -82,7 +82,8 @@ function activatePanel(b){
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
- app.scrollIntoView({behavior:"smooth",block:"start"});
+ const target=app.querySelector(".panel form, form, .calculator, .calculation-form, fieldset")||app.querySelector(".panel")||app;
+ target.scrollIntoView({behavior:"smooth",block:"start"});
  return true;
 }
 function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);return b?activatePanel(b):false;}
