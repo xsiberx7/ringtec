@@ -129,8 +129,11 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
 
   const label = rpmInput.closest("label");
   if (!label) return false;
+  const outputName = String(options.outputName || rpmInput.name || "spindleRpm");
+  const outputSuffix = outputName.charAt(0).toUpperCase() + outputName.slice(1);
+  const maximumInputName = outputName === "spindleRpm" ? "maximumSpindleRpm" : "maximum" + outputSuffix;
   const originalValue = rpmInput.value;
-  rpmInput.name = "maximumSpindleRpm";
+  rpmInput.name = maximumInputName;
   rpmInput.setAttribute("aria-label", "Maksimum iğ devri");
   if (label.firstChild && label.firstChild.nodeType === Node.TEXT_NODE) {
     label.firstChild.nodeValue = "Maksimum iğ devri (dev/dak)";
@@ -138,7 +141,7 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
 
   const effectiveRpm = document.createElement("input");
   effectiveRpm.type = "hidden";
-  effectiveRpm.name = "spindleRpm";
+  effectiveRpm.name = outputName;
   effectiveRpm.value = originalValue;
   rpmInput.insertAdjacentElement("afterend", effectiveRpm);
 
@@ -152,7 +155,7 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
   const section = document.createElement("section");
   section.className = "notice spindle-curve-reference";
   section.dataset.spindleCurveReferencePanel = "true";
-  section.innerHTML = '<strong>Kops sarım devir eğrisi · ' + escapeHtml(moduleLabel) + '</strong><p class="hint">Bağlantı açıkken hesaplamalarda, maksimum iğ devri ile eğrinin sarım yüksekliği boyunca konum ağırlıklı ortalaması kullanılır. Maksimum devir girişi değiştirilmeden korunur.</p><p class="hint" data-reference-average-note></p>';
+  section.innerHTML = '<strong>Ortak iğ ve kops eğrisi · ' + escapeHtml(moduleLabel) + '</strong><p class="hint">Bağlantı açıkken hesaplamalarda, maksimum iğ devri ile ortak iğ eğrisinin sarım yüksekliği boyunca konum ağırlıklı ortalaması kullanılır. Maksimum devir girişi değiştirilmeden korunur.</p><p class="hint" data-reference-average-note></p>';
   host.append(section);
 
   const averageNote = section.querySelector("[data-reference-average-note]");
@@ -168,10 +171,14 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
       averageNote.textContent = "Eğri ortalaması: %" + numberFormat.format(summary.meanSpeedPercentByPosition) + " · Maksimum: " + numberFormat.format(maxRpm) + " dev/dak";
       const targetForm = rpmInput.form;
       if (targetForm) {
-        const metadata = {
+        const metadata = outputName === "spindleRpm" ? {
           spindleCurveAverageSpeedPercent: summary.meanSpeedPercentByPosition,
           spindleCurveMaximumRpm: maxRpm,
           spindleCurveAverageRpm: rounded
+        } : {
+          [outputName + "CurveAverageSpeedPercent"]: summary.meanSpeedPercentByPosition,
+          [outputName + "CurveMaximumRpm"]: maxRpm,
+          [outputName + "CurveAverageRpm"]: rounded
         };
         for (const [name, value] of Object.entries(metadata)) {
           let field = targetForm.elements.namedItem(name);
@@ -218,7 +225,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
       </div>
       <p class="error" data-curve-error role="alert" hidden></p>
       <section class="results" data-curve-summary aria-live="polite"></section>
-      <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Sarım yüksekliğinin çevrim/zaman içindeki ilerleme modeli ölçümle doğrulanmadan sonuçlar üretim, büküm veya makine kontrol hesaplarına aktarılmaz. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
+      <p class="disclaimer">Bu düzenleyici manuel referans eğrisi oluşturur. Eğrinin konuma göre ortalama yüzdesi, bağlı modüllerde girilen maksimum iğ devrine uygulanarak referans devir üretir. Bu değer dinamik çevrim profili veya doğrulanmış makine kontrol ayarı değildir. Veriler bu ekranda geçicidir; kalıcı kayıt yapılmaz.</p>
     </section>`;
 
   const rows = app.querySelector("[data-curve-points]");
