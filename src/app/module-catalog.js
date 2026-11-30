@@ -22,6 +22,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "core-yarn-count", title: "Özlü iplik numarası ve bileşen analizi", description: "Nihai numara · kılıf · elastan çekimi · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane", title: "Elastan / Likra", description: "Özlü iplik bileşen hesabı", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
+  { id: "likra-stock-production", title: "Likra stok ve makine üretim hesabı", description: "Kalan stok · net ürün · üretim hızı · Likra tüketimi", group: "Özel iplik hesapları", mode: "general" },
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
   { id: "spindle-curve", title: "Kops sarım devir eğrisi", description: "Manuel eğri · sarım yüksekliği · ortalama iğ devri", group: "Devir ve üretim", mode: "general" },
   { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" }
@@ -33,7 +34,7 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "İPLİK NUMARASI", icon: "№", tone: "blue", ids: ["count", "core-yarn-count", "yarn-target"] },
   { title: "FİTİL VE ÇEKİM", icon: "⇄", tone: "green", ids: ["draft", "roving-calculations", "roving-runtime", "balloon"] },
   { title: "KOPS VE SARIM", icon: "▥", tone: "orange", ids: ["kops-center", "half-cop-yield", "integrated-roving-cop-simulation"] },
-  { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
+  { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced", "likra-stock-production"] },
   { title: "BÜKÜM VE DİĞER HESAPLAR", icon: "≋", tone: "indigo", ids: ["twist", "ring-kinematics", "quality"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] }
 ]);
