@@ -22,9 +22,10 @@ adb shell svc data disable
 # Run both Espresso WebView navigation and yarn-count form tests while offline.
 (cd android && ./gradlew --offline --no-daemon connectedDebugAndroidTest)
 
-# Reconnect to the emulator in case the connected-test runner restarted the host ADB server.
+# Reconnect after instrumentation; Gradle may remove the app-under-test during test cleanup.
 adb start-server
 timeout 120 adb wait-for-device
+adb install -r "$APK"
 
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
