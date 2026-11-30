@@ -10,15 +10,7 @@ const read = (value, label, allowZero = false) => {
 const esc = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 export function calculateRingProcessChain(engine, input) {
- const spindleRpmCurveRaw=String(input.spindleRpmCurve??"").trim();
- const spindleRpmCurve=spindleRpmCurveRaw
-  ?spindleRpmCurveRaw.split(/[;,\\s]+/).filter(Boolean).map((value,index)=>read(value,"İğ devir eğrisi "+(index+1)+". nokta"))
-  :[];
- if(spindleRpmCurve.length===1) throw new Error("İğ devir eğrisi için en az iki devir noktası girilmelidir.");
- const enteredSpindleRpm=read(input.spindleRpm,"İğ devri");
- const spindleRpm=spindleRpmCurve.length
-  ?spindleRpmCurve.reduce((sum,value)=>sum+value,0)/spindleRpmCurve.length
-  :enteredSpindleRpm;
+ const spindleRpm=read(input.spindleRpm,"İğ devri");
  const twistTpm=read(input.twistTpm,"Büküm");
  const yarnCountInput=read(input.yarnCount??input.yarnTex,"İplik numarası");
  const yarnCountUnit=String(input.yarnCountUnit??"tex");
@@ -596,8 +588,6 @@ export function renderRingProcessEngineeringScreen(engine, app) {
     <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
     <label>Aktif iğ sayısı<input name="activeSpindleCount" inputmode="numeric" placeholder="Aktif iğ sayısı" required></label>
    </div>
-    <label>İğ Devir Eğrisi · ölçülen devir noktaları (dev/dak)<textarea name="spindleRpmCurve" rows="2" placeholder="Örn. 8000, 10500, 12000, 11500"></textarea></label>
-    <p class="hint">İsteğe bağlıdır. Ölçülmüş devir noktalarını virgül, noktalı virgül veya boşlukla ayırarak girin. Eğri girildiğinde bu noktaların aritmetik ortalaması iğ devri olarak bütün üretim ve proses hesaplarına aktarılır; boş bırakılırsa yukarıdaki referans iğ devri kullanılır.</p>
    </fieldset>
    <fieldset><legend>2. Teorik üretim senaryosu</legend><div class="grid">
     <label>Verim (%)<input name="efficiencyPercent" inputmode="decimal" placeholder="Kullanıcı senaryosu" required></label>
