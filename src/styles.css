@@ -1317,3 +1317,13 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   border-color: #30383d !important;
 }
 .likra-tab-panel[hidden] { display: none !important; }
+
+
+/* Bağımsız fitil bitiş ve net iplik modülü: mevcut RINGTEX görünümüne uyum. */
+.roving-finish-module .grid > .full { grid-column: 1 / -1; }
+.roving-finish-module .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.roving-finish-module .actions .secondary-button { min-height: 46px; padding: 10px 14px; font-size: .84rem; }
+@media (max-width: 560px) {
+  .roving-finish-module .grid > .full { grid-column: auto; }
+  .roving-finish-module .actions { display: grid; grid-template-columns: 1fr; }
+}
