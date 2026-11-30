@@ -24,6 +24,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
   { id: "likra-stock-production", title: "Likra stok ve makine üretim hesabı", description: "Kalan stok · net ürün · üretim hızı · Likra tüketimi", group: "Özel iplik hesapları", mode: "general" },
   { id: "likra-roving-consumption", title: "Likra ve fitil tüketim hesabı", description: "Bobin · Likra metrajı · fitil miktarı · çalışma süresi", group: "Özel iplik hesapları", mode: "general" },
+  { id: "likra-product-machine", title: "Likra ürün ve makine üretim hesabı", description: "Kalan Likra · net ürün · makine üretimi · Likra tüketimi", group: "Likra ürün ve makine", mode: "general" },
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
   { id: "spindle-curve", title: "Kops sarım devir eğrisi", description: "Manuel eğri · sarım yüksekliği · ortalama iğ devri", group: "Devir ve üretim", mode: "general" },
   { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" }
@@ -38,6 +39,7 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "LİKRA VE FİTİL TÜKETİMİ", icon: "⇢", tone: "green", ids: ["likra-roving-consumption"] },
+  { title: "LİKRA ÜRÜN VE MAKİNE", icon: "◉", tone: "violet", ids: ["likra-product-machine"] },
   { title: "BÜKÜM VE DİĞER HESAPLAR", icon: "≋", tone: "indigo", ids: ["twist", "ring-kinematics", "quality"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] }
 ]);
