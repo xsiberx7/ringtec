@@ -230,6 +230,7 @@ export function renderLikraRovingConsumptionScreen(app) {
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
   });
   remainingForm.addEventListener("input", () => remainingForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  remainingForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   remainingForm.addEventListener("reset", () => { app.querySelector("#remaining-lycra-results").hidden = true; app.querySelector("#remaining-lycra-error").hidden = true; });
 
   const machineForm = app.querySelector("#machine-speed-form");
@@ -264,5 +265,6 @@ export function renderLikraRovingConsumptionScreen(app) {
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
   });
   machineForm.addEventListener("input", () => machineForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  machineForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   machineForm.addEventListener("reset", () => { app.querySelector("#machine-speed-results").hidden = true; app.querySelector("#machine-speed-error").hidden = true; });
 }
