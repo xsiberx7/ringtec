@@ -1241,3 +1241,52 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 .app-content.calculation-monochrome .spindle-curve-row .secondary-button:hover {
   border-color: #16849a;
 }
+
+
+/* Manuel devir eğrisi: diğer hesaplama panelleriyle aynı açık gri ve koyu yazı düzeni. */
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-chart,
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-row,
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-connections {
+  color: #18232b !important;
+  background: #f5f5f5 !important;
+  border: 1px solid #c5c5c5 !important;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-chart svg text,
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-row label,
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-connections strong,
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-connections .hint,
+.app-content.calculation-monochrome .spindle-curve-editor .hint,
+.app-content.calculation-monochrome .spindle-curve-editor .intro,
+.app-content.calculation-monochrome .spindle-curve-editor .disclaimer,
+.app-content.calculation-monochrome .spindle-curve-editor .eyebrow,
+.app-content.calculation-monochrome .spindle-curve-editor .metric,
+.app-content.calculation-monochrome .spindle-curve-editor .metric span,
+.app-content.calculation-monochrome .spindle-curve-editor .metric strong,
+.app-content.calculation-monochrome .spindle-curve-editor .metric small {
+  color: #18232b !important;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-row input {
+  color: #18232b !important;
+  background: #ffffff !important;
+  border: 1px solid #b8c4cc !important;
+  -webkit-text-fill-color: #18232b;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-row input:focus {
+  border-color: #16849a !important;
+  outline: 3px solid #16849a2b;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-row .secondary-button {
+  color: #18232b !important;
+  background: #ffffff !important;
+  border-color: #b8c4cc !important;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-chart svg line {
+  stroke: #8b989f;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-chart svg polyline {
+  stroke: #16849a;
+}
+.app-content.calculation-monochrome .spindle-curve-editor .spindle-curve-chart svg circle {
+  fill: #16849a;
+  stroke: #ffffff;
+}
