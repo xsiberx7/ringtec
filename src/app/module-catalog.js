@@ -23,6 +23,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "elastane", title: "Elastan / Likra", description: "Özlü iplik bileşen hesabı", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
   { id: "likra-stock-production", title: "Likra stok ve makine üretim hesabı", description: "Kalan stok · net ürün · üretim hızı · Likra tüketimi", group: "Özel iplik hesapları", mode: "general" },
+  { id: "likra-roving-consumption", title: "Likra ve fitil tüketim hesabı", description: "Bobin · Likra metrajı · fitil miktarı · çalışma süresi", group: "Özel iplik hesapları", mode: "general" },
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
   { id: "spindle-curve", title: "Kops sarım devir eğrisi", description: "Manuel eğri · sarım yüksekliği · ortalama iğ devri", group: "Devir ve üretim", mode: "general" },
   { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" }
@@ -36,6 +37,7 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "KOPS VE SARIM", icon: "▥", tone: "orange", ids: ["kops-center", "half-cop-yield", "integrated-roving-cop-simulation"] },
   { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
+  { title: "LİKRA VE FİTİL TÜKETİMİ", icon: "⇢", tone: "green", ids: ["likra-roving-consumption"] },
   { title: "BÜKÜM VE DİĞER HESAPLAR", icon: "≋", tone: "indigo", ids: ["twist", "ring-kinematics", "quality"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] }
 ]);
