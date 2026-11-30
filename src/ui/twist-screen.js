@@ -31,7 +31,7 @@ export function calculateTwistResults(engine, raw) {
   });
   return Object.freeze({
     values: Object.freeze(values),
-    values.spindleRpm,
+    effectiveSpindleRpm: values.spindleRpm,
     tpi: traces[0].value,
     nm: traces[1].value,
     ne: traces[2].value,
@@ -83,7 +83,7 @@ export function calculateTwistMeasurementErrorPropagation(engine, raw) {
       yarnTex: sample.yarnTex, twistTpm: sample.twistTpm
     }).value,
     delivery: engine.run("ring.delivery.from-twist", {
-      spindleRpm: values.spindleRpm, twistTpm: sample.twistTpm
+      spindleRpm: sample.spindleRpm, twistTpm: sample.twistTpm
     }).value
     };
   };
