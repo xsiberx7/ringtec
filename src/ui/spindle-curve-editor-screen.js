@@ -98,12 +98,12 @@ function chart(points) {
     <line x1="${x(value)}" y1="40" x2="${x(value)}" y2="190" stroke="currentColor" opacity=".12"/>
     <text x="${x(value)}" y="207" text-anchor="middle" font-size="9" fill="currentColor">${value}</text>`).join("");
   const markers = points.map(point => `
-    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="12" fill="#2696df" stroke="white" stroke-width="3" data-curve-handle="${points.indexOf(point)}" style="touch-action:none;cursor:grab;pointer-events:all" />`).join("");
+    <circle cx="${x(point.positionMm)}" cy="${y(point.speedPercent)}" r="12" fill="#16849a" stroke="white" stroke-width="3" data-curve-handle="${points.indexOf(point)}" style="touch-action:none;cursor:grab;pointer-events:all" />`).join("");
   return `<svg viewBox="0 0 410 225" role="img" aria-label="Manuel devir eğrisi grafiği" width="100%">
     ${horizontal}${vertical}
     <line x1="48" y1="40" x2="48" y2="190" stroke="currentColor"/>
     <line x1="48" y1="190" x2="388" y2="190" stroke="currentColor"/>
-    <polyline points="${polyline}" fill="none" stroke="#2696df" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${polyline}" fill="none" stroke="#16849a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
     ${markers}
     <text x="218" y="222" font-size="10" text-anchor="middle" fill="currentColor">Sarım yüksekliği (mm)</text>
   </svg>`;
