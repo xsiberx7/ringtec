@@ -1327,3 +1327,16 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   .roving-finish-module .grid > .full { grid-column: auto; }
   .roving-finish-module .actions { display: grid; grid-template-columns: 1fr; }
 }
+
+
+/* İğ ve kops eğrileri bağımsız modülü: koyu bilgi kutularında yüksek yazı kontrastı. */
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice {
+  color: #f4fbff !important;
+  background: #102b3e !important;
+  border-color: #355a70 !important;
+}
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice strong,
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice p,
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice .hint {
+  color: #eaf5fa !important;
+}
