@@ -18,8 +18,9 @@ adb install -r "$APK"
 adb shell svc wifi disable
 adb shell svc data disable
 
-# Run Espresso WebView navigation and calculation-form tests with network access disabled.
-(cd android && ./gradlew --offline --no-daemon connectedDebugAndroidTest)
+# Keep Gradle online so missing Android test-platform artifacts can be resolved.
+# Device networking remains disabled for the actual app launch verification.
+(cd android && ./gradlew --no-daemon connectedDebugAndroidTest)
 
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
