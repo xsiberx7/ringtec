@@ -92,7 +92,10 @@ export function renderLikraRovingConsumptionScreen(app) {
     const data = Object.fromEntries(fields.map(name => [name, form.elements[name].value]));
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
   };
-  form.addEventListener("input", persist);
+  form.addEventListener("input", () => {
+    persist();
+    try { calculate(); } catch (err) { lastResult = null; output.hidden = true; error.textContent = err.message; error.hidden = false; }
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     try { calculate(); } catch (err) { lastResult = null; output.hidden = true; error.textContent = err.message; error.hidden = false; }
@@ -102,6 +105,7 @@ export function renderLikraRovingConsumptionScreen(app) {
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
     lastResult = null; output.replaceChildren(); output.hidden = true; error.hidden = true;
   });
+  try { calculate(); } catch (err) { error.textContent = err.message; error.hidden = false; }
   app.querySelector("#likra-roving-share").addEventListener("click", () => {
     if (!lastResult) { window.alert("Önce hesaplama yapın."); return; }
     const r = lastResult;
