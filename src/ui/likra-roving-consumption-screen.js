@@ -60,7 +60,14 @@ function renderCurrentFitilSection() {
 export function renderLikraRovingConsumptionScreen(app) {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
-  app.innerHTML = `\n  <section class="panel likra-consumption-module">\n    <div class="panel-heading"><div><p class="eyebrow">RINGTEX · ÖZEL İPLİK HESAPLARI</p><h2>Likra ve fitil tüketim hesabı</h2></div><span class="pill">Çevrim dışı</span></div>\n    ${renderCurrentFitilSection()}\n    <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Üretim değerleri makine ve proses koşullarında doğrulanmalıdır.</p>\n  </section>`;\n\n  const form = app.querySelector("#likra-roving-form");
+  app.innerHTML = `
+  <section class="panel likra-consumption-module">
+    <div class="panel-heading"><div><p class="eyebrow">RINGTEX · ÖZEL İPLİK HESAPLARI</p><h2>Likra ve fitil tüketim hesabı</h2></div><span class="pill">Çevrim dışı</span></div>
+    ${renderCurrentFitilSection()}
+    <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Üretim değerleri makine ve proses koşullarında doğrulanmalıdır.</p>
+  </section>`;
+
+  const form = app.querySelector("#likra-roving-form");
   const output = app.querySelector("#likra-roving-results");
   const error = app.querySelector("#likra-roving-error");
   const setDefaults = values => { for (const name of fields) form.elements[name].value = values[name] ?? ""; };
