@@ -34,7 +34,8 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "İPLİK NUMARASI", icon: "№", tone: "blue", ids: ["count", "core-yarn-count", "yarn-target"] },
   { title: "FİTİL VE ÇEKİM", icon: "⇄", tone: "green", ids: ["draft", "roving-calculations", "roving-runtime", "balloon"] },
   { title: "KOPS VE SARIM", icon: "▥", tone: "orange", ids: ["kops-center", "half-cop-yield", "integrated-roving-cop-simulation"] },
-  { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced", "likra-stock-production"] },
+  { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
+  { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "BÜKÜM VE DİĞER HESAPLAR", icon: "≋", tone: "indigo", ids: ["twist", "ring-kinematics", "quality"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] }
 ]);
