@@ -12,6 +12,10 @@ const getNumber = id => Number(document.getElementById(id)?.value ?? 0);
 
 export function renderLikraStockProductionScreen(app) {
   const saved = {};
+  app.querySelectorAll("[data-jump]").forEach(link => link.addEventListener("click", () => {
+    app.querySelector("#" + link.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+
   for (const id of fieldIds) {
     try { saved[id] = localStorage.getItem("ringtex_likra_stock_" + id); } catch { saved[id] = null; }
   }
@@ -19,7 +23,12 @@ export function renderLikraStockProductionScreen(app) {
   <section class="panel">
     <div class="panel-heading"><div><p class="eyebrow">RINGTEX · ÖZEL İPLİK HESAPLARI</p><h2>Likra stok ve makine üretim hesabı</h2></div><span class="pill">Teorik hesap</span></div>
     <p class="intro">Kalan net Likra stokundan üretilebilecek iplik miktarını ve girilen makine değerlerine göre üretim hızını ayrı ayrı hesaplayın. Bu ekran mevcut Likra tüketim ve bobin modülünden bağımsızdır.</p>
-    <section class="subpanel">
+    <nav class="likra-module-tabs" aria-label="Likra stok ve üretim hesap bölümleri">
+      <button class="secondary-button" type="button" data-jump="likra-stock-yield-section">Kalan Likradan ürün</button>
+      <button class="secondary-button" type="button" data-jump="likra-stock-machine-section">Makine üretim hızı</button>
+      <button class="secondary-button" type="button" data-jump="likra-stock-results-section">Hesaplama sonuçları</button>
+    </nav>
+    <section class="subpanel" id="likra-stock-yield-section">
       <div class="panel-heading"><div><h3>1. Kalan Likradan ürün hesabı</h3></div><button class="secondary" type="button" id="likra-reset">Varsayılanlara dön</button></div>
       <form id="likra-yield-form" class="grid" novalidate>
         <label>Kalan net Likra (kg)<input id="kalanLikra" name="stock" inputmode="decimal" value="${defaults.kalanLikra}" required></label>
@@ -32,7 +41,7 @@ export function renderLikraStockProductionScreen(app) {
       <div id="likra-yield-results" class="results" aria-live="polite"></div>
       <button class="secondary" type="button" id="likra-share-yield">Ürün raporunu paylaş</button>
     </section>
-    <section class="subpanel">
+    <section class="subpanel" id="likra-stock-machine-section">
       <h3>2. Makine üretim hızı hesabı</h3>
       <form id="likra-production-form" class="grid" novalidate>
         <label>İğ sayısı (adet)<input id="igSayisi" name="spindles" type="number" min="1" step="1" value="${defaults.igSayisi}" required></label>
@@ -46,6 +55,7 @@ export function renderLikraStockProductionScreen(app) {
       <div id="likra-production-results" class="results" aria-live="polite"></div>
       <button class="secondary" type="button" id="likra-share-production">Üretim raporunu paylaş</button>
     </section>
+    <div id="likra-stock-results-section" tabindex="-1"></div>
     <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Gerçek üretim; duruş, kopuş, atık, makine ve proses koşullarına göre değişebilir. Bu modül makine ayarı veya çalışma limiti belirlemez.</p>
   </section>`;
 
