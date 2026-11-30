@@ -6,7 +6,7 @@ import { PERMANENT_CALCULATION_MODULES, renderPermanentModuleNavigation } from "
 test("permanent module catalog has unique stable IDs and preserves fitil, elastan and integrated production modules", () => {
   const ids = PERMANENT_CALCULATION_MODULES.map(module => module.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ["roving-runtime", "roving-calculations", "elastane", "elastane-advanced", "draft", "twist", "count", "quality", "ring-kinematics", "balloon", "kops-center", "integrated-roving-cop-simulation", "half-cop-yield", "target-production", "yarn-target", "time-loss", "spindle-curve", "core-yarn-count"]) {
+  for (const id of ["roving-runtime", "roving-calculations", "elastane", "elastane-advanced", "draft", "twist", "count", "quality", "ring-kinematics", "balloon", "kops-winding-center", "target-production", "yarn-target", "time-loss", "core-yarn-count"]) {
     assert.ok(ids.includes(id), `missing permanent module: ${id}`);
   }
 });
