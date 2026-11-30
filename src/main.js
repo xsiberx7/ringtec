@@ -8,6 +8,7 @@ import{renderElastaneAdvancedScreen}from"./ui/elastane-advanced-screen.js";
 import{renderLikraStockProductionScreen}from"./ui/likra-stock-production-screen.js";
 import{renderLikraRovingConsumptionScreen}from"./ui/likra-roving-consumption-screen.js";
 import{renderLikraProductMachineScreen}from"./ui/likra-product-machine-screen.js";
+import{renderRovingFinishNetYarnScreen}from"./ui/roving-finish-net-yarn-screen.js";
 import{renderHalfCopYieldScreen}from"./ui/half-cop-yield-screen.js";
 import{renderTargetProductionScreen}from"./ui/target-production-screen.js";
 import{renderDraftingScreen}from"./ui/drafting-screen.js";
@@ -99,6 +100,7 @@ function renderPanel(b){
  else if(b.dataset.panel==="likra-stock-production")renderLikraStockProductionScreen(app);
  else if(b.dataset.panel==="likra-roving-consumption")renderLikraRovingConsumptionScreen(app);
  else if(b.dataset.panel==="likra-product-machine")renderLikraProductMachineScreen(app);
+ else if(b.dataset.panel==="roving-finish-net-yarn")renderRovingFinishNetYarnScreen(app);
  else if(b.dataset.panel==="half-cop-yield")renderHalfCopYieldScreen(engine,app);
  else if(b.dataset.panel==="draft")renderDraftingScreen(engine,app);
  else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);
