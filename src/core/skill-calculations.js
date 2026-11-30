@@ -17,7 +17,8 @@ export function twistConversions(tpm) {
 }
 export function twistCoefficient(tex,tpm){
  tex=positive(tex,"Tex");tpm=positive(tpm,"TPM");
- const alphaMetric = tpm * Math.sqrt(tex) / 1000;
+ const nm = 1000 / tex;
+ const alphaMetric = tpm / Math.sqrt(nm);
  const ne = 590.5 / tex;
  const tpi = twistConversions(tpm).tpi;
  const alphaEnglish = tpi / Math.sqrt(ne);
