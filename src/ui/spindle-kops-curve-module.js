@@ -56,7 +56,7 @@ export function renderSpindleKopsCurveModule(app, options = {}) {
   const initialPoints = Array.isArray(options.initialSpindleCurve) ? options.initialSpindleCurve : undefined;
   const onSpindleCurveChange = typeof options.onSpindleCurveChange === "function" ? options.onSpindleCurveChange : () => {};
   app.innerHTML = `
-    <section class="panel">
+    <section class="panel spindle-kops-curve-module">
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · BAĞIMSIZ GRAFİK MODÜLÜ</p><h2>İğ ve kops eğrileri</h2></div><span class="pill">Ölçüm tabanlı</span></div>
       <p class="intro">İğ devir eğrisini mevcut ortak eğriyle birlikte düzenleyin. Kops eğrisinde ise sarım yüksekliğine karşılık gelen ölçülmüş dış çap değerlerini girerek ayrı grafiği oluşturun.</p>
       <section class="notice"><strong>1. İğ devir eğrisi</strong><p class="hint">Bu bölüm mevcut ortak iğ eğrisini kullanır. Burada yaptığınız değişiklikler, eğriyi kullanan mevcut hesaplama modüllerine aktarılır.</p></section>
