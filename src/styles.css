@@ -1216,3 +1216,28 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
 .app-content.calculation-monochrome input[type="radio"] {
   accent-color: #16849a;
 }
+
+
+/* Grafikler ve eğri düzenleyicileri: hesaplama alanlarıyla aynı açık yüzey ve vurgu renkleri. */
+.app-content.calculation-monochrome .spindle-curve-chart {
+  color: #18232b;
+  background: #f5f5f5;
+  border-color: #c5c5c5;
+}
+.app-content.calculation-monochrome .spindle-curve-row {
+  color: #18232b;
+  background: #f5f5f5;
+  border-color: #c5c5c5;
+}
+.app-content.calculation-monochrome .spindle-curve-row label,
+.app-content.calculation-monochrome .spindle-curve-chart text {
+  color: #18232b;
+}
+.app-content.calculation-monochrome .spindle-curve-row .secondary-button {
+  color: #18232b;
+  background: #ffffff;
+  border-color: #b8c4cc;
+}
+.app-content.calculation-monochrome .spindle-curve-row .secondary-button:hover {
+  border-color: #16849a;
+}
