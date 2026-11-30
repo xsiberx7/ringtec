@@ -125,11 +125,11 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
   const curve = options.curve, rpmInput = options.rpmInput, moduleLabel = options.moduleLabel || "Hesaplama modülü";
   if (!container || !rpmInput || !Array.isArray(curve) || curve.length < 2) return false;
   const host = container.querySelector(".panel") || container;
-  if (host.querySelector("[data-spindle-curve-reference-panel]")) return false;
+  const outputName = String(options.outputName || rpmInput.name || "spindleRpm");
+  if (Array.from(host.querySelectorAll("[data-spindle-curve-reference-panel]")).some(panel => panel.dataset.outputName === outputName)) return false;
 
   const label = rpmInput.closest("label");
   if (!label) return false;
-  const outputName = String(options.outputName || rpmInput.name || "spindleRpm");
   const outputSuffix = outputName.charAt(0).toUpperCase() + outputName.slice(1);
   const maximumInputName = outputName === "spindleRpm" ? "maximumSpindleRpm" : "maximum" + outputSuffix;
   const originalValue = rpmInput.value;
@@ -155,6 +155,7 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
   const section = document.createElement("section");
   section.className = "notice spindle-curve-reference";
   section.dataset.spindleCurveReferencePanel = "true";
+  section.dataset.outputName = outputName;
   section.innerHTML = '<strong>Ortak iğ ve kops eğrisi · ' + escapeHtml(moduleLabel) + '</strong><p class="hint">Bağlantı açıkken hesaplamalarda, maksimum iğ devri ile ortak iğ eğrisinin sarım yüksekliği boyunca konum ağırlıklı ortalaması kullanılır. Maksimum devir girişi değiştirilmeden korunur.</p><p class="hint" data-reference-average-note></p>';
   host.append(section);
 
