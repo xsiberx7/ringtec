@@ -1290,3 +1290,30 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   fill: #16849a;
   stroke: #ffffff;
 }
+
+
+/* Likra ve fitil modülü: üç hesap sekmesi */
+.likra-module-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 8px;
+  border: 1px solid #c5c5c5;
+  border-radius: 12px;
+  background: #f5f5f5;
+}
+.likra-module-tabs button {
+  flex: 1 1 145px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-weight: 750;
+}
+.likra-module-tabs button.active,
+.likra-module-tabs button[aria-selected="true"] {
+  color: #fff !important;
+  background: #30383d !important;
+  border-color: #30383d !important;
+}
+.likra-tab-panel[hidden] { display: none !important; }
