@@ -16,6 +16,22 @@ const read = (form, name, label, optional = false) => {
 const field = (label, name, value, unit, extra = "") => `
   <label>${label} (${unit})<input name="${name}" inputmode="decimal" value="${value}" required>${extra}</label>`;
 
+function restoreAndPersistForm(form, key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    for (const [name, value] of Object.entries(saved)) {
+      if (form.elements[name]) form.elements[name].value = value;
+    }
+  } catch {}
+  form.addEventListener("input", () => {
+    const values = Object.fromEntries([...new FormData(form).entries()]);
+    try { localStorage.setItem(key, JSON.stringify(values)); } catch {}
+  });
+  form.addEventListener("reset", () => {
+    try { localStorage.removeItem(key); } catch {}
+  });
+}
+
 function renderCurrentFitilSection() {
   return `
   <section class="likra-tab-panel" data-tab-panel="fitil">
@@ -186,6 +202,7 @@ export function renderLikraRovingConsumptionScreen(app) {
   });
 
   const remainingForm = app.querySelector("#remaining-lycra-form");
+  restoreAndPersistForm(remainingForm, "ringtex_likra_remaining_product_v1");
   remainingForm.addEventListener("submit", event => {
     event.preventDefault();
     const out = app.querySelector("#remaining-lycra-results"), err = app.querySelector("#remaining-lycra-error");
@@ -212,9 +229,11 @@ export function renderLikraRovingConsumptionScreen(app) {
       out.hidden = false; err.hidden = true;
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
   });
+  remainingForm.addEventListener("input", () => remainingForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   remainingForm.addEventListener("reset", () => { app.querySelector("#remaining-lycra-results").hidden = true; app.querySelector("#remaining-lycra-error").hidden = true; });
 
   const machineForm = app.querySelector("#machine-speed-form");
+  restoreAndPersistForm(machineForm, "ringtex_likra_machine_speed_v1");
   machineForm.addEventListener("submit", event => {
     event.preventDefault();
     const out = app.querySelector("#machine-speed-results"), err = app.querySelector("#machine-speed-error");
@@ -244,5 +263,6 @@ export function renderLikraRovingConsumptionScreen(app) {
       out.hidden = false; err.hidden = true;
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
   });
+  machineForm.addEventListener("input", () => machineForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   machineForm.addEventListener("reset", () => { app.querySelector("#machine-speed-results").hidden = true; app.querySelector("#machine-speed-error").hidden = true; });
 }
