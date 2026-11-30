@@ -1,4 +1,4 @@
-const DEFAULT_POINTS = Object.freeze([
+export const DEFAULT_SPINDLE_CURVE = Object.freeze([
   Object.freeze({ positionMm: 14, speedPercent: 90 }),
   Object.freeze({ positionMm: 25, speedPercent: 94 }),
   Object.freeze({ positionMm: 45, speedPercent: 97 }),
@@ -201,7 +201,7 @@ export function renderSpindleCurveReferencePanel(container, options = {}) {
 export function renderSpindleCurveEditorScreen(app, options = {}) {
   if (!app) throw new Error("Devir eğrisi ekran alanı bulunamadı.");
   const onCurveChange = typeof options.onCurveChange === "function" ? options.onCurveChange : () => {};
-  const startingPoints = options.initialPoints ?? DEFAULT_POINTS;
+  const startingPoints = options.initialPoints ?? DEFAULT_SPINDLE_CURVE;
   let points = validateSpindleCurvePoints(startingPoints).map(point => ({ ...point }));
   app.innerHTML = `
     <section class="panel spindle-curve-editor">
@@ -313,7 +313,7 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
     draw();
   });
   app.querySelector("[data-reset-curve]").addEventListener("click", () => {
-    points = DEFAULT_POINTS.map(point => ({ ...point }));
+    points = DEFAULT_SPINDLE_CURVE.map(point => ({ ...point }));
     app.querySelector("[data-curve-error]").hidden = true;
     draw();
   });
