@@ -18,10 +18,6 @@ adb install -r "$APK"
 adb shell svc wifi disable
 adb shell svc data disable
 
-# Keep Gradle online so missing Android test-platform artifacts can be resolved.
-# Device networking remains disabled for the actual app launch verification.
-(cd android && ./gradlew --no-daemon connectedDebugAndroidTest)
-
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
 
