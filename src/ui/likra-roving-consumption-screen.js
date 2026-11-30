@@ -37,13 +37,13 @@ function renderCurrentFitilSection() {
   <section class="likra-tab-panel" data-tab-panel="fitil">
     <p class="intro">Bobindeki kalan net Likraya göre iplik metrajını, gereken fitil miktarını ve tahmini çalışma süresini hesaplayın.</p>
     <form id="likra-roving-form" novalidate>
-      <fieldset><legend>1. Likra ve bobin bilgileri</legend><div class="grid">
+      <fieldset id="likra-bobin-fields"><legend>1. Likra ve bobin bilgileri</legend><div class="grid">
         ${field("Brüt bobin ağırlığı","grossWeight",defaults.grossWeight,"g")}
         ${field("Masura darası","tareWeight",defaults.tareWeight,"g")}
         ${field("Likra denyesi","lycraDenier",defaults.lycraDenier,"Den")}
         ${field("Likra çekimi","lycraDraft",defaults.lycraDraft,"kat")}
       </div></fieldset>
-      <fieldset><legend>2. İplik ve makine parametreleri</legend><div class="grid">
+      <fieldset id="fitil-machine-fields"><legend>2. İplik ve makine parametreleri</legend><div class="grid">
         ${field("Fitil numarası","rovingNe",defaults.rovingNe,"Ne")}
         ${field("İplik numarası","yarnNe",defaults.yarnNe,"Ne")}
         ${field("Çıkış hızı","deliverySpeed",defaults.deliverySpeed,"m/dak")}
@@ -63,10 +63,19 @@ export function renderLikraRovingConsumptionScreen(app) {
   app.innerHTML = `
   <section class="panel likra-consumption-module">
     <div class="panel-heading"><div><p class="eyebrow">RINGTEX · ÖZEL İPLİK HESAPLARI</p><h2>Likra ve fitil tüketim hesabı</h2></div><span class="pill">Çevrim dışı</span></div>
+    <nav class="likra-module-tabs" aria-label="Likra ve fitil hesaplama bağlantıları">
+      <button type="button" class="secondary-button" data-jump="likra-bobin-fields">Likra / bobin hesabı</button>
+      <button type="button" class="secondary-button" data-jump="fitil-machine-fields">Fitil tüketim hesabı</button>
+      <button type="button" class="secondary-button" data-jump="likra-roving-results">Sonuç ve çalışma süresi</button>
+    </nav>
     ${renderCurrentFitilSection()}
     <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Üretim değerleri makine ve proses koşullarında doğrulanmalıdır.</p>
   </section>`;
 
+  app.querySelectorAll("[data-jump]").forEach(link => link.addEventListener("click", () => {
+    const target = app.querySelector("#" + link.dataset.jump);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
   const form = app.querySelector("#likra-roving-form");
   const output = app.querySelector("#likra-roving-results");
   const error = app.querySelector("#likra-roving-error");
