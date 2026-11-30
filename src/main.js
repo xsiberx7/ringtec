@@ -6,7 +6,9 @@ import{calculateRovingRuntime,formatDuration}from"./ui/roving-runtime-form.js";
 import{renderElastaneYieldScreen}from"./ui/elastane-yield-screen.js";
 import{renderElastaneAdvancedScreen}from"./ui/elastane-advanced-screen.js";
 import{renderLikraStockProductionScreen}from"./ui/likra-stock-production-screen.js";
-import{renderHalfCopYieldScreen}from"./ui/half-cop-yield-screen.js";
+import{renderLikraRovingConsumptionScreen}from"./ui/likra-roving-consumption-screen.js";
+import{renderLikraProductMachineScreen}from"./ui/likra-product-machine-screen.js";
+import{renderRovingFinishNetYarnScreen}from"./ui/roving-finish-net-yarn-screen.js";
 import{renderTargetProductionScreen}from"./ui/target-production-screen.js";
 import{renderDraftingScreen}from"./ui/drafting-screen.js";
 import{renderTwistScreen}from"./ui/twist-screen.js";
@@ -22,8 +24,8 @@ import{renderRingProcessEngineeringScreen}from"./ui/ring-process-engineering-scr
 import{renderBalloonGeometryScreen}from"./ui/balloon-geometry-screen.js";
 import{renderRovingCalculationsScreen}from"./ui/roving-calculations-screen.js";
 import{renderKopsCenterScreen}from"./ui/kops-center-screen.js";
-import{renderSpindleCurveEditorScreen,renderSpindleCurveReferencePanel,calculateSpindleCurveSummary,DEFAULT_SPINDLE_CURVE}from"./ui/spindle-curve-editor-screen.js";
-import{renderIntegratedRovingToCopSimulationScreen}from"./ui/integrated-roving-to-cop-simulation-screen.js";
+import{renderSpindleKopsCurveModule}from"./ui/spindle-kops-curve-module.js";
+import{renderSpindleCurveReferencePanel,calculateSpindleCurveSummary,DEFAULT_SPINDLE_CURVE}from"./ui/spindle-curve-editor-screen.js";
 import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
 import{renderAboutScreen}from"./ui/about-screen.js";
@@ -95,28 +97,39 @@ function renderPanel(b){
  else if(b.dataset.panel==="elastane")renderElastaneYieldScreen(engine,app);
  else if(b.dataset.panel==="elastane-advanced")renderElastaneAdvancedScreen(engine,app);
  else if(b.dataset.panel==="likra-stock-production")renderLikraStockProductionScreen(app);
- else if(b.dataset.panel==="half-cop-yield")renderHalfCopYieldScreen(engine,app);
+ else if(b.dataset.panel==="likra-roving-consumption")renderLikraRovingConsumptionScreen(app);
+ else if(b.dataset.panel==="likra-product-machine")renderLikraProductMachineScreen(app);
+ else if(b.dataset.panel==="roving-finish-net-yarn")renderRovingFinishNetYarnScreen(app);
+ 
  else if(b.dataset.panel==="draft")renderDraftingScreen(engine,app);
  else if(b.dataset.panel==="twist")renderTwistScreen(engine,app);
  else if(b.dataset.panel==="quality")renderQualityIndicatorsScreen(engine,app);
  else if(b.dataset.panel==="ring-kinematics")renderRingKinematicsScreen(engine,app);
- else if(b.dataset.panel==="spindle-curve")renderSpindleCurveEditorScreen(app,{initialPoints:manualSpindleCurve,onCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();}});
+ 
  else if(b.dataset.panel==="g37-machine-length")renderG37MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
  else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
  else if(b.dataset.panel==="ring-process-engineering")renderRingProcessEngineeringScreen(engine,app);
  else if(b.dataset.panel==="balloon")renderBalloonGeometryScreen(engine,app);
- else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurve, result=>{ liveSummary.adjustedKops=result.currentMeanDiameterMm; refreshLiveSummary(); });
- else if(b.dataset.panel==="integrated-roving-cop-simulation")renderIntegratedRovingToCopSimulationScreen(app);
+ else if(b.dataset.panel==="kops-winding-center")renderKopsCenterScreen(engine,app,()=>manualSpindleCurve,result=>{liveSummary.adjustedKops=result.currentMeanDiameterMm;refreshLiveSummary();},{initialPoints:manualSpindleCurve,onCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();}});
+ else if(b.dataset.panel==="spindle-kops-curves")renderSpindleKopsCurveModule(app,{initialSpindleCurve:manualSpindleCurve,onSpindleCurveChange:curve=>{manualSpindleCurve=curve;liveSummary.curveAveragePercent=calculateSpindleCurveSummary(curve).meanSpeedPercentByPosition;refreshLiveSummary();}});
+ 
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
  // Siyah-beyaz tema yalnızca hesaplama modüllerinde etkin; ana sayfa ve Hakkında hariç.
  document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
- const curveModuleLabels = {"roving-runtime":"Fitil bobini bitiş süresi","roving-calculations":"Fitil hesaplamaları","target-production":"Hedef üretim ve takım planlama",twist:"İplik büküm ve çıkış hızı","ring-kinematics":"Bilezik ve iğ kinematiği","ring-process-engineering":"Ring süreç mühendisliği",balloon:"Balon geometrisi","yarn-target":"İplik hedef planlama"};
- const rpmInput=activePanel!=="spindle-curve" && activePanel!=="kops-center"?app.querySelector('input[name="spindleRpm"]'):null;
- if(rpmInput && manualSpindleCurve) renderSpindleCurveReferencePanel(app,{curve:manualSpindleCurve,rpmInput,moduleLabel:curveModuleLabels[activePanel]||"Ortak iğ ve kops eğrisi"});
+ const curveModuleLabels = {"roving-runtime":"Fitil bobini bitiş süresi","roving-calculations":"Fitil hesaplamaları","target-production":"Hedef üretim ve takım planlama",twist:"İplik büküm ve çıkış hızı","ring-kinematics":"Bilezik ve iğ kinematiği","ring-process-engineering":"Ring süreç mühendisliği","balloon":"Balon geometrisi","yarn-target":"İplik hedef planlama","roving-finish-net-yarn":"Fitil bitiş ve net iplik","likra-stock-production":"Likra stok ve üretim","likra-product-machine":"Likra ürün ve makine","elastane-advanced":"Likra tüketim ve bobin"};
+ const rpmInputs=activePanel!=="kops-winding-center"
+  ? Array.from(app.querySelectorAll('input[name="spindleRpm"], input[name="rpm"], input[name="comparisonSpindleRpm"]'))
+  : [];
+ if(manualSpindleCurve) {
+  for(const rpmInput of rpmInputs) {
+   const outputName=rpmInput.name;
+   renderSpindleCurveReferencePanel(app,{curve:manualSpindleCurve,rpmInput,outputName,moduleLabel:curveModuleLabels[activePanel]||"Ortak iğ ve kops eğrisi"});
+  }
+ }
  const calculationTarget=app.querySelector(".panel form, .panel .calculator, .panel .calculation-form, .panel fieldset")||app.querySelector(".panel")||app;
  calculationTarget.scrollIntoView({behavior:"smooth",block:"start"});
  return true;

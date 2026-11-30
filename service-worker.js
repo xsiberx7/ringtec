@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v48";
+const CACHE_NAME = "ringtex-offline-v53";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -77,6 +77,9 @@ const APP_SHELL = [
   "./src/ui/drafting-screen.js",
   "./src/ui/elastane-advanced-screen.js",
   "./src/ui/likra-stock-production-screen.js",
+  "./src/ui/likra-roving-consumption-screen.js",
+  "./src/ui/likra-product-machine-screen.js",
+  "./src/ui/roving-finish-net-yarn-screen.js",
   "./src/ui/elastane-yield-form.js",
   "./src/ui/elastane-yield-screen.js",
   "./src/ui/half-cop-yield-form.js",
@@ -97,6 +100,7 @@ const APP_SHELL = [
   "./src/ui/roving-runtime-form.js",
   "./src/ui/spindle-speed-profile.js",
   "./src/ui/spindle-curve-editor-screen.js",
+  "./src/ui/spindle-kops-curve-module.js",
   "./src/ui/target-production-screen.js",
   "./src/ui/twist-screen.js",
   "./src/ui/yarn-target-planner-screen.js"

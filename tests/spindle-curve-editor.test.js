@@ -50,7 +50,8 @@ test("manual curve is not wired as machine control or production recommendation"
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/ui/spindle-curve-editor-screen.js", import.meta.url), "utf8");
   assert.match(source, /kalıcı kayıt yapılmaz/);
-  assert.match(source, /üretim, büküm veya makine kontrol hesaplarına aktarılmaz/);
+  assert.match(source, /bağlı modüllerde girilen maksimum iğ devrine uygulanarak referans devir üretir/);
+  assert.match(source, /dinamik çevrim profili veya doğrulanmış makine kontrol ayarı değildir/);
 });
 
 

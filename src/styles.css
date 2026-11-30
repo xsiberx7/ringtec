@@ -1290,3 +1290,53 @@ body { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
   fill: #16849a;
   stroke: #ffffff;
 }
+
+
+/* Likra ve fitil modülü: üç hesap sekmesi */
+.likra-module-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 8px;
+  border: 1px solid #c5c5c5;
+  border-radius: 12px;
+  background: #f5f5f5;
+}
+.likra-module-tabs button {
+  flex: 1 1 145px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-weight: 750;
+}
+.likra-module-tabs button.active,
+.likra-module-tabs button[aria-selected="true"] {
+  color: #fff !important;
+  background: #30383d !important;
+  border-color: #30383d !important;
+}
+.likra-tab-panel[hidden] { display: none !important; }
+
+
+/* Bağımsız fitil bitiş ve net iplik modülü: mevcut RINGTEX görünümüne uyum. */
+.roving-finish-module .grid > .full { grid-column: 1 / -1; }
+.roving-finish-module .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.roving-finish-module .actions .secondary-button { min-height: 46px; padding: 10px 14px; font-size: .84rem; }
+@media (max-width: 560px) {
+  .roving-finish-module .grid > .full { grid-column: auto; }
+  .roving-finish-module .actions { display: grid; grid-template-columns: 1fr; }
+}
+
+
+/* İğ ve kops eğrileri bağımsız modülü: koyu bilgi kutularında yüksek yazı kontrastı. */
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice {
+  color: #f4fbff !important;
+  background: #102b3e !important;
+  border-color: #355a70 !important;
+}
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice strong,
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice p,
+.app-content.calculation-monochrome .spindle-kops-curve-module .notice .hint {
+  color: #eaf5fa !important;
+}
