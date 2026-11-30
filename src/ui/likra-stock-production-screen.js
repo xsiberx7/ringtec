@@ -38,7 +38,9 @@ export function renderLikraStockProductionScreen(app) {
         <label>Bobin sonu ve kopuş firesi (%)<input id="fireOrani" name="loss" inputmode="decimal" value="${defaults.fireOrani}" required></label>
         <button class="primary" type="submit">Kalan Likrayı hesapla</button>
       </form>
-      <div id="likra-yield-results" class="results" aria-live="polite"></div>
+      <div id="likra-stock-results-section">
+        <div id="likra-yield-results" class="results" aria-live="polite"></div>
+      </div>
       <button class="secondary" type="button" id="likra-share-yield">Ürün raporunu paylaş</button>
     </section>
     <section class="subpanel" id="likra-stock-machine-section">
@@ -55,7 +57,6 @@ export function renderLikraStockProductionScreen(app) {
       <div id="likra-production-results" class="results" aria-live="polite"></div>
       <button class="secondary" type="button" id="likra-share-production">Üretim raporunu paylaş</button>
     </section>
-    <div id="likra-stock-results-section" tabindex="-1"></div>
     <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Gerçek üretim; duruş, kopuş, atık, makine ve proses koşullarına göre değişebilir. Bu modül makine ayarı veya çalışma limiti belirlemez.</p>
   </section>`;
 
