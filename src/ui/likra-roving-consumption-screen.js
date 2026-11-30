@@ -14,7 +14,7 @@ const read = (form, name, label, optional = false) => {
   return parseLocalizedNumber(raw, label);
 };
 const field = (label, name, value, unit, extra = "") => \`
-  <label>\${label} (\${unit})<input name="\${name}" inputmode="decimal" value="\${value}" required>\${extra}</label>\`;
+  <label>${label} (${unit})<input name="${name}" inputmode="decimal" value="${value}" required>${extra}</label>\`;
 
 function renderCurrentFitilSection() {
   return \`
@@ -22,16 +22,16 @@ function renderCurrentFitilSection() {
     <p class="intro">Bobindeki kalan net Likraya göre iplik metrajını, gereken fitil miktarını ve tahmini çalışma süresini hesaplayın.</p>
     <form id="likra-roving-form" novalidate>
       <fieldset><legend>1. Likra ve bobin bilgileri</legend><div class="grid">
-        \${field("Brüt bobin ağırlığı","grossWeight",defaults.grossWeight,"g")}
-        \${field("Masura darası","tareWeight",defaults.tareWeight,"g")}
-        \${field("Likra denyesi","lycraDenier",defaults.lycraDenier,"Den")}
-        \${field("Likra çekimi","lycraDraft",defaults.lycraDraft,"kat")}
+        ${field("Brüt bobin ağırlığı","grossWeight",defaults.grossWeight,"g")}
+        ${field("Masura darası","tareWeight",defaults.tareWeight,"g")}
+        ${field("Likra denyesi","lycraDenier",defaults.lycraDenier,"Den")}
+        ${field("Likra çekimi","lycraDraft",defaults.lycraDraft,"kat")}
       </div></fieldset>
       <fieldset><legend>2. İplik ve makine parametreleri</legend><div class="grid">
-        \${field("Fitil numarası","rovingNe",defaults.rovingNe,"Ne")}
-        \${field("İplik numarası","yarnNe",defaults.yarnNe,"Ne")}
-        \${field("Çıkış hızı","deliverySpeed",defaults.deliverySpeed,"m/dak")}
-        \${field("1 fitil bobini net","rovingBobbinKg",defaults.rovingBobbinKg,"kg",'<span class="hint">İsteğe bağlı; bobin adedini hesaplamak için.</span>')}
+        ${field("Fitil numarası","rovingNe",defaults.rovingNe,"Ne")}
+        ${field("İplik numarası","yarnNe",defaults.yarnNe,"Ne")}
+        ${field("Çıkış hızı","deliverySpeed",defaults.deliverySpeed,"m/dak")}
+        ${field("1 fitil bobini net","rovingBobbinKg",defaults.rovingBobbinKg,"kg",'<span class="hint">İsteğe bağlı; bobin adedini hesaplamak için.</span>')}
       </div></fieldset>
       <div class="actions"><button class="primary" type="submit">Hesapla</button><button class="secondary-button" type="button" id="likra-roving-reset">Değerleri sıfırla</button></div>
       <p id="likra-roving-error" class="error" role="alert" hidden></p>
@@ -47,11 +47,11 @@ function renderRemainingLycraSection() {
     <p class="intro">Eldeki kalan Likra miktarından, seçilen iplik numarası ve çekime göre üretilebilecek teorik ürün miktarını hesaplayın.</p>
     <form id="remaining-lycra-form" novalidate>
       <fieldset><legend>Likra ve iplik bilgileri</legend><div class="grid">
-        \${field("Kalan net Likra","stockKg","1","kg")}
-        \${field("İplik numarası","yarnNe","20","Ne")}
-        \${field("Likra denyesi","denier","70","Den")}
-        \${field("Likra çekimi","draft","3.60","kat")}
-        \${field("Fire oranı","waste","2","%")}
+        ${field("Kalan net Likra","stockKg","1","kg")}
+        ${field("İplik numarası","yarnNe","20","Ne")}
+        ${field("Likra denyesi","denier","70","Den")}
+        ${field("Likra çekimi","draft","3.60","kat")}
+        ${field("Fire oranı","waste","2","%")}
       </div></fieldset>
       <div class="actions"><button class="primary" type="submit">Üretilebilecek ürünü hesapla</button><button class="secondary-button" type="reset">Değerleri sıfırla</button></div>
       <p class="error" id="remaining-lycra-error" role="alert" hidden></p>
@@ -67,16 +67,16 @@ function renderMachineSpeedSection() {
     <p class="intro">İğ sayısı, iğ devri, iplik numarası, büküm ve verimlilik değerlerinden teorik makine üretimini ve Likra tüketimini hesaplayın.</p>
     <form id="machine-speed-form" novalidate>
       <fieldset><legend>Makine ve üretim değerleri</legend><div class="grid">
-        \${field("Toplam iğ sayısı","spindles","1824","adet")}
-        \${field("İğ devri","rpm","16000","dev/dak")}
-        \${field("İplik numarası","yarnNe","20","Ne")}
-        \${field("Büküm","twist","800","tur/m")}
-        \${field("Çalışma süresi","hours","8","saat")}
-        \${field("Makine verimliliği","efficiency","90","%")}
+        ${field("Toplam iğ sayısı","spindles","1824","adet")}
+        ${field("İğ devri","rpm","16000","dev/dak")}
+        ${field("İplik numarası","yarnNe","20","Ne")}
+        ${field("Büküm","twist","800","tur/m")}
+        ${field("Çalışma süresi","hours","8","saat")}
+        ${field("Makine verimliliği","efficiency","90","%")}
       </div></fieldset>
       <fieldset><legend>Likra bilgileri</legend><div class="grid">
-        \${field("Likra denyesi","denier","70","Den")}
-        \${field("Likra çekimi","draft","3.60","kat")}
+        ${field("Likra denyesi","denier","70","Den")}
+        ${field("Likra çekimi","draft","3.60","kat")}
       </div></fieldset>
       <div class="actions"><button class="primary" type="submit">Üretim hızını hesapla</button><button class="secondary-button" type="reset">Değerleri sıfırla</button></div>
       <p class="error" id="machine-speed-error" role="alert" hidden></p>
@@ -97,9 +97,9 @@ export function renderLikraRovingConsumptionScreen(app) {
       <button type="button" class="secondary-button" role="tab" aria-selected="false" data-tab="remaining">Kalan Likradan ürün</button>
       <button type="button" class="secondary-button" role="tab" aria-selected="false" data-tab="machine">Makine üretim hızı</button>
     </div>
-    \${renderCurrentFitilSection()}
-    \${renderRemainingLycraSection()}
-    \${renderMachineSpeedSection()}
+    ${renderCurrentFitilSection()}
+    ${renderRemainingLycraSection()}
+    ${renderMachineSpeedSection()}
     <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Üretim değerleri makine ve proses koşullarında doğrulanmalıdır.</p>
   </section>\`;
 
@@ -146,10 +146,10 @@ export function renderLikraRovingConsumptionScreen(app) {
     output.innerHTML = \`
       <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>İğ başına tahmini tüketim</h3></div><span class="pill">Teorik</span></div>
       <div class="results-grid">
-        <article class="metric"><span>Net kalan Likra</span><strong>\${fmt(netLycraGr)} g</strong><small>\${fmt(Math.round(lycraMeters))} metre Likra</small></article>
-        <article class="metric featured"><span>Gidecek fitil miktarı</span><strong>\${fmt(rovingKg)} kg</strong><small>\${rovingCount === null ? "Fitil bobin ağırlığı girilmedi" : "≈ " + fmt(rovingCount) + " adet fitil bobini"}</small></article>
-        <article class="metric"><span>Tahmini çalışma süresi</span><strong>\${fmt(hours)} saat</strong><small>≈ \${fmt(shifts)} vardiya (8 saat)</small></article>
-        <article class="metric"><span>Toplam çekim / iplik</span><strong>\${fmt(totalDraft)} kat</strong><small>\${fmt(yarnMeters / 1000)} km iplik</small></article>
+        <article class="metric"><span>Net kalan Likra</span><strong>${fmt(netLycraGr)} g</strong><small>${fmt(Math.round(lycraMeters))} metre Likra</small></article>
+        <article class="metric featured"><span>Gidecek fitil miktarı</span><strong>${fmt(rovingKg)} kg</strong><small>${rovingCount === null ? "Fitil bobin ağırlığı girilmedi" : "≈ " + fmt(rovingCount) + " adet fitil bobini"}</small></article>
+        <article class="metric"><span>Tahmini çalışma süresi</span><strong>${fmt(hours)} saat</strong><small>≈ ${fmt(shifts)} vardiya (8 saat)</small></article>
+        <article class="metric"><span>Toplam çekim / iplik</span><strong>${fmt(totalDraft)} kat</strong><small>${fmt(yarnMeters / 1000)} km iplik</small></article>
       </div>\`;
     output.hidden = false;
     error.hidden = true;
@@ -203,11 +203,11 @@ export function renderLikraRovingConsumptionScreen(app) {
       const rovingKg = Math.max(0, netProduct - lycraUsed);
       out.innerHTML = \`<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Kalan Likradan üretim</h3></div><span class="pill">Teorik</span></div>
         <div class="results-grid">
-          <article class="metric featured"><span>Üretilebilecek net ürün</span><strong>\${fmt(netProduct)} kg</strong><small>Fire düşüldükten sonra</small></article>
-          <article class="metric"><span>Teorik ürün (fire öncesi)</span><strong>\${fmt(theoretical)} kg</strong></article>
-          <article class="metric"><span>Üründe kullanılacak Likra</span><strong>\${fmt(lycraUsed)} kg</strong></article>
-          <article class="metric"><span>Gereken pamuk / fitil</span><strong>\${fmt(rovingKg)} kg</strong></article>
-          <article class="metric"><span>Likra oranı</span><strong>\${fmt(ratio * 100)} %</strong></article>
+          <article class="metric featured"><span>Üretilebilecek net ürün</span><strong>${fmt(netProduct)} kg</strong><small>Fire düşüldükten sonra</small></article>
+          <article class="metric"><span>Teorik ürün (fire öncesi)</span><strong>${fmt(theoretical)} kg</strong></article>
+          <article class="metric"><span>Üründe kullanılacak Likra</span><strong>${fmt(lycraUsed)} kg</strong></article>
+          <article class="metric"><span>Gereken pamuk / fitil</span><strong>${fmt(rovingKg)} kg</strong></article>
+          <article class="metric"><span>Likra oranı</span><strong>${fmt(ratio * 100)} %</strong></article>
         </div>\`;
       out.hidden = false; err.hidden = true;
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
@@ -235,11 +235,11 @@ export function renderLikraRovingConsumptionScreen(app) {
       const lycraTotalKg = totalKg * lycraRatio;
       out.innerHTML = \`<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Makine üretim hızı</h3></div><span class="pill">Teorik</span></div>
         <div class="results-grid">
-          <article class="metric featured"><span>Saatlik iplik üretimi</span><strong>\${fmt(hourlyKg)} kg/saat</strong></article>
-          <article class="metric"><span>\${fmt(hours)} saatte üretim</span><strong>\${fmt(totalKg)} kg</strong></article>
-          <article class="metric"><span>Saatlik Likra tüketimi</span><strong>\${fmt(lycraHourlyKg)} kg/saat</strong></article>
-          <article class="metric"><span>Toplam Likra tüketimi</span><strong>\${fmt(lycraTotalKg)} kg</strong></article>
-          <article class="metric"><span>Toplam iğ sayısı</span><strong>\${fmt(spindles)}</strong></article>
+          <article class="metric featured"><span>Saatlik iplik üretimi</span><strong>${fmt(hourlyKg)} kg/saat</strong></article>
+          <article class="metric"><span>${fmt(hours)} saatte üretim</span><strong>${fmt(totalKg)} kg</strong></article>
+          <article class="metric"><span>Saatlik Likra tüketimi</span><strong>${fmt(lycraHourlyKg)} kg/saat</strong></article>
+          <article class="metric"><span>Toplam Likra tüketimi</span><strong>${fmt(lycraTotalKg)} kg</strong></article>
+          <article class="metric"><span>Toplam iğ sayısı</span><strong>${fmt(spindles)}</strong></article>
         </div>\`;
       out.hidden = false; err.hidden = true;
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
