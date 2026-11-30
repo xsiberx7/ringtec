@@ -118,6 +118,8 @@ function renderPanel(b){
   const rpmInput=app.querySelector('input[name="spindleRpm"]');
   if(rpmInput)renderSpindleCurveReferencePanel(app,{curve:manualSpindleCurve,rpmInput,moduleLabel:curveModuleLabels[activePanel]});
  }
+ const calculationTarget=app.querySelector(".panel form, .panel .calculator, .panel .calculation-form, .panel fieldset")||app.querySelector(".panel")||app;
+ calculationTarget.scrollIntoView({behavior:"smooth",block:"start"});
  return true;
 }
 function activatePanel(b){
