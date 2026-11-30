@@ -209,11 +209,11 @@ export function renderSpindleCurveEditorScreen(app, options = {}) {
   app.innerHTML = `
     <section class="panel spindle-curve-editor">
       <div class="panel-heading"><div><p class="eyebrow">RINGTEX · DEViR KONTROLÜ</p><h2>Manuel devir eğrisi düzenleyici</h2></div><span class="pill">Elle düzenlenir</span></div>
-      <p class="intro">Grafikteki mavi noktaları parmağınızla tutup sürükleyerek eğriyi doğrudan değiştirin. İsterseniz alttaki alanlardan hassas değer de girebilirsiniz.</p>
+      <p class="intro">Grafikteki turkuaz noktaları parmağınızla tutup sürükleyerek eğriyi doğrudan değiştirin. İsterseniz alttaki alanlardan hassas değer de girebilirsiniz.</p>
       <div class="notice">Başlangıç eğrisi, gönderdiğiniz fotoğraftan yaklaşık okunmuştur. Kesin makine ayarı değildir. Ölçülmüş değerlerle doğrulayın.</div>
       <section class="notice spindle-curve-connections"><strong>Eğri bağlantı ayarları</strong><p class="hint">İğ devri (RPM) girdisi bulunan modülleri tek tek seçin. Seçilen modülde sarım yüksekliğine göre referans RPM hesaplanır; isterseniz tek dokunuşla iğ devri alanına aktarılır.</p><div class="spindle-curve-connection-list"><label class="mode"><input type="checkbox" data-curve-connection="kopsFillSimulation" ${startingConnections.kopsFillSimulation ? "checked" : ""}> Kops dolum simülasyonu</label>${CONNECTION_MODULES.map(({id,label})=>`<label class="mode"><input type="checkbox" data-curve-connection="${id}" ${startingConnections[id] ? "checked" : ""}> ${label}</label>`).join("")}</div><p class="hint">Eğri aktarımı yalnızca kullanıcı onayıyla yapılır; mevcut hesaplamalar kendiliğinden değiştirilmez. Sarım yüksekliği-zaman ilişkisi doğrulanmadan otomatik devir çevrimi kurulmaz.</p></section>
       <div class="spindle-curve-chart" data-curve-chart>${chart(points)}</div>
-      <p class="hint">Mavi noktaya dokunup sürükleyin · Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
+      <p class="hint">Turkuaz noktaya dokunup sürükleyin · Yatay eksen: konum (mm) · Dikey eksen: devir (%)</p>
       <div class="spindle-curve-points" data-curve-points>${renderRows(points)}</div>
       <div class="spindle-curve-actions">
         <button type="button" class="secondary-button" data-add-point>+ Nokta ekle</button>
