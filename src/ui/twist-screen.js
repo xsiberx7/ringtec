@@ -1,8 +1,6 @@
 import { clearCalculationHistory, getCalculationHistoryStorage, getCalculationHistoryStorageStatus, readCalculationHistory, saveCalculationHistory } from "../core/calculation-history.js";
 import { renderCalculationTraceList } from "./calculation-trace.js";
 import { positiveNumber } from "../core/validators.js";
-import { calculateSpindleSpeedProfile } from "../core/spindle-speed-profile.js";
-import { spindleSpeedProfileFields, renderSpindleSpeedProfileSummary } from "./spindle-speed-profile.js";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const fmt = value => nf.format(value);
@@ -14,28 +12,26 @@ export function calculateTwistResults(engine, raw) {
     ["twistTpm", "Büküm TPM"],
     ["spindleRpm", "İğ devri RPM"]
   ].map(([key, label]) => [key, positiveNumber(raw[key], label)]));
-  const spindleProfile = calculateSpindleSpeedProfile(raw, values.spindleRpm);
-  const effectiveSpindleRpm = spindleProfile?.averageSpindleRpm ?? values.spindleRpm;
   const traces = [
     engine.run("ring.twist.tpm-to-tpi", { tpm: values.twistTpm }),
     engine.run("ring.count.from-tex.nm", { tex: values.yarnTex }),
     engine.run("ring.count.from-tex.ne", { tex: values.yarnTex }),
     engine.run("ring.twist.coefficient.metric", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
     engine.run("ring.twist.coefficient.english", { yarnTex: values.yarnTex, twistTpm: values.twistTpm }),
-    engine.run("ring.delivery.from-twist", { spindleRpm: effectiveSpindleRpm, twistTpm: values.twistTpm })
+    engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: values.twistTpm })
   ];
   const delivery = traces[5].value;
-  const reverseTwist = engine.run("ring.twist.from-speed", { spindleRpm: effectiveSpindleRpm, deliverySpeedMMin: delivery });
-  const reverseDelivery = engine.run("ring.delivery.from-twist", { spindleRpm: effectiveSpindleRpm, twistTpm: reverseTwist.value });
+  const reverseTwist = engine.run("ring.twist.from-speed", { spindleRpm: values.spindleRpm, deliverySpeedMMin: delivery });
+  const reverseDelivery = engine.run("ring.delivery.from-twist", { spindleRpm: values.spindleRpm, twistTpm: reverseTwist.value });
   const reconstructedRpm = delivery * values.twistTpm;
   const closure = Object.freeze({
     twistTpmDifference: reverseTwist.value - values.twistTpm,
     deliveryMMinDifference: reverseDelivery.value - delivery,
-    spindleRpmDifference: reconstructedRpm - effectiveSpindleRpm
+    spindleRpmDifference: reconstructedRpm - values.spindleRpm
   });
   return Object.freeze({
     values: Object.freeze(values),
-    spindleProfile, effectiveSpindleRpm,
+    effectiveSpindleRpm: values.spindleRpm,
     tpi: traces[0].value,
     nm: traces[1].value,
     ne: traces[2].value,
@@ -76,8 +72,6 @@ export function calculateTwistMeasurementErrorPropagation(engine, raw) {
   }
   if (!inputs.length) throw new Error("Belirsizlik analizi için en az bir tekrarlı ölçüm serisi girilmelidir.");
   const evaluate = sample => {
-    const profile = calculateSpindleSpeedProfile(raw, sample.spindleRpm);
-    const effectiveSpindleRpm = profile?.averageSpindleRpm ?? sample.spindleRpm;
     return {
     tpi: engine.run("ring.twist.tpm-to-tpi", { tpm: sample.twistTpm }).value,
     nm: engine.run("ring.count.from-tex.nm", { tex: sample.yarnTex }).value,
@@ -89,7 +83,7 @@ export function calculateTwistMeasurementErrorPropagation(engine, raw) {
       yarnTex: sample.yarnTex, twistTpm: sample.twistTpm
     }).value,
     delivery: engine.run("ring.delivery.from-twist", {
-      spindleRpm: effectiveSpindleRpm, twistTpm: sample.twistTpm
+      spindleRpm: sample.spindleRpm, twistTpm: sample.twistTpm
     }).value
     };
   };
@@ -161,7 +155,7 @@ export function renderTwistScreen(engine, app) {
       <label>Büküm (tur/metre · TPM)<input name="twistTpm" inputmode="decimal" placeholder="TPM" required></label>
       <label>İğ devri (dev/dak · RPM)<input name="spindleRpm" inputmode="decimal" placeholder="RPM" required></label>
     </div></fieldset>
-    ${spindleSpeedProfileFields()}
+    
     <fieldset><legend>İsteğe bağlı tekrarlı ölçümler</legend><div class="grid">
       <label>İplik tex ölçümleri<input name="measurements_yarnTex" inputmode="decimal" placeholder="Örn. 19,9; 20,0; 20,1"></label>
       <label>Büküm TPM ölçümleri<input name="measurements_twistTpm" inputmode="decimal" placeholder="Örn. 798; 800; 802"></label>
@@ -203,7 +197,7 @@ export function renderTwistScreen(engine, app) {
           <article class="metric"><span>Geri hesaplanan çıkış hızı</span><strong>${fmt(result.reverseDelivery)} m/dak</strong></article>
           <article class="metric"><span>Geri kurulan iğ devri</span><strong>${fmt(result.reconstructedRpm)} RPM</strong></article>
         </div>
-        ${renderSpindleSpeedProfileSummary(result.spindleProfile, fmt)}
+        
         ${renderCalculationTraceList(result.traces)}
         ${(() => {
           const measured = ["yarnTex", "twistTpm", "spindleRpm"].some(key => String(values["measurements_" + key] ?? "").trim());
@@ -233,7 +227,7 @@ export function renderTwistScreen(engine, app) {
         label: "Büküm ve büküm katsayısı",
         value: result.metricCoefficient,
         outputUnit: "αm",
-        inputs: { yarnTex: result.values.yarnTex, twistTpm: result.values.twistTpm, spindleRpm: result.values.spindleRpm, spindleProfile: result.spindleProfile },
+        inputs: { yarnTex: result.values.yarnTex, twistTpm: result.values.twistTpm, spindleRpm: result.values.spindleRpm },
         timestamp: new Date().toISOString()
       });
       historyStatus.textContent = saved ? "" : "Hesaplama yapıldı ancak geçmişe kaydedilemedi. Cihaz depolama alanını kontrol edin.";
