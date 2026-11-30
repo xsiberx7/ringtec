@@ -13,11 +13,11 @@ const read = (form, name, label, optional = false) => {
   if (optional && String(raw ?? "").trim() === "") return 0;
   return parseLocalizedNumber(raw, label);
 };
-const field = (label, name, value, unit, extra = "") => \`
-  <label>${label} (${unit})<input name="${name}" inputmode="decimal" value="${value}" required>${extra}</label>\`;
+const field = (label, name, value, unit, extra = "") => `
+  <label>${label} (${unit})<input name="${name}" inputmode="decimal" value="${value}" required>${extra}</label>`;
 
 function renderCurrentFitilSection() {
-  return \`
+  return `
   <section class="likra-tab-panel" data-tab-panel="fitil">
     <p class="intro">Bobindeki kalan net Likraya göre iplik metrajını, gereken fitil miktarını ve tahmini çalışma süresini hesaplayın.</p>
     <form id="likra-roving-form" novalidate>
@@ -38,11 +38,11 @@ function renderCurrentFitilSection() {
     </form>
     <section id="likra-roving-results" class="results" aria-live="polite" hidden></section>
     <button class="secondary-button" type="button" id="likra-roving-share">WhatsApp ile paylaş</button>
-  </section>\`;
+  </section>`;
 }
 
 function renderRemainingLycraSection() {
-  return \`
+  return `
   <section class="likra-tab-panel" data-tab-panel="remaining" hidden>
     <p class="intro">Eldeki kalan Likra miktarından, seçilen iplik numarası ve çekime göre üretilebilecek teorik ürün miktarını hesaplayın.</p>
     <form id="remaining-lycra-form" novalidate>
@@ -58,11 +58,11 @@ function renderRemainingLycraSection() {
     </form>
     <section class="results" id="remaining-lycra-results" aria-live="polite" hidden></section>
     <p class="disclaimer">Bu hesap teoriktir. Gerçek sonuç; elastan beslemesi, proses ayarları ve üretim firesine göre değişir.</p>
-  </section>\`;
+  </section>`;
 }
 
 function renderMachineSpeedSection() {
-  return \`
+  return `
   <section class="likra-tab-panel" data-tab-panel="machine" hidden>
     <p class="intro">İğ sayısı, iğ devri, iplik numarası, büküm ve verimlilik değerlerinden teorik makine üretimini ve Likra tüketimini hesaplayın.</p>
     <form id="machine-speed-form" novalidate>
@@ -83,13 +83,13 @@ function renderMachineSpeedSection() {
     </form>
     <section class="results" id="machine-speed-results" aria-live="polite" hidden></section>
     <p class="disclaimer">Makine üretimi için teorik tahmindir; duruş, kopuş, takım alma ve gerçek proses kayıpları ayrıca değerlendirilmelidir.</p>
-  </section>\`;
+  </section>`;
 }
 
 export function renderLikraRovingConsumptionScreen(app) {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
-  app.innerHTML = \`
+  app.innerHTML = `
   <section class="panel likra-consumption-module">
     <div class="panel-heading"><div><p class="eyebrow">RINGTEX · ÖZEL İPLİK HESAPLARI</p><h2>Likra ve fitil tüketim hesabı</h2></div><span class="pill">Çevrim dışı</span></div>
     <div class="likra-module-tabs" role="tablist" aria-label="Likra hesap bölümleri">
@@ -101,7 +101,7 @@ export function renderLikraRovingConsumptionScreen(app) {
     ${renderRemainingLycraSection()}
     ${renderMachineSpeedSection()}
     <p class="disclaimer">Sonuçlar girilen değerlere dayalı teorik tahminlerdir. Üretim değerleri makine ve proses koşullarında doğrulanmalıdır.</p>
-  </section>\`;
+  </section>`;
 
   const tabs = [...app.querySelectorAll("[data-tab]")];
   const panels = [...app.querySelectorAll("[data-tab-panel]")];
@@ -143,14 +143,14 @@ export function renderLikraRovingConsumptionScreen(app) {
     const hours = yarnMeters / (speed * 60);
     const shifts = hours / 8;
     lastResult = { netLycraGr, lycraMeters, yarnMeters, totalDraft, rovingKg, rovingCount, hours, shifts, denier, lycraDraft, yarnNe, rovingNe, speed };
-    output.innerHTML = \`
+    output.innerHTML = `
       <div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>İğ başına tahmini tüketim</h3></div><span class="pill">Teorik</span></div>
       <div class="results-grid">
         <article class="metric"><span>Net kalan Likra</span><strong>${fmt(netLycraGr)} g</strong><small>${fmt(Math.round(lycraMeters))} metre Likra</small></article>
         <article class="metric featured"><span>Gidecek fitil miktarı</span><strong>${fmt(rovingKg)} kg</strong><small>${rovingCount === null ? "Fitil bobin ağırlığı girilmedi" : "≈ " + fmt(rovingCount) + " adet fitil bobini"}</small></article>
         <article class="metric"><span>Tahmini çalışma süresi</span><strong>${fmt(hours)} saat</strong><small>≈ ${fmt(shifts)} vardiya (8 saat)</small></article>
         <article class="metric"><span>Toplam çekim / iplik</span><strong>${fmt(totalDraft)} kat</strong><small>${fmt(yarnMeters / 1000)} km iplik</small></article>
-      </div>\`;
+      </div>`;
     output.hidden = false;
     error.hidden = true;
   };
@@ -201,14 +201,14 @@ export function renderLikraRovingConsumptionScreen(app) {
       const netProduct = theoretical * (1 - waste / 100);
       const lycraUsed = netProduct * ratio;
       const rovingKg = Math.max(0, netProduct - lycraUsed);
-      out.innerHTML = \`<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Kalan Likradan üretim</h3></div><span class="pill">Teorik</span></div>
+      out.innerHTML = `<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Kalan Likradan üretim</h3></div><span class="pill">Teorik</span></div>
         <div class="results-grid">
           <article class="metric featured"><span>Üretilebilecek net ürün</span><strong>${fmt(netProduct)} kg</strong><small>Fire düşüldükten sonra</small></article>
           <article class="metric"><span>Teorik ürün (fire öncesi)</span><strong>${fmt(theoretical)} kg</strong></article>
           <article class="metric"><span>Üründe kullanılacak Likra</span><strong>${fmt(lycraUsed)} kg</strong></article>
           <article class="metric"><span>Gereken pamuk / fitil</span><strong>${fmt(rovingKg)} kg</strong></article>
           <article class="metric"><span>Likra oranı</span><strong>${fmt(ratio * 100)} %</strong></article>
-        </div>\`;
+        </div>`;
       out.hidden = false; err.hidden = true;
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
   });
@@ -233,14 +233,14 @@ export function renderLikraRovingConsumptionScreen(app) {
       const lycraRatio = (denier / draft) / (5315 / ne);
       const lycraHourlyKg = hourlyKg * lycraRatio;
       const lycraTotalKg = totalKg * lycraRatio;
-      out.innerHTML = \`<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Makine üretim hızı</h3></div><span class="pill">Teorik</span></div>
+      out.innerHTML = `<div class="result-heading"><div><p class="eyebrow">HESAPLAMA SONUCU</p><h3>Makine üretim hızı</h3></div><span class="pill">Teorik</span></div>
         <div class="results-grid">
           <article class="metric featured"><span>Saatlik iplik üretimi</span><strong>${fmt(hourlyKg)} kg/saat</strong></article>
           <article class="metric"><span>${fmt(hours)} saatte üretim</span><strong>${fmt(totalKg)} kg</strong></article>
           <article class="metric"><span>Saatlik Likra tüketimi</span><strong>${fmt(lycraHourlyKg)} kg/saat</strong></article>
           <article class="metric"><span>Toplam Likra tüketimi</span><strong>${fmt(lycraTotalKg)} kg</strong></article>
           <article class="metric"><span>Toplam iğ sayısı</span><strong>${fmt(spindles)}</strong></article>
-        </div>\`;
+        </div>`;
       out.hidden = false; err.hidden = true;
     } catch (e) { out.hidden = true; err.textContent = e.message; err.hidden = false; }
   });
