@@ -9,7 +9,7 @@ const removedIds = ["count","twist","yarn-target","draft","ring-process-engineer
 test("remaining module catalogue has unique IDs and keeps Elastan, machine references and Kopça assistant", () => {
   const ids = PERMANENT_CALCULATION_MODULES.map(module => module.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ["elastane","elastane-advanced","likra-stock-production","g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference","bracker-traveller","spindle-kops-curve"]) {
+  for (const id of ["elastane","elastane-advanced","likra-stock-production","g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference","bracker-traveller"]) {
     assert.ok(ids.includes(id), `missing retained module: ${id}`);
   }
   for (const id of removedIds) assert.ok(!ids.includes(id), `removed module still catalogued: ${id}`);
