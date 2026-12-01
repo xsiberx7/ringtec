@@ -10,7 +10,8 @@ import { renderK48MachineLengthScreen } from "./ui/k48-machine-length-screen.js"
 import { renderK46MachineReferenceScreen } from "./ui/k46-machine-reference-screen.js";
 import { renderCalculationDashboardScreen } from "./ui/calculation-dashboard-screen.js";
 import { renderAboutScreen } from "./ui/about-screen.js";
-import { renderBrackerTravellerScreen } from "./ui/bracker-traveller-screen.js";\nimport { renderSpindleKopsCurveScreen } from "./ui/spindle-kops-curve-screen.js";
+import { renderBrackerTravellerScreen } from "./ui/bracker-traveller-screen.js";
+import { renderSpindleKopsCurveScreen } from "./ui/spindle-kops-curve-screen.js";
 
 const engine = createRieterRingCalculationEngine();
 const app = document.querySelector("#app");
@@ -37,7 +38,8 @@ function renderPanel(b) {
   else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
   else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
   else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
-  else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);\n  else if(b.dataset.panel==="spindle-kops-curve")renderSpindleKopsCurveScreen(app);
+  else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);
+  else if(b.dataset.panel==="spindle-kops-curve")renderSpindleKopsCurveScreen(app);
   else app.innerHTML = '<section class="panel"><h2>Bu ekran bulunamadı.</h2></section>';
 
   document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
