@@ -11,12 +11,13 @@ import { renderK46MachineReferenceScreen } from "./ui/k46-machine-reference-scre
 import { renderCalculationDashboardScreen } from "./ui/calculation-dashboard-screen.js";
 import { renderAboutScreen } from "./ui/about-screen.js";
 import { renderBrackerTravellerScreen } from "./ui/bracker-traveller-screen.js";
+import { renderClipSimulatorScreen } from "./ui/clip-simulator-screen.js";
+import { renderFitilFinishScreen } from "./ui/fitil-finish-screen.js";
 
 const engine = createRieterRingCalculationEngine();
 const app = document.querySelector("#app");
 let activePanel = "home";
 let moduleHistoryEntry = false;
-
 renderPermanentModuleNavigation(document.querySelector("nav"));
 
 function renderPanel(b) {
@@ -27,7 +28,6 @@ function renderPanel(b) {
     if (item === b) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
-
   if(b.dataset.panel==="about")renderAboutScreen(app);
   else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
   else if(b.dataset.panel==="elastane")renderElastaneYieldScreen(engine,app);
@@ -38,14 +38,14 @@ function renderPanel(b) {
   else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
   else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
   else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);
+  else if(b.dataset.panel==="clip-simulator")renderClipSimulatorScreen(app);
+  else if(b.dataset.panel==="fitil-finish")renderFitilFinishScreen(app);
   else app.innerHTML = '<section class="panel"><h2>Bu ekran bulunamadı.</h2></section>';
-
   document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
   const calculationTarget = app.querySelector(".panel form, .panel .calculator, .panel .calculation-form, .panel fieldset") || app.querySelector(".panel") || app;
   calculationTarget.scrollIntoView?.({ behavior: "smooth", block: "start" });
   return true;
 }
-
 function activatePanel(b) {
   if (!b) return false;
   const nextPanel = b.dataset.panel;
@@ -59,9 +59,7 @@ function activatePanel(b) {
   }
   return renderPanel(b);
 }
-
 function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);return b?activatePanel(b):false;}
-
 window.addEventListener("popstate", () => {
   moduleHistoryEntry = false;
   if(activePanel !== "home") {
@@ -75,9 +73,7 @@ document.querySelector("[data-bottom-back]")?.addEventListener("click", () => {
   if (moduleHistoryEntry) window.history.back();
   else openPanel("home");
 });
-
 renderCalculationDashboardScreen(app, openPanel);
-
 if (shouldRegisterServiceWorker(globalThis)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
 }

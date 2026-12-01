@@ -8,13 +8,16 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "k48-machine-length", title: "Rieter K 48 makine uzunluğu", description: "70/75 mm · iğ sayısı · 630/600 mm IMD · emiş", group: "Makine bilgileri", mode: "machine" },
   { id: "k46-machine-reference", title: "Rieter K 46 teknik referansı", description: "Katalog verileri · donanım notları · kaynak doğrulama durumu", group: "Makine bilgileri", mode: "machine" },
   { id: "bracker-traveller", title: "Kopça seçim asistanı", description: "Bräcker reçetesi · ISO numarası · bakım ve makine takibi", group: "Kopça ve ring ekipmanları", mode: "general" },
+  { id: "clip-simulator", title: "Klips simülatörü", description: "Rieter klips ölçüsü · elyaf kontrolü · saha kayıtları", group: "Kopça ve ring ekipmanları", mode: "general" },
+  { id: "fitil-finish", title: "Fitil bitiş ve net iplik", description: "Net iplik · saatlik üretim · tahmini bitiş zamanı", group: "Fitil bitiş hesabı", mode: "general" },
 ]);
 
 const NAVIGATION_GROUPS = Object.freeze([
   { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] },
-  { title: "KOPÇA VE RİNG EKİPMANLARI", icon: "◉", tone: "cyan", ids: ["bracker-traveller"] },
+  { title: "KOPÇA VE RİNG EKİPMANLARI", icon: "◉", tone: "cyan", ids: ["bracker-traveller", "clip-simulator"] },
+  { title: "FİTİL BİTİŞ HESABI", icon: "◷", tone: "green", ids: ["fitil-finish"] },
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
@@ -26,7 +29,6 @@ export function renderPermanentModuleNavigation(nav) {
     throw new Error("Menü kataloğunda eksik veya yinelenen hesaplama bulundu.");
   }
   nav.replaceChildren();
-
   const home = document.createElement("button");
   home.type = "button";
   home.dataset.panel = "home";
@@ -35,7 +37,6 @@ export function renderPermanentModuleNavigation(nav) {
   home.setAttribute("aria-hidden", "true");
   home.textContent = "Ana sayfa";
   nav.append(home);
-
   for (const [index, group] of NAVIGATION_GROUPS.entries()) {
     const section = document.createElement("section");
     section.className = "menu-category";
@@ -76,7 +77,6 @@ export function renderPermanentModuleNavigation(nav) {
     section.append(toggle, list);
     nav.append(section);
   }
-
   const about = document.createElement("button");
   about.type = "button";
   about.dataset.panel = "about";
