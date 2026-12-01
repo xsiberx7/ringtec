@@ -26,6 +26,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
   { id: "spindle-curve", title: "Kops sarım devir eğrisi", description: "Manuel eğri · sarım yüksekliği · ortalama iğ devri", group: "Devir ve üretim", mode: "general" },
   { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" }
+  { id: "bracker-traveller", title: "Kopça seçim asistanı", description: "Bräcker reçetesi · ISO numarası · bakım ve makine takibi", group: "Kopça ve ring ekipmanları", mode: "general" },
 ]);
 
 
@@ -37,7 +38,8 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "BÜKÜM VE DİĞER HESAPLAR", icon: "≋", tone: "indigo", ids: ["twist", "ring-kinematics", "quality"] },
-  { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] }
+  { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] },
+  { title: "KOPÇA VE RING EKİPMANLARI", icon: "◉", tone: "cyan", ids: ["bracker-traveller"] }
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
