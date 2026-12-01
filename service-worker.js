@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v49";
+const CACHE_NAME = "ringtex-offline-v50";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -71,36 +71,15 @@ const APP_SHELL = [
   "./src/skills/registry.js",
   "./src/styles.css",
   "./src/ui/about-screen.js",
-  "./src/ui/balloon-geometry-screen.js",
   "./src/ui/calculation-dashboard-screen.js",
   "./src/ui/calculation-trace.js",
-  "./src/ui/core-yarn-count-screen.js",
-  "./src/ui/count-conversion-screen.js",
-  "./src/ui/drafting-screen.js",
   "./src/ui/elastane-advanced-screen.js",
   "./src/ui/likra-stock-production-screen.js",
   "./src/ui/elastane-yield-form.js",
   "./src/ui/elastane-yield-screen.js",
-  "./src/ui/half-cop-yield-form.js",
-  "./src/ui/half-cop-yield-screen.js",
   "./src/ui/input-validation.js",
-  "./src/ui/kops-center-screen.js",
-  "./src/ui/kops-fill-simulation-screen.js",
-  "./src/ui/integrated-roving-to-cop-simulation-screen.js",
-  "./src/ui/quality-indicators-screen.js",
-  "./src/ui/production-time-loss-screen.js",
+  "./src/ui/localized-number.js",
   "./src/ui/quality-validation.js",
-  "./src/ui/ring-cop-target-screen.js",
-  "./src/ui/ring-kinematics-screen.js",
-  "./src/ui/ring-package-geometry-screen.js",
-  "./src/ui/ring-process-engineering-screen.js",
-  "./src/ui/ring-yarn-mass-length-screen.js",
-  "./src/ui/roving-calculations-screen.js",
-  "./src/ui/roving-runtime-form.js",
-  "./src/ui/spindle-speed-profile.js",
-  "./src/ui/spindle-curve-editor-screen.js",
-  "./src/ui/target-production-screen.js",
-  "./src/ui/twist-screen.js",
   "./src/ui/yarn-target-planner-screen.js"
 ];
 
