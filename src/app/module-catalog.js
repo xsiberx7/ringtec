@@ -25,7 +25,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "likra-stock-production", title: "Likra stok ve makine üretim hesabı", description: "Kalan stok · net ürün · üretim hızı · Likra tüketimi", group: "Özel iplik hesapları", mode: "general" },
   { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
   { id: "spindle-curve", title: "Kops sarım devir eğrisi", description: "Manuel eğri · sarım yüksekliği · ortalama iğ devri", group: "Devir ve üretim", mode: "general" },
-  { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" }
+  { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" },
   { id: "bracker-traveller", title: "Kopça seçim asistanı", description: "Bräcker reçetesi · ISO numarası · bakım ve makine takibi", group: "Kopça ve ring ekipmanları", mode: "general" },
 ]);
 
