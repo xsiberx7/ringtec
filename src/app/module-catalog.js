@@ -36,6 +36,7 @@ export function renderPermanentModuleNavigation(nav) {
   home.textContent = "Hesaplama merkezi";
   nav.append(home);
   for (const module of PERMANENT_CALCULATION_MODULES) {
+    if (module.id === "ring-process-engineering") continue;
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.panel = module.id;
