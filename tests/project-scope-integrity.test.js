@@ -19,7 +19,7 @@ test("the five requested calculation groups and their app routes are removed whi
   for (const title of removedTitles) assert.ok(!catalog.includes(title), `removed menu group remains: ${title}`);
   for (const id of ["elastane","elastane-advanced","likra-stock-production","bracker-traveller"]) {
     assert.ok(catalog.includes(`id: "${id}"`));
-    assert.ok(main.includes(`activePanel === "${id}"`));
+    assert.ok(main.includes(`b.dataset.panel==="${id}"`));
   }
   assert.doesNotMatch(main, /renderRovingCalculationsScreen|renderSpindleCurveEditorScreen|renderKopsCenterScreen|renderTwistScreen/);
 });

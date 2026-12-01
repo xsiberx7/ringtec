@@ -79,8 +79,7 @@ const APP_SHELL = [
   "./src/ui/elastane-yield-screen.js",
   "./src/ui/input-validation.js",
   "./src/ui/localized-number.js",
-  "./src/ui/quality-validation.js",
-  "./src/ui/yarn-target-planner-screen.js"
+  "./src/ui/quality-validation.js"
 ];
 
 self.addEventListener("install", event => {

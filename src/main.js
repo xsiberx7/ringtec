@@ -19,25 +19,25 @@ let moduleHistoryEntry = false;
 
 renderPermanentModuleNavigation(document.querySelector("nav"));
 
-function renderPanel(button) {
-  if (!button) return false;
-  activePanel = button.dataset.panel;
+function renderPanel(b) {
+  if (!b) return false;
+  activePanel = b.dataset.panel;
   document.querySelectorAll("nav [data-panel]").forEach(item => {
-    item.classList.toggle("active", item === button);
-    if (item === button) item.setAttribute("aria-current", "page");
+    item.classList.toggle("active", item === b);
+    if (item === b) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
 
-  if (activePanel === "about") renderAboutScreen(app);
-  else if (activePanel === "home") renderCalculationDashboardScreen(app, openPanel);
-  else if (activePanel === "elastane") renderElastaneYieldScreen(engine, app);
-  else if (activePanel === "elastane-advanced") renderElastaneAdvancedScreen(engine, app);
-  else if (activePanel === "likra-stock-production") renderLikraStockProductionScreen(app);
-  else if (activePanel === "g37-machine-length") renderG37MachineLengthScreen(engine, app);
-  else if (activePanel === "g38-machine-length") renderG38MachineLengthScreen(engine, app);
-  else if (activePanel === "k48-machine-length") renderK48MachineLengthScreen(engine, app);
-  else if (activePanel === "k46-machine-reference") renderK46MachineReferenceScreen(app);
-  else if (activePanel === "bracker-traveller") renderBrackerTravellerScreen(app);
+  if(b.dataset.panel==="about")renderAboutScreen(app);
+  else if(b.dataset.panel==="home")renderCalculationDashboardScreen(app,openPanel);
+  else if(b.dataset.panel==="elastane")renderElastaneYieldScreen(engine,app);
+  else if(b.dataset.panel==="elastane-advanced")renderElastaneAdvancedScreen(engine,app);
+  else if(b.dataset.panel==="likra-stock-production")renderLikraStockProductionScreen(app);
+  else if(b.dataset.panel==="g37-machine-length")renderG37MachineLengthScreen(engine,app);
+  else if(b.dataset.panel==="g38-machine-length")renderG38MachineLengthScreen(engine,app);
+  else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
+  else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
+  else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);
   else app.innerHTML = '<section class="panel"><h2>Bu ekran bulunamadı.</h2></section>';
 
   document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
@@ -46,24 +46,21 @@ function renderPanel(button) {
   return true;
 }
 
-function activatePanel(button) {
-  if (!button) return false;
-  const nextPanel = button.dataset.panel;
+function activatePanel(b) {
+  if (!b) return false;
+  const nextPanel = b.dataset.panel;
   if (nextPanel === "home" && activePanel !== "home" && moduleHistoryEntry) {
     window.history.back();
     return true;
   }
   if (nextPanel !== "home" && activePanel === "home" && !moduleHistoryEntry) {
-    window.history.pushState({ ringtexModuleOpen: true }, "", window.location.href);
+    window.history.pushState({ringtexModuleOpen:true}, "", window.location.href);
     moduleHistoryEntry = true;
   }
-  return renderPanel(button);
+  return renderPanel(b);
 }
 
-function openPanel(name) {
-  const button = document.querySelector(`nav [data-panel="${name}"]`);
-  return button ? activatePanel(button) : false;
-}
+function openPanel(name){const b=document.querySelector(`nav [data-panel="${name}"]`);return b?activatePanel(b):false;}
 
 window.addEventListener("popstate", () => {
   moduleHistoryEntry = false;
@@ -72,7 +69,7 @@ window.addEventListener("popstate", () => {
     renderPanel(homeButton);
   }
 });
-document.querySelectorAll("nav [data-panel]").forEach(button => button.addEventListener("click", () => activatePanel(button)));
+document.querySelectorAll("nav [data-panel]").forEach(b => b.addEventListener("click", () => activatePanel(b)));
 document.querySelector("[data-bottom-home]")?.addEventListener("click", () => openPanel("home"));
 document.querySelector("[data-bottom-back]")?.addEventListener("click", () => {
   if (moduleHistoryEntry) window.history.back();

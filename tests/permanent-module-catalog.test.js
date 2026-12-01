@@ -53,7 +53,7 @@ test("every retained module appears exactly once in the vertical accordion menu"
 test("main app routes every retained module to an implemented screen and has no retired module routes", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   for (const module of PERMANENT_CALCULATION_MODULES) {
-    assert.ok(source.includes(`activePanel === "${module.id}"`), `missing route for ${module.id}`);
+    assert.ok(source.includes(`b.dataset.panel==="${module.id}"`), `missing route for ${module.id}`);
   }
-  for (const id of removedIds) assert.ok(!source.includes(`activePanel === "${id}"`), `retired route remains: ${id}`);
+  for (const id of removedIds) assert.ok(!source.includes(`b.dataset.panel==="${id}"`), `retired route remains: ${id}`);
 });
