@@ -42,7 +42,7 @@ test("every retained module appears exactly once in the vertical accordion menu"
     assert.deepEqual([...moduleIds].sort(), PERMANENT_CALCULATION_MODULES.map(module => module.id).sort());
     assert.equal(moduleIds.length, new Set(moduleIds).size);
     assert.equal(buttons.at(-1).dataset.panel, "about");
-    assert.equal(nav.children.filter(node => node.className === "menu-category").length, 5);
+    assert.equal(nav.children.filter(node => node.className === "menu-category").length, 4);
     const labels = nav.children.filter(node => node.className === "menu-category").map(node => node.children[0].innerHTML);
     for (const group of removedGroups) assert.ok(!labels.some(label => label.toLocaleLowerCase("tr-TR").includes(group)));
   } finally {
