@@ -2,7 +2,7 @@ name: RINGTEX CI
 
 on:
   push:
-    branches: [main, "fix/**"]
+    branches: [main, "fix/**", "add-kopca-selection-module"]
   pull_request:
     branches: [main]
   workflow_dispatch:

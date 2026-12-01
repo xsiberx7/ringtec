@@ -24,6 +24,7 @@ import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
 import{renderAboutScreen}from"./ui/about-screen.js";
 import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
+import{renderBrackerTravellerScreen}from"./ui/bracker-traveller-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 renderPermanentModuleNavigation(document.querySelector("nav"));
@@ -81,6 +82,7 @@ function activatePanel(b){
  else if(b.dataset.panel==="kops-center")renderKopsCenterScreen(engine,app);
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
+ else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
  return true;
 }

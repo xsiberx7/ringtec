@@ -29,7 +29,8 @@ const MODULE_VISUALS = Object.freeze({
   "core-yarn-count": ["✳", "indigo"],
   elastane: ["∿", "yellow"],
   "elastane-advanced": ["▥", "teal"],
-  quality: ["✓", "green"]
+  quality: ["✓", "green"],
+  "bracker-traveller": ["◉", "cyan"]
 });
 
 function renderModuleGroups(modules) {
@@ -59,8 +60,8 @@ function renderModuleGroups(modules) {
 }
 
 export function renderCalculationDashboardScreen(app, openPanel) {
-  const generalModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "general");
-  const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
+  const generalModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "general" && module.id !== "ring-process-engineering");
+  const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine" && module.id !== "ring-process-engineering");
   app.innerHTML = `
     <section class="panel calculation-dashboard">
       <div class="dashboard-title-row">
@@ -70,7 +71,7 @@ export function renderCalculationDashboardScreen(app, openPanel) {
       <div class="dashboard-search">
         <label for="dashboard-search-input"><span aria-hidden="true">⌕</span> Hesaplama ara</label>
         <input id="dashboard-search-input" type="search" inputmode="search" autocomplete="off" placeholder="Örn. büküm, çekim, G 38..." aria-describedby="dashboard-search-count">
-        <span id="dashboard-search-count" data-dashboard-count aria-live="polite">${PERMANENT_CALCULATION_MODULES.length} hesaplama</span>
+        <span id="dashboard-search-count" data-dashboard-count aria-live="polite">${generalModules.length + machineModules.length} hesaplama</span>
       </div>
       <p class="dashboard-empty" data-dashboard-empty hidden>Bu aramayla eşleşen hesaplama bulunamadı.</p>
       <div class="primary-feature-grid" aria-label="Öne çıkan hesaplamalar">

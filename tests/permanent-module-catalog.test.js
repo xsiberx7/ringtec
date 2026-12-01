@@ -28,9 +28,12 @@ test("every catalog module is rendered in dashboard and primary navigation", asy
   globalThis.document = { createElement: () => ({ dataset: {}, setAttribute() {}, }) };
   try {
     renderPermanentModuleNavigation(nav);
-    const navIds = nav.children.slice(1, 1 + PERMANENT_CALCULATION_MODULES.length).map(node => node.dataset.panel);
-    assert.deepEqual(navIds, PERMANENT_CALCULATION_MODULES.map(module => module.id));
-    for (const module of PERMANENT_CALCULATION_MODULES) {
+    const visibleModules = PERMANENT_CALCULATION_MODULES.filter(module => module.id !== "ring-process-engineering");
+    const navIds = nav.children.slice(1, 1 + visibleModules.length).map(node => node.dataset.panel);
+    assert.deepEqual(navIds, visibleModules.map(module => module.id));
+    assert.ok(!nav.children.some(node => node.dataset.panel === "ring-process-engineering"));
+    assert.ok(!app.innerHTML.includes(`data-open-panel="ring-process-engineering"`));
+    for (const module of visibleModules) {
       assert.ok(app.innerHTML.includes(`data-open-panel="${module.id}"`), `dashboard missing ${module.id}`);
       const button = nav.children.find(node => node.dataset.panel === module.id);
       assert.equal(button.dataset.calculationMode, module.mode);

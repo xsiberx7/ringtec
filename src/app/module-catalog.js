@@ -22,7 +22,8 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "core-yarn-count", title: "Özlü iplik numarası ve bileşen analizi", description: "Nihai numara · kılıf · elastan çekimi · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane", title: "Elastan / Likra", description: "Özlü iplik bileşen hesabı", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
-  { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" }
+  { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
+  { id: "bracker-traveller", title: "Kopça seçim asistanı", description: "Bräcker reçetesi · ISO numarası · bakım ve makine takibi", group: "Kopça ve ring ekipmanları", mode: "general" }
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
@@ -36,6 +37,7 @@ export function renderPermanentModuleNavigation(nav) {
   home.textContent = "Hesaplama merkezi";
   nav.append(home);
   for (const module of PERMANENT_CALCULATION_MODULES) {
+    if (module.id === "ring-process-engineering") continue;
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.panel = module.id;
