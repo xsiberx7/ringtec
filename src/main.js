@@ -64,12 +64,12 @@ function openPanel(name){const b=document.querySelector(`nav [data-panel="${name
 
 window.addEventListener("popstate", () => {
   moduleHistoryEntry = false;
-  if (activePanel !== "home") {
+  if(activePanel !== "home") {
     const homeButton = document.querySelector('nav [data-panel="home"]');
     renderPanel(homeButton);
   }
 });
-document.querySelectorAll("nav [data-panel]").forEach(b => b.addEventListener("click", () => activatePanel(b)));
+document.querySelectorAll("nav [data-panel]").forEach(b=>b.addEventListener("click",()=>activatePanel(b)));
 document.querySelector("[data-bottom-home]")?.addEventListener("click", () => openPanel("home"));
 document.querySelector("[data-bottom-back]")?.addEventListener("click", () => {
   if (moduleHistoryEntry) window.history.back();
