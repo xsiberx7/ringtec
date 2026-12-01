@@ -1,4 +1,4 @@
-const CACHE_NAME = "ringtex-offline-v48";
+const CACHE_NAME = "ringtex-offline-v49";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -66,6 +66,8 @@ const APP_SHELL = [
   "./src/core/units.js",
   "./src/core/validators.js",
   "./src/main.js",
+  "./src/ui/bracker-traveller-screen.js",
+  "./assets/kopca-secim-asistani.html",
   "./src/skills/registry.js",
   "./src/styles.css",
   "./src/ui/about-screen.js",
