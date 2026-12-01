@@ -15,7 +15,6 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] },
   { title: "KOPÇA VE RİNG EKİPMANLARI", icon: "◉", tone: "cyan", ids: ["bracker-traveller"] },
-  { title: "EĞRİ ANALİZLERİ", icon: "⌁", tone: "green", ids: ["spindle-kops-curve"] }
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
