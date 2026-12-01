@@ -28,6 +28,7 @@ import{renderYarnTargetPlannerScreen}from"./ui/yarn-target-planner-screen.js";
 import{renderCalculationDashboardScreen}from"./ui/calculation-dashboard-screen.js";
 import{renderAboutScreen}from"./ui/about-screen.js";
 import{renderProductionTimeLossScreen}from"./ui/production-time-loss-screen.js";
+import{renderBrackerTravellerScreen}from"./ui/bracker-traveller-screen.js";
 const engine=createRieterRingCalculationEngine(),app=document.querySelector("#app"),nf=new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}),fmt=n=>nf.format(n);
 let activePanel = "home";
 let manualSpindleCurve = DEFAULT_SPINDLE_CURVE.map(point=>({...point}));
@@ -111,6 +112,7 @@ function renderPanel(b){
  else if(b.dataset.panel==="integrated-roving-cop-simulation")renderIntegratedRovingToCopSimulationScreen(app);
  else if(b.dataset.panel==="yarn-target")renderYarnTargetPlannerScreen(engine,app);
  else if(b.dataset.panel==="time-loss")renderProductionTimeLossScreen(app);
+ else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);
  else app.innerHTML='<section class="panel"><h2>Bu ekran sonraki aşamada hazırlanacak.</h2><p>Mevcut hesaplama ekranlarından birini seçin.</p></section>';
  // Siyah-beyaz tema yalnızca hesaplama modüllerinde etkin; ana sayfa ve Hakkında hariç.
  document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
