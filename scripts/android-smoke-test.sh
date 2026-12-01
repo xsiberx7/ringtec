@@ -10,6 +10,7 @@ if [[ ! -s "$APK" ]]; then
   exit 1
 fi
 
+adb start-server
 adb wait-for-device
 adb install -r "$APK"
 
@@ -17,6 +18,14 @@ adb install -r "$APK"
 # The emulator is disposable in CI, so connectivity does not need to be restored.
 adb shell svc wifi disable
 adb shell svc data disable
+
+# Run both Espresso WebView navigation and yarn-count form tests while offline.
+(cd android && ./gradlew --no-daemon connectedDebugAndroidTest)
+
+# Reconnect after instrumentation; Gradle may remove the app-under-test during test cleanup.
+adb start-server
+timeout 120 adb wait-for-device
+adb install -r "$APK"
 
 adb shell am force-stop "$PACKAGE"
 adb shell monkey -p "$PACKAGE" 1
