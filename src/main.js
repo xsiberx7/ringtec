@@ -38,7 +38,6 @@ function renderPanel(b) {
   else if(b.dataset.panel==="k48-machine-length")renderK48MachineLengthScreen(engine,app);
   else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
   else if(b.dataset.panel==="bracker-traveller")renderBrackerTravellerScreen(app);
-  else if(b.dataset.panel==="spindle-kops-curve")renderSpindleKopsCurveScreen(app);
   else app.innerHTML = '<section class="panel"><h2>Bu ekran bulunamadı.</h2></section>';
 
   document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
