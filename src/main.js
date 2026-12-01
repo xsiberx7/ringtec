@@ -11,7 +11,6 @@ import { renderK46MachineReferenceScreen } from "./ui/k46-machine-reference-scre
 import { renderCalculationDashboardScreen } from "./ui/calculation-dashboard-screen.js";
 import { renderAboutScreen } from "./ui/about-screen.js";
 import { renderBrackerTravellerScreen } from "./ui/bracker-traveller-screen.js";
-import { renderSpindleKopsCurveScreen } from "./ui/spindle-kops-curve-screen.js";
 
 const engine = createRieterRingCalculationEngine();
 const app = document.querySelector("#app");
