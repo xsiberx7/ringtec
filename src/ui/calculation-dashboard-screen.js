@@ -29,7 +29,8 @@ const MODULE_VISUALS = Object.freeze({
   "core-yarn-count": ["✳", "indigo"],
   elastane: ["∿", "yellow"],
   "elastane-advanced": ["▥", "teal"],
-  quality: ["✓", "green"]
+  quality: ["✓", "green"],
+  "bracker-traveller": ["◉", "cyan"]
 });
 
 function renderModuleGroups(modules) {
