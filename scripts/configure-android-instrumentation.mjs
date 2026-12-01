@@ -74,4 +74,22 @@ const sourcePath = join(root, "tests", "android", "MainActivityUiTest.java");
 const testSource = await readFile(sourcePath, "utf8");
 await writeFile(testPath, testSource, "utf8");
 
-console.log("RINGTEX Android UI instrumentation yapılandırıldı: Espresso WebView testleri ve test runner hazır.");
+// Capacitor's generated sample test hard-codes its template application ID.
+// Keep the identity check, but compare it with RINGTEX's configured package.
+const sampleTestPath = join(root, "android", "app", "src", "androidTest", "java", "com", "getcapacitor", "myapp", "ExampleInstrumentedTest.java");
+try {
+  const sampleTest = await readFile(sampleTestPath, "utf8");
+  const packageAssertion = /assertEquals\(\s*["'][^"']+["']\s*,\s*appContext\.getPackageName\(\)\s*\);/;
+  if (!packageAssertion.test(sampleTest)) {
+    throw new Error("Capacitor örnek Android testindeki uygulama kimliği kontrolü bulunamadı.");
+  }
+  const configuredSampleTest = sampleTest.replace(
+    packageAssertion,
+    `assertEquals("${config.appId}", appContext.getPackageName());`
+  );
+  await writeFile(sampleTestPath, configuredSampleTest, "utf8");
+} catch (error) {
+  if (error?.code !== "ENOENT") throw error;
+}
+
+console.log("RINGTEX Android UI instrumentation yapılandırıldı: Espresso WebView testleri ve gerçek uygulama kimliği doğrulaması hazır.");
