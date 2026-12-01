@@ -8,7 +8,6 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "k48-machine-length", title: "Rieter K 48 makine uzunluğu", description: "70/75 mm · iğ sayısı · 630/600 mm IMD · emiş", group: "Makine bilgileri", mode: "machine" },
   { id: "k46-machine-reference", title: "Rieter K 46 teknik referansı", description: "Katalog verileri · donanım notları · kaynak doğrulama durumu", group: "Makine bilgileri", mode: "machine" },
   { id: "bracker-traveller", title: "Kopça seçim asistanı", description: "Bräcker reçetesi · ISO numarası · bakım ve makine takibi", group: "Kopça ve ring ekipmanları", mode: "general" },
-  { id: "spindle-kops-curve", title: "Devir ve Kops Eğrisi", description: "Dinamik iğ devri · kops çapı · çevrim analizi", group: "Eğri analizleri", mode: "general" }
 ]);
 
 const NAVIGATION_GROUPS = Object.freeze([
