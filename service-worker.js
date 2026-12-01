@@ -67,7 +67,6 @@ const APP_SHELL = [
   "./src/core/validators.js",
   "./src/main.js",
   "./src/ui/bracker-traveller-screen.js",
-  "./src/ui/spindle-kops-curve-screen.js",
   "./assets/kopca-secim-asistani.html",
   "./src/skills/registry.js",
   "./src/styles.css",
