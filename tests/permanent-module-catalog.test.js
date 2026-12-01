@@ -9,7 +9,7 @@ const removedIds = ["count","twist","yarn-target","draft","ring-process-engineer
 test("remaining module catalogue has unique IDs and keeps Elastan, machine references and Kopça assistant", () => {
   const ids = PERMANENT_CALCULATION_MODULES.map(module => module.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of ["elastane","elastane-advanced","likra-stock-production","g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference","bracker-traveller"]) {
+  for (const id of ["elastane","elastane-advanced","likra-stock-production","g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference","bracker-traveller","spindle-kops-curve"]) {
     assert.ok(ids.includes(id), `missing retained module: ${id}`);
   }
   for (const id of removedIds) assert.ok(!ids.includes(id), `removed module still catalogued: ${id}`);
@@ -42,7 +42,7 @@ test("every retained module appears exactly once in the vertical accordion menu"
     assert.deepEqual([...moduleIds].sort(), PERMANENT_CALCULATION_MODULES.map(module => module.id).sort());
     assert.equal(moduleIds.length, new Set(moduleIds).size);
     assert.equal(buttons.at(-1).dataset.panel, "about");
-    assert.equal(nav.children.filter(node => node.className === "menu-category").length, 4);
+    assert.equal(nav.children.filter(node => node.className === "menu-category").length, 5);
     const labels = nav.children.filter(node => node.className === "menu-category").map(node => node.children[0].innerHTML);
     for (const group of removedGroups) assert.ok(!labels.some(label => label.toLocaleLowerCase("tr-TR").includes(group)));
   } finally {
