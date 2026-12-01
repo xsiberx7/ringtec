@@ -36,7 +36,8 @@ test("RINGTEX identity and dynamically rendered permanent navigation remain inta
   assert.match(html, /<title>RINGTEX \| Ring İplik Hesaplama<\/title>/);
   assert.match(html, /<nav aria-label="Ana menü"><\/nav>/);
   assert.doesNotMatch(catalog, /id: "roving-calculations"/);
-  assert.match(catalog, /id: "elastane"/);\n  assert.match(catalog, /id: "bracker-traveller"/);
+  assert.match(catalog, /id: "elastane"/);
+  assert.match(catalog, /id: "bracker-traveller"/);
   assert.doesNotMatch(catalog, /id: "count"/);
 });
 
