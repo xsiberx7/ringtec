@@ -19,7 +19,7 @@ adb install -r "$APK"
 adb shell svc wifi disable
 adb shell svc data disable
 
-# Run both Espresso WebView navigation and yarn-count form tests while offline.
+# Run Espresso WebView home and retained Kopça assistant navigation tests while offline.
 (cd android && ./gradlew --no-daemon connectedDebugAndroidTest)
 
 # Reconnect after instrumentation; Gradle may remove the app-under-test during test cleanup.

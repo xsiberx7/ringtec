@@ -12,24 +12,21 @@ test("retired question center is not an active RINGTEX feature", async () => {
   assert.doesNotMatch(dashboard, /Soru Merkezi|Soru-Cevap|AI öğretmeni|sohbet/i);
 });
 
-test("Fitil and Elastan remain distinct permanent modules", () => {
-  const ids = new Set(PERMANENT_CALCULATION_MODULES.map(module => module.id));
-  for (const id of ["roving-runtime", "roving-calculations", "elastane", "elastane-advanced"]) {
-    assert.ok(ids.has(id), `missing permanent module: ${id}`);
+test("the five requested calculation groups and their app routes are removed while Elastan and Kopça remain", async () => {
+  const catalog = await readFile(new URL("../src/app/module-catalog.js", import.meta.url), "utf8");
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  const removedTitles = ["BÜKÜM VE DİĞER HESAPLAR","KOPS VE SARIM","FİTİL VE ÇEKİM","İPLİK NUMARASI","DEVİR VE ÜRETİM"];
+  for (const title of removedTitles) assert.ok(!catalog.includes(title), `removed menu group remains: ${title}`);
+  for (const id of ["elastane","elastane-advanced","likra-stock-production","bracker-traveller"]) {
+    assert.ok(catalog.includes(`id: "${id}"`));
+    assert.ok(main.includes(`b.dataset.panel==="${id}"`));
   }
+  assert.doesNotMatch(main, /renderRovingCalculationsScreen|renderSpindleCurveEditorScreen|renderKopsCenterScreen|renderTwistScreen/);
 });
 
-test("unrecovered Filtre module is disclosed rather than replaced with invented calculations", async () => {
-  const catalog = await readFile(new URL("../docs/RIETER-CALCULATION-CATALOG.md", import.meta.url), "utf8");
-  const roadmap = await readFile(new URL("../docs/ROADMAP.md", import.meta.url), "utf8");
-  assert.match(catalog, /Filtre modülü koruma denetimi/);
-  assert.match(catalog, /işlev kodu bulunamamıştır/);
-  assert.ok(roadmap.includes("Bu açık koruma/geri kazanım eksiği olarak kaydedilir"));
-});
-
-test("historical Stage 133 question-center records are marked superseded", async () => {
-  const catalog = await readFile(new URL("../docs/RIETER-CALCULATION-CATALOG.md", import.meta.url), "utf8");
-  const roadmap = await readFile(new URL("../docs/ROADMAP.md", import.meta.url), "utf8");
-  assert.match(catalog, /Historical Stage 133.*superseded; not in current product/);
-  assert.match(roadmap, /Historical Stage 133.*superseded; not in current product/);
+test("machine references remain separate from removed calculation groups", () => {
+  const ids = new Set(PERMANENT_CALCULATION_MODULES.map(module => module.id));
+  for (const id of ["g37-machine-length","g38-machine-length","k48-machine-length","k46-machine-reference"]) {
+    assert.ok(ids.has(id), `machine reference unexpectedly removed: ${id}`);
+  }
 });

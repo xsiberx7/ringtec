@@ -1,4 +1,4 @@
-import { parseLocalizedNumber } from "./roving-runtime-form.js";
+import { parseLocalizedNumber } from "./localized-number.js";
 import { elastaneInventoryYieldBalance } from "../core/core-yarn-calculations.js";
 
 function common(engine, raw) {

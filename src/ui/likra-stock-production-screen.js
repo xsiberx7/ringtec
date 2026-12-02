@@ -1,5 +1,5 @@
 /* Bağımsız Likra stok ve üretim modülü; mevcut hesap ekranlarından ayrı çalışır. */
-import { parseLocalizedNumber } from "./roving-runtime-form.js";
+import { parseLocalizedNumber } from "./localized-number.js";
 
 const fmt = value => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(value);
 const read = (form, name, label) => parseLocalizedNumber(new FormData(form).get(name), label);

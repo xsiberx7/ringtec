@@ -1,4 +1,4 @@
-import { parseLocalizedNumber } from "./roving-runtime-form.js";
+import { parseLocalizedNumber } from "./localized-number.js";
 const f=v=>new Intl.NumberFormat("tr-TR",{maximumFractionDigits:3}).format(v);
 const val=(form,name,label)=>parseLocalizedNumber(new FormData(form).get(name),label);
 export function renderElastaneAdvancedScreen(engine,app){

@@ -72,51 +72,29 @@ public class MainActivityUiTest {
         assertEquals("RINGTEX WebView hazır olmalı", "true", state.get());
     }
 
-    private void openCountModule() {
+    private void openKopcaAssistant() {
         Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, ".menu-category:nth-of-type(2) > .menu-category-toggle"))
+            .withElement(findElement(Locator.CSS_SELECTOR, ".menu-category:nth-of-type(4) > .menu-category-toggle"))
             .perform(webClick());
 
         Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, "button[data-panel='count']"))
+            .withElement(findElement(Locator.CSS_SELECTOR, "button[data-panel='bracker-traveller']"))
             .perform(webClick());
     }
 
     @Test
-    public void packagedHomeAndPrimaryNavigationLoad() throws Exception {
+    public void packagedHomeAndKopcaNavigationLoad() throws Exception {
         waitForAppReady();
 
         Web.onWebView()
             .withElement(findElement(Locator.CSS_SELECTOR, ".brand-copy h1"))
             .check(webMatches(getText(), containsString("RINGTEX")));
 
-        openCountModule();
+        openKopcaAssistant();
 
         Web.onWebView()
             .withElement(findElement(Locator.CSS_SELECTOR, "#app h2"))
-            .check(webMatches(getText(), containsString("İplik numarası dönüşümü")));
+            .check(webMatches(getText(), containsString("Kopça seçim asistanı")));
     }
 
-    @Test
-    public void yarnCountConversionFormAcceptsInputAndRendersResult() throws Exception {
-        waitForAppReady();
-
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, ".brand-copy h1"))
-            .check(webMatches(getText(), containsString("RINGTEX")));
-
-        openCountModule();
-
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, "input[name='value']"))
-            .perform(webKeys("20"));
-
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, "button[type='submit']"))
-            .perform(webClick());
-
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, "#count-conversion-result"))
-            .check(webMatches(getText(), containsString("Dönüştürülmüş değer")));
-    }
 }
