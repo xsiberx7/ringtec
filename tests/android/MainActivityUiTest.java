@@ -4,8 +4,6 @@ import android.os.SystemClock;
 import android.webkit.WebView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
-import androidx.test.espresso.web.sugar.Web;
-import androidx.test.espresso.web.webdriver.Locator;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -14,12 +12,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static androidx.test.espresso.web.assertion.WebViewAssertions.webMatches;
-import static androidx.test.espresso.web.webdriver.DriverAtoms.findElement;
-import static androidx.test.espresso.web.webdriver.DriverAtoms.getText;
-import static androidx.test.espresso.web.webdriver.DriverAtoms.webClick;
-import static androidx.test.espresso.web.webdriver.DriverAtoms.webKeys;
-import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -49,52 +41,47 @@ public class MainActivityUiTest {
                     ready.countDown();
                     return;
                 }
-
                 webView.evaluateJavascript(
                     "document.documentElement.classList.contains('app-ready')",
                     value -> {
                         state.set(value == null ? "null" : value);
-                        if ("true".equals(value)) {
-                            ready.countDown();
-                        } else {
-                            webView.postDelayed(poll[0], 100L);
-                        }
+                        if ("true".equals(value)) ready.countDown();
+                        else webView.postDelayed(poll[0], 100L);
                     }
                 );
             };
             webView.post(poll[0]);
         });
 
-        assertTrue(
-            "RINGTEX WebView uygulama modüllerini zamanında yükleyemedi: " + state.get(),
-            ready.await(25, TimeUnit.SECONDS)
-        );
+        assertTrue("RINGTEX WebView zamanında hazır olmadı: " + state.get(),
+            ready.await(25, TimeUnit.SECONDS));
         assertEquals("RINGTEX WebView hazır olmalı", "true", state.get());
     }
 
-    private void openKopcaAssistant() {
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, ".menu-category:nth-of-type(4) > .menu-category-toggle"))
-            .perform(webClick());
-
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, "button[data-panel='bracker-traveller']"))
-            .perform(webClick());
-    }
-
     @Test
-    public void packagedHomeAndKopcaNavigationLoad() throws Exception {
+    public void packagedHomeLoadsAndRemovedModulesStayAbsent() throws Exception {
         waitForAppReady();
 
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, ".brand-copy h1"))
-            .check(webMatches(getText(), containsString("RINGTEX")));
+        CountDownLatch checked = new CountDownLatch(1);
+        AtomicReference<String> result = new AtomicReference<>("not-checked");
+        activityRule.getScenario().onActivity(activity -> {
+            WebView webView = activity.getBridge().getWebView();
+            String script = "(() => {"
+                + "const nav=document.querySelector('nav');"
+                + "const t=(nav?.innerText||'').toLocaleLowerCase('tr');"
+                + "const groups=nav?.querySelectorAll('.menu-category').length||0;"
+                + "const retained=['elastan','likra stok ve üretim','makine bilgileri','fitil bitiş hesabı'];"
+                + "const ok=!!nav && groups===4 && retained.every(x=>t.includes(x))"
+                + " && !t.includes('kopça') && !t.includes('klips');"
+                + "return ok ? 'PASS' : 'FAIL groups='+groups+' menu='+t;"
+                + "})()";
+            webView.evaluateJavascript(script, value -> {
+                result.set(value == null ? "null" : value);
+                checked.countDown();
+            });
+        });
 
-        openKopcaAssistant();
-
-        Web.onWebView()
-            .withElement(findElement(Locator.CSS_SELECTOR, "#app h2"))
-            .check(webMatches(getText(), containsString("Kopça seçim asistanı")));
+        assertTrue("Menü doğrulaması zaman aşımına uğradı", checked.await(10, TimeUnit.SECONDS));
+        assertEquals("Son RINGTEX menüsü korunmalı; Kopça ve Klips bulunmamalı", "\"PASS\"", result.get());
     }
-
 }
