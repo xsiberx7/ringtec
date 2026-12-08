@@ -24,7 +24,8 @@ test("the five requested calculation groups and Kopça/ Klips modules are remove
   for (const id of ["bracker-traveller","clip-simulator"]) {
     assert.ok(!catalog.includes(`id: "${id}"`));
     assert.ok(!main.includes(`b.dataset.panel==="${id}"`));
-  }\n  assert.doesNotMatch(main, /renderRovingCalculationsScreen|renderSpindleCurveEditorScreen|renderKopsCenterScreen|renderTwistScreen/);
+  }
+  assert.doesNotMatch(main, /renderRovingCalculationsScreen|renderSpindleCurveEditorScreen|renderKopsCenterScreen|renderTwistScreen/);
 });
 
 test("machine references remain separate from removed calculation groups", () => {
