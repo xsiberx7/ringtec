@@ -1,3 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { renderFitilFinishScreen } from "../src/ui/fitil-finish-screen.js";
+
 test("fitil bitiş modülü bağımsız yerel ekran olarak açılır ve kaynak hesap parametrelerini korur", async () => {
   const app = { innerHTML: "" };
   renderFitilFinishScreen(app);
