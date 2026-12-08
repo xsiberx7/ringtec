@@ -21,7 +21,10 @@ test("the five requested calculation groups and Kopça/ Klips modules are remove
     assert.ok(catalog.includes(`id: "${id}"`));
     assert.ok(main.includes(`b.dataset.panel==="${id}"`));
   }
-  for (const id of ["bracker-traveller","clip-simulator"]) {\n    assert.ok(!catalog.includes(`id: "${id}"`));\n    assert.ok(!main.includes(`b.dataset.panel==="${id}"`));\n  }\n  assert.doesNotMatch(main, /renderRovingCalculationsScreen|renderSpindleCurveEditorScreen|renderKopsCenterScreen|renderTwistScreen/);
+  for (const id of ["bracker-traveller","clip-simulator"]) {
+    assert.ok(!catalog.includes(`id: "${id}"`));
+    assert.ok(!main.includes(`b.dataset.panel==="${id}"`));
+  }\n  assert.doesNotMatch(main, /renderRovingCalculationsScreen|renderSpindleCurveEditorScreen|renderKopsCenterScreen|renderTwistScreen/);
 });
 
 test("machine references remain separate from removed calculation groups", () => {
