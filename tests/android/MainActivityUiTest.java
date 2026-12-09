@@ -71,7 +71,7 @@ public class MainActivityUiTest {
                 + "const t=(nav?.innerText||'').toLocaleLowerCase('tr');"
                 + "const groups=nav?.querySelectorAll('.menu-category').length||0;"
                 + "const retained=['elastan','likra stok ve üretim','makine bilgileri','fitil bitiş hesabı'];"
-                + "const ok=!!nav && groups===5 && retained.every(x=>t.includes(x)) && t.includes("işletme ve makine takibi") && t.includes("işletme & makine parametre takip")"
+                + "const ok=!!nav && groups===5 && retained.every(x=>t.includes(x)) && t.includes(\\\"işletme ve makine takibi\\\") && t.includes(\\\"işletme & makine parametre takip\\\")"
                 + " && !t.includes('kopça') && !t.includes('klips');"
                 + "return ok ? 'PASS' : 'FAIL groups='+groups+' menu='+t;"
                 + "})()";
