@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RİNGTEX | 11.4 Devir Eğrisi Rieter Dokunmatik Simülatör</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0b1120; color: #f8fafc; padding: 10px; padding-bottom: 64px; }
+
+  .header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 10px;
+    text-align: center;
+    border: 1px solid #3b82f6;
+  }
+  .header h1 { font-size: 1rem; font-weight: 800; color: #ffffff; }
+  .header p { font-size: 0.72rem; color: #bfdbfe; margin-top: 2px; }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .row-2 { display: flex; gap: 8px; margin-bottom: 8px; }
+  .col { flex: 1; }
+  label { display: block; font-size: 0.71rem; color: #cbd5e1; margin-bottom: 3px; font-weight: 600; }
+  select, input {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid #475569;
+    color: #ffffff;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+  }
+
+  .rieter-info-strip {
+    background: #0f172a;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.71rem;
+    color: #93c5fd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .result-panel {
+    background: #111827;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .kpi-label { font-size: 0.65rem; color: #94a3b8; }
+  .kpi-val { font-size: 1rem; font-weight: 900; color: #38bdf8; margin-top: 2px; }
+
+  .stage-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .stage-item {
+    background: #0f172a;
+    border-left: 3px solid #10b981;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+  }
+  .stage-item b { color: #f8fafc; font-size: 0.78rem; }
+  .stage-item small { color: #94a3b8; display: block; font-size: 0.65rem; }
+
+  .alert-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    line-height: 1.35;
+    background: rgba(16, 185, 129, 0.14);
+    border-left: 4px solid #10b981;
+    color: #a7f3d0;
+  }
+
+  .chart-wrap {
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 8px;
+  }
+  canvas#curveCanvas {
+    width: 100%;
+    height: 275px;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .hint-bar {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .point-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .p-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 9px;
+  }
+  .p-card.active {
+    border: 2px solid #38bdf8;
+    background: #132038;
+  }
+  .p-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    font-size: 0.77rem;
+    font-weight: 800;
+  }
+  .p-badge {
+    background: #1e3a8a;
+    color: #bfdbfe;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 0.68rem;
+  }
+  .p-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    align-items: end;
+  }
+  .p-inputs label { font-size: 0.66rem; margin-bottom: 2px; }
+  .p-inputs input { padding: 6px; font-size: 0.8rem; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    flex: 1;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn-blue { background: #2563eb; }
+  .btn-green { background: #16a34a; }
+  .btn-gray { background: #334155; }
+  .btn-amber { background: #b45309; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>RİNGTEX | 11.4 PARAMETRE DEVİR EĞRİSİ (RIETER)</h1>
+    <p>G38 / K46 / K48 Dokunmatik Eğri, İğ Devri Girdisi & Canlı Sonuç Ekranı</p>
+  </div>
+
+  <!-- 1. RIETER MAKİNE, REÇETE & İĞ DEVRİ GİRDİSİ -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. Rieter Makine, Reçete & İğ Devri</span>
+      <span id="avgRpmTag" style="color:#34d399;">Ort: 15.840 rpm</span>
+    </div>
+
+    <div class="row-2">
+      <div class="col">
+        <label>Rieter Makine Modeli</label>
+        <select id="rieterModel" onchange="onRieterContextChange()">
+          <option value="G38">Rieter G38 (Klasik Ring)</option>
+          <option value="K46">Rieter K46 (Kompakt)</option>
+          <option value="K48">Rieter K48 (Kompakt)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Halka Çapı / Masura Boyu</label>
+        <select id="ringSpec" onchange="onRingSpecChange()">
+          <option value="42_180">Ø42 mm Halka / 180 mm Masura</option>
+          <option value="45_200" selected>Ø45 mm Halka / 200 mm Masura</option>
+          <option value="48_220">Ø48 mm Halka / 220 mm Masura</option>
+          <option value="54_240">Ø54 mm Halka / 240 mm (Kaba/Uzun)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="col">
+        <label>İplik Numarası (Ne)</label>
+        <input type="number" id="yarnNe" value="30" min="6" max="120" step="1" oninput="onRecipeChange()">
+      </div>
+      <div class="col">
+        <label>Maks. İğ Devri (100% = rpm)</label>
+        <input type="number" id="maxSpindleRpm" value="16500" min="6000" max="26000" step="100" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="row-2" style="margin-bottom:6px;">
+      <div class="col">
+        <label>Masura Boyu / Maks. mm</label>
+        <input type="number" id="maxMm" value="200" min="100" max="300" step="5" oninput="renderAll()">
+      </div>
+      <div class="col">
+        <label>Rieter Eğri Şablonu</label>
+        <select id="presetSel" onchange="applyPreset()">
+          <option value="custom">Mevcut Eğri</option>
+          <option value="rieter114">11.4 Ekran Referansı (14/25/45/70/165/175)</option>
+          <option value="rieterAuto">Rieter Makine & Ne Otomatik Eğrisi</option>
+          <option value="highSpeed">Yüksek Devir / Düşük Dip Kopuş</option>
+          <option value="fineYarn">İnce Numara (Hassas Dip & Tepe)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rieter-info-strip">
+      <span id="rieterHintText">G38 • Ne 30 için tipik maks. devir: ~16.500 rpm</span>
+      <button type="button" class="btn btn-amber" style="flex:none; padding:4px 8px; font-size:0.68rem;" onclick="applyRieterAutoCurve()">
+        Rieter Önerisini Uygula
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. ANLAŞILIR SONUÇ EKRANI -->
+  <div class="result-panel">
+    <div class="card-title" style="margin-bottom:8px;">
+      <span>2. Canlı Devir & Masura Sonuç Ekranı</span>
+      <span id="activePointInfo" style="color:#fbbf24;">Seçili: N3 (45 mm)</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">100% Maks. Devir</div>
+        <div class="kpi-val" id="kpiMaxRpm">16.500</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Efektif Ort. Devir</div>
+        <div class="kpi-val" id="kpiAvgRpm" style="color:#34d399;">15.840</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Tahmini Verim Oranı</div>
+        <div class="kpi-val" id="kpiEff" style="color:#fbbf24;">%96.0</div>
+      </div>
+    </div>
+
+    <div class="stage-list" id="stageSummary"></div>
+    <div class="alert-box" id="curveDiag">✅ Rieter 11.4 devir eğrisi dengeli görünüyor.</div>
+  </div>
+
+  <!-- 3. DOKUNMATİK DÜZELTİLEBİLİR EĞRİ EKRANI -->
+  <div class="card">
+    <div class="card-title">
+      <span>3. Dokunmatik Devir Eğrisi (Noktayı Sürükle)</span>
+      <button type="button" class="btn btn-gray" style="flex:none; padding:4px 9px; font-size:0.68rem;" onclick="resetToRef()">11.4 Şablonuna Dön</button>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="curveCanvas"></canvas>
+    </div>
+    <div class="hint-bar">
+      <span>• Noktaya dokunup yatay (mm) / dikey (%) sürükle</span>
+      <span id="dragReadout">N3 | mm: 45 | %: 97 | rpm: 16.005</span>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-blue" onclick="saveState(true)">💾 Kaydet</button>
+      <button type="button" class="btn btn-green" onclick="shareWhatsapp()">📲 WhatsApp Paylaş</button>
+    </div>
+  </div>
+
+  <!-- 4. HER NOKTA İÇİN ALT PARAMETRE PANELİ -->
+  <div class="card">
+    <div class="card-title">
+      <span>4. Nokta Parametreleri (mm, %, rpm)</span>
+      <span id="pointCountLabel" style="font-size:0.68rem; color:#94a3b8;">6 Kontrol Noktası</span>
+    </div>
+    <div class="point-cards" id="pointCards"></div>
+  </div>
+
+<script>
+  var defaultPoints = [
+    { id: "N1", name: "Taban Başlangıç", mm: 14, pct: 90 },
+    { id: "N2", name: "Alt Koni Rampası", mm: 25, pct: 95 },
+    { id: "N3", name: "Hızlanma Geçişi", mm: 45, pct: 97 },
+    { id: "N4", name: "Tam Devir Girişi", mm: 70, pct: 100 },
+    { id: "N5", name: "Tepe Yavaşlama Başlangıcı", mm: 165, pct: 96 },
+    { id: "N6", name: "Masura Sonu / Tepe", mm: 175, pct: 85 }
+  ];
+
+  var points = JSON.parse(JSON.stringify(defaultPoints));
+  var selectedIdx = 2;
+  var draggingIdx = -1;
+
+  var canvas = document.getElementById("curveCanvas");
+  var ctx = canvas.getContext("2d");
+
+  function getRieterProfile() {
+    var model = document.getElementById("rieterModel").value;
+    var ne = parseFloat(document.getElementById("yarnNe").value);
+    if (isNaN(ne) || ne < 6) ne = 30;
+
+    // Rieter G38 / K46 / K48 pratik devir & rampa eğilimi
+    var baseRpm = 16500;
+    if (ne <= 14) baseRpm = 12200;
+    else if (ne <= 20) baseRpm = 14200;
+    else if (ne <= 30) baseRpm = 16500;
+    else if (ne <= 40) baseRpm = 18200;
+    else baseRpm = 19600;
+
+    if (model === "K46") baseRpm = Math.round(baseRpm * 1.03);
+    if (model === "K48") baseRpm = Math.round(baseRpm * 1.05);
+
+    var dipPct = ne >= 36 ? 85 : (ne >= 24 ? 89 : 92);
+    var koniPct = ne >= 36 ? 91 : 95;
+    var gecisPct = ne >= 36 ? 96 : 97;
+    var tepeBasPct = model === "G38" ? 95 : 96;
+    var tepeSonPct = ne >= 36 ? 81 : (ne >= 24 ? 85 : 88);
+
+    return {
+      model: model,
+      ne: ne,
+      baseRpm: baseRpm,
+      dipPct: dipPct,
+      koniPct: koniPct,
+      gecisPct: gecisPct,
+      tepeBasPct: tepeBasPct,
+      tepeSonPct: tepeSonPct
+    };
+  }
+
+  function updateRieterHint() {
+    var prof = getRieterProfile();
+    document.getElementById("rieterHintText").innerText =
+      "Rieter " + prof.model + " • Ne " + prof.ne + " için tipik maks. devir: ~" + prof.baseRpm.toLocaleString("tr-TR") + " rpm";
+  }
+
+  function onRingSpecChange() {
+    var spec = document.getElementById("ringSpec").value;
+    var parts = spec.split("_");
+    var bobLen = parseInt(parts[1], 10) || 200;
+    document.getElementById("maxMm").value = bobLen;
+
+    // Masura boyuna göre N5 ve N6 konumlarını orantıla
+    var scale = bobLen / 180;
+    points[4].mm = Math.min(bobLen - 8, Math.round(165 * scale));
+    points[5].mm = Math.min(bobLen - 3, Math.round(175 * scale));
+    enforceOrder();
+    renderAll();
+    saveState();
+  }
+
+  function onRieterContextChange() {
+    updateRieterHint();
+    var prof = getRieterProfile();
+    document.getElementById("maxSpindleRpm").value = prof.baseRpm;
+    renderAll();
+    saveState();
+  }
+
+  function onRecipeChange() {
+    updateRieterHint();
+    renderAll();
+    saveState();
+  }
+
+  function applyRieterAutoCurve() {
+    var prof = getRieterProfile();
+    var maxMm = getParams().maxMm;
+    var s = maxMm / 180;
+
+    document.getElementById("maxSpindleRpm").value = prof.baseRpm;
+    points = [
+      { id: "N1", name: "Taban Başlangıç", mm: Math.max(8, Math.round(14 * s)), pct: prof.dipPct },
+      { id: "N2", name: "Alt Koni Rampası", mm: Math.max(16, Math.round(25 * s)), pct: prof.koniPct },
+      { id: "N3", name: "Hızlanma Geçişi", mm: Math.max(30, Math.round(45 * s)), pct: prof.gecisPct },
+      { id: "N4", name: "Tam Devir Girişi", mm: Math.max(50, Math.round(70 * s)), pct: 100 },
+      { id: "N5", name: "Tepe Yavaşlama Başlangıcı", mm: Math.min(maxMm - 8, Math.round(165 * s)), pct: prof.tepeBasPct },
+      { id: "N6", name: "Masura Sonu / Tepe", mm: Math.min(maxMm - 2, Math.round(175 * s)), pct: prof.tepeSonPct }
+    ];
+    enforceOrder();
+    document.getElementById("presetSel").value = "rieterAuto";
+    renderAll();
+    saveState();
+  }
+
+  function enforceOrder() {
+    var maxMm = getParams().maxMm;
+    for (var i = 0; i < points.length; i++) {
+      var minMm = (i > 0) ? points[i - 1].mm + 1 : 1;
+      var maxAllowed = (i < points.length - 1) ? maxMm - (points.length - i) : maxMm - 1;
+      if (minMm > maxAllowed) minMm = maxAllowed;
+      points[i].mm = Math.max(minMm, Math.min(maxAllowed, points[i].mm));
+      points[i].pct = Math.max(60, Math.min(105, points[i].pct));
+    }
+  }
+
+  function getParams() {
+    var maxRpm = parseFloat(document.getElementById("maxSpindleRpm").value);
+    if (isNaN(maxRpm) || maxRpm < 3000) maxRpm = 16500;
+    var maxMm = parseFloat(document.getElementById("maxMm").value);
+    if (isNaN(maxMm) || maxMm < 50) maxMm = 180;
+    return { maxRpm: maxRpm, maxMm: maxMm };
+  }
+
+  function pctToRpm(pct, maxRpm) {
+    return Math.round((pct / 100) * maxRpm);
+  }
+
+  function resizeCanvas() {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(220, Math.floor(275 * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function getPlotBox() {
+    var w = canvas.getBoundingClientRect().width;
+    var h = canvas.getBoundingClientRect().height;
+    return {
+      left: 44,
+      right: w - 14,
+      top: 16,
+      bottom: h - 30,
+      width: Math.max(100, w - 58),
+      height: Math.max(100, h - 46)
+    };
+  }
+
+  function mmToX(mm, maxMm, box) {
+    var ratio = Math.max(0, Math.min(1, mm / maxMm));
+    return box.left + ratio * box.width;
+  }
+
+  function pctToY(pct, box) {
+    var minPct = 60, maxPct = 105;
+    var ratio = (pct - minPct) / (maxPct - minPct);
+    ratio = Math.max(0, Math.min(1, ratio));
+    return box.bottom - ratio * box.height;
+  }
+
+  function xToMm(x, maxMm, box) {
+    var ratio = (x - box.left) / box.width;
+    ratio = Math.max(0, Math.min(1, ratio));
+    return Math.round(ratio * maxMm);
+  }
+
+  function yToPct(y, box) {
+    var minPct = 60, maxPct = 105;
+    var ratio = (box.bottom - y) / box.height;
+    ratio = Math.max(0, Math.min(1, ratio));
+    return Math.round(minPct + ratio * (maxPct - minPct));
+  }
+
+  function drawChart() {
+    resizeCanvas();
+    var p = getParams();
+    var box = getPlotBox();
+
+    ctx.clearRect(0, 0, canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height);
+
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (var pct = 60; pct <= 100; pct += 5) {
+      var y = pctToY(pct, box);
+      ctx.strokeStyle = (pct === 100) ? "#334155" : "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(box.left, y);
+      ctx.lineTo(box.right, y);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(pct + "%", box.left - 6, y);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    var steps = 5;
+    for (var s = 0; s <= steps; s++) {
+      var mmTick = Math.round((p.maxMm / steps) * s);
+      var xTick = mmToX(mmTick, p.maxMm, box);
+      ctx.strokeStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.moveTo(xTick, box.top);
+      ctx.lineTo(xTick, box.bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(mmTick + "mm", xTick, box.bottom + 6);
+    }
+
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(box.left, box.top, box.width, box.height);
+
+    var x0 = mmToX(0, p.maxMm, box);
+    var y0 = pctToY(points[0].pct, box);
+    var lastPt = points[points.length - 1];
+    var xEnd = mmToX(p.maxMm, p.maxMm, box);
+    var yEnd = pctToY(lastPt.pct, box);
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    for (var i = 0; i < points.length; i++) {
+      var px = mmToX(points[i].mm, p.maxMm, box);
+      var py = pctToY(points[i].pct, box);
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(xEnd, yEnd);
+    ctx.stroke();
+
+    for (var j = 0; j < points.length; j++) {
+      var pt = points[j];
+      var cx = mmToX(pt.mm, p.maxMm, box);
+      var cy = pctToY(pt.pct, box);
+      var isSel = (j === selectedIdx);
+
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = isSel ? "#fbbf24" : "rgba(148,163,184,0.28)";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, box.bottom);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, isSel ? 9 : 7, 0, Math.PI * 2);
+      ctx.fillStyle = isSel ? "#fbbf24" : "#10b981";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      ctx.fillStyle = isSel ? "#fde68a" : "#e2e8f0";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(pt.id + " (" + pt.mm + "mm," + pt.pct + "%)", cx, cy - 11);
+    }
+  }
+
+  function findNearestPoint(px, py) {
+    var p = getParams();
+    var box = getPlotBox();
+    var bestIdx = -1;
+    var bestDist = 28;
+
+    for (var i = 0; i < points.length; i++) {
+      var nx = mmToX(points[i].mm, p.maxMm, box);
+      var ny = pctToY(points[i].pct, box);
+      var dist = Math.hypot(px - nx, py - ny);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  function getPointerPos(evt) {
+    var rect = canvas.getBoundingClientRect();
+    var clientX = evt.touches && evt.touches.length ? evt.touches[0].clientX : evt.clientX;
+    var clientY = evt.touches && evt.touches.length ? evt.touches[0].clientY : evt.clientY;
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function handlePointerDown(evt) {
+    var pos = getPointerPos(evt);
+    var idx = findNearestPoint(pos.x, pos.y);
+    if (idx !== -1) {
+      evt.preventDefault();
+      draggingIdx = idx;
+      selectedIdx = idx;
+      renderAll();
+    }
+  }
+
+  function handlePointerMove(evt) {
+    if (draggingIdx === -1) return;
+    evt.preventDefault();
+    var pos = getPointerPos(evt);
+    var p = getParams();
+    var box = getPlotBox();
+
+    var newMm = xToMm(pos.x, p.maxMm, box);
+    var newPct = yToPct(pos.y, box);
+
+    var minMm = (draggingIdx > 0) ? points[draggingIdx - 1].mm + 1 : 1;
+    var maxAllowedMm = (draggingIdx < points.length - 1) ? points[draggingIdx + 1].mm - 1 : p.maxMm - 1;
+    if (minMm > maxAllowedMm) minMm = maxAllowedMm;
+    newMm = Math.max(minMm, Math.min(maxAllowedMm, newMm));
+    newPct = Math.max(60, Math.min(105, newPct));
+
+    points[draggingIdx].mm = newMm;
+    points[draggingIdx].pct = newPct;
+    renderAll();
+  }
+
+  function handlePointerUp() {
+    if (draggingIdx !== -1) {
+      draggingIdx = -1;
+      saveState();
+    }
+  }
+
+  canvas.addEventListener("mousedown", handlePointerDown);
+  window.addEventListener("mousemove", handlePointerMove);
+  window.addEventListener("mouseup", handlePointerUp);
+
+  canvas.addEventListener("touchstart", handlePointerDown, { passive: false });
+  window.addEventListener("touchmove", handlePointerMove, { passive: false });
+  window.addEventListener("touchend", handlePointerUp);
+
+  function updatePointFromInput(idx, field, valStr) {
+    var val = parseFloat(valStr);
+    if (isNaN(val)) return;
+    var p = getParams();
+
+    if (field === "mm") {
+      points[idx].mm = Math.max(0, Math.min(p.maxMm, Math.round(val)));
+    } else if (field === "pct") {
+      points[idx].pct = Math.max(60, Math.min(105, Math.round(val)));
+    } else if (field === "rpm") {
+      var pctCalc = Math.round((val / p.maxRpm) * 100);
+      points[idx].pct = Math.max(60, Math.min(105, pctCalc));
+    }
+    selectedIdx = idx;
+    renderAll();
+    saveState();
+  }
+
+  function renderPointCards() {
+    var p = getParams();
+    var html = "";
+    for (var i = 0; i < points.length; i++) {
+      var pt = points[i];
+      var rpmVal = pctToRpm(pt.pct, p.maxRpm);
+      var activeCls = (i === selectedIdx) ? "p-card active" : "p-card";
+      html += '<div class="' + activeCls + '" onclick="selectPoint(' + i + ')">' +
+                '<div class="p-top">' +
+                  '<span>' + pt.id + ' • ' + pt.name + '</span>' +
+                  '<span class="p-badge">' + pt.mm + ' mm / ' + pt.pct + '%</span>' +
+                '</div>' +
+                '<div class="p-inputs">' +
+                  '<div>' +
+                    '<label>Konum (mm)</label>' +
+                    '<input type="number" value="' + pt.mm + '" min="0" max="' + p.maxMm + '" step="1" onchange="updatePointFromInput(' + i + ', \'mm\', this.value)">' +
+                  '</div>' +
+                  '<div>' +
+                    '<label>Devir (%)</label>' +
+                    '<input type="number" value="' + pt.pct + '" min="60" max="105" step="1" onchange="updatePointFromInput(' + i + ', \'pct\', this.value)">' +
+                  '</div>' +
+                  '<div>' +
+                    '<label>İğ Devri (rpm)</label>' +
+                    '<input type="number" value="' + rpmVal + '" min="2000" max="28000" step="100" onchange="updatePointFromInput(' + i + ', \'rpm\', this.value)">' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+    }
+    document.getElementById("pointCards").innerHTML = html;
+  }
+
+  function selectPoint(idx) {
+    selectedIdx = idx;
+    renderAll();
+  }
+
+  function renderSummary() {
+    var p = getParams();
+    var prof = getRieterProfile();
+    var sel = points[selectedIdx] || points[0];
+    var selRpm = pctToRpm(sel.pct, p.maxRpm);
+
+    var totalArea = 0;
+    var prevMm = 0;
+    var prevPct = points[0].pct;
+
+    for (var i = 0; i < points.length; i++) {
+      var curMm = Math.min(p.maxMm, Math.max(prevMm, points[i].mm));
+      var curPct = points[i].pct;
+      if (curMm > prevMm) {
+        totalArea += ((prevPct + curPct) / 2) * (curMm - prevMm);
+        prevMm = curMm;
+        prevPct = curPct;
+      }
+    }
+    if (p.maxMm > prevMm) {
+      totalArea += prevPct * (p.maxMm - prevMm);
+    }
+
+    var avgPct = totalArea / p.maxMm;
+    var avgRpm = Math.round((avgPct / 100) * p.maxRpm);
+
+    document.getElementById("kpiMaxRpm").innerText = p.maxRpm.toLocaleString("tr-TR");
+    document.getElementById("kpiAvgRpm").innerText = avgRpm.toLocaleString("tr-TR");
+    document.getElementById("kpiEff").innerText = "%" + avgPct.toFixed(1);
+    document.getElementById("avgRpmTag").innerText = "Ort: " + avgRpm.toLocaleString("tr-TR") + " rpm";
+    document.getElementById("activePointInfo").innerText = "Seçili: " + sel.id + " (" + sel.mm + " mm)";
+    document.getElementById("dragReadout").innerText =
+      sel.id + " | mm: " + sel.mm + " | %: " + sel.pct + " | rpm: " + selRpm.toLocaleString("tr-TR");
+
+    var p1 = points[0];
+    var p4 = points[3] || points[points.length - 1];
+    var p5 = points[4] || points[points.length - 2];
+    var p6 = points[points.length - 1];
+
+    var stages = [
+      {
+        title: "Dip / Taban (" + p1.mm + " mm)",
+        val: p1.pct + "% (" + pctToRpm(p1.pct, p.maxRpm).toLocaleString("tr-TR") + " rpm)",
+        sub: "Masura dibi kopuş kontrolü"
+      },
+      {
+        title: "Ana Gövde (" + p4.mm + " mm)",
+        val: p4.pct + "% (" + pctToRpm(p4.pct, p.maxRpm).toLocaleString("tr-TR") + " rpm)",
+        sub: prof.model + " çalışma devri"
+      },
+      {
+        title: "Tepe Başlangıcı (" + p5.mm + " mm)",
+        val: p5.pct + "% (" + pctToRpm(p5.pct, p.maxRpm).toLocaleString("tr-TR") + " rpm)",
+        sub: "Balon küçülme yavaşlaması"
+      },
+      {
+        title: "Masura Sonu (" + p6.mm + " mm)",
+        val: p6.pct + "% (" + pctToRpm(p6.pct, p.maxRpm).toLocaleString("tr-TR") + " rpm)",
+        sub: "Tepe sarım kopuş koruması"
+      }
+    ];
+
+    var sHtml = "";
+    for (var k = 0; k < stages.length; k++) {
+      sHtml += '<div class="stage-item">' +
+                 '<small>' + stages[k].title + '</small>' +
+                 '<b>' + stages[k].val + '</b>' +
+                 '<small>' + stages[k].sub + '</small>' +
+               '</div>';
+    }
+    document.getElementById("stageSummary").innerHTML = sHtml;
+
+    var diag = document.getElementById("curveDiag");
+    var notes = [];
+    if (p1.pct > 95) notes.push("dip devri yüksek (dip kopuş riski)");
+    if (p6.pct > 92) notes.push("tepe devri yüksek (tepe kopuş/kayma riski)");
+    if (p.maxRpm > prof.baseRpm * 1.12) {
+      notes.push("girilen maks. devir Rieter " + prof.model + " / Ne " + prof.ne + " tipik bandının üzerinde");
+    }
+    if (avgPct < 88) notes.push("ortalama devir düşük (üretim verimi düşebilir)");
+
+    if (notes.length) {
+      diag.style.background = "rgba(245, 158, 11, 0.15)";
+      diag.style.borderLeftColor = "#f59e0b";
+      diag.style.color = "#fde68a";
+      diag.innerHTML = "⚠️ <b>Rieter Saha Uyarısı (" + prof.model + " • Ne " + prof.ne + "):</b> " + notes.join(" • ") + ".";
+    } else {
+      diag.style.background = "rgba(16, 185, 129, 0.14)";
+      diag.style.borderLeftColor = "#10b981";
+      diag.style.color = "#a7f3d0";
+      diag.innerHTML = "✅ <b>Rieter " + prof.model + " (Ne " + prof.ne + ") Eğrisi Dengeli:</b> Dip (" + p1.pct + "%), gövde (" + p4.pct + "%) ve tepe (" + p6.pct + "%) geçişleri kontrollü.";
+    }
+  }
+
+  function renderAll() {
+    drawChart();
+    renderSummary();
+    renderPointCards();
+  }
+
+  function applyPreset() {
+    var v = document.getElementById("presetSel").value;
+    if (v === "rieter114") {
+      points = JSON.parse(JSON.stringify(defaultPoints));
+      document.getElementById("maxMm").value = 180;
+      document.getElementById("ringSpec").value = "42_180";
+    } else if (v === "rieterAuto") {
+      applyRieterAutoCurve();
+      return;
+    } else if (v === "highSpeed") {
+      points = [
+        { id: "N1", name: "Taban Başlangıç", mm: 14, pct: 86 },
+        { id: "N2", name: "Alt Koni Rampası", mm: 25, pct: 92 },
+        { id: "N3", name: "Hızlanma Geçişi", mm: 45, pct: 97 },
+        { id: "N4", name: "Tam Devir Girişi", mm: 70, pct: 100 },
+        { id: "N5", name: "Tepe Yavaşlama Başlangıcı", mm: 165, pct: 95 },
+        { id: "N6", name: "Masura Sonu / Tepe", mm: 175, pct: 82 }
+      ];
+    } else if (v === "fineYarn") {
+      points = [
+        { id: "N1", name: "Taban Başlangıç", mm: 15, pct: 84 },
+        { id: "N2", name: "Alt Koni Rampası", mm: 28, pct: 90 },
+        { id: "N3", name: "Hızlanma Geçişi", mm: 50, pct: 96 },
+        { id: "N4", name: "Tam Devir Girişi", mm: 75, pct: 100 },
+        { id: "N5", name: "Tepe Yavaşlama Başlangıcı", mm: 162, pct: 93 },
+        { id: "N6", name: "Masura Sonu / Tepe", mm: 175, pct: 80 }
+      ];
+    }
+    enforceOrder();
+    renderAll();
+    saveState();
+  }
+
+  function resetToRef() {
+    document.getElementById("presetSel").value = "rieter114";
+    applyPreset();
+  }
+
+  function saveState(showToast) {
+    var payload = {
+      rieterModel: document.getElementById("rieterModel").value,
+      ringSpec: document.getElementById("ringSpec").value,
+      yarnNe: document.getElementById("yarnNe").value,
+      maxSpindleRpm: document.getElementById("maxSpindleRpm").value,
+      maxMm: document.getElementById("maxMm").value,
+      points: points
+    };
+    try { localStorage.setItem("ringtex_11_4_curve_rieter_v2", JSON.stringify(payload)); } catch(e) {}
+    if (showToast) {
+      var btn = document.querySelector(".btn-blue");
+      var old = btn.innerText;
+      btn.innerText = "✅ Kaydedildi";
+      setTimeout(function() { btn.innerText = old; }, 1100);
+    }
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem("ringtex_11_4_curve_rieter_v2");
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d.rieterModel) document.getElementById("rieterModel").value = d.rieterModel;
+      if (d.ringSpec) document.getElementById("ringSpec").value = d.ringSpec;
+      if (d.yarnNe) document.getElementById("yarnNe").value = d.yarnNe;
+      if (d.maxSpindleRpm) document.getElementById("maxSpindleRpm").value = d.maxSpindleRpm;
+      if (d.maxMm) document.getElementById("maxMm").value = d.maxMm;
+      if (Array.isArray(d.points) && d.points.length === 6) points = d.points;
+    } catch(e) {}
+  }
+
+  function shareWhatsapp() {
+    var p = getParams();
+    var prof = getRieterProfile();
+    var lines = [];
+    for (var i = 0; i < points.length; i++) {
+      var pt = points[i];
+      lines.push("• *" + pt.id + "* (" + pt.mm + " mm): %" + pt.pct + " (" + pctToRpm(pt.pct, p.maxRpm) + " rpm)");
+    }
+    var msg = "*RİNGTEX| RIETER 11.4 DEVİR EĞRİSİ*\n" +
+              "• *Makine / Ne:* Rieter " + prof.model + " | Ne " + prof.ne + "\n" +
+              "• *Maks. İğ Devri:* " + p.maxRpm + " rpm | *Masura:* " + p.maxMm + " mm\n" +
+              lines.join("\n");
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  window.addEventListener("resize", drawChart);
+  loadState();
+  updateRieterHint();
+  renderAll();
+</script>
+</body>
+</html>
