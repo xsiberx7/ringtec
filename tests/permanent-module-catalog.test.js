@@ -17,7 +17,7 @@ test("remaining module catalogue has unique IDs and keeps Elastan, machine refer
 
 test("general calculations do not require a machine and machine-specific calculations are explicitly classified", () => {
   const machineModules = PERMANENT_CALCULATION_MODULES.filter(module => module.mode === "machine");
-  assert.deepEqual(machineModules.map(module => module.id), ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference", "business-machine-tracker"]);
+  assert.deepEqual(machineModules.map(module => module.id), ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference", "business-machine-tracker", "rieter-114-curve"]);
   assert.ok(PERMANENT_CALCULATION_MODULES.filter(module => module.mode !== "machine").every(module => module.mode === "general"));
 });
 
@@ -42,7 +42,7 @@ test("every retained module appears exactly once in the vertical accordion menu"
     assert.deepEqual([...moduleIds].sort(), PERMANENT_CALCULATION_MODULES.map(module => module.id).sort());
     assert.equal(moduleIds.length, new Set(moduleIds).size);
     assert.equal(buttons.at(-1).dataset.panel, "about");
-    assert.equal(nav.children.filter(node => node.className === "menu-category").length, 5);
+    assert.equal(nav.children.filter(node => node.className === "menu-category").length, 6);
     const labels = nav.children.filter(node => node.className === "menu-category").map(node => node.children[0].innerHTML);
     const groups = nav.children.filter(node => node.className === "menu-category");
     assert.ok(!buttons.some(node => ["clip-simulator","bracker-traveller"].includes(node.dataset.panel)));
