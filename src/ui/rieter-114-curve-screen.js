@@ -3,11 +3,11 @@ export function renderRieter114CurveScreen(app) {
   app.innerHTML = `
     <section class="panel">
       <div class="panel-heading">
-        <div><p class="eyebrow">RINGTEX · RIETER RING</p><h2>11.4 Parametre Devir Eğrisi (Rieter)</h2></div>
+        <div><p class="eyebrow">RINGTEX · BAĞIMSIZ MODÜL</p><h2>11.4 Parametre Devir Eğrisi</h2></div>
         <span class="pill">Bağımsız modül</span>
       </div>
       <iframe
-        title="RINGTEX 11.4 Parametre Devir Eğrisi Rieter"
+        title="RINGTEX 11.4 Parametre Devir Eğrisi"
         src="./assets/rieter-11-4-devir-egrisi.html"
         loading="eager"
         referrerpolicy="no-referrer"
