@@ -71,7 +71,7 @@ export async function renderEmbeddedHtmlScreen(app, options) {
       if (sourceScript.src) script.src = sourceScript.src;
       else {
         const code = sourceScript.textContent || "";
-        const exposed = Array.from(code.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\\(/g)).map(match => match[1]);
+        const exposed = Array.from(code.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)).map(match => match[1]);
         script.textContent = "(()=>{\n" + code + "\n" +
           Array.from(new Set(exposed)).map(name => "window[" + JSON.stringify(name) + "]=" + name + ";").join("\n") +
           "\n})();";
