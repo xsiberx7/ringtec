@@ -62,7 +62,7 @@ export async function renderEmbeddedHtmlScreen(app, options) {
 
     const scripts = Array.from(parsed.querySelectorAll("script"));
     scripts.forEach(script => script.remove());
-    root.replaceChildren(contentSelector ? sourceRoot.cloneNode(true) : ...Array.from(sourceRoot.childNodes).map(node => node.cloneNode(true)));
+    root.replaceChildren(...(contentSelector ? [sourceRoot.cloneNode(true)] : Array.from(sourceRoot.childNodes).map(node => node.cloneNode(true))));
     if (!root.isConnected) return;
 
     for (const sourceScript of scripts) {
