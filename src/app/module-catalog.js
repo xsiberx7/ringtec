@@ -8,6 +8,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "k48-machine-length", title: "Rieter K 48 makine uzunluğu", description: "70/75 mm · iğ sayısı · 630/600 mm IMD · emiş", group: "Makine bilgileri", mode: "machine" },
   { id: "k46-machine-reference", title: "Rieter K 46 teknik referansı", description: "Katalog verileri · donanım notları · kaynak doğrulama durumu", group: "Makine bilgileri", mode: "machine" },
   { id: "fitil-finish", title: "Fitil bitiş ve net iplik", description: "Net iplik · saatlik üretim · tahmini bitiş zamanı", group: "Fitil bitiş hesabı", mode: "general" },
+  { id: "business-machine-tracker", title: "İşletme & Makine Parametre Takip", description: "B3/B2 işletmeleri · salonlar · makine parametreleri ve raporlar", group: "İşletme ve makine takibi", mode: "machine" },
 ]);
 
 const NAVIGATION_GROUPS = Object.freeze([
@@ -15,6 +16,7 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] },
   { title: "FİTİL BİTİŞ HESABI", icon: "◷", tone: "green", ids: ["fitil-finish"] },
+  { title: "İŞLETME VE MAKİNE TAKİBİ", icon: "▤", tone: "blue", ids: ["business-machine-tracker"] },
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
