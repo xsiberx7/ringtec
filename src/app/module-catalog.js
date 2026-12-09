@@ -9,7 +9,7 @@ export const PERMANENT_CALCULATION_MODULES = Object.freeze([
   { id: "k46-machine-reference", title: "Rieter K 46 teknik referansı", description: "Katalog verileri · donanım notları · kaynak doğrulama durumu", group: "Makine bilgileri", mode: "machine" },
   { id: "fitil-finish", title: "Fitil bitiş ve net iplik", description: "Net iplik · saatlik üretim · tahmini bitiş zamanı", group: "Fitil bitiş hesabı", mode: "general" },
   { id: "business-machine-tracker", title: "İşletme & Makine Parametre Takip", description: "B3/B2 işletmeleri · salonlar · makine parametreleri ve raporlar", group: "İşletme ve makine takibi", mode: "machine" },
-  { id: "rieter-114-curve", title: "11.4 Parametre Devir Eğrisi (Rieter)", description: "G38 / K46 / K48 · dokunmatik eğri · altı kontrol noktası ve canlı devir", group: "Rieter devir eğrisi", mode: "machine" },
+  { id: "rieter-114-curve", title: "11.4 Parametre Devir Eğrisi", description: "G38 / K46 / K48 · dokunmatik eğri · altı kontrol noktası ve canlı devir", group: "11.4 Parametre devir eğrisi", mode: "machine" },
 ]);
 
 const NAVIGATION_GROUPS = Object.freeze([
@@ -18,7 +18,7 @@ const NAVIGATION_GROUPS = Object.freeze([
   { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] },
   { title: "FİTİL BİTİŞ HESABI", icon: "◷", tone: "green", ids: ["fitil-finish"] },
   { title: "İŞLETME VE MAKİNE TAKİBİ", icon: "▤", tone: "blue", ids: ["business-machine-tracker"] },
-  { title: "RIETER DEVİR EĞRİSİ", icon: "⌁", tone: "blue", ids: ["rieter-114-curve"] },
+  { title: "11.4 PARAMETRE DEVİR EĞRİSİ", icon: "⌁", tone: "blue", ids: ["rieter-114-curve"] },
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
