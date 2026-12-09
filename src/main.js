@@ -12,6 +12,7 @@ import { renderCalculationDashboardScreen } from "./ui/calculation-dashboard-scr
 import { renderAboutScreen } from "./ui/about-screen.js";
 import { renderFitilFinishScreen } from "./ui/fitil-finish-screen.js";
 import { renderBusinessMachineTrackerScreen } from "./ui/business-machine-tracker-screen.js";
+import { renderRieter114CurveScreen } from "./ui/rieter-114-curve-screen.js";
 
 const engine = createRieterRingCalculationEngine();
 const app = document.querySelector("#app");
@@ -38,6 +39,7 @@ function renderPanel(b) {
   else if(b.dataset.panel==="k46-machine-reference")renderK46MachineReferenceScreen(app);
   else if(b.dataset.panel==="fitil-finish")renderFitilFinishScreen(app);
   else if(b.dataset.panel==="business-machine-tracker")renderBusinessMachineTrackerScreen(app);
+  else if(b.dataset.panel==="rieter-114-curve")renderRieter114CurveScreen(app);
   else app.innerHTML = '<section class="panel"><h2>Bu ekran bulunamadı.</h2></section>';
   document.querySelector(".app-content")?.classList.toggle("calculation-monochrome", activePanel !== "home" && activePanel !== "about");
   const calculationTarget = app.querySelector(".panel form, .panel .calculator, .panel .calculation-form, .panel fieldset") || app.querySelector(".panel") || app;
