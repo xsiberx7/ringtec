@@ -120,7 +120,7 @@ function bindEvents(){
     if(input.dataset.field==="kopcaTarihi"){
       const st=status(input.value),box=root.querySelector("#trk-status-"+CSS.escape(key)),pill=root.querySelector('[data-toggle="'+CSS.escape(key)+'"] .trk-pill');
       if(box){box.textContent=st.text;box.style.background=st.color;box.style.color=st.fg;}
-      if(pill){pill.textContent=st.days?st.days+". Gün":"Tarih Yok";pill.style.background=st.color;p illSafe(pill,st.fg);}
+      if(pill){pill.textContent=st.days?st.days+". Gün":"Tarih Yok";pill.style.background=st.color;pillSafe(pill,st.fg);}
     }
     refreshTable();
   }));
@@ -129,7 +129,7 @@ function bindEvents(){
   root.querySelector("[data-import]")?.addEventListener("change",importBackup);
   root.querySelector("[data-pdf]")?.addEventListener("click",()=>window.print());
 }
-function p illSafe(el,color){el.style.color=color;}
+function pillSafe(el,color){el.style.color=color;}
 function paintColor(input){const c=colorStyle(input.value);input.style.background=c||"#0f172a";input.style.color=c?((["#facc15","#4ade80","#38bdf8","#f9a8d4","#c084fc","#fff","#cbd5e1","#fef3c7","#e7e5e4"].includes(c))?"#0f172a":"#fff"):"#f8fafc";}
 function refreshTable(){
   const body=root.querySelector("tbody");if(!body)return;
