@@ -55,7 +55,7 @@ export async function renderEmbeddedHtmlScreen(app, options) {
       style.id = styleId;
       style.textContent = scopedCss(styleText, "." + rootClass) +
         "\n." + rootClass + "{background:transparent!important;padding:0!important;color:var(--ink);font-family:inherit}" +
-        (rootClass === "embedded-fitil" ? "\n.embedded-fitil .app{max-width:none;width:100%;margin:0;padding:0;background:transparent}" : "") +
+        (rootClass === "embedded-fitil" ? "\n.embedded-fitil{--bg:transparent;--card:var(--surface);--dark:var(--surface-raised);--text:var(--ink);--muted:#617785;--accent:#12647a;--green:#16835b;--border:var(--line)}\n.embedded-fitil .app{max-width:none;width:100%;margin:0;padding:0;background:transparent}" : "") +
         "\n.embedded-module-content{min-width:0;width:100%}";
       document.head.append(style);
     }
