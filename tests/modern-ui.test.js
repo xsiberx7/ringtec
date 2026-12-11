@@ -35,9 +35,10 @@ test("RINGTEX identity and dynamically rendered permanent navigation remain inta
   const catalog = await readFile(new URL("../src/app/module-catalog.js", import.meta.url), "utf8");
   assert.match(html, /<title>RINGTEX \| Ring İplik Hesaplama<\/title>/);
   assert.match(html, /<nav aria-label="Ana menü"><\/nav>/);
-  assert.match(catalog, /id: "roving-calculations"/);
+  assert.doesNotMatch(catalog, /id: "roving-calculations"/);
   assert.match(catalog, /id: "elastane"/);
-  assert.match(catalog, /id: "count"/);
+  assert.doesNotMatch(catalog, /id: "(?:bracker-traveller|clip-simulator)"/);
+  assert.doesNotMatch(catalog, /id: "count"/);
 });
 
 

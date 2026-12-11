@@ -1,43 +1,24 @@
-// Permanent, first-class RINGTEX calculation modules.
-// "general" modules use explicit user inputs and do not require a selected machine.
-// "machine" modules require a supported model and its verified configuration.
+// Permanent RINGTEX modules retained in the current offline application.
 export const PERMANENT_CALCULATION_MODULES = Object.freeze([
-  { id: "count", title: "Numara dönüşümü", description: "Ne · Nm · tex · dtex", group: "Temel iplik hesapları", mode: "general" },
-  { id: "twist", title: "Büküm hesapları", description: "TPM · TPI · büküm katsayısı", group: "Temel iplik hesapları", mode: "general" },
-  { id: "yarn-target", title: "Hedef iplik oluşturma", description: "Numara · çekim · teorik üretim", group: "Temel iplik hesapları", mode: "general" },
-  { id: "draft", title: "Çekim ve silindirler", description: "Bölgesel çekim · çevresel hız · devir", group: "Çekim ve proses hesapları", mode: "general" },
-  { id: "ring-process-engineering", title: "Ring iplik eğirme süreç mühendisliği · iğ devir eğrisi", description: "İğ devir eğrisi · büküm · çıkış hızı · üretim", group: "Çekim ve proses hesapları", mode: "general" },
-  { id: "ring-kinematics", title: "Bilezik ve iğ kinematiği", description: "Çevre · frekans · açısal hız", group: "Çekim ve proses hesapları", mode: "general" },
-  { id: "g37-machine-length", title: "Rieter G 37 makine uzunluğu", description: "Standart / G 37 1200 · iğ sayısı · IMD · emiş konfigürasyonu", group: "Makineye özel hesaplamalar", mode: "machine" },
-  { id: "g38-machine-length", title: "Rieter G 38 makine uzunluğu", description: "İğ sayısı · iğ aralığı · IMD · emiş konfigürasyonu", group: "Makineye özel hesaplamalar", mode: "machine" },
-  { id: "k48-machine-length", title: "Rieter K 48 makine uzunluğu", description: "70/75 mm · iğ sayısı · 630/600 mm IMD · emiş", group: "Makineye özel hesaplamalar", mode: "machine" },
-  { id: "k46-machine-reference", title: "Rieter K 46 teknik referansı", description: "Katalog verileri · donanım notları · kaynak doğrulama durumu", group: "Makineye özel hesaplamalar", mode: "machine" },
-  { id: "balloon", title: "Balon geometrisi", description: "Geometrik ölçüler · referans hız", group: "Çekim ve proses hesapları", mode: "general" },
-  { id: "roving-runtime", title: "Fitil bobini bitişi", description: "Bobin uzunluğu · tüketim · süre", group: "Fitil, üretim ve kops", mode: "general" },
-  { id: "roving-calculations", title: "Fitil hesapları", description: "Numara · çekim · fitil üretimi", group: "Fitil, üretim ve kops", mode: "general" },
-  { id: "target-production", title: "Hedef üretim planlama", description: "Teorik kapasite · senaryolar", group: "Fitil, üretim ve kops", mode: "general" },
-  { id: "time-loss", title: "Duruş süresi senaryosu", description: "Zaman kaybı dağılımı · kullanılabilir süre · teorik üretim farkı", group: "Üretim ve zaman analizi", mode: "general" },
-  { id: "kops-center", title: "KOPS hesaplama merkezi", description: "Ağırlık · uzunluk · paket geometrisi", group: "Fitil, üretim ve kops", mode: "general" },
-  { id: "half-cop-yield", title: "Yarım kops tamamlama", description: "Hedef net kops ağırlığı", group: "Fitil, üretim ve kops", mode: "general" },
-  { id: "core-yarn-count", title: "Özlü iplik numarası ve bileşen analizi", description: "Nihai numara · kılıf · elastan çekimi · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane", title: "Elastan / Likra", description: "Özlü iplik bileşen hesabı", group: "Özel iplik hesapları", mode: "general" },
   { id: "elastane-advanced", title: "Likra tüketim ve bobin", description: "Bobin · tüketim · kütle dengesi", group: "Özel iplik hesapları", mode: "general" },
-  { id: "likra-stock-production", title: "Likra stok ve makine üretim hesabı", description: "Kalan stok · net ürün · üretim hızı · Likra tüketimi", group: "Özel iplik hesapları", mode: "general" },
-  { id: "quality", title: "İplik ölçüm göstergeleri", description: "Numara · büküm · CV% · kopuş oranı", group: "Ölçüm hesapları", mode: "general" },
-  { id: "spindle-curve", title: "Kops sarım devir eğrisi", description: "Manuel eğri · sarım yüksekliği · ortalama iğ devri", group: "Devir ve üretim", mode: "general" },
-  { id: "integrated-roving-cop-simulation", title: "Fitilden kops üretim simülasyonu", description: "Fitil besleme · ring üretimi · kops hedefi", group: "Fitil, üretim ve kops", mode: "general" }
+  { id: "likra-stock-production", title: "Likra stok ve üretim hesabı", description: "Kalan stok · net ürün · Likra tüketimi", group: "Özel iplik hesapları", mode: "general" },
+  { id: "g37-machine-length", title: "Rieter G 37 makine uzunluğu", description: "Standart / G 37 1200 · iğ sayısı · IMD · emiş konfigürasyonu", group: "Makine bilgileri", mode: "machine" },
+  { id: "g38-machine-length", title: "Rieter G 38 makine uzunluğu", description: "İğ sayısı · iğ aralığı · IMD · emiş konfigürasyonu", group: "Makine bilgileri", mode: "machine" },
+  { id: "k48-machine-length", title: "Rieter K 48 makine uzunluğu", description: "70/75 mm · iğ sayısı · 630/600 mm IMD · emiş", group: "Makine bilgileri", mode: "machine" },
+  { id: "k46-machine-reference", title: "Rieter K 46 teknik referansı", description: "Katalog verileri · donanım notları · kaynak doğrulama durumu", group: "Makine bilgileri", mode: "machine" },
+  { id: "fitil-finish", title: "Fitil bitiş ve net iplik", description: "Net iplik · saatlik üretim · tahmini bitiş zamanı", group: "Fitil bitiş hesabı", mode: "general" },
+  { id: "business-machine-tracker", title: "İşletme & Makine Parametre Takip", description: "B3/B2 işletmeleri · salonlar · makine parametreleri ve raporlar", group: "İşletme ve makine takibi", mode: "machine" },
+  { id: "rieter-114-curve", title: "11.4 Parametre Devir Eğrisi", description: "G38 / K46 / K48 · dokunmatik eğri · altı kontrol noktası ve canlı devir", group: "11.4 Parametre devir eğrisi", mode: "machine" },
 ]);
 
-
 const NAVIGATION_GROUPS = Object.freeze([
-  { title: "DEVİR VE ÜRETİM", icon: "◷", tone: "cyan", ids: ["ring-process-engineering", "spindle-curve", "target-production", "time-loss"] },
-  { title: "İPLİK NUMARASI", icon: "№", tone: "blue", ids: ["count", "core-yarn-count", "yarn-target"] },
-  { title: "FİTİL VE ÇEKİM", icon: "⇄", tone: "green", ids: ["draft", "roving-calculations", "roving-runtime", "balloon"] },
-  { title: "KOPS VE SARIM", icon: "▥", tone: "orange", ids: ["kops-center", "half-cop-yield", "integrated-roving-cop-simulation"] },
   { title: "ELASTAN", icon: "∿", tone: "violet", ids: ["elastane", "elastane-advanced"] },
   { title: "LİKRA STOK VE ÜRETİM", icon: "◉", tone: "green", ids: ["likra-stock-production"] },
-  { title: "BÜKÜM VE DİĞER HESAPLAR", icon: "≋", tone: "indigo", ids: ["twist", "ring-kinematics", "quality"] },
-  { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] }
+  { title: "MAKİNE BİLGİLERİ", icon: "⚙", tone: "blue", ids: ["g37-machine-length", "g38-machine-length", "k48-machine-length", "k46-machine-reference"] },
+  { title: "FİTİL BİTİŞ HESABI", icon: "◷", tone: "green", ids: ["fitil-finish"] },
+  { title: "İŞLETME VE MAKİNE TAKİBİ", icon: "▤", tone: "blue", ids: ["business-machine-tracker"] },
+  { title: "11.4 PARAMETRE DEVİR EĞRİSİ", icon: "⌁", tone: "blue", ids: ["rieter-114-curve"] },
 ]);
 
 export function renderPermanentModuleNavigation(nav) {
@@ -49,7 +30,6 @@ export function renderPermanentModuleNavigation(nav) {
     throw new Error("Menü kataloğunda eksik veya yinelenen hesaplama bulundu.");
   }
   nav.replaceChildren();
-
   const home = document.createElement("button");
   home.type = "button";
   home.dataset.panel = "home";
@@ -58,7 +38,6 @@ export function renderPermanentModuleNavigation(nav) {
   home.setAttribute("aria-hidden", "true");
   home.textContent = "Ana sayfa";
   nav.append(home);
-
   for (const [index, group] of NAVIGATION_GROUPS.entries()) {
     const section = document.createElement("section");
     section.className = "menu-category";
@@ -99,7 +78,6 @@ export function renderPermanentModuleNavigation(nav) {
     section.append(toggle, list);
     nav.append(section);
   }
-
   const about = document.createElement("button");
   about.type = "button";
   about.dataset.panel = "about";
